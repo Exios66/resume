@@ -872,7 +872,9 @@ def assert_focus_reads_apart(figure, mark):
     """The focused mark must read apart from the other marks of its row, which are linked too
     (a benchmark strip has several replicates per row)."""
     others = figure.locator(".mark.is-linked:not(:focus)")
-    if others.count() and mark.evaluate("el => el.matches(':focus-visible')"):
+    if others.count():
+        # Fail rather than skip if focus is not visible, so the ring comparison always runs.
+        assert mark.evaluate("el => el.matches(':focus-visible')")
         assert mark.evaluate(RING_LOOK) != others.first.evaluate(RING_LOOK)
 
 

@@ -119,6 +119,9 @@ class PostRenderTests(unittest.TestCase):
         self.assertEqual(drop(called), called)
         direct = head + "<script>tippy(button, {content: 'x'});</script>"
         self.assertEqual(drop(direct), direct)
+        # Quarto's after-body script always defines the helper; a direct call beside it still counts.
+        beside = unused + "<script>tippy(button, {content: 'x'});</script>"
+        self.assertEqual(drop(beside), beside)
 
     def test_tabset_library_only_where_a_tabset_exists(self):
         drop = POST["drop_unused_tabs"]

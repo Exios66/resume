@@ -366,7 +366,8 @@ def drop_unused_tooltips(text):
     defines tippyHover. The library stays on any page that calls it or Tippy directly.
     """
     calls = text.count("tippyHover(") - text.count("function tippyHover(")
-    direct = text.count("tippy(") - text.count("tippyHover(") - text.count("window.tippy(el, config)")
+    # "tippyHover(" does not contain "tippy(", so only the helper's own call is subtracted.
+    direct = text.count("tippy(") - text.count("window.tippy(el, config)")
     if calls > 0 or direct > 0:
         return text
     return TOOLTIP_ASSET.sub("", text)
