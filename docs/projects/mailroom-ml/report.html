@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Historical technical report through Mailroom-ML M9b: system and data, iteration history, test-split results, calibration, routing, reproduction steps and limits. See the case study for M9c.">
+
+<title>Mailroom-ML: technical report — Jack J. Burleson</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<link href="../../assets/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-html/tabby.min.js"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/light-border.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css" rel="stylesheet" append-hash="true" data-mode="light">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<meta name="theme-color" content="#0e6f7a">
+<meta name="author" content="Jack J. Burleson">
+<link rel="preload" href="../../assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin="">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image-width" content="1200">
+<meta name="twitter:image-height" content="630">
+<script>
+  // Apply the saved theme before first paint so there is no light/dark flash.
+  try {
+    var t = localStorage.getItem("theme");
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+  // Motion styles apply only when the visitor has not asked for reduced motion.
+  // page-pending hides .page until site.js runs the once-per-navigation enter
+  // (skipped for hash deep-links so the target is never blank).
+  try {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("js-motion");
+      if (!location.hash) document.documentElement.classList.add("page-pending");
+    }
+  } catch (e) {}
+</script>
+<noscript>
+  <style>
+    html.page-pending .page { opacity: 1 !important; transform: none !important; }
+    .site-header { background: var(--paper) !important; }
+  </style>
+</noscript>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Jack J. Burleson",
+  "url": "https://exios66.github.io/resume/",
+  "jobTitle": "Machine Learning, Data Science, and AI Engineering & Safety",
+  "email": "mailto:jackjburleson@proton.me",
+  "address": { "@type": "PostalAddress", "addressLocality": "Madison", "addressRegion": "WI", "addressCountry": "US" },
+  "alumniOf": [
+    { "@type": "CollegeOrUniversity", "name": "University of Wisconsin–Madison" },
+    { "@type": "CollegeOrUniversity", "name": "University of Wisconsin–Parkside" }
+  ],
+  "knowsAbout": ["Machine learning", "Natural language processing", "LLM evaluation", "Computer vision", "Behavioral data science"],
+  "sameAs": [
+    "https://www.linkedin.com/in/jackjburleson",
+    "https://github.com/Exios66"
+  ]
+}
+</script>
+
+
+<link rel="stylesheet" href="../../styles.css?v=79fd7b7679">
+<meta property="og:title" content="Mailroom-ML: technical report — Jack J. Burleson">
+<meta property="og:description" content="Historical technical report through Mailroom-ML M9b: system and data, iteration history, test-split results, calibration, routing, reproduction steps and limits. See the case study for M9c.">
+<meta property="og:image" content="https://exios66.github.io/resume/assets/og/mailroom-ml.png">
+<meta property="og:site_name" content="Jack J. Burleson">
+<meta property="og:image:alt" content="Jack J. Burleson — Machine Learning · Data Science · AI Engineering &amp; Safety">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:title" content="Mailroom-ML: technical report — Jack J. Burleson">
+<meta name="twitter:description" content="Historical technical report through Mailroom-ML M9b: system and data, iteration history, test-split results, calibration, routing, reproduction steps and limits. See the case study for M9c.">
+<meta name="twitter:image" content="https://exios66.github.io/resume/assets/og/mailroom-ml.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="Mailroom-ML project motif">
+<link rel="canonical" href="https://exios66.github.io/resume/projects/mailroom-ml/report.html">
+</head>
+
+<body>
+
+<a class="skip-link" href="#main">Skip to main content</a>
+
+
+
+
+<header class="site-header">
+  <nav class="site-nav" aria-label="Main">
+    <a class="site-title" href="../../index.html"><span translate="no">Jack J. Burleson</span></a>
+    <ul class="nav-list">
+      <li><a class="nav-link" href="../../index.html">Home</a></li>
+      <li><a class="nav-link" href="../../about.html">About</a></li>
+      <li><a class="nav-link" href="../../projects/index.html" aria-current="page">Projects</a></li>
+      <li><a class="nav-link" href="../../research.html">Research</a></li>
+      <li><a class="nav-link" href="../../writing/index.html">Writing</a></li>
+      <li><a class="nav-link" href="../../resume.html">Résumé</a></li>
+      <li><a class="nav-link" href="../../search.html" data-search-shortcut="/">Search <kbd translate="no" class="key-hint" aria-hidden="true" hidden="">/</kbd></a></li>
+      <li hidden=""><button type="button" class="theme-toggle" aria-label="Switch theme"><span class="i-sun" hidden=""><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-sun"></use></svg></span><span class="i-moon"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg></span></button></li>
+    </ul>
+  </nav>
+</header>
+<main id="main"><header id="title-block-header" class="quarto-title-block"></header>
+<div class="page">
+<div class="project-nav">
+<p><a href="../../projects/mailroom-ml.html"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-book-open"></use></svg>Case study</a> <a href="../../projects/mailroom-ml/report.html" aria-current="page"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-file-text"></use></svg>Technical report</a> <a href="../../projects/mailroom-ml/appendix.html"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-file-text"></use></svg>Appendix</a> <a href="https://github.com/LLM-Mailroom-Services/mailroom-ml"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-code"></use></svg>Code</a></p>
+</div>
+<h1 class="page-title" id="mailroom-ml-technical-report"><span translate="no">Mailroom-ML</span>: technical report</h1>
+<p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">ModernBERT ingest classifier</span><span class="seg"> <span class="sep">·</span> training, calibration, routing</span></span></span></span></p>
+<div class="caveat">
+<p><strong>Historical report through M9b.</strong> “Final run” on this page means the four-epoch M9b run in this original comparison, not the current model release. The later M9c release has different accuracy, calibration, routing and release-gate results; see the <a href="../../projects/mailroom-ml.html">updated case study</a>. The tables and figures below retain their original experiment scope.</p>
+</div>
+<nav class="page-toc" aria-label="On this page"><p class="toc-label">On this page</p><ul><li><a href="#summary">Summary</a></li><li><a href="#system-and-data">System and data</a></li><li><a href="#iteration-history">Iteration history</a></li><li><a href="#results">Results</a></li><li><a href="#figures">Figures</a></li><li><a href="#reproducibility">Reproducibility</a></li><li><a href="#engineering-quality">Engineering quality</a></li><li><a href="#limitations-and-next-steps">Limitations and next steps</a></li></ul></nav>
+<h2 id="summary">Summary</h2>
+<p><span translate="no">Mailroom-ML</span> trains a hierarchical ModernBERT-base classifier for legal and insurance documents. It has one document-type head and one subclass head per type. Its job is to give a calibrated answer and a routing decision: either “this is safe to accept” or “send it to the LLM sorter”.</p>
+<p>On the final run, scored on the 323-document test split (541 windows), document-type accuracy is 0.9505 and window ECE is 0.0152. Under the routing gate, 74.3% of documents take the fast path, meaning they are handled without an LLM call. The fast-path and coverage numbers are optimistic, because the sweep that supports the 0.97 routing cutoff and the decode sweep both ran on this same split (see Routing and selective risk). Three of four acceptance gates are met. Contract subclass F1 is 0.162 against a floor of 0.20, so the subclass heads are not ready to act without the LLM.</p>
+<p>Numbers on this page labelled “test split” come from those 323 documents. The split was kept out of training, out of checkpoint selection (done on validation) and out of calibration fitting. It is not untouched, though. I used it to compare runs, to run the selective-risk sweep that supports the 0.97 cutoff, and to run the decode sweep. The 0.97 value itself is a preset in the project’s config, and the sweep recommended the same value. I name the project’s runs as follows: Run 3 is an early two-epoch run, Arm A and Arm B are two comparison runs (a one-epoch smoke run and a three-epoch run), and M9b is the final four-epoch run. The six figures are from Arm B, not from the final run. Where the two differ I say so.</p>
+<h2 id="system-and-data">System and data</h2>
+<h3 id="stages-and-modules">Stages and modules</h3>
+<table class="caption-top stack" role="table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Stage</th>
+<th role="columnheader">What it does</th>
+<th role="columnheader">Module</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Stage">Configuration</td>
+<td role="cell" data-label="What it does">One file holds the pinned data revisions, taxonomy, window sizes and routing thresholds that every other module imports</td>
+<td role="cell" data-label="Module"><code translate="no">src/</code><wbr><code translate="no">mailroom_</code><wbr><code translate="no">ml/</code><wbr><code translate="no">config.</code><wbr><code translate="no">py</code></td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Stage">Normalisation</td>
+<td role="cell" data-label="What it does">A deterministic text clerk that runs before training and before inference, so the two see the same bytes</td>
+<td role="cell" data-label="Module"><code translate="no">src/</code><wbr><code translate="no">mailroom_</code><wbr><code translate="no">ml/</code><wbr><code translate="no">normalize.</code><wbr><code translate="no">py</code></td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Stage">Windowing</td>
+<td role="cell" data-label="What it does">Token-level windows of 8,192 tokens with 512 tokens of overlap, plurality vote across windows</td>
+<td role="cell" data-label="Module"><code translate="no">src/</code><wbr><code translate="no">mailroom_</code><wbr><code translate="no">ml/</code><wbr><code translate="no">windows.</code><wbr><code translate="no">py</code></td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Stage">Dataset build</td>
+<td role="cell" data-label="What it does">Stages the training set, splits it, and runs the leak audits</td>
+<td role="cell" data-label="Module"><code translate="no">src/</code><wbr><code translate="no">mailroom_</code><wbr><code translate="no">ml/</code><wbr><code translate="no">dataset.</code><wbr><code translate="no">py</code></td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Stage">Provenance</td>
+<td role="cell" data-label="What it does">sha256 helpers and a byte-deterministic build manifest</td>
+<td role="cell" data-label="Module"><code translate="no">src/</code><wbr><code translate="no">mailroom_</code><wbr><code translate="no">ml/</code><wbr><code translate="no">provenance.</code><wbr><code translate="no">py</code></td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Stage">Training</td>
+<td role="cell" data-label="What it does">PyTorch training with checkpoint selection on validation</td>
+<td role="cell" data-label="Module"><code translate="no">training/</code><wbr><code translate="no">train/</code><wbr><code translate="no">train_</code><wbr><code translate="no">modernbert.</code><wbr><code translate="no">py</code></td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Stage">Calibration</td>
+<td role="cell" data-label="What it does">Per-head temperature scaling, ECE, Wilson bounds, selective-risk sweep</td>
+<td role="cell" data-label="Module"><code translate="no">src/</code><wbr><code translate="no">mailroom_</code><wbr><code translate="no">ml/</code><wbr><code translate="no">calibration.</code><wbr><code translate="no">py</code></td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Stage">Out-of-distribution</td>
+<td role="cell" data-label="What it does">Energy probe on the document-type logits, fit on validation</td>
+<td role="cell" data-label="Module"><code translate="no">src/</code><wbr><code translate="no">mailroom_</code><wbr><code translate="no">ml/</code><wbr><code translate="no">ood.</code><wbr><code translate="no">py</code></td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Stage">Routing</td>
+<td role="cell" data-label="What it does">Fast-path gate over calibrated confidence, agreement and margin</td>
+<td role="cell" data-label="Module"><code translate="no">src/</code><wbr><code translate="no">mailroom_</code><wbr><code translate="no">ml/</code><wbr><code translate="no">routing.</code><wbr><code translate="no">py</code></td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Stage">Evaluation</td>
+<td role="cell" data-label="What it does">Test-split scoring, cohorts, selective risk, paired bootstrap comparison</td>
+<td role="cell" data-label="Module"><code translate="no">training/</code><wbr><code translate="no">eval/</code><wbr><code translate="no">eval_</code><wbr><code translate="no">modernbert.</code><wbr><code translate="no">py</code>, <code translate="no">training/</code><wbr><code translate="no">eval/</code><wbr><code translate="no">compare_</code><wbr><code translate="no">runs.</code><wbr><code translate="no">py</code></td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Stage">Deployment</td>
+<td role="cell" data-label="What it does">ONNX export, parity check, Modal train and serve apps</td>
+<td role="cell" data-label="Module"><code translate="no">deploy/</code><wbr><code translate="no">onnx_</code><wbr><code translate="no">export.</code><wbr><code translate="no">py</code>, <code translate="no">deploy/</code><wbr><code translate="no">onnx_</code><wbr><code translate="no">parity_</code><wbr><code translate="no">check.</code><wbr><code translate="no">py</code>, <code translate="no">deploy/</code><wbr><code translate="no">modal_</code><wbr><code translate="no">app.</code><wbr><code translate="no">py</code>, <code translate="no">deploy/</code><wbr><code translate="no">serve_</code><wbr><code translate="no">app.</code><wbr><code translate="no">py</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="data">Data</h3>
+<p>The corpus has 3,302 documents in 55 document-type by subclass strata. The test split holds 323 of them, and the other 2,979 are split 90/10 into train and validation (2,680 and 299 documents; 5,068 windows in total). Splits are stratified by document type with a fixed seed. There are five trained document types: contract, merger agreement, corporate record, correspondence and insurance claim. A sixth label, <code translate="no">unknown</code>, exists only at inference as an abstention. The corpus was built from public sources; <a href="../../projects/digital-mailroom.html">the <span translate="no">Digital-Mailroom</span> case study</a> describes how.</p>
+<p>The test split contains 60 contracts, 47 corporate records, 85 pieces of correspondence, 114 insurance claims and 17 merger agreements. Several subclass cells have only a handful of examples, which limits what the subclass numbers can show.</p>
+<h3 id="data-lineage">Data lineage</h3>
+<p>Every source in the build is pinned to an exact revision, never a floating tip. The build manifest records the source revision, split rule, label-normalisation rules, and leak-audit counts. It contains no timestamps, so rebuilding from the same inputs gives the same bytes, and the publish step checks each file’s sha256 against what was uploaded. A test module covers the provenance code.</p>
+<h2 id="iteration-history">Iteration history</h2>
+<div class="timeline">
+<ul>
+<li><strong>Run 3</strong> — Two epochs, class weights, leak-fixed and clerk-normalised data. <em>Test-split document-type accuracy 0.8947, window ECE 0.0203. Contract and correspondence heads close to useless.</em></li>
+<li><strong>Arm A</strong> — One epoch with document-type loss weight 0.50, a short smoke run. <em>Accuracy 0.8638; under-trained.</em></li>
+<li><strong>Arm B</strong> — Three epochs, document-type loss weight 0.65. <em>Accuracy 0.9505, window ECE 0.0259, subclass accuracy given a correct type 0.5831. Chosen as the candidate release.</em></li>
+<li><strong>Final run (M9b)</strong> — Four epochs, same loss weight, logit-adjusted subclass loss with no class weights. <em>Accuracy 0.9505, ECE 0.0152, subclass accuracy 0.6287, fast-path rate 0.743 (up from 0.303). Contract F1 rose from 0.020 to 0.162; merger agreement fell from 0.238 to 0.000.</em></li>
+<li><strong>Decode sweep</strong> — Four values of a decode-time prior adjustment on the finished checkpoint. <em>Best contract F1 0.170. No setting reached 0.20, so no retrain on that recipe. The adjustment did lift the other heads: merger-agreement F1 rose from 0 to about 0.16 and correspondence F1 from 0.351 to between 0.41 and 0.44.</em></li>
+</ul>
+</div>
+<p>The early lesson came before Run 3. An earlier build used the filename as a fallback title. In that data, 42.8% of filenames carried the subclass name, and the insurance subclass F1 was a suspicious 1.0. I removed the fallback, republished the training set, and added a check to the build that fails if a filename-shaped title comes back.</p>
+<h2 id="results">Results</h2>
+<h3 id="final-run-test-split-323-documents-541-windows">Final run, test split (323 documents, 541 windows)</h3>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Document-type accuracy</td>
+<td>0.9505 (307 of 323)</td>
+</tr>
+<tr class="even">
+<td>Subclass accuracy, document type correct</td>
+<td>0.6287 (193 of 307)</td>
+</tr>
+<tr class="odd">
+<td>Window ECE, document type, calibrated</td>
+<td>0.0152</td>
+</tr>
+<tr class="even">
+<td>Window ECE, banded</td>
+<td>0.0682</td>
+</tr>
+<tr class="odd">
+<td>Fast-path rate (documents)</td>
+<td>0.743 (240 of 323)</td>
+</tr>
+<tr class="even">
+<td>Out-of-distribution flag rate</td>
+<td>0.0402 (13 of 323)</td>
+</tr>
+<tr class="odd">
+<td>Single-window documents (274) accuracy</td>
+<td>0.9489</td>
+</tr>
+<tr class="even">
+<td>Multi-window documents (49) accuracy</td>
+<td>0.9592</td>
+</tr>
+<tr class="odd">
+<td>Scoring latency, L4 GPU, PyTorch</td>
+<td>0.575 s per document</td>
+</tr>
+</tbody>
+</table>
+<h3 id="run-comparison-test-split">Run comparison, test split</h3>
+<table class="caption-top stack" role="table">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Run</th>
+<th style="text-align: right;" role="columnheader">Epochs</th>
+<th style="text-align: right;" role="columnheader">Doc-type acc.</th>
+<th style="text-align: right;" role="columnheader">Subclass acc. (type correct)</th>
+<th style="text-align: right;" role="columnheader">Window ECE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Run">Run 3</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Epochs">2</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Doc-type acc.">0.8947</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Subclass acc. (type correct)">0.526</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Window ECE">0.0203</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Run">Arm A</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Epochs">1</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Doc-type acc.">0.8638</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Subclass acc. (type correct)">0.4839</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Window ECE">—</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Run">Arm B</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Epochs">3</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Doc-type acc.">0.9505</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Subclass acc. (type correct)">0.5831</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Window ECE">0.0259</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Run">Final (M9b)</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Epochs">4</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Doc-type acc.">0.9505</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Subclass acc. (type correct)">0.6287</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Window ECE">0.0152</td>
+</tr>
+</tbody>
+</table>
+<p>On the 323 paired documents, the paired bootstrap gives a document-type difference of exactly 0.0000 between the final run and Arm B (all differences on this page are final minus Arm B), so the accuracy did not change. What changed is calibration and how many documents clear the gate. The fast-path rate rose by 0.44 (0.743 against 0.303), with a 95% interval of 0.38 to 0.50, which excludes zero. The comparison tool prints the opposite order, Arm B minus final, so its interval reads -0.50 to -0.38.</p>
+<h3 id="per-head-macro-f1-test-split">Per-head macro-F1, test split</h3>
+<figure class="chart chart-dumbbell"><figcaption class="chart-title" id="chart-evidence-1-title" tabindex="-1">Subclass macro-F1 for each head: Arm B run against the final run (test split)</figcaption><ul class="chart-legend"><li><span class="key c1s"></span>Arm B</li><li><span class="key c1"></span>Final</li></ul><div class="chart-body" tabindex="0" role="group" aria-label="Subclass macro-F1 for each head: Arm B run against the final run (test split), scrollable"><svg translate="no" viewbox="0 0 640 238" width="640" height="238" role="group" aria-label="Subclass macro-F1 for each head: Arm B run against the final run (test split): Contract 0.0195 to 0.162; Corporate record 0.2485 to 0.904; Correspondence 0.1289 to 0.351; Insurance claim 0.9889 to 1; Merger agreement 0.2381 to 0. Full values in the table below."><line class="grid" x1="254" y1="10" x2="254" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="254" y="228" text-anchor="middle">0</text><line class="grid" x1="320" y1="10" x2="320" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="320" y="228" text-anchor="middle">0.2</text><line class="grid" x1="386" y1="10" x2="386" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="386" y="228" text-anchor="middle">0.4</text><line class="grid" x1="452" y1="10" x2="452" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="452" y="228" text-anchor="middle">0.6</text><line class="grid" x1="518" y1="10" x2="518" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="518" y="228" text-anchor="middle">0.8</text><line class="grid" x1="584" y1="10" x2="584" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="584" y="228" text-anchor="middle">1</text><g class="mark" tabindex="0" role="img" aria-label="Contract: 0.0195 → 0.162" data-tip-value="0.0195 → 0.162" data-tip-label="Contract" data-source-row="1"><rect class="hit" x="0" y="10" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="34.5" text-anchor="end">Contract</text><line class="link" x1="260.4" y1="30" x2="307.5" y2="30" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="260.4" cy="30" r="5" fill="#6cb2bb" stroke="#ffffff" stroke-width="2"></circle><circle class="dot c1" cx="307.5" cy="30" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="317.5" y="34.5" text-anchor="start">0.162</text></g><g class="mark" tabindex="0" role="img" aria-label="Corporate record: 0.2485 → 0.904" data-tip-value="0.2485 → 0.904" data-tip-label="Corporate record" data-source-row="2"><rect class="hit" x="0" y="50" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="74.5" text-anchor="end">Corporate record</text><line class="link" x1="336" y1="70" x2="552.3" y2="70" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="336" cy="70" r="5" fill="#6cb2bb" stroke="#ffffff" stroke-width="2"></circle><circle class="dot c1" cx="552.3" cy="70" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="562.3" y="74.5" text-anchor="start">0.904</text></g><g class="mark" tabindex="0" role="img" aria-label="Correspondence: 0.1289 → 0.351" data-tip-value="0.1289 → 0.351" data-tip-label="Correspondence" data-source-row="3"><rect class="hit" x="0" y="90" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="114.5" text-anchor="end">Correspondence</text><line class="link" x1="296.5" y1="110" x2="369.8" y2="110" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="296.5" cy="110" r="5" fill="#6cb2bb" stroke="#ffffff" stroke-width="2"></circle><circle class="dot c1" cx="369.8" cy="110" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="379.8" y="114.5" text-anchor="start">0.351</text></g><g class="mark" tabindex="0" role="img" aria-label="Insurance claim: 0.9889 → 1" data-tip-value="0.9889 → 1" data-tip-label="Insurance claim" data-source-row="4"><rect class="hit" x="0" y="130" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="154.5" text-anchor="end">Insurance claim</text><line class="link" x1="580.3" y1="150" x2="584" y2="150" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="580.3" cy="150" r="5" fill="#6cb2bb" stroke="#ffffff" stroke-width="2"></circle><circle class="dot c1" cx="584" cy="150" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="594" y="154.5" text-anchor="start">1</text></g><g class="mark" tabindex="0" role="img" aria-label="Merger agreement: 0.2381 → 0" data-tip-value="0.2381 → 0" data-tip-label="Merger agreement" data-source-row="5"><rect class="hit" x="0" y="170" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="194.5" text-anchor="end">Merger agreement</text><line class="link" x1="332.6" y1="190" x2="254" y2="190" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="332.6" cy="190" r="5" fill="#6cb2bb" stroke="#ffffff" stroke-width="2"></circle><circle class="dot c1" cx="254" cy="190" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="244" y="194.5" text-anchor="end">0</text></g></svg></div><template class="chart-narrow"><svg translate="no" class="chart-narrow" viewbox="0 0 256 328" width="256" height="328" role="group" aria-label="Subclass macro-F1 for each head: Arm B run against the final run (test split): Contract 0.0195 to 0.162; Corporate record 0.2485 to 0.904; Correspondence 0.1289 to 0.351; Insurance claim 0.9889 to 1; Merger agreement 0.2381 to 0. Full values in the table below."><line class="grid" x1="52" y1="10" x2="52" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="52" y="318" text-anchor="middle">0</text><line class="grid" x1="82" y1="10" x2="82" y2="300" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="113" y1="10" x2="113" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="113" y="318" text-anchor="middle">0.4</text><line class="grid" x1="143" y1="10" x2="143" y2="300" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="174" y1="10" x2="174" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="174" y="318" text-anchor="middle">0.8</text><line class="grid" x1="205" y1="10" x2="205" y2="300" fill="none" stroke="#e2e8eb"></line><g class="mark" tabindex="0" role="img" aria-label="Contract: 0.0195 → 0.162" data-tip-value="0.0195 → 0.162" data-tip-label="Contract" data-source-row="1"><rect class="hit" x="0" y="10" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="23" text-anchor="start">Contract</text><line class="link" x1="54" y1="48" x2="76" y2="48" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="54" cy="48" r="5" fill="#6cb2bb" stroke="#ffffff" stroke-width="2"></circle><circle class="dot c1" cx="76" cy="48" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="86" y="53" text-anchor="start">0.162</text></g><g class="mark" tabindex="0" role="img" aria-label="Corporate record: 0.2485 → 0.904" data-tip-value="0.2485 → 0.904" data-tip-label="Corporate record" data-source-row="2"><rect class="hit" x="0" y="68" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="81" text-anchor="start">Corporate record</text><line class="link" x1="90" y1="106" x2="190" y2="106" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="90" cy="106" r="5" fill="#6cb2bb" stroke="#ffffff" stroke-width="2"></circle><circle class="dot c1" cx="190" cy="106" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="200" y="111" text-anchor="start">0.904</text></g><g class="mark" tabindex="0" role="img" aria-label="Correspondence: 0.1289 → 0.351" data-tip-value="0.1289 → 0.351" data-tip-label="Correspondence" data-source-row="3"><rect class="hit" x="0" y="126" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="139" text-anchor="start">Correspondence</text><line class="link" x1="71" y1="164" x2="105" y2="164" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="71" cy="164" r="5" fill="#6cb2bb" stroke="#ffffff" stroke-width="2"></circle><circle class="dot c1" cx="105" cy="164" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="115" y="169" text-anchor="start">0.351</text></g><g class="mark" tabindex="0" role="img" aria-label="Insurance claim: 0.9889 → 1" data-tip-value="0.9889 → 1" data-tip-label="Insurance claim" data-source-row="4"><rect class="hit" x="0" y="184" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="197" text-anchor="start">Insurance claim</text><line class="link" x1="203" y1="222" x2="205" y2="222" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="203" cy="222" r="5" fill="#6cb2bb" stroke="#ffffff" stroke-width="2"></circle><circle class="dot c1" cx="205" cy="222" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="215" y="227" text-anchor="start">1</text></g><g class="mark" tabindex="0" role="img" aria-label="Merger agreement: 0.2381 → 0" data-tip-value="0.2381 → 0" data-tip-label="Merger agreement" data-source-row="5"><rect class="hit" x="0" y="242" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="255" text-anchor="start">Merger agreement</text><line class="link" x1="88" y1="280" x2="52" y2="280" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="88" cy="280" r="5" fill="#6cb2bb" stroke="#ffffff" stroke-width="2"></circle><circle class="dot c1" cx="52" cy="280" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="42" y="285" text-anchor="end">0</text></g></svg></template><p class="chart-tools"><a href="#chart-evidence-1-data" aria-label="View exact values for Subclass macro-F1 for each head: Arm B run against the final run (test split)">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
+<table id="chart-evidence-1-data" class="chart-source caption-top" tabindex="-1" aria-labelledby="chart-evidence-1-title">
+<thead>
+<tr class="header">
+<th>Head</th>
+<th style="text-align: right;">Arm B</th>
+<th style="text-align: right;">Final</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Contract</td>
+<td style="text-align: right;">0.0195</td>
+<td style="text-align: right;">0.162</td>
+</tr>
+<tr class="even">
+<td>Corporate record</td>
+<td style="text-align: right;">0.2485</td>
+<td style="text-align: right;">0.904</td>
+</tr>
+<tr class="odd">
+<td>Correspondence</td>
+<td style="text-align: right;">0.1289</td>
+<td style="text-align: right;">0.351</td>
+</tr>
+<tr class="even">
+<td>Insurance claim</td>
+<td style="text-align: right;">0.9889</td>
+<td style="text-align: right;">1.000</td>
+</tr>
+<tr class="odd">
+<td>Merger agreement</td>
+<td style="text-align: right;">0.2381</td>
+<td style="text-align: right;">0.000</td>
+</tr>
+</tbody>
+</table>
+<p class="chart-return"><a href="#chart-evidence-1-title" aria-label="Return to chart: Subclass macro-F1 for each head: Arm B run against the final run (test split)">Return to chart</a></p>
+<p>The insurance score is high because that class is templated and has only six subclasses. Given the earlier leak, I treat a 1.000 as a prompt to keep looking, not as evidence of general skill. At the default decode, the merger-agreement result is a collapse: all 17 test merger agreements were assigned to one rare subclass that had 13 training windows, against 450 for the largest. Contract errors are different. The model spreads its answers over many subclasses and gets 14 of 53 right where the type was right, and services and supply contracts, with real support in training, are never recovered.</p>
+<h3 id="acceptance-gates-test-split">Acceptance gates, test split</h3>
+<table class="caption-top stack" role="table">
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Gate</th>
+<th style="text-align: right;" role="columnheader">Result</th>
+<th style="text-align: right;" role="columnheader">Threshold</th>
+<th role="columnheader">Status</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Gate">Document-type accuracy</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Result">0.9505</td>
+<td style="text-align: right;" role="cell" data-label="Threshold">at least 0.89</td>
+<td role="cell" data-label="Status">met</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Gate">Window ECE</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Result">0.0152</td>
+<td style="text-align: right;" role="cell" data-label="Threshold">at most 0.05</td>
+<td role="cell" data-label="Status">met</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Gate">Correspondence macro-F1</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Result">0.351</td>
+<td style="text-align: right;" role="cell" data-label="Threshold">at least 0.25</td>
+<td role="cell" data-label="Status">met</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Gate">Contract macro-F1</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Result">0.162</td>
+<td style="text-align: right;" role="cell" data-label="Threshold">at least 0.20</td>
+<td role="cell" data-label="Status">not met</td>
+</tr>
+</tbody>
+</table>
+<h3 id="routing-and-selective-risk">Routing and selective risk</h3>
+<p>The selective-risk sweep looks for the lowest confidence cutoff whose accepted set has a Wilson error bound within a 2% budget and a band calibration error under 0.05, with at least 30 observations. Lower cutoffs (0.87 to 0.96) met the error budget but failed the calibration check. On the final run it picks 0.97, accepts about 80% of windows (431 of 541) and reports a Wilson upper bound of 0.013 on the window error (1 miss in 431). That is a window-level figure. At the document level, I counted the per-document rows in the evaluation file: of the 240 documents on the fast path, none had the wrong document type, and 82 had the wrong subclass. Subclass labels on the fast path are therefore not reliable, and I treat the fast path as a document-type decision only.</p>
+<div class="caveat">
+<p><strong>Heads up.</strong> That sweep ran over the test-split windows themselves, and so did the decode sweep. The gate’s 0.97 confidence cutoff is a preset in the config (inherited from an earlier pipeline’s confidence bands), and the sweep landed on the same value. So the sweep describes the operating point; it is not an independent validation of the cutoff, and the 74.3% fast-path rate and the 0.013 error bound are optimistic. The evaluation tool refuses to write routing thresholds from any pool containing test documents, so shipped thresholds are fit on the validation split.</p>
+</div>
+<h3 id="serving">Serving</h3>
+<p>I tested the ONNX path on the earlier Run 3 checkpoint, on an Apple M2 CPU. The fp32 export matched PyTorch within 4.25e-06 per head, against a gate of 1e-4. The int8 variant agreed on only 0.8, 0.2 and 0.6 of predictions for three heads, so I rejected it as the default and serve fp32. CPU p50 latency in fp32 was 75 ms at 64 tokens, 308 ms at 256 tokens and 1.63 s at 1,024 tokens. A bug I found in that work: the bundled tokenizer padded every window to 8,192 tokens and silently truncated longer documents. The loader now disables both. Warm latency for a short document dropped to about 0.03 s. I did not export ONNX for the final run, so these timings describe the earlier checkpoint.</p>
+<h3 id="cost">Cost</h3>
+<p>Training cost on Modal was estimated at about $6.0 for three epochs and $7.79 for four. A scoring pass over the 323 test documents on an L4 cost about $0.04.</p>
+<h2 id="figures">Figures</h2>
+<p>All six figures come from the earlier 3-epoch Arm B run. Its document-type accuracy matches the final run, but its calibration and fast-path numbers do not.</p>
+<p>On narrow screens, scroll each chart sideways to read its labels.</p>
+<div class="chart-scroll" tabindex="0" role="region" aria-label="Confusion matrix; scroll sideways to see the full chart">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/confusion.svg" class="fig" loading="lazy" decoding="async" alt="Confusion matrix for the 323 test-split documents. Insurance claims and merger agreements are all correct. Contracts 88% correct, mostly misrouted to corporate record. Corporate records 89% correct. Correspondence 95% correct." width="760" height="596"></p>
+<figcaption>Which type each test-split document was routed to, from the earlier 3-epoch Arm B run.</figcaption>
+</figure>
+</div>
+</div>
+<div class="chart-scroll" tabindex="0" role="region" aria-label="Recall by document type; scroll sideways to see the full chart">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/doc_type_recall.svg" class="fig" loading="lazy" decoding="async" alt="Grouped bars of recall per document type for three runs. Contract recall is 0.83, 0.68 and 0.88; corporate record 0.57, 0.81 and 0.89; correspondence 0.95, 0.88 and 0.95; insurance claim and merger agreement near 1.0 throughout." width="760" height="360"></p>
+<figcaption>Recall per document type for Run 3, Arm A and Arm B, from the earlier 3-epoch Arm B run and its predecessors.</figcaption>
+</figure>
+</div>
+</div>
+<div class="chart-scroll" tabindex="0" role="region" aria-label="Calibration error by head; scroll sideways to see the full chart">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/head_ece.svg" class="fig" loading="lazy" decoding="async" alt="Bar chart of expected calibration error per head with a line at 0.05. Document type 0.020, contract 0.033, corporate record 0.071, insurance claim 0.003, merger agreement 0.108 and correspondence 0.138; correspondence, corporate record and merger agreement sit above the line." width="760" height="360"></p>
+<figcaption>Calibration error for each head, from the earlier 3-epoch Arm B run.</figcaption>
+</figure>
+</div>
+</div>
+<div class="chart-scroll" tabindex="0" role="region" aria-label="Accuracy and coverage by confidence; scroll sideways to see the full chart">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/selective_risk.svg" class="fig" loading="lazy" decoding="async" alt="Line chart over confidence thresholds from 0.60 to 0.90 showing accuracy of accepted windows rising and coverage falling, with a Wilson lower bound. The pick at 0.90 accepts 87% of windows at 99.4% accuracy." width="760" height="340"></p>
+<figcaption>Accuracy of accepted windows against share accepted as the confidence cutoff changes, from the earlier 3-epoch Arm B run.</figcaption>
+</figure>
+</div>
+</div>
+<div class="chart-scroll" tabindex="0" role="region" aria-label="Accuracy by window count; scroll sideways to see the full chart">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/accuracy_by_windows.svg" class="fig" loading="lazy" decoding="async" alt="Bar chart of document-type accuracy by window count: 94.9% for single-window documents (274), 92.0% for 2 to 3 windows (25), 100% for 4 to 8 (9) and 100% for 9 or more (15)." width="760" height="360"></p>
+<figcaption>Document-type accuracy by number of 8k-token windows, from the earlier 3-epoch Arm B run.</figcaption>
+</figure>
+</div>
+</div>
+<div class="chart-scroll" tabindex="0" role="region" aria-label="Subclass accuracy and collapse; scroll sideways to see the full chart">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img src="figures/subclass_collapse.svg" class="fig" loading="lazy" decoding="async" alt="Bar chart per document type with subclass accuracy and the share of predictions on one subclass, plus a 0.75 gate line. Contract subclass accuracy is 0.04 and corporate record 0.45; insurance claim is 0.99." width="760" height="376"></p>
+<figcaption>Subclass accuracy and the collapse signal for each head, from the earlier 3-epoch Arm B run.</figcaption>
+</figure>
+</div>
+</div>
+<h2 id="reproducibility">Reproducibility</h2>
+<p>The project uses <code translate="no">uv</code> with a lockfile, and the pins live in <code translate="no">pyproject.toml</code> and <code translate="no">uv.lock</code>. The core test suite needs neither torch, onnxruntime nor Modal.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre translate="no" class="sourceCode sh code-with-copy"><code translate="no" class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/LLM-Mailroom-Services/mailroom-ml.git</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> mailroom-ml</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync <span class="at">--extra</span> dev</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run pytest <span class="at">-m</span> <span class="st">"not fullcorpus"</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run ruff check src tests training deploy</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><span class="cc-copy">Copy</span><span class="cc-done">Copied</span></button></div>
+<p>Training and evaluation commands, from the README. The training command is the README’s example, which uses three epochs. It is not the command of the final run, whose exact command I could not find recorded. The final run (M9b) trained for four epochs with no class weights, a separate learning rate for the subclass heads and a logit-adjusted subclass loss; the repository’s <code translate="no">training/run_m9a_local.sh --arm=m9b</code> sets <code translate="no">--weight-mode none --subclass-head-lr 1e-3 --subclass-logit-adjust 1.0</code> for these.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre translate="no" class="sourceCode sh code-with-copy"><code translate="no" class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync <span class="at">--extra</span> train</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python training/train/train_modernbert.py <span class="dt">\</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--epochs</span> 3 <span class="at">--select-on-subclass</span> <span class="dt">\</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--label-smoothing</span> 0.05 <span class="at">--subclass-label-smoothing</span> 0.0 <span class="dt">\</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--input-construction</span> v1</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python training/eval/eval_modernbert.py <span class="dt">\</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">--checkpoint</span> artifacts/pytorch/model <span class="at">--sample</span> 0 <span class="at">--json</span> <span class="at">--selective-risk</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python training/eval/compare_runs.py <span class="at">--a</span> <span class="op">&lt;</span>run_a.json<span class="op">&gt;</span> --b <span class="op">&lt;</span>run_b.json<span class="op">&gt;</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><span class="cc-copy">Copy</span><span class="cc-done">Copied</span></button></div>
+<p>Seeds and pins: every split and shuffle uses seed 42; the final run’s recorded settings were 4 epochs, batch 4 with 8 gradient-accumulation steps, learning rate 2e-5, subclass head learning rate 1e-3, label smoothing 0.05, and maximum length 8,192. The paired bootstrap uses 2,000 resamples at seed 42. Data sources are pinned to revisions in <code translate="no">src/mailroom_ml/config.py</code>. Cloud training needs a Hugging Face token and a Modal account and is gated on an explicit budget flag.</p>
+<h2 id="engineering-quality">Engineering quality</h2>
+<ul>
+<li>485 test functions in 33 test files, plus a shared <code translate="no">conftest.py</code>, covering calibration, windowing, routing, provenance, OOD, dataset build, evaluation CLI, training and deployment code.</li>
+<li>CI on pushes to <code translate="no">main</code> and on pull requests: <code translate="no">ruff</code> and <code translate="no">pytest -m "not fullcorpus"</code>, with strict markers.</li>
+<li>Deploy-layer tests skip themselves when heavy extras are missing and never touch the network.</li>
+<li>Failure behaviour is explicit: if the model is missing, fails to load, or has a label mismatch, the document goes to the LLM path instead of getting a guess. Flagged out-of-distribution documents fail the fast path, and so do catch-all <code translate="no">other</code> predictions and subclasses with fewer than 5 training rows.</li>
+<li>A non-smoke Modal run exports ONNX and runs the parity check, and promotes the checkpoint only if both pass.</li>
+</ul>
+<h2 id="limitations-and-next-steps">Limitations and next steps</h2>
+<ul>
+<li>The test split is small. With 323 documents, and single digits in many subclass cells, subclass F1 is noisy.</li>
+<li>The gate cutoff (0.97) is a config preset that the sweep over the test windows then agreed with, so it needs an independent check on fresh data.</li>
+<li>Contract and merger-agreement subclass heads are not fit for acting alone. Contract families such as services and supply are never recovered, and the merger head collapses onto a rare class.</li>
+<li>Insurance claims come largely from synthetic or rendered sources and are very regular. Real claims will be messier.</li>
+<li>The ONNX timings are from an earlier checkpoint on a laptop CPU. The final run was not re-exported.</li>
+<li>The next step is more training data for the contract families that fail, then one training run with a gentler prior correction. More epochs on the current recipe will not help, because validation contract F1 had already flattened.</li>
+<li><a href="../../projects/mailroom-reloaded.html"><span translate="no">Mailroom Reloaded</span></a> uses this model as its <code translate="no">bert_primary</code> stage, which will show how the gate behaves inside a full pipeline.</li>
+</ul>
+<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../../projects/digital-mailroom.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">Digital-Mailroom</span></span></span></a><a class="pager-next" href="../../projects/mailroom-reloaded.html" rel="next"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">Mailroom Reloaded</span></span></span></a></nav>
+</div>
+
+</main>
+<footer class="site-footer">
+  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
+  <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
+</footer>
+<script src="../../assets/js/site.js?v=9124684d89" defer=""></script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
+
+<script>
+  // Theme toggle: shown only once this script runs; switches to the opposite of what is currently shown and remembers the choice.
+  // Print button: opens the browser print dialog.
+  (function () {
+    var root = document.documentElement;
+    /** Return a nonempty data-theme value, or the system's dark/light preference. */
+    function current() {
+      var set = root.getAttribute("data-theme");
+      if (set) return set;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    /** Set the button's accessible label and icon to offer the opposite theme. */
+    function label(btn) {
+      var dark = current() === "dark";
+      btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+      btn.setAttribute("data-mode", dark ? "dark" : "light");
+      // The hidden attribute, not CSS, picks the icon, so only one shows even without styles.css.
+      var sun = btn.querySelector && btn.querySelector(".i-sun");
+      var moon = btn.querySelector && btn.querySelector(".i-moon");
+      if (sun && moon) { sun.hidden = !dark; moon.hidden = dark; }
+    }
+    var toggle = document.querySelector(".theme-toggle");
+    var themeCleanup = null;
+    if (toggle) {
+      // Its list item is rendered hidden so there is no dead control (or stray bullet) without JavaScript; shown once it can work.
+      if (toggle.parentNode) toggle.parentNode.hidden = false;
+      toggle.hidden = false;
+      label(toggle);
+      toggle.addEventListener("click", function () {
+        var next = current() === "dark" ? "light" : "dark";
+        var reduce = false;
+        try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+        if (!reduce) {
+          root.classList.add("theme-switching");
+          // Cancel any prior cleanup so a rapid second click keeps the full cross-fade.
+          if (themeCleanup !== null) window.clearTimeout(themeCleanup);
+          themeCleanup = window.setTimeout(function () {
+            themeCleanup = null;
+            root.classList.remove("theme-switching");
+          }, 320);
+        }
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        label(toggle);
+      });
+    }
+    var print = document.querySelector(".print-btn");
+    if (print) {
+      print.addEventListener("click", function (e) { e.preventDefault(); window.print(); });
+    }
+  })();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
+    tabsets.forEach(function(tabset) {
+      const tabby = new Tabby('#' + tabset.id);
+    });
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/exios66\.github\.io\/resume");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'light-border',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+
+
+
+
+</body></html>

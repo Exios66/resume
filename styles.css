@@ -1341,7 +1341,7 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
 .home .hero .actions { justify-content: flex-start; margin-top: 30px; }
 .home .contact { order: 1; justify-content: flex-start; gap: 4px 0; margin-top: 18px; }
 .home .hero > .gate { order: 2; }
-.home .chip { background: none; box-shadow: none; padding-inline: 0 14px; }
+.home .chip { max-width: 100%; padding-inline: 0 14px; white-space: normal; overflow-wrap: anywhere; background: none; box-shadow: none; }
 .home a.chip:is(:hover, :focus-visible) { background: none; box-shadow: none; text-decoration: underline; }
 
 .gate { margin: 48px 0 0; }
