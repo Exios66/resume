@@ -202,9 +202,13 @@ local function line(class, x1, y1, x2, y2, stroke)
     class, num(x1), num(y1), num(x2), num(y2), stroke)
 end
 
+-- The soft series (a dumbbell's "from" value) is a hollow ring, so before and after
+-- differ by shape as well as shade, including in forced colours and greyscale print.
 local function dot(color, cx, cy)
+  local fill, stroke = PAINT[color], PAINT.paper
+  if color == "c1s" then fill, stroke = PAINT.paper, PAINT.c1 end
   return string.format('<circle class="dot %s" cx="%s" cy="%s" r="%d" fill="%s" stroke="%s" stroke-width="2"/>',
-    color, num(cx), num(cy), R, PAINT[color], PAINT.paper)
+    color, num(cx), num(cy), R, fill, stroke)
 end
 
 local function hit(x, y, w, h)

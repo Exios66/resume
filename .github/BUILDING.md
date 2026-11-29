@@ -6,6 +6,17 @@ Notes for working on the source of this portfolio. For the human side, see the [
 
 `bash scripts/setup-agent.sh` synchronizes the pinned Python dependencies in `.venv`, installs the same Node Playwright version in the ignored root `node_modules/`, verifies Chromium, Firefox and WebKit launches for both clients, installs Quarto 1.10.19 in `.autoresearch-tools/` when needed, and writes `.autoresearch-tools/env.sh`. Playwright browsers use the user cache by default (`~/Library/Caches/ms-playwright` on macOS, `~/.cache/ms-playwright` on Linux), outside the worktree; set `PLAYWRIGHT_BROWSERS_PATH` before setup and validation to use another cache. Local dependencies are excluded from Quarto rendering and published resources.
 
+### Requirements
+
+| Need | Version | Where it comes from |
+| --- | --- | --- |
+| git, curl, bash | any recent | the host |
+| Python | 3.10+ | the host; packages are pinned in `requirements-test.txt` (pytest, playwright, pypdf) |
+| Node.js and npm | 18+ | the host; setup installs `playwright` at the Python client's version, and `hc.sh` installs `axe-core@4.10.2` into `.autoresearch-tools/` |
+| Quarto | 1.10.19 | setup downloads it when no matching copy is found |
+| Chromium, Firefox, WebKit | Playwright's revisions | setup downloads them into the Playwright cache |
+| Browser system libraries (Linux) | distribution packages | not installed by default. If a browser downloads but fails to launch, run `npx --no-install playwright install-deps chromium firefox webkit` as root, or rerun setup with `SETUP_INSTALL_BROWSER_DEPS=1` |
+
 Source `. .autoresearch-tools/env.sh` before rendering or auditing, then run `scripts/hillclimb/hc.sh doctor` (`All tools present.`). Setup is idempotent, probes the default locale, and sets `LC_ALL=C` for deterministic byte-based Lua pattern matching. An explicit `QUARTO` override must also be version 1.10.19.
 
 An interim portfolio site built with [Quarto](https://quarto.org/). GitHub Pages serves it straight from `docs/`, with no GitHub Actions. Live at <https://exios66.github.io/resume/>.

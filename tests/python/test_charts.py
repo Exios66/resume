@@ -20,6 +20,8 @@ PAGES = {
     "projects/rvl-cdip-classifier.html": 1,
     "projects/mapreduce-reloaded.html": 5,
     "projects/langtons-ant.html": 1,
+    "projects/psychometric-digital-twin/report.html": 2,
+    "projects/neuron-atlas.html": 1,
 }
 FIGURE = re.compile(r'<figure class="chart chart-\w+">.*?</figure>', re.S)
 TABLE = re.compile(r"<table\b.*?</table>", re.S)

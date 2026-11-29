@@ -3,7 +3,7 @@ pagetitle: "Jack J. Burleson — Machine Learning · Data Science · AI Engineer
 description: "Portfolio of Jack J. Burleson: document-intelligence pipelines, transformer fine-tuning, LLM evaluation, and behavioral machine learning."
 ---
 
-::: {.page}
+::: {.page .home}
 
 ::: {.hero}
 <div class="name" role="heading" aria-level="1">Jack J. Burleson</div>

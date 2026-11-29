@@ -103,17 +103,19 @@ Version 2 improved DeepSeek (group 5.02, interpersonal 5.26) and made the others
 
 ### Per-tier results
 
-Group-score MAE by tier, with the best classical value and the persona runs:
+Group-score MAE by tier, with the best classical value and the persona runs. The chart draws each row from the demos tier to the transit tier; lower is better. The best-classical row is the lowest classical error at each tier, not one model: the neural net at demos (4.90) and Ridge at transit (4.49). The random forest drops by about a point and DeepSeek version 2 by 0.08, while DeepSeek version 1 and the 70B model end slightly higher than they started.
 
+::: {.chart kind="dumbbell" title="Group-score MAE from the demos tier to the transit tier (lower is better)" label="Run" from="demos" to="transit" from-name="Demos tier" to-name="Transit tier" min="4" max="6.5"}
 | Run | demos | employment | geo | transit |
 | --- | --- | --- | --- | --- |
-| Best classical | 4.90 | 4.65 | 4.68 | 4.49 |
+| Best classical (per-tier minimum) | 4.90 | 4.65 | 4.68 | 4.49 |
 | Random forest | 5.72 | 5.59 | 5.05 | 4.68 |
 | DeepSeek, v2 | 5.05 | 5.15 | 4.89 | 4.97 |
 | DeepSeek, v1 | 5.12 | 5.16 | 5.30 | 5.15 |
 | Llama 3.2 3B Instruct, v1 | 5.59 | 5.59 | 5.63 | 5.47 |
 | Llama 3.1 8B Instruct, v1 | 6.05 | 6.03 | 6.02 | 5.68 |
 | Llama 3.3 70B Instruct, v1 | 6.05 | 6.07 | 6.07 | 6.08 |
+:::
 
 ![Mean error by tier for the random forest and for DeepSeek version 2, averaging both subscales.](figures/mae-rf-vs-llm.jpg){.fig fig-alt="Grouped bar chart of mean absolute error by tier. The random forest falls from about 5.5 at demos to about 4.5 at transit. The LLM persona agent stays between about 5.0 and 5.5 and is higher than the forest at employment, geo and transit." width="100%"}
 
@@ -146,8 +148,9 @@ Factor analysis of the scored PRCA items supports treating the group and interpe
 
 ### Bias by group
 
-I sliced DeepSeek version 2's group-score error by group. These are descriptive MAE and signed-error gaps. I did not run formal association tests on the LLM exports.
+I sliced DeepSeek version 2's group-score error by group. These are descriptive MAE and signed-error gaps. I did not run formal association tests on the LLM exports. The chart shows the signed error at the transit tier: a bar to the left of zero means the model predicted scores that were too low for that group.
 
+::: {.chart kind="bars" title="Mean signed error by group at the transit tier, DeepSeek version 2 (points)" label="Group" value="Mean signed error at transit" signed="true"}
 | Group | n | MAE at demos | Mean signed error at demos | MAE at transit | Mean signed error at transit |
 | --- | --- | --- | --- | --- | --- |
 | Full-time | 148 | 4.37 | -0.01 | 4.39 | +0.43 |
@@ -155,6 +158,7 @@ I sliced DeepSeek version 2's group-score error by group. These are descriptive 
 | Other employment | 62 | 6.16 | -3.58 | 6.07 | -3.61 |
 | Female | 120 | 4.93 | -1.47 | 4.73 | -0.97 |
 | Male | 121 | 5.17 | -0.90 | 5.20 | -0.77 |
+:::
 
 Employment is the clear gap. Errors were about 1.2 to 1.8 points larger for part-time and other respondents, and the model under-predicted them. Those groups did score higher in the survey (16.16 and 16.95 against 13.32), so this is a calibration miss on real differences, and the model did not invent a stereotype. Sex gaps were under 0.5 points. Student-status slices were small (34 students) and noisy. Tier-by-tier values for the employment slices are in the repository's export tables. Different tiers moved them by up to about 1.6 points, so I would not read the second decimal.
 

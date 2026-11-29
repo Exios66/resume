@@ -66,6 +66,7 @@ ul.task-list li input[type="checkbox"] {
 <noscript>
   <style>
     html.page-pending .page { opacity: 1 !important; transform: none !important; }
+    .site-header { background: var(--paper) !important; }
   </style>
 </noscript>
 <script type="application/ld+json">
@@ -90,7 +91,7 @@ ul.task-list li input[type="checkbox"] {
 </script>
 
 
-<link rel="stylesheet" href="../styles.css?v=c69de5e00d">
+<link rel="stylesheet" href="../styles.css?v=ae9c2a94fd">
 <meta property="og:title" content="Neuron Atlas — Jack J. Burleson">
 <meta property="og:description" content="A browser-based language-model neuron explorer: live TinyStories steering, random-direction controls, and recorded Qwen studies, with reproducible findings and explicit limits.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/neuron-atlas.png">
@@ -169,6 +170,26 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 <h2 id="what-the-controls-changed">What the controls changed</h2>
 <p>The original sweep’s naive repeated-word test found a theme in 75% of neurons and 78% of random directions. Only 41 of 8,192 neurons (about 0.5%) outscored every control in their own layer. A compelling story alone is not evidence of a distinctive neuron.</p>
+<figure class="chart chart-bars"><figcaption class="chart-title" id="chart-evidence-1-title" tabindex="-1">The naive theme test could not tell neurons from random directions</figcaption><div class="chart-body" tabindex="0" role="group" aria-label="The naive theme test could not tell neurons from random directions, scrollable"><svg translate="no" viewbox="0 0 640 118" width="640" height="118" role="group" aria-label="The naive theme test could not tell neurons from random directions: A real neuron 75%; A matched random direction 78%. Full values in the table below."><line class="grid" x1="190" y1="10" x2="190" y2="90" fill="none" stroke="#e2e8eb"></line><text class="tick" x="190" y="108" text-anchor="middle">0%</text><line class="grid" x1="268.8" y1="10" x2="268.8" y2="90" fill="none" stroke="#e2e8eb"></line><text class="tick" x="268.8" y="108" text-anchor="middle">20%</text><line class="grid" x1="347.6" y1="10" x2="347.6" y2="90" fill="none" stroke="#e2e8eb"></line><text class="tick" x="347.6" y="108" text-anchor="middle">40%</text><line class="grid" x1="426.4" y1="10" x2="426.4" y2="90" fill="none" stroke="#e2e8eb"></line><text class="tick" x="426.4" y="108" text-anchor="middle">60%</text><line class="grid" x1="505.2" y1="10" x2="505.2" y2="90" fill="none" stroke="#e2e8eb"></line><text class="tick" x="505.2" y="108" text-anchor="middle">80%</text><line class="grid" x1="584" y1="10" x2="584" y2="90" fill="none" stroke="#e2e8eb"></line><text class="tick" x="584" y="108" text-anchor="middle">100%</text><g class="mark" tabindex="0" role="img" aria-label="A real neuron: 75%" data-tip-value="75%" data-tip-label="A real neuron" data-source-row="1"><rect class="hit" x="0" y="10" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="34.5" text-anchor="end">A real neuron</text><path class="bar c1" d="M190 20 H481.5 Q485.5 20 485.5 24 V36 Q485.5 40 481.5 40 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="491.5" y="34.5" text-anchor="start">75%</text></g><g class="mark" tabindex="0" role="img" aria-label="A matched random direction: 78%" data-tip-value="78%" data-tip-label="A matched random direction" data-source-row="2"><rect class="hit" x="0" y="50" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="74.5" text-anchor="end">A matched random direction</text><path class="bar c1" d="M190 60 H493.3 Q497.3 60 497.3 64 V76 Q497.3 80 493.3 80 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="503.3" y="74.5" text-anchor="start">78%</text></g></svg></div><template class="chart-narrow"><svg translate="no" class="chart-narrow" viewbox="0 0 256 154" width="256" height="154" role="group" aria-label="The naive theme test could not tell neurons from random directions: A real neuron 75%; A matched random direction 78%. Full values in the table below."><line class="grid" x1="14" y1="10" x2="14" y2="126" fill="none" stroke="#e2e8eb"></line><text class="tick" x="14" y="144" text-anchor="middle">0%</text><line class="grid" x1="55" y1="10" x2="55" y2="126" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="96" y1="10" x2="96" y2="126" fill="none" stroke="#e2e8eb"></line><text class="tick" x="96" y="144" text-anchor="middle">40%</text><line class="grid" x1="137" y1="10" x2="137" y2="126" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="178" y1="10" x2="178" y2="126" fill="none" stroke="#e2e8eb"></line><text class="tick" x="178" y="144" text-anchor="middle">80%</text><line class="grid" x1="220" y1="10" x2="220" y2="126" fill="none" stroke="#e2e8eb"></line><g class="mark" tabindex="0" role="img" aria-label="A real neuron: 75%" data-tip-value="75%" data-tip-label="A real neuron" data-source-row="1"><rect class="hit" x="0" y="10" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="23" text-anchor="start">A real neuron</text><path class="bar c1" d="M14 38 H164 Q168 38 168 42 V54 Q168 58 164 58 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="174" y="53" text-anchor="start">75%</text></g><g class="mark" tabindex="0" role="img" aria-label="A matched random direction: 78%" data-tip-value="78%" data-tip-label="A matched random direction" data-source-row="2"><rect class="hit" x="0" y="68" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="81" text-anchor="start">A matched random direction</text><path class="bar c1" d="M14 96 H170 Q174 96 174 100 V112 Q174 116 170 116 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="180" y="111" text-anchor="start">78%</text></g></svg></template><p class="chart-tools"><a href="#chart-evidence-1-data" aria-label="View exact values for The naive theme test could not tell neurons from random directions">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
+<table id="chart-evidence-1-data" class="chart-source caption-top" tabindex="-1" aria-labelledby="chart-evidence-1-title">
+<thead>
+<tr class="header">
+<th>Pushed along</th>
+<th style="text-align: right;">Found a theme</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A real neuron</td>
+<td style="text-align: right;">75%</td>
+</tr>
+<tr class="even">
+<td>A matched random direction</td>
+<td style="text-align: right;">78%</td>
+</tr>
+</tbody>
+</table>
+<p class="chart-return"><a href="#chart-evidence-1-title" aria-label="Return to chart: The naive theme test could not tell neurons from random directions">Return to chart</a></p>
 <p>For example, <a href="https://exios66.github.io/LLM_Viz/#/findings/run-and-hide">L4 N803, “Run and hide”⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, changes a sunny scene into a threat followed by flight. That is a useful description of the recorded text, not proof that the neuron represents a single human concept. The later robustness study reports that 21 of the original 41 still beat 95% of fresh random directions on 12 unseen prompts with sampling.</p>
 <h2 id="limits-and-reproducibility">Limits and reproducibility</h2>
 <div class="caveat">
@@ -192,7 +213,7 @@ ul.task-list li input[type="checkbox"] {
   <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
 </footer>
-<script src="../assets/js/site.js?v=9124684d89" defer=""></script>
+<script src="../assets/js/site.js?v=2e5208e2f2" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-play" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>

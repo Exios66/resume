@@ -24,17 +24,17 @@ image-alt: "Mailroom-ML project motif"
 [95.98%]{.stat-value} [M9c document-type accuracy on 323 test documents (310 correct)]{.stat-label}
 :::
 ::: {.stat}
-[0.0189]{.stat-value} [M9c window calibration error (ECE), not document-level calibration]{.stat-label}
+[0.0189]{.stat-value} [M9c calibration error (ECE), over 541 windows]{.stat-label}
 :::
 ::: {.stat}
-[39.01%]{.stat-value} [M9c confidence-only acceptance upper bound (126 of 323); not production fast-path coverage]{.stat-label}
+[39.01%]{.stat-value} [M9c confidence-only acceptance, an upper bound (126 of 323)]{.stat-label}
 :::
 ::: {.stat}
-[4 of 4]{.stat-value} [M9c release gates met; this does not certify every subclass]{.stat-label}
+[4 of 4]{.stat-value} [M9c release gates met]{.stat-label}
 :::
 :::
 
-The current published release is **M9c (`m9c-20261014-113614`)**, reviewed on 6 November 2026 against [the source README at 01c2272](https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/README.md) and its [held-out test report](https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/reports/TEST-EVAL/TEST-EVAL-REPORT-m9c-20261014-113614.md). Conditional subclass accuracy is 229 of 310 scorable documents (73.87%). The 39.01% confidence-only figure omits support, catch-all, head-exclusion and subclass-projection guards; the full gate can accept fewer documents. Contract and correspondence remain excluded from fast-path routing by checkpoint policy.
+The current published release is **M9c (`m9c-20261014-113614`)**, reviewed on 6 November 2026 against [the source README at 01c2272](https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/README.md) and its [held-out test report](https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/reports/TEST-EVAL/TEST-EVAL-REPORT-m9c-20261014-113614.md). Conditional subclass accuracy is 229 of 310 scorable documents (73.87%). The 39.01% confidence-only figure is an upper bound, not production fast-path coverage: it omits support, catch-all, head-exclusion and subclass-projection guards, so the full gate can accept fewer documents. Calibration error is measured over windows, not document-level probabilities, and meeting the four release gates does not certify every subclass. Contract and correspondence remain excluded from fast-path routing by checkpoint policy.
 
 The M9b results below and the [technical report](mailroom-ml/report.qmd) preserve the earlier experiment history. They are not the current release's metrics, and none of these evaluation runs was rerun for this site refresh.
 
