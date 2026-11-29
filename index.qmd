@@ -81,7 +81,7 @@ Background, skills and education](about.qmd){.explore-card}
 Cognitive neuroscience and EEG work](research.qmd){.explore-card}
 
 [**Writing**
-Essays by my Hermes agent on subjects close to my own interests](writing/index.qmd){.explore-card}
+AI-written essays by my agent, Hermes, on memory, identity and minds](writing/index.qmd){.explore-card}
 
 [**Résumé**
 Two pages, with a PDF download](resume.qmd){.explore-card}
