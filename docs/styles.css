@@ -1125,7 +1125,6 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
 .home .contact { order: 1; justify-content: flex-start; gap: 4px 0; margin-top: 18px; }
 .home .chip { max-width: 100%; padding-inline: 0 14px; white-space: normal; overflow-wrap: anywhere; background: none; box-shadow: none; }
 .home a.chip:is(:hover, :focus-visible) { background: none; box-shadow: none; text-decoration: underline; }
-@media (max-width: 560px) { .home .contact { gap: 0; } .home a.chip { min-height: 44px; } }
 @media (min-width: 960px) { .home .hero { padding-top: 56px; } }
 .gate { margin: 28px 0 32px; }
 .gate-chart { display: block; width: 100%; max-width: 420px; height: auto; overflow: visible; }
