@@ -488,7 +488,7 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
   background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; break-inside: avoid;
 }
 .stat p { display: contents; }
-.stat-value { display: block; font: 600 clamp(1.6rem, 4vw, 2.1rem)/1.1 var(--serif); font-optical-sizing: auto; color: var(--accent); font-variant-numeric: tabular-nums; }
+.stat-value { display: block; font: 600 clamp(1.55rem, 1.2rem + 1.2vw, 2rem)/1.1 var(--serif); /* the h2 step at every width */ font-optical-sizing: auto; color: var(--accent); font-variant-numeric: tabular-nums; }
 .stat-label { display: block; font-size: .84rem; line-height: 1.4; color: var(--muted); }
 
 /* Figures (Quarto: div.quarto-figure > figure.figure > p > img.fig.figure-img + figcaption) */
