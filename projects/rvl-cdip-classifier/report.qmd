@@ -95,11 +95,35 @@ The 98.7% in the third figure and the 99.4% in the first come from two separate 
 
 ![Per-class accuracy on the 1,120-image run, overall 82.6%. Budget, letter, presentation and scientific report are lowest.](figures/f5_per_class_accuracy.svg){.fig fig-alt="Horizontal bar chart of per-class accuracy sorted from budget at 67.1 percent to resume at 95.7 percent, with a dashed line at the 82.6 percent overall accuracy." width="100%"}
 
-![Billed cost per image (left) and linear projection to 800, 25,000 and 320,000 images (right), from single-image runs of four other models.](figures/f6_cost_projections.svg){.fig fig-alt="Two log-scale bar charts: per-image cost for four models from about 0.003 to 0.053 dollars, and projected total cost at 800, 25,000 and 320,000 images." width="100%"}
+Billed cost per image on a linear scale, from `website/data/cost-models.json` in the classifier repository (commit 6e55c0d): single-image runs of four other models, and the 1,120-image qwen3.7-flash run, which billed $0.4937 in all. The totals multiply the per-image cost by the image count.
+
+::: {.chart kind="bars" title="Billed cost per image, US cents (linear scale)" label="Model" value="Cost per image (¢)" unit="¢" min="0" max="6"}
+| Model | Cost per image (¢) | At 25,000 images | At 320,000 images |
+| --- | ---: | ---: | ---: |
+| claude-fable-5, one image | 5.343 | $1,336 | $17,098 |
+| grok-4.5, one image | 0.601 | $150 | $1,923 |
+| kimi-k3, one image | 0.393 | $98 | $1,258 |
+| nex-n2-pro, one image | 0.331 | $83 | $1,060 |
+| qwen3.7-flash, 1,120-image run | 0.044 | $11 | $141 |
+:::
 
 ![Simulated majority-vote accuracy against committee size K, from 0.821 at K=1 to 0.863 at K=25, over the pooled corpus.](figures/f7_ensemble_vs_k.svg){.fig fig-alt="Line chart of simulated accuracy rising from 82.1 percent with one voter to 86.3 percent with 25 voters, flattening after about K equals 7." width="100%"}
 
-![Simulated confidence-gated escalation: accuracy peaks at 91.9% at a 40% escalation fraction and 1.8 times the cost.](figures/f8_routing.svg){.fig fig-alt="Chart of simulated accuracy and cost factor against the fraction of images escalated to a stronger model, with accuracy peaking at 91.9 percent and cost reaching 2 times at 50 percent." width="100%"}
+The routing plan came from a simulation, `reports/monte_carlo/routing_abstention.md` in the classifier repository (commit 6e55c0d). It sends the least confident share of 1,512 pooled images to a stronger model, assumes that model is right 90% of the time at three times the cost, and measures the gain against the pooled baseline of 0.821. The bars are predictions, not measurements: the measured routing tests did not reproduce them.
+
+::: {.chart kind="bars" title="Simulated gain over no escalation, by share of pages escalated (accuracy points)" label="Pages escalated" value="Simulated gain (points)" unit="pts" min="0" max="10"}
+| Pages escalated | Simulated gain (points) | Simulated accuracy | 95% interval | Cost factor |
+| --- | ---: | ---: | ---: | ---: |
+| 1% | 0.5 | 0.826 | 0.810–0.841 | 1.02× |
+| 2% | 1.0 | 0.831 | 0.816–0.846 | 1.04× |
+| 5% | 2.4 | 0.845 | 0.830–0.859 | 1.10× |
+| 10% | 4.3 | 0.864 | 0.850–0.878 | 1.20× |
+| 15% | 5.8 | 0.879 | 0.865–0.893 | 1.30× |
+| 20% | 7.0 | 0.891 | 0.877–0.904 | 1.40× |
+| 30% | 7.4 | 0.895 | 0.882–0.908 | 1.60× |
+| 40% | 9.8 | 0.919 | 0.909–0.928 | 1.80× |
+| 50% | 8.8 | 0.909 | 0.899–0.919 | 2.00× |
+:::
 
 ### Monte Carlo analyses
 

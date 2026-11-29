@@ -533,7 +533,7 @@ def test_mailroom_accessible_link_names_and_print_action(site):
 CHART_PAGES = [
     "projects/natd.html", "projects/natd/report.html", "projects/mailroom-ml/report.html",
     "projects/mailroom-corpus-eda/report.html", "projects/mailroom-corpus-eda.html",
-    "projects/rvl-cdip-classifier.html",
+    "projects/rvl-cdip-classifier.html", "projects/rvl-cdip-classifier/report.html",
     "projects/mapreduce-reloaded.html", "projects/langtons-ant.html",
 ]
 
