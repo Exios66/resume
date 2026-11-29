@@ -1118,7 +1118,7 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
   font: 400 clamp(3rem, 1.6rem + 6vw, 6.25rem)/.95 var(--serif); font-optical-sizing: auto;
   letter-spacing: -.035em; text-transform: none; text-wrap: balance;
 }
-.home .role { margin-top: 22px; font-size: 1rem; letter-spacing: 0; text-transform: none; }
+.home .role { margin-top: 22px; font-size: 1.05rem; letter-spacing: 0; text-transform: none; }
 .home .lede { max-width: 34em; margin: 22px 0 0; }
 .home .lede p { color: var(--ink); font-size: 1.3rem; line-height: 1.55; }
 .home .hero .actions { justify-content: flex-start; margin-top: 30px; }
@@ -1183,7 +1183,7 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
   }
   #main .home .cards > .card:first-child > .card-cover svg { height: auto; aspect-ratio: 8 / 3; }
   #main .home .cards > .card:first-child h3 { align-self: auto; font-size: 1.9rem; }
-  #main .home .cards > .card:first-child p:not(:has(.kicker)) { font-size: 1rem; }
+  #main .home .cards > .card:first-child p:not(:has(.kicker)) { font-size: 1.05rem; }
 }
 body { overflow-wrap: break-word; }
 :is(h1, h2, h3, h4) { overflow-wrap: anywhere; }
