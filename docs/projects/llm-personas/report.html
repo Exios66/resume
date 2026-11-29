@@ -122,7 +122,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </script>
 
 
-<link rel="stylesheet" href="../../styles.css?v=45ef61f3fd">
+<link rel="stylesheet" href="../../styles.css?v=d0e5dff2ed">
 <meta property="og:title" content="MORNINGSTAR: technical report — Jack J. Burleson">
 <meta property="og:description" content="Court structure, voting rules, runner design, executive layer, test counts, limitations and a proposed evaluation for MORNINGSTAR, a deliberative persona framework with no published evaluation.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/llm-personas.png">
@@ -219,7 +219,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p>A valid deliberation needs the judge, at least 3 voting members including the Prophet, and the scribe. There are 27 expert domains in <code translate="no">courtroom/domains/experts.yaml</code> (25 can be called as witnesses or seated as specialists; 2 are advisory only), each with a scope, heuristics, signature questions and a stated failure mode.</p>
-<p><strong>Feasibility triage.</strong> Matters are rated F0 to F5. F3 and above must be deliberated, F4 requires a transcript and F5 a full record. There are four proceeding types: standard, expedited, special-interest hearing (testimony and findings, no final vote) and contempt hearing. One inconsistency: <code translate="no">courtroom/RULES.md</code> names F0 “Trivial”, while <code translate="no">core/MFAF.md</code> names it “Infrastructural”, a currently impossible idea that reveals a missing capability.</p>
+<p><strong>Feasibility triage.</strong> Matters are rated F0 to F5. F3 and above must be deliberated, F4 requires a transcript and F5 a full record. There are four proceeding types: standard, expedited, special-interest hearing (testimony and findings, no final vote) and contempt hearing. At c5e0164, <code translate="no">courtroom/RULES.md</code> named F0 “Trivial”, while <code translate="no">core/MFAF.md</code> named it “Infrastructural”, a currently impossible idea that reveals a missing capability. At b731f9b both call it “Trivial”, and a test checks every document that defines the scale.</p>
 <p><strong>Voting.</strong> A yes vote counts +1, no counts -1, abstain 0, and a recused member is excluded. A motion passes if yes votes exceed no votes. Votes are cast in a canonical order, and the tally must match the individual votes. When votes are tied, the rules say the Prophet loses first, then specialists lose by recency of seating (most recent first), and the judge breaks any remaining tie. The ruling has five parts: Decision, Vote, Rationale, Risk and Dissent.</p>
 <p><strong>Commands.</strong> <code translate="no">/morningstar</code>, <code translate="no">/update</code> and <code translate="no">/end</code> open, checkpoint and close a session. <code translate="no">/aegis</code> calls a security-focused agent. <code translate="no">/summon &lt;domain&gt;-expert</code>, <code translate="no">/seat &lt;domain&gt;-specialist</code>, <code translate="no">/dismiss</code>, <code translate="no">/sme status</code> and <code translate="no">/sme domains</code> manage experts.</p>
 <h3 id="two-ways-to-run-it">Two ways to run it</h3>
@@ -311,30 +311,85 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 id="results">Results</h2>
 <p>There are no benchmark or quality results. The evidence is the record the system produced and the Python tests.</p>
 <h3 id="what-the-project-reports-about-itself">What the project reports about itself</h3>
-<p><code translate="no">state/metrics.md</code> says 13 deliberations, 12 decisions, 8 unanimous and 3 split, with 0 tie-breakers and 0 deadlocks. The feasibility counts are 2 at F3, 4 at F4 and 7 at F5. These come from the same system that produced the decisions and I did not recompute them. The vote categories add up to 11 rather than the 12 decisions it reports, so the file is not fully consistent with itself. The 8 unanimous votes are a weak signal when one model casts all the votes.</p>
+<p><code translate="no">state/metrics.md</code> says 13 deliberations, 12 decisions, 8 unanimous and 3 split, with 0 tie-breakers and 0 deadlocks. Its vote categories add up to 11 rather than 12, so the file is not consistent with itself.</p>
+<p>A later export, <a href="https://github.com/Exios66/LLM_Personas/blob/b731f9b/portfolio/data/morningstar.json"><code translate="no">portfolio/data/morningstar.json</code>⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> at b731f9b, recounts the record from the transcripts. <code translate="no">scripts/build_portfolio_data.py</code> joins each entry in the precedent index to the transcript with the same case number and keeps the vote table that reproduces the recorded tally. All 12 voted rulings pass that check. I ran the script’s <code translate="no">--check</code> mode at b731f9b, and it reported the committed export as current.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th style="text-align: right;">Metrics file</th>
+<th style="text-align: right;">Export</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Binding rulings</td>
+<td style="text-align: right;">12 decisions</td>
+<td style="text-align: right;">13 (12 by vote, 1 set of findings)</td>
+</tr>
+<tr class="even">
+<td>Unanimous votes</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr class="odd">
+<td>Split votes (a no or an abstention)</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="even">
+<td>Proposals rejected</td>
+<td style="text-align: right;">not reported</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td>Individual votes on record</td>
+<td style="text-align: right;">not reported</td>
+<td style="text-align: right;">63</td>
+</tr>
+<tr class="even">
+<td>Feasibility F3 / F4 / F5</td>
+<td style="text-align: right;">2 / 4 / 7</td>
+<td style="text-align: right;">2 / 4 / 6, plus 1 untiered</td>
+</tr>
+</tbody>
+</table>
+<p>The fourth split vote is the 6-0-1 ruling on open-weight model export controls, where the Prophet abstained. The untiered ruling is the contempt hearing. Every number still comes from the system that made the decisions, and the 8 unanimous votes are a weak signal when one model casts all the votes. The <a href="../../projects/llm-personas/appendix.html">appendix</a> lists all 13 rulings.</p>
 <h3 id="test-counts">Test counts</h3>
 <table class="caption-top stack" role="table">
 <thead>
 <tr class="header" role="row">
-<th role="columnheader">Suite</th>
-<th role="columnheader">Count</th>
-<th role="columnheader">Where</th>
+<th role="columnheader">Commit</th>
+<th role="columnheader">pytest</th>
+<th role="columnheader">Test functions by grep</th>
+<th role="columnheader">Run</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd" role="row">
-<td role="cell" data-label="Suite">pytest collection</td>
-<td class="num" role="cell" data-label="Count">62 tests</td>
-<td role="cell" data-label="Where"><code translate="no">tests/</code></td>
+<td role="cell" data-label="Commit">c5e0164</td>
+<td class="num" role="cell" data-label="pytest">62 collected</td>
+<td role="cell" data-label="Test functions by grep">59 <code translate="no">def test_</code> in 13 files</td>
+<td role="cell" data-label="Run">Collection only</td>
 </tr>
 <tr class="even" role="row">
-<td role="cell" data-label="Suite">Test functions by grep</td>
-<td role="cell" data-label="Count">59 <code translate="no">def test_</code> in 13 files</td>
-<td role="cell" data-label="Where"><code translate="no">tests/</code><wbr><code translate="no">test_</code><wbr><code translate="no">*.</code><wbr><code translate="no">py</code></td>
+<td role="cell" data-label="Commit">b731f9b</td>
+<td role="cell" data-label="pytest">90 collected, 90 passed</td>
+<td role="cell" data-label="Test functions by grep">85 <code translate="no">def test_</code> in 17 files</td>
+<td role="cell" data-label="Run">Full suite, Python 3.13 with pytest and PyYAML</td>
 </tr>
 </tbody>
 </table>
-<p>The two numbers differ because parametrised tests expand at collection. I ran collection only. I did not run the suite, so I make no pass-rate claim. The files cover the judicial log, override proof, watchdog, consensus, prompt assembler, runner, transcript viewers and court reporter.</p>
+<p>The counts differ because parametrised tests expand at collection. At b731f9b I ran the whole suite once on Linux, so the pass rate is from one run, not CI. The files cover the judicial log, override proof, watchdog, consensus, prompt assembler, runner, transcript viewers, court reporter and the portfolio export.</p>
+<h3 id="hardening-pass-at-b731f9b">Hardening pass at b731f9b</h3>
+<p>Before publishing the export, the repository was audited for latent bugs on a branch that is not yet merged into <code translate="no">main</code>. Each fix has a regression test. The fixes relevant to this report:</p>
+<ul>
+<li>The OpenRouter model list had six missing commas, which merged eleven model IDs into six. All eleven are now separate.</li>
+<li>The two F0 definitions now agree.</li>
+<li>Case numbers are allocated under a file lock, so concurrent saves cannot get the same number.</li>
+<li>The watchdog no longer skips proof checks for actions labelled “override”, and its ruling-ID matcher no longer assumes 2026.</li>
+<li>The portal generator no longer deletes whatever <code translate="no">--output</code> directory it is given.</li>
+</ul>
 <h2 id="reproducibility">Reproducibility</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre translate="no" class="sourceCode sh code-with-copy"><code translate="no" class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> litigation/run.py <span class="st">"Should we adopt a new naming convention for API endpoints?"</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> litigation/viewer.py list</span>
@@ -352,8 +407,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>One model, one vote.</strong> The runner’s court is a single model. Unanimity is a weak signal, and the stated disagreements are performed.</li>
 <li><strong>No evaluation.</strong> There is no baseline and no comparison with a plain prompt.</li>
 <li><strong>Self-reported metrics.</strong> The dashboard is maintained by the system it measures.</li>
-<li><strong>Overdue review.</strong> <code translate="no">state/current.md</code> marks the F4+ specialist pilot review, due 2026-05-18, as overdue.</li>
-<li><strong>A model-list bug.</strong> In <code translate="no">litigation/models.py</code>, several entries in the free-model list lack a trailing comma, so Python joins neighbouring strings into single, invalid model IDs.</li>
+<li><strong>Overdue review.</strong> The F4+ specialist pilot review was due 2026-05-18. At b731f9b, <code translate="no">state/current.md</code> says it has not been held and moves it to 2026-12-18.</li>
+<li><strong>Fixes not on <code translate="no">main</code> yet.</strong> The model-list commas, the F0 definitions and the other hardening fixes are on an unmerged branch. On <code translate="no">main</code> at c5e0164, <code translate="no">litigation/models.py</code> still joins neighbouring strings into invalid model IDs.</li>
 <li><strong>Licence.</strong> There is no open-source licence.</li>
 <li><strong>Executive layer not wired in.</strong> The runner does not write to the judicial log.</li>
 <li><strong>Prompt compliance is unchecked.</strong> The runner does not parse the transcript to confirm the vote matches the tally or that all five ruling parts are present.</li>
@@ -374,7 +429,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
 </footer>
 <script src="../../assets/js/site.js?v=bdae7cce7f" defer=""></script>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>
   // Theme toggle: shown only once this script runs; switches to the opposite of what is currently shown and remembers the choice.

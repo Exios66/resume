@@ -175,12 +175,41 @@ local function drop_equal_widths(tbl)
   return true
 end
 
---- Size even-split tables by content, then stack those that suit stacking on phones.
+--- Keep short hyphenated tokens on one line. A browser may break after any hyphen,
+-- so in a narrow column a date (2026-02-15), a case number or a tally (6-1-0) is
+-- split at its hyphens ("2026-02-" over "15") long before a wrap is needed. Body
+-- cells whose whole text is one such token (a digit and a hyphen between two letters
+-- or digits; not a hyphenated word or a negative number) get the class "whole", which styles.css
+-- sets to nowrap. Code is left to split_long_code, which adds its own breaks.
+-- @param tbl pandoc.Table
+-- @return boolean True if any cell was marked.
+local function keep_tokens_whole(tbl)
+  local marked = false
+  for _, body in ipairs(tbl.bodies) do
+    for _, row in ipairs(body.body) do
+      for _, cell in ipairs(row.cells) do
+        local text = pandoc.utils.stringify(cell.contents)
+        local has_code = false
+        pandoc.walk_block(pandoc.Div(cell.contents), { Code = function() has_code = true end })
+        if not has_code and #text <= 24 and text:find("%w%-%w") and text:find("%d")
+          and not text:find("%s") then
+          cell.attr.classes:insert("whole")
+          marked = true
+        end
+      end
+    end
+  end
+  return marked
+end
+
+--- Size even-split tables by content, keep short hyphenated tokens whole, then stack
+-- those that suit stacking on phones.
 -- @param tbl pandoc.Table
 -- @return pandoc.Table|nil
 local function layout_table(tbl)
   local reset = drop_equal_widths(tbl)
-  return stack_table(tbl) or (reset and tbl or nil)
+  local whole = keep_tokens_whole(tbl)
+  return stack_table(tbl) or ((reset or whole) and tbl or nil)
 end
 
 return { { Table = layout_table } }

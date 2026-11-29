@@ -1,6 +1,7 @@
 """Exercise the real table filter's code fragmentation with Pandoc attributes."""
 import os
 from pathlib import Path
+import re
 import subprocess
 from html.parser import HTMLParser
 
@@ -69,4 +70,13 @@ def test_even_split_widths_give_way_to_content():
     assert 'width: 25%' in kept and 'width: 75%' in kept
     # Two even columns set one list against another, so their split stays.
     assert _render(pair).count('width: 50%') == 2
+
+
+def test_short_hyphenated_tokens_stay_whole():
+    """Dates, case numbers and tallies are marked to stay on one line; prose and code are not."""
+    html = _render('| Date | Case | Vote | Note | Path | Group | Error |\n|---|---|---|---|---|---|---|\n'
+                   '| 2026-02-15 | 2026-DEL-003-001 | 6-1-0 | a well-known result | `a-b` | Part-time | -0.01 |\n')
+    cells = re.findall(r'<td([^>]*)>(.*?)</td>', html, re.S)
+    whole = [text for attrs, text in cells if re.search(r'class="[^"]*\bwhole\b', attrs)]
+    assert whole == ['2026-02-15', '2026-DEL-003-001', '6-1-0']
 
