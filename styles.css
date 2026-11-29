@@ -537,6 +537,9 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
 .diagram .d-arrow { fill: none; stroke: currentColor; stroke-width: 1.5; }
 .diagram .d-arrow.d-accent { stroke: var(--accent); }
 .diagram .d-arrow.d-muted { stroke: var(--muted); }
+/* Decision gates in a flow diagram: the site's magenta, always beside a text label. */
+.diagram .d-pop { fill: var(--pop); stroke: none; }
+@media (forced-colors: active) { .diagram .d-pop { fill: CanvasText; } }
 .diagram marker path { fill: currentColor; fill: context-stroke; stroke: none; }
 .diagram figcaption { margin-top: 10px; position: sticky; left: 0; }
 .diagram figcaption .scroll-hint { display: block; font-style: italic; }

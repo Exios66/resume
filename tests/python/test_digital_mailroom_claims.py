@@ -26,8 +26,9 @@ class DigitalMailroomPackageCountTests(unittest.TestCase):
 
     def test_case_study_resume_and_diagram_say_five(self):
         study = visible_text(checks.DOCS / "projects/digital-mailroom.html")
+        # The diagram now draws the pipeline's data flow, so the package count lives in the prose.
         for text in ("Python packages: entity extraction", "split the work into five packages",
-                     "Five Python packages covering", "the five Python packages cover"):
+                     "Five Python packages covering"):
             self.assertIn(text, study)
         self.assertRegex(study, r"\b5 Python packages: entity extraction|\b5\s+Python packages\b")
         self.assertIn("5 Python packages addressing document-intelligence problems", visible_text(checks.DOCS / "resume.html"))
