@@ -340,7 +340,7 @@ Learnings:
 - Mailroom Reloaded captures from 545d8b7 still match HEAD 8c35413: checked, not replaced.
 - Open: the RVL case study gives the v19 escalation two ways (97.5→96.9% at 7.8x, and 96.2→94.3% at about 7.5x).
 
-## Segment 23: polish loop after PR #173 (29 Nov 2026, runs 140–173)
+## Segment 23: polish loop after PR #173 (29 Nov 2026, runs 140–174)
 
 Baseline 140 on 2db23e6 (main after #173): polish_defects 0, experience_gaps 5, all probes recorded. Each keep is an
 equal-score L2 craft or weight change allowed by `.10x/metrics.md`; gates held on every run.
@@ -412,6 +412,7 @@ Learnings:
 | 171 | weight | keep: one lede rule with the home values; the base and phone rules were always overridden (computed styles identical) |
 | 172 | alignment | keep: one rule above footnotes; Pandoc's hr inside the bordered section drew a second 32px lower |
 | 173 | alignment | keep: search suggestion chips wrap under the first chip, not under "Try" |
+| 174 | readability | keep: tables of 3+ columns that Pandoc split evenly (from `|---|` separators) size by content; two-column contrasts and uneven widths kept. 38 tables shorter, 0 taller at 1024/1280; total table height -7% |
 
 Page weight after 166–168 (gz): home 13,071 → 11,313; projects index 23,051 → 21,289; heaviest case study
 18,625 → 16,908 (93% → 85% of budget); heaviest technical report 20,587 → 18,878 (94% → 86%).
@@ -423,4 +424,5 @@ Learnings:
 - A bare text label in a wrapping flex row ("Try" + chips) makes later rows start under the label; wrap the
   items in their own flex box and baseline-align the label.
 - Pandoc puts an `<hr>` inside the footnotes section; a bordered section shows two rules.
-
+- Pandoc turns pipe-table dash counts into `<col>` widths once a row is long; `|---|---|` means an even split nobody chose.
+  A two-column even split can be deliberate (a contrast table), so keep it.
