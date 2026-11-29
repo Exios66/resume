@@ -483,7 +483,7 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
   text-transform: uppercase; color: var(--muted); background: var(--accent-soft); border-bottom: 1px solid var(--rule);
 }
 .sample-doc pre, .sample-doc div.sourceCode { margin: 0; border: 0; border-radius: 0; }
-.sample-doc pre { max-height: 22em; overflow: auto; font-size: 13px; }
+.sample-doc pre { max-height: 22em; overflow: auto; font-size: .84rem; }
 .caveat { margin: 18px 0; padding: 12px 16px; background: var(--accent-soft); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; break-inside: avoid; }
 .caveat p:last-child { margin-bottom: 0; }
 .project-jump p { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: center; isolation: isolate; }
@@ -547,7 +547,7 @@ code { font: 400 .88em/1.4 var(--mono); }
 pre, div.sourceCode {
   margin: 14px 0 18px; padding: 12px 14px; overflow-x: auto; color: var(--ink);
   background: var(--bg); border: 1px solid var(--rule); border-radius: 8px;
-  font: 400 13px/1.5 var(--mono);
+  font: 400 .84rem/1.5 var(--mono);
 }
 div.sourceCode { padding: 0; }
 div.sourceCode pre, div.sourceCode pre.sourceCode { margin: 0; padding: 12px 14px; border: 0; border-radius: 0; background: none; }
