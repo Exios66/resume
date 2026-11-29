@@ -284,6 +284,16 @@ p { margin: 0 0 12px; }
   /* Reading size: 15.5px held about 90 characters a line in the 752px column; 17px holds about 80. */
   body { font-size: 17px; line-height: 1.65; }
 }
+/* Tablets: the full nav needs about 860px, so below that it wrapped under the title and the sticky
+   header grew to two rows. As on phones the title is the home link and Home is dropped; tighter
+   links without the search key hint then fit beside the title on one row. */
+@media (min-width: 721px) and (max-width: 864px) {
+  .site-nav { column-gap: 16px; }
+  .nav-list { gap: 2px; }
+  .nav-list li:first-child { position: absolute; top: 0; left: 0; visibility: hidden; }
+  .nav-link { padding: 6px 8px; }
+  .nav-link .key-hint { display: none; }
+}
 .site-footer { max-width: var(--frame); margin: 40px auto 0; padding: 28px 24px 40px; border-top: 1px solid var(--rule); text-align: center; color: var(--muted); font-size: .84rem; }
 .site-footer p { margin: 0; }
 .site-footer a { color: var(--muted); text-decoration: underline; }
