@@ -155,6 +155,7 @@ local merger = marks(db)["merger_agreement"]
 local from_x = tonumber(merger:match('<circle class="dot c1s" cx="([%d%.]+)"'))
 local to_x = tonumber(merger:match('<circle class="dot c1" cx="([%d%.]+)"'))
 assert(from_x and to_x and to_x < from_x, "merger_agreement falls from Arm B to Final")
+assert(merger:find('<circle class="dot c1s" [^>]*fill="#ffffff" stroke="#008b9a"'), "the from dot is a hollow ring")
 assert(merger:find('data-tip-value="0.2381 → 0"', 1, true), "dumbbell tip shows both values")
 local mlabel_x = tonumber(merger:match('<text class="val" x="([%d%.]+)" y="[%d%.]+" text%-anchor="end"'))
 assert(mlabel_x and mlabel_x < to_x and mlabel_x - 2 * 7.5 >= 190, "a fall is labelled left of the final dot, clear of row labels")

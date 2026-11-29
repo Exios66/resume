@@ -1076,7 +1076,8 @@ a.chip:focus-visible {
 .page .chart-legend li { display: inline-flex; align-items: center; gap: .45em; margin: 0; }
 .chart-legend .key { width: 12px; height: 12px; flex: none; border-radius: 3px; background: var(--chart-1); }
 .chart-legend .key.c2 { background: var(--chart-2); }
-.chart-legend .key.c1s { background: var(--chart-1-soft); }
+.chart-legend .key.c1s { box-sizing: border-box; background: transparent; border: 2px solid var(--chart-1); }
+.chart-dumbbell .chart-legend .key { border-radius: 50%; }
 .chart-body { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .chart svg { display: block; width: 100%; min-width: 640px; height: auto; overflow: visible; font-family: var(--sans); font-size: 13px; }
 /* The phone drawing (swapped in by site.js) fits its column and never needs the scroll hint. */
@@ -1093,9 +1094,9 @@ a.chip:focus-visible {
 .chart .link { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
 .chart :is(.bar, .dot).c1 { fill: var(--chart-1); }
 .chart :is(.bar, .dot).c2 { fill: var(--chart-2); }
-.chart :is(.bar, .dot).c1s { fill: var(--chart-1-soft); }
 .chart .line.c1 { fill: none; stroke: var(--chart-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .chart .dot { stroke: var(--paper); stroke-width: 2; }
+.chart .dot.c1s { fill: var(--paper); stroke: var(--chart-1); }
 .chart .mark { outline: none; }
 .chart .mark .hit { fill: transparent; }
 .chart .mark:is(:hover, :focus-visible) .hit { fill: color-mix(in srgb, var(--accent) 8%, transparent); }
@@ -1158,6 +1159,10 @@ a.chip:focus-visible {
   /* As specific as the series rules and later in the file, so it wins in every browser. */
   .chart svg :is(.bar, .dot) { fill: CanvasText; }
   .chart svg .dot { stroke: Canvas; }
+  .chart svg .dot.c1s { fill: Canvas; stroke: CanvasText; }
+  .chart-dumbbell svg .dot.c1 { fill: CanvasText; }
+  .chart-dumbbell .chart-legend .key.c1 { background: CanvasText; }
+  .chart-dumbbell .chart-legend .key.c1s { border-color: CanvasText; }
   .chart svg .line.c1 { stroke: CanvasText; }
 }
 @media print {
