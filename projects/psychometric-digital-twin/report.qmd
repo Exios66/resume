@@ -103,8 +103,9 @@ Version 2 improved DeepSeek (group 5.02, interpersonal 5.26) and made the others
 
 ### Per-tier results
 
-Group-score MAE by tier, with the best classical value and the persona runs:
+Group-score MAE by tier, with the best classical value and the persona runs. The chart draws each run from the demos tier to the transit tier; lower is better. The random forest drops by about a point, the best classical model by 0.41, and DeepSeek version 2 by 0.08, while DeepSeek version 1 and the 70B model end slightly higher than they started.
 
+::: {.chart kind="dumbbell" title="Group-score MAE from the demos tier to the transit tier (lower is better)" label="Run" from="demos" to="transit" from-name="Demos tier" to-name="Transit tier" min="4" max="6.5"}
 | Run | demos | employment | geo | transit |
 | --- | --- | --- | --- | --- |
 | Best classical | 4.90 | 4.65 | 4.68 | 4.49 |
@@ -114,6 +115,7 @@ Group-score MAE by tier, with the best classical value and the persona runs:
 | Llama 3.2 3B Instruct, v1 | 5.59 | 5.59 | 5.63 | 5.47 |
 | Llama 3.1 8B Instruct, v1 | 6.05 | 6.03 | 6.02 | 5.68 |
 | Llama 3.3 70B Instruct, v1 | 6.05 | 6.07 | 6.07 | 6.08 |
+:::
 
 ![Mean error by tier for the random forest and for DeepSeek version 2, averaging both subscales.](figures/mae-rf-vs-llm.jpg){.fig fig-alt="Grouped bar chart of mean absolute error by tier. The random forest falls from about 5.5 at demos to about 4.5 at transit. The LLM persona agent stays between about 5.0 and 5.5 and is higher than the forest at employment, geo and transit." width="100%"}
 
