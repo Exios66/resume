@@ -55,6 +55,13 @@ The steering-first method builds on [neuron-explorer](https://github.com/lyramak
 
 The original sweep's naive repeated-word test found a theme in 75% of neurons and 78% of random directions. Only 41 of 8,192 neurons (about 0.5%) outscored every control in their own layer. A compelling story alone is not evidence of a distinctive neuron.
 
+::: {.chart kind="bars" title="The naive theme test could not tell neurons from random directions" label="Pushed along" value="Found a theme" unit="%" min="0" max="100"}
+| Pushed along | Found a theme |
+| --- | ---: |
+| A real neuron | 75% |
+| A matched random direction | 78% |
+:::
+
 For example, [L4 N803, “Run and hide”](https://exios66.github.io/LLM_Viz/#/findings/run-and-hide), changes a sunny scene into a threat followed by flight. That is a useful description of the recorded text, not proof that the neuron represents a single human concept. The later robustness study reports that 21 of the original 41 still beat 95% of fresh random directions on 12 unseen prompts with sampling.
 
 ## Limits and reproducibility
