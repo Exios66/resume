@@ -40,8 +40,6 @@ format:
     # No page uses cross-reference or citation links, so Quarto need not ship their hover code.
     crossrefs-hover: false
     citations-hover: false
-    # No page annotates code, so Quarto need not ship the annotation click handler on every page.
-    code-annotations: false
     reference-location: document
     page-layout: full
     filters:
