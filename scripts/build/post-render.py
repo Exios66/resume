@@ -414,12 +414,30 @@ def drop_unused_annotations(text):
     return ANNOTATION_HANDLER.sub("", text, count=1)
 
 
+# Quarto's after-body script restores link.href from data-original-href on external links, undoing
+# quarto-nav.js. With quarto-nav.js absent nothing sets that attribute, so the loop changes nothing.
+EXTERNAL_LINK_RESTORE = re.compile(
+    r"[ \t]*var localhostRegex = .*?link\.href = link\.dataset\.originalHref;\n"
+    r"[ \t]*\}\n[ \t]*\}\n[ \t]*\}\n", re.S)
+
+
+def drop_inert_link_restore(text):
+    """Remove the external-link href restore from a page that loads no quarto-nav.js.
+
+    Only quarto-nav.js writes data-original-href; without it (and with no such attribute in the
+    markup) the loop over every link never changes one.
+    """
+    if "quarto-nav.js" in text.replace("done by quarto-nav.js", "") or 'data-original-href="' in text:
+        return text
+    return EXTERNAL_LINK_RESTORE.sub("", text, count=1)
+
+
 def drop_unused_tooltip_pages():
-    """Drop the tooltip, tabset, highlighting and annotation code a rendered page does not use."""
+    """Drop the tooltip, tabset, highlighting, annotation and link-restore code a page does not use."""
     for page in DOCS.rglob("*.html"):
         text = page.read_text(encoding="utf-8")
         fixed = drop_unused_highlighting(drop_unused_tabs(drop_unused_tooltips(text)))
-        fixed = drop_unused_annotations(fixed)
+        fixed = drop_inert_link_restore(drop_unused_annotations(fixed))
         if fixed != text:
             page.write_text(fixed, encoding="utf-8")
 

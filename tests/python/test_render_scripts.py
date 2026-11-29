@@ -157,6 +157,28 @@ class PostRenderTests(unittest.TestCase):
         moved = before + handler + '    extra();\n' + after
         self.assertEqual(drop(moved), moved)
 
+    def test_link_restore_only_where_quarto_nav_can_set_it(self):
+        drop = POST["drop_inert_link_restore"]
+        restore = (
+            '      var localhostRegex = new RegExp(/^(?:http|https):\\/\\/localhost\\:?[0-9]*\\//);\n'
+            '      var isInternal = (href) => {\n          return localhostRegex.test(href);\n      }\n'
+            '      for (var i=0; i<links.length; i++) {\n        const link = links[i];\n'
+            '        if (!isInternal(link.href)) {\n'
+            '          // undo the damage that might have been done by quarto-nav.js in the case of\n'
+            '          if (link.dataset.originalHref !== undefined) {\n'
+            '            link.href = link.dataset.originalHref;\n          }\n        }\n      }\n')
+        before = '<script id="quarto-html-after-body">\n  document.addEventListener("x", function () {\n'
+        after = '    function tippyHover(el) {}\n  });\n</script>'
+        page = before + restore + after
+        fixed = drop(page)
+        self.assertEqual(fixed, before + after)
+        self.assertEqual(drop(fixed), fixed)
+        # With quarto-nav.js loaded, or a data-original-href in the markup, the loop has work to do.
+        nav = '<script src="../site_libs/quarto-nav/quarto-nav.js"></script>\n' + page
+        self.assertEqual(drop(nav), nav)
+        marked = '<a href="x" data-original-href="https://example.org">x</a>' + page
+        self.assertEqual(drop(marked), marked)
+
     def test_highlighting_stylesheet_only_where_code_is_highlighted(self):
         drop = POST["drop_unused_highlighting"]
         tag = ('<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" '
