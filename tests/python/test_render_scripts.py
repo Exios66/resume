@@ -99,6 +99,27 @@ class PostRenderTests(unittest.TestCase):
         self.assertEqual(drop(fixed), fixed)
         self.assertEqual(drop("<p>No highlight.</p>"), "<p>No highlight.</p>")
 
+    def test_unused_tooltip_library_is_dropped(self):
+        drop = POST["drop_unused_tooltips"]
+        head = ('<script src="../site_libs/quarto-html/popper.min.js"></script>\n'
+                '<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>\n'
+                '<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">\n'
+                '<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">\n'
+                '<link href="../styles.css" rel="stylesheet">\n')
+        unused = head + "<script>function tippyHover(el, c) { window.tippy(el, config); }</script>"
+        fixed = drop(unused)
+        self.assertNotIn("popper", fixed)
+        self.assertNotIn("tippy.umd", fixed)
+        self.assertNotIn("tippy.css", fixed)
+        self.assertNotIn("light-border", fixed)
+        self.assertIn('<link href="../styles.css" rel="stylesheet">', fixed)
+        self.assertEqual(drop(fixed), fixed)
+        # A page that calls the helper, or Tippy directly, keeps the library.
+        called = unused + "<script>tippyHover(note, show);</script>"
+        self.assertEqual(drop(called), called)
+        direct = head + "<script>tippy(button, {content: 'x'});</script>"
+        self.assertEqual(drop(direct), direct)
+
     def test_sprite_keeps_only_the_icons_a_page_uses(self):
         prune = POST["prune_sprite"]
         page = ('<a><svg class="icon"><use href="#i-mail"></use></svg></a>'

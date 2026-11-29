@@ -354,6 +354,33 @@ def drop_empty_highlight_pages():
             page.write_text(fixed, encoding="utf-8")
 
 
+TOOLTIP_ASSET = re.compile(
+    r'[ \t]*<(?:script src="[^"]*site_libs/quarto-html/(?:popper\.min|tippy\.umd\.min)\.js"></script>'
+    r'|link href="[^"]*site_libs/quarto-html/(?:tippy|light-border)\.css" rel="stylesheet">)\n?')
+
+
+def drop_unused_tooltips(text):
+    """Remove Quarto's tooltip library (Popper, Tippy and their CSS) from a page that never uses it.
+
+    Footnote, cross-reference and citation hovers are off, so Quarto's after-body script only
+    defines tippyHover. The library stays on any page that calls it or Tippy directly.
+    """
+    calls = text.count("tippyHover(") - text.count("function tippyHover(")
+    direct = text.count("tippy(") - text.count("tippyHover(") - text.count("window.tippy(el, config)")
+    if calls > 0 or direct > 0:
+        return text
+    return TOOLTIP_ASSET.sub("", text)
+
+
+def drop_unused_tooltip_pages():
+    """Apply drop_unused_tooltips to every rendered page."""
+    for page in DOCS.rglob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        fixed = drop_unused_tooltips(text)
+        if fixed != text:
+            page.write_text(fixed, encoding="utf-8")
+
+
 def prune_sprite_pages():
     """Apply prune_sprite to every rendered page."""
     for page in DOCS.rglob("*.html"):
@@ -476,6 +503,7 @@ def main():
     link_raster_figure_pages()
     prune_sprite_pages()
     drop_empty_highlight_pages()
+    drop_unused_tooltip_pages()
     prepare_translation_pages()
     strip_published_comments()
     cache_bust_pages()
