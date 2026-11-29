@@ -249,7 +249,7 @@ p { margin: 0 0 12px; }
 h1.page-title { margin: 0 0 12px; font: 450 clamp(1.7rem, .68rem + 3.4vw, 3.4rem)/1.06 var(--serif); font-optical-sizing: auto; letter-spacing: -.025em; }
 .page > h1 + p, .page > .kicker + p { margin-top: 0; }
 .kicker { display: block; margin-bottom: 14px; color: var(--accent); font-size: .84rem; font-weight: 600; }
-.back { display: inline-flex; align-items: center; gap: .4em; min-height: 24px; margin-bottom: 14px; font-size: .88rem; font-weight: 600; }
+.back { display: inline-flex; align-items: center; gap: .4em; min-height: 44px; margin: -10px 0 4px; font-size: .88rem; font-weight: 600; }
 .lede { max-width: 40em; margin: 22px auto 0; }
 .lede p { margin: 0; color: color-mix(in srgb, var(--ink) 78%, var(--muted)); font-size: 1.24rem; line-height: 1.6; text-wrap: pretty; }
 @media (max-width: 560px) { .lede p { font-size: 1.02rem; line-height: 1.6; } }
