@@ -42,7 +42,7 @@
   :root:not([data-theme="light"]) {
     --bg: #0d262b;
     --paper: #071a1e;
-    --ink: #e2eeed;
+    --ink: #e6edef;
     --muted: #90a9ab;
     --rule: #1d3a40;
     --accent: #5cc6d0;
@@ -62,7 +62,7 @@
 :root[data-theme="dark"] {
     --bg: #0d262b;
     --paper: #071a1e;
-    --ink: #e2eeed;
+    --ink: #e6edef;
     --muted: #90a9ab;
     --rule: #1d3a40;
     --accent: #5cc6d0;
@@ -268,7 +268,7 @@ p { margin: 0 0 12px; }
 @media (min-width: 721px) {
   .site-header {
     position: sticky; top: 0; z-index: 20; max-width: none; margin: 0;
-    padding: 14px max(24px, calc((100% - var(--frame)) / 2 + 24px));
+    padding: 14px max(24px, calc((100% - var(--frame)) / 2));
     background: transparent; border-bottom: 1px solid transparent;
     transition: border-color .2s;
   }

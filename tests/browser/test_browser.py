@@ -572,7 +572,10 @@ def test_charts_dark_theme_and_no_script(site):
         # Value labels carry a halo in the surface color, so the reference line cannot cut through them.
         label = page.locator(".chart text.val").first
         expect(label).to_have_css("paint-order", "stroke")
-        expect(label).to_have_css("stroke", "rgb(19, 28, 32)")
+        # Compare with the chart's own background rather than a pinned hex, so a new surface token keeps the check.
+        surface = page.locator("figure.chart").first.evaluate("el => getComputedStyle(el).backgroundColor")
+        assert surface not in ("rgba(0, 0, 0, 0)", "transparent")
+        expect(label).to_have_css("stroke", surface)
     finally:
         page.close()
     context = browser.new_context(java_script_enabled=False)

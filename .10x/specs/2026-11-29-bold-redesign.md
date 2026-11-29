@@ -22,9 +22,9 @@ hollow rows) and is static under reduced motion, in print and in forced colours.
 
 | Role | Light | Dark |
 | --- | --- | --- |
-| Background (the page itself) | `#f3f6f5` mist | `#071a1e` deep petrol |
-| Surface (cards, figures) | `#ffffff` | `#0c2328` |
-| Ink | `#10252a` | `#e2eeed` |
+| Page and surfaces (`--paper`) | `#ffffff` | `#071a1e` deep petrol |
+| Recess: code, inputs, stat tiles (`--bg`) | `#f3f6f5` mist | `#0d262b` |
+| Ink | `#10252a` | `#e6edef` |
 | Muted | `#536569` | `#90a9ab` |
 | Teal (`--accent`) | `#0e6f7a` | `#5cc6d0` |
 | Magenta (`--pop`) | `#fe01b1` | `#fe01b1` |
