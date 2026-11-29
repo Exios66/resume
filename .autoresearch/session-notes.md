@@ -340,7 +340,7 @@ Learnings:
 - Mailroom Reloaded captures from 545d8b7 still match HEAD 8c35413: checked, not replaced.
 - Open: the RVL case study gives the v19 escalation two ways (97.5→96.9% at 7.8x, and 96.2→94.3% at about 7.5x).
 
-## Segment 23: polish loop after PR #173 (29 Nov 2026, runs 140–149)
+## Segment 23: polish loop after PR #173 (29 Nov 2026, runs 140–164)
 
 Baseline 140 on 2db23e6 (main after #173): polish_defects 0, experience_gaps 5, all probes recorded. Each keep is an
 equal-score L2 craft or weight change allowed by `.10x/metrics.md`; gates held on every run.
@@ -364,3 +364,37 @@ Learnings:
 - Pages went from 10 JS/CSS requests to 5 (6 on pages with highlighted code).
 - row_misalign on the writing index (2) is the deliberate end-aligned title; cover_empty (10) is the 8:3 motif in a
   tall single-card side panel; measure (56) is 91–93 characters per line in the 760px column. All judged, not chased.
+
+### Runs 150–164 (type scale, touch, motion, readability)
+
+| Run | Area | Result |
+|---|---|---|
+| 150 | type | keep: controls (nav, buttons, back link, project tabs) share the 14.5px table/card step (.88rem → .9rem) |
+| 151 | type | keep: search key hint 12px, the smallest step (was 10.5px, the only sub-12px text) |
+| 152 | type | keep: routing-gate figure title uses the chart-title style (15px sans), balanced; 19px serif outlier gone |
+| 153 | type | keep: sub/sup .8em with a 12px floor (body subscripts were a lone 14px) |
+| 154 | type | keep: home tagline and featured-card text on the 17px body step (was 16px) |
+| 155 | type | keep: résumé entry titles on 17px (were 16.5px, under the bullets they head) |
+| 156 | type | keep: prose h3 1.3rem, the card-title step (browser default was 19.9px) |
+| 157 | type | keep: Explore tile titles 1.3rem at every width (24px outlier gone) |
+| 158 | touch | keep: home "All projects" link 44px tall, offsets identical (measured with layout offsets, reduced motion) |
+| 159 | motion | keep: preload Inter 400/600; RVL report CLS 0.186 → 0 (kicker reflowed when Inter swapped in) |
+| 160 | type | keep: stat numbers on the h2 clamp (33.6px → 32px) |
+| 161 | type | keep: code blocks .84rem (13.4px), the small-text step, not a fixed 13px |
+| 162 | type | keep: ruling source label on the .84rem caption step (last 13px text) |
+| 163 | readability | keep: reading column 760 → 720px (about 88 characters per line; measure 56 → 6); stat tiles 14px side padding so values wrap as before |
+| 164 | content | discard: non-breaking space in "≈ $0.0004" made the number itself break ($0.000 / 4) under overflow-wrap:anywhere |
+
+Distinct text sizes at 1280 (light): 19 → 11 (type_sprawl 11 → 2; the two left are the h2 and page-title steps).
+Probes now: focus_unseen 0, layout_shift 0, measure 6 (long references and URLs), tap_near_miss 4 (résumé contact
+pills, an owner design call), row_misalign 2 and cover_empty 10 (judged, waived).
+
+Learnings:
+- A script in the scratchpad resolves a different Playwright/Chromium than scripts/hillclimb; the RVL layout shift
+  only reproduced with the repo's own `node_modules/playwright`. Require it by absolute path in scratch scripts.
+- `getBoundingClientRect` includes reveal-animation transforms; compare layout with offsetTop and reduced motion.
+- An inline-flex link with min-height 44px and -10px block margins keeps its line box (the `.back` pattern).
+- A font that is not preloaded can reflow text after first paint even with `font-display: swap`; preload every
+  weight that each page uses (Inter 400/600 here), not only the display face.
+- Stopping checks to amend an experiment fails the background job by design; read the log tail ("Terminated")
+  before treating it as a failure.
