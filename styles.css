@@ -751,6 +751,8 @@ div.code-copy-outer-scaffold div.sourceCode pre { padding-right: 76px; }
 /* Project pages: small screens */
 @media (max-width: 720px) {
   .project-nav { gap: 6px; }
+  /* The tabs wrap to two rows here; each grows to fill its row so both rows end flush with the column. */
+  .project-nav a { flex: 1 1 auto; justify-content: center; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .page table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   /* Number grids stay grids: tighter cells let most of them fit a phone without scrolling. */

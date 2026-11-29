@@ -613,6 +613,7 @@ div.code-copy-outer-scaffold div.sourceCode pre { padding-right: 76px; }
 }
 @media (max-width: 720px) {
   .project-nav { gap: 6px; }
+  .project-nav a { flex: 1 1 auto; justify-content: center; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .page table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .page table:not(.stack) { font-size: .84rem; }
