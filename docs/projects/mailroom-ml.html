@@ -142,16 +142,16 @@ ul.task-list li input[type="checkbox"] {
 <p><span class="stat-value">95.98%</span> <span class="stat-label">M9c document-type accuracy on 323 test documents (310 correct)</span></p>
 </div>
 <div class="stat">
-<p><span class="stat-value">0.0189</span> <span class="stat-label">M9c window calibration error (ECE), not document-level calibration</span></p>
+<p><span class="stat-value">0.0189</span> <span class="stat-label">M9c calibration error (ECE), over 541 windows</span></p>
 </div>
 <div class="stat">
-<p><span class="stat-value">39.01%</span> <span class="stat-label">M9c confidence-only acceptance upper bound (126 of 323); not production fast-path coverage</span></p>
+<p><span class="stat-value">39.01%</span> <span class="stat-label">M9c confidence-only acceptance, an upper bound (126 of 323)</span></p>
 </div>
 <div class="stat">
-<p><span class="stat-value">4 of 4</span> <span class="stat-label">M9c release gates met; this does not certify every subclass</span></p>
+<p><span class="stat-value">4 of 4</span> <span class="stat-label">M9c release gates met</span></p>
 </div>
 </div>
-<p>The current published release is <strong>M9c (<code translate="no">m9c-20261014-113614</code>)</strong>, reviewed on 6 November 2026 against <a href="https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/README.md">the source README at 01c2272⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> and its <a href="https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/reports/TEST-EVAL/TEST-EVAL-REPORT-m9c-20261014-113614.md">held-out test report⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>. Conditional subclass accuracy is 229 of 310 scorable documents (73.87%). The 39.01% confidence-only figure omits support, catch-all, head-exclusion and subclass-projection guards; the full gate can accept fewer documents. Contract and correspondence remain excluded from fast-path routing by checkpoint policy.</p>
+<p>The current published release is <strong>M9c (<code translate="no">m9c-20261014-113614</code>)</strong>, reviewed on 6 November 2026 against <a href="https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/README.md">the source README at 01c2272⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> and its <a href="https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/reports/TEST-EVAL/TEST-EVAL-REPORT-m9c-20261014-113614.md">held-out test report⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>. Conditional subclass accuracy is 229 of 310 scorable documents (73.87%). The 39.01% confidence-only figure is an upper bound, not production fast-path coverage: it omits support, catch-all, head-exclusion and subclass-projection guards, so the full gate can accept fewer documents. Calibration error is measured over windows, not document-level probabilities, and meeting the four release gates does not certify every subclass. Contract and correspondence remain excluded from fast-path routing by checkpoint policy.</p>
 <p>The M9b results below and the <a href="../projects/mailroom-ml/report.html">technical report</a> preserve the earlier experiment history. They are not the current release’s metrics, and none of these evaluation runs was rerun for this site refresh.</p>
 <h2 id="published-artifacts">Published artifacts</h2>
 <ul>
