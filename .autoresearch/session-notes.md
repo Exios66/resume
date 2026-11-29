@@ -413,6 +413,9 @@ Learnings:
 | 172 | alignment | keep: one rule above footnotes; Pandoc's hr inside the bordered section drew a second 32px lower |
 | 173 | alignment | keep: search suggestion chips wrap under the first chip, not under "Try" |
 | 174 | readability | keep: tables of 3+ columns that Pandoc split evenly (from `|---|` separators) size by content; two-column contrasts and uneven widths kept. 38 tables shorter, 0 taller at 1024/1280; total table height -7% |
+| 175 | content | keep: MORNINGSTAR folds in the LLM_Personas b731f9b court-record export as native site components (member vote-alignment chart, dissent table, metrics-vs-export recount, 13-ruling record, a 90-test run I executed at b731f9b, hardening fixes). Iframe of the export's showcase not used: Google Fonts requests, foreign styling and a fictional-character bench. Side fix: tables.lua marks short hyphenated tokens (dates, case numbers, tallies) `whole` (nowrap); hyphen-split tokens 29 → 0 |
+
+Review fix 0867a31 (not a run): post-render pruning edits only Quarto's after-body script; Tippy calls counted after removing only Quarto's helper; data-original-href in any case or quoting. Docs unchanged; gate 405 passed.
 
 Page weight after 166–168 (gz): home 13,071 → 11,313; projects index 23,051 → 21,289; heaviest case study
 18,625 → 16,908 (93% → 85% of budget); heaviest technical report 20,587 → 18,878 (94% → 86%).
