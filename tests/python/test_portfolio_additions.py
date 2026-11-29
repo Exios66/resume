@@ -177,7 +177,10 @@ class PortfolioAdditionTests(unittest.TestCase):
         kickers = [attrs for element, attrs, _ in parser.elements
                    if element == "span" and "kicker" in checks.classes(attrs)]
         self.assertEqual(len(kickers), 1)
-        self.assertIn("In active development", parser.text(kickers[0]))
+        self.assertNotIn("In active development", parser.text(kickers[0]), "The kicker names the topic; status is a tag")
+        statuses = [attrs for element, attrs, _ in parser.elements
+                    if element == "span" and {"tag", "status"} <= set(checks.classes(attrs))]
+        self.assertEqual([parser.text(s) for s in statuses], ["In active development"])
         caveat = self.one(parser, "div", **{"class": "caveat"})
         self.assertIn("Work in progress", parser.text(caveat))
         # The live build is the 8 November gh-pages deploy of a011ff7; its controls were
@@ -194,7 +197,7 @@ class PortfolioAdditionTests(unittest.TestCase):
         body = self.one(parser, "div", **{"class": "page"})
         self.assertIn("personal logbook", parser.text(body))
         self.assertIn("451 tests passed in 54 of 56 files", parser.text(body))
-        self.assertIn("WIP", parser.text(body))
+        self.assertIn("In active development", parser.text(body))
         self.assertNotIn("None of these is built yet", parser.text(body))
         self.assertFalse(any(tag == "img" for tag, _, _ in parser.elements), "No unverified screenshot")
         self.assertFalse((checks.DOCS / "projects/aeroglobe/report.html").exists(), "AeroGlobe is a case study only")
@@ -213,8 +216,8 @@ class PortfolioAdditionTests(unittest.TestCase):
         self.assertNotIn("Per-aircraft history and a browser logbook", appendix_text)
         _, index = self.read_page("projects/index.html")
         card = self.one(index, "section", id="aeroglobe")
-        self.assertIn("In active development", index.text(card))
-        self.assertIn("WIP", index.text(card))
+        statuses = [attrs for _, attrs in index.children(card) if {"tag", "status"} <= set(checks.classes(attrs))]
+        self.assertEqual([index.text(s) for s in statuses], ["In active development"])
         self.assertIn("planned", index.text(card))
 
     def test_architecture_diagrams_publish_the_shared_partial_without_geometry_loss(self):

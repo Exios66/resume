@@ -9,7 +9,7 @@ description: "Selected work in mechanistic interpretability, document intelligen
 
 Most of this work comes back to one idea: a system is only as useful as its honesty about its own errors. It runs through document intelligence, interpretability, data engineering, distributed systems, behavioral machine learning, LLM agent design and simulation. Each project has a short case study. Most also have a technical report with the experiment history, the metrics and the steps to reproduce the results, including the results that did not go my way.
 
-Every page was checked against its repository on **26 November 2026**. A WIP tag marks a project still in progress.
+Every page was checked against its repository on **26 November 2026**. An outlined tag gives the status of a project that is not finished, such as In active development.
 
 <nav class="project-jump" aria-label="Project categories">
 
@@ -22,7 +22,7 @@ Every page was checked against its repository on **26 November 2026**. A WIP tag
 ::: {.cards .cards-wide}
 ::: {.card cover="neuron-atlas"}
 ### [Neuron Atlas](neuron-atlas.qmd)
-[Live browser model · steering & random-direction controls]{.kicker}
+[Interpretability · live browser model with steering controls]{.kicker}
 
 An interactive map of all 8,192 TinyStories neurons, with live steering and ablation, matched random controls, and replayable findings. Larger Qwen models are explored as offline recordings, not live browser inference.
 
@@ -45,7 +45,7 @@ One question runs through five projects: how do you read and sort business docum
 ::: {.cards .cards-wide}
 ::: {.card cover="digital-mailroom"}
 ### [Digital-Mailroom](digital-mailroom.qmd)
-[Capstone · American Family Insurance]{.kicker}
+[Document routing · capstone with American Family Insurance]{.kicker}
 
 The capstone design: five Python packages and one LangGraph pipeline for document routing, prompt experiments, deterministic scoring, and deployment, trained and tested on a dataset I assembled from public sources.
 
@@ -94,11 +94,11 @@ The data work behind the mailroom projects: 3,302 documents assembled from publi
 
 ::: {.card cover="aeroglobe"}
 ### [AeroGlobe](aeroglobe.qmd)
-[In active development · 3D flight data on a globe]{.kicker}
+[Flight data · 3D globe & static pipeline]{.kicker}
 
 A browser globe that replays flights from a static data pipeline, with no always-on server. An early version is live, with route search, a time-zone overlay and an in-browser logbook, and it plays back traffic recorded when the site was built. Full-day playback is planned for a real historical day, which is not on the live site yet.
 
-[WIP]{.tag} [TypeScript]{.tag} [CesiumJS]{.tag} [React]{.tag} [Data pipeline]{.tag}
+[In active development]{.tag .status} [TypeScript]{.tag} [CesiumJS]{.tag} [React]{.tag} [Data pipeline]{.tag}
 :::
 :::
 
@@ -107,11 +107,11 @@ A browser globe that replays flights from a static data pipeline, with no always
 ::: {.cards .cards-wide}
 ::: {.card cover="mapreduce-reloaded"}
 ### [MapReduce-Reloaded](mapreduce-reloaded.qmd)
-[Core complete · distributed systems · Go & Python]{.kicker}
+[Distributed systems · Go & Python]{.kicker}
 
 A from-scratch rebuild of Google's 2004 MapReduce, with a Go cluster and a Python reference. Every feature in the paper has its own test, and S3 storage, compression, LATE speculation, an eight-experiment VM evaluation and the final report are built. Python workers are planned.
 
-[Go]{.tag} [Python]{.tag} [gRPC]{.tag} [Docker Compose]{.tag} [Fault tolerance]{.tag}
+[Core complete]{.tag .status} [Go]{.tag} [Python]{.tag} [gRPC]{.tag} [Docker Compose]{.tag} [Fault tolerance]{.tag}
 :::
 :::
 
@@ -146,7 +146,7 @@ Nine participants each talked to two chatbots told either to help or to deceive.
 ::: {.cards .cards-wide}
 ::: {.card cover="llm-personas"}
 ### [MORNINGSTAR](llm-personas.qmd)
-[Persona framework · prompt architecture]{.kicker}
+[Agent design · persona framework]{.kicker}
 
 A courtroom of LLM personas that argue, vote, and issue a written ruling on engineering decisions, plus a tamper-evident log library the runner does not call yet. One model plays every seat, and it has not yet been tested against a single-prompt baseline.
 
@@ -168,11 +168,11 @@ A real-time 3D ocean you can experiment with. Spectral wave models, rogue waves,
 
 ::: {.card cover="langtons-ant"}
 ### [Langton's Ant](langtons-ant.qmd)
-[Simulation · runs in the browser · version 0.1.0]{.kicker}
+[Simulation · runs in the browser]{.kicker}
 
 A simulator for Langton's ant and other turmites on an unbounded grid, with 20 published machines and a colony mode where ants forage and fight through fading pheromone trails.
 
-[TypeScript]{.tag} [Canvas2D]{.tag} [Cellular automata]{.tag} [Testing]{.tag}
+[Version 0.1.0]{.tag .status} [TypeScript]{.tag} [Canvas2D]{.tag} [Cellular automata]{.tag} [Testing]{.tag}
 :::
 
 ::: {.card cover="degen-llms"}

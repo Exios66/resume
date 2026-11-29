@@ -51,7 +51,10 @@ class LangtonsAntTests(unittest.TestCase):
         self.assertEqual(destination(page, links[0]), (checks.DOCS / PAGE).resolve())
         kickers = [attrs for _, attrs in parser.children(card) if "kicker" in checks.classes(attrs)]
         self.assertEqual(len(kickers), 1)
-        self.assertIn("version 0.1.0", parser.text(kickers[0]))
+        # The kicker names the topic; the release status is its own tag.
+        self.assertNotIn("0.1.0", parser.text(kickers[0]))
+        statuses = [attrs for _, attrs in parser.children(card) if {"tag", "status"} <= set(checks.classes(attrs))]
+        self.assertEqual([parser.text(s) for s in statuses], ["Version 0.1.0"])
         tags = [attrs for _, attrs in parser.children(card) if "tag" in checks.classes(attrs)]
         self.assertTrue(tags, "Card needs at least one tag")
 
@@ -146,7 +149,10 @@ class LangtonsAntTests(unittest.TestCase):
         kickers = [attrs for element, attrs, _ in parser.elements
                    if element == "span" and "kicker" in checks.classes(attrs)]
         self.assertEqual(len(kickers), 1)
-        self.assertIn("version 0.1.0", parser.text(kickers[0]))
+        self.assertNotIn("0.1.0", parser.text(kickers[0]))
+        statuses = [attrs for element, attrs, _ in parser.elements
+                    if element == "span" and {"tag", "status"} <= set(checks.classes(attrs))]
+        self.assertEqual([parser.text(s) for s in statuses], ["Version 0.1.0"])
         self.assertNotIn("What does not work yet", " ".join("".join(d for d, _ in parser.text_fragments).split()))
         sources = self.one(parser, "h2", id="where-the-mathematics-comes-from")
         start = next(i for i, (_, attrs, _) in enumerate(parser.elements) if attrs is sources)

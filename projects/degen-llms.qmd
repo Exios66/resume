@@ -15,7 +15,7 @@ image-alt: "The Mandalay Bay project motif"
 
 # The Mandalay Bay {.page-title}
 
-[Side project · game systems & simulation]{.kicker}
+[Game systems & simulation]{.kicker}
 
 The repository is called degen-llms. The name is tongue-in-cheek. There is no language model in it.
 

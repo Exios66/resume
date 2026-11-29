@@ -220,7 +220,7 @@ class SocialImageTests(BrowserTestCase):
         make_og = self.load_make_og()
         html = make_og["project_card_html"]("wave-laboratory")
         self.assertIn("Wave Laboratory", html)
-        self.assertIn("Side project", html)
+        self.assertIn("Simulation &amp; graphics", html)  # the page kicker names the topic
         self.assertIn("card-cover", html)
         self.assertIn("#fe01b1", html)
         self.assertIn((ROOT / "partials/covers/wave-laboratory.svg").read_text(encoding="utf-8").strip()[:40], html)

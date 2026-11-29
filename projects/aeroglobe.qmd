@@ -15,9 +15,9 @@ image-alt: "AeroGlobe project motif"
 
 # AeroGlobe {.page-title}
 
-[In active development · data pipeline & 3D visualization]{.kicker}
+[Flight data · data pipeline & 3D visualization]{.kicker}
 
-[WIP]{.tag}
+[In active development]{.tag .status}
 
 A browser-based 3D globe for looking back at flights: where an aircraft went, and how a day of traffic moved. An early version is live, and work continues.
 

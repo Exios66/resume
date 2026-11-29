@@ -15,7 +15,9 @@ image-alt: "Langton's Ant project motif"
 
 # Langton's Ant {.page-title}
 
-[Side project · simulation in the browser · version 0.1.0]{.kicker}
+[Simulation in the browser]{.kicker}
+
+[Version 0.1.0]{.tag .status}
 
 A browser simulator for Langton's ant and the wider family of two-dimensional Turing machines called turmites, with a second mode in which many ants forage, recruit and fight through evaporating pheromone trails. I wrote the engines, the renderers and the interface. The mathematics of what turmites do comes from the literature listed at the bottom of this page, not from me.
 
