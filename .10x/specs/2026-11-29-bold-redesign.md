@@ -12,7 +12,7 @@ aesthetic flair." This builds on the 2026-11-10 experience design; it does not r
 ## The one bold thing
 
 The home hero shows a real result instead of decoration: a unit chart of the Mailroom-ML routing gate on its
-323-document test split. 240 dots are filled (fast path, no wrong document type), 83 are hollow (sent to the
+323-document test split, from the historical M9b run (the caption says so; M9c routes differently). 240 dots are filled (fast path, no wrong document type), 83 are hollow (sent to the
 LLM), and a magenta staircase marks the gate between them. The counts come from
 `projects/mailroom-ml/report.qmd` (Routing and selective risk). The caption carries the report's caveat that
 the 0.97 cutoff was tuned on the same split. It draws once on load (filled rows, then the gate, then the

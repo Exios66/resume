@@ -45,7 +45,7 @@ I build AI systems that know when they are unsure, from the dataset to the deplo
 <span class="gate-key"><span class="key key-fast" aria-hidden="true"></span><span><strong>240</strong> answered by the classifier, none with the wrong document type</span></span>
 <span class="gate-key"><span class="key key-llm" aria-hidden="true"></span><span><strong>83</strong> sent to the LLM</span></span>
 <span class="gate-key"><span class="key key-gate" aria-hidden="true"></span><span>the 0.97 confidence gate between them</span></span>
-<span class="gate-note">Mailroom-ML, one dot per document. The cutoff was tuned on this same split, so the fast-path share is optimistic. <a href="projects/mailroom-ml/report.html#routing-and-selective-risk">How the gate was set</a></span>
+<span class="gate-note">Mailroom-ML’s M9b run from the historical technical report, one dot per document; the current M9c release routes differently. The cutoff was tuned on this same split, so the fast-path share is optimistic. <a href="projects/mailroom-ml/report.html#routing-and-selective-risk">How the gate was set</a></span>
 </figcaption>
 </figure>
 ```

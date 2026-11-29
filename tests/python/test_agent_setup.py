@@ -95,6 +95,8 @@ def setup_tree(tmp_path):
     env = {**os.environ, 'PATH': str(bindir) + ':/usr/bin:/bin',
            'SETUP_TEST_ROOT': str(root), 'PLAYWRIGHT_BROWSERS_PATH': str(root / 'stale-cache')}
     env.pop('QUARTO', None)
+    # An opt-in exported by the caller must not leak into tests that expect it off.
+    env.pop('SETUP_INSTALL_BROWSER_DEPS', None)
     return root, env
 
 

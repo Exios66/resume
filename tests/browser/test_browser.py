@@ -984,6 +984,28 @@ def test_mapreduce_interval_distinguishes_mean_bounds_and_zero(site, width, them
         page.close()
 
 
+def test_home_gate_chart_motion_forced_colours_and_source(site):
+    """The home chart draws once on screen, stays static otherwise and names the run its counts come from."""
+    browser, base = site
+    running = "() => document.querySelector('.gate-chart').getAnimations({ subtree: true }).length"
+    page = browser.new_page(reduced_motion="no-preference")
+    try:
+        page.goto(base + "index.html")
+        assert page.evaluate(running) > 0
+        expect(page.locator(".gate-note")).to_contain_text("M9b")
+        expect(page.locator(".gate-note")).to_contain_text("M9c")
+        page.emulate_media(forced_colors="active")
+        page.reload()
+        assert page.evaluate(running) == 0
+        line = page.locator(".gate-line").evaluate("el => getComputedStyle(el).stroke")
+        expect(page.locator(".gate .key-gate")).to_have_css("background-color", line)
+        page.emulate_media(forced_colors="none", reduced_motion="reduce")
+        page.reload()
+        assert page.evaluate(running) == 0
+    finally:
+        page.close()
+
+
 def test_mapreduce_evidence_audit_rejects_wrong_cpu_and_missing_measurement(site):
     """Review regression: apparently plausible plots cannot hide misstated context."""
     browser, base = site

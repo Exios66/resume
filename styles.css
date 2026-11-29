@@ -1371,7 +1371,8 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
   .home .hero > :not(.gate) { grid-column: 1; }
   .home .hero > .gate { grid-column: 2; grid-row: 1 / span 5; align-self: center; margin: 0; }
 }
-@media (prefers-reduced-motion: no-preference) {
+/* Drawn once on screen; static under reduced motion, forced colours and print. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .gate-a { animation: gate-rows 900ms var(--motion-ease) 200ms both; }
   .gate-b { animation: gate-cols 320ms var(--motion-ease) 1050ms both; }
   .gate-line { stroke-dasharray: 1; animation: gate-draw 650ms var(--motion-ease) 1300ms both; }
@@ -1385,7 +1386,8 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
   .gate-dot { fill: CanvasText; }
   .gate-ring { stroke: CanvasText; }
   .gate-line { stroke: Highlight; }
-  .gate .key-fast, .gate .key-gate { background: CanvasText; }
+  .gate .key-fast { background: CanvasText; }
+  .gate .key-gate { background: Highlight; }
   .gate .key-llm { border-color: CanvasText; }
 }
 @media print {
