@@ -37,6 +37,9 @@ format:
     css: styles.css
     toc: false
     footnotes-hover: false
+    # No page uses cross-reference or citation links, so Quarto need not ship their hover code.
+    crossrefs-hover: false
+    citations-hover: false
     reference-location: document
     page-layout: full
     filters:
