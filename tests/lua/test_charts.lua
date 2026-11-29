@@ -244,6 +244,26 @@ do
       assert(not (x1 >= l0 - 2 and x1 <= l1 + 2 and y1 <= vy and y2 >= vy - 10), "ref line crosses the " .. body .. " label")
     end
   end
+  -- None of those labels sits on 0.5, so check a synthetic row whose label does: the
+  -- reference line must break around it rather than run through it.
+  local onref = CHARTS.render({ kind = "dumbbell", title = "AUC", label = "Agent", from = "demos", to = "transit",
+    min = "0.4", max = "0.8", ref = "0.5", ["ref-label"] = "chance 0.5" },
+    rows_of({ "Agent", "demos", "transit" }, { { "A", "0.451", "0.47" }, { "B", "0.70", "0.75" } }))
+  local refx = tonumber(onref:match('<line class="ref" x1="([%d%.]+)"'))
+  local straddled = 0
+  for vx, vy, anchor, body in onref:gmatch('<text class="val" x="([%d%.]+)" y="([%d%.]+)" text%-anchor="(%a+)">([^<]*)</text>') do
+    vx, vy = tonumber(vx), tonumber(vy)
+    local w = utf8.len(body) * 7.5
+    local l0, l1 = anchor == "start" and vx or vx - w, anchor == "start" and vx + w or vx
+    if refx >= l0 and refx <= l1 then
+      straddled = straddled + 1
+      for y1, y2 in onref:gmatch('<line class="ref" x1="[%d%.]+" y1="([%d%.]+)" x2="[%d%.]+" y2="([%d%.]+)"') do
+        y1, y2 = tonumber(y1), tonumber(y2)
+        assert(not (y1 <= vy and y2 >= vy - 10), "ref line crosses the " .. body .. " label it straddles")
+      end
+    end
+  end
+  assert(straddled >= 1, "synthetic row puts a value label across the reference line")
   -- Phone layout: names sit on their own line from the left edge, and the line must not
   -- run through them either (0.5 falls inside "Random forest, interpersonal").
   local phone = PHONE[#PHONE].svg
