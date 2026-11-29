@@ -984,24 +984,35 @@ def test_mapreduce_interval_distinguishes_mean_bounds_and_zero(site, width, them
         page.close()
 
 
-def test_home_gate_chart_motion_forced_colours_and_source(site):
-    """The home chart draws once on screen, stays static otherwise and names the run its counts come from."""
+def test_routing_gate_chart_lives_in_the_report_and_draws_once(site):
+    """The Mailroom-ML dot chart sits in the report's routing section, not the home hero. It draws
+    when scrolled into view, stays static under forced colours and reduced motion, and names its run."""
     browser, base = site
     running = "() => document.querySelector('.gate-chart').getAnimations({ subtree: true }).length"
+    shown = "() => [...document.querySelectorAll('.gate-chart :is(rect, path)')].every(el => getComputedStyle(el).opacity === '1')"
     page = browser.new_page(reduced_motion="no-preference")
     try:
         page.goto(base + "index.html")
+        expect(page.locator(".gate")).to_have_count(0)
+        page.goto(base + "projects/mailroom-ml/report.html")
+        gate = page.locator("figure.gate")
+        expect(gate).to_have_count(1)
+        expect(page.locator(".gate-title")).to_contain_text("M9b")
+        # The figure follows the paragraph that counts the 240 fast-path documents, in Routing and selective risk.
+        assert gate.evaluate("el => el.previousElementSibling.textContent.includes('of the 240 documents on the fast path')")
+        assert not page.evaluate(shown)
+        gate.scroll_into_view_if_needed()
+        expect(gate).to_have_class(re.compile(r"\bis-drawn\b"))
         assert page.evaluate(running) > 0
-        expect(page.locator(".gate-note")).to_contain_text("M9b")
-        expect(page.locator(".gate-note")).to_contain_text("M9c")
         page.emulate_media(forced_colors="active")
         page.reload()
-        assert page.evaluate(running) == 0
+        gate.scroll_into_view_if_needed()
+        assert page.evaluate(running) == 0 and page.evaluate(shown)
         line = page.locator(".gate-line").evaluate("el => getComputedStyle(el).stroke")
         expect(page.locator(".gate .key-gate")).to_have_css("background-color", line)
         page.emulate_media(forced_colors="none", reduced_motion="reduce")
         page.reload()
-        assert page.evaluate(running) == 0
+        assert page.evaluate(running) == 0 and page.evaluate(shown)
     finally:
         page.close()
 

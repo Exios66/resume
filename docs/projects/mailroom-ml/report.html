@@ -124,7 +124,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </script>
 
 
-<link rel="stylesheet" href="../../styles.css?v=f739e97849">
+<link rel="stylesheet" href="../../styles.css?v=30a80426f5">
 <meta property="og:title" content="Mailroom-ML: technical report — Jack J. Burleson">
 <meta property="og:description" content="Historical technical report through Mailroom-ML M9b: system and data, iteration history, test-split results, calibration, routing, reproduction steps and limits. See the case study for M9c.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/mailroom-ml.png">
@@ -442,6 +442,27 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <h3 id="routing-and-selective-risk">Routing and selective risk</h3>
 <p>The selective-risk sweep looks for the lowest confidence cutoff whose accepted set has a Wilson error bound within a 2% budget and a band calibration error under 0.05, with at least 30 observations. Lower cutoffs (0.87 to 0.96) met the error budget but failed the calibration check. On the final run it picks 0.97, accepts about 80% of windows (431 of 541) and reports a Wilson upper bound of 0.013 on the window error (1 miss in 431). That is a window-level figure. At the document level, I counted the per-document rows in the evaluation file: of the 240 documents on the fast path, none had the wrong document type, and 82 had the wrong subclass. Subclass labels on the fast path are therefore not reliable, and I treat the fast path as a document-type decision only.</p>
+<figure class="gate" aria-labelledby="gate-title">
+<svg class="gate-chart" viewbox="0 0 266 238" role="img" aria-labelledby="gate-summary" focusable="false">
+<title id="gate-summary">323 dots, one per test document: 240 filled dots took the fast path, 83 hollow dots were sent to the LLM, and a line between them marks the 0.97 confidence gate.</title>
+<defs>
+<pattern id="gate-on" width="14" height="14" patternunits="userSpaceOnUse"><circle class="gate-dot" cx="7" cy="7" r="4.3"></circle></pattern>
+<pattern id="gate-off" width="14" height="14" patternunits="userSpaceOnUse"><circle class="gate-ring" cx="7" cy="7" r="3.9"></circle></pattern>
+</defs>
+<rect class="gate-fast gate-a" width="266" height="168" fill="url(#gate-on)"></rect>
+<rect class="gate-fast gate-b" y="168" width="168" height="14" fill="url(#gate-on)"></rect>
+<rect class="gate-llm" x="168" y="168" width="98" height="14" fill="url(#gate-off)"></rect>
+<rect class="gate-llm" y="182" width="266" height="56" fill="url(#gate-off)"></rect>
+<path class="gate-line" d="M1 182H168V168H265" pathlength="1"></path>
+</svg>
+<figcaption>
+<span class="gate-title" id="gate-title">Where the 323 test documents went on the final run (M9b)</span>
+<span class="gate-key"><span class="key key-fast" aria-hidden="true"></span><span><strong>240</strong> answered by the classifier, none with the wrong document type</span></span>
+<span class="gate-key"><span class="key key-llm" aria-hidden="true"></span><span><strong>83</strong> sent to the LLM</span></span>
+<span class="gate-key"><span class="key key-gate" aria-hidden="true"></span><span>the 0.97 confidence gate between them</span></span>
+<span class="gate-note">One dot per document. The cutoff was tuned on this same split, so the fast-path share is optimistic; see the note below.</span>
+</figcaption>
+</figure>
 <div class="caveat">
 <p><strong>Heads up.</strong> That sweep ran over the test-split windows themselves, and so did the decode sweep. The gate’s 0.97 confidence cutoff is a preset in the config (inherited from an earlier pipeline’s confidence bands), and the sweep landed on the same value. So the sweep describes the operating point; it is not an independent validation of the cutoff, and the 74.3% fast-path rate and the 0.013 error bound are optimistic. The evaluation tool refuses to write routing thresholds from any pool containing test documents, so shipped thresholds are fit on the validation split.</p>
 </div>
@@ -543,7 +564,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
 </footer>
-<script src="../../assets/js/site.js?v=9124684d89" defer=""></script>
+<script src="../../assets/js/site.js?v=2e5208e2f2" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>

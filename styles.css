@@ -1332,8 +1332,8 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
 @media (forced-colors: active) { .site-footer .footer-links a:hover { text-decoration: underline; } }
 
 /* ---------- Home ----------
-   The page runs the full frame; prose keeps a reading measure. The hero pairs the name with
-   one real result: Mailroom-ML's routing gate on its test split, one dot per document. */
+   The page runs the full frame; prose keeps a reading measure. The hero is the name,
+   what I do and how to reach me, left-aligned, with nothing competing beside it. */
 .home > p, .home > .more { max-width: 40rem; }
 .home > h2 { margin-top: 88px; }
 .home .hero { display: grid; grid-template-columns: minmax(0, 1fr); padding: 32px 0 0; text-align: start; }
@@ -1347,11 +1347,14 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
 .home .lede p { color: var(--ink); font-size: 1.3rem; line-height: 1.55; }
 .home .hero .actions { justify-content: flex-start; margin-top: 30px; }
 .home .contact { order: 1; justify-content: flex-start; gap: 4px 0; margin-top: 18px; }
-.home .hero > .gate { order: 2; }
 .home .chip { max-width: 100%; padding-inline: 0 14px; white-space: normal; overflow-wrap: anywhere; background: none; box-shadow: none; }
 .home a.chip:is(:hover, :focus-visible) { background: none; box-shadow: none; text-decoration: underline; }
+@media (min-width: 960px) { .home .hero { padding-top: 56px; } }
 
-.gate { margin: 48px 0 0; }
+/* ---------- Routing gate (Mailroom-ML report) ----------
+   One dot per test document: filled took the fast path, hollow went to the LLM, and the
+   --pop line is the confidence cutoff between them. The caption sits beside it on wide screens. */
+.gate { margin: 28px 0 32px; }
 .gate-chart { display: block; width: 100%; max-width: 420px; height: auto; overflow: visible; }
 .gate-dot { fill: var(--accent); }
 .gate-ring { fill: none; stroke: var(--muted); stroke-width: 1.3; }
@@ -1365,18 +1368,18 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
 .gate .key-llm { border: 1.5px solid var(--muted); }
 .gate .key-gate { width: 14px; height: 3px; border-radius: 2px; background: var(--pop); transform: translateY(-3px); }
 .gate-note { margin-top: 8px; font-size: .84rem; }
-.gate-note a { text-decoration: underline; text-underline-offset: 3px; }
-@media (min-width: 960px) {
-  .home .hero { grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); column-gap: clamp(48px, 7vw, 112px); padding-top: 56px; }
-  .home .hero > :not(.gate) { grid-column: 1; }
-  .home .hero > .gate { grid-column: 2; grid-row: 1 / span 5; align-self: center; margin: 0; }
+@media (min-width: 721px) {
+  .gate { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); column-gap: 36px; align-items: center; }
+  .gate figcaption { margin-top: 0; }
 }
-/* Drawn once on screen; static under reduced motion, forced colours and print. */
+/* Drawn once when it scrolls into view (site.js adds .is-drawn, as for the report charts);
+   static without JS, under reduced motion, in forced colours and in print. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  .gate-a { animation: gate-rows 900ms var(--motion-ease) 200ms both; }
-  .gate-b { animation: gate-cols 320ms var(--motion-ease) 1050ms both; }
-  .gate-line { stroke-dasharray: 1; animation: gate-draw 650ms var(--motion-ease) 1300ms both; }
-  .gate-llm { animation: gate-fade 600ms var(--motion-ease) 1800ms both; }
+  html.js-motion .gate:not(.is-drawn) :is(.gate-fast, .gate-llm, .gate-line) { opacity: 0; }
+  html.js-motion .gate.is-drawn .gate-a { animation: gate-rows 900ms var(--motion-ease) 100ms both; }
+  html.js-motion .gate.is-drawn .gate-b { animation: gate-cols 320ms var(--motion-ease) 950ms both; }
+  html.js-motion .gate.is-drawn .gate-line { stroke-dasharray: 1; animation: gate-draw 650ms var(--motion-ease) 1200ms both; }
+  html.js-motion .gate.is-drawn .gate-llm { animation: gate-fade 600ms var(--motion-ease) 1700ms both; }
   @keyframes gate-rows { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
   @keyframes gate-cols { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
   @keyframes gate-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
@@ -1392,7 +1395,7 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
 }
 @media print {
   .gate { break-inside: avoid; }
-  .gate :is(rect, path) { animation: none !important; }
+  .gate :is(rect, path) { animation: none !important; opacity: 1 !important; }
 }
 
 /* Featured work: the capstone runs the full width with its motif beside the text; the other

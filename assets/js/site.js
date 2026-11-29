@@ -540,7 +540,7 @@
   // marks stay fully visible — the CSS only hides them under html.js-motion.
   if ("IntersectionObserver" in window) {
     (function () {
-      var charts = doc.querySelectorAll("figure.chart");
+      var charts = doc.querySelectorAll("figure.chart, figure.gate");
       if (!charts.length) return;
       var chartObserver = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {

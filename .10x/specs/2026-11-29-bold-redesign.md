@@ -11,12 +11,16 @@ aesthetic flair." This builds on the 2026-11-10 experience design; it does not r
 
 ## The one bold thing
 
-The home hero shows a real result instead of decoration: a unit chart of the Mailroom-ML routing gate on its
-323-document test split, from the historical M9b run (the caption says so; M9c routes differently). 240 dots are filled (fast path, no wrong document type), 83 are hollow (sent to the
-LLM), and a magenta staircase marks the gate between them. The counts come from
-`projects/mailroom-ml/report.qmd` (Routing and selective risk). The caption carries the report's caveat that
-the 0.97 cutoff was tuned on the same split. It draws once on load (filled rows, then the gate, then the
-hollow rows) and is static under reduced motion, in print and in forced colours. Everything else stays quiet.
+The type is the bold thing: the name set large in Newsreader, left-aligned, with the role, one lede
+paragraph, the actions and the contact links, and nothing beside it.
+
+A first version put a unit chart of the Mailroom-ML routing gate beside the name (the historical M9b
+run: 240 of 323 test documents on the fast path, 83 sent to the LLM, a magenta staircase for the
+0.97 cutoff). The owner judged it misplaced in the hero: one project's data before the reader knows
+who the page is about, and it needed a caveat about which run it shows. The chart now sits in
+`projects/mailroom-ml/report.qmd` under Routing and selective risk, after the paragraph that counts
+the same 240 documents and before the caveat about tuning on the test split. It draws once when it
+scrolls into view and is static without JavaScript, under reduced motion, in print and in forced colours.
 
 ## Tokens
 
@@ -39,14 +43,13 @@ not upper-cased. The résumé keeps its document conventions on screen and in pr
 
 - No paper card: pages sit on the background. Header and footer share a 1120px frame; reading pages keep
   a 760px column; the home page uses the full 1120px.
-- Home hero: name, role, lede and actions on the left; the gate chart on the right. On phones the chart
-  follows the actions. Everything is left-aligned.
+- Home hero: name, role, lede, actions and contact links, left-aligned in one column.
 - Featured projects: the capstone gets one wide card (cover beside the text), the other three share a row.
 - Explore: a typographic index (serif titles on hairlines), not four boxes.
 
 ## Principles
 
-1. Magenta marks the point where a system decides: the gate, the focal node of each cover, the logo mark,
+1. Magenta marks the point where a system decides: the routing gate, the focal node of each cover, the logo mark,
    reading progress. It is never text and never the only carrier of meaning.
 2. Serif speaks, sans works.
 3. Structure comes from alignment, scale and hairlines, not boxes inside boxes.
@@ -55,6 +58,7 @@ not upper-cased. The résumé keeps its document conventions on screen and in pr
 
 ## Rejected defaults
 
-- A big-number stat band in the hero (the default treatment); replaced by the unit chart.
+- A big-number stat band in the hero (the default treatment).
+- A data chart in the hero: tried, then moved to the Mailroom-ML report (see above).
 - A diamond before every heading and a gradient bar over a paper card: decoration with no information.
 - Hover sheens, pointer glows and gradient borders on every card: SaaS-kit tells.
