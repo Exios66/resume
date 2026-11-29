@@ -28,7 +28,7 @@ quarto_ok() { [ -x "$1" ] && [ "$("$1" --version 2>/dev/null)" = "$QUARTO_VERSIO
 node_browsers() {
   node -e 'const pw=require("playwright");
 Promise.all([pw.chromium.launch(), pw.firefox.launch(), pw.webkit.launch()])
-  .then(bs => Promise.all(bs.map(b => b.close()))).catch(() => process.exit(1))'
+  .then(bs => Promise.all(bs.map(b => b.close()))).catch(e => { console.error(e); process.exit(1); })'
 }
 python_browsers() {
   .venv/bin/python -c 'from playwright.sync_api import sync_playwright

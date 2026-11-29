@@ -103,12 +103,12 @@ Version 2 improved DeepSeek (group 5.02, interpersonal 5.26) and made the others
 
 ### Per-tier results
 
-Group-score MAE by tier, with the best classical value and the persona runs. The chart draws each run from the demos tier to the transit tier; lower is better. The random forest drops by about a point, the best classical model by 0.41, and DeepSeek version 2 by 0.08, while DeepSeek version 1 and the 70B model end slightly higher than they started.
+Group-score MAE by tier, with the best classical value and the persona runs. The chart draws each row from the demos tier to the transit tier; lower is better. The best-classical row is the lowest classical error at each tier, not one model: the neural net at demos (4.90) and Ridge at transit (4.49). The random forest drops by about a point and DeepSeek version 2 by 0.08, while DeepSeek version 1 and the 70B model end slightly higher than they started.
 
 ::: {.chart kind="dumbbell" title="Group-score MAE from the demos tier to the transit tier (lower is better)" label="Run" from="demos" to="transit" from-name="Demos tier" to-name="Transit tier" min="4" max="6.5"}
 | Run | demos | employment | geo | transit |
 | --- | --- | --- | --- | --- |
-| Best classical | 4.90 | 4.65 | 4.68 | 4.49 |
+| Best classical (per-tier minimum) | 4.90 | 4.65 | 4.68 | 4.49 |
 | Random forest | 5.72 | 5.59 | 5.05 | 4.68 |
 | DeepSeek, v2 | 5.05 | 5.15 | 4.89 | 4.97 |
 | DeepSeek, v1 | 5.12 | 5.16 | 5.30 | 5.15 |

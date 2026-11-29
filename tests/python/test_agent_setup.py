@@ -232,3 +232,17 @@ def test_opt_in_installs_linux_browser_libraries(setup_tree):
     assert result.returncode == 0, result.stdout + result.stderr
     assert (root / 'state/system-deps').exists()
     assert 'All tools present.' in result.stdout
+
+
+def test_node_browser_check_prints_the_launch_error(tmp_path):
+    """The real node_browsers script must print Playwright's error, which the launch hint points to."""
+    import re
+    script = re.search(r"node_browsers\(\) \{\n  node -e '(.*?)'\n\}", SETUP.read_text(), re.S).group(1)
+    module = tmp_path / 'node_modules' / 'playwright'
+    module.mkdir(parents=True)
+    (module / 'index.js').write_text(
+        "const engine = { launch: () => Promise.reject(new Error('fake launch error: libgtk-4.so.1 missing')) };\n"
+        "module.exports = { chromium: engine, firefox: engine, webkit: engine };\n")
+    result = subprocess.run(['node', '-e', script], cwd=tmp_path, capture_output=True, text=True)
+    assert result.returncode == 1
+    assert 'fake launch error: libgtk-4.so.1 missing' in result.stderr
