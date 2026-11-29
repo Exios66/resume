@@ -173,11 +173,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 id="system-and-data">System and data</h2>
 <p>The canonical main path is <code translate="no">ingest</code>, <code translate="no">bert_primary</code>, <code translate="no">sort</code>, <code translate="no">gate_classify</code>, <code translate="no">extract</code>, <code translate="no">gate_extract</code>, then <code translate="no">report_catalog_archive</code> (<code translate="no">pipeline/state.py</code>). The two gates are pure route computations. <code translate="no">verify</code>, <code translate="no">boss</code>, <code translate="no">human_review</code> and an evaluation-only <code translate="no">grade</code> step are dispatched by the driver outside that tuple.</p>
 <table class="caption-top stack" role="table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
 <thead>
 <tr class="header" role="row">
 <th role="columnheader">Node</th>
@@ -239,11 +234,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 id="the-gates-and-their-escalation-paths">The gates and their escalation paths</h3>
 <p><code translate="no">BandGate</code> applies per-class thresholds from <code translate="no">config/taxonomy.yaml</code>. The global defaults are a high band of 0.95, a low band of 0.70, and <code translate="no">retry_max</code> of 2. Some classes override them.</p>
 <table class="caption-top stack" role="table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
 <thead>
 <tr class="header" role="row">
 <th role="columnheader">Stage</th>
