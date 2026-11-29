@@ -129,6 +129,14 @@ class PostRenderTests(unittest.TestCase):
         with_tabs = tag + '<div class="panel-tabset"><ul></ul></div>' + setup
         self.assertEqual(drop(with_tabs), with_tabs)
 
+    def test_highlighting_stylesheet_only_where_code_is_highlighted(self):
+        drop = POST["drop_unused_highlighting"]
+        tag = ('<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" '
+               'rel="stylesheet" id="quarto-text-highlighting-styles">\n')
+        self.assertEqual(drop(tag + "<p>Prose only.</p>"), "<p>Prose only.</p>")
+        code = tag + '<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code>npm ci</code></pre></div>'
+        self.assertEqual(drop(code), code)
+
     def test_sprite_keeps_only_the_icons_a_page_uses(self):
         prune = POST["prune_sprite"]
         page = ('<a><svg class="icon"><use href="#i-mail"></use></svg></a>'

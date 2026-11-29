@@ -382,11 +382,23 @@ def drop_unused_tabs(text):
     return TABS_ASSET.sub("", text)
 
 
+HIGHLIGHT_ASSET = re.compile(
+    r'[ \t]*<link href="[^"]*site_libs/quarto-html/quarto-syntax-highlighting-[0-9a-f]+\.css" rel="stylesheet" '
+    r'id="quarto-text-highlighting-styles">\n?')
+
+
+def drop_unused_highlighting(text):
+    """Remove the syntax-highlighting stylesheet from a page with no highlighted code block."""
+    if 'class="sourceCode' in text:
+        return text
+    return HIGHLIGHT_ASSET.sub("", text)
+
+
 def drop_unused_tooltip_pages():
-    """Apply drop_unused_tooltips and drop_unused_tabs to every rendered page."""
+    """Drop the tooltip, tabset and highlighting assets a rendered page does not use."""
     for page in DOCS.rglob("*.html"):
         text = page.read_text(encoding="utf-8")
-        fixed = drop_unused_tabs(drop_unused_tooltips(text))
+        fixed = drop_unused_highlighting(drop_unused_tabs(drop_unused_tooltips(text)))
         if fixed != text:
             page.write_text(fixed, encoding="utf-8")
 
