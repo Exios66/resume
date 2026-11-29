@@ -3,7 +3,7 @@ pagetitle: "Jack J. Burleson — Machine Learning · Data Science · AI Engineer
 description: "Portfolio of Jack J. Burleson: document-intelligence pipelines, transformer fine-tuning, LLM evaluation, and behavioral machine learning."
 ---
 
-::: {.page}
+::: {.page .home}
 
 ::: {.hero}
 <div class="name" role="heading" aria-level="1">Jack J. Burleson</div>
@@ -25,6 +25,30 @@ I build AI systems that know when they are unsure, from the dataset to the deplo
 [Résumé](resume.qmd){.btn}
 [Email me](mailto:jackjburleson@proton.me){.btn}
 :::
+
+```{=html}
+<figure class="gate" aria-labelledby="gate-title">
+<svg class="gate-chart" viewBox="0 0 266 238" role="img" aria-labelledby="gate-summary" focusable="false">
+<title id="gate-summary">323 dots, one per test document: 240 filled dots took the fast path, 83 hollow dots were sent to the LLM, and a line between them marks the 0.97 confidence gate.</title>
+<defs>
+<pattern id="gate-on" width="14" height="14" patternUnits="userSpaceOnUse"><circle class="gate-dot" cx="7" cy="7" r="4.3"/></pattern>
+<pattern id="gate-off" width="14" height="14" patternUnits="userSpaceOnUse"><circle class="gate-ring" cx="7" cy="7" r="3.9"/></pattern>
+</defs>
+<rect class="gate-fast gate-a" width="266" height="168" fill="url(#gate-on)"/>
+<rect class="gate-fast gate-b" y="168" width="168" height="14" fill="url(#gate-on)"/>
+<rect class="gate-llm" x="168" y="168" width="98" height="14" fill="url(#gate-off)"/>
+<rect class="gate-llm" y="182" width="266" height="56" fill="url(#gate-off)"/>
+<path class="gate-line" d="M1 182H168V168H265" pathLength="1"/>
+</svg>
+<figcaption>
+<span class="gate-title" id="gate-title">Where 323 test documents went</span>
+<span class="gate-key"><span class="key key-fast" aria-hidden="true"></span><span><strong>240</strong> answered by the classifier, none with the wrong document type</span></span>
+<span class="gate-key"><span class="key key-llm" aria-hidden="true"></span><span><strong>83</strong> sent to the LLM</span></span>
+<span class="gate-key"><span class="key key-gate" aria-hidden="true"></span><span>the 0.97 confidence gate between them</span></span>
+<span class="gate-note">Mailroom-ML, one dot per document. The cutoff was tuned on this same split, so the fast-path share is optimistic. <a href="projects/mailroom-ml/report.html#routing-and-selective-risk">How the gate was set</a></span>
+</figcaption>
+</figure>
+```
 :::
 
 ## Now
