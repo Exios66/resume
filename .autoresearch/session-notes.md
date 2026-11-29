@@ -339,3 +339,28 @@ Learnings:
 - At 1280x800 AeroGlobe's header wraps to two rows and covers both panel headings; capture at 1440x900.
 - Mailroom Reloaded captures from 545d8b7 still match HEAD 8c35413: checked, not replaced.
 - Open: the RVL case study gives the v19 escalation two ways (97.5→96.9% at 7.8x, and 96.2→94.3% at about 7.5x).
+
+## Segment 23: polish loop after PR #173 (29 Nov 2026, runs 140–149)
+
+Baseline 140 on 2db23e6 (main after #173): polish_defects 0, experience_gaps 5, all probes recorded. Each keep is an
+equal-score L2 craft or weight change allowed by `.10x/metrics.md`; gates held on every run.
+
+| Run | Area | Result |
+|---|---|---|
+| 141 | alignment | keep: multi-card project grids share subgrid row tracks, so descriptions and tags line up across a row |
+| 142 | alignment | keep: four-part cards (writing, home) span four rows; the empty fifth track added 10px under each card |
+| 143 | focus | keep: a focused chart mark is solid 2.5px, its linked row siblings dashed 1.25px (focus_unseen 6 → 0); regression assertion added |
+| 144 | weight | keep: crossrefs-hover and citations-hover off; about 1.2 KB gz less on every page (heaviest case study 99.7% → 93.5% of budget) |
+| 145 | weight | keep: post-render drops Popper, Tippy and two stylesheets on pages that never call them (4 requests, ~49 KB raw) |
+| 146 | weight | keep: post-render drops tabby.min.js where no tabset exists (all pages) |
+| 147 | weight | keep: syntax-highlighting stylesheet only on the 11 pages with highlighted code |
+| 148 | touch | discard: 44px contact links left the non-link location row short (uneven 36/44 rhythm) |
+| 149 | touch | keep: home contact rows 44px on phones, even rhythm |
+
+Learnings:
+- `cmd && cmd && (checks) &` backgrounds the whole AND-list; screenshots then ran mid-render. Background only the checks.
+- Quarto calls `new window.ClipboardJS(...)` unguarded in its after-body script, so clipboard.min.js must stay on
+  every page; Tabby is only called inside a loop over tabsets and Tippy only inside the unused tippyHover.
+- Pages went from 10 JS/CSS requests to 5 (6 on pages with highlighted code).
+- row_misalign on the writing index (2) is the deliberate end-aligned title; cover_empty (10) is the 8:3 motif in a
+  tall single-card side panel; measure (56) is 91–93 characters per line in the 760px column. All judged, not chased.
