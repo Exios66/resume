@@ -199,7 +199,20 @@ class PortfolioAdditionTests(unittest.TestCase):
         self.assertIn("451 tests passed in 54 of 56 files", parser.text(body))
         self.assertIn("In active development", parser.text(body))
         self.assertNotIn("None of these is built yet", parser.text(body))
-        self.assertFalse(any(tag == "img" for tag, _, _ in parser.elements), "No unverified screenshot")
+        # One screenshot, captured from the live site with its provenance recorded; the caption must
+        # say the "live" header shows a build-time snapshot.
+        images = [(attrs, ancestors) for tag, attrs, ancestors in parser.elements if tag == "img"]
+        self.assertEqual([urlsplit(checks.attr(attrs, "src")).path.rsplit("/", 1)[-1] for attrs, _ in images],
+                         ["globe-traffic.jpg"], "Only the verified live-site capture")
+        image, ancestors = images[0]
+        self.assertGreater(len(checks.attr(image, "alt").split()), 20)
+        figures = [attrs for tag, attrs in ancestors if tag == "figure"]
+        self.assertEqual(len(figures), 1)
+        captions = [attrs for tag, attrs in parser.children(figures[0]) if tag == "figcaption"]
+        self.assertEqual(len(captions), 1)
+        self.assertIn("snapshot was recorded when the site was built", parser.text(captions[0]))
+        manifest = (checks.ROOT / "projects/aeroglobe/figures/MANIFEST.txt").read_text(encoding="utf-8")
+        self.assertIn("globe-traffic.jpg <- captured for this site from the live site", manifest)
         self.assertFalse((checks.DOCS / "projects/aeroglobe/report.html").exists(), "AeroGlobe is a case study only")
         actions = self.one(parser, "div", **{"class": "actions"})
         action_links = [checks.attr(attrs, "href") for tag, attrs in parser.children(actions) if tag == "a"]

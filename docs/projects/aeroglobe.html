@@ -164,6 +164,12 @@ ul.task-list li input[type="checkbox"] {
 <p>The client is React and TypeScript with CesiumJS for the globe. State lives in Zustand stores, and search and filtering work on a set derived from the flight store. A small Express server proxies the live feed for local development.</p>
 <p>The data side is a Node and TypeScript pipeline. It takes state vectors, turns them into per-aircraft tracks, splits each track into flights, slices the tracks into hourly chunks and writes a catalog. The output is plain JSON that a static host can serve, so there is no database and no always-on API. The pipeline puts a size limit on each hourly chunk and throws an error when a chunk goes over it.</p>
 <h2 id="what-i-built">What I built</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a class="fig-zoom" href="aeroglobe/figures/globe-traffic.jpg" title="Open full size"><img src="aeroglobe/figures/globe-traffic.jpg" class="fig" loading="lazy" decoding="async" alt="A dark web app with the AeroGlobe header, a status chip reading 12,446 tracked, 21 days ago, OpenSky Snapshot, and buttons for Filters, Flights, Timeline, Time zones, Logbook, Light skin and GitHub. A globe centred on North America is covered in small blue and yellow aircraft dots, densest over the United States, under a search bar. On the right, an Air Traffic list shows callsigns such as ABF4 and NJE396A with altitude and speed, and reads 1 to 100 of 12,446." width="1440" height="900"><span class="zoom-hint">Tap to open full size</span></a></p>
+<figcaption>The live site on 29 November 2026, with the filter panel closed: aircraft from one OpenSky snapshot on the globe and the first 100 of 12,446 in the traffic list. The header says “live”, but the snapshot was recorded when the site was built, 21 days before this capture.</figcaption>
+</figure>
+</div>
 <ul>
 <li><strong>The globe client.</strong> A Cesium viewer with aircraft markers, search, filters for region, altitude, status and airline, a flight detail card, a flight list and a dark and light skin.</li>
 <li><strong>A static data pipeline.</strong> Normalization, flight segmentation, hourly chunking and a catalog, with a snapshot command that records a few OpenSky observations and a fixture command that writes a deterministic set of generated traces for offline work.</li>
