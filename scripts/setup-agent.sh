@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Prepare this worktree for rendering and validation. Installs only into ignored
-# project paths and Playwright's user cache; never installs system packages.
+# project paths and Playwright's user cache; never installs system packages unless
+# SETUP_INSTALL_BROWSER_DEPS=1 asks for the Linux browser libraries.
 # Source .autoresearch-tools/env.sh afterwards, then run hc.sh doctor.
 set -euo pipefail
 
@@ -36,6 +37,24 @@ with sync_playwright() as p:
         engine.launch().close()'
 }
 
+# Linux hosts can lack the shared libraries Firefox and WebKit load (libgtk-4,
+# libgstgl, libavif and others), so a downloaded browser still fails to launch.
+# Playwright can install them with the system package manager, which needs root.
+browser_system_deps() {
+  local cmd='npx --no-install playwright install-deps chromium firefox webkit'
+  if [ "$(uname -s)" != Linux ]; then
+    say 'a browser failed to launch; see the Playwright error above' >&2; return 1
+  fi
+  if [ "${SETUP_INSTALL_BROWSER_DEPS-}" != 1 ]; then
+    say 'a browser failed to launch, most likely for missing system libraries.' >&2
+    say "install them (needs root): $cmd" >&2
+    say 'or rerun setup with SETUP_INSTALL_BROWSER_DEPS=1 to have it do that' >&2
+    return 1
+  fi
+  say "installing browser system libraries: $cmd"
+  $cmd
+}
+
 main() {
   local root tools env_file node_major playwright_version node_version
   local env_quarto quarto asset strip archive_spec pandoc_bin probe probe_result candidate
@@ -68,6 +87,9 @@ main() {
   fi
   if ! python_browsers >/dev/null 2>&1; then
     .venv/bin/python -m playwright install chromium firefox webkit
+  fi
+  if ! node_browsers >/dev/null 2>&1 || ! python_browsers >/dev/null 2>&1; then
+    browser_system_deps
   fi
   node_browsers
   python_browsers

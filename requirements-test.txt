@@ -1,3 +1,9 @@
+# Python packages for tests, audits and build scripts, installed into .venv by
+# scripts/setup-agent.sh. Everything else the Python code imports is standard library.
+#   pytest     the unit, content and browser suites (tests/python, tests/browser)
+#   playwright browser suite, résumé PDF and social-card generators; its version also
+#              pins the Node playwright package that setup installs for the audit
+#   pypdf      résumé PDF page-count and text checks
 pytest==9.2.0
 playwright==1.64.1
 pypdf==7.0.0

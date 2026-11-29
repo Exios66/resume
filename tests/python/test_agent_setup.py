@@ -24,10 +24,13 @@ elif name=='node':
  elif 'package.json' in ' '.join(args):print((state/'node-version').read_text() if (state/'node-version').exists() else '1.65.0')
  else:
   engines=re.findall(r'pw\.(chromium|firefox|webkit)', ' '.join(args))
-  sys.exit(0 if engines and all((state/('node-'+e)).exists() for e in engines) else 1)
+  libs=not os.environ.get('SETUP_TEST_NO_SYSLIBS') or (state/'system-deps').exists()
+  sys.exit(0 if libs and engines and all((state/('node-'+e)).exists() for e in engines) else 1)
 elif name=='npm':(state/'node-version').write_text('1.64.1')
 elif name=='npx':
- for engine in args[args.index('install')+1:]:(state/('node-'+engine)).touch()
+ if 'install-deps' in args:(state/'system-deps').touch()
+ else:
+  for engine in args[args.index('install')+1:]:(state/('node-'+engine)).touch()
 elif name in ('python','python3'):
  if args[:2]==['-m','venv']:
   out=root/'.venv/bin';out.mkdir(parents=True,exist_ok=True)
@@ -41,7 +44,8 @@ elif name in ('python','python3'):
  elif 'importlib.metadata' in ' '.join(args):print('1.64.1')
  elif 'sync_playwright' in ' '.join(args):
   engines=re.findall(r'p\.(chromium|firefox|webkit)', ' '.join(args))
-  sys.exit(0 if engines and all((state/('python-'+e)).exists() for e in engines) else 1)
+  libs=not os.environ.get('SETUP_TEST_NO_SYSLIBS') or (state/'system-deps').exists()
+  sys.exit(0 if libs and engines and all((state/('python-'+e)).exists() for e in engines) else 1)
  else:sys.exit(0 if (state/'dependencies').exists() else 1)
 elif name=='quarto':print(os.environ.get('SETUP_TEST_QUARTO_VERSION','1.10.19'))
 elif name=='pandoc':
@@ -186,3 +190,25 @@ def test_hillclimb_preserves_setup_cache_selection(setup_tree, cache):
     result = subprocess.run(['bash', '-c', command], cwd=root, env=env,
                             capture_output=True, text=True, check=True)
     assert result.stdout.strip() == (cache or 'unset')
+
+
+def test_missing_linux_browser_libraries_stop_with_the_install_command(setup_tree):
+    """Downloaded browsers that cannot launch must name the fix, not end in a stack trace."""
+    root, env = setup_tree
+    env.update(SETUP_TEST_OS='Linux', SETUP_TEST_ARCH='x86_64', SETUP_TEST_NO_SYSLIBS='1')
+    result = run_setup(root, env)
+    assert result.returncode != 0
+    assert 'playwright install-deps chromium firefox webkit' in result.stderr
+    assert 'SETUP_INSTALL_BROWSER_DEPS=1' in result.stderr
+    assert not (root / 'state/system-deps').exists()
+    assert 'All tools present.' not in result.stdout
+
+
+def test_opt_in_installs_linux_browser_libraries(setup_tree):
+    root, env = setup_tree
+    env.update(SETUP_TEST_OS='Linux', SETUP_TEST_ARCH='x86_64', SETUP_TEST_NO_SYSLIBS='1',
+               SETUP_INSTALL_BROWSER_DEPS='1')
+    result = run_setup(root, env)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (root / 'state/system-deps').exists()
+    assert 'All tools present.' in result.stdout
