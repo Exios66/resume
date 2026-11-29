@@ -859,11 +859,10 @@ a.chip:focus-visible {
   body::before, .site-title::before,
   .nav-link[aria-current="page"]::before,
   .project-nav a[aria-current="page"]::before { display: none !important; }
-  .hero .name { color: #111; }
   .page thead th { border-image: none; }
-  .card { background: #fff; border-color: #ccc; }
+  .card { background: var(--paper); border-color: var(--rule); }
   .stat { background: none; }
-  .timeline ul { background: none; border-left: 2px solid #ccc; }
+  .timeline ul { background: none; border-left: 2px solid var(--rule); }
   .timeline li::before { left: -29px; }
   .caveat { background: none; }
 }

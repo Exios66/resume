@@ -502,6 +502,8 @@ def test_no_script_and_print_from_dark(site, tmp_path):
         page.evaluate("document.fonts.ready")
         page.emulate_media(media="print")
         expect(page.locator("body")).to_have_css("color", "rgb(17, 17, 17)")
+        # The name has no print rule of its own: it inherits the print --ink token.
+        expect(page.locator(".hero .name")).to_have_css("color", "rgb(17, 17, 17)")
         expect(page.locator(".site-header")).to_be_hidden()
         from pypdf import PdfReader
         output = tmp_path / "resume-print.pdf"
