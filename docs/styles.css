@@ -166,6 +166,7 @@ h2 {
   }
 }
 h2 + p { margin-top: 0; }
+h3 { font-size: 1.3rem; }
 p { margin: 0 0 12px; }
 .skills dl { display: grid; grid-template-columns: 11.5rem 1fr; gap: 10px 20px; margin: 0; }
 .skills dt { font-weight: 600; }
