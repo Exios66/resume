@@ -258,9 +258,8 @@ h1.page-title { margin: 0 0 12px; font: 450 clamp(1.7rem, .68rem + 3.4vw, 3.4rem
 .page > h1 + p, .page > .kicker + p { margin-top: 0; }
 .kicker { display: block; margin-bottom: 14px; color: var(--accent); font-size: .84rem; font-weight: 600; }
 .back { display: inline-flex; align-items: center; gap: .4em; min-height: 44px; margin: -10px 0 4px; font-size: .9rem; font-weight: 600; }
-.lede { max-width: 40em; margin: 22px auto 0; }
-.lede p { margin: 0; color: color-mix(in srgb, var(--ink) 78%, var(--muted)); font-size: 1.24rem; line-height: 1.6; text-wrap: pretty; }
-@media (max-width: 560px) { .lede p { font-size: 1.05rem; line-height: 1.6; } }
+.lede { max-width: 34em; margin: 22px 0 0; }
+.lede p { margin: 0; color: var(--ink); font-size: 1.3rem; line-height: 1.55; text-wrap: pretty; }
 .more { display: inline-flex; align-items: center; min-height: 44px; margin-block: -10px; font-weight: 600; }
 .page :is(p, li) a:not(.btn, .chip, .back, .more, .project-nav a, .project-jump a, .explore-card) { text-decoration: underline; text-decoration-thickness: 1px; }
 .page :is(p, li) a:not(.btn, .chip, .back, .more, .project-nav a, .project-jump a, .explore-card):hover { text-decoration-thickness: 2px; }
@@ -1127,8 +1126,6 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
   letter-spacing: -.035em; text-transform: none; text-wrap: balance;
 }
 .home .role { margin-top: 22px; font-size: 1.05rem; letter-spacing: 0; text-transform: none; }
-.home .lede { max-width: 34em; margin: 22px 0 0; }
-.home .lede p { color: var(--ink); font-size: 1.3rem; line-height: 1.55; }
 .home .hero .actions { justify-content: flex-start; margin-top: 30px; }
 .home .contact { order: 1; justify-content: flex-start; gap: 4px 0; margin-top: 18px; }
 .home .chip { max-width: 100%; padding-inline: 0 14px; white-space: normal; overflow-wrap: anywhere; background: none; box-shadow: none; }
