@@ -1239,10 +1239,14 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
   .page table.chart-source:not(.stack) tbody tr { height: 44px; } /* each row links to a mark: a thumb-sized target */
 }
 @media (max-width: 800px) { .page table.chart-source.stack tr { padding-inline: 10px; } }
-.chart .mark.is-linked .hit { fill: color-mix(in srgb, var(--accent) 8%, transparent); stroke: var(--accent); stroke-width: 1.5; }
+.chart .mark.is-linked .hit { fill: color-mix(in srgb, var(--accent) 8%, transparent); stroke: var(--accent); stroke-width: 1.25; stroke-dasharray: 3 2; }
+/* Every mark of the selected row is linked (dashed); the one with keyboard focus is solid and heavier,
+   as a focused table row (3px) reads above a linked one (2px). */
+.chart .mark:focus-visible .hit { fill: color-mix(in srgb, var(--accent) 16%, transparent); stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: none; }
 @media (forced-colors: active) {
   .chart-source tr.is-linked { outline-color: Highlight; }
   .chart .mark.is-linked .hit { fill: none; stroke: Highlight; }
+  .chart .mark:focus-visible .hit { stroke: Highlight; }
   .chart-readout { border-color: Highlight; }
 }
 @media print {

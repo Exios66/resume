@@ -897,6 +897,12 @@ def test_chart_evidence_linking_uses_every_source_row(site, width, theme):
                     for text in cells:
                         expect(readout).to_contain_text(text)
                     assert row.evaluate("el => getComputedStyle(el).outlineWidth") == "2px"
+                    # The focused mark must read apart from the other marks of its row, which are
+                    # linked too (a benchmark strip has several replicates per row).
+                    others = figure.locator(f'.mark.is-linked:not(:focus)')
+                    if others.count() and mark.evaluate("el => el.matches(':focus-visible')"):
+                        look = "el => { const s = getComputedStyle(el.querySelector('.hit')); return [s.stroke, s.strokeWidth, s.strokeDasharray].join(' '); }"
+                        assert mark.evaluate(look) != others.first.evaluate(look)
                 # Reverse direction: keyboard focus in the table selects all its marks,
                 # including every replicate in a benchmark-strip panel.
                 for index in range(rows.count()):
