@@ -975,6 +975,7 @@ a.chip:focus-visible {
   .chart .mark .hit { fill: none; stroke: none; }
 }
 a.footnote-ref { white-space: nowrap; font-weight: 600; padding-inline: 3px; }
+sub, sup { font-size: max(12px, .8em); }
 a.footnote-ref sup { font-size: 12px; line-height: 0; }
 a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
 .footnotes { max-width: calc(var(--measure) + 48px); margin: 24px auto 40px; padding: 24px 24px 0; border-top: 1px solid var(--rule); font-size: .9rem; line-height: 1.65; }
