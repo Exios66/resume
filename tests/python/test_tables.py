@@ -63,11 +63,11 @@ def test_even_split_widths_give_way_to_content():
     """A long pipe table with equal dashes loses its equal widths; uneven widths stay."""
     long_cell = 'a milestone described in a sentence long enough to pass the column limit'
     even = f'| Name | Rule | Space |\n|---|---|---|\n| Classic | `RL` | {long_cell} |\n'
-    uneven = f'| Name | Rule |\n|--|------|\n| Classic | {long_cell} |\n'
+    uneven = f'| Name | Rule | Space |\n|--|--|----|\n| Classic | `RL` | {long_cell} |\n'
     pair = f'| Supported | Not supported |\n|---|---|\n| {long_cell} | A claim |\n'
     assert '<col style="width' not in _render(even)
     kept = _render(uneven)
-    assert 'width: 25%' in kept and 'width: 75%' in kept
+    assert kept.count('width: 25%') == 2 and kept.count('width: 50%') == 1
     # Two even columns set one list against another, so their split stays.
     assert _render(pair).count('width: 50%') == 2
 
