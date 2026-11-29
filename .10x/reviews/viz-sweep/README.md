@@ -68,3 +68,41 @@ Every number must already be on the page or in the source report.
 
 Items 1 to 3 and 7 can ship in this repository from numbers already on the page. Items 4 to 6 need
 data or exports from the source repositories. Items 8 and 9 need the owner.
+
+## Inspector notes, 2026-11-29
+
+An observing reviewer read every project page. What shipped from those notes, and what is left.
+
+### Shipped in this sweep
+
+| Note | Run | Change |
+| --- | --- | --- |
+| Psychometric twin: main finding only in a table and a red/green chart | 119, 120 | Native dumbbell of MAE from demos to transit (its best-classical row is the per-tier minimum); signed bars of error by group around zero. The static JPGs stay: their averaged values are not on the page |
+| RVL-CDIP: the two teals are too close | 121 | Confirmed with the validator (normal-vision ΔE 14.1 as a categorical pair). Every dumbbell's "from" value is now a hollow ring, so before and after differ by shape; forced colours now show both keys and both marks |
+| RVL-CDIP: 476 against 480 | 122 | The text and figure alt name the 480-image slice and its 476 scored images |
+| Langton's Ant: laptop against container reads oddly | 122 | The chart title leads with its point: speed depends on the machine |
+| Mailroom-ML: stat tiles are long caveats | 122 | Short tile labels; every caveat moved to the paragraph below, still tested |
+| Neuron Atlas: strong finding with no chart | 123 | Bars: the naive theme test fired on 75% of neurons and 78% of random directions |
+
+### Needs data or assets from the source repositories
+
+| Note | What it needs |
+| --- | --- |
+| Corpus-EDA: 18 interactive figures in the repo, none on the page | Export two or three of the Plotly figures (or their data) from the corpus EDA repository |
+| Psychometric twin: ROC curves would fit | Per-respondent predictions for the random forest and DeepSeek v2 at each tier |
+| NATD: paired slope chart for the five within-person pairs | The per-session CSV; the page carries only the mean (9.2) and range (5 to 15) |
+| Wave Lab: simulated against theoretical spectrum | A spectrum export from the simulator and the target JONSWAP or Pierson-Moskowitz curve |
+| Langton's Ant: a GIF of the highway forming | A recording from the live simulator (around step 10,000), kept small or as a video with a poster |
+| MORNINGSTAR: one sample ruling as a styled card | A real ruling from the repository's recorded runs |
+| Mailroom Reloaded, Mandalay Bay: stale screenshots | New captures from the current builds |
+| AeroGlobe: no screenshot; tiles count tests and lines | A capture of the live globe; tile facts that describe what it does |
+| RVL-CDIP: dual-axis escalation chart, log-scale cost bars | The simulated series and billing figures, to redraw as two panels and on a linear scale |
+
+### Needs an owner decision
+
+| Note | Question |
+| --- | --- |
+| Projects page: "Capstone" and "Core complete" do not match | Kickers mix affiliation, topic and status, and tests pin the status words. Choose one scheme (for example topic in the kicker, status as a tag) |
+| Mandalay Bay fits a Playground section | Move side projects into a separate Playground group? |
+| MapReduce: the source-row panel under every chart feels heavy | Collapse the panel until a mark is focused, or keep it open as the visible evidence link |
+| Digital-Mailroom: the diagram lists parts, not the order data moves | Redraw the diagram as a flow (in-repo work, but it changes how the capstone is presented) |
