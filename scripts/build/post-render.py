@@ -372,11 +372,21 @@ def drop_unused_tooltips(text):
     return TOOLTIP_ASSET.sub("", text)
 
 
+TABS_ASSET = re.compile(r'[ \t]*<script src="[^"]*site_libs/quarto-html/tabby\.min\.js"></script>\n?')
+
+
+def drop_unused_tabs(text):
+    """Remove Quarto's tabset library from a page with no tabset; its setup loop then runs zero times."""
+    if "panel-tabset" in text.replace('".panel-tabset-tabby"', ""):
+        return text
+    return TABS_ASSET.sub("", text)
+
+
 def drop_unused_tooltip_pages():
-    """Apply drop_unused_tooltips to every rendered page."""
+    """Apply drop_unused_tooltips and drop_unused_tabs to every rendered page."""
     for page in DOCS.rglob("*.html"):
         text = page.read_text(encoding="utf-8")
-        fixed = drop_unused_tooltips(text)
+        fixed = drop_unused_tabs(drop_unused_tooltips(text))
         if fixed != text:
             page.write_text(fixed, encoding="utf-8")
 

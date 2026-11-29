@@ -120,6 +120,15 @@ class PostRenderTests(unittest.TestCase):
         direct = head + "<script>tippy(button, {content: 'x'});</script>"
         self.assertEqual(drop(direct), direct)
 
+    def test_tabset_library_only_where_a_tabset_exists(self):
+        drop = POST["drop_unused_tabs"]
+        tag = '<script src="../site_libs/quarto-html/tabby.min.js"></script>\n'
+        setup = '<script>const tabsets = document.querySelectorAll(".panel-tabset-tabby")</script>'
+        page = tag + setup
+        self.assertEqual(drop(page), setup)
+        with_tabs = tag + '<div class="panel-tabset"><ul></ul></div>' + setup
+        self.assertEqual(drop(with_tabs), with_tabs)
+
     def test_sprite_keeps_only_the_icons_a_page_uses(self):
         prune = POST["prune_sprite"]
         page = ('<a><svg class="icon"><use href="#i-mail"></use></svg></a>'
