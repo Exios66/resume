@@ -39,20 +39,28 @@ with sync_playwright() as p:
 
 # Linux hosts can lack the shared libraries Firefox and WebKit load (libgtk-4,
 # libgstgl, libavif and others), so a downloaded browser still fails to launch.
-# Playwright can install them with the system package manager, which needs root.
+# Playwright can install them with the system package manager, which needs root,
+# so setup does that only when SETUP_INSTALL_BROWSER_DEPS=1 asks for it.
+browser_deps_cmd='npx --no-install playwright install-deps chromium firefox webkit'
+
 browser_system_deps() {
-  local cmd='npx --no-install playwright install-deps chromium firefox webkit'
+  if [ "$(uname -s)" = Linux ] && [ "${SETUP_INSTALL_BROWSER_DEPS-}" = 1 ]; then
+    say "installing browser system libraries: $browser_deps_cmd"
+    $browser_deps_cmd || say 'installing browser system libraries failed' >&2
+  fi
+}
+
+# Printed after the failing launch, so its own error stays visible above it.
+browser_launch_hint() {
   if [ "$(uname -s)" != Linux ]; then
-    say 'a browser failed to launch; see the Playwright error above' >&2; return 1
-  fi
-  if [ "${SETUP_INSTALL_BROWSER_DEPS-}" != 1 ]; then
+    say 'a browser failed to launch; see the Playwright error above' >&2
+  elif [ "${SETUP_INSTALL_BROWSER_DEPS-}" = 1 ]; then
+    say 'a browser still fails to launch after installing system libraries; see the error above' >&2
+  else
     say 'a browser failed to launch, most likely for missing system libraries.' >&2
-    say "install them (needs root): $cmd" >&2
+    say "install them (needs root): $browser_deps_cmd" >&2
     say 'or rerun setup with SETUP_INSTALL_BROWSER_DEPS=1 to have it do that' >&2
-    return 1
   fi
-  say "installing browser system libraries: $cmd"
-  $cmd
 }
 
 main() {
@@ -91,8 +99,10 @@ main() {
   if ! node_browsers >/dev/null 2>&1 || ! python_browsers >/dev/null 2>&1; then
     browser_system_deps
   fi
-  node_browsers
-  python_browsers
+  if ! { node_browsers && python_browsers; }; then
+    browser_launch_hint
+    return 1
+  fi
   say "Python and Node Playwright $playwright_version, all three browser launches verified"
 
   env_quarto="${QUARTO-}"
