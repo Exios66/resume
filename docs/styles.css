@@ -909,7 +909,6 @@ a.chip:focus-visible {
 .chart .mark { outline: none; }
 .chart .mark .hit { fill: transparent; }
 .chart .mark:is(:hover, :focus-visible) .hit { fill: color-mix(in srgb, var(--accent) 8%, transparent); }
-.chart .mark:focus-visible .hit { stroke: var(--accent); stroke-width: 1.5; }
 @media (prefers-reduced-motion: no-preference) {
   html.js-motion figure.chart:not(.is-drawn) .mark :is(.bar, .dot, .link, text.val) {
     opacity: 0;

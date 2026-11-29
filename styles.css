@@ -1113,7 +1113,6 @@ a.chip:focus-visible {
 .chart .mark { outline: none; }
 .chart .mark .hit { fill: transparent; }
 .chart .mark:is(:hover, :focus-visible) .hit { fill: color-mix(in srgb, var(--accent) 8%, transparent); }
-.chart .mark:focus-visible .hit { stroke: var(--accent); stroke-width: 1.5; }
 
 /* Chart draw-in (Track 2): marks reveal when the figure enters view. Needs
    html.js-motion (head) plus .is-drawn (site.js). No-JS and reduced-motion keep
