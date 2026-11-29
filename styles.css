@@ -1460,3 +1460,13 @@ span[translate="no"] { display: contents; }
 :root:is(:lang(ar), :lang(fa), :lang(he), :lang(ur), .translated-rtl) :is(pre, code, kbd, samp) { direction: ltr; unicode-bidi: isolate; }
 /* A translated Copy label can be wider than the space kept for it, so the button gets its own row. */
 @media screen { :root:is(.translated-ltr, .translated-rtl, :not(:lang(en))) div.code-copy-outer-scaffold div.sourceCode pre { padding-top: var(--copy-row); padding-right: 14px; } }
+
+/* A quoted ruling: the five fixed parts as a labelled list, terms in a narrow column on wide screens. */
+.ruling { margin: 22px 0; padding: 16px 18px 14px; background: var(--paper); border: 1px solid var(--rule); border-radius: 12px; break-inside: avoid; }
+.page .ruling-source { display: block; margin: 0 0 12px; color: var(--muted); font-size: .8rem; font-weight: 600; }
+.ruling dl { display: grid; grid-template-columns: 8.5em minmax(0, 1fr); gap: 10px 18px; margin: 0; }
+.ruling dt { font-weight: 700; color: var(--ink); }
+.ruling dd { margin: 0; }
+.ruling dt:first-of-type { color: var(--accent); }
+.page .ruling-note { display: block; margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--rule); color: var(--muted); font-size: .84rem; }
+@media (max-width: 560px) { .ruling dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .ruling dd { margin-bottom: 10px; } }
