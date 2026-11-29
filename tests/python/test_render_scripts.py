@@ -106,32 +106,29 @@ class PostRenderTests(unittest.TestCase):
                 '<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">\n'
                 '<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">\n'
                 '<link href="../styles.css" rel="stylesheet">\n')
-        unused = head + "<script>function tippyHover(el, c) { window.tippy(el, config); }</script>"
-        fixed = drop(unused)
-        self.assertNotIn("popper", fixed)
-        self.assertNotIn("tippy.umd", fixed)
-        self.assertNotIn("tippy.css", fixed)
-        self.assertNotIn("light-border", fixed)
-        self.assertIn('<link href="../styles.css" rel="stylesheet">', fixed)
-        self.assertEqual(drop(fixed), fixed)
-        # A page that calls the helper, or Tippy directly, keeps the library.
-        called = unused + "<script>tippyHover(note, show);</script>"
-        self.assertEqual(drop(called), called)
-        direct = head + "<script>tippy(button, {content: 'x'});</script>"
-        self.assertEqual(drop(direct), direct)
-        # Quarto's after-body script always defines the helper; a direct call beside it still counts.
-        beside = unused + "<script>tippy(button, {content: 'x'});</script>"
-        self.assertEqual(drop(beside), beside)
-        # Quarto's own helper, uncalled, leaves with the library; a called one stays.
         helper = ("    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {\n"
                   "      const config = {\n        allowHTML: true,\n      };\n"
                   "      if (contentFn) {\n        config.content = contentFn;\n      }\n"
                   "      window.tippy(el, config); \n    }\n")
-        script = "<script>\n  ready(function () {\n" + helper + "  });\n</script>"
-        self.assertEqual(drop(head + script), '<link href="../styles.css" rel="stylesheet">\n'
-                         "<script>\n  ready(function () {\n  });\n</script>")
-        used = head + script + "<script>tippyHover(note, show);</script>"
-        self.assertEqual(drop(used), used)
+        open_tag = '<script id="quarto-html-after-body" type="application/javascript">\n  ready(function () {\n'
+        script = open_tag + helper + "  });\n</script>"
+        # Quarto's own helper, uncalled, leaves with the library.
+        fixed = drop(head + script)
+        self.assertEqual(fixed, '<link href="../styles.css" rel="stylesheet">\n' + open_tag + "  });\n</script>")
+        self.assertEqual(drop(fixed), fixed)
+        # A page that calls the helper, or Tippy directly, keeps the library.
+        for call in ("tippyHover(note, show);", "tippy(button, {content: 'x'});",
+                     "tippy (button, {content: 'x'});",      # space before the bracket
+                     "window.tippy(el, config);"):           # same text as the helper's own call
+            page = head + script + "<script>" + call + "</script>"
+            self.assertEqual(drop(page), page, call)
+        # A page script with the helper's signature is page code, not Quarto's: its Tippy call
+        # keeps the library, and nothing between it and Quarto's script is removed.
+        lookalike = ("<script>\n" + helper + "</script>\n<p>Between the scripts.</p>\n")
+        page = head + lookalike + script
+        self.assertEqual(drop(page), page)
+        # Without Quarto's after-body script, only page code is left, and it is never edited.
+        self.assertEqual(drop(head + lookalike), head + lookalike)
 
     def test_tabset_library_only_where_a_tabset_exists(self):
         drop = POST["drop_unused_tabs"]
@@ -166,6 +163,10 @@ class PostRenderTests(unittest.TestCase):
         # If Quarto changes the script so the end marker is missing, nothing is removed.
         moved = before + handler + '    extra();\n' + after
         self.assertEqual(drop(moved), moved)
+        # A page script declaring the same variable cannot start a match that runs into
+        # Quarto's script and removes the HTML between them.
+        lookalike = '<script>\n        let selectedAnnoteEl;\n</script>\n<p>Between the scripts.</p>\n'
+        self.assertEqual(drop(lookalike + page), lookalike + before + after)
 
     def test_link_restore_only_where_quarto_nav_can_set_it(self):
         drop = POST["drop_inert_link_restore"]
@@ -188,6 +189,13 @@ class PostRenderTests(unittest.TestCase):
         self.assertEqual(drop(nav), nav)
         marked = '<a href="x" data-original-href="https://example.org">x</a>' + page
         self.assertEqual(drop(marked), marked)
+        for attr in ("DATA-ORIGINAL-HREF='https://example.org'", "data-original-href=https://example.org"):
+            other = '<a href="x" ' + attr + '>x</a>' + page
+            self.assertEqual(drop(other), other, attr)
+        # A page script declaring localhostRegex cannot start a match that runs into Quarto's
+        # script and removes the HTML between them.
+        lookalike = '<script>\n      var localhostRegex = /localhost/;\n</script>\n<p>Between the scripts.</p>\n'
+        self.assertEqual(drop(lookalike + page), lookalike + before + after)
 
     def test_highlighting_stylesheet_only_where_code_is_highlighted(self):
         drop = POST["drop_unused_highlighting"]

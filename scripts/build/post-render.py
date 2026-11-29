@@ -359,25 +359,39 @@ TOOLTIP_ASSET = re.compile(
     r'|link href="[^"]*site_libs/quarto-html/(?:tippy|light-border)\.css" rel="stylesheet">)\n?')
 
 
+# Quarto's after-body script: the only place the pruning below edits code, so a lookalike in a
+# page's own script can never start a match or let one run across the HTML between two scripts.
+AFTER_BODY = re.compile(r'(<script id="quarto-html-after-body"[^>]*>)(.*?)(</script>)', re.S)
+
+
+def edit_after_body(text, edit):
+    """Apply edit to the body of Quarto's after-body script; the rest of the page is untouched."""
+    match = AFTER_BODY.search(text)
+    if not match:
+        return text
+    return text[:match.start(2)] + edit(match.group(2)) + text[match.end(2):]
+
+
 # Quarto's after-body script defines tippyHover even when nothing calls it; it goes with the library.
 TOOLTIP_HELPER = re.compile(
     r"[ \t]*function tippyHover\(el, contentFn, onTriggerFn, onUntriggerFn\) \{\n.*?"
     r"window\.tippy\(el, config\); ?\n[ \t]*\}\n", re.S)
+
+# Any remaining mention of tippy( or tippyHover(, with or without space before the bracket.
+TIPPY_CALL = re.compile(r"\btippy(?:Hover)?\s*\(")
 
 
 def drop_unused_tooltips(text):
     """Remove Quarto's tooltip library (Popper, Tippy and their CSS) from a page that never uses it.
 
     Footnote, cross-reference and citation hovers are off, so Quarto's after-body script only
-    defines tippyHover, and the uncalled helper goes too. The library stays on any page that
-    calls it or Tippy directly.
+    defines tippyHover. With that helper taken out of the after-body script, any call left
+    anywhere on the page (page code calling window.tippy(el, config) included) keeps the library.
     """
-    calls = text.count("tippyHover(") - text.count("function tippyHover(")
-    # "tippyHover(" does not contain "tippy(", so only the helper's own call is subtracted.
-    direct = text.count("tippy(") - text.count("window.tippy(el, config)")
-    if calls > 0 or direct > 0:
+    without_helper = edit_after_body(text, lambda body: TOOLTIP_HELPER.sub("", body, count=1))
+    if TIPPY_CALL.search(without_helper):
         return text
-    return TOOLTIP_HELPER.sub("", TOOLTIP_ASSET.sub("", text), count=1)
+    return TOOLTIP_ASSET.sub("", without_helper)
 
 
 TABS_ASSET = re.compile(r'[ \t]*<script src="[^"]*site_libs/quarto-html/tabby\.min\.js"></script>\n?')
@@ -404,10 +418,11 @@ def drop_unused_highlighting(text):
 
 # Quarto's after-body script ends with the code-annotation handler (line highlight, resize
 # throttle, click handler on each annotation term). It runs from "let selectedAnnoteEl;" to the
-# close of the click-handler loop, just before the DOMContentLoaded callback closes.
+# close of the click-handler loop, just before the DOMContentLoaded callback closes at the end
+# of the script body.
 ANNOTATION_HANDLER = re.compile(
     r"[ \t]*let selectedAnnoteEl;\n.*?for \(const annoteDlNode of annoteDls\) \{\n.*?\n[ \t]*\}\n"
-    r"(?=[ \t]*\}\);\n[ \t]*</script>)", re.S)
+    r"(?=[ \t]*\}\);\n[ \t]*\Z)", re.S)
 
 
 def drop_unused_annotations(text):
@@ -418,7 +433,7 @@ def drop_unused_annotations(text):
     """
     if 'data-target-cell="' in text:
         return text
-    return ANNOTATION_HANDLER.sub("", text, count=1)
+    return edit_after_body(text, lambda body: ANNOTATION_HANDLER.sub("", body, count=1))
 
 
 # Quarto's after-body script restores link.href from data-original-href on external links, undoing
@@ -428,15 +443,19 @@ EXTERNAL_LINK_RESTORE = re.compile(
     r"[ \t]*\}\n[ \t]*\}\n[ \t]*\}\n", re.S)
 
 
+# The attribute in markup in any case or quoting (data-original-href="x", DATA-ORIGINAL-HREF=x).
+ORIGINAL_HREF = re.compile(r"\bdata-original-href\s*=", re.I)
+
+
 def drop_inert_link_restore(text):
     """Remove the external-link href restore from a page that loads no quarto-nav.js.
 
     Only quarto-nav.js writes data-original-href; without it (and with no such attribute in the
     markup) the loop over every link never changes one.
     """
-    if "quarto-nav.js" in text.replace("done by quarto-nav.js", "") or 'data-original-href="' in text:
+    if "quarto-nav.js" in text.replace("done by quarto-nav.js", "") or ORIGINAL_HREF.search(text):
         return text
-    return EXTERNAL_LINK_RESTORE.sub("", text, count=1)
+    return edit_after_body(text, lambda body: EXTERNAL_LINK_RESTORE.sub("", body, count=1))
 
 
 def drop_unused_tooltip_pages():
