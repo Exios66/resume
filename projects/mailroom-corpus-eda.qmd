@@ -62,11 +62,31 @@ The design rule that shaped the most work is label separation. The main configur
 
 ## Results
 
-![Documents per class on the left; distinct subclasses per class on the right.](mailroom-corpus-eda/figures/doc-types-and-subclasses.jpg){.fig fig-alt="Two horizontal bar charts over the five document classes. Left: documents per class, with insurance claims at 1,100, correspondence at 1,000, contracts at 600, corporate records at 450 and merger agreements at 152. Right: distinct subclasses per class, with contracts at 26, corporate records at 10, correspondence at 8, insurance claims at 6 and merger agreements at 5." width="100%"}
+Documents per class, with each class's subclasses and test documents in the table. Counts are from `reports/tables/strata_counts.csv` in the corpus EDA repository (commit aed8481).
+
+::: {.chart kind="bars" title="Documents per class" label="Class" value="Documents" min="0" max="1200"}
+| Class | Documents | Subclasses | Test documents | Test share |
+| --- | ---: | ---: | ---: | ---: |
+| Insurance claim | 1,100 | 6 | 114 | 10.4% |
+| Correspondence | 1,000 | 8 | 85 | 8.5% |
+| Contract | 600 | 26 | 60 | 10.0% |
+| Corporate record | 450 | 10 | 47 | 10.4% |
+| Merger agreement | 152 | 5 | 17 | 11.2% |
+:::
 
 The corpus is imbalanced, and the audit says so plainly. The largest class is 7.2 times the smallest. At the level of the 55 strata the ratio is 557, because one merger-agreement stratum has a single document. The split rule puts a document in the test set when the md5 of its filename modulo 10 is zero, which is reproducible but not stratified. Ten strata end up with no test documents.
 
-![Test share for each of the 55 strata, against the 10% the split rule aims for.](mailroom-corpus-eda/figures/test-share-per-stratum.jpg){.fig fig-alt="Horizontal bars of test-set share for each of the 55 strata with a dashed line at 10%. Ten strata at the top have no test documents, four more, drawn in red, fall well short of it, and the rest run from about 6% to 24%." width="100%"}
+The hash gives every file the same one-in-ten chance, so across a whole class the test share stays near 10%, from 8.5% (correspondence) to 11.2% (merger agreements). Small strata get no such averaging: by stratum the share runs from 0% to 23.5%, and the ten strata with no test document hold 103 documents between them, none more than 24.
+
+::: {.chart kind="bars" title="The 55 strata grouped by their share of documents in the test split" label="Test share" value="Strata" min="0" max="20"}
+| Test share | Strata | Documents |
+| --- | ---: | ---: |
+| None (0%) | 10 | 103 |
+| Above 0%, under 5% | 4 | 190 |
+| 5% to under 10% | 13 | 1,300 |
+| 10% to under 15% | 19 | 1,424 |
+| 15% or more | 9 | 285 |
+:::
 
 ::: {.caveat}
 **Heads up.** The dataset is built for evaluating a mailroom pipeline. It is not a training set, and its 90/10 split is a way to sample reproducibly, not a train and test design. The 91 SEC EDGAR contracts have no clause annotations. The Enron emails are real messages from named people, so I handle them conservatively, and any use of them should too.

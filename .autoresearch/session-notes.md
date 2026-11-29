@@ -311,3 +311,31 @@ Learnings:
   (`cover_empty=10` framed covers, `centered_prose=3` phone hero (owner call), `row_misalign=2` title tops
   differ by design). A waived signal resurfaces if it grows.
 - Probe fixes go in their own commits (ed6bbe3: running-text and stretched links), with a fresh full baseline.
+
+- Re-authored after a container restart reset git config (author must be noreply): run 125 30a31c5 is now 4988370, run 126 2652974 is now 07e2c0b. Trees identical (empty diff); checks passed on the original hashes.
+
+## Segment 22: owner decisions and source data (29 Nov 2026, runs 124–139)
+
+Owner answers to the viz-sweep questions plus "pull the files from the source repos as necessary". Every keep is one
+item from `.10x/reviews/viz-sweep/README.md` (Follow-up section), polish_defects 0 throughout, experience_gaps 5.
+
+| Run | Area | Result |
+|---|---|---|
+| 124–126 | owner decisions | keep: topic kickers with status tags; chart readout closed until a mark is selected; 44px back links |
+| 127 | diagram | checks_failed: a gate label touched the conflict arrow; 128 keep: Digital-Mailroom data-flow diagram |
+| 129 | charts | keep: psych AUC dumbbell with a chance line (ROC impossible: no per-respondent predictions) |
+| 130–131 | charts | checks_failed: image floor 60 tripped; FIGURE_SLUGS and a source-table count still expected the old figures |
+| 132 | charts | keep: Corpus-EDA documents per class and strata by test share |
+| 133 | content | discard: dotted ruling source line put a separator at a line start (375); 134 keep: MORNINGSTAR ruling card |
+| 135 | charts | keep: RVL routing gain and billed cost, single axis, linear |
+| 136 | media | keep: Langton highway clip, 3.4 MB GIF to 98 KB MP4 with poster |
+| 137 | media | keep: Mandalay Bay screens recaptured from 80399bf |
+| 138 | media | checks_failed: AeroGlobe test pinned "no img"; 139 keep with the pin replaced by a provenance check |
+
+Learnings:
+- pandoc.image.size cannot read ffmpeg-written JPEGs; the site filter then aborts the whole render and leaves
+  docs/ half deleted. Encode content JPEGs with Pillow. (A video poster is not read by the filter.)
+- `hc.sh experiment` numbers runs from the ledger, so a soft reset and rerun before logging keeps the same N.
+- At 1280x800 AeroGlobe's header wraps to two rows and covers both panel headings; capture at 1440x900.
+- Mailroom Reloaded captures from 545d8b7 still match HEAD 8c35413: checked, not replaced.
+- Open: the RVL case study gives the v19 escalation two ways (97.5→96.9% at 7.8x, and 96.2→94.3% at about 7.5x).

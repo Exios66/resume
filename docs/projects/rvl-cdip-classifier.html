@@ -91,7 +91,7 @@ ul.task-list li input[type="checkbox"] {
 </script>
 
 
-<link rel="stylesheet" href="../styles.css?v=ae9c2a94fd">
+<link rel="stylesheet" href="../styles.css?v=ef933e623d">
 <meta property="og:title" content="RVL-CDIP-Classifier — Jack J. Burleson">
 <meta property="og:description" content="A prompt-engineering study that sorts scanned documents into the 16 RVL-CDIP categories with an off-the-shelf vision model, reporting 82.6% on a larger 1,120-image slice that overlaps the 800-image slice; its overlap with the 160-image tuning slice was not verified.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/rvl-cdip-classifier.png">
@@ -271,12 +271,92 @@ ul.task-list li input[type="checkbox"] {
 <figcaption>Ten words associated with the model stopping earlier and erring more, scored by how much earlier it stops and how much the error rate rises, against a 17.1% baseline error.</figcaption>
 </figure>
 </div>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img src="rvl-cdip-classifier/figures/f8_routing.svg" class="fig" loading="lazy" decoding="async" alt="Chart of simulated accuracy and cost factor against the fraction of images escalated to a stronger model, with accuracy peaking at 91.9 percent and cost reaching 2 times at 50 percent." width="966" height="442"></p>
-<figcaption>Simulated confidence-gated escalation: accuracy peaks at 91.9% at a 40% escalation fraction and 1.8 times the cost.</figcaption>
-</figure>
-</div>
+<p>The routing plan came from a simulation, <code translate="no">reports/monte_carlo/routing_abstention.md</code> in the classifier repository (commit 6e55c0d). It sends the least confident share of 1,512 pooled images to a stronger model, assumes that model is right 90% of the time at three times the cost, and measures the gain against the pooled baseline of 0.821. The bars are predictions, not measurements: the measured routing tests did not reproduce them.</p>
+<figure class="chart chart-bars"><figcaption class="chart-title" id="chart-evidence-2-title" tabindex="-1">Simulated gain over no escalation, by share of pages escalated (accuracy points)</figcaption><div class="chart-body" tabindex="0" role="group" aria-label="Simulated gain over no escalation, by share of pages escalated (accuracy points), scrollable"><svg translate="no" viewbox="0 0 640 398" width="640" height="398" role="group" aria-label="Simulated gain over no escalation, by share of pages escalated (accuracy points): 1% 0.5 pts; 2% 1 pts; 5% 2.4 pts; 10% 4.3 pts; 15% 5.8 pts; 20% 7 pts; 30% 7.4 pts; 40% 9.8 pts; 50% 8.8 pts. Full values in the table below."><line class="grid" x1="100" y1="10" x2="100" y2="370" fill="none" stroke="#e2e8eb"></line><text class="tick" x="100" y="388" text-anchor="middle">0 pts</text><line class="grid" x1="196.8" y1="10" x2="196.8" y2="370" fill="none" stroke="#e2e8eb"></line><text class="tick" x="196.8" y="388" text-anchor="middle">2 pts</text><line class="grid" x1="293.6" y1="10" x2="293.6" y2="370" fill="none" stroke="#e2e8eb"></line><text class="tick" x="293.6" y="388" text-anchor="middle">4 pts</text><line class="grid" x1="390.4" y1="10" x2="390.4" y2="370" fill="none" stroke="#e2e8eb"></line><text class="tick" x="390.4" y="388" text-anchor="middle">6 pts</text><line class="grid" x1="487.2" y1="10" x2="487.2" y2="370" fill="none" stroke="#e2e8eb"></line><text class="tick" x="487.2" y="388" text-anchor="middle">8 pts</text><line class="grid" x1="584" y1="10" x2="584" y2="370" fill="none" stroke="#e2e8eb"></line><text class="tick" x="584" y="388" text-anchor="middle">10 pts</text><g class="mark" tabindex="0" role="img" aria-label="1%: 0.5 pts" data-tip-value="0.5 pts" data-tip-label="1%" data-source-row="1"><rect class="hit" x="0" y="10" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="88" y="34.5" text-anchor="end">1%</text><path class="bar c1" d="M100 20 H120.2 Q124.2 20 124.2 24 V36 Q124.2 40 120.2 40 H100 Z" fill="#008b9a" stroke="none"></path><text class="val" x="130.2" y="34.5" text-anchor="start">0.5 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="2%: 1 pts" data-tip-value="1 pts" data-tip-label="2%" data-source-row="2"><rect class="hit" x="0" y="50" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="88" y="74.5" text-anchor="end">2%</text><path class="bar c1" d="M100 60 H144.4 Q148.4 60 148.4 64 V76 Q148.4 80 144.4 80 H100 Z" fill="#008b9a" stroke="none"></path><text class="val" x="154.4" y="74.5" text-anchor="start">1 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="5%: 2.4 pts" data-tip-value="2.4 pts" data-tip-label="5%" data-source-row="3"><rect class="hit" x="0" y="90" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="88" y="114.5" text-anchor="end">5%</text><path class="bar c1" d="M100 100 H212.2 Q216.2 100 216.2 104 V116 Q216.2 120 212.2 120 H100 Z" fill="#008b9a" stroke="none"></path><text class="val" x="222.2" y="114.5" text-anchor="start">2.4 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="10%: 4.3 pts" data-tip-value="4.3 pts" data-tip-label="10%" data-source-row="4"><rect class="hit" x="0" y="130" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="88" y="154.5" text-anchor="end">10%</text><path class="bar c1" d="M100 140 H304.1 Q308.1 140 308.1 144 V156 Q308.1 160 304.1 160 H100 Z" fill="#008b9a" stroke="none"></path><text class="val" x="314.1" y="154.5" text-anchor="start">4.3 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="15%: 5.8 pts" data-tip-value="5.8 pts" data-tip-label="15%" data-source-row="5"><rect class="hit" x="0" y="170" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="88" y="194.5" text-anchor="end">15%</text><path class="bar c1" d="M100 180 H376.7 Q380.7 180 380.7 184 V196 Q380.7 200 376.7 200 H100 Z" fill="#008b9a" stroke="none"></path><text class="val" x="386.7" y="194.5" text-anchor="start">5.8 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="20%: 7 pts" data-tip-value="7 pts" data-tip-label="20%" data-source-row="6"><rect class="hit" x="0" y="210" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="88" y="234.5" text-anchor="end">20%</text><path class="bar c1" d="M100 220 H434.8 Q438.8 220 438.8 224 V236 Q438.8 240 434.8 240 H100 Z" fill="#008b9a" stroke="none"></path><text class="val" x="444.8" y="234.5" text-anchor="start">7 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="30%: 7.4 pts" data-tip-value="7.4 pts" data-tip-label="30%" data-source-row="7"><rect class="hit" x="0" y="250" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="88" y="274.5" text-anchor="end">30%</text><path class="bar c1" d="M100 260 H454.2 Q458.2 260 458.2 264 V276 Q458.2 280 454.2 280 H100 Z" fill="#008b9a" stroke="none"></path><text class="val" x="464.2" y="274.5" text-anchor="start">7.4 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="40%: 9.8 pts" data-tip-value="9.8 pts" data-tip-label="40%" data-source-row="8"><rect class="hit" x="0" y="290" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="88" y="314.5" text-anchor="end">40%</text><path class="bar c1" d="M100 300 H570.3 Q574.3 300 574.3 304 V316 Q574.3 320 570.3 320 H100 Z" fill="#008b9a" stroke="none"></path><text class="val" x="580.3" y="314.5" text-anchor="start">9.8 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="50%: 8.8 pts" data-tip-value="8.8 pts" data-tip-label="50%" data-source-row="9"><rect class="hit" x="0" y="330" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="88" y="354.5" text-anchor="end">50%</text><path class="bar c1" d="M100 340 H521.9 Q525.9 340 525.9 344 V356 Q525.9 360 521.9 360 H100 Z" fill="#008b9a" stroke="none"></path><text class="val" x="531.9" y="354.5" text-anchor="start">8.8 pts</text></g></svg></div><template class="chart-narrow"><svg translate="no" class="chart-narrow" viewbox="0 0 256 560" width="256" height="560" role="group" aria-label="Simulated gain over no escalation, by share of pages escalated (accuracy points): 1% 0.5 pts; 2% 1 pts; 5% 2.4 pts; 10% 4.3 pts; 15% 5.8 pts; 20% 7 pts; 30% 7.4 pts; 40% 9.8 pts; 50% 8.8 pts. Full values in the table below."><line class="grid" x1="14" y1="10" x2="14" y2="532" fill="none" stroke="#e2e8eb"></line><text class="tick" x="14" y="550" text-anchor="middle">0 pts</text><line class="grid" x1="49" y1="10" x2="49" y2="532" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="84" y1="10" x2="84" y2="532" fill="none" stroke="#e2e8eb"></line><text class="tick" x="84" y="550" text-anchor="middle">4 pts</text><line class="grid" x1="119" y1="10" x2="119" y2="532" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="154" y1="10" x2="154" y2="532" fill="none" stroke="#e2e8eb"></line><text class="tick" x="154" y="550" text-anchor="middle">8 pts</text><line class="grid" x1="190" y1="10" x2="190" y2="532" fill="none" stroke="#e2e8eb"></line><g class="mark" tabindex="0" role="img" aria-label="1%: 0.5 pts" data-tip-value="0.5 pts" data-tip-label="1%" data-source-row="1"><rect class="hit" x="0" y="10" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="23" text-anchor="start">1%</text><path class="bar c1" d="M14 38 H19 Q23 38 23 42 V54 Q23 58 19 58 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="29" y="53" text-anchor="start">0.5 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="2%: 1 pts" data-tip-value="1 pts" data-tip-label="2%" data-source-row="2"><rect class="hit" x="0" y="68" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="81" text-anchor="start">2%</text><path class="bar c1" d="M14 96 H28 Q32 96 32 100 V112 Q32 116 28 116 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="38" y="111" text-anchor="start">1 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="5%: 2.4 pts" data-tip-value="2.4 pts" data-tip-label="5%" data-source-row="3"><rect class="hit" x="0" y="126" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="139" text-anchor="start">5%</text><path class="bar c1" d="M14 154 H52 Q56 154 56 158 V170 Q56 174 52 174 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="62" y="169" text-anchor="start">2.4 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="10%: 4.3 pts" data-tip-value="4.3 pts" data-tip-label="10%" data-source-row="4"><rect class="hit" x="0" y="184" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="197" text-anchor="start">10%</text><path class="bar c1" d="M14 212 H85 Q89 212 89 216 V228 Q89 232 85 232 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="95" y="227" text-anchor="start">4.3 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="15%: 5.8 pts" data-tip-value="5.8 pts" data-tip-label="15%" data-source-row="5"><rect class="hit" x="0" y="242" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="255" text-anchor="start">15%</text><path class="bar c1" d="M14 270 H112 Q116 270 116 274 V286 Q116 290 112 290 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="122" y="285" text-anchor="start">5.8 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="20%: 7 pts" data-tip-value="7 pts" data-tip-label="20%" data-source-row="6"><rect class="hit" x="0" y="300" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="313" text-anchor="start">20%</text><path class="bar c1" d="M14 328 H133 Q137 328 137 332 V344 Q137 348 133 348 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="143" y="343" text-anchor="start">7 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="30%: 7.4 pts" data-tip-value="7.4 pts" data-tip-label="30%" data-source-row="7"><rect class="hit" x="0" y="358" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="371" text-anchor="start">30%</text><path class="bar c1" d="M14 386 H140 Q144 386 144 390 V402 Q144 406 140 406 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="150" y="401" text-anchor="start">7.4 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="40%: 9.8 pts" data-tip-value="9.8 pts" data-tip-label="40%" data-source-row="8"><rect class="hit" x="0" y="416" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="429" text-anchor="start">40%</text><path class="bar c1" d="M14 444 H182 Q186 444 186 448 V460 Q186 464 182 464 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="192" y="459" text-anchor="start">9.8 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="50%: 8.8 pts" data-tip-value="8.8 pts" data-tip-label="50%" data-source-row="9"><rect class="hit" x="0" y="474" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="487" text-anchor="start">50%</text><path class="bar c1" d="M14 502 H164 Q168 502 168 506 V518 Q168 522 164 522 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="174" y="517" text-anchor="start">8.8 pts</text></g></svg></template><p class="chart-tools"><a href="#chart-evidence-2-data" aria-label="View exact values for Simulated gain over no escalation, by share of pages escalated (accuracy points)">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
+<table id="chart-evidence-2-data" class="chart-source caption-top stack" tabindex="-1" aria-labelledby="chart-evidence-2-title" role="table">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Pages escalated</th>
+<th style="text-align: right;" role="columnheader">Simulated gain (points)</th>
+<th style="text-align: right;" role="columnheader">Simulated accuracy</th>
+<th style="text-align: right;" role="columnheader">95% interval</th>
+<th style="text-align: right;" role="columnheader">Cost factor</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Pages escalated">1%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Simulated gain (points)">0.5</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Simulated accuracy">0.826</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% interval">0.810–0.841</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Cost factor">1.02×</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Pages escalated">2%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Simulated gain (points)">1.0</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Simulated accuracy">0.831</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% interval">0.816–0.846</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Cost factor">1.04×</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Pages escalated">5%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Simulated gain (points)">2.4</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Simulated accuracy">0.845</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% interval">0.830–0.859</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Cost factor">1.10×</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Pages escalated">10%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Simulated gain (points)">4.3</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Simulated accuracy">0.864</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% interval">0.850–0.878</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Cost factor">1.20×</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Pages escalated">15%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Simulated gain (points)">5.8</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Simulated accuracy">0.879</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% interval">0.865–0.893</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Cost factor">1.30×</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Pages escalated">20%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Simulated gain (points)">7.0</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Simulated accuracy">0.891</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% interval">0.877–0.904</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Cost factor">1.40×</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Pages escalated">30%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Simulated gain (points)">7.4</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Simulated accuracy">0.895</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% interval">0.882–0.908</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Cost factor">1.60×</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Pages escalated">40%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Simulated gain (points)">9.8</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Simulated accuracy">0.919</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% interval">0.909–0.928</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Cost factor">1.80×</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Pages escalated">50%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Simulated gain (points)">8.8</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Simulated accuracy">0.909</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% interval">0.899–0.919</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Cost factor">2.00×</td>
+</tr>
+</tbody>
+</table>
+<p class="chart-return"><a href="#chart-evidence-2-title" aria-label="Return to chart: Simulated gain over no escalation, by share of pages escalated (accuracy points)">Return to chart</a></p>
 <div class="caveat">
 <p><strong>Heads up.</strong> These are resampled results from recorded runs, not new experiments. Two of the forecasts I tested by measurement, routing and worked examples, and neither held up. Voting and the failure model are untested, and the word list rests on small counts. The report has the full tables.</p>
 </div>
@@ -308,7 +388,7 @@ ul.task-list li input[type="checkbox"] {
   <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
 </footer>
-<script src="../assets/js/site.js?v=2e5208e2f2" defer=""></script>
+<script src="../assets/js/site.js?v=bdae7cce7f" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-play" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>

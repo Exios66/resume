@@ -106,3 +106,33 @@ An observing reviewer read every project page. What shipped from those notes, an
 | Mandalay Bay fits a Playground section | Move side projects into a separate Playground group? |
 | MapReduce: the source-row panel under every chart feels heavy | Collapse the panel until a mark is focused, or keep it open as the visible evidence link |
 | Digital-Mailroom: the diagram lists parts, not the order data moves | Redraw the diagram as a flow (in-repo work, but it changes how the capstone is presented) |
+
+### Follow-up, owner decisions and source data (runs 124–139)
+
+The owner answered the open questions and asked for the source repositories to be used where the notes needed data. Each row is one kept hill-climb run with checks passing; evidence records are in `.autoresearch/evidence/`.
+
+| Note | Run | What shipped |
+| --- | --- | --- |
+| Projects page kickers | 124 | The kicker names the topic; status is an outlined tag. Tests that pinned status words in kickers now look for the tag |
+| MapReduce source-row panel | 125 | Site-wide: every chart's source-row readout stays closed until a mark or data row is selected |
+| Back links (stashed run-119 change) | 126 | 44 px tap area, text position unchanged |
+| Digital-Mailroom diagram | 128 | Redrawn as the order a document moves (intake to archive) with its confidence gates and exception paths, from `build_graph.py` at d3520da |
+| Psychometric twin ROC curves | 129 | ROC curves need per-respondent predictions, which the repository does not keep. Substituted a dumbbell of low-versus-high AUC by tier, with a chance line at 0.5, from `band_discrimination_ml_llm.csv` at 100110f. Dumbbells gained reference lines |
+| Corpus-EDA figures | 132 | Two native charts from `strata_counts.csv` at aed8481: documents per class, and the 55 strata grouped by test share. The two static JPGs are gone |
+| MORNINGSTAR sample ruling | 134 | Case 2026-FEAT-001-001 quoted word for word as a card, linked to the transcript at c5e0164 |
+| RVL-CDIP dual-axis and log-scale figures | 135 | Two single-axis linear charts: simulated gain by share escalated (from `routing_abstention.md`) and billed cost per image (from `cost-models.json`), both at 6e55c0d. f6 and f8 removed |
+| Langton's Ant highway | 136 | The README's 3.4 MB demo GIF (726a29a) re-encoded as a 98 KB clip with a poster; plays in view, stays paused with reduced motion |
+| Mandalay Bay screenshots | 137 | Four screens recaptured from the web terminal at 80399bf; captions now name the eight venues and four table games |
+| AeroGlobe screenshot | 139 | A capture of the live globe; the caption says the "live" header shows a build-time OpenSky snapshot |
+
+Not changed, with the reason:
+
+| Note | Status |
+| --- | --- |
+| Mailroom Reloaded screenshots | Checked, not stale. The replay, inspector and ledger views recaptured at 8c35413 match the site's captures from 545d8b7 apart from ledger timestamps and two outbound-link rows the site's capture leaves out on purpose |
+| NATD paired slope chart | Blocked: the per-session CSVs are not in the repository |
+| Wave Lab spectrum chart | Deferred: needs the simulator built (pnpm) and a spectrum export, and a line chart kind the chart filter does not have |
+| AeroGlobe stat tiles (tests and lines of code) | Not attempted in this pass. Swapping them for tiles about what the globe does changes what the page claims, so it is worth choosing the facts with the owner |
+| Mandalay Bay in a Playground section | No answer yet; left as is |
+
+Open question found on the way: the RVL-CDIP case study gives the v19 escalation two ways, 97.5% to 96.9% at 7.8 times the cost (table and chart) and 96.2% to 94.3% at about 7.5 times (the "Simulation needs a measurement behind it" lesson). The routed reports in the repository cover only 16 rows, so I could not reconcile them.

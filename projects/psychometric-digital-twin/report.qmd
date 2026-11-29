@@ -136,7 +136,16 @@ Error in points hid how poorly the personas ranked people. At the transit tier:
 
 DeepSeek version 2 made no group-CA predictions in the high band (0 of 240). The forest made 12, and only 25% of them were truly high. Both did best on the low band. DeepSeek's scores stayed close to the cohort mean, which keeps the MAE reasonable and leaves the ranking near chance.
 
-![Low-versus-high AUC by tier for the random forest and DeepSeek version 2.](figures/band-discrimination-auc.jpg){.fig fig-alt="Two line charts, for group and interpersonal CA, of low-versus-high ROC-AUC across four tiers. The random forest rises from about 0.5 at demos to about 0.72 and 0.74 at transit. DeepSeek version 2 stays between about 0.42 and 0.61, near the 0.5 chance line." width="100%"}
+Low-versus-high AUC for the same two agents across the four tiers, drawn from the demos tier to the transit tier. The forest climbs away from the chance line; DeepSeek version 2 ends on either side of it. AUCs are from `band_discrimination_ml_llm.csv` in the project repository (commit 100110f); DeepSeek had 240 scored respondents at the employment and transit tiers and 241 elsewhere.
+
+::: {.chart kind="dumbbell" title="Low-versus-high AUC from the demos tier to the transit tier (higher is better; 0.5 is chance)" label="Agent and target" from="demos" to="transit" from-name="Demos tier" to-name="Transit tier" min="0.4" max="0.8" ref="0.5" ref-label="chance 0.5"}
+| Agent and target | demos | employment | geo | transit |
+| --- | --- | --- | --- | --- |
+| Random forest, group | 0.492 | 0.523 | 0.603 | 0.717 |
+| Random forest, interpersonal | 0.570 | 0.583 | 0.664 | 0.738 |
+| DeepSeek v2, group | 0.451 | 0.470 | 0.565 | 0.527 |
+| DeepSeek v2, interpersonal | 0.613 | 0.419 | 0.589 | 0.488 |
+:::
 
 ### Features
 

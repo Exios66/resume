@@ -15,7 +15,7 @@ image-alt: "The Mandalay Bay project motif"
 
 # The Mandalay Bay {.page-title}
 
-[Side project · game systems & simulation]{.kicker}
+[Game systems & simulation]{.kicker}
 
 The repository is called degen-llms. The name is tongue-in-cheek. There is no language model in it.
 
@@ -65,11 +65,11 @@ The pixel RPG follows one rule: it never rebuilds a game screen. Each screen is 
 
 ## Results
 
-![The terminal's front page: floor chips, the games on the floor today and a numbered menu.](degen-llms/figures/casino-floor.jpg){.fig fig-alt="A dark browser terminal page titled The Mandalay Bay. It shows a floor chip balance, a list of venues such as Table Games, Slot Machines and Sports Book, and a numbered Choose your adventure menu." width="100%"}
+![The terminal's front page on a guest visit: floor chips and the eight venues on the floor today.](degen-llms/figures/casino-floor.jpg){.fig fig-alt="A dark browser terminal page titled The Mandalay Bay. A top bar shows no save, the Las Vegas time and Colors and Unicode symbols checkboxes. Below are a guest welcome, floor chips of 1,000 dollars and a private offshore account of 0, then a box headed On the floor today listing Table Games, Slot Machines, Lottery Counter, Sports Book, Trading Floor, Arcade Alley, Racing Pavilion and Equestrian Arena, each with its games." width="100%"}
 
-![The table games menu: blackjack, Texas hold'em and roulette, each with a minimum bet.](degen-llms/figures/table-games.jpg){.fig fig-alt="A dark terminal menu headed Table Games listing Blackjack, Texas Hold'em and Mandalay Roulette with minimum chips and a one-line description for each, plus a Back option." width="100%"}
+![The table games menu: blackjack, hold'em, roulette and craps, each with a minimum bet.](degen-llms/figures/table-games.jpg){.fig fig-alt="A dark terminal menu headed Table Games listing Mandalay Blackjack and Mandalay Hold'em at a minimum of 10 chips and Mandalay Roulette and Mandalay Craps at 5, each with a one-line description, plus a Back option." width="100%"}
 
-These captures come from an earlier build, when the front page listed five venues. The live demo has more.
+Both screens come from the current web terminal (commit 80399bf on main), opened as a guest. The floor has grown from the five venues in my earlier captures to eight.
 
 ::: {.caveat}
 **Heads up.** The slot machines pay more than they take on purpose. A test pins one machine's return between 155% and 185%, and exact enumeration over all 37 machines puts every one above 100% in the base game (about 168% at the low end). That is a satire economy, not realistic casino odds, and it should not be used to learn how real slots behave.

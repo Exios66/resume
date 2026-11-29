@@ -532,7 +532,8 @@ def test_mailroom_accessible_link_names_and_print_action(site):
 
 CHART_PAGES = [
     "projects/natd.html", "projects/natd/report.html", "projects/mailroom-ml/report.html",
-    "projects/mailroom-corpus-eda/report.html", "projects/rvl-cdip-classifier.html",
+    "projects/mailroom-corpus-eda/report.html", "projects/mailroom-corpus-eda.html",
+    "projects/rvl-cdip-classifier.html", "projects/rvl-cdip-classifier/report.html",
     "projects/mapreduce-reloaded.html", "projects/langtons-ant.html",
 ]
 
@@ -874,7 +875,16 @@ def test_chart_evidence_linking_uses_every_source_row(site, width, theme):
                 table = page.locator(figure.locator(".chart-tools a").get_attribute("href"))
                 rows = table.locator("tbody tr")
                 readout = figure.locator(".chart-readout")
+                # Closed until the reader selects something: only the hint shows, no row is
+                # pre-selected, and nothing in the chart or table is marked as linked.
                 expect(readout).to_be_visible()
+                expect(readout).to_have_class(re.compile(r"\bis-idle\b"))
+                expect(readout.locator(".chart-readout-hint")).to_be_visible()
+                expect(readout.locator(".chart-readout-hint")).to_have_text("Select a mark or data row to see its source row here.")
+                expect(readout.locator("dl")).to_be_hidden()
+                expect(readout.locator(".chart-readout-name")).to_be_hidden()
+                assert figure.locator(".mark.is-linked").count() == 0
+                assert table.locator("tr.is-linked").count() == 0
                 for mark in figure.locator(".mark").all():
                     index = int(mark.get_attribute("data-source-row")) - 1
                     row = rows.nth(index)
@@ -882,6 +892,8 @@ def test_chart_evidence_linking_uses_every_source_row(site, width, theme):
                     assert mark.get_attribute("data-tip-label").startswith(cells[0])
                     mark.focus()
                     expect(row).to_have_class(re.compile(r"\bis-linked\b"))
+                    expect(readout).not_to_have_class(re.compile(r"\bis-idle\b"))
+                    expect(readout.locator("dl")).to_be_visible()
                     for text in cells:
                         expect(readout).to_contain_text(text)
                     assert row.evaluate("el => getComputedStyle(el).outlineWidth") == "2px"
@@ -939,7 +951,12 @@ def test_mapreduce_duration_keeps_condition_and_source_context(site, width, them
                 box = label.bounding_box()
                 assert box["x"] >= 0 and box["x"] + box["width"] <= width
             assert panel.locator('.chart-body').evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+        readout = panel.locator(".chart-readout")
+        # The source-row panel stays closed until a mark is chosen (owner decision).
+        expect(readout).to_have_class(re.compile(r"\bis-idle\b"))
+        expect(readout).not_to_contain_text("Backups o")
         marks.last.focus()
+        expect(readout).not_to_have_class(re.compile(r"\bis-idle\b"))
         expect(panel.locator(".chart-readout")).to_contain_text("Backups on")
         expect(panel.locator(".chart-readout")).to_contain_text("11.36")
         expect(panel.locator(".chart-readout")).to_contain_text("Runs")

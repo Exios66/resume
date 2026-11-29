@@ -1,0 +1,1 @@
+globe-traffic.jpg <- captured for this site from the live site https://exios66.github.io/aeroglobe/ (gh-pages deploy of 8 November 2026) on 29 November 2026: Chromium with SwiftShader WebGL, 1440x900 at device scale 1, about 9 s after load; the Filters panel closed with its own Hide button and the pointer moved off the globe; no other changes; JPEG quality 82

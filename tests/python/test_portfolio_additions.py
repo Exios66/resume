@@ -177,7 +177,10 @@ class PortfolioAdditionTests(unittest.TestCase):
         kickers = [attrs for element, attrs, _ in parser.elements
                    if element == "span" and "kicker" in checks.classes(attrs)]
         self.assertEqual(len(kickers), 1)
-        self.assertIn("In active development", parser.text(kickers[0]))
+        self.assertNotIn("In active development", parser.text(kickers[0]), "The kicker names the topic; status is a tag")
+        statuses = [attrs for element, attrs, _ in parser.elements
+                    if element == "span" and {"tag", "status"} <= set(checks.classes(attrs))]
+        self.assertEqual([parser.text(s) for s in statuses], ["In active development"])
         caveat = self.one(parser, "div", **{"class": "caveat"})
         self.assertIn("Work in progress", parser.text(caveat))
         # The live build is the 8 November gh-pages deploy of a011ff7; its controls were
@@ -194,9 +197,22 @@ class PortfolioAdditionTests(unittest.TestCase):
         body = self.one(parser, "div", **{"class": "page"})
         self.assertIn("personal logbook", parser.text(body))
         self.assertIn("451 tests passed in 54 of 56 files", parser.text(body))
-        self.assertIn("WIP", parser.text(body))
+        self.assertIn("In active development", parser.text(body))
         self.assertNotIn("None of these is built yet", parser.text(body))
-        self.assertFalse(any(tag == "img" for tag, _, _ in parser.elements), "No unverified screenshot")
+        # One screenshot, captured from the live site with its provenance recorded; the caption must
+        # say the "live" header shows a build-time snapshot.
+        images = [(attrs, ancestors) for tag, attrs, ancestors in parser.elements if tag == "img"]
+        self.assertEqual([urlsplit(checks.attr(attrs, "src")).path.rsplit("/", 1)[-1] for attrs, _ in images],
+                         ["globe-traffic.jpg"], "Only the verified live-site capture")
+        image, ancestors = images[0]
+        self.assertGreater(len(checks.attr(image, "alt").split()), 20)
+        figures = [attrs for tag, attrs in ancestors if tag == "figure"]
+        self.assertEqual(len(figures), 1)
+        captions = [attrs for tag, attrs in parser.children(figures[0]) if tag == "figcaption"]
+        self.assertEqual(len(captions), 1)
+        self.assertIn("snapshot was recorded when the site was built", parser.text(captions[0]))
+        manifest = (checks.ROOT / "projects/aeroglobe/figures/MANIFEST.txt").read_text(encoding="utf-8")
+        self.assertIn("globe-traffic.jpg <- captured for this site from the live site", manifest)
         self.assertFalse((checks.DOCS / "projects/aeroglobe/report.html").exists(), "AeroGlobe is a case study only")
         actions = self.one(parser, "div", **{"class": "actions"})
         action_links = [checks.attr(attrs, "href") for tag, attrs in parser.children(actions) if tag == "a"]
@@ -213,8 +229,8 @@ class PortfolioAdditionTests(unittest.TestCase):
         self.assertNotIn("Per-aircraft history and a browser logbook", appendix_text)
         _, index = self.read_page("projects/index.html")
         card = self.one(index, "section", id="aeroglobe")
-        self.assertIn("In active development", index.text(card))
-        self.assertIn("WIP", index.text(card))
+        statuses = [attrs for _, attrs in index.children(card) if {"tag", "status"} <= set(checks.classes(attrs))]
+        self.assertEqual([index.text(s) for s in statuses], ["In active development"])
         self.assertIn("planned", index.text(card))
 
     def test_architecture_diagrams_publish_the_shared_partial_without_geometry_loss(self):
@@ -228,27 +244,24 @@ class PortfolioAdditionTests(unittest.TestCase):
                 caption = self.one(published, "figcaption", id=checks.attr(diagram, "aria-labelledby"))
                 self.assertTrue(published.text(caption))
 
-    def test_both_mailroom_figures_have_captions_alt_text_provenance_and_identical_published_bytes(self):
-        page, parser = self.read_page("projects/mailroom-corpus-eda.html")
-        names = ("doc-types-and-subclasses.jpg", "test-share-per-stratum.jpg")
-        source_dir = checks.ROOT / "projects/mailroom-corpus-eda/figures"
-        manifest = (source_dir / "MANIFEST.txt").read_text(encoding="utf-8")
-        images = [(attrs, ancestors) for tag, attrs, ancestors in parser.elements if tag == "img"]
-        self.assertCountEqual([urlsplit(checks.attr(attrs, "src")).path.rsplit("/", 1)[-1]
-                               for attrs, _ in images], names)
-        for image, ancestors in images:
-            name = urlsplit(checks.attr(image, "src")).path.rsplit("/", 1)[-1]
-            with self.subTest(figure=name):
-                self.assertTrue(checks.attr(image, "alt"), "Figure needs descriptive alt text")
-                figures = [attrs for tag, attrs in ancestors if tag == "figure"]
-                self.assertEqual(len(figures), 1)
-                captions = [attrs for tag, attrs in parser.children(figures[0]) if tag == "figcaption"]
-                self.assertEqual(len(captions), 1)
-                self.assertTrue(parser.text(captions[0]), "Figure needs a visible caption")
-                self.assertIn(f"{name} <- source repo: Mailroom-Corpus-EDA/reports/figures/", manifest)
-                target = (page.parent / unquote(urlsplit(checks.attr(image, "src")).path)).resolve()
-                self.assertEqual(target, (checks.DOCS / "projects/mailroom-corpus-eda/figures" / name).resolve())
-                self.assertEqual(target.read_bytes(), (source_dir / name).read_bytes())
+    def test_corpus_charts_are_native_and_match_the_strata_table(self):
+        # The two figures were static JPGs; they are now native charts whose tables carry
+        # the counts from reports/tables/strata_counts.csv (corpus EDA repository, aed8481).
+        for name in ("projects/mailroom-corpus-eda.html", "projects/mailroom-corpus-eda/report.html"):
+            with self.subTest(page=name):
+                html = (checks.DOCS / name).read_text(encoding="utf-8")
+                self.assertNotIn("doc-types-and-subclasses.jpg", html)
+                self.assertNotIn("test-share-per-stratum.jpg", html)
+                text = " ".join(re.sub(r"<[^>]+>", " ", html).split())
+                for row in ("Insurance claim 1,100 6 114 10.4%", "Correspondence 1,000 8 85 8.5%",
+                            "Contract 600 26 60 10.0%", "Corporate record 450 10 47 10.4%",
+                            "Merger agreement 152 5 17 11.2%", "None (0%) 10 103",
+                            "Above 0%, under 5% 4 190", "5% to under 10% 13 1,300",
+                            "10% to under 15% 19 1,424", "15% or more 9 285"):
+                    self.assertIn(row, text)
+                self.assertIn("aed8481", text)
+                self.assertIn("from 0% to 23.5%", text)
+        self.assertFalse((checks.ROOT / "projects/mailroom-corpus-eda/figures").exists())
 
     def test_page_descriptions_and_canonical_urls_match_the_new_sources(self):
         for name in NEW_PAGES + ("projects/index.html", "writing/index.html"):
@@ -280,7 +293,9 @@ class PortfolioAdditionTests(unittest.TestCase):
 
     def test_mailroom_report_source_counts_reconcile_with_the_case_study_total(self):
         _, report = self.read_page("projects/mailroom-corpus-eda/report.html")
-        tables = [attrs for tag, attrs, _ in report.elements if tag == "table"]
+        # Chart source tables also have a Documents column; this checks the per-source table.
+        tables = [attrs for tag, attrs, _ in report.elements
+                  if tag == "table" and "chart-source" not in checks.classes(attrs)]
         source_table = [table for table in tables if any(
             tag == "th" and report.text(attrs) == "Documents"
             for tag, attrs in report.children(table))]

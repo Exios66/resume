@@ -105,7 +105,21 @@ I also mined the reasoning traces for the words that appear when the model stops
 
 ![Ten words associated with the model stopping earlier and erring more, scored by how much earlier it stops and how much the error rate rises, against a 17.1% baseline error.](rvl-cdip-classifier/figures/f9_hasty_stop.svg){.fig fig-alt="Horizontal bar chart of the ten words with the highest hasty-score, from minutes at 1.89 down to survey at 0.71, with routing, variance, products, addresses, introduction, process, meeting and food between them." width="100%"}
 
-![Simulated confidence-gated escalation: accuracy peaks at 91.9% at a 40% escalation fraction and 1.8 times the cost.](rvl-cdip-classifier/figures/f8_routing.svg){.fig fig-alt="Chart of simulated accuracy and cost factor against the fraction of images escalated to a stronger model, with accuracy peaking at 91.9 percent and cost reaching 2 times at 50 percent." width="100%"}
+The routing plan came from a simulation, `reports/monte_carlo/routing_abstention.md` in the classifier repository (commit 6e55c0d). It sends the least confident share of 1,512 pooled images to a stronger model, assumes that model is right 90% of the time at three times the cost, and measures the gain against the pooled baseline of 0.821. The bars are predictions, not measurements: the measured routing tests did not reproduce them.
+
+::: {.chart kind="bars" title="Simulated gain over no escalation, by share of pages escalated (accuracy points)" label="Pages escalated" value="Simulated gain (points)" unit="pts" min="0" max="10"}
+| Pages escalated | Simulated gain (points) | Simulated accuracy | 95% interval | Cost factor |
+| --- | ---: | ---: | ---: | ---: |
+| 1% | 0.5 | 0.826 | 0.810–0.841 | 1.02× |
+| 2% | 1.0 | 0.831 | 0.816–0.846 | 1.04× |
+| 5% | 2.4 | 0.845 | 0.830–0.859 | 1.10× |
+| 10% | 4.3 | 0.864 | 0.850–0.878 | 1.20× |
+| 15% | 5.8 | 0.879 | 0.865–0.893 | 1.30× |
+| 20% | 7.0 | 0.891 | 0.877–0.904 | 1.40× |
+| 30% | 7.4 | 0.895 | 0.882–0.908 | 1.60× |
+| 40% | 9.8 | 0.919 | 0.909–0.928 | 1.80× |
+| 50% | 8.8 | 0.909 | 0.899–0.919 | 2.00× |
+:::
 
 ::: {.caveat}
 **Heads up.** These are resampled results from recorded runs, not new experiments. Two of the forecasts I tested by measurement, routing and worked examples, and neither held up. Voting and the failure model are untested, and the word list rests on small counts. The report has the full tables.

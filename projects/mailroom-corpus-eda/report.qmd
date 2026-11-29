@@ -108,7 +108,17 @@ All 1,000 correspondence rows have an intent, and 25 are flagged for review. The
 
 A document goes to the test set when the MD5 of its filename modulo 10 is zero. That gives 2,979 train and 323 test rows, stable across rebuilds. Random state is fixed at 42, rows are sorted before export, and a rebuild of the JSONL and parquet files is byte-identical. The interactive Plotly figures are the one exception, because each embeds a random identifier, so the committed files are treated as canonical.
 
-![Test share for each of the 55 strata, against the 10% the split rule aims for.](figures/test-share-per-stratum.jpg){.fig fig-alt="Horizontal bars of test-set share for each of the 55 strata with a dashed line at 10%. Ten strata at the top have no test documents, four more are drawn in red well short of the line, and the rest run from about 6% to 24%." width="100%"}
+The hash gives every file the same one-in-ten chance, so across a whole class the test share stays near 10%, from 8.5% (correspondence) to 11.2% (merger agreements). Small strata get no such averaging: by stratum the share runs from 0% to 23.5%, and the ten strata with no test document hold 103 documents between them, none more than 24. Counts are from `reports/tables/strata_counts.csv` in the corpus EDA repository (commit aed8481).
+
+::: {.chart kind="bars" title="The 55 strata grouped by their share of documents in the test split" label="Test share" value="Strata" min="0" max="20"}
+| Test share | Strata | Documents |
+| --- | ---: | ---: |
+| None (0%) | 10 | 103 |
+| Above 0%, under 5% | 4 | 190 |
+| 5% to under 10% | 13 | 1,300 |
+| 10% to under 15% | 19 | 1,424 |
+| 15% or more | 9 | 285 |
+:::
 
 ### Export hardening
 
@@ -127,7 +137,17 @@ Metadata keys are uniform and string-typed, and absence is an empty string. JSON
 
 The largest class is 7.2 times the smallest, and the largest stratum is 557 times the smallest. One merger-agreement stratum, a mixed cash and stock election, has a single document. Ten strata have no test document and five have fewer than ten documents in total.
 
-![Documents per class on the left; distinct subclasses per class on the right.](figures/doc-types-and-subclasses.jpg){.fig fig-alt="Two horizontal bar charts over the five document classes. Left: documents per class, with insurance claims at 1,100, correspondence at 1,000, contracts at 600, corporate records at 450 and merger agreements at 152. Right: distinct subclasses per class, with contracts at 26, corporate records at 10, correspondence at 8, insurance claims at 6 and merger agreements at 5." width="100%"}
+Documents per class, with subclasses and test documents per class in the table.
+
+::: {.chart kind="bars" title="Documents per class" label="Class" value="Documents" min="0" max="1200"}
+| Class | Documents | Subclasses | Test documents | Test share |
+| --- | ---: | ---: | ---: | ---: |
+| Insurance claim | 1,100 | 6 | 114 | 10.4% |
+| Correspondence | 1,000 | 8 | 85 | 8.5% |
+| Contract | 600 | 26 | 60 | 10.0% |
+| Corporate record | 450 | 10 | 47 | 10.4% |
+| Merger agreement | 152 | 5 | 17 | 11.2% |
+:::
 
 ### Text and token geometry
 

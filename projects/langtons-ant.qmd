@@ -15,7 +15,9 @@ image-alt: "Langton's Ant project motif"
 
 # Langton's Ant {.page-title}
 
-[Side project · simulation in the browser · version 0.1.0]{.kicker}
+[Simulation in the browser]{.kicker}
+
+[Version 0.1.0]{.tag .status}
 
 A browser simulator for Langton's ant and the wider family of two-dimensional Turing machines called turmites, with a second mode in which many ants forage, recruit and fight through evaporating pheromone trails. I wrote the engines, the renderers and the interface. The mathematics of what turmites do comes from the literature listed at the bottom of this page, not from me.
 
@@ -83,6 +85,17 @@ The colony simulation draws from one seeded generator in a fixed order, so a sce
 ![The classic ant (rule RL) in the Starry Night palette at step 17,004, with the highway detector's estimate of 9,900 in the top bar and the live charts in the panel.](langtons-ant/figures/turmite-analytics.jpg){.fig fig-alt="A screenshot of turmite mode in the dark theme. On a deep navy canvas, a diagonal road of repeating gold cells runs from the top edge down to an irregular gold cluster in the middle. A bar along the top reads steps 17,004, frames per second 60, ants 1, bounding box 153 by 183, grid 32.0 KB and highway 9,900. The panel on the right shows two line charts against steps, distance from start in cells and painted cells, each with a dashed vertical line labelled highway where the distance curve turns from flat to steeply rising, and a bar of cell colors reading 1,530 painted cells. An overview map sits in the lower left." width="1280" height="720" loading="lazy"}
 
 The irregular cluster is the first ten thousand or so steps. The road is the highway, and the distance chart shows the change: the ant wanders within about 20 cells of its start, then moves away at a steady rate once the road begins. The 32.0 KB in the top bar is eight 4 KiB chunks. A replay of the classic ant without a browser checks the numbers: it settles into a 104-step cycle that moves it two cells along each axis, from about step 9,976. The detector's estimate of 9,900 is close, but it is a drift heuristic, not a proof that the motion is periodic, and the README says it can flag steady drift that is not exactly periodic.
+
+The same change in motion, from the repository's own demo recording:
+
+```{=html}
+<figure class="clip">
+<video controls loop muted playsinline preload="metadata" data-autoplay width="800" height="450" poster="../assets/media/langtons-ant-highway.jpg" aria-label="Screen recording of the classic ant from step 6,236 to 13,302 in the dark theme. A gold cloud of cells grows irregularly on a navy canvas, then a straight diagonal road extends from it toward the top left, the top bar gains a highway badge reading 9,900, and the run pauses itself.">
+<source src="../assets/media/langtons-ant-highway.mp4" type="video/mp4">
+</video>
+<figcaption>The classic ant from step 6,236 to 13,302, recorded from the live simulator for the repository's README. The cloud grows until the highway starts, the detector's badge appears with its estimate of 9,900, and the run pauses itself. Converted from the README's 3.4 MB GIF (<code>public/demo.gif</code> at commit 726a29a) to a 98 KB video.</figcaption>
+</figure>
+```
 
 The repository's README reports how fast the engine steps in Node. Those numbers come from one laptop. The same benchmark re-run on a different machine shows how much they depend on it.
 

@@ -107,15 +107,15 @@ CI (`.github/workflows/checks.yml`) runs pytest on Python 3.11. A second job run
 
 ## Figures
 
-![The terminal front page with floor chips and a numbered menu.](figures/casino-floor.jpg){.fig fig-alt="A dark browser terminal page titled The Mandalay Bay with a floor chip balance, a list of five venues and a numbered Choose your adventure menu." width="100%"}
+![The terminal front page on a guest visit, with floor chips and the venues on the floor today.](figures/casino-floor.jpg){.fig fig-alt="A dark browser terminal page titled The Mandalay Bay with a floor chip balance of 1,000 and a list of eight venues: Table Games, Slot Machines, Lottery Counter, Sports Book, Trading Floor, Arcade Alley, Racing Pavilion and Equestrian Arena." width="100%"}
 
-![The table games menu.](figures/table-games.jpg){.fig fig-alt="A terminal menu headed Table Games listing Blackjack, Texas Hold'em and Mandalay Roulette, each with a minimum bet and a one-line description." width="100%"}
+![The table games menu.](figures/table-games.jpg){.fig fig-alt="A terminal menu headed Table Games listing Mandalay Blackjack, Mandalay Hold'em, Mandalay Roulette and Mandalay Craps, each with a minimum bet and a one-line description." width="100%"}
 
-![The slot machines menu.](figures/slot-machines.jpg){.fig fig-alt="A terminal menu headed Slot Machines with one entry, Mandalay Bay Slots, minimum 1 chip, and a Back option." width="100%"}
+![The slot machines menu.](figures/slot-machines.jpg){.fig fig-alt="A terminal menu headed Slot Machines with one entry, Mandalay BaySlots, minimum 1 chip, described as nearly 1,000 reel games from penny slots to high-limit progressives, and a Back option." width="100%"}
 
-![The sports book menu.](figures/sportsbook.jpg){.fig fig-alt="A terminal menu headed Sports Book with one entry, Mandalay Sports Book, minimum 10 chips, described as spreads, totals, props and yes or no contracts, and a Back option." width="100%"}
+![The sports book menu.](figures/sportsbook.jpg){.fig fig-alt="A terminal menu headed Sports Book with one entry, Mandalay Sportsbook, minimum 10 chips, described as 125-plus stored sports scenarios and prediction markets with moneyline, spread, totals, props, parlays and futures, and a Back option." width="100%"}
 
-These screenshots come from an earlier build. The slot screen's text there ("nearly 1,000 reel games") does not match the 37-machine catalog in the current data.
+These screenshots come from the current web terminal (commit 80399bf on main), opened as a guest. The slot screen still says "nearly 1,000 reel games", which does not match the 37-machine catalog in the data.
 
 ## Reproducibility
 

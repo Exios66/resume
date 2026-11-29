@@ -16,11 +16,13 @@ PAGES = {
     "projects/natd.html": 1,
     "projects/natd/report.html": 1,
     "projects/mailroom-ml/report.html": 1,
-    "projects/mailroom-corpus-eda/report.html": 1,
-    "projects/rvl-cdip-classifier.html": 1,
+    "projects/mailroom-corpus-eda.html": 2,
+    "projects/mailroom-corpus-eda/report.html": 3,
+    "projects/rvl-cdip-classifier.html": 2,
+    "projects/rvl-cdip-classifier/report.html": 2,
     "projects/mapreduce-reloaded.html": 5,
     "projects/langtons-ant.html": 1,
-    "projects/psychometric-digital-twin/report.html": 2,
+    "projects/psychometric-digital-twin/report.html": 3,
     "projects/neuron-atlas.html": 1,
 }
 FIGURE = re.compile(r'<figure class="chart chart-\w+">.*?</figure>', re.S)

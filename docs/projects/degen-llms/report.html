@@ -124,7 +124,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </script>
 
 
-<link rel="stylesheet" href="../../styles.css?v=ae9c2a94fd">
+<link rel="stylesheet" href="../../styles.css?v=ef933e623d">
 <meta property="og:title" content="The Mandalay Bay: technical report — Jack J. Burleson">
 <meta property="og:description" content="Architecture, shared-screen rule, save format, randomness, exact slot return calculation, test counts, bugs fixed and limitations for The Mandalay Bay.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/degen-llms.png">
@@ -307,29 +307,29 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 id="figures">Figures</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a class="fig-zoom" href="figures/casino-floor.jpg" title="Open full size"><img src="figures/casino-floor.jpg" class="fig" loading="lazy" decoding="async" alt="A dark browser terminal page titled The Mandalay Bay with a floor chip balance, a list of five venues and a numbered Choose your adventure menu." width="660" height="660"><span class="zoom-hint">Tap to open full size</span></a></p>
-<figcaption>The terminal front page with floor chips and a numbered menu.</figcaption>
+<p><a class="fig-zoom" href="figures/casino-floor.jpg" title="Open full size"><img src="figures/casino-floor.jpg" class="fig" loading="lazy" decoding="async" alt="A dark browser terminal page titled The Mandalay Bay with a floor chip balance of 1,000 and a list of eight venues: Table Games, Slot Machines, Lottery Counter, Sports Book, Trading Floor, Arcade Alley, Racing Pavilion and Equestrian Arena." width="1800" height="1650"><span class="zoom-hint">Tap to open full size</span></a></p>
+<figcaption>The terminal front page on a guest visit, with floor chips and the venues on the floor today.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a class="fig-zoom" href="figures/table-games.jpg" title="Open full size"><img src="figures/table-games.jpg" class="fig" loading="lazy" decoding="async" alt="A terminal menu headed Table Games listing Blackjack, Texas Hold'em and Mandalay Roulette, each with a minimum bet and a one-line description." width="660" height="338"><span class="zoom-hint">Tap to open full size</span></a></p>
+<p><a class="fig-zoom" href="figures/table-games.jpg" title="Open full size"><img src="figures/table-games.jpg" class="fig" loading="lazy" decoding="async" alt="A terminal menu headed Table Games listing Mandalay Blackjack, Mandalay Hold'em, Mandalay Roulette and Mandalay Craps, each with a minimum bet and a one-line description." width="1800" height="1162"><span class="zoom-hint">Tap to open full size</span></a></p>
 <figcaption>The table games menu.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a class="fig-zoom" href="figures/slot-machines.jpg" title="Open full size"><img src="figures/slot-machines.jpg" class="fig" loading="lazy" decoding="async" alt="A terminal menu headed Slot Machines with one entry, Mandalay Bay Slots, minimum 1 chip, and a Back option." width="660" height="258"><span class="zoom-hint">Tap to open full size</span></a></p>
+<p><a class="fig-zoom" href="figures/slot-machines.jpg" title="Open full size"><img src="figures/slot-machines.jpg" class="fig" loading="lazy" decoding="async" alt="A terminal menu headed Slot Machines with one entry, Mandalay BaySlots, minimum 1 chip, described as nearly 1,000 reel games from penny slots to high-limit progressives, and a Back option." width="1800" height="790"><span class="zoom-hint">Tap to open full size</span></a></p>
 <figcaption>The slot machines menu.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a class="fig-zoom" href="figures/sportsbook.jpg" title="Open full size"><img src="figures/sportsbook.jpg" class="fig" loading="lazy" decoding="async" alt="A terminal menu headed Sports Book with one entry, Mandalay Sports Book, minimum 10 chips, described as spreads, totals, props and yes or no contracts, and a Back option." width="660" height="258"><span class="zoom-hint">Tap to open full size</span></a></p>
+<p><a class="fig-zoom" href="figures/sportsbook.jpg" title="Open full size"><img src="figures/sportsbook.jpg" class="fig" loading="lazy" decoding="async" alt="A terminal menu headed Sports Book with one entry, Mandalay Sportsbook, minimum 10 chips, described as 125-plus stored sports scenarios and prediction markets with moneyline, spread, totals, props, parlays and futures, and a Back option." width="1800" height="790"><span class="zoom-hint">Tap to open full size</span></a></p>
 <figcaption>The sports book menu.</figcaption>
 </figure>
 </div>
-<p>These screenshots come from an earlier build. The slot screen’s text there (“nearly 1,000 reel games”) does not match the 37-machine catalog in the current data.</p>
+<p>These screenshots come from the current web terminal (commit 80399bf on main), opened as a guest. The slot screen still says “nearly 1,000 reel games”, which does not match the 37-machine catalog in the data.</p>
 <h2 id="reproducibility">Reproducibility</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre translate="no" class="sourceCode sh code-with-copy"><code translate="no" class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> mandalay_bay                   <span class="co"># play the CLI</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> mandalay_bay <span class="at">--list-saves</span>      <span class="co"># list save slots</span></span>
@@ -362,7 +362,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
 </footer>
-<script src="../../assets/js/site.js?v=2e5208e2f2" defer=""></script>
+<script src="../../assets/js/site.js?v=bdae7cce7f" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-play" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>

@@ -79,7 +79,7 @@
       })) return;
       var headers = Array.from(table.querySelectorAll('thead tr:last-child th')).map(function (cell) { return cell.textContent.trim(); });
       var readout = doc.createElement('div');
-      readout.className = 'chart-readout';
+      readout.className = 'chart-readout is-idle';
       readout.setAttribute('role', 'group');
       readout.setAttribute('aria-label', 'Selected source row');
       var position = doc.createElement('span');
@@ -89,10 +89,14 @@
       var values = doc.createElement('dl');
       var hint = doc.createElement('p');
       hint.className = 'chart-readout-hint';
-      hint.textContent = 'Focus or point to a mark or data row to connect the evidence.';
+      hint.textContent = 'Select a mark or data row to see its source row here.';
       readout.append(position, name, values, hint);
       figure.querySelector('.chart-tools').before(readout);
       function select(index) {
+        if (readout.classList.contains('is-idle')) {
+          readout.classList.remove('is-idle');
+          hint.textContent = 'Focus or point to another mark or data row to compare.';
+        }
         rows.forEach(function (row, at) { row.classList.toggle('is-linked', at === index); });
         marks.forEach(function (mark) { mark.classList.toggle('is-linked', Number(mark.getAttribute('data-source-row')) === index + 1); });
         position.textContent = 'Source row ' + (index + 1) + ' of ' + rows.length;
@@ -122,7 +126,6 @@
           if (!event.target.closest('a, button, input, select, textarea')) row.focus({preventScroll: true});
         });
       });
-      select(0);
     });
   })();
   (function () {

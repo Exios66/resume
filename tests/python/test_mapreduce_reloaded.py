@@ -99,7 +99,10 @@ class MapReduceReloadedTests(unittest.TestCase):
         kickers = [attrs for element, attrs, _ in parser.elements
                    if element == "span" and "kicker" in checks.classes(attrs)]
         self.assertEqual(len(kickers), 1)
-        self.assertIn("Core complete", parser.text(kickers[0]))
+        self.assertNotIn("Core complete", parser.text(kickers[0]), "The kicker names the topic; status is a tag")
+        statuses = [attrs for element, attrs, _ in parser.elements
+                    if element == "span" and {"tag", "status"} <= set(checks.classes(attrs))]
+        self.assertEqual([parser.text(s) for s in statuses], ["Core complete"])
         caveat = self.one(parser, "div", **{"class": "caveat"})
         self.assertIn("The core is complete", parser.text(caveat))
         self.assertIn("Python workers", parser.text(caveat))
@@ -155,7 +158,7 @@ class MapReduceReloadedTests(unittest.TestCase):
         self.assertIn("recorded when the site was built", text)
         self.assertIn("Full-day playback is planned", text)
         self.assertIn("not on the live site yet", text)
-        self.assertIn("WIP", text)
+        self.assertIn("In active development", text)
         self.assertNotIn("current traffic", text)
 
     def test_readme_links_the_published_case_study_once(self):

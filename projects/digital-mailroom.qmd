@@ -15,7 +15,7 @@ image-alt: "Digital-Mailroom project motif"
 
 # Digital-Mailroom {.page-title}
 
-[DSHB capstone project · American Family Insurance (industry partner)]{.kicker}
+[Document routing · DSHB capstone with American Family Insurance (industry partner)]{.kicker}
 
 [UW–Madison · Capstone · February 2026 – present]{.tag}
 
