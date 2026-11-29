@@ -359,18 +359,25 @@ TOOLTIP_ASSET = re.compile(
     r'|link href="[^"]*site_libs/quarto-html/(?:tippy|light-border)\.css" rel="stylesheet">)\n?')
 
 
+# Quarto's after-body script defines tippyHover even when nothing calls it; it goes with the library.
+TOOLTIP_HELPER = re.compile(
+    r"[ \t]*function tippyHover\(el, contentFn, onTriggerFn, onUntriggerFn\) \{\n.*?"
+    r"window\.tippy\(el, config\); ?\n[ \t]*\}\n", re.S)
+
+
 def drop_unused_tooltips(text):
     """Remove Quarto's tooltip library (Popper, Tippy and their CSS) from a page that never uses it.
 
     Footnote, cross-reference and citation hovers are off, so Quarto's after-body script only
-    defines tippyHover. The library stays on any page that calls it or Tippy directly.
+    defines tippyHover, and the uncalled helper goes too. The library stays on any page that
+    calls it or Tippy directly.
     """
     calls = text.count("tippyHover(") - text.count("function tippyHover(")
     # "tippyHover(" does not contain "tippy(", so only the helper's own call is subtracted.
     direct = text.count("tippy(") - text.count("window.tippy(el, config)")
     if calls > 0 or direct > 0:
         return text
-    return TOOLTIP_ASSET.sub("", text)
+    return TOOLTIP_HELPER.sub("", TOOLTIP_ASSET.sub("", text), count=1)
 
 
 TABS_ASSET = re.compile(r'[ \t]*<script src="[^"]*site_libs/quarto-html/tabby\.min\.js"></script>\n?')

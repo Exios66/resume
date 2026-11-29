@@ -122,6 +122,16 @@ class PostRenderTests(unittest.TestCase):
         # Quarto's after-body script always defines the helper; a direct call beside it still counts.
         beside = unused + "<script>tippy(button, {content: 'x'});</script>"
         self.assertEqual(drop(beside), beside)
+        # Quarto's own helper, uncalled, leaves with the library; a called one stays.
+        helper = ("    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {\n"
+                  "      const config = {\n        allowHTML: true,\n      };\n"
+                  "      if (contentFn) {\n        config.content = contentFn;\n      }\n"
+                  "      window.tippy(el, config); \n    }\n")
+        script = "<script>\n  ready(function () {\n" + helper + "  });\n</script>"
+        self.assertEqual(drop(head + script), '<link href="../styles.css" rel="stylesheet">\n'
+                         "<script>\n  ready(function () {\n  });\n</script>")
+        used = head + script + "<script>tippyHover(note, show);</script>"
+        self.assertEqual(drop(used), used)
 
     def test_tabset_library_only_where_a_tabset_exists(self):
         drop = POST["drop_unused_tabs"]
