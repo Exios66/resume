@@ -132,6 +132,31 @@ class PostRenderTests(unittest.TestCase):
         with_tabs = tag + '<div class="panel-tabset"><ul></ul></div>' + setup
         self.assertEqual(drop(with_tabs), with_tabs)
 
+    def test_annotation_handler_only_where_code_is_annotated(self):
+        drop = POST["drop_unused_annotations"]
+        before = ('<script id="quarto-html-after-body" type="application/javascript">\n'
+                  '  window.document.addEventListener("DOMContentLoaded", function (event) {\n'
+                  '    function tippyHover(el) {\n      window.tippy(el, config); \n    }\n')
+        handler = ('        let selectedAnnoteEl;\n'
+                   '        const selectCodeLines = (annoteEl) => {\n'
+                   '          const targetCell = annoteEl.getAttribute("data-target-cell");\n        };\n'
+                   '        const annoteDls = window.document.querySelectorAll(\'dt[data-target-cell]\');\n'
+                   '        for (const annoteDlNode of annoteDls) {\n'
+                   '          annoteDlNode.addEventListener(\'click\', (event) => {\n'
+                   '            if (event) {\n              selectCodeLines(event.target);\n            }\n'
+                   '          });\n        }\n')
+        after = '  });\n  </script>'
+        page = before + handler + after
+        fixed = drop(page)
+        self.assertEqual(fixed, before + after)
+        self.assertEqual(drop(fixed), fixed)
+        # A page with an annotated cell keeps the handler.
+        annotated = '<dl class="code-annotation-container-grid"><dt data-target-cell="annotated-cell-1">1</dt></dl>' + page
+        self.assertEqual(drop(annotated), annotated)
+        # If Quarto changes the script so the end marker is missing, nothing is removed.
+        moved = before + handler + '    extra();\n' + after
+        self.assertEqual(drop(moved), moved)
+
     def test_highlighting_stylesheet_only_where_code_is_highlighted(self):
         drop = POST["drop_unused_highlighting"]
         tag = ('<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" '

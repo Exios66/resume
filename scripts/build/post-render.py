@@ -395,11 +395,31 @@ def drop_unused_highlighting(text):
     return HIGHLIGHT_ASSET.sub("", text)
 
 
+# Quarto's after-body script ends with the code-annotation handler (line highlight, resize
+# throttle, click handler on each annotation term). It runs from "let selectedAnnoteEl;" to the
+# close of the click-handler loop, just before the DOMContentLoaded callback closes.
+ANNOTATION_HANDLER = re.compile(
+    r"[ \t]*let selectedAnnoteEl;\n.*?for \(const annoteDlNode of annoteDls\) \{\n.*?\n[ \t]*\}\n"
+    r"(?=[ \t]*\}\);\n[ \t]*</script>)", re.S)
+
+
+def drop_unused_annotations(text):
+    """Remove Quarto's code-annotation handler from a page with no annotated code.
+
+    An annotated cell renders <dt data-target-cell="...">; the handler itself only reads the
+    attribute, so its text never contains 'data-target-cell="'.
+    """
+    if 'data-target-cell="' in text:
+        return text
+    return ANNOTATION_HANDLER.sub("", text, count=1)
+
+
 def drop_unused_tooltip_pages():
-    """Drop the tooltip, tabset and highlighting assets a rendered page does not use."""
+    """Drop the tooltip, tabset, highlighting and annotation code a rendered page does not use."""
     for page in DOCS.rglob("*.html"):
         text = page.read_text(encoding="utf-8")
         fixed = drop_unused_highlighting(drop_unused_tabs(drop_unused_tooltips(text)))
+        fixed = drop_unused_annotations(fixed)
         if fixed != text:
             page.write_text(fixed, encoding="utf-8")
 
