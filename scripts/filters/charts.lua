@@ -296,6 +296,31 @@ end
 
 local DRAW = {}
 
+-- Draw a vertical reference line (spec.ref) with its label above the plot, in segments
+-- that leave a gap at any row whose value label it would cross (the label's halo is too
+-- thin to hide a line). spans[i] is the {left, right} extent of row i's value label. In the
+-- phone layout each row's name sits on its own line from the left edge, so the line also
+-- breaks wherever it would run through that name (labels[i]).
+local function ref_line(out, spec, sx, top, bottom, band, stack, spans, labels)
+  local rx = sx(tonumber(spec.ref))
+  local gaps = {}
+  for i, span in ipairs(spans) do
+    local y = top + (i - 1) * band
+    if stack > 0 and labels then
+      local shown = math.min(utf8.len(labels[i]), 37)
+      if rx <= shown * 7.5 + 3 then gaps[#gaps + 1] = { y + 1, y + 18 } end
+    end
+    if rx >= span[1] - 3 and rx <= span[2] + 3 then gaps[#gaps + 1] = { y + stack + 8, y + stack + BAND - 8 } end
+  end
+  local y0 = top - 6
+  for _, gap in ipairs(gaps) do
+    if gap[1] > y0 then out[#out + 1] = line("ref", rx, y0, rx, gap[1], PAINT.muted) end
+    y0 = math.max(y0, gap[2])
+  end
+  out[#out + 1] = line("ref", rx, y0, rx, bottom, PAINT.muted)
+  out[#out + 1] = text("ref-label", rx, top - 12, "end", spec["ref-label"] or M.fmt(tonumber(spec.ref), spec.unit))
+end
+
 --- Draw horizontal bars and their labels from the selected table columns.
 -- @param spec table Chart attributes, including label and value column names;
 --   optional series, min, max, ref, ref-label, unit and signed control the display.
@@ -334,22 +359,15 @@ function DRAW.bars(spec, rows)
   local out = { x_axis(ticks, sx, top, bottom, spec.unit) }
   if lo < 0 then out[#out + 1] = line("zero", sx(0), top, sx(0), bottom, PAINT.muted) end
   if spec.ref then
-    -- Draw the reference line in segments, leaving a gap at any row whose value
-    -- label it would cross (the label's halo is too thin to hide a line).
-    local rx = sx(tonumber(spec.ref))
-    local y0 = top - 6
+    local spans = {}
     for i, v in ipairs(vals) do
       local width = utf8.len(M.fmt(v, spec.unit, signed)) * 7.5
       local vx = sx(v)
-      local l0, l1 = v >= 0 and vx + 6 or vx - 6 - width, v >= 0 and vx + 6 + width or vx - 6
-      if rx >= l0 - 3 and rx <= l1 + 3 then
-        local y = top + (i - 1) * band + stack
-        if y + 8 > y0 then out[#out + 1] = line("ref", rx, y0, rx, y + 8, PAINT.muted) end
-        y0 = y + BAND - 8
-      end
+      spans[i] = { v >= 0 and vx + 6 or vx - 6 - width, v >= 0 and vx + 6 + width or vx - 6 }
     end
-    out[#out + 1] = line("ref", rx, y0, rx, bottom, PAINT.muted)
-    out[#out + 1] = text("ref-label", rx, top - 12, "end", spec["ref-label"] or M.fmt(tonumber(spec.ref), spec.unit))
+    local names = {}
+    for i, row in ipairs(rows) do names[i] = row[spec.label] end
+    ref_line(out, spec, sx, top, bottom, band, stack, spans, names)
   end
   for i, row in ipairs(rows) do
     local y = top + (i - 1) * band
@@ -374,7 +392,8 @@ function DRAW.dumbbell(spec, rows)
   local lo, hi, ticks = domain(spec, all, false)
   local stack, width = NARROW.stack, NARROW.stack > 0 and NARROW_W or W
   local band = BAND + stack
-  local top, bottom = 10, 10 + #rows * band
+  local top = spec.ref and 26 or 10
+  local bottom = top + #rows * band
   local sx = linear(lo, hi, GUTTER + LABEL_ROOM, W - RIGHT)
   if stack > 0 then
     local room = label_room(b, spec.unit)
@@ -382,6 +401,16 @@ function DRAW.dumbbell(spec, rows)
     sx = linear(lo, hi, left, right)
   end
   local out = { x_axis(ticks, sx, top, bottom, spec.unit) }
+  if spec.ref then
+    local spans = {}
+    for i = 1, #rows do
+      local fx, tx, w = sx(a[i]), sx(b[i]), utf8.len(M.fmt(b[i], spec.unit)) * 7.5
+      spans[i] = tx >= fx and { tx + 10, tx + 10 + w } or { tx - 10 - w, tx - 10 }
+    end
+    local names = {}
+    for i, row in ipairs(rows) do names[i] = row[spec.label] end
+    ref_line(out, spec, sx, top, bottom, band, stack, spans, names)
+  end
   for i, row in ipairs(rows) do
     local y = top + (i - 1) * band
     local cy = y + stack + BAND / 2

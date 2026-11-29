@@ -225,6 +225,40 @@ assert_eq(CHARTS.parse_numbers("v1.5"), { 1.5 }, "ordinary decimal unchanged")
 local capped = CHARTS.render({ kind = "dumbbell", title = "T", label = "L", from = "A", to = "B", min = "60", max = "98" },
   rows_of({ "L", "A", "B" }, { { "x", "61", "98" }, { "y", "70", "80" } }))
 assert(capped:find('>98</text>', 1, true) and not capped:find('>100</text>', 1, true), "configured max ends the axis")
+-- A dumbbell can carry a reference line (chance, a target) like a bar chart, with the
+-- same gaps where it would cross a value label. Rows are the psych twin's AUC table.
+do
+  local auc = CHARTS.render({ kind = "dumbbell", title = "AUC", label = "Agent", from = "demos", to = "transit",
+    min = "0.4", max = "0.8", ref = "0.5", ["ref-label"] = "chance 0.5" },
+    rows_of({ "Agent", "demos", "transit" }, {
+      { "RF group", "0.492", "0.717" }, { "RF interpersonal", "0.570", "0.738" },
+      { "DS group", "0.451", "0.527" }, { "DS interpersonal", "0.613", "0.488" } }))
+  assert(count(auc, '<line class="ref"') >= 1, "dumbbell reference line")
+  assert(auc:find('>chance 0.5</text>', 1, true), "dumbbell reference label")
+  for vx, vy, anchor, body in auc:gmatch('<text class="val" x="([%d%.]+)" y="([%d%.]+)" text%-anchor="(%a+)">([^<]*)</text>') do
+    vx, vy = tonumber(vx), tonumber(vy)
+    local w = utf8.len(body) * 7.5
+    local l0, l1 = anchor == "start" and vx or vx - w, anchor == "start" and vx + w or vx
+    for x1, y1, y2 in auc:gmatch('<line class="ref" x1="([%d%.]+)" y1="([%d%.]+)" x2="[%d%.]+" y2="([%d%.]+)"') do
+      x1, y1, y2 = tonumber(x1), tonumber(y1), tonumber(y2)
+      assert(not (x1 >= l0 - 2 and x1 <= l1 + 2 and y1 <= vy and y2 >= vy - 10), "ref line crosses the " .. body .. " label")
+    end
+  end
+  -- Phone layout: names sit on their own line from the left edge, and the line must not
+  -- run through them either (0.5 falls inside "Random forest, interpersonal").
+  local phone = PHONE[#PHONE].svg
+  local crossed = 0
+  for ly, body in phone:gmatch('<text class="cat" x="0" y="([%d%.]+)" text%-anchor="start">([^<]*)</text>') do
+    ly = tonumber(ly)
+    for x1, y1, y2 in phone:gmatch('<line class="ref" x1="([%d%.]+)" y1="([%d%.]+)" x2="[%d%.]+" y2="([%d%.]+)"') do
+      x1, y1, y2 = tonumber(x1), tonumber(y1), tonumber(y2)
+      if x1 <= utf8.len(body) * 7.5 + 2 and y1 <= ly + 3 and y2 >= ly - 10 then crossed = crossed + 1 end
+    end
+  end
+  assert_eq(crossed, 0, "phone ref line crosses a row name")
+  -- Without ref the dumbbell keeps its old top margin.
+  assert(not capped:find('class="ref"', 1, true), "no reference line unless asked")
+end
 fails('must start at zero', { kind = "bars", label = "Job", value = "Speedup", min = "2" }, MAPRED)
 assert(db:find('aria%-label="Per%-head macro%-F1: contract 0%.0195 to 0%.162'), "dumbbell summary names its values")
 assert(sp:find("Classic RL ant, one ant 19.65M steps/s to 4.28M steps/s, 10.63M steps/s, 13.18M steps/s", 1, true)
