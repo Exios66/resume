@@ -24,7 +24,7 @@
   color-scheme: light;
   --shadow: 0 1px 2px rgba(16, 37, 42, .05), 0 18px 40px -18px rgba(16, 37, 42, .22);
   --frame: 1120px;
-  --measure: 760px;
+  --measure: 720px; /* about 88 characters of 17px body text per line */
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -950,7 +950,7 @@ a.chip:focus-visible {
 
 
 /* Stat tiles: a recessed panel; the number carries the weight. */
-.stat { background: var(--bg); border-color: transparent; border-radius: 14px; padding: 16px 18px; }
+.stat { background: var(--bg); border-color: transparent; border-radius: 14px; padding: 16px 14px; }
 
 /* Project tabs match the header soft active pill (readable mid-slide; no glow fill). */
 .project-nav a[aria-current="page"] {

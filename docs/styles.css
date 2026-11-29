@@ -21,7 +21,7 @@
   color-scheme: light;
   --shadow: 0 1px 2px rgba(16, 37, 42, .05), 0 18px 40px -18px rgba(16, 37, 42, .22);
   --frame: 1120px;
-  --measure: 760px;
+  --measure: 720px;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -767,7 +767,7 @@ a.chip:focus-visible {
 .btn:hover { box-shadow: 0 8px 20px -12px var(--glow); }
 .btn.primary { border-color: var(--accent); box-shadow: 0 8px 22px -14px var(--glow); }
 .btn.primary:hover { filter: brightness(1.08); box-shadow: 0 12px 28px -14px var(--glow); }
-.stat { background: var(--bg); border-color: transparent; border-radius: 14px; padding: 16px 18px; }
+.stat { background: var(--bg); border-color: transparent; border-radius: 14px; padding: 16px 14px; }
 .project-nav a[aria-current="page"] {
   background: var(--accent-soft);
   border-color: color-mix(in srgb, var(--accent) 22%, transparent);
