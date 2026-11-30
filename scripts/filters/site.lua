@@ -279,6 +279,23 @@ function decorate_span(span)
   return span
 end
 
+--- Set a bare page range in a note ("643-659") with an en dash, as APA does, in a span that styles.css keeps
+-- on one line, so the narrow notes column never splits a range. Pandoc keeps "(pp. 3623-3643)." as one Str
+-- because Markdown puts a no-break space after "pp.", so a prefix ending in that space is kept too. A pair whose
+-- first number is not the smaller (a date such as 2026-11) is left alone, and so is anything inside a link (DOIs).
+-- @param str Pandoc Str.
+-- @return nil, or a list: any prefix, the span, then any closing bracket or punctuation.
+function page_range(str)
+  local lead, first, last, tail = str.text:match("^(.-)(%d+)%-(%d+)([%).,;]*)$")
+  if not first or (lead ~= "" and lead:sub(-2) ~= "\u{a0}") or tonumber(first) >= tonumber(last) then return nil end
+  local out = { pandoc.Span({ pandoc.Str(first .. "\u{2013}" .. last) }, pandoc.Attr("", { "pages" })) }
+  if lead ~= "" then table.insert(out, 1, pandoc.Str(lead)) end
+  if tail ~= "" then out[#out + 1] = pandoc.Str(tail) end
+  return out
+end
+
+local IN_NOTES = { traverse = "topdown", Link = function(l) return l, false end, Str = page_range }
+
 local SEPARATORS = { ["·"] = true, ["•"] = true }
 
 --- Split "A · B · C" into one span per part, the separator leading each later part.
@@ -355,6 +372,7 @@ local DECORATE = {
   Header = function(h) return decorate_header(h), false end,
   Span = decorate_span,
   Link = function(l) return decorate_link(l), false end,
+  Note = function(note) return pandoc.walk_inline(note, IN_NOTES) end,
 }
 
 local PROTECTED = { "script", "style", "pre" }

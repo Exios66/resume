@@ -995,6 +995,7 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
 .footnotes > ol { max-width: 40em; }
 .footnotes li { margin-block: 1em; scroll-margin-top: 84px; }
 .footnotes a { overflow-wrap: anywhere; text-decoration: underline; }
+.footnotes .pages { white-space: nowrap; }
 .footnotes .footnote-back { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; margin-inline-start: .25em; vertical-align: middle; }
 @media (max-width: 720px) {
   .footnotes { margin: 20px auto; padding: 24px 20px; border-radius: 0; }
