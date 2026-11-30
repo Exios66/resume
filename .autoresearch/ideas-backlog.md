@@ -147,4 +147,4 @@ Tag open items with `#area/<name>` so `hc.sh next` counts them (areas: weight fo
 - [x] RVL stat "≈ $0.0004" broke after ≈ at 1280 (pre-existing). Done in run 178: ≈ set small and closed up, 10px tile padding at ≤360px; was: A non-breaking space split the number (run 164); try a narrow no-break space only if the tile measures wide enough #area/content
 - [x] Dead rule: `.lede p` base and its phone size are overridden on the only page with a lede (home) #area/weight (run 171)
 - [ ] Résumé contact pills 28px tall, 6px apart (tap_near_miss 4): owner design call #area/touch
-- [ ] Quarto after-body script: the remaining tabset loop is dead on every page (no tabset) but tiny; clipboard setup is needed #area/weight
+- [x] Quarto after-body script: the tabset loop was dead on every page. Done in run 179 (dropped where no panel-tabset; ~65 B gz per page); clipboard setup is needed #area/weight

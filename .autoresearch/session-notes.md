@@ -417,6 +417,7 @@ Learnings:
 | 176 | alignment | keep: full-width chart row bands reach 5 units past the drawing (`.chart-body` gets 8px inline room offset by a negative margin), so the focus ring clears edge-flush row labels: 6px gap at 1280, 4px on phones; chart-body scrolling unchanged |
 | 177 | alignment | keep: a labelled mark's tooltip is placed clear of its whole row band (hit band plus row labels), so on phones it no longer covers the row's own label; new browser test fails before, passes after |
 | 178 | content | keep: RVL cost tile shows `≈$0.0004` with a small closed-up approx sign (like a unit) and tiles get 10px side padding at ≤360px, so the value keeps one line at 320–1440; new browser test fails before, passes after |
+| 179 | weight | keep: post-render drops Quarto's dead Tabby setup loop from the after-body script on pages with no tabset (all 43), ~65 B gz per page; copy button verified |
 
 Review fix 0867a31 (not a run): post-render pruning edits only Quarto's after-body script; Tippy calls counted after removing only Quarto's helper; data-original-href in any case or quoting. Docs unchanged; gate 405 passed.
 
