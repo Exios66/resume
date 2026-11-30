@@ -420,6 +420,7 @@ Learnings:
 | 179 | weight | keep: post-render drops Quarto's dead Tabby setup loop from the after-body script on pages with no tabset (all 43), ~65 B gz per page; copy button verified |
 | 180 | colour | keep: forced colours: second series (bars and dots) outlined, legend keys drawn in system colours, so two-series charts keep their key; the old forced bar rule lost on specificity; new test fails on main, passes |
 | 181 | weight | keep: Newsreader weight axis cut to 400–600 (opsz kept): 132 kB to 92 kB on every page; 0 of 1,388 serif element heights changed across 42 pages x 4 widths |
+| 182 | weight | keep: search key hint set in Inter 600, so the code font (21 kB) loads only on the 29 pages that show code (was 42) |
 
 Review fix 0867a31 (not a run): post-render pruning edits only Quarto's after-body script; Tippy calls counted after removing only Quarto's helper; data-original-href in any case or quoting. Docs unchanged; gate 405 passed.
 
