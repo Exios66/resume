@@ -32,6 +32,8 @@ suite, review screenshots for visual changes, and report exact commands, results
 | `scripts/hillclimb/hc.sh` | Helper for every step below | Fix bugs only |
 | `scripts/hillclimb/ledger.py` | Append-only run log, status, segments | Fix bugs only |
 | `scripts/hillclimb/shot.cjs` | Screenshots into `.hillclimb-shots/` (outside the site) | Fix bugs only |
+| `scripts/hillclimb/verify.cjs` | Real-browser proof: measures, interactions, expectations, before/after builds, engines, devices, a real Chrome or phone; hashed records in `.hillclimb-evidence/verify/` | Fix bugs; add measures |
+| `scripts/hillclimb/evidence_check.py` | Re-checks evidence records: commits, check stamps, hashes, verify verdicts | Fix bugs only |
 | `autoresearch.jsonl`, `autoresearch.md`, `autoresearch.ideas.md` | Living session state: run log, notes, ideas. **Gitignored** so a revert can never erase them | Every iteration |
 | `.autoresearch/` | Committed snapshot of the living files, for hand-off and fresh clones | At hand-off points |
 | `findings.tsv`, `findings.best.tsv`, `checks.ok`, `checks.log`, `run.log` | Latest findings, best kept findings, checks stamp and logs (gitignored) | Written by `hc.sh` |
@@ -105,6 +107,7 @@ ask whether to continue. Every step names its command and what you must see befo
 | 3 | Edit | your editor | Only in-scope source files. Never `docs/` by hand. |
 | 4 | Experiment | `hc.sh experiment "<what>" <source paths>` | It prints `run N committed as ...` and the metric line. Note N. |
 | 5 | Look | `hc.sh shot <page> <width> <light\|dark> run-N-<page>-<width>-<theme> [--at css --text words]` | For any visible change: 375 and 1280 px, light and dark, at the changed spot. Open every image. |
+| 5b | Prove | `hc.sh compare run-N-<claim> --pages … --expect "<measure> <agg> <op> <value>"` (or `hc.sh verify` for a claim with no before state) | `VERIFY OK`: the expectation that states your claim fails on the parent build and passes now. Add `--engines chromium,firefox,webkit` or `--devices` when the claim is about them. See "Proving a change in real browsers" in `scripts/hillclimb/README.md`. |
 | 6 | Checks | `hc.sh checks` | `All checks passed.` It stamps the commit in `checks.ok`. |
 | 7 | Evidence | `hc.sh evidence "<what you saw in each screenshot>"` | Writes `.hillclimb-evidence/run-N.md`. Read it: the findings delta must match what you meant to change. |
 | 8 | Decide | `hc.sh log keep "<what>" '<asi>'`, or `hc.sh log discard\|crash\|checks_failed "<what>" '<asi>'` then `hc.sh discard` | See the decision rules below. |
@@ -134,14 +137,19 @@ A keep is a claim that one change made the site better. `hc.sh log keep` refuses
 3. **Screenshots exist for visible changes.** If the commit touches `.css`, `.qmd`, `.lua`, `.js` or `.html`,
    at least one `.hillclimb-shots/run-N-*.png` must exist, and you must have opened it.
 4. **Review notes are written.** `hc.sh evidence` without notes leaves "none given", and the keep is refused.
-5. **No session links.** Descriptions and ASI with session URLs, co-author trailers or tool footers are refused.
+5. **Claims are proven where they can be.** Every `hc.sh verify`/`compare` record named `run-N-*` must pass, and
+   `hc.sh verify-evidence N` must find every listed screenshot, record and device capture unchanged since the record was
+   written; `hc.sh log keep` runs it and refuses otherwise. A measurable claim (line length, a request no longer made,
+   a style under forced colours, a focus target) should have a `compare` record rather than only a screenshot. A capture
+   from a real phone or tablet enters through `hc.sh attest`.
+6. **No session links.** Descriptions and ASI with session URLs, co-author trailers or tool footers are refused.
 
 After a keep, `findings.tsv` becomes `findings.best.tsv`, so the next record shows only that experiment's delta.
 Screenshots stay in `.hillclimb-shots/` and records in `.hillclimb-evidence/`, both outside the published site.
 `hc.sh snapshot` copies the records (not the images) into `.autoresearch/evidence/` for hand-off. Before
 sharing any screenshot, check it for private data.
 
-The gate checks that evidence exists, not that it is true. Never write notes for images you did not open, and
+The gate checks that evidence exists and is unchanged, not that it is true. Never write notes for images you did not open, and
 never claim checks, browsers or devices you did not run.
 
 ## Rules that keep the number honest

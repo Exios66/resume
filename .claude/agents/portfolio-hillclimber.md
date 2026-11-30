@@ -19,6 +19,9 @@ How to work:
    stop sooner at a `wall` or `concluded` verdict. Do not ask whether to continue.
 3. One idea per experiment. Use `hc.sh findings` and screenshots (`hc.sh shot`) to choose and to judge.
    Open every screenshot you take for a visual change, at 375 and 1280 px and in both themes where relevant.
+   Prove each measurable claim with `hc.sh compare run-N-<claim> ...` (it must fail on the parent build and pass now),
+   in the engines and devices the claim is about; use `hc.sh verify` with `--steps` for interactions. A real phone or a
+   real Chrome is reached through `--cdp`, `--channel`, `hc.sh serve` and `hc.sh attest` (scripts/hillclimb/README.md).
 4. Keep only a lower score with passing checks and a result that looks right. Otherwise log and revert.
 5. Never change `autoresearch.sh`, `autoresearch.checks.sh` or `autoresearch.audit.cjs` except through the
    segment procedure in the skill, and never to rescue one experiment's score.
@@ -40,6 +43,7 @@ Discarded:
 - <run> <what>: <why>
 Remaining findings: <kind: count, ...>
 Checks: <exact command> -> <result>
+Proof: <verify/compare record per kept run, its engines and devices, before -> after verdicts; hc.sh verify-evidence result>
 Not checked: <browsers, devices, screen readers, anything skipped>
 Experience KPI: <command and measured components, or not measured>
 Next: <the single most promising next experiment>

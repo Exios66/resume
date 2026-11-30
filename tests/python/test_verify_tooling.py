@@ -1,0 +1,126 @@
+"""The hill-climb's verification tooling: the browser runner proves claims, and the evidence checker catches records
+that no longer hold. Browser cases run with RUN_BROWSER_TESTS=1 (the full gate sets it)."""
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+import os
+from pathlib import Path
+import subprocess
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+VERIFY = ROOT / "scripts/hillclimb/verify.cjs"
+BROWSERS = os.environ.get("RUN_BROWSER_TESTS") == "1"
+needs_browser = pytest.mark.skipif(not BROWSERS, reason="Set RUN_BROWSER_TESTS=1 to launch browsers")
+
+
+def load_checker():
+    spec = importlib.util.spec_from_file_location("evidence_check", ROOT / "scripts/hillclimb/evidence_check.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def head() -> str:
+    return subprocess.run(["git", "rev-parse", "--short=7", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
+
+def write_record(live: Path, run: str, body: str) -> None:
+    live.mkdir(parents=True, exist_ok=True)
+    (live / f"run-{run}.md").write_text(f"# Evidence for run {run}\n\n- Commit: `{head()} experiment: test` (parent `x`)\n{body}")
+
+
+def test_evidence_check_accepts_matching_hashes_and_rejects_a_changed_file(tmp_path, monkeypatch):
+    checker = load_checker()
+    monkeypatch.setattr(checker, "LIVE", tmp_path / "live")
+    monkeypatch.setattr(checker, "SNAP", tmp_path / "snap")
+    shot = tmp_path / "shot.png"
+    shot.write_bytes(b"pixels")
+    digest = hashlib.sha256(b"pixels").hexdigest()
+    write_record(tmp_path / "live", "7", f"- Command: `bash autoresearch.checks.sh` on `{head()}`\n- `{shot}` sha256 {digest}\n")
+    assert all(status == "ok" for status, _ in checker.check_run("7", strict=True))
+    shot.write_bytes(b"other pixels")
+    assert any(status == "FAIL" and "changed" in message for status, message in checker.check_run("7", strict=False))
+
+
+def test_evidence_check_flags_checks_stamped_on_another_commit_and_a_failed_verification(tmp_path, monkeypatch):
+    checker = load_checker()
+    monkeypatch.setattr(checker, "LIVE", tmp_path / "live")
+    monkeypatch.setattr(checker, "SNAP", tmp_path / "snap")
+    write_record(tmp_path / "live", "8", "- Command: `bash autoresearch.checks.sh` on `0000000`\n")
+    (tmp_path / "live/verify").mkdir()
+    (tmp_path / "live/verify/run-8-claim.json").write_text(json.dumps(
+        {"commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
+         "summary": {"ok": False, "failed": 1, "cases": 1, "expectations": 1}, "cases": []}))
+    failures = [message for status, message in checker.check_run("8", strict=False) if status == "FAIL"]
+    assert any("checks stamped on 0000000" in m for m in failures)
+    assert any("verification failed" in m for m in failures)
+
+
+def test_evidence_check_reports_a_missing_record():
+    assert load_checker().check_run("999999", strict=False)[0][0] == "FAIL"
+
+
+def site(tmp_path: Path, name: str, paragraph: str, extra: str = "") -> Path:
+    docs = tmp_path / name
+    docs.mkdir()
+    (docs / "index.html").write_text(
+        "<!doctype html><html><head><meta charset=utf-8><meta name=viewport content=\"width=device-width\"><title>t</title>"
+        "<style>body{margin:0;font:16px/24px sans-serif} p{width:300px}</style></head>"
+        f"<body><main><p class=note>{paragraph}</p>{extra}</main></body></html>")
+    return docs
+
+
+def run_verify(tmp_path: Path, *args: str) -> subprocess.CompletedProcess:
+    env = {**os.environ, "VERIFY_OUT": str(tmp_path / "records"), "SHOT_OUT": str(tmp_path / "shots")}
+    return subprocess.run(["node", str(VERIFY), *args], cwd=ROOT, env=env, capture_output=True, text=True, timeout=180)
+
+
+@needs_browser
+def test_verify_proves_a_change_against_the_build_before_it(tmp_path):
+    before = site(tmp_path, "before", "word " * 60)
+    after = site(tmp_path, "after", "word " * 6)
+    result = run_verify(tmp_path, "--name", "claim", "--before-docs", str(before), "--docs", str(after),
+                        "--widths", "800", "--themes", "light", "--expect", "lines:p.note max <= 1",
+                        "--expect", "errors count == 0", "--expect-fail-before", "--shots")
+    assert result.returncode == 0, result.stdout + result.stderr
+    record = json.loads((tmp_path / "records/claim.json").read_text())
+    assert record["summary"] == {"cases": 1, "expectations": 2, "failed": 0, "before_failed": 1, "ok": True}
+    after_case = next(c for c in record["cases"] if c["source"] == "after")
+    assert after_case["browserVersion"] and after_case["viewport"]["width"] == 800
+    shot = after_case["shots"][0]
+    assert hashlib.sha256((ROOT / shot["file"]).read_bytes()).hexdigest() == shot["sha256"]
+    assert any(path.endswith("index.html") for path in record["sources"][1]["documents"])
+
+
+@needs_browser
+def test_verify_refuses_a_check_that_cannot_tell_the_builds_apart(tmp_path):
+    same = site(tmp_path, "same", "word " * 6)
+    result = run_verify(tmp_path, "--name", "blunt", "--before-docs", str(same), "--docs", str(same),
+                        "--widths", "800", "--themes", "light", "--expect", "lines:p.note max <= 1", "--expect-fail-before")
+    assert result.returncode == 1
+    assert "does not tell the change apart" in result.stdout
+
+
+@needs_browser
+def test_verify_reports_errors_runs_steps_and_emulates_a_device(tmp_path):
+    docs = site(tmp_path, "docs", "hello", "<button id=b onclick=\"this.textContent='done'\">go</button>"
+                "<script>console.error('boom')</script>")
+    steps = tmp_path / "steps.json"
+    steps.write_text(json.dumps([{"action": "click", "selector": "#b"}]))
+    result = run_verify(tmp_path, "--name", "steps", "--docs", str(docs), "--devices", "iPhone 15", "--engines", "webkit",
+                        "--themes", "dark", "--steps", str(steps), "--expect", "text:#b all == done",
+                        "--expect", "errors count == 0")
+    assert result.returncode == 1, result.stdout + result.stderr
+    case = json.loads((tmp_path / "records/steps.json").read_text())["cases"][0]
+    assert case["engine"] == "webkit" and case["viewport"]["width"] == 393
+    assert [e["pass"] for e in case["expectations"]] == [True, False]
+    assert case["measures"]["errors"]["values"] == ["boom"]
+
+
+def test_verify_rejects_unsafe_names_and_unreadable_expectations(tmp_path):
+    assert run_verify(tmp_path, "--name", "../x").returncode == 2
+    assert run_verify(tmp_path, "--name", "ok", "--expect", "lines:p").returncode == 2

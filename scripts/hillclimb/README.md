@@ -30,6 +30,7 @@ Run these after sourcing the environment. Add narrowly required regressions when
 | Recorded video motion, visibility, manual pause | `RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/browser/test_browser.py -k recording` |
 | Browser translation (layout, names, code) on four pages, three engines | `RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/browser/test_browser.py -k translated_pages` |
 | Browser translation on every page (about 1,900 page views, several minutes) | `node scripts/hillclimb/translation-sweep.cjs` (`--engines`, `--widths`, `--langs`, `--pages` narrow it) |
+| Verification runner and evidence checker | `RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/python/test_verify_tooling.py` |
 | Complete correctness gate after a source render | `bash autoresearch.checks.sh` |
 | Documentation only | Inspect links/commands against current source, then `git diff --check` |
 
@@ -46,9 +47,51 @@ scripts/hillclimb/hc.sh shot search.html 1280 dark review-search-1280-dark --hei
 scripts/hillclimb/hc.sh shot projects/psychometric-digital-twin.html 375 light review-diagram --at .diagram --height 900
 ```
 
-These commands serve `docs/` under `/resume/` and write PNGs to `.hillclimb-shots/` by default. `SHOT_OUT` selects another evidence directory. The script captures pages; it does not exercise keyboard shortcuts, media controls or hover states for you. Use the shared browser when available or the relevant browser test to exercise those controls, then capture the actual state. Open every evidence image and check for private data before sharing it. Add 768 px and both themes when the task's acceptance criteria require them. Screenshots supplement behavior assertions.
+These commands serve `docs/` under `/resume/` and write PNGs to `.hillclimb-shots/` by default. `SHOT_OUT` selects another evidence directory. `hc.sh shot` only captures pages; it does not press keys, hover or play media. Use `hc.sh verify` with `--steps` (next section), the shared browser when one is available, or the relevant browser test to exercise those controls, then capture the actual state. Open every evidence image and check for private data before sharing it. Add 768 px and both themes when the task's acceptance criteria require them. Screenshots supplement behavior assertions.
 
 For ordinary reviews, keep curated evidence in `.10x/reviews/<task>/`. For hill-climb keeps, use `run-N-*` names plus `hc.sh evidence` and the exact-commit check stamp. Preserve logs and explicitly report skipped cases, simulated inputs and untested devices.
+
+## Proving a change in real browsers
+
+`hc.sh shot` shows a state; `hc.sh verify` and `hc.sh compare` prove a claim. Both run `scripts/hillclimb/verify.cjs`, whose header lists every option and measure.
+
+```sh
+# Measure and assert on the current build, in three engines and two phone profiles, with screenshots.
+scripts/hillclimb/hc.sh verify run-N-notes --pages projects/natd/report.html --widths 375,1280 \
+  --engines chromium,firefox,webkit --expect "cpl:.footnotes li p max <= 75" --expect "errors count == 0" --shots --at .footnotes
+scripts/hillclimb/hc.sh verify run-N-phones --devices "iPhone 15,Pixel 8" --pages index.html --expect "overflow max <= 0"
+# Prove the change: the same expectations on the docs/ committed before it (default HEAD~1) must fail, and pass now.
+scripts/hillclimb/hc.sh compare run-N-font --pages index.html --widths 1280 --expect "requests:jetbrains-mono count == 0"
+# Interactions, forced colours and arbitrary page state.
+scripts/hillclimb/hc.sh verify run-N-search --steps steps.json --measure active --expect "active all ~= input"
+scripts/hillclimb/hc.sh verify run-N-hc --forced-colors --pages projects/natd.html --expect "count:.chart svg .bar.c2 min >= 1"
+```
+
+Expectations read `<measure> <max|min|sum|count|all|any> <op> <value>`. Measures include `lines:`, `cpl:`, `width:`/`height:`/`top:`/`left:`, `count:`, `text:`, `style:<css>@<property>`, `requests:<substring>`, `active`, `js:<expression>`, and per-case `errors`, `failed`, `overflow` and `fonts`. Steps are a JSON list of `click`, `hover`, `focus`, `fill`, `press`, `scroll`, `wait` and `shot` actions.
+
+Each run writes `.hillclimb-evidence/verify/<name>.json`: the commit and whether the tree was dirty, host and Playwright versions, every case's engine and browser version, viewport, device pixel ratio and user agent, all measures, each expectation's actual value and verdict, the SHA-256 of every screenshot, and the SHA-256 of every document, stylesheet and script the browser received. Name records and screenshots `run-<N>-...` and `hc.sh evidence` lists them with their hashes, the summary and the installed engine versions. `--expect-fail-before` (on by default in `hc.sh compare`) refuses a check that also passes on the old build, because such a check proves nothing about the change. `--rev R` serves any committed build and `--url` any running site, including the live deployment.
+
+`hc.sh log keep` now also runs `hc.sh verify-evidence N`: a failed verification record, a check stamp on another commit, or a screenshot, record or capture whose hash changed since the record was written refuses the keep. `hc.sh verify-evidence all` re-checks every record; in a shallow clone, commits older than the clone are reported as unavailable (`git fetch --unshallow` to check them), and screenshots exist only on the machine that took them (`--strict` makes either a failure).
+
+### Real browsers and devices
+
+`hc.sh doctor` reports which of these routes are available on the machine it runs on.
+
+- **Branded browsers on this computer:** `--channel chrome` or `--channel msedge` launches the installed Google Chrome or Microsoft Edge instead of Playwright's Chromium build.
+- **The owner's own computer:** a cloud session can ask to attach a folder the owner shares through Remote Control (Claude desktop app: Settings, Claude Code, Remote Control). Then run `bash scripts/setup-agent.sh` there and the same `hc.sh verify` commands. The record's `host` block shows where it ran. On macOS, `--engines webkit` is Playwright's WebKit build, not Safari.
+- **An Android phone over USB:** turn on USB debugging, open Chrome on the phone, then:
+
+  ```sh
+  scripts/hillclimb/hc.sh serve --port 8765            # in one terminal
+  adb reverse tcp:8765 tcp:8765                        # the phone's localhost:8765 reaches this build
+  adb forward tcp:9222 localabstract:chrome_devtools_remote
+  scripts/hillclimb/hc.sh verify run-N-android --cdp http://127.0.0.1:9222 --url http://127.0.0.1:8765/resume/ --pages index.html --expect "overflow max <= 0" --shots
+  ```
+
+  The case is labelled `chromium-cdp`, and the record holds the phone's own user agent, viewport and pixel ratio.
+- **iPhone, iPad, or anything Playwright cannot drive:** `hc.sh serve --host 0.0.0.0` prints addresses on the local network. Open one on the device, capture a screenshot or screen recording, then run `hc.sh attest <file> "<device, OS, browser>" "<what you saw>"`. That copies the capture to `.hillclimb-shots/run-<N>-attest-*` and records its hash, size, commit and description for the evidence record.
+
+What these do not prove: an emulated device profile (`--devices`) is not the device, and an attested capture is only as trustworthy as the person or agent who took it. Hashes prove that an artefact is unchanged since its record was written, not that the record's description is true. Screen readers and physical keyboards still need their own sessions. Report each route you did not use.
 
 ## Measured polish versus experience work
 
