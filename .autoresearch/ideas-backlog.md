@@ -136,7 +136,7 @@ Tag open items with `#area/<name>` so `hc.sh next` counts them (areas: weight fo
 - [ ] Projects-index diagram is a card inside a card #area/alignment
 - [ ] Case-study "View the code" button duplicates the Code tab (owner call)
 - [x] (run 115) Writing index: essay card descriptions start at different heights. Now aligned; the probe still reports the two titles' tops, which differ by design (bottom-aligned titles). #waive/row_misalign=2
-- [ ] Probe refinement (own commit): row_misalign should compare where a title meets its kicker, not title tops
+- [x] Probe refinement (own commit): row_misalign accepts titles sharing a bottom edge (Writing index kickers); 2 → 0
 
 ## Segment 23 queue
 - [x] Phone chart tooltip covered the focused row's own label (rvl-cdip dumbbell at 375). Done in run 177: the tooltip is placed clear of the union of the hit band and row labels; a browser test pins it.
@@ -148,3 +148,4 @@ Tag open items with `#area/<name>` so `hc.sh next` counts them (areas: weight fo
 - [x] Dead rule: `.lede p` base and its phone size are overridden on the only page with a lede (home) #area/weight (run 171)
 - [ ] Résumé contact pills 28px tall, 6px apart (tap_near_miss 4): owner design call #area/touch
 - [x] Quarto after-body script: the tabset loop was dead on every page. Done in run 179 (dropped where no panel-tabset; ~65 B gz per page); clipboard setup is needed #area/weight
+- [ ] measure probe flags 3 NATD report footnotes (83 median, 96 max cpl in 14.4px notes on the body measure). Book convention sets notes smaller on the same measure and long DOIs inflate counts; judged acceptable, no change. #area/readability
