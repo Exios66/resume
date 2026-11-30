@@ -46,7 +46,7 @@ Numbers come from the full tuned run at [`a4a4503`](https://github.com/Exios66/t
 
 An insurer running a UBI program needs two answers for each enrolled driver. How likely are they to claim next year? And how far should their driving data move their price, relative to the age, territory, credit and claims history that already set it? The first is a modelling question. The second is a product question, and it is where most of the decisions sit.
 
-Four findings on the first day shaped the models. Claims scale with exposure to the power 1.87 (95% interval 1.72 to 2.01), not 1.0: six-month policies claim at 0.022 per year on risk against 0.056 for annual ones, so policy term became a rating factor. One territory has 52 policies and no claims, which sends its GLM coefficient toward minus infinity; sparse territories fold into the base territory. Very low-mileage drivers show up to 621 harsh brakes per 1,000 miles from a handful of trips, so heavy-tailed fields are capped at the training 99th percentile. And there is no night-driving field, so a staple of real programs cannot be tested.
+Four findings on the first day shaped the models. Claims scale with exposure to the power 1.87 (95% interval 1.72 to 2.01), not 1.0: six-month policies claim at 0.022 per year on risk against 0.056 for annual ones, so policy term became a rating factor. The data has no contract-term field, so the term is read from days on risk; 89% of policies sit exactly on a six-month or annual length, and a filed plan would use the contracted term. One territory has 52 policies and no claims, which sends its GLM coefficient toward minus infinity; sparse territories fold into the base territory. Very low-mileage drivers show up to 621 harsh brakes per 1,000 miles from a handful of trips, so heavy-tailed fields are capped at the training 99th percentile. And there is no night-driving field, so a staple of real programs cannot be tested.
 
 ## Approach
 
@@ -90,19 +90,17 @@ Several states restrict credit-based insurance scores or gender in auto rating, 
 
 ## A check on real data
 
-The [Irish fleet telematics set](https://data.mendeley.com/datasets/zf5zv7d8rs/1) (Murphy et al., 2024) has real driving data for 354 commercial drivers and 62 at-fault claims: too few to train on, enough to ask whether the synthetic model's main behaviours separate real claimants. With 62 claims, a rate ratio of about 1.43 per standard deviation is detectable at 80% power.
+The [Irish fleet telematics set](https://data.mendeley.com/datasets/zf5zv7d8rs/1) (Murphy et al., 2024) has real driving data for 354 commercial drivers and 62 at-fault claims: too few to train on, enough to ask whether the synthetic model's main behaviours separate real claimants. The two sets measure in different units, so the comparison uses the rate ratio per doubling, with the fleet's kilometres per week and events per 1,000 km converted to the synthetic set's annual miles and events per 1,000 miles.
 
-::: {.chart kind="interval" title="Claim rate ratio per standard deviation, real fleet, with 95% bootstrap interval" label="Behaviour" value="Rate ratio" lower="95% lower" upper="95% upper" min="0.6" max="1.8" interval-label="95% bootstrap interval"}
+::: {.chart kind="interval" title="Claim rate ratio per doubling, real fleet, with 95% bootstrap interval" label="Behaviour" value="Rate ratio" lower="95% lower" upper="95% upper" min="0.6" max="2" interval-label="95% bootstrap interval"}
 | Behaviour | Rate ratio | 95% lower | 95% upper | Same behaviour, synthetic set |
 | --- | ---: | ---: | ---: | ---: |
-| Lane departures without indicating | 1.35 | 1.03 | 1.77 | not recorded |
-| Share on motorways | 1.33 | 1.03 | 1.67 | not recorded |
-| Kilometres per week | 1.16 | 0.93 | 1.56 | 2.94 |
-| Harsh acceleration | 0.94 | 0.65 | 1.14 | 1.22 |
-| Harsh braking | 0.94 | 0.70 | 1.13 | 1.38 |
+| Kilometres driven | 1.21 | 0.91 | 1.74 | 1.88 |
+| Harsh braking | 0.97 | 0.79 | 1.13 | 1.31 |
+| Harsh acceleration | 0.97 | 0.80 | 1.11 | 1.17 |
 :::
 
-Mileage and harsh braking both exclude their synthetic values. Two of the 13 behaviours tested clear 1.0, and with 13 tests at the 5% level two or more would happen by chance about one time in seven. The caveats cut both ways: these are full-time commercial drivers whose mileage varies little, they were coached during monitoring, and their claims (2020 to 2021) precede the driving data, so this tests whether drivers with a claim history drive differently, not prediction. It does not show the synthetic relationships are wrong for personal auto. It shows they cannot be assumed.
+All three fleet intervals sit below the synthetic values, mileage only just. The comparison is still approximate: the two devices count harsh events at their own thresholds, and the synthetic model has an exposure offset that the fleet, with one shared claim window, does not need. Screening all 13 fleet behaviours per standard deviation of their own spread, only lane departures without indicating (1.35) and motorway share (1.33) clear 1.0, and with 13 tests at the 5% level two or more would happen by chance about one time in seven. The caveats cut both ways: these are full-time commercial drivers who drive more than four times the synthetic median mileage, they were coached during monitoring, and their claims (2020 to 2021) precede the driving data, so this tests whether drivers with a claim history drive differently, not prediction. It does not show the synthetic relationships are wrong for personal auto. It shows they cannot be assumed.
 
 ## What I learned
 
