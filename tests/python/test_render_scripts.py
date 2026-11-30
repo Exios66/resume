@@ -143,6 +143,22 @@ class PostRenderTests(unittest.TestCase):
         with_tabs = tag + '<div class="panel-tabset"><ul></ul></div>' + setup
         self.assertEqual(drop(with_tabs), with_tabs)
 
+        # Quarto's real after-body script: its Tabby loop goes with the library, the rest stays.
+        loop = ('    const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")\n'
+                '    tabsets.forEach(function(tabset) {\n'
+                "      const tabby = new Tabby('#' + tabset.id);\n"
+                '    });\n')
+        rest = '    const clipboard = new window.ClipboardJS(".code-copy-button");\n  });\n'
+        after = ('<script id="quarto-html-after-body" type="application/javascript">\n'
+                 '  window.document.addEventListener("DOMContentLoaded", function (event) {\n')
+        page = tag + after + loop + rest + '</script>'
+        self.assertEqual(drop(page), after + rest + '</script>')
+        with_tabs = '<div class="panel-tabset"></div>' + page
+        self.assertEqual(drop(with_tabs), with_tabs)
+        # The same loop in some other script is left alone.
+        elsewhere = '<script>\n' + loop + '</script>' + after + rest + '</script>'
+        self.assertEqual(drop(elsewhere), elsewhere)
+
     def test_annotation_handler_only_where_code_is_annotated(self):
         drop = POST["drop_unused_annotations"]
         before = ('<script id="quarto-html-after-body" type="application/javascript">\n'

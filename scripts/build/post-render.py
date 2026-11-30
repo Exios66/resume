@@ -397,11 +397,18 @@ def drop_unused_tooltips(text):
 TABS_ASSET = re.compile(r'[ \t]*<script src="[^"]*site_libs/quarto-html/tabby\.min\.js"></script>\n?')
 
 
+# The after-body script opens with a loop that starts Tabby on every tabset; with none it runs zero times.
+TABS_SETUP = re.compile(
+    r'[ \t]*const tabsets = +window\.document\.querySelectorAll\("\.panel-tabset-tabby"\)\n'
+    r"[ \t]*tabsets\.forEach\(function\(tabset\) \{\n[ \t]*const tabby = new Tabby\('#' \+ tabset\.id\);\n"
+    r"[ \t]*\}\);\n")
+
+
 def drop_unused_tabs(text):
-    """Remove Quarto's tabset library from a page with no tabset; its setup loop then runs zero times."""
+    """Remove Quarto's tabset library and its setup loop from a page with no tabset."""
     if "panel-tabset" in text.replace('".panel-tabset-tabby"', ""):
         return text
-    return TABS_ASSET.sub("", text)
+    return edit_after_body(TABS_ASSET.sub("", text), lambda body: TABS_SETUP.sub("", body, count=1))
 
 
 HIGHLIGHT_ASSET = re.compile(
