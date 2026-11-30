@@ -418,6 +418,7 @@ Learnings:
 | 177 | alignment | keep: a labelled mark's tooltip is placed clear of its whole row band (hit band plus row labels), so on phones it no longer covers the row's own label; new browser test fails before, passes after |
 | 178 | content | keep: RVL cost tile shows `≈$0.0004` with a small closed-up approx sign (like a unit) and tiles get 10px side padding at ≤360px, so the value keeps one line at 320–1440; new browser test fails before, passes after |
 | 179 | weight | keep: post-render drops Quarto's dead Tabby setup loop from the after-body script on pages with no tabset (all 43), ~65 B gz per page; copy button verified |
+| 180 | colour | keep: forced colours: second series (bars and dots) outlined, legend keys drawn in system colours, so two-series charts keep their key; the old forced bar rule lost on specificity; new test fails on main, passes |
 
 Review fix 0867a31 (not a run): post-render pruning edits only Quarto's after-body script; Tippy calls counted after removing only Quarto's helper; data-original-href in any case or quoting. Docs unchanged; gate 405 passed.
 
@@ -437,3 +438,5 @@ Learnings:
   override placed beside the first rule loses to it. Put overrides after the last rule for that selector.
 - Measuring line counts with Range client rects miscounts once a value holds a smaller nested span; divide the
   element's height by its line-height instead.
+- Under forced colours, CSS backgrounds (legend keys) vanish unless they name a system colour, while SVG fills set
+  by a more specific author rule survive; give each series a system-colour solid/outline encoding and match its key.
