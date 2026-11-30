@@ -13,7 +13,7 @@ Every page was checked against its repository on **26 November 2026**. An outlin
 
 <nav class="project-jump" aria-label="Project categories">
 
-[Interpretability](#mechanistic-interpretability) [Document AI](#document-intelligence) [Data & visualization](#data-engineering-visualization) [Distributed systems](#big-data-distributed-systems) [Behavioral ML](#behavioral-machine-learning) [Neuroscience](#cognitive-neuroscience) [Agents](#llm-agent-design) [Simulations](#side-projects-interests)
+[Interpretability](#mechanistic-interpretability) [Document AI](#document-intelligence) [Insurance pricing](#insurance-pricing) [Data & visualization](#data-engineering-visualization) [Distributed systems](#big-data-distributed-systems) [Behavioral ML](#behavioral-machine-learning) [Neuroscience](#cognitive-neuroscience) [Agents](#llm-agent-design) [Simulations](#side-projects-interests)
 
 </nav>
 
@@ -77,6 +77,19 @@ The mailroom as one service you can deploy. A deterministic driver runs CrewAI a
 A study of zero-shot document classification with vision LLMs. It covers 29 tracked prompt versions, accuracy checked on larger slices than the tuning set, cost per page, and Monte Carlo analysis of ensembles and routing.
 
 [OpenRouter]{.tag} [Evaluation]{.tag} [Error analysis]{.tag}
+:::
+:::
+
+## Insurance pricing {.group-title}
+
+::: {.cards .cards-wide}
+::: {.card cover="telematics-risk"}
+### [Telematics Risk Model](telematics-risk.qmd)
+[Insurance pricing · frequency modelling & fairness]{.kicker}
+
+Scores 100,000 usage-based insurance drivers into price tiers: a filable Poisson GLM against a LightGBM challenger, capped factors with the off-balance they need, a with-and-without test for sex and credit, and a real-data check the synthetic signal fails.
+
+[statsmodels]{.tag} [LightGBM]{.tag} [SHAP]{.tag} [Actuarial pricing]{.tag}
 :::
 :::
 
