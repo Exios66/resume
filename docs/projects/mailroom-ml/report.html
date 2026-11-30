@@ -66,16 +66,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <link href="../../assets/favicon.svg" rel="icon" type="image/svg+xml">
 <script src="../../site_libs/clipboard/clipboard.min.js"></script>
-<script src="../../site_libs/quarto-html/tabby.min.js"></script>
-<script src="../../site_libs/quarto-html/popper.min.js"></script>
-<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
-<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/light-border.css" rel="stylesheet">
 <link href="../../site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css" rel="stylesheet" append-hash="true" data-mode="light">
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <meta name="theme-color" content="#0e6f7a">
 <meta name="author" content="Jack J. Burleson">
 <link rel="preload" href="../../assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin="">
+
+<link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin="">
+<link rel="preload" href="../../assets/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin="">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:image-width" content="1200">
@@ -124,7 +122,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </script>
 
 
-<link rel="stylesheet" href="../../styles.css?v=ef933e623d">
+<link rel="stylesheet" href="../../styles.css?v=db8a2922a1">
 <meta property="og:title" content="Mailroom-ML: technical report — Jack J. Burleson">
 <meta property="og:description" content="Historical technical report through Mailroom-ML M9b: system and data, iteration history, test-split results, calibration, routing, reproduction steps and limits. See the case study for M9c.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/mailroom-ml.png">
@@ -179,11 +177,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 id="system-and-data">System and data</h2>
 <h3 id="stages-and-modules">Stages and modules</h3>
 <table class="caption-top stack" role="table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
 <thead>
 <tr class="header" role="row">
 <th role="columnheader">Stage</th>
@@ -364,7 +357,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <p>On the 323 paired documents, the paired bootstrap gives a document-type difference of exactly 0.0000 between the final run and Arm B (all differences on this page are final minus Arm B), so the accuracy did not change. What changed is calibration and how many documents clear the gate. The fast-path rate rose by 0.44 (0.743 against 0.303), with a 95% interval of 0.38 to 0.50, which excludes zero. The comparison tool prints the opposite order, Arm B minus final, so its interval reads -0.50 to -0.38.</p>
 <h3 id="per-head-macro-f1-test-split">Per-head macro-F1, test split</h3>
-<figure class="chart chart-dumbbell"><figcaption class="chart-title" id="chart-evidence-1-title" tabindex="-1">Subclass macro-F1 for each head: Arm B run against the final run (test split)</figcaption><ul class="chart-legend"><li><span class="key c1s"></span>Arm B</li><li><span class="key c1"></span>Final</li></ul><div class="chart-body" tabindex="0" role="group" aria-label="Subclass macro-F1 for each head: Arm B run against the final run (test split), scrollable"><svg translate="no" viewbox="0 0 640 238" width="640" height="238" role="group" aria-label="Subclass macro-F1 for each head: Arm B run against the final run (test split): Contract 0.0195 to 0.162; Corporate record 0.2485 to 0.904; Correspondence 0.1289 to 0.351; Insurance claim 0.9889 to 1; Merger agreement 0.2381 to 0. Full values in the table below."><line class="grid" x1="254" y1="10" x2="254" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="254" y="228" text-anchor="middle">0</text><line class="grid" x1="320" y1="10" x2="320" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="320" y="228" text-anchor="middle">0.2</text><line class="grid" x1="386" y1="10" x2="386" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="386" y="228" text-anchor="middle">0.4</text><line class="grid" x1="452" y1="10" x2="452" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="452" y="228" text-anchor="middle">0.6</text><line class="grid" x1="518" y1="10" x2="518" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="518" y="228" text-anchor="middle">0.8</text><line class="grid" x1="584" y1="10" x2="584" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="584" y="228" text-anchor="middle">1</text><g class="mark" tabindex="0" role="img" aria-label="Contract: 0.0195 → 0.162" data-tip-value="0.0195 → 0.162" data-tip-label="Contract" data-source-row="1"><rect class="hit" x="0" y="10" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="34.5" text-anchor="end">Contract</text><line class="link" x1="260.4" y1="30" x2="307.5" y2="30" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="260.4" cy="30" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="307.5" cy="30" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="317.5" y="34.5" text-anchor="start">0.162</text></g><g class="mark" tabindex="0" role="img" aria-label="Corporate record: 0.2485 → 0.904" data-tip-value="0.2485 → 0.904" data-tip-label="Corporate record" data-source-row="2"><rect class="hit" x="0" y="50" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="74.5" text-anchor="end">Corporate record</text><line class="link" x1="336" y1="70" x2="552.3" y2="70" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="336" cy="70" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="552.3" cy="70" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="562.3" y="74.5" text-anchor="start">0.904</text></g><g class="mark" tabindex="0" role="img" aria-label="Correspondence: 0.1289 → 0.351" data-tip-value="0.1289 → 0.351" data-tip-label="Correspondence" data-source-row="3"><rect class="hit" x="0" y="90" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="114.5" text-anchor="end">Correspondence</text><line class="link" x1="296.5" y1="110" x2="369.8" y2="110" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="296.5" cy="110" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="369.8" cy="110" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="379.8" y="114.5" text-anchor="start">0.351</text></g><g class="mark" tabindex="0" role="img" aria-label="Insurance claim: 0.9889 → 1" data-tip-value="0.9889 → 1" data-tip-label="Insurance claim" data-source-row="4"><rect class="hit" x="0" y="130" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="154.5" text-anchor="end">Insurance claim</text><line class="link" x1="580.3" y1="150" x2="584" y2="150" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="580.3" cy="150" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="584" cy="150" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="594" y="154.5" text-anchor="start">1</text></g><g class="mark" tabindex="0" role="img" aria-label="Merger agreement: 0.2381 → 0" data-tip-value="0.2381 → 0" data-tip-label="Merger agreement" data-source-row="5"><rect class="hit" x="0" y="170" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="194.5" text-anchor="end">Merger agreement</text><line class="link" x1="332.6" y1="190" x2="254" y2="190" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="332.6" cy="190" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="254" cy="190" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="244" y="194.5" text-anchor="end">0</text></g></svg></div><template class="chart-narrow"><svg translate="no" class="chart-narrow" viewbox="0 0 256 328" width="256" height="328" role="group" aria-label="Subclass macro-F1 for each head: Arm B run against the final run (test split): Contract 0.0195 to 0.162; Corporate record 0.2485 to 0.904; Correspondence 0.1289 to 0.351; Insurance claim 0.9889 to 1; Merger agreement 0.2381 to 0. Full values in the table below."><line class="grid" x1="52" y1="10" x2="52" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="52" y="318" text-anchor="middle">0</text><line class="grid" x1="82" y1="10" x2="82" y2="300" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="113" y1="10" x2="113" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="113" y="318" text-anchor="middle">0.4</text><line class="grid" x1="143" y1="10" x2="143" y2="300" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="174" y1="10" x2="174" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="174" y="318" text-anchor="middle">0.8</text><line class="grid" x1="205" y1="10" x2="205" y2="300" fill="none" stroke="#e2e8eb"></line><g class="mark" tabindex="0" role="img" aria-label="Contract: 0.0195 → 0.162" data-tip-value="0.0195 → 0.162" data-tip-label="Contract" data-source-row="1"><rect class="hit" x="0" y="10" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="23" text-anchor="start">Contract</text><line class="link" x1="54" y1="48" x2="76" y2="48" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="54" cy="48" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="76" cy="48" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="86" y="53" text-anchor="start">0.162</text></g><g class="mark" tabindex="0" role="img" aria-label="Corporate record: 0.2485 → 0.904" data-tip-value="0.2485 → 0.904" data-tip-label="Corporate record" data-source-row="2"><rect class="hit" x="0" y="68" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="81" text-anchor="start">Corporate record</text><line class="link" x1="90" y1="106" x2="190" y2="106" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="90" cy="106" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="190" cy="106" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="200" y="111" text-anchor="start">0.904</text></g><g class="mark" tabindex="0" role="img" aria-label="Correspondence: 0.1289 → 0.351" data-tip-value="0.1289 → 0.351" data-tip-label="Correspondence" data-source-row="3"><rect class="hit" x="0" y="126" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="139" text-anchor="start">Correspondence</text><line class="link" x1="71" y1="164" x2="105" y2="164" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="71" cy="164" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="105" cy="164" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="115" y="169" text-anchor="start">0.351</text></g><g class="mark" tabindex="0" role="img" aria-label="Insurance claim: 0.9889 → 1" data-tip-value="0.9889 → 1" data-tip-label="Insurance claim" data-source-row="4"><rect class="hit" x="0" y="184" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="197" text-anchor="start">Insurance claim</text><line class="link" x1="203" y1="222" x2="205" y2="222" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="203" cy="222" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="205" cy="222" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="215" y="227" text-anchor="start">1</text></g><g class="mark" tabindex="0" role="img" aria-label="Merger agreement: 0.2381 → 0" data-tip-value="0.2381 → 0" data-tip-label="Merger agreement" data-source-row="5"><rect class="hit" x="0" y="242" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="255" text-anchor="start">Merger agreement</text><line class="link" x1="88" y1="280" x2="52" y2="280" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="88" cy="280" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="52" cy="280" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="42" y="285" text-anchor="end">0</text></g></svg></template><p class="chart-tools"><a href="#chart-evidence-1-data" aria-label="View exact values for Subclass macro-F1 for each head: Arm B run against the final run (test split)">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
+<figure class="chart chart-dumbbell"><figcaption class="chart-title" id="chart-evidence-1-title" tabindex="-1">Subclass macro-F1 for each head: Arm B run against the final run (test split)</figcaption><ul class="chart-legend"><li><span class="key c1s"></span>Arm B</li><li><span class="key c1"></span>Final</li></ul><div class="chart-body" tabindex="0" role="group" aria-label="Subclass macro-F1 for each head: Arm B run against the final run (test split), scrollable"><svg translate="no" viewbox="0 0 640 238" width="640" height="238" role="group" aria-label="Subclass macro-F1 for each head: Arm B run against the final run (test split): Contract 0.0195 to 0.162; Corporate record 0.2485 to 0.904; Correspondence 0.1289 to 0.351; Insurance claim 0.9889 to 1; Merger agreement 0.2381 to 0. Full values in the table below."><line class="grid" x1="254" y1="10" x2="254" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="254" y="228" text-anchor="middle">0</text><line class="grid" x1="320" y1="10" x2="320" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="320" y="228" text-anchor="middle">0.2</text><line class="grid" x1="386" y1="10" x2="386" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="386" y="228" text-anchor="middle">0.4</text><line class="grid" x1="452" y1="10" x2="452" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="452" y="228" text-anchor="middle">0.6</text><line class="grid" x1="518" y1="10" x2="518" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="518" y="228" text-anchor="middle">0.8</text><line class="grid" x1="584" y1="10" x2="584" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="584" y="228" text-anchor="middle">1</text><g class="mark" tabindex="0" role="img" aria-label="Contract: 0.0195 → 0.162" data-tip-value="0.0195 → 0.162" data-tip-label="Contract" data-source-row="1"><rect class="hit" x="-5" y="10" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="34.5" text-anchor="end">Contract</text><line class="link" x1="260.4" y1="30" x2="307.5" y2="30" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="260.4" cy="30" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="307.5" cy="30" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="317.5" y="34.5" text-anchor="start">0.162</text></g><g class="mark" tabindex="0" role="img" aria-label="Corporate record: 0.2485 → 0.904" data-tip-value="0.2485 → 0.904" data-tip-label="Corporate record" data-source-row="2"><rect class="hit" x="-5" y="50" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="74.5" text-anchor="end">Corporate record</text><line class="link" x1="336" y1="70" x2="552.3" y2="70" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="336" cy="70" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="552.3" cy="70" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="562.3" y="74.5" text-anchor="start">0.904</text></g><g class="mark" tabindex="0" role="img" aria-label="Correspondence: 0.1289 → 0.351" data-tip-value="0.1289 → 0.351" data-tip-label="Correspondence" data-source-row="3"><rect class="hit" x="-5" y="90" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="114.5" text-anchor="end">Correspondence</text><line class="link" x1="296.5" y1="110" x2="369.8" y2="110" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="296.5" cy="110" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="369.8" cy="110" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="379.8" y="114.5" text-anchor="start">0.351</text></g><g class="mark" tabindex="0" role="img" aria-label="Insurance claim: 0.9889 → 1" data-tip-value="0.9889 → 1" data-tip-label="Insurance claim" data-source-row="4"><rect class="hit" x="-5" y="130" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="154.5" text-anchor="end">Insurance claim</text><line class="link" x1="580.3" y1="150" x2="584" y2="150" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="580.3" cy="150" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="584" cy="150" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="594" y="154.5" text-anchor="start">1</text></g><g class="mark" tabindex="0" role="img" aria-label="Merger agreement: 0.2381 → 0" data-tip-value="0.2381 → 0" data-tip-label="Merger agreement" data-source-row="5"><rect class="hit" x="-5" y="170" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="194.5" text-anchor="end">Merger agreement</text><line class="link" x1="332.6" y1="190" x2="254" y2="190" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="332.6" cy="190" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="254" cy="190" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="244" y="194.5" text-anchor="end">0</text></g></svg></div><template class="chart-narrow"><svg translate="no" class="chart-narrow" viewbox="0 0 256 328" width="256" height="328" role="group" aria-label="Subclass macro-F1 for each head: Arm B run against the final run (test split): Contract 0.0195 to 0.162; Corporate record 0.2485 to 0.904; Correspondence 0.1289 to 0.351; Insurance claim 0.9889 to 1; Merger agreement 0.2381 to 0. Full values in the table below."><line class="grid" x1="52" y1="10" x2="52" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="52" y="318" text-anchor="middle">0</text><line class="grid" x1="82" y1="10" x2="82" y2="300" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="113" y1="10" x2="113" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="113" y="318" text-anchor="middle">0.4</text><line class="grid" x1="143" y1="10" x2="143" y2="300" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="174" y1="10" x2="174" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="174" y="318" text-anchor="middle">0.8</text><line class="grid" x1="205" y1="10" x2="205" y2="300" fill="none" stroke="#e2e8eb"></line><g class="mark" tabindex="0" role="img" aria-label="Contract: 0.0195 → 0.162" data-tip-value="0.0195 → 0.162" data-tip-label="Contract" data-source-row="1"><rect class="hit" x="-5" y="10" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="23" text-anchor="start">Contract</text><line class="link" x1="54" y1="48" x2="76" y2="48" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="54" cy="48" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="76" cy="48" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="86" y="53" text-anchor="start">0.162</text></g><g class="mark" tabindex="0" role="img" aria-label="Corporate record: 0.2485 → 0.904" data-tip-value="0.2485 → 0.904" data-tip-label="Corporate record" data-source-row="2"><rect class="hit" x="-5" y="68" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="81" text-anchor="start">Corporate record</text><line class="link" x1="90" y1="106" x2="190" y2="106" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="90" cy="106" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="190" cy="106" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="200" y="111" text-anchor="start">0.904</text></g><g class="mark" tabindex="0" role="img" aria-label="Correspondence: 0.1289 → 0.351" data-tip-value="0.1289 → 0.351" data-tip-label="Correspondence" data-source-row="3"><rect class="hit" x="-5" y="126" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="139" text-anchor="start">Correspondence</text><line class="link" x1="71" y1="164" x2="105" y2="164" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="71" cy="164" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="105" cy="164" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="115" y="169" text-anchor="start">0.351</text></g><g class="mark" tabindex="0" role="img" aria-label="Insurance claim: 0.9889 → 1" data-tip-value="0.9889 → 1" data-tip-label="Insurance claim" data-source-row="4"><rect class="hit" x="-5" y="184" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="197" text-anchor="start">Insurance claim</text><line class="link" x1="203" y1="222" x2="205" y2="222" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="203" cy="222" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="205" cy="222" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="215" y="227" text-anchor="start">1</text></g><g class="mark" tabindex="0" role="img" aria-label="Merger agreement: 0.2381 → 0" data-tip-value="0.2381 → 0" data-tip-label="Merger agreement" data-source-row="5"><rect class="hit" x="-5" y="242" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="255" text-anchor="start">Merger agreement</text><line class="link" x1="88" y1="280" x2="52" y2="280" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="88" cy="280" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="52" cy="280" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="42" y="285" text-anchor="end">0</text></g></svg></template><p class="chart-tools"><a href="#chart-evidence-1-data" aria-label="View exact values for Subclass macro-F1 for each head: Arm B run against the final run (test split)">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
 <table id="chart-evidence-1-data" class="chart-source caption-top" tabindex="-1" aria-labelledby="chart-evidence-1-title">
 <thead>
 <tr class="header">
@@ -564,7 +557,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
 </footer>
-<script src="../../assets/js/site.js?v=bdae7cce7f" defer=""></script>
+<script src="../../assets/js/site.js?v=2418c550bf" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>
@@ -621,10 +614,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
-    const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
-    tabsets.forEach(function(tabset) {
-      const tabby = new Tabby('#' + tabset.id);
-    });
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
         if (clz.startsWith('code-annotation-')) {                     
@@ -686,317 +675,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         container: window.document.getElementById('quarto-embedded-source-code-modal')
       });
       clipboardModal.on('success', onCopySuccess);
-    }
-      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
-      var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp("https:\/\/exios66\.github\.io\/resume");
-      var isInternal = (href) => {
-          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
-      }
-      // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
-      for (var i=0; i<links.length; i++) {
-        const link = links[i];
-        if (!isInternal(link.href)) {
-          // undo the damage that might have been done by quarto-nav.js in the case of
-          // links that we want to consider external
-          if (link.dataset.originalHref !== undefined) {
-            link.href = link.dataset.originalHref;
-          }
-        }
-      }
-    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
-      const config = {
-        allowHTML: true,
-        maxWidth: 500,
-        delay: 100,
-        arrow: false,
-        appendTo: function(el) {
-            return el.parentElement;
-        },
-        interactive: true,
-        interactiveBorder: 10,
-        theme: 'light-border',
-        placement: 'bottom-start',
-      };
-      if (contentFn) {
-        config.content = contentFn;
-      }
-      if (onTriggerFn) {
-        config.onTrigger = onTriggerFn;
-      }
-      if (onUntriggerFn) {
-        config.onUntrigger = onUntriggerFn;
-      }
-      window.tippy(el, config); 
-    }
-    const xrefs = window.document.querySelectorAll('a.quarto-xref');
-    const processXRef = (id, note) => {
-      // Strip column container classes
-      const stripColumnClz = (el) => {
-        el.classList.remove("page-full", "page-columns");
-        if (el.children) {
-          for (const child of el.children) {
-            stripColumnClz(child);
-          }
-        }
-      }
-      stripColumnClz(note)
-      if (id === null || id.startsWith('sec-')) {
-        // Special case sections, only their first couple elements
-        const container = document.createElement("div");
-        if (note.children && note.children.length > 2) {
-          container.appendChild(note.children[0].cloneNode(true));
-          for (let i = 1; i < note.children.length; i++) {
-            const child = note.children[i];
-            if (child.tagName === "P" && child.innerText === "") {
-              continue;
-            } else {
-              container.appendChild(child.cloneNode(true));
-              break;
-            }
-          }
-          if (window.Quarto?.typesetMath) {
-            window.Quarto.typesetMath(container);
-          }
-          return container.innerHTML
-        } else {
-          if (window.Quarto?.typesetMath) {
-            window.Quarto.typesetMath(note);
-          }
-          return note.innerHTML;
-        }
-      } else {
-        // Remove any anchor links if they are present
-        const anchorLink = note.querySelector('a.anchorjs-link');
-        if (anchorLink) {
-          anchorLink.remove();
-        }
-        if (window.Quarto?.typesetMath) {
-          window.Quarto.typesetMath(note);
-        }
-        if (note.classList.contains("callout")) {
-          return note.outerHTML;
-        } else {
-          return note.innerHTML;
-        }
-      }
-    }
-    for (var i=0; i<xrefs.length; i++) {
-      const xref = xrefs[i];
-      tippyHover(xref, undefined, function(instance) {
-        instance.disable();
-        let url = xref.getAttribute('href');
-        let hash = undefined; 
-        if (url.startsWith('#')) {
-          hash = url;
-        } else {
-          try { hash = new URL(url).hash; } catch {}
-        }
-        if (hash) {
-          const id = hash.replace(/^#\/?/, "");
-          const note = window.document.getElementById(id);
-          if (note !== null) {
-            try {
-              const html = processXRef(id, note.cloneNode(true));
-              instance.setContent(html);
-            } finally {
-              instance.enable();
-              instance.show();
-            }
-          } else {
-            // See if we can fetch this
-            fetch(url.split('#')[0])
-            .then(res => res.text())
-            .then(html => {
-              const parser = new DOMParser();
-              const htmlDoc = parser.parseFromString(html, "text/html");
-              const note = htmlDoc.getElementById(id);
-              if (note !== null) {
-                const html = processXRef(id, note);
-                instance.setContent(html);
-              } 
-            }).finally(() => {
-              instance.enable();
-              instance.show();
-            });
-          }
-        } else {
-          // See if we can fetch a full url (with no hash to target)
-          // This is a special case and we should probably do some content thinning / targeting
-          fetch(url)
-          .then(res => res.text())
-          .then(html => {
-            const parser = new DOMParser();
-            const htmlDoc = parser.parseFromString(html, "text/html");
-            const note = htmlDoc.querySelector('main.content');
-            if (note !== null) {
-              // This should only happen for chapter cross references
-              // (since there is no id in the URL)
-              // remove the first header
-              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
-                note.children[0].remove();
-              }
-              const html = processXRef(null, note);
-              instance.setContent(html);
-            } 
-          }).finally(() => {
-            instance.enable();
-            instance.show();
-          });
-        }
-      }, function(instance) {
-      });
-    }
-        let selectedAnnoteEl;
-        const selectorForAnnotation = ( cell, annotation) => {
-          let cellAttr = 'data-code-cell="' + cell + '"';
-          let lineAttr = 'data-code-annotation="' +  annotation + '"';
-          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
-          return selector;
-        }
-        const selectCodeLines = (annoteEl) => {
-          const doc = window.document;
-          const targetCell = annoteEl.getAttribute("data-target-cell");
-          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
-          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
-          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
-          const lineIds = lines.map((line) => {
-            return targetCell + "-" + line;
-          })
-          let top = null;
-          let height = null;
-          let parent = null;
-          if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
-            }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
-            }
-            selectedAnnoteEl = annoteEl;
-          }
-        };
-        const unselectCodeLines = () => {
-          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
-          elementsIds.forEach((elId) => {
-            const div = window.document.getElementById(elId);
-            if (div) {
-              div.remove();
-            }
-          });
-          selectedAnnoteEl = undefined;
-        };
-          // Handle positioning of the toggle
-      window.addEventListener(
-        "resize",
-        throttle(() => {
-          elRect = undefined;
-          if (selectedAnnoteEl) {
-            selectCodeLines(selectedAnnoteEl);
-          }
-        }, 10)
-      );
-      function throttle(fn, ms) {
-      let throttle = false;
-      let timer;
-        return (...args) => {
-          if(!throttle) { // first call gets through
-              fn.apply(this, args);
-              throttle = true;
-          } else { // all the others get throttled
-              if(timer) clearTimeout(timer); // cancel #2
-              timer = setTimeout(() => {
-                fn.apply(this, args);
-                timer = throttle = false;
-              }, ms);
-          }
-        };
-      }
-        // Attach click handler to the DT
-        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
-        for (const annoteDlNode of annoteDls) {
-          annoteDlNode.addEventListener('click', (event) => {
-            const clickedEl = event.target;
-            if (clickedEl !== selectedAnnoteEl) {
-              unselectCodeLines();
-              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
-              if (activeEl) {
-                activeEl.classList.remove('code-annotation-active');
-              }
-              selectCodeLines(clickedEl);
-              clickedEl.classList.add('code-annotation-active');
-            } else {
-              // Unselect the line
-              unselectCodeLines();
-              clickedEl.classList.remove('code-annotation-active');
-            }
-          });
-        }
-    const findCites = (el) => {
-      const parentEl = el.parentElement;
-      if (parentEl) {
-        const cites = parentEl.dataset.cites;
-        if (cites) {
-          return {
-            el,
-            cites: cites.split(' ')
-          };
-        } else {
-          return findCites(el.parentElement)
-        }
-      } else {
-        return undefined;
-      }
-    };
-    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
-    for (var i=0; i<bibliorefs.length; i++) {
-      const ref = bibliorefs[i];
-      const citeInfo = findCites(ref);
-      if (citeInfo) {
-        tippyHover(citeInfo.el, function() {
-          var popup = window.document.createElement('div');
-          citeInfo.cites.forEach(function(cite) {
-            var citeDiv = window.document.createElement('div');
-            citeDiv.classList.add('hanging-indent');
-            citeDiv.classList.add('csl-entry');
-            var biblioDiv = window.document.getElementById('ref-' + cite);
-            if (biblioDiv) {
-              citeDiv.innerHTML = biblioDiv.innerHTML;
-            }
-            popup.appendChild(citeDiv);
-          });
-          return popup.innerHTML;
-        });
-      }
     }
   });
   </script>

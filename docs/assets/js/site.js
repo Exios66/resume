@@ -152,6 +152,14 @@
     function place() {
       if (!current) return;
       var box = (current.querySelector(".bar, .dot") || current).getBoundingClientRect();
+      var rows = { top: box.top, bottom: box.bottom };
+      Array.prototype.forEach.call(current.querySelectorAll("text.cat"), function (cat, i) {
+        var parts = i ? [cat] : [cat, current.querySelector(".hit") || cat];
+        parts.forEach(function (part) {
+          var r = part.getBoundingClientRect();
+          rows = { top: Math.min(rows.top, r.top), bottom: Math.max(rows.bottom, r.bottom) };
+        });
+      });
       var body = current.closest(".chart-body");
       var view = body ? body.getBoundingClientRect() : { left: 0, right: window.innerWidth };
       var left = Math.max(box.left, view.left), right = Math.min(box.right, view.right);
@@ -163,8 +171,8 @@
       tip.hidden = false;
       var x = cx - tip.offsetWidth / 2;
       x = Math.max(8, Math.min(x, window.innerWidth - tip.offsetWidth - 8));
-      var y = box.top - tip.offsetHeight - 10;
-      if (y < 8) y = box.bottom + 10;
+      var y = rows.top - tip.offsetHeight - 10;
+      if (y < 8) y = rows.bottom + 10;
       y = Math.max(8, Math.min(y, window.innerHeight - tip.offsetHeight - 8));
       tip.style.left = Math.round(x) + "px";
       tip.style.top = Math.round(y) + "px";

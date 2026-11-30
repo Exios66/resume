@@ -11,7 +11,7 @@
 //   motion_reduced   animations still running under prefers-reduced-motion: reduce
 //   centered_prose   centred text blocks of more than three lines (hard to read) at 375 and 1280 px
 //   measure          paragraphs in main (over 160 characters) longer than 90 or shorter than 30 characters per line at 1280 px
-//   row_misalign     cards in one grid row whose titles start at different heights (1280 px)
+//   row_misalign     cards in one grid row whose titles share neither a top nor a bottom edge, or whose descriptions start at different heights (1280 px)
 //   cover_empty      card cover drawings that fill under 55% of their panel's width (1280 px)
 //   svg_contrast     SVG text below 4.5:1 against the colour behind it (light and dark, 1280 px)
 //   type_sprawl      distinct font sizes used for visible text, site-wide (a type scale has about eight)
@@ -105,8 +105,9 @@ const PROBES_WIDE = `(() => {
       const titles = row.map(c => c.querySelector('h2, h3, h4, .card-title')).filter(Boolean);
       // The description is the card's longest paragraph (kickers are short).
       const bodies = row.map(c => [...c.querySelectorAll('p')].filter(P.shown).sort((a, b) => b.textContent.length - a.textContent.length)[0]).filter(Boolean);
-      const spread = arr => { const t = arr.map(x => x.getBoundingClientRect().top); return Math.max(...t) - Math.min(...t); };
-      if (titles.length === row.length && spread(titles) > 2) misses.push('titles ' + titles.map(t => P.name(t)).join(' | '));
+      const spread = (arr, edge = 'top') => { const t = arr.map(x => x.getBoundingClientRect()[edge]); return Math.max(...t) - Math.min(...t); };
+      // Titles may share a top edge or, where cards line up their kickers, a bottom edge (where title meets kicker).
+      if (titles.length === row.length && spread(titles) > 2 && spread(titles, 'bottom') > 2) misses.push('titles ' + titles.map(t => P.name(t)).join(' | '));
       if (bodies.length === row.length && spread(bodies) > 2) misses.push('descriptions ' + bodies.map(t => P.name(t)).join(' | '));
     }
   }

@@ -126,14 +126,26 @@ Tag open items with `#area/<name>` so `hc.sh next` counts them (areas: weight fo
 - [x] Projects index single-card rows: cover drawing fills under 55% of its panel. Judged 28 Nov: the 8:3 motif centred in its panel reads as a framed illustration; slice-cropping to fill would cut MapReduce's inputs/output. Waived: #waive/cover_empty=10
 - [x] (run 114) Home hero lede (1.12rem) now barely above 17px desktop body; give it more size or weight
 - [ ] Phone home hero: seven centred lines of lede. Left-align prototyped 28 Nov and rejected (clashes with the centred hero); only a shorter lede (owner's words) would fix it. Owner call. #waive/centered_prose=3
-- [ ] Report tabs wrap 2+2(+1) on phones; consider a scrollable single row #area/alignment
-- [ ] Tablet (721-880 px) header: title sits 4 px from the edge with its diamond touching it, nav on a second row #area/alignment
-- [ ] Type sprawl: run 116 folded .76–.87rem onto .75/.84; next the .88–.93rem cluster (nav, tables, card text) #area/type
+- [x] Report tabs wrap 2+2(+1) on phones; consider a scrollable single row #area/alignment (run 170: rows fill and end flush; scrolling would hide tabs)
+- [x] Tablet (721-880 px) header: title sits 4 px from the edge with its diamond touching it, nav on a second row #area/alignment (run 169: one 73px row at 721-864)
+- [x] Type sprawl: runs 150–162 folded the remaining near-duplicate steps; 11 sizes left at 1280 (code is em-relative)
 - [x] (run 113) Card title links and chart source rows are 43 px / 37 px tall on phones (tap_near_miss=53) #area/touch
-- [ ] Probe v2 (PR #170 review) stopped skipping controls inside paragraphs: tap_near_miss=150 on phones. Footer profile pills are 32 px tall (3 on every page, 129), `.back` links 24 px (14), chips 28 px (6), one `.more` 24 px. Standalone controls, not running text #area/touch
-- [ ] Hero separators: "•" in the hero tagline, "·" everywhere else #area/type
-- [ ] Explore tile titles use the serif face, card titles the sans #area/type
-- [ ] Projects-index diagram is a card inside a card #area/alignment
+- [x] (Stale: tap_near_miss is 4 after segments 22-23; only the resume chips remain, below.) Probe v2 (PR #170 review) stopped skipping controls inside paragraphs: tap_near_miss=150 on phones. Footer profile pills are 32 px tall (3 on every page, 129), `.back` links 24 px (14), chips 28 px (6), one `.more` 24 px. Standalone controls, not running text #area/touch
+- [ ] Hero separators: "•" in the hero tagline, "·" everywhere else #area/type (owner call, 30 Nov: the role line is the owner's title, also on the résumé and baked into the social card; the difference is slight)
+- [x] Explore tile titles use the serif face, card titles the sans #area/type (judged 29 Nov: the Explore list is a serif index of title + one-line description between rules, not a card; the face marks it as navigation. No change.)
+- [x] Projects-index diagram is a card inside a card #area/alignment (judged 30 Nov: all 17 diagram pages share the framed figure; unframing one page breaks the convention. No change.)
 - [ ] Case-study "View the code" button duplicates the Code tab (owner call)
 - [x] (run 115) Writing index: essay card descriptions start at different heights. Now aligned; the probe still reports the two titles' tops, which differ by design (bottom-aligned titles). #waive/row_misalign=2
-- [ ] Probe refinement (own commit): row_misalign should compare where a title meets its kicker, not title tops
+- [x] Probe refinement (own commit): row_misalign accepts titles sharing a bottom edge (Writing index kickers); 2 → 0
+
+## Segment 23 queue
+- [x] Phone chart tooltip covered the focused row's own label (rvl-cdip dumbbell at 375). Done in run 177: the tooltip is placed clear of the union of the hit band and row labels; a browser test pins it.
+- [x] (run 176) Dumbbell row hit bands start at the svg edge, so the right-aligned row label's first letter sits ~2px inside the focus ring (run-143-rvl-chart-1280-light.png). Inset the band or pad the label in scripts/filters/charts.lua.
+- measure probe: body paragraphs run 91-93 characters per line in the 760px column; narrowing the column is global, low value.
+- cover_empty: single-card side covers draw an 8:3 motif inside a tall panel; cropping would lose content.
+- writing index titles row: end-aligned titles are deliberate (short title stays on its kicker); probe row_misalign flags it.
+- [x] RVL stat "≈ $0.0004" broke after ≈ at 1280 (pre-existing). Done in run 178: ≈ set small and closed up, 10px tile padding at ≤360px; was: A non-breaking space split the number (run 164); try a narrow no-break space only if the tile measures wide enough #area/content
+- [x] Dead rule: `.lede p` base and its phone size are overridden on the only page with a lede (home) #area/weight (run 171)
+- [ ] Résumé contact pills 28px tall, 6px apart (tap_near_miss 4): owner design call #area/touch
+- [x] Quarto after-body script: the tabset loop was dead on every page. Done in run 179 (dropped where no panel-tabset; ~65 B gz per page); clipboard setup is needed #area/weight
+- [ ] measure probe flags 3 NATD report footnotes (83 median, 96 max cpl in 14.4px notes on the body measure). Book convention sets notes smaller on the same measure and long DOIs inflate counts; judged acceptable, no change. #area/readability

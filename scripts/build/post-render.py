@@ -354,6 +354,127 @@ def drop_empty_highlight_pages():
             page.write_text(fixed, encoding="utf-8")
 
 
+TOOLTIP_ASSET = re.compile(
+    r'[ \t]*<(?:script src="[^"]*site_libs/quarto-html/(?:popper\.min|tippy\.umd\.min)\.js"></script>'
+    r'|link href="[^"]*site_libs/quarto-html/(?:tippy|light-border)\.css" rel="stylesheet">)\n?')
+
+
+# Quarto's after-body script: the only place the pruning below edits code, so a lookalike in a
+# page's own script can never start a match or let one run across the HTML between two scripts.
+AFTER_BODY = re.compile(r'(<script id="quarto-html-after-body"[^>]*>)(.*?)(</script>)', re.S)
+
+
+def edit_after_body(text, edit):
+    """Apply edit to the body of Quarto's after-body script; the rest of the page is untouched."""
+    match = AFTER_BODY.search(text)
+    if not match:
+        return text
+    return text[:match.start(2)] + edit(match.group(2)) + text[match.end(2):]
+
+
+# Quarto's after-body script defines tippyHover even when nothing calls it; it goes with the library.
+TOOLTIP_HELPER = re.compile(
+    r"[ \t]*function tippyHover\(el, contentFn, onTriggerFn, onUntriggerFn\) \{\n.*?"
+    r"window\.tippy\(el, config\); ?\n[ \t]*\}\n", re.S)
+
+# Any remaining mention of tippy( or tippyHover(, with or without space before the bracket.
+TIPPY_CALL = re.compile(r"\btippy(?:Hover)?\s*\(")
+
+
+def drop_unused_tooltips(text):
+    """Remove Quarto's tooltip library (Popper, Tippy and their CSS) from a page that never uses it.
+
+    Footnote, cross-reference and citation hovers are off, so Quarto's after-body script only
+    defines tippyHover. With that helper taken out of the after-body script, any call left
+    anywhere on the page (page code calling window.tippy(el, config) included) keeps the library.
+    """
+    without_helper = edit_after_body(text, lambda body: TOOLTIP_HELPER.sub("", body, count=1))
+    if TIPPY_CALL.search(without_helper):
+        return text
+    return TOOLTIP_ASSET.sub("", without_helper)
+
+
+TABS_ASSET = re.compile(r'[ \t]*<script src="[^"]*site_libs/quarto-html/tabby\.min\.js"></script>\n?')
+
+
+# The after-body script opens with a loop that starts Tabby on every tabset; with none it runs zero times.
+TABS_SETUP = re.compile(
+    r'[ \t]*const tabsets = +window\.document\.querySelectorAll\("\.panel-tabset-tabby"\)\n'
+    r"[ \t]*tabsets\.forEach\(function\(tabset\) \{\n[ \t]*const tabby = new Tabby\('#' \+ tabset\.id\);\n"
+    r"[ \t]*\}\);\n")
+
+
+def drop_unused_tabs(text):
+    """Remove Quarto's tabset library and its setup loop from a page with no tabset."""
+    if "panel-tabset" in text.replace('".panel-tabset-tabby"', ""):
+        return text
+    return edit_after_body(TABS_ASSET.sub("", text), lambda body: TABS_SETUP.sub("", body, count=1))
+
+
+HIGHLIGHT_ASSET = re.compile(
+    r'[ \t]*<link href="[^"]*site_libs/quarto-html/quarto-syntax-highlighting-[0-9a-f]+\.css" rel="stylesheet" '
+    r'id="quarto-text-highlighting-styles">\n?')
+
+
+def drop_unused_highlighting(text):
+    """Remove the syntax-highlighting stylesheet from a page with no highlighted code block."""
+    if 'class="sourceCode' in text:
+        return text
+    return HIGHLIGHT_ASSET.sub("", text)
+
+
+# Quarto's after-body script ends with the code-annotation handler (line highlight, resize
+# throttle, click handler on each annotation term). It runs from "let selectedAnnoteEl;" to the
+# close of the click-handler loop, just before the DOMContentLoaded callback closes at the end
+# of the script body.
+ANNOTATION_HANDLER = re.compile(
+    r"[ \t]*let selectedAnnoteEl;\n.*?for \(const annoteDlNode of annoteDls\) \{\n.*?\n[ \t]*\}\n"
+    r"(?=[ \t]*\}\);\n[ \t]*\Z)", re.S)
+
+
+def drop_unused_annotations(text):
+    """Remove Quarto's code-annotation handler from a page with no annotated code.
+
+    An annotated cell renders <dt data-target-cell="...">; the handler itself only reads the
+    attribute, so its text never contains 'data-target-cell="'.
+    """
+    if 'data-target-cell="' in text:
+        return text
+    return edit_after_body(text, lambda body: ANNOTATION_HANDLER.sub("", body, count=1))
+
+
+# Quarto's after-body script restores link.href from data-original-href on external links, undoing
+# quarto-nav.js. With quarto-nav.js absent nothing sets that attribute, so the loop changes nothing.
+EXTERNAL_LINK_RESTORE = re.compile(
+    r"[ \t]*var localhostRegex = .*?link\.href = link\.dataset\.originalHref;\n"
+    r"[ \t]*\}\n[ \t]*\}\n[ \t]*\}\n", re.S)
+
+
+# The attribute in markup in any case or quoting (data-original-href="x", DATA-ORIGINAL-HREF=x).
+ORIGINAL_HREF = re.compile(r"\bdata-original-href\s*=", re.I)
+
+
+def drop_inert_link_restore(text):
+    """Remove the external-link href restore from a page that loads no quarto-nav.js.
+
+    Only quarto-nav.js writes data-original-href; without it (and with no such attribute in the
+    markup) the loop over every link never changes one.
+    """
+    if "quarto-nav.js" in text.replace("done by quarto-nav.js", "") or ORIGINAL_HREF.search(text):
+        return text
+    return edit_after_body(text, lambda body: EXTERNAL_LINK_RESTORE.sub("", body, count=1))
+
+
+def drop_unused_tooltip_pages():
+    """Drop the tooltip, tabset, highlighting, annotation and link-restore code a page does not use."""
+    for page in DOCS.rglob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        fixed = drop_unused_highlighting(drop_unused_tabs(drop_unused_tooltips(text)))
+        fixed = drop_inert_link_restore(drop_unused_annotations(fixed))
+        if fixed != text:
+            page.write_text(fixed, encoding="utf-8")
+
+
 def prune_sprite_pages():
     """Apply prune_sprite to every rendered page."""
     for page in DOCS.rglob("*.html"):
@@ -476,6 +597,7 @@ def main():
     link_raster_figure_pages()
     prune_sprite_pages()
     drop_empty_highlight_pages()
+    drop_unused_tooltip_pages()
     prepare_translation_pages()
     strip_published_comments()
     cache_bust_pages()

@@ -99,6 +99,132 @@ class PostRenderTests(unittest.TestCase):
         self.assertEqual(drop(fixed), fixed)
         self.assertEqual(drop("<p>No highlight.</p>"), "<p>No highlight.</p>")
 
+    def test_unused_tooltip_library_is_dropped(self):
+        drop = POST["drop_unused_tooltips"]
+        head = ('<script src="../site_libs/quarto-html/popper.min.js"></script>\n'
+                '<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>\n'
+                '<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">\n'
+                '<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">\n'
+                '<link href="../styles.css" rel="stylesheet">\n')
+        helper = ("    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {\n"
+                  "      const config = {\n        allowHTML: true,\n      };\n"
+                  "      if (contentFn) {\n        config.content = contentFn;\n      }\n"
+                  "      window.tippy(el, config); \n    }\n")
+        open_tag = '<script id="quarto-html-after-body" type="application/javascript">\n  ready(function () {\n'
+        script = open_tag + helper + "  });\n</script>"
+        # Quarto's own helper, uncalled, leaves with the library.
+        fixed = drop(head + script)
+        self.assertEqual(fixed, '<link href="../styles.css" rel="stylesheet">\n' + open_tag + "  });\n</script>")
+        self.assertEqual(drop(fixed), fixed)
+        # A page that calls the helper, or Tippy directly, keeps the library.
+        for call in ("tippyHover(note, show);", "tippy(button, {content: 'x'});",
+                     "tippy (button, {content: 'x'});",      # space before the bracket
+                     "window.tippy(el, config);"):           # same text as the helper's own call
+            page = head + script + "<script>" + call + "</script>"
+            self.assertEqual(drop(page), page, call)
+        # A page script with the helper's signature is page code, not Quarto's: its Tippy call
+        # keeps the library, and nothing between it and Quarto's script is removed.
+        lookalike = ("<script>\n" + helper + "</script>\n<p>Between the scripts.</p>\n")
+        page = head + lookalike + script
+        self.assertEqual(drop(page), page)
+        # Without Quarto's after-body script, only page code is left, and it is never edited.
+        self.assertEqual(drop(head + lookalike), head + lookalike)
+        # With no after-body script and no call anywhere, nothing can use the library, so its
+        # tags still go; only the tags are removed, never page content.
+        self.assertEqual(drop(head + "<p>Prose only.</p>"),
+                         '<link href="../styles.css" rel="stylesheet">\n<p>Prose only.</p>')
+
+    def test_tabset_library_only_where_a_tabset_exists(self):
+        drop = POST["drop_unused_tabs"]
+        tag = '<script src="../site_libs/quarto-html/tabby.min.js"></script>\n'
+        setup = '<script>const tabsets = document.querySelectorAll(".panel-tabset-tabby")</script>'
+        page = tag + setup
+        self.assertEqual(drop(page), setup)
+        with_tabs = tag + '<div class="panel-tabset"><ul></ul></div>' + setup
+        self.assertEqual(drop(with_tabs), with_tabs)
+
+        # Quarto's real after-body script: its Tabby loop goes with the library, the rest stays.
+        loop = ('    const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")\n'
+                '    tabsets.forEach(function(tabset) {\n'
+                "      const tabby = new Tabby('#' + tabset.id);\n"
+                '    });\n')
+        rest = '    const clipboard = new window.ClipboardJS(".code-copy-button");\n  });\n'
+        after = ('<script id="quarto-html-after-body" type="application/javascript">\n'
+                 '  window.document.addEventListener("DOMContentLoaded", function (event) {\n')
+        page = tag + after + loop + rest + '</script>'
+        self.assertEqual(drop(page), after + rest + '</script>')
+        with_tabs = '<div class="panel-tabset"></div>' + page
+        self.assertEqual(drop(with_tabs), with_tabs)
+        # The same loop in some other script is left alone.
+        elsewhere = '<script>\n' + loop + '</script>' + after + rest + '</script>'
+        self.assertEqual(drop(elsewhere), elsewhere)
+
+    def test_annotation_handler_only_where_code_is_annotated(self):
+        drop = POST["drop_unused_annotations"]
+        before = ('<script id="quarto-html-after-body" type="application/javascript">\n'
+                  '  window.document.addEventListener("DOMContentLoaded", function (event) {\n'
+                  '    function tippyHover(el) {\n      window.tippy(el, config); \n    }\n')
+        handler = ('        let selectedAnnoteEl;\n'
+                   '        const selectCodeLines = (annoteEl) => {\n'
+                   '          const targetCell = annoteEl.getAttribute("data-target-cell");\n        };\n'
+                   '        const annoteDls = window.document.querySelectorAll(\'dt[data-target-cell]\');\n'
+                   '        for (const annoteDlNode of annoteDls) {\n'
+                   '          annoteDlNode.addEventListener(\'click\', (event) => {\n'
+                   '            if (event) {\n              selectCodeLines(event.target);\n            }\n'
+                   '          });\n        }\n')
+        after = '  });\n  </script>'
+        page = before + handler + after
+        fixed = drop(page)
+        self.assertEqual(fixed, before + after)
+        self.assertEqual(drop(fixed), fixed)
+        # A page with an annotated cell keeps the handler.
+        annotated = '<dl class="code-annotation-container-grid"><dt data-target-cell="annotated-cell-1">1</dt></dl>' + page
+        self.assertEqual(drop(annotated), annotated)
+        # If Quarto changes the script so the end marker is missing, nothing is removed.
+        moved = before + handler + '    extra();\n' + after
+        self.assertEqual(drop(moved), moved)
+        # A page script declaring the same variable cannot start a match that runs into
+        # Quarto's script and removes the HTML between them.
+        lookalike = '<script>\n        let selectedAnnoteEl;\n</script>\n<p>Between the scripts.</p>\n'
+        self.assertEqual(drop(lookalike + page), lookalike + before + after)
+
+    def test_link_restore_only_where_quarto_nav_can_set_it(self):
+        drop = POST["drop_inert_link_restore"]
+        restore = (
+            '      var localhostRegex = new RegExp(/^(?:http|https):\\/\\/localhost\\:?[0-9]*\\//);\n'
+            '      var isInternal = (href) => {\n          return localhostRegex.test(href);\n      }\n'
+            '      for (var i=0; i<links.length; i++) {\n        const link = links[i];\n'
+            '        if (!isInternal(link.href)) {\n'
+            '          // undo the damage that might have been done by quarto-nav.js in the case of\n'
+            '          if (link.dataset.originalHref !== undefined) {\n'
+            '            link.href = link.dataset.originalHref;\n          }\n        }\n      }\n')
+        before = '<script id="quarto-html-after-body">\n  document.addEventListener("x", function () {\n'
+        after = '    function tippyHover(el) {}\n  });\n</script>'
+        page = before + restore + after
+        fixed = drop(page)
+        self.assertEqual(fixed, before + after)
+        self.assertEqual(drop(fixed), fixed)
+        # With quarto-nav.js loaded, or a data-original-href in the markup, the loop has work to do.
+        nav = '<script src="../site_libs/quarto-nav/quarto-nav.js"></script>\n' + page
+        self.assertEqual(drop(nav), nav)
+        marked = '<a href="x" data-original-href="https://example.org">x</a>' + page
+        self.assertEqual(drop(marked), marked)
+        for attr in ("DATA-ORIGINAL-HREF='https://example.org'", "data-original-href=https://example.org"):
+            other = '<a href="x" ' + attr + '>x</a>' + page
+            self.assertEqual(drop(other), other, attr)
+        # A page script declaring localhostRegex cannot start a match that runs into Quarto's
+        # script and removes the HTML between them.
+        lookalike = '<script>\n      var localhostRegex = /localhost/;\n</script>\n<p>Between the scripts.</p>\n'
+        self.assertEqual(drop(lookalike + page), lookalike + before + after)
+
+    def test_highlighting_stylesheet_only_where_code_is_highlighted(self):
+        drop = POST["drop_unused_highlighting"]
+        tag = ('<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" '
+               'rel="stylesheet" id="quarto-text-highlighting-styles">\n')
+        self.assertEqual(drop(tag + "<p>Prose only.</p>"), "<p>Prose only.</p>")
+        code = tag + '<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code>npm ci</code></pre></div>'
+        self.assertEqual(drop(code), code)
+
     def test_sprite_keeps_only_the_icons_a_page_uses(self):
         prune = POST["prune_sprite"]
         page = ('<a><svg class="icon"><use href="#i-mail"></use></svg></a>'

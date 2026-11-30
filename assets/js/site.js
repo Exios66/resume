@@ -171,6 +171,16 @@
     function place() {
       if (!current) return;
       var box = (current.querySelector(".bar, .dot") || current).getBoundingClientRect();
+      // A mark that carries its row label (above the marks on phones, beside them on wider
+      // screens) is placed clear of its row band and that label, so the tooltip never covers it.
+      var rows = { top: box.top, bottom: box.bottom };
+      Array.prototype.forEach.call(current.querySelectorAll("text.cat"), function (cat, i) {
+        var parts = i ? [cat] : [cat, current.querySelector(".hit") || cat];
+        parts.forEach(function (part) {
+          var r = part.getBoundingClientRect();
+          rows = { top: Math.min(rows.top, r.top), bottom: Math.max(rows.bottom, r.bottom) };
+        });
+      });
       var body = current.closest(".chart-body");
       var view = body ? body.getBoundingClientRect() : { left: 0, right: window.innerWidth };
       // Anchor to the part of the shape that is visible inside its chart.
@@ -183,8 +193,8 @@
       tip.hidden = false;
       var x = cx - tip.offsetWidth / 2;
       x = Math.max(8, Math.min(x, window.innerWidth - tip.offsetWidth - 8));
-      var y = box.top - tip.offsetHeight - 10;
-      if (y < 8) y = box.bottom + 10;
+      var y = rows.top - tip.offsetHeight - 10;
+      if (y < 8) y = rows.bottom + 10;
       // Never below the viewport; if it is taller than the space, pin it to the top.
       y = Math.max(8, Math.min(y, window.innerHeight - tip.offsetHeight - 8));
       tip.style.left = Math.round(x) + "px";

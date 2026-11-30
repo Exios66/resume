@@ -339,3 +339,101 @@ Learnings:
 - At 1280x800 AeroGlobe's header wraps to two rows and covers both panel headings; capture at 1440x900.
 - Mailroom Reloaded captures from 545d8b7 still match HEAD 8c35413: checked, not replaced.
 - Open: the RVL case study gives the v19 escalation two ways (97.5→96.9% at 7.8x, and 96.2→94.3% at about 7.5x).
+
+## Segment 23: polish loop after PR #173 (29 Nov 2026, runs 140–174)
+
+Baseline 140 on 2db23e6 (main after #173): polish_defects 0, experience_gaps 5, all probes recorded. Each keep is an
+equal-score L2 craft or weight change allowed by `.10x/metrics.md`; gates held on every run.
+
+| Run | Area | Result |
+|---|---|---|
+| 141 | alignment | keep: multi-card project grids share subgrid row tracks, so descriptions and tags line up across a row |
+| 142 | alignment | keep: four-part cards (writing, home) span four rows; the empty fifth track added 10px under each card |
+| 143 | focus | keep: a focused chart mark is solid 2.5px, its linked row siblings dashed 1.25px (focus_unseen 6 → 0); regression assertion added |
+| 144 | weight | keep: crossrefs-hover and citations-hover off; about 1.2 KB gz less on every page (heaviest case study 99.7% → 93.5% of budget) |
+| 145 | weight | keep: post-render drops Popper, Tippy and two stylesheets on pages that never call them (4 requests, ~49 KB raw) |
+| 146 | weight | keep: post-render drops tabby.min.js where no tabset exists (all pages) |
+| 147 | weight | keep: syntax-highlighting stylesheet only on the 11 pages with highlighted code |
+| 148 | touch | discard: 44px contact links left the non-link location row short (uneven 36/44 rhythm) |
+| 149 | touch | keep: home contact rows 44px on phones, even rhythm |
+
+Learnings:
+- `cmd && cmd && (checks) &` backgrounds the whole AND-list; screenshots then ran mid-render. Background only the checks.
+- Quarto calls `new window.ClipboardJS(...)` unguarded in its after-body script, so clipboard.min.js must stay on
+  every page; Tabby is only called inside a loop over tabsets and Tippy only inside the unused tippyHover.
+- Pages went from 10 JS/CSS requests to 5 (6 on pages with highlighted code).
+- row_misalign on the writing index (2) is the deliberate end-aligned title; cover_empty (10) is the 8:3 motif in a
+  tall single-card side panel; measure (56) is 91–93 characters per line in the 760px column. All judged, not chased.
+
+### Runs 150–164 (type scale, touch, motion, readability)
+
+| Run | Area | Result |
+|---|---|---|
+| 150 | type | keep: controls (nav, buttons, back link, project tabs) share the 14.5px table/card step (.88rem → .9rem) |
+| 151 | type | keep: search key hint 12px, the smallest step (was 10.5px, the only sub-12px text) |
+| 152 | type | keep: routing-gate figure title uses the chart-title style (15px sans), balanced; 19px serif outlier gone |
+| 153 | type | keep: sub/sup .8em with a 12px floor (body subscripts were a lone 14px) |
+| 154 | type | keep: home tagline and featured-card text on the 17px body step (was 16px) |
+| 155 | type | keep: résumé entry titles on 17px (were 16.5px, under the bullets they head) |
+| 156 | type | keep: prose h3 1.3rem, the card-title step (browser default was 19.9px) |
+| 157 | type | keep: Explore tile titles 1.3rem at every width (24px outlier gone) |
+| 158 | touch | keep: home "All projects" link 44px tall, offsets identical (measured with layout offsets, reduced motion) |
+| 159 | motion | keep: preload Inter 400/600; RVL report CLS 0.186 → 0 (kicker reflowed when Inter swapped in) |
+| 160 | type | keep: stat numbers on the h2 clamp (33.6px → 32px) |
+| 161 | type | keep: code blocks .84rem (13.4px), the small-text step, not a fixed 13px |
+| 162 | type | keep: ruling source label on the .84rem caption step (last 13px text) |
+| 163 | readability | keep: reading column 760 → 720px (about 88 characters per line; measure 56 → 6); stat tiles 14px side padding so values wrap as before |
+| 164 | content | discard: non-breaking space in "≈ $0.0004" made the number itself break ($0.000 / 4) under overflow-wrap:anywhere |
+
+Distinct text sizes at 1280 (light): 19 → 11 (type_sprawl 11 → 2; the two left are the h2 and page-title steps).
+Probes now: focus_unseen 0, layout_shift 0, measure 6 (long references and URLs), tap_near_miss 4 (résumé contact
+pills, an owner design call), row_misalign 2 and cover_empty 10 (judged, waived).
+
+Learnings:
+- A script in the scratchpad resolves a different Playwright/Chromium than scripts/hillclimb; the RVL layout shift
+  only reproduced with the repo's own `node_modules/playwright`. Require it by absolute path in scratch scripts.
+- `getBoundingClientRect` includes reveal-animation transforms; compare layout with offsetTop and reduced motion.
+- An inline-flex link with min-height 44px and -10px block margins keeps its line box (the `.back` pattern).
+- A font that is not preloaded can reflow text after first paint even with `font-display: swap`; preload every
+  weight that each page uses (Inter 400/600 here), not only the display face.
+- Stopping checks to amend an experiment fails the background job by design; read the log tail ("Terminated")
+  before treating it as a failure.
+
+### Runs 165–173 (weight, tablet header, phone rows, footnotes)
+
+| Run | Area | Result |
+|---|---|---|
+| 165 | weight | discard: `code-annotations: false` has no effect in Quarto 1.10.19; the handler is still emitted |
+| 166 | weight | keep: post-render drops the code-annotation handler where no code is annotated (about 1.1 KB gz per page) |
+| 167 | weight | keep: post-render drops the external-link href restore, inert without quarto-nav.js (about 0.4 KB gz per page) |
+| 168 | weight | keep: post-render drops the uncalled tippyHover helper with the tooltip library (about 0.2 KB gz per page) |
+| 169 | alignment | keep: tablet header (721–864px) on one 73px row; Home dropped as on phones, tighter links, no key hint |
+| 170 | alignment | keep: project tabs on phones grow to fill their row, so wrapped rows end flush |
+| 171 | weight | keep: one lede rule with the home values; the base and phone rules were always overridden (computed styles identical) |
+| 172 | alignment | keep: one rule above footnotes; Pandoc's hr inside the bordered section drew a second 32px lower |
+| 173 | alignment | keep: search suggestion chips wrap under the first chip, not under "Try" |
+| 174 | readability | keep: tables of 3+ columns that Pandoc split evenly (from `\|---\|` separators) size by content; two-column contrasts and uneven widths kept. 38 tables shorter, 0 taller at 1024/1280; total table height -7% |
+| 175 | content | keep: MORNINGSTAR folds in the LLM_Personas b731f9b court-record export as native site components (member vote-alignment chart, dissent table, metrics-vs-export recount, 13-ruling record, a 90-test run I executed at b731f9b, hardening fixes). Iframe of the export's showcase not used: Google Fonts requests, foreign styling and a fictional-character bench. Side fix: tables.lua marks short hyphenated tokens (dates, case numbers, tallies) `whole` (nowrap); hyphen-split tokens 29 → 0 |
+| 176 | alignment | keep: full-width chart row bands reach 5 units past the drawing (`.chart-body` gets 8px inline room offset by a negative margin), so the focus ring clears edge-flush row labels: 6px gap at 1280, 4px on phones; chart-body scrolling unchanged |
+| 177 | alignment | keep: a labelled mark's tooltip is placed clear of its whole row band (hit band plus row labels), so on phones it no longer covers the row's own label; new browser test fails before, passes after |
+| 178 | content | keep: RVL cost tile shows `≈$0.0004` with a small closed-up approx sign (like a unit) and tiles get 10px side padding at ≤360px, so the value keeps one line at 320–1440; new browser test fails before, passes after |
+| 179 | weight | keep: post-render drops Quarto's dead Tabby setup loop from the after-body script on pages with no tabset (all 43), ~65 B gz per page; copy button verified |
+
+Review fix 0867a31 (not a run): post-render pruning edits only Quarto's after-body script; Tippy calls counted after removing only Quarto's helper; data-original-href in any case or quoting. Docs unchanged; gate 405 passed.
+
+Page weight after 166–168 (gz): home 13,071 → 11,313; projects index 23,051 → 21,289; heaviest case study
+18,625 → 16,908 (93% → 85% of budget); heaviest technical report 20,587 → 18,878 (94% → 86%).
+
+Learnings:
+- Quarto 1.10.19 emits the code-annotation handler even with `code-annotations: false`; strip it in post-render.
+- Inline Quarto script surgery stays safe when each regex is anchored on start and end markers, applied only when
+  the page lacks the markup the code serves, and every resulting script is checked with `node --check`.
+- A bare text label in a wrapping flex row ("Try" + chips) makes later rows start under the label; wrap the
+  items in their own flex box and baseline-align the label.
+- Pandoc puts an `<hr>` inside the footnotes section; a bordered section shows two rules.
+- Pandoc turns pipe-table dash counts into `<col>` widths once a row is long; `|---|---|` means an even split nobody chose.
+  A two-column even split can be deliberate (a contrast table), so keep it.
+- styles.css re-sets some components in a late refinement layer (e.g. `.stat` padding near line 970); a media
+  override placed beside the first rule loses to it. Put overrides after the last rule for that selector.
+- Measuring line counts with Range client rects miscounts once a value holds a smaller nested span; divide the
+  element's height by its line-height instead.

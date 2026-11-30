@@ -66,16 +66,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <link href="../../assets/favicon.svg" rel="icon" type="image/svg+xml">
 <script src="../../site_libs/clipboard/clipboard.min.js"></script>
-<script src="../../site_libs/quarto-html/tabby.min.js"></script>
-<script src="../../site_libs/quarto-html/popper.min.js"></script>
-<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
-<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/light-border.css" rel="stylesheet">
 <link href="../../site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css" rel="stylesheet" append-hash="true" data-mode="light">
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <meta name="theme-color" content="#0e6f7a">
 <meta name="author" content="Jack J. Burleson">
 <link rel="preload" href="../../assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin="">
+
+<link rel="preload" href="../../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin="">
+<link rel="preload" href="../../assets/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin="">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:image-width" content="1200">
@@ -124,7 +122,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </script>
 
 
-<link rel="stylesheet" href="../../styles.css?v=ef933e623d">
+<link rel="stylesheet" href="../../styles.css?v=db8a2922a1">
 <meta property="og:title" content="Mailroom-Corpus-EDA: technical report — Jack J. Burleson">
 <meta property="og:description" content="Sources and licences, identity and provenance design, label separation, split rule, intent hydration, audit pipeline, revision history, test results and limitations for the mailroom dataset and its audit repository.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/mailroom-corpus-eda.png">
@@ -271,11 +269,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <h3 id="pipeline">Pipeline</h3>
 <table class="caption-top stack" role="table">
-<colgroup>
-<col style="width: 33%">
-<col style="width: 33%">
-<col style="width: 33%">
-</colgroup>
 <thead>
 <tr class="header" role="row">
 <th role="columnheader">Phase</th>
@@ -400,7 +393,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 id="split-rule-and-determinism">Split rule and determinism</h3>
 <p>A document goes to the test set when the MD5 of its filename modulo 10 is zero. That gives 2,979 train and 323 test rows, stable across rebuilds. Random state is fixed at 42, rows are sorted before export, and a rebuild of the JSONL and parquet files is byte-identical. The interactive Plotly figures are the one exception, because each embeds a random identifier, so the committed files are treated as canonical.</p>
 <p>The hash gives every file the same one-in-ten chance, so across a whole class the test share stays near 10%, from 8.5% (correspondence) to 11.2% (merger agreements). Small strata get no such averaging: by stratum the share runs from 0% to 23.5%, and the ten strata with no test document hold 103 documents between them, none more than 24. Counts are from <code translate="no">reports/tables/strata_counts.csv</code> in the corpus EDA repository (commit aed8481).</p>
-<figure class="chart chart-bars"><figcaption class="chart-title" id="chart-evidence-1-title" tabindex="-1">The 55 strata grouped by their share of documents in the test split</figcaption><div class="chart-body" tabindex="0" role="group" aria-label="The 55 strata grouped by their share of documents in the test split, scrollable"><svg translate="no" viewbox="0 0 640 238" width="640" height="238" role="group" aria-label="The 55 strata grouped by their share of documents in the test split: None (0%) 10; Above 0%, under 5% 4; 5% to under 10% 13; 10% to under 15% 19; 15% or more 9. Full values in the table below."><line class="grid" x1="190" y1="10" x2="190" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="190" y="228" text-anchor="middle">0</text><line class="grid" x1="288.5" y1="10" x2="288.5" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="288.5" y="228" text-anchor="middle">5</text><line class="grid" x1="387" y1="10" x2="387" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="387" y="228" text-anchor="middle">10</text><line class="grid" x1="485.5" y1="10" x2="485.5" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="485.5" y="228" text-anchor="middle">15</text><line class="grid" x1="584" y1="10" x2="584" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="584" y="228" text-anchor="middle">20</text><g class="mark" tabindex="0" role="img" aria-label="None (0%): 10" data-tip-value="10" data-tip-label="None (0%)" data-source-row="1"><rect class="hit" x="0" y="10" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="34.5" text-anchor="end">None (0%)</text><path class="bar c1" d="M190 20 H383 Q387 20 387 24 V36 Q387 40 383 40 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="393" y="34.5" text-anchor="start">10</text></g><g class="mark" tabindex="0" role="img" aria-label="Above 0%, under 5%: 4" data-tip-value="4" data-tip-label="Above 0%, under 5%" data-source-row="2"><rect class="hit" x="0" y="50" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="74.5" text-anchor="end">Above 0%, under 5%</text><path class="bar c1" d="M190 60 H264.8 Q268.8 60 268.8 64 V76 Q268.8 80 264.8 80 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="274.8" y="74.5" text-anchor="start">4</text></g><g class="mark" tabindex="0" role="img" aria-label="5% to under 10%: 13" data-tip-value="13" data-tip-label="5% to under 10%" data-source-row="3"><rect class="hit" x="0" y="90" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="114.5" text-anchor="end">5% to under 10%</text><path class="bar c1" d="M190 100 H442.1 Q446.1 100 446.1 104 V116 Q446.1 120 442.1 120 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="452.1" y="114.5" text-anchor="start">13</text></g><g class="mark" tabindex="0" role="img" aria-label="10% to under 15%: 19" data-tip-value="19" data-tip-label="10% to under 15%" data-source-row="4"><rect class="hit" x="0" y="130" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="154.5" text-anchor="end">10% to under 15%</text><path class="bar c1" d="M190 140 H560.3 Q564.3 140 564.3 144 V156 Q564.3 160 560.3 160 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="570.3" y="154.5" text-anchor="start">19</text></g><g class="mark" tabindex="0" role="img" aria-label="15% or more: 9" data-tip-value="9" data-tip-label="15% or more" data-source-row="5"><rect class="hit" x="0" y="170" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="194.5" text-anchor="end">15% or more</text><path class="bar c1" d="M190 180 H363.3 Q367.3 180 367.3 184 V196 Q367.3 200 363.3 200 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="373.3" y="194.5" text-anchor="start">9</text></g></svg></div><template class="chart-narrow"><svg translate="no" class="chart-narrow" viewbox="0 0 256 328" width="256" height="328" role="group" aria-label="The 55 strata grouped by their share of documents in the test split: None (0%) 10; Above 0%, under 5% 4; 5% to under 10% 13; 10% to under 15% 19; 15% or more 9. Full values in the table below."><line class="grid" x1="14" y1="10" x2="14" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="14" y="318" text-anchor="middle">0</text><line class="grid" x1="67" y1="10" x2="67" y2="300" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="121" y1="10" x2="121" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="121" y="318" text-anchor="middle">10</text><line class="grid" x1="174" y1="10" x2="174" y2="300" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="227" y1="10" x2="227" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="227" y="318" text-anchor="middle">20</text><g class="mark" tabindex="0" role="img" aria-label="None (0%): 10" data-tip-value="10" data-tip-label="None (0%)" data-source-row="1"><rect class="hit" x="0" y="10" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="23" text-anchor="start">None (0%)</text><path class="bar c1" d="M14 38 H117 Q121 38 121 42 V54 Q121 58 117 58 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="127" y="53" text-anchor="start">10</text></g><g class="mark" tabindex="0" role="img" aria-label="Above 0%, under 5%: 4" data-tip-value="4" data-tip-label="Above 0%, under 5%" data-source-row="2"><rect class="hit" x="0" y="68" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="81" text-anchor="start">Above 0%, under 5%</text><path class="bar c1" d="M14 96 H53 Q57 96 57 100 V112 Q57 116 53 116 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="63" y="111" text-anchor="start">4</text></g><g class="mark" tabindex="0" role="img" aria-label="5% to under 10%: 13" data-tip-value="13" data-tip-label="5% to under 10%" data-source-row="3"><rect class="hit" x="0" y="126" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="139" text-anchor="start">5% to under 10%</text><path class="bar c1" d="M14 154 H148 Q152 154 152 158 V170 Q152 174 148 174 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="158" y="169" text-anchor="start">13</text></g><g class="mark" tabindex="0" role="img" aria-label="10% to under 15%: 19" data-tip-value="19" data-tip-label="10% to under 15%" data-source-row="4"><rect class="hit" x="0" y="184" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="197" text-anchor="start">10% to under 15%</text><path class="bar c1" d="M14 212 H212 Q216 212 216 216 V228 Q216 232 212 232 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="222" y="227" text-anchor="start">19</text></g><g class="mark" tabindex="0" role="img" aria-label="15% or more: 9" data-tip-value="9" data-tip-label="15% or more" data-source-row="5"><rect class="hit" x="0" y="242" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="255" text-anchor="start">15% or more</text><path class="bar c1" d="M14 270 H106 Q110 270 110 274 V286 Q110 290 106 290 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="116" y="285" text-anchor="start">9</text></g></svg></template><p class="chart-tools"><a href="#chart-evidence-1-data" aria-label="View exact values for The 55 strata grouped by their share of documents in the test split">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
+<figure class="chart chart-bars"><figcaption class="chart-title" id="chart-evidence-1-title" tabindex="-1">The 55 strata grouped by their share of documents in the test split</figcaption><div class="chart-body" tabindex="0" role="group" aria-label="The 55 strata grouped by their share of documents in the test split, scrollable"><svg translate="no" viewbox="0 0 640 238" width="640" height="238" role="group" aria-label="The 55 strata grouped by their share of documents in the test split: None (0%) 10; Above 0%, under 5% 4; 5% to under 10% 13; 10% to under 15% 19; 15% or more 9. Full values in the table below."><line class="grid" x1="190" y1="10" x2="190" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="190" y="228" text-anchor="middle">0</text><line class="grid" x1="288.5" y1="10" x2="288.5" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="288.5" y="228" text-anchor="middle">5</text><line class="grid" x1="387" y1="10" x2="387" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="387" y="228" text-anchor="middle">10</text><line class="grid" x1="485.5" y1="10" x2="485.5" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="485.5" y="228" text-anchor="middle">15</text><line class="grid" x1="584" y1="10" x2="584" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="584" y="228" text-anchor="middle">20</text><g class="mark" tabindex="0" role="img" aria-label="None (0%): 10" data-tip-value="10" data-tip-label="None (0%)" data-source-row="1"><rect class="hit" x="-5" y="10" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="34.5" text-anchor="end">None (0%)</text><path class="bar c1" d="M190 20 H383 Q387 20 387 24 V36 Q387 40 383 40 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="393" y="34.5" text-anchor="start">10</text></g><g class="mark" tabindex="0" role="img" aria-label="Above 0%, under 5%: 4" data-tip-value="4" data-tip-label="Above 0%, under 5%" data-source-row="2"><rect class="hit" x="-5" y="50" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="74.5" text-anchor="end">Above 0%, under 5%</text><path class="bar c1" d="M190 60 H264.8 Q268.8 60 268.8 64 V76 Q268.8 80 264.8 80 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="274.8" y="74.5" text-anchor="start">4</text></g><g class="mark" tabindex="0" role="img" aria-label="5% to under 10%: 13" data-tip-value="13" data-tip-label="5% to under 10%" data-source-row="3"><rect class="hit" x="-5" y="90" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="114.5" text-anchor="end">5% to under 10%</text><path class="bar c1" d="M190 100 H442.1 Q446.1 100 446.1 104 V116 Q446.1 120 442.1 120 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="452.1" y="114.5" text-anchor="start">13</text></g><g class="mark" tabindex="0" role="img" aria-label="10% to under 15%: 19" data-tip-value="19" data-tip-label="10% to under 15%" data-source-row="4"><rect class="hit" x="-5" y="130" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="154.5" text-anchor="end">10% to under 15%</text><path class="bar c1" d="M190 140 H560.3 Q564.3 140 564.3 144 V156 Q564.3 160 560.3 160 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="570.3" y="154.5" text-anchor="start">19</text></g><g class="mark" tabindex="0" role="img" aria-label="15% or more: 9" data-tip-value="9" data-tip-label="15% or more" data-source-row="5"><rect class="hit" x="-5" y="170" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="194.5" text-anchor="end">15% or more</text><path class="bar c1" d="M190 180 H363.3 Q367.3 180 367.3 184 V196 Q367.3 200 363.3 200 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="373.3" y="194.5" text-anchor="start">9</text></g></svg></div><template class="chart-narrow"><svg translate="no" class="chart-narrow" viewbox="0 0 256 328" width="256" height="328" role="group" aria-label="The 55 strata grouped by their share of documents in the test split: None (0%) 10; Above 0%, under 5% 4; 5% to under 10% 13; 10% to under 15% 19; 15% or more 9. Full values in the table below."><line class="grid" x1="14" y1="10" x2="14" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="14" y="318" text-anchor="middle">0</text><line class="grid" x1="67" y1="10" x2="67" y2="300" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="121" y1="10" x2="121" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="121" y="318" text-anchor="middle">10</text><line class="grid" x1="174" y1="10" x2="174" y2="300" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="227" y1="10" x2="227" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="227" y="318" text-anchor="middle">20</text><g class="mark" tabindex="0" role="img" aria-label="None (0%): 10" data-tip-value="10" data-tip-label="None (0%)" data-source-row="1"><rect class="hit" x="-5" y="10" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="23" text-anchor="start">None (0%)</text><path class="bar c1" d="M14 38 H117 Q121 38 121 42 V54 Q121 58 117 58 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="127" y="53" text-anchor="start">10</text></g><g class="mark" tabindex="0" role="img" aria-label="Above 0%, under 5%: 4" data-tip-value="4" data-tip-label="Above 0%, under 5%" data-source-row="2"><rect class="hit" x="-5" y="68" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="81" text-anchor="start">Above 0%, under 5%</text><path class="bar c1" d="M14 96 H53 Q57 96 57 100 V112 Q57 116 53 116 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="63" y="111" text-anchor="start">4</text></g><g class="mark" tabindex="0" role="img" aria-label="5% to under 10%: 13" data-tip-value="13" data-tip-label="5% to under 10%" data-source-row="3"><rect class="hit" x="-5" y="126" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="139" text-anchor="start">5% to under 10%</text><path class="bar c1" d="M14 154 H148 Q152 154 152 158 V170 Q152 174 148 174 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="158" y="169" text-anchor="start">13</text></g><g class="mark" tabindex="0" role="img" aria-label="10% to under 15%: 19" data-tip-value="19" data-tip-label="10% to under 15%" data-source-row="4"><rect class="hit" x="-5" y="184" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="197" text-anchor="start">10% to under 15%</text><path class="bar c1" d="M14 212 H212 Q216 212 216 216 V228 Q216 232 212 232 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="222" y="227" text-anchor="start">19</text></g><g class="mark" tabindex="0" role="img" aria-label="15% or more: 9" data-tip-value="9" data-tip-label="15% or more" data-source-row="5"><rect class="hit" x="-5" y="242" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="255" text-anchor="start">15% or more</text><path class="bar c1" d="M14 270 H106 Q110 270 110 274 V286 Q110 290 106 290 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="116" y="285" text-anchor="start">9</text></g></svg></template><p class="chart-tools"><a href="#chart-evidence-1-data" aria-label="View exact values for The 55 strata grouped by their share of documents in the test split">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
 <table id="chart-evidence-1-data" class="chart-source caption-top" tabindex="-1" aria-labelledby="chart-evidence-1-title">
 <thead>
 <tr class="header">
@@ -451,7 +444,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 id="composition">Composition</h3>
 <p>The largest class is 7.2 times the smallest, and the largest stratum is 557 times the smallest. One merger-agreement stratum, a mixed cash and stock election, has a single document. Ten strata have no test document and five have fewer than ten documents in total.</p>
 <p>Documents per class, with subclasses and test documents per class in the table.</p>
-<figure class="chart chart-bars"><figcaption class="chart-title" id="chart-evidence-2-title" tabindex="-1">Documents per class</figcaption><div class="chart-body" tabindex="0" role="group" aria-label="Documents per class, scrollable"><svg translate="no" viewbox="0 0 640 238" width="640" height="238" role="group" aria-label="Documents per class: Insurance claim 1,100; Correspondence 1,000; Contract 600; Corporate record 450; Merger agreement 152. Full values in the table below."><line class="grid" x1="176" y1="10" x2="176" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="176" y="228" text-anchor="middle">0</text><line class="grid" x1="261" y1="10" x2="261" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="261" y="228" text-anchor="middle">250</text><line class="grid" x1="346" y1="10" x2="346" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="346" y="228" text-anchor="middle">500</text><line class="grid" x1="431" y1="10" x2="431" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="431" y="228" text-anchor="middle">750</text><line class="grid" x1="516" y1="10" x2="516" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="516" y="228" text-anchor="middle">1,000</text><line class="grid" x1="584" y1="10" x2="584" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="584" y="228" text-anchor="middle">1,200</text><g class="mark" tabindex="0" role="img" aria-label="Insurance claim: 1,100" data-tip-value="1,100" data-tip-label="Insurance claim" data-source-row="1"><rect class="hit" x="0" y="10" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="164" y="34.5" text-anchor="end">Insurance claim</text><path class="bar c1" d="M176 20 H546 Q550 20 550 24 V36 Q550 40 546 40 H176 Z" fill="#008b9a" stroke="none"></path><text class="val" x="556" y="34.5" text-anchor="start">1,100</text></g><g class="mark" tabindex="0" role="img" aria-label="Correspondence: 1,000" data-tip-value="1,000" data-tip-label="Correspondence" data-source-row="2"><rect class="hit" x="0" y="50" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="164" y="74.5" text-anchor="end">Correspondence</text><path class="bar c1" d="M176 60 H512 Q516 60 516 64 V76 Q516 80 512 80 H176 Z" fill="#008b9a" stroke="none"></path><text class="val" x="522" y="74.5" text-anchor="start">1,000</text></g><g class="mark" tabindex="0" role="img" aria-label="Contract: 600" data-tip-value="600" data-tip-label="Contract" data-source-row="3"><rect class="hit" x="0" y="90" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="164" y="114.5" text-anchor="end">Contract</text><path class="bar c1" d="M176 100 H376 Q380 100 380 104 V116 Q380 120 376 120 H176 Z" fill="#008b9a" stroke="none"></path><text class="val" x="386" y="114.5" text-anchor="start">600</text></g><g class="mark" tabindex="0" role="img" aria-label="Corporate record: 450" data-tip-value="450" data-tip-label="Corporate record" data-source-row="4"><rect class="hit" x="0" y="130" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="164" y="154.5" text-anchor="end">Corporate record</text><path class="bar c1" d="M176 140 H325 Q329 140 329 144 V156 Q329 160 325 160 H176 Z" fill="#008b9a" stroke="none"></path><text class="val" x="335" y="154.5" text-anchor="start">450</text></g><g class="mark" tabindex="0" role="img" aria-label="Merger agreement: 152" data-tip-value="152" data-tip-label="Merger agreement" data-source-row="5"><rect class="hit" x="0" y="170" width="640" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="164" y="194.5" text-anchor="end">Merger agreement</text><path class="bar c1" d="M176 180 H223.7 Q227.7 180 227.7 184 V196 Q227.7 200 223.7 200 H176 Z" fill="#008b9a" stroke="none"></path><text class="val" x="233.7" y="194.5" text-anchor="start">152</text></g></svg></div><template class="chart-narrow"><svg translate="no" class="chart-narrow" viewbox="0 0 256 328" width="256" height="328" role="group" aria-label="Documents per class: Insurance claim 1,100; Correspondence 1,000; Contract 600; Corporate record 450; Merger agreement 152. Full values in the table below."><line class="grid" x1="14" y1="10" x2="14" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="14" y="318" text-anchor="middle">0</text><line class="grid" x1="54" y1="10" x2="54" y2="300" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="93" y1="10" x2="93" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="93" y="318" text-anchor="middle">500</text><line class="grid" x1="133" y1="10" x2="133" y2="300" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="173" y1="10" x2="173" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="173" y="318" text-anchor="middle">1,000</text><line class="grid" x1="205" y1="10" x2="205" y2="300" fill="none" stroke="#e2e8eb"></line><g class="mark" tabindex="0" role="img" aria-label="Insurance claim: 1,100" data-tip-value="1,100" data-tip-label="Insurance claim" data-source-row="1"><rect class="hit" x="0" y="10" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="23" text-anchor="start">Insurance claim</text><path class="bar c1" d="M14 38 H185 Q189 38 189 42 V54 Q189 58 185 58 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="195" y="53" text-anchor="start">1,100</text></g><g class="mark" tabindex="0" role="img" aria-label="Correspondence: 1,000" data-tip-value="1,000" data-tip-label="Correspondence" data-source-row="2"><rect class="hit" x="0" y="68" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="81" text-anchor="start">Correspondence</text><path class="bar c1" d="M14 96 H169 Q173 96 173 100 V112 Q173 116 169 116 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="179" y="111" text-anchor="start">1,000</text></g><g class="mark" tabindex="0" role="img" aria-label="Contract: 600" data-tip-value="600" data-tip-label="Contract" data-source-row="3"><rect class="hit" x="0" y="126" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="139" text-anchor="start">Contract</text><path class="bar c1" d="M14 154 H105 Q109 154 109 158 V170 Q109 174 105 174 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="115" y="169" text-anchor="start">600</text></g><g class="mark" tabindex="0" role="img" aria-label="Corporate record: 450" data-tip-value="450" data-tip-label="Corporate record" data-source-row="4"><rect class="hit" x="0" y="184" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="197" text-anchor="start">Corporate record</text><path class="bar c1" d="M14 212 H81 Q85 212 85 216 V228 Q85 232 81 232 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="91" y="227" text-anchor="start">450</text></g><g class="mark" tabindex="0" role="img" aria-label="Merger agreement: 152" data-tip-value="152" data-tip-label="Merger agreement" data-source-row="5"><rect class="hit" x="0" y="242" width="256" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="255" text-anchor="start">Merger agreement</text><path class="bar c1" d="M14 270 H34 Q38 270 38 274 V286 Q38 290 34 290 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="44" y="285" text-anchor="start">152</text></g></svg></template><p class="chart-tools"><a href="#chart-evidence-2-data" aria-label="View exact values for Documents per class">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
+<figure class="chart chart-bars"><figcaption class="chart-title" id="chart-evidence-2-title" tabindex="-1">Documents per class</figcaption><div class="chart-body" tabindex="0" role="group" aria-label="Documents per class, scrollable"><svg translate="no" viewbox="0 0 640 238" width="640" height="238" role="group" aria-label="Documents per class: Insurance claim 1,100; Correspondence 1,000; Contract 600; Corporate record 450; Merger agreement 152. Full values in the table below."><line class="grid" x1="176" y1="10" x2="176" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="176" y="228" text-anchor="middle">0</text><line class="grid" x1="261" y1="10" x2="261" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="261" y="228" text-anchor="middle">250</text><line class="grid" x1="346" y1="10" x2="346" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="346" y="228" text-anchor="middle">500</text><line class="grid" x1="431" y1="10" x2="431" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="431" y="228" text-anchor="middle">750</text><line class="grid" x1="516" y1="10" x2="516" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="516" y="228" text-anchor="middle">1,000</text><line class="grid" x1="584" y1="10" x2="584" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="584" y="228" text-anchor="middle">1,200</text><g class="mark" tabindex="0" role="img" aria-label="Insurance claim: 1,100" data-tip-value="1,100" data-tip-label="Insurance claim" data-source-row="1"><rect class="hit" x="-5" y="10" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="164" y="34.5" text-anchor="end">Insurance claim</text><path class="bar c1" d="M176 20 H546 Q550 20 550 24 V36 Q550 40 546 40 H176 Z" fill="#008b9a" stroke="none"></path><text class="val" x="556" y="34.5" text-anchor="start">1,100</text></g><g class="mark" tabindex="0" role="img" aria-label="Correspondence: 1,000" data-tip-value="1,000" data-tip-label="Correspondence" data-source-row="2"><rect class="hit" x="-5" y="50" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="164" y="74.5" text-anchor="end">Correspondence</text><path class="bar c1" d="M176 60 H512 Q516 60 516 64 V76 Q516 80 512 80 H176 Z" fill="#008b9a" stroke="none"></path><text class="val" x="522" y="74.5" text-anchor="start">1,000</text></g><g class="mark" tabindex="0" role="img" aria-label="Contract: 600" data-tip-value="600" data-tip-label="Contract" data-source-row="3"><rect class="hit" x="-5" y="90" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="164" y="114.5" text-anchor="end">Contract</text><path class="bar c1" d="M176 100 H376 Q380 100 380 104 V116 Q380 120 376 120 H176 Z" fill="#008b9a" stroke="none"></path><text class="val" x="386" y="114.5" text-anchor="start">600</text></g><g class="mark" tabindex="0" role="img" aria-label="Corporate record: 450" data-tip-value="450" data-tip-label="Corporate record" data-source-row="4"><rect class="hit" x="-5" y="130" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="164" y="154.5" text-anchor="end">Corporate record</text><path class="bar c1" d="M176 140 H325 Q329 140 329 144 V156 Q329 160 325 160 H176 Z" fill="#008b9a" stroke="none"></path><text class="val" x="335" y="154.5" text-anchor="start">450</text></g><g class="mark" tabindex="0" role="img" aria-label="Merger agreement: 152" data-tip-value="152" data-tip-label="Merger agreement" data-source-row="5"><rect class="hit" x="-5" y="170" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="164" y="194.5" text-anchor="end">Merger agreement</text><path class="bar c1" d="M176 180 H223.7 Q227.7 180 227.7 184 V196 Q227.7 200 223.7 200 H176 Z" fill="#008b9a" stroke="none"></path><text class="val" x="233.7" y="194.5" text-anchor="start">152</text></g></svg></div><template class="chart-narrow"><svg translate="no" class="chart-narrow" viewbox="0 0 256 328" width="256" height="328" role="group" aria-label="Documents per class: Insurance claim 1,100; Correspondence 1,000; Contract 600; Corporate record 450; Merger agreement 152. Full values in the table below."><line class="grid" x1="14" y1="10" x2="14" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="14" y="318" text-anchor="middle">0</text><line class="grid" x1="54" y1="10" x2="54" y2="300" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="93" y1="10" x2="93" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="93" y="318" text-anchor="middle">500</text><line class="grid" x1="133" y1="10" x2="133" y2="300" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="173" y1="10" x2="173" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="173" y="318" text-anchor="middle">1,000</text><line class="grid" x1="205" y1="10" x2="205" y2="300" fill="none" stroke="#e2e8eb"></line><g class="mark" tabindex="0" role="img" aria-label="Insurance claim: 1,100" data-tip-value="1,100" data-tip-label="Insurance claim" data-source-row="1"><rect class="hit" x="-5" y="10" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="23" text-anchor="start">Insurance claim</text><path class="bar c1" d="M14 38 H185 Q189 38 189 42 V54 Q189 58 185 58 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="195" y="53" text-anchor="start">1,100</text></g><g class="mark" tabindex="0" role="img" aria-label="Correspondence: 1,000" data-tip-value="1,000" data-tip-label="Correspondence" data-source-row="2"><rect class="hit" x="-5" y="68" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="81" text-anchor="start">Correspondence</text><path class="bar c1" d="M14 96 H169 Q173 96 173 100 V112 Q173 116 169 116 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="179" y="111" text-anchor="start">1,000</text></g><g class="mark" tabindex="0" role="img" aria-label="Contract: 600" data-tip-value="600" data-tip-label="Contract" data-source-row="3"><rect class="hit" x="-5" y="126" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="139" text-anchor="start">Contract</text><path class="bar c1" d="M14 154 H105 Q109 154 109 158 V170 Q109 174 105 174 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="115" y="169" text-anchor="start">600</text></g><g class="mark" tabindex="0" role="img" aria-label="Corporate record: 450" data-tip-value="450" data-tip-label="Corporate record" data-source-row="4"><rect class="hit" x="-5" y="184" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="197" text-anchor="start">Corporate record</text><path class="bar c1" d="M14 212 H81 Q85 212 85 216 V228 Q85 232 81 232 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="91" y="227" text-anchor="start">450</text></g><g class="mark" tabindex="0" role="img" aria-label="Merger agreement: 152" data-tip-value="152" data-tip-label="Merger agreement" data-source-row="5"><rect class="hit" x="-5" y="242" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="255" text-anchor="start">Merger agreement</text><path class="bar c1" d="M14 270 H34 Q38 270 38 274 V286 Q38 290 34 290 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="44" y="285" text-anchor="start">152</text></g></svg></template><p class="chart-tools"><a href="#chart-evidence-2-data" aria-label="View exact values for Documents per class">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
 <table id="chart-evidence-2-data" class="chart-source caption-top stack" tabindex="-1" aria-labelledby="chart-evidence-2-title" role="table">
 <thead>
 <tr class="header" role="row">
@@ -609,7 +602,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
 </footer>
-<script src="../../assets/js/site.js?v=bdae7cce7f" defer=""></script>
+<script src="../../assets/js/site.js?v=2418c550bf" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>
@@ -666,10 +659,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </script>
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
-    const tabsets =  window.document.querySelectorAll(".panel-tabset-tabby")
-    tabsets.forEach(function(tabset) {
-      const tabby = new Tabby('#' + tabset.id);
-    });
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
         if (clz.startsWith('code-annotation-')) {                     
@@ -731,317 +720,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         container: window.document.getElementById('quarto-embedded-source-code-modal')
       });
       clipboardModal.on('success', onCopySuccess);
-    }
-      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
-      var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp("https:\/\/exios66\.github\.io\/resume");
-      var isInternal = (href) => {
-          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
-      }
-      // Inspect non-navigation links and adorn them if external
-     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
-      for (var i=0; i<links.length; i++) {
-        const link = links[i];
-        if (!isInternal(link.href)) {
-          // undo the damage that might have been done by quarto-nav.js in the case of
-          // links that we want to consider external
-          if (link.dataset.originalHref !== undefined) {
-            link.href = link.dataset.originalHref;
-          }
-        }
-      }
-    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
-      const config = {
-        allowHTML: true,
-        maxWidth: 500,
-        delay: 100,
-        arrow: false,
-        appendTo: function(el) {
-            return el.parentElement;
-        },
-        interactive: true,
-        interactiveBorder: 10,
-        theme: 'light-border',
-        placement: 'bottom-start',
-      };
-      if (contentFn) {
-        config.content = contentFn;
-      }
-      if (onTriggerFn) {
-        config.onTrigger = onTriggerFn;
-      }
-      if (onUntriggerFn) {
-        config.onUntrigger = onUntriggerFn;
-      }
-      window.tippy(el, config); 
-    }
-    const xrefs = window.document.querySelectorAll('a.quarto-xref');
-    const processXRef = (id, note) => {
-      // Strip column container classes
-      const stripColumnClz = (el) => {
-        el.classList.remove("page-full", "page-columns");
-        if (el.children) {
-          for (const child of el.children) {
-            stripColumnClz(child);
-          }
-        }
-      }
-      stripColumnClz(note)
-      if (id === null || id.startsWith('sec-')) {
-        // Special case sections, only their first couple elements
-        const container = document.createElement("div");
-        if (note.children && note.children.length > 2) {
-          container.appendChild(note.children[0].cloneNode(true));
-          for (let i = 1; i < note.children.length; i++) {
-            const child = note.children[i];
-            if (child.tagName === "P" && child.innerText === "") {
-              continue;
-            } else {
-              container.appendChild(child.cloneNode(true));
-              break;
-            }
-          }
-          if (window.Quarto?.typesetMath) {
-            window.Quarto.typesetMath(container);
-          }
-          return container.innerHTML
-        } else {
-          if (window.Quarto?.typesetMath) {
-            window.Quarto.typesetMath(note);
-          }
-          return note.innerHTML;
-        }
-      } else {
-        // Remove any anchor links if they are present
-        const anchorLink = note.querySelector('a.anchorjs-link');
-        if (anchorLink) {
-          anchorLink.remove();
-        }
-        if (window.Quarto?.typesetMath) {
-          window.Quarto.typesetMath(note);
-        }
-        if (note.classList.contains("callout")) {
-          return note.outerHTML;
-        } else {
-          return note.innerHTML;
-        }
-      }
-    }
-    for (var i=0; i<xrefs.length; i++) {
-      const xref = xrefs[i];
-      tippyHover(xref, undefined, function(instance) {
-        instance.disable();
-        let url = xref.getAttribute('href');
-        let hash = undefined; 
-        if (url.startsWith('#')) {
-          hash = url;
-        } else {
-          try { hash = new URL(url).hash; } catch {}
-        }
-        if (hash) {
-          const id = hash.replace(/^#\/?/, "");
-          const note = window.document.getElementById(id);
-          if (note !== null) {
-            try {
-              const html = processXRef(id, note.cloneNode(true));
-              instance.setContent(html);
-            } finally {
-              instance.enable();
-              instance.show();
-            }
-          } else {
-            // See if we can fetch this
-            fetch(url.split('#')[0])
-            .then(res => res.text())
-            .then(html => {
-              const parser = new DOMParser();
-              const htmlDoc = parser.parseFromString(html, "text/html");
-              const note = htmlDoc.getElementById(id);
-              if (note !== null) {
-                const html = processXRef(id, note);
-                instance.setContent(html);
-              } 
-            }).finally(() => {
-              instance.enable();
-              instance.show();
-            });
-          }
-        } else {
-          // See if we can fetch a full url (with no hash to target)
-          // This is a special case and we should probably do some content thinning / targeting
-          fetch(url)
-          .then(res => res.text())
-          .then(html => {
-            const parser = new DOMParser();
-            const htmlDoc = parser.parseFromString(html, "text/html");
-            const note = htmlDoc.querySelector('main.content');
-            if (note !== null) {
-              // This should only happen for chapter cross references
-              // (since there is no id in the URL)
-              // remove the first header
-              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
-                note.children[0].remove();
-              }
-              const html = processXRef(null, note);
-              instance.setContent(html);
-            } 
-          }).finally(() => {
-            instance.enable();
-            instance.show();
-          });
-        }
-      }, function(instance) {
-      });
-    }
-        let selectedAnnoteEl;
-        const selectorForAnnotation = ( cell, annotation) => {
-          let cellAttr = 'data-code-cell="' + cell + '"';
-          let lineAttr = 'data-code-annotation="' +  annotation + '"';
-          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
-          return selector;
-        }
-        const selectCodeLines = (annoteEl) => {
-          const doc = window.document;
-          const targetCell = annoteEl.getAttribute("data-target-cell");
-          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
-          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
-          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
-          const lineIds = lines.map((line) => {
-            return targetCell + "-" + line;
-          })
-          let top = null;
-          let height = null;
-          let parent = null;
-          if (lineIds.length > 0) {
-              //compute the position of the single el (top and bottom and make a div)
-              const el = window.document.getElementById(lineIds[0]);
-              top = el.offsetTop;
-              height = el.offsetHeight;
-              parent = el.parentElement.parentElement;
-            if (lineIds.length > 1) {
-              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-              height = bottom - top;
-            }
-            if (top !== null && height !== null && parent !== null) {
-              // cook up a div (if necessary) and position it 
-              let div = window.document.getElementById("code-annotation-line-highlight");
-              if (div === null) {
-                div = window.document.createElement("div");
-                div.setAttribute("id", "code-annotation-line-highlight");
-                div.style.position = 'absolute';
-                parent.appendChild(div);
-              }
-              div.style.top = top - 2 + "px";
-              div.style.height = height + 4 + "px";
-              div.style.left = 0;
-              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-              if (gutterDiv === null) {
-                gutterDiv = window.document.createElement("div");
-                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                gutterDiv.style.position = 'absolute';
-                const codeCell = window.document.getElementById(targetCell);
-                const gutter = codeCell.querySelector('.code-annotation-gutter');
-                gutter.appendChild(gutterDiv);
-              }
-              gutterDiv.style.top = top - 2 + "px";
-              gutterDiv.style.height = height + 4 + "px";
-            }
-            selectedAnnoteEl = annoteEl;
-          }
-        };
-        const unselectCodeLines = () => {
-          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
-          elementsIds.forEach((elId) => {
-            const div = window.document.getElementById(elId);
-            if (div) {
-              div.remove();
-            }
-          });
-          selectedAnnoteEl = undefined;
-        };
-          // Handle positioning of the toggle
-      window.addEventListener(
-        "resize",
-        throttle(() => {
-          elRect = undefined;
-          if (selectedAnnoteEl) {
-            selectCodeLines(selectedAnnoteEl);
-          }
-        }, 10)
-      );
-      function throttle(fn, ms) {
-      let throttle = false;
-      let timer;
-        return (...args) => {
-          if(!throttle) { // first call gets through
-              fn.apply(this, args);
-              throttle = true;
-          } else { // all the others get throttled
-              if(timer) clearTimeout(timer); // cancel #2
-              timer = setTimeout(() => {
-                fn.apply(this, args);
-                timer = throttle = false;
-              }, ms);
-          }
-        };
-      }
-        // Attach click handler to the DT
-        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
-        for (const annoteDlNode of annoteDls) {
-          annoteDlNode.addEventListener('click', (event) => {
-            const clickedEl = event.target;
-            if (clickedEl !== selectedAnnoteEl) {
-              unselectCodeLines();
-              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
-              if (activeEl) {
-                activeEl.classList.remove('code-annotation-active');
-              }
-              selectCodeLines(clickedEl);
-              clickedEl.classList.add('code-annotation-active');
-            } else {
-              // Unselect the line
-              unselectCodeLines();
-              clickedEl.classList.remove('code-annotation-active');
-            }
-          });
-        }
-    const findCites = (el) => {
-      const parentEl = el.parentElement;
-      if (parentEl) {
-        const cites = parentEl.dataset.cites;
-        if (cites) {
-          return {
-            el,
-            cites: cites.split(' ')
-          };
-        } else {
-          return findCites(el.parentElement)
-        }
-      } else {
-        return undefined;
-      }
-    };
-    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
-    for (var i=0; i<bibliorefs.length; i++) {
-      const ref = bibliorefs[i];
-      const citeInfo = findCites(ref);
-      if (citeInfo) {
-        tippyHover(citeInfo.el, function() {
-          var popup = window.document.createElement('div');
-          citeInfo.cites.forEach(function(cite) {
-            var citeDiv = window.document.createElement('div');
-            citeDiv.classList.add('hanging-indent');
-            citeDiv.classList.add('csl-entry');
-            var biblioDiv = window.document.getElementById('ref-' + cite);
-            if (biblioDiv) {
-              citeDiv.innerHTML = biblioDiv.innerHTML;
-            }
-            popup.appendChild(citeDiv);
-          });
-          return popup.innerHTML;
-        });
-      }
     }
   });
   </script>

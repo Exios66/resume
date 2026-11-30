@@ -20,17 +20,41 @@ Supporting notes for the [MORNINGSTAR case study](../llm-personas.qmd). Everythi
 
 ## Reported deliberation counts
 
-| Measure | Reported |
-| --- | ---: |
-| Deliberations | 13 |
-| Decisions | 12 |
-| Unanimous | 8 |
-| Split | 3 |
-| Tie-breakers | 0 |
+The metrics file is `state/metrics.md`. The export is the portfolio data file built from the transcripts at commit b731f9b.
 
-The three outcome categories add up to 11, not 12, so the metrics file is not internally consistent. The discrepancy is recorded rather than smoothed over.
+| Measure | Metrics file | Export |
+| --- | ---: | ---: |
+| Binding rulings | 12 decisions | 13 |
+| Decided by vote | 12 | 12 |
+| Unanimous | 8 | 8 |
+| Split (a no or an abstention) | 3 | 4 |
+| Tie-breakers | 0 | 0 |
+
+The metrics file's three outcome categories add up to 11, not 12, so the file is not internally consistent. The portfolio export, [`portfolio/data/morningstar.json`](https://github.com/Exios66/LLM_Personas/blob/b731f9b/portfolio/data/morningstar.json), recounts the votes from the transcripts and finds the missing split: the 6-0-1 vote with one abstention.
 
 One model plays every seat. Unanimity therefore says little about deliberation quality: it may reflect a consistent persona rather than agreement among independent judges.
+
+## Rulings of record
+
+All 13 rulings in the export, in date order. Matter names are shortened from the precedent index. The vote reads yes, no, abstain.
+
+| Date | Case | Matter | Tier | Vote |
+| --- | --- | --- | --- | --- |
+| 2026-02-15 | 2026-ARCH-001-001 | Agent structure (CrewAI-style attributes) | F3 | 4-0-0 |
+| 2026-02-15 | 2026-ARCH-002-001 | Aegis protocol enhancements | F3 | 4-0-0 |
+| 2026-02-15 | 2026-CONT-001-001 | Contempt hearing over a hypothetical respondent; motion rejected | none | 1-4-0 |
+| 2026-02-15 | 2026-INFRA-001-001 | Framework enhancement analysis | F4 | 4-0-0 |
+| 2026-02-15 | 2026-INFRA-002-001 | Second enhancement deliberation | F4 | 4-0-0 |
+| 2026-02-17 | 2026-DEL-002-001 | Gap analysis, phases 2 to 4 | F5 | 5-0-0 |
+| 2026-02-17 | 2026-DEL-003-001 | Bench trial: add 15 expert domains | F5 | 6-1-0 |
+| 2026-02-17 | 2026-DEL-004-001 | Skills to add to each agent | F5 | 5-0-0 |
+| 2026-02-19 | 2026-DOC-001-001 | Case naming and numbering format | F4 | 4-1-0 |
+| 2026-07-25 | 2026-DEL-005-001 | Open-weight frontier model export controls | F5 | 6-0-1 |
+| 2026-07-25 | 2026-DEL-006-001 | Authenticating agent-authored legal filings | F4 | 7-0-0 |
+| 2026-07-25 | 2026-FEAT-001-001 | Agentic production mutation controls | F5 | 7-0-0 |
+| 2026-07-25 | 2026-SEC-003-001 | Special inquiry: agentic cyber attribution | F5 | Findings, no vote |
+
+Counsel, added to the court on 15 February 2026, has no vote in the four-voter rulings. In the bench trial the judge's vote counted twice, by a rule set for that matter alone, which is how six voters give a 6-1-0 tally. Each of the three July votes with seven voters includes two seated specialists.
 
 ## Case and proceeding schema
 
@@ -54,6 +78,6 @@ The feasibility labels are not fully consistent across the rules files: `courtro
 
 ## Status
 
-The July 2026 docket and the 13-deliberation metrics file are the only outcome records. The overdue F4+ specialist review is documented in `state/current.md`. Both are reported as-is, with no quality claim attached.
+The transcripts, the 13-deliberation metrics file and the export built from them are the only outcome records. The overdue F4+ specialist review is documented in `state/current.md`. Both are reported as-is, with no quality claim attached.
 
 :::

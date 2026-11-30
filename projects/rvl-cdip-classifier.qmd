@@ -30,7 +30,7 @@ image-alt: "RVL-CDIP-Classifier project motif"
 [29]{.stat-value} [registered prompt versions, v0 to v19]{.stat-label}
 :::
 ::: {.stat}
-[≈ $0.0004]{.stat-value} [per image for the main model]{.stat-label}
+[[≈]{.approx}$0.0004]{.stat-value} [per image for the main model]{.stat-label}
 :::
 :::
 

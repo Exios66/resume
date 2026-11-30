@@ -1,6 +1,7 @@
 """Exercise the real table filter's code fragmentation with Pandoc attributes."""
 import os
 from pathlib import Path
+import re
 import subprocess
 from html.parser import HTMLParser
 
@@ -50,3 +51,32 @@ def test_code_with_spaces_is_not_split_at_flag_separators():
                             cwd=ROOT, input=source, capture_output=True, text=True, check=True)
     fragments = CodeFragments(result.stdout).fragments
     assert [text for _, text in fragments] == ['--subset test --sample 0']
+
+
+def _render(source):
+    return subprocess.run([os.environ.get('QUARTO', 'quarto'), 'pandoc',
+                           '--from=markdown', '--to=html', '--columns=72', '--lua-filter=scripts/filters/tables.lua'],
+                          cwd=ROOT, input=source, capture_output=True, text=True, check=True).stdout
+
+
+def test_even_split_widths_give_way_to_content():
+    """A long pipe table with equal dashes loses its equal widths; uneven widths stay."""
+    long_cell = 'a milestone described in a sentence long enough to pass the column limit'
+    even = f'| Name | Rule | Space |\n|---|---|---|\n| Classic | `RL` | {long_cell} |\n'
+    uneven = f'| Name | Rule | Space |\n|--|--|----|\n| Classic | `RL` | {long_cell} |\n'
+    pair = f'| Supported | Not supported |\n|---|---|\n| {long_cell} | A claim |\n'
+    assert '<col style="width' not in _render(even)
+    kept = _render(uneven)
+    assert kept.count('width: 25%') == 2 and kept.count('width: 50%') == 1
+    # Two even columns set one list against another, so their split stays.
+    assert _render(pair).count('width: 50%') == 2
+
+
+def test_short_hyphenated_tokens_stay_whole():
+    """Dates, case numbers and tallies are marked to stay on one line; prose and code are not."""
+    html = _render('| Date | Case | Vote | Note | Path | Group | Error |\n|---|---|---|---|---|---|---|\n'
+                   '| 2026-02-15 | 2026-DEL-003-001 | 6-1-0 | a well-known result | `a-b` | Part-time | -0.01 |\n')
+    cells = re.findall(r'<td([^>]*)>(.*?)</td>', html, re.S)
+    whole = [text for attrs, text in cells if re.search(r'class="[^"]*\bwhole\b', attrs)]
+    assert whole == ['2026-02-15', '2026-DEL-003-001', '6-1-0']
+

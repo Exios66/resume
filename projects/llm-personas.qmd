@@ -29,7 +29,7 @@ The repository is called LLM_Personas. MORNINGSTAR is the name of the court insi
 [27]{.stat-value} [expert domains (25 can also be seated as specialists; 2 are advisory only)]{.stat-label}
 :::
 ::: {.stat}
-[62]{.stat-value} [tests collected by pytest for the Python layer; I did not run them]{.stat-label}
+[90]{.stat-value} [pytest tests for the Python layer, all passing when I ran them at commit b731f9b]{.stat-label}
 :::
 :::
 
@@ -65,9 +65,31 @@ Each persona argues in turn. Votes are cast in a fixed order, a vote of yes coun
 
 There are no results to report. I have never compared MORNINGSTAR with a single plain prompt, so I cannot say it gives better decisions. It is a design exploration.
 
-What I can say is what it produced. The project's own metrics file reports 13 deliberations and 12 decisions: 8 unanimous, 3 split and no tie-breakers. Those categories add up to 11, not 12, so the file is not fully consistent with itself. A set of July 2026 rulings covered controls for agents that change production systems, export controls on open-weight models, agent-authored legal filings and attribution of agentic cyber attacks. Those numbers are self-reported by the same system, and unanimity from one model voting with itself is a weak signal.
+What I can say is what it produced. The repository now exports its court record to [`portfolio/data/morningstar.json`](https://github.com/Exios66/LLM_Personas/blob/b731f9b/portfolio/data/morningstar.json), rebuilt from the transcripts and checked in CI. It lists 13 binding rulings: 12 decided by vote and 1 set of findings from a special inquiry. Of the 12 votes, 8 were unanimous and 4 had a no vote or an abstention. The court rejected one proposal. The older metrics file counted 3 split votes, so its categories added up to 11, not 12. The export's recount from the transcripts closes that gap. A set of July 2026 rulings covered controls for agents that change production systems, export controls on open-weight models, agent-authored legal filings and attribution of agentic cyber attacks. All of this is self-reported by the same system, and unanimity from one model voting with itself is a weak signal.
 
-Here is the first of those July 2026 rulings, word for word from its transcript. APMS is the Agentic Production Mutation Standard that the court voted on, and HITL means a human in the loop.
+The export also records each member's vote, so it shows who disagrees.
+
+::: {.chart kind="bars" title="Votes cast on the winning side, by standing member (%)" label="Member" value="On the winning side (%)" unit="%" min="0" max="100" summary="Share of each standing member's votes that matched the outcome: Architect, Engineer and Counsel 100%, Debugger 92%, Prophet 82%. Full counts in the table below."}
+| Member | Votes cast | On the winning side | On the winning side (%) |
+| --- | ---: | ---: | ---: |
+| Architect | 12 | 12 | 100 |
+| Engineer | 12 | 12 | 100 |
+| Counsel | 8 | 8 | 100 |
+| Debugger | 12 | 11 | 92 |
+| Prophet | 11 | 9 | 82 |
+:::
+
+The Prophet, the persona written to argue for radical alternatives, loses most often. It also abstained once, which the table does not count as a vote cast. Counsel sat on 8 of the 12 votes. Every vote against the outcome is below, with the reason given in the transcript. The [appendix](llm-personas/appendix.qmd) lists all 13 rulings with their case numbers.
+
+| Matter | Vote | Dissent | Reason on record |
+| --- | --- | --- | --- |
+| Contempt hearing over a hypothetical respondent's evasive manner | 1-4-0 | Debugger | "Evasion and reframing constitute contempt by conduct" |
+| Bench trial: add 15 expert domains | 6-1-0 | Prophet | "Prefer rotating pool; fixed 15 without governance is incomplete." |
+| Case naming and numbering format | 4-1-0 | Prophet | "RFC-style or content-addressed better; per-category NNN is complexity" |
+
+Both of the Prophet's dissents asked for a more radical design than the one adopted. In the contempt hearing the court rejected the motion, ruling that an evasive style is not obstructive conduct.
+
+Here is the first ruling of the July 2026 docket, word for word from its transcript. APMS is the Agentic Production Mutation Standard that the court voted on, and HITL means a human in the loop.
 
 ::: {.ruling role="group" aria-label="Sample ruling, case 2026-FEAT-001-001"}
 [Ruling in case 2026-FEAT-001-001, 25 July 2026, feasibility tier F5]{.ruling-source}
