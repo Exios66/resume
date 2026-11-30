@@ -774,6 +774,25 @@ def test_forced_colours_keep_two_bar_series_and_their_legend_apart(site, scheme)
         page.close()
 
 
+def test_code_font_loads_only_where_code_is_shown(site):
+    """The search key hint is set in the text face, so a page with no code never downloads the code font."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    try:
+        fonts = []
+        page.on("request", lambda r: fonts.append(r.url) if r.url.endswith(".woff2") else None)
+        page.goto(base + "index.html")
+        page.wait_for_load_state("networkidle")
+        expect(page.locator(".nav-link .key-hint")).to_be_visible()
+        assert not any("jetbrains-mono" in url for url in fonts), fonts
+        fonts.clear()
+        page.goto(base + "projects/langtons-ant.html")
+        page.wait_for_load_state("networkidle")
+        assert any("jetbrains-mono" in url for url in fonts), fonts
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize("width", [320, 375, 1280])
 def test_short_stat_values_keep_one_line(site, width):
     """A short headline number such as the RVL cost (≈$0.0004) never strands its qualifier on a line of its own."""

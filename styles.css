@@ -250,7 +250,7 @@ p { margin: 0 0 12px; }
 }
 .nav-link .key-hint {
   margin-left: 5px; padding: 0 4px; border: 1px solid var(--rule); border-radius: 4px;
-  font: 600 .75rem/1.4 var(--mono); color: inherit;
+  font: 600 .75rem/1.4 var(--sans); color: inherit; /* the loaded text face; the code font would load for one "/" */
 }
 .nav-link:hover .key-hint, .nav-link[aria-current="page"] .key-hint { border-color: currentColor; }
 .theme-toggle {
