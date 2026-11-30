@@ -154,17 +154,17 @@ The data reported here support two modest conclusions: helpful personas were fol
 
 The 17 numbered source notes below retain the full bibliographic entries and the verification status recorded during the original literature search. Follow a number in the text to its source note; use the return arrow to resume reading. “Partly verified” details remain explicitly marked. This formatting update does not re-verify the sources or remove the report's uncertainty caveats.
 
-[^cite1]: Levine, T. R. (2014). Truth-default theory (TDT): A theory of human deception and deception detection. *Journal of Language and Social Psychology, 33*(4), 378-392. [doi:10.1177/0261927X14535916](https://doi.org/10.1177/0261927X14535916) \[Verified\]
+[^cite1]: Levine, T. R. (2014). Truth-default theory (TDT): A theory of human deception and deception detection. *Journal of Language and Social Psychology, 33*(4), [378–392]{.nowrap}. [doi:10.1177/0261927X14535916](https://doi.org/10.1177/0261927X14535916) \[Verified\]
 
-[^cite2]: Bond, C. F., Jr., & DePaulo, B. M. (2006). Accuracy of deception judgments. *Personality and Social Psychology Review, 10*(3), 214-234. [doi:10.1207/s15327957pspr1003_2](https://doi.org/10.1207/s15327957pspr1003_2) \[Verified\]
+[^cite2]: Bond, C. F., Jr., & DePaulo, B. M. (2006). Accuracy of deception judgments. *Personality and Social Psychology Review, 10*(3), [214–234]{.nowrap}. [doi:10.1207/s15327957pspr1003_2](https://doi.org/10.1207/s15327957pspr1003_2) \[Verified\]
 
-[^cite3]: Hartwig, M., & Bond, C. F., Jr. (2011). Why do lie-catchers fail? A lens model meta-analysis of human lie judgments. *Psychological Bulletin, 137*(4), 643-659. [doi:10.1037/a0023589](https://doi.org/10.1037/a0023589) \[Verified\]
+[^cite3]: Hartwig, M., & Bond, C. F., Jr. (2011). Why do lie-catchers fail? A lens model meta-analysis of human lie judgments. *Psychological Bulletin, 137*(4), [643–659]{.nowrap}. [doi:10.1037/a0023589](https://doi.org/10.1037/a0023589) \[Verified\]
 
-[^cite4]: Serota, K. B., Levine, T. R., & Boster, F. J. (2010). The prevalence of lying in America: Three studies of self-reported lies. *Human Communication Research, 36*, 2-25. [doi:10.1111/j.1468-2958.2009.01366.x](https://doi.org/10.1111/j.1468-2958.2009.01366.x) \[Partly verified: issue number not shown\]
+[^cite4]: Serota, K. B., Levine, T. R., & Boster, F. J. (2010). The prevalence of lying in America: Three studies of self-reported lies. *Human Communication Research, 36*, [2–25]{.nowrap}. [doi:10.1111/j.1468-2958.2009.01366.x](https://doi.org/10.1111/j.1468-2958.2009.01366.x) \[Partly verified: issue number not shown\]
 
-[^cite5]: Clare, D. D. (2019). Documenting the truth-default: The low frequency of spontaneous unprompted veracity assessments in deception detection. *Human Communication Research, 45*(3), 286-308. [doi:10.1093/hcr/hqz001](https://doi.org/10.1093/hcr/hqz001) \[Partly verified: the author list is unconfirmed; Levine (2014) cited an earlier version as Clare & Levine\]
+[^cite5]: Clare, D. D. (2019). Documenting the truth-default: The low frequency of spontaneous unprompted veracity assessments in deception detection. *Human Communication Research, 45*(3), [286–308]{.nowrap}. [doi:10.1093/hcr/hqz001](https://doi.org/10.1093/hcr/hqz001) \[Partly verified: the author list is unconfirmed; Levine (2014) cited an earlier version as Clare & Levine\]
 
-[^cite6]: Park, H. S., & Levine, T. R. (2015). Base rates, deception detection, and deception theory: A reply to Burgoon (2015). *Human Communication Research, 41*(3), 350-366. [doi:10.1111/hcre.12066](https://doi.org/10.1111/hcre.12066) \[Verified\]
+[^cite6]: Park, H. S., & Levine, T. R. (2015). Base rates, deception detection, and deception theory: A reply to Burgoon (2015). *Human Communication Research, 41*(3), [350–366]{.nowrap}. [doi:10.1111/hcre.12066](https://doi.org/10.1111/hcre.12066) \[Verified\]
 
 [^cite7]: Spitale, G., Biller-Andorno, N., & Germani, F. (2023). AI model GPT-3 (dis)informs us better than humans. *Science Advances, 9*(26), eadh1850. [doi:10.1126/sciadv.adh1850](https://doi.org/10.1126/sciadv.adh1850) \[Verified\]
 
@@ -178,14 +178,14 @@ The 17 numbered source notes below retain the full bibliographic entries and the
 
 [^cite12]: Zheng, M., Pei, J., Logeswaran, L., Lee, M., & Jurgens, D. (2024). When "a helpful assistant" is not really helpful: Personas in system prompts do not improve performances of large language models. In *Findings of the Association for Computational Linguistics: EMNLP 2024* (pp. 15126-15154). [doi:10.18653/v1/2024.findings-emnlp.888](https://doi.org/10.18653/v1/2024.findings-emnlp.888) \[Verified\]
 
-[^cite13]: Fazio, L. K., Barber, S. J., Rajaram, S., Ornstein, P. A., & Marsh, E. J. (2013). Creating illusions of knowledge: Learning errors that contradict prior knowledge. *Journal of Experimental Psychology: General, 142*(1), 1-5. [doi:10.1037/a0028649](https://doi.org/10.1037/a0028649) \[Verified\]
+[^cite13]: Fazio, L. K., Barber, S. J., Rajaram, S., Ornstein, P. A., & Marsh, E. J. (2013). Creating illusions of knowledge: Learning errors that contradict prior knowledge. *Journal of Experimental Psychology: General, 142*(1), [1–5]{.nowrap}. [doi:10.1037/a0028649](https://doi.org/10.1037/a0028649) \[Verified\]
 
-[^cite14]: Ecker, U. K. H., Lewandowsky, S., & Tang, D. T. W. (2010). Explicit warnings reduce but do not eliminate the continued influence of misinformation. *Memory & Cognition, 38*(8), 1087-1100. [doi:10.3758/MC.38.8.1087](https://doi.org/10.3758/MC.38.8.1087) \[Verified\]
+[^cite14]: Ecker, U. K. H., Lewandowsky, S., & Tang, D. T. W. (2010). Explicit warnings reduce but do not eliminate the continued influence of misinformation. *Memory & Cognition, 38*(8), [1087–1100]{.nowrap}. [doi:10.3758/MC.38.8.1087](https://doi.org/10.3758/MC.38.8.1087) \[Verified\]
 
 [^cite15]: Bastani, H., Bastani, O., Sungu, A., Ge, H., Kabakçı, Ö., & Mariman, R. (2025). Generative AI without guardrails can harm learning: Evidence from high school mathematics. *Proceedings of the National Academy of Sciences, 122*(26), e2422633122. [doi:10.1073/pnas.2422633122](https://doi.org/10.1073/pnas.2422633122) \[Verified via repository record\]
 
 [^cite16]: Kestin, G., Miller, K., Klales, A., Milbourne, T., & Ponti, G. (2025). AI tutoring outperforms in-class active learning: An RCT introducing a novel research-based design in an authentic educational setting. *Scientific Reports, 15*, 17458. [doi:10.1038/s41598-025-97652-6](https://doi.org/10.1038/s41598-025-97652-6) \[Verified\]
 
-[^cite17]: Barnett, A. G., van der Pols, J. C., & Dobson, A. J. (2005). Regression to the mean: What it is and how to deal with it. *International Journal of Epidemiology, 34*(1), 215-220. [doi:10.1093/ije/dyh299](https://doi.org/10.1093/ije/dyh299) \[Partly verified: DOI relayed by an aggregator\]
+[^cite17]: Barnett, A. G., van der Pols, J. C., & Dobson, A. J. (2005). Regression to the mean: What it is and how to deal with it. *International Journal of Epidemiology, 34*(1), [215–220]{.nowrap}. [doi:10.1093/ije/dyh299](https://doi.org/10.1093/ije/dyh299) \[Partly verified: DOI relayed by an aggregator\]
 
 :::
