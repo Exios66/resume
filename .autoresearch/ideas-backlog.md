@@ -144,7 +144,7 @@ Tag open items with `#area/<name>` so `hc.sh next` counts them (areas: weight fo
 - measure probe: body paragraphs run 91-93 characters per line in the 760px column; narrowing the column is global, low value.
 - cover_empty: single-card side covers draw an 8:3 motif inside a tall panel; cropping would lose content.
 - writing index titles row: end-aligned titles are deliberate (short title stays on its kicker); probe row_misalign flags it.
-- [ ] RVL stat "≈ $0.0004" breaks after ≈ at 1280 (pre-existing). A non-breaking space split the number (run 164); try a narrow no-break space only if the tile measures wide enough #area/content
+- [x] RVL stat "≈ $0.0004" broke after ≈ at 1280 (pre-existing). Done in run 178: ≈ set small and closed up, 10px tile padding at ≤360px; was: A non-breaking space split the number (run 164); try a narrow no-break space only if the tile measures wide enough #area/content
 - [x] Dead rule: `.lede p` base and its phone size are overridden on the only page with a lede (home) #area/weight (run 171)
 - [ ] Résumé contact pills 28px tall, 6px apart (tap_near_miss 4): owner design call #area/touch
 - [ ] Quarto after-body script: the remaining tabset loop is dead on every page (no tabset) but tiny; clipboard setup is needed #area/weight

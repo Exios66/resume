@@ -416,6 +416,7 @@ Learnings:
 | 175 | content | keep: MORNINGSTAR folds in the LLM_Personas b731f9b court-record export as native site components (member vote-alignment chart, dissent table, metrics-vs-export recount, 13-ruling record, a 90-test run I executed at b731f9b, hardening fixes). Iframe of the export's showcase not used: Google Fonts requests, foreign styling and a fictional-character bench. Side fix: tables.lua marks short hyphenated tokens (dates, case numbers, tallies) `whole` (nowrap); hyphen-split tokens 29 → 0 |
 | 176 | alignment | keep: full-width chart row bands reach 5 units past the drawing (`.chart-body` gets 8px inline room offset by a negative margin), so the focus ring clears edge-flush row labels: 6px gap at 1280, 4px on phones; chart-body scrolling unchanged |
 | 177 | alignment | keep: a labelled mark's tooltip is placed clear of its whole row band (hit band plus row labels), so on phones it no longer covers the row's own label; new browser test fails before, passes after |
+| 178 | content | keep: RVL cost tile shows `≈$0.0004` with a small closed-up approx sign (like a unit) and tiles get 10px side padding at ≤360px, so the value keeps one line at 320–1440; new browser test fails before, passes after |
 
 Review fix 0867a31 (not a run): post-render pruning edits only Quarto's after-body script; Tippy calls counted after removing only Quarto's helper; data-original-href in any case or quoting. Docs unchanged; gate 405 passed.
 
@@ -431,3 +432,7 @@ Learnings:
 - Pandoc puts an `<hr>` inside the footnotes section; a bordered section shows two rules.
 - Pandoc turns pipe-table dash counts into `<col>` widths once a row is long; `|---|---|` means an even split nobody chose.
   A two-column even split can be deliberate (a contrast table), so keep it.
+- styles.css re-sets some components in a late refinement layer (e.g. `.stat` padding near line 970); a media
+  override placed beside the first rule loses to it. Put overrides after the last rule for that selector.
+- Measuring line counts with Range client rects miscounts once a value holds a smaller nested span; divide the
+  element's height by its line-height instead.
