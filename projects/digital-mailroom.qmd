@@ -19,6 +19,8 @@ image-alt: "Digital-Mailroom project motif"
 
 [UW–Madison · Capstone · February 2026 – present]{.tag}
 
+One LangGraph pipeline for document routing, prompt experiments, deterministic scoring and reproducible deployment, built and tested on a dataset I assembled from public sources.
+
 ## At a glance
 
 ::: {.stats}

@@ -17,6 +17,8 @@ image-alt: "Mailroom Reloaded project motif"
 
 [Agentic document pipeline · deployable rebuild]{.kicker}
 
+A compressed, deployment-ready Digital Mailroom on CrewAI Flows: a deterministic driver, a ModernBERT fast path, a durable audit trail, and consoles that replay every run.
+
 ## At a glance
 
 ::: {.stats}
