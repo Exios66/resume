@@ -722,6 +722,29 @@ def test_chart_tooltip_hides_on_sideways_scroll_and_stays_on_screen(site):
         page.close()
 
 
+def test_chart_tooltip_never_covers_its_own_row_label(site):
+    """On a phone each row label sits above its marks; the tooltip must leave it readable."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+    try:
+        checked = 0
+        for path in ("projects/rvl-cdip-classifier.html", "projects/mapreduce-reloaded.html"):
+            page.goto(base + path)
+            tip = page.locator(".chart-tooltip")
+            for mark in page.locator("figure.chart g.mark:has(text.cat)").all():
+                mark.scroll_into_view_if_needed()
+                mark.focus()
+                expect(tip).to_be_visible()
+                t, c = tip.bounding_box(), mark.locator("text.cat").first.bounding_box()
+                apart = (t["y"] + t["height"] <= c["y"] or c["y"] + c["height"] <= t["y"]
+                         or t["x"] + t["width"] <= c["x"] or c["x"] + c["width"] <= t["x"])
+                assert apart, (path, mark.get_attribute("data-tip-label"), t, c)
+                checked += 1
+        assert checked >= 8
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize("width", [375, 1280])
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_search_type_filter_url_and_restoration(site, width, theme):
