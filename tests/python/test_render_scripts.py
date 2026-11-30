@@ -129,6 +129,10 @@ class PostRenderTests(unittest.TestCase):
         self.assertEqual(drop(page), page)
         # Without Quarto's after-body script, only page code is left, and it is never edited.
         self.assertEqual(drop(head + lookalike), head + lookalike)
+        # With no after-body script and no call anywhere, nothing can use the library, so its
+        # tags still go; only the tags are removed, never page content.
+        self.assertEqual(drop(head + "<p>Prose only.</p>"),
+                         '<link href="../styles.css" rel="stylesheet">\n<p>Prose only.</p>')
 
     def test_tabset_library_only_where_a_tabset_exists(self):
         drop = POST["drop_unused_tabs"]
