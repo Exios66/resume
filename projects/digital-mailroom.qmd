@@ -15,7 +15,7 @@ image-alt: "Digital-Mailroom project motif"
 
 # Digital-Mailroom {.page-title}
 
-[Document routing · DSHB capstone with American Family Insurance (industry partner)]{.kicker}
+[Document routing · Data Science in Human Behavior capstone with American Family Insurance]{.kicker}
 
 [UW–Madison · Capstone · February 2026 – present]{.tag}
 
@@ -134,7 +134,7 @@ non-transferable license to use the Software during the Term.
 
 Measured results from the capstone are not public while the project is running (expected completion December 2026), so I am not publishing numbers here. The classifier work that feeds it is public and fully reported:
 
-- [Mailroom-ML](mailroom-ml.qmd): the ModernBERT classifier, its calibration and its routing gate, with a technical report.
+- [Mailroom-ML](mailroom-ml.qmd): the ModernBERT classifier, its calibration and its routing gate. The full numbers are in its [technical report](mailroom-ml/report.qmd).
 - [Mailroom Reloaded](mailroom-reloaded.qmd): a related pipeline that uses that classifier as its first stage.
 - [RVL-CDIP classifier study](rvl-cdip-classifier.qmd): a prompt-and-model study on a 16-class public document benchmark, with cost projections.
 

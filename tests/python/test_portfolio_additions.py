@@ -372,7 +372,7 @@ class PortfolioAdditionTests(unittest.TestCase):
         manifest = (source / "MANIFEST.txt").read_text(encoding="utf-8")
         for name in ("projects/rvl-cdip-classifier.html", "projects/rvl-cdip-classifier/report.html"):
             page, parser = self.read_page(name)
-            for filename in ("f2_generalization_falloff.svg", "f9_hasty_stop.svg"):
+            for filename in ("f9_hasty_stop.svg",):
                 with self.subTest(page=name, figure=filename):
                     matches = [(attrs, ancestors) for tag, attrs, ancestors in parser.elements
                                if tag == "img" and checks.attr(attrs, "src").endswith("/" + filename)]
@@ -393,19 +393,25 @@ class PortfolioAdditionTests(unittest.TestCase):
                     self.assertEqual(published.read_bytes(), (source / filename).read_bytes())
                     self.assertIn(f"{filename} <- source repo: RVL-CDIP-Classifier/website/figures/{filename}", manifest)
 
-    def test_generalization_chart_has_only_the_five_major_slice_labels(self):
-        root = ET.parse(checks.ROOT / "projects/rvl-cdip-classifier/figures/f2_generalization_falloff.svg")
-        axis = root.find(".//{*}g[@id='matplotlib.axis_1']")
-        self.assertIsNotNone(axis)
-        ticks = [group for group in axis if group.get("id", "").startswith("xtick_")]
-        self.assertEqual([[text.text for text in tick.findall(".//{*}text")] for tick in ticks],
-                         [["160"], ["320"], ["480"], ["800"], ["1120"]],
-                         "Minor logarithmic tick labels must not overlap the slice labels")
-        labels = [text.text for text in root.findall(".//{*}text")]
-        self.assertIn("Slice size (images)", labels)
-        self.assertIn("Exact-match accuracy (%)", labels)
-        self.assertEqual([text for text in labels if text.endswith("%")],
-                         ["99.4%", "87.2%", "89.1%", "83.1%", "82.6%"])
+    def test_generalization_chart_is_a_themed_chart_with_wilson_intervals(self):
+        # The static f2 image was replaced by a themed bar chart whose table carries the counts and intervals.
+        self.assertFalse((checks.ROOT / "projects/rvl-cdip-classifier/figures/f2_generalization_falloff.svg").exists())
+        expected = [["160 images (tuning slice)", "157 of 158", "99.4%", "96.5%", "99.9%"],
+                    ["320 images", "279 of 320", "87.2%", "83.1%", "90.4%"],
+                    ["480 images (476 scored)", "424 of 476", "89.1%", "86.0%", "91.6%"],
+                    ["800 images", "665 of 800", "83.1%", "80.4%", "85.6%"],
+                    ["1,120 images", "925 of 1,120", "82.6%", "80.3%", "84.7%"]]
+        for name in ("projects/rvl-cdip-classifier.html", "projects/rvl-cdip-classifier/report.html"):
+            with self.subTest(page=name):
+                html = (checks.DOCS / name).read_text(encoding="utf-8")
+                self.assertNotIn("f2_generalization_falloff.svg", html)
+                self.assertIn("v11.8 exact-match accuracy by slice size, with 95% intervals", html)
+                rows = [[re.sub(r"<[^>]+>", "", cell).strip() for cell in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
+                        for row in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S)]
+                self.assertEqual([row for row in rows if row and row[0].endswith(("images", "(tuning slice)", "scored)"))],
+                                 expected)
+                # 11 bars (6 prompt versions, 5 slices), each a bar line plus two caps, in the wide and phone drawings.
+                self.assertEqual(html.count('class="whisker"'), 11 * 3 * 2)
 
     def test_writing_cards_link_to_the_correct_plain_entries_and_identify_them(self):
         _, parser = self.read_page("writing/index.html")

@@ -13,16 +13,17 @@ DOCS = ROOT / "docs"
 
 # Built page -> number of charts it carries.
 PAGES = {
-    "projects/natd.html": 1,
-    "projects/natd/report.html": 1,
+    "projects/natd.html": 2,
+    "projects/natd/report.html": 2,
     "projects/mailroom-ml/report.html": 1,
     "projects/mailroom-corpus-eda.html": 2,
     "projects/mailroom-corpus-eda/report.html": 3,
-    "projects/rvl-cdip-classifier.html": 2,
-    "projects/rvl-cdip-classifier/report.html": 2,
+    "projects/rvl-cdip-classifier.html": 4,
+    "projects/rvl-cdip-classifier/report.html": 4,
     "projects/mapreduce-reloaded.html": 5,
     "projects/langtons-ant.html": 1,
-    "projects/psychometric-digital-twin/report.html": 3,
+    "projects/psychometric-digital-twin.html": 2,
+    "projects/psychometric-digital-twin/report.html": 5,
     "projects/neuron-atlas.html": 1,
 }
 FIGURE = re.compile(r'<figure class="chart chart-\w+">.*?</figure>', re.S)
