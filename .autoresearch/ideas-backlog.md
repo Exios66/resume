@@ -131,9 +131,9 @@ Tag open items with `#area/<name>` so `hc.sh next` counts them (areas: weight fo
 - [x] Type sprawl: runs 150–162 folded the remaining near-duplicate steps; 11 sizes left at 1280 (code is em-relative)
 - [x] (run 113) Card title links and chart source rows are 43 px / 37 px tall on phones (tap_near_miss=53) #area/touch
 - [x] (Stale: tap_near_miss is 4 after segments 22-23; only the resume chips remain, below.) Probe v2 (PR #170 review) stopped skipping controls inside paragraphs: tap_near_miss=150 on phones. Footer profile pills are 32 px tall (3 on every page, 129), `.back` links 24 px (14), chips 28 px (6), one `.more` 24 px. Standalone controls, not running text #area/touch
-- [ ] Hero separators: "•" in the hero tagline, "·" everywhere else #area/type
+- [ ] Hero separators: "•" in the hero tagline, "·" everywhere else #area/type (owner call, 30 Nov: the role line is the owner's title, also on the résumé and baked into the social card; the difference is slight)
 - [x] Explore tile titles use the serif face, card titles the sans #area/type (judged 29 Nov: the Explore list is a serif index of title + one-line description between rules, not a card; the face marks it as navigation. No change.)
-- [ ] Projects-index diagram is a card inside a card #area/alignment
+- [x] Projects-index diagram is a card inside a card #area/alignment (judged 30 Nov: all 17 diagram pages share the framed figure; unframing one page breaks the convention. No change.)
 - [ ] Case-study "View the code" button duplicates the Code tab (owner call)
 - [x] (run 115) Writing index: essay card descriptions start at different heights. Now aligned; the probe still reports the two titles' tops, which differ by design (bottom-aligned titles). #waive/row_misalign=2
 - [x] Probe refinement (own commit): row_misalign accepts titles sharing a bottom edge (Writing index kickers); 2 → 0
