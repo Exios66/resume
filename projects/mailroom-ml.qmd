@@ -17,7 +17,7 @@ image-alt: "Mailroom-ML project motif"
 
 [ML training, evaluation & calibration]{.kicker}
 
-A ModernBERT document classifier with calibrated confidence, a routing gate that decides which documents can skip an LLM, and a leak audit that caught a label leak in my own training data.
+A model that reads legal and insurance documents, names each one's type and says how sure it is, so the easy documents can skip an expensive LLM. It is a fine-tuned ModernBERT classifier whose confidence is calibrated to match its accuracy, and a leak audit caught a label leak in my own training data.
 
 ## At a glance
 
@@ -26,10 +26,10 @@ A ModernBERT document classifier with calibrated confidence, a routing gate that
 [95.98%]{.stat-value} [M9c document-type accuracy on 323 test documents (310 correct)]{.stat-label}
 :::
 ::: {.stat}
-[0.0189]{.stat-value} [M9c calibration error (ECE), over 541 windows]{.stat-label}
+[0.0189]{.stat-value} [M9c calibration error (ECE) over 541 text windows; 0 means confidence matches accuracy]{.stat-label}
 :::
 ::: {.stat}
-[39.01%]{.stat-value} [M9c confidence-only acceptance, an upper bound (126 of 323)]{.stat-label}
+[39.01%]{.stat-value} [M9c documents confident enough to skip the LLM, before the other routing checks (126 of 323)]{.stat-label}
 :::
 ::: {.stat}
 [4 of 4]{.stat-value} [M9c release gates met]{.stat-label}

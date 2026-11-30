@@ -53,7 +53,7 @@ The core comparison is between helpful and deceitful assistants. The study asks 
 
 {{< include ../partials/diagrams/_natd.qmd >}}
 
-Each of nine participants (mean age 23.8, range 20 to 31; 7 men and 2 women) held two conversations, each with a different chatbot running a different system-prompt persona. Athena and Milgrim were told to be helpful. Alan, Enigma and Scarlet were told to deceive. Before and after each session we measured exam performance and whether the participant flagged the disinformation.
+Each of nine participants (mean age 23.8, range 20 to 31; 7 men and 2 women) held two conversations, each with a different chatbot running a different system-prompt persona. Athena and Milgrim (the study's own spelling of that persona's name) were told to be helpful. Alan, Enigma and Scarlet were told to deceive. Before and after each session we measured exam performance and whether the participant flagged the disinformation.
 
 ## Findings
 
@@ -88,7 +88,7 @@ The technical report has the literature review, the full method, every table, th
 
 ## Study materials
 
-I built the interfaces that administered the study's intake demographics questions. The [Dark Triad Assessments](https://exios66.github.io/dark-triad-assessments/) (personality inventories including SDT3, the Dirty Dozen, SDT4, MACH IV, HEXACO and OCEAN) were utilized study materials, and the [Knowledge Assessment Quiz](https://exios66.github.io/Intro-Knowledge-Quiz/) — a 15-question knowledge survey across geography, chemistry, history, literature, astronomy, psychology and more — was one of the knowledge assessments administered across the study.
+I built the interfaces that administered the study's intake demographics questions. The [Dark Triad Assessments](https://exios66.github.io/dark-triad-assessments/) (personality inventories including SDT3, the Dirty Dozen, SDT4, MACH IV, HEXACO and OCEAN) were among the study materials, and the [Knowledge Assessment Quiz](https://exios66.github.io/Intro-Knowledge-Quiz/) — a 15-question knowledge survey across geography, chemistry, history, literature, astronomy, psychology and more — was one of the knowledge assessments administered across the study.
 
 ## Methods and tools
 
