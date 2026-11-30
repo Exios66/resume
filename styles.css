@@ -1192,12 +1192,15 @@ a.chip:focus-visible {
 }
 @media (forced-colors: active) {
   /* As specific as the series rules and later in the file, so it wins in every browser. */
-  .chart svg :is(.bar, .dot) { fill: CanvasText; }
+  .chart svg :is(.bar, .dot), .chart svg :is(.bar, .dot).c1 { fill: CanvasText; }
   .chart svg .dot { stroke: Canvas; }
   .chart svg .dot.c1s { fill: Canvas; stroke: CanvasText; }
-  .chart-dumbbell svg .dot.c1 { fill: CanvasText; }
-  .chart-dumbbell .chart-legend .key.c1 { background: CanvasText; }
-  .chart-dumbbell .chart-legend .key.c1s { border-color: CanvasText; }
+  /* A second series is drawn in outline, so solid and outlined marks keep the two series apart. */
+  .chart svg :is(.bar, .dot).c2 { fill: Canvas; stroke: CanvasText; stroke-width: 1.5px; }
+  /* Legend keys are backgrounds, which forced colours drop unless they name a system colour. */
+  .chart-legend .key.c1 { background: CanvasText; }
+  .chart-legend .key.c1s { border-color: CanvasText; }
+  .chart-legend .key.c2 { box-sizing: border-box; background: Canvas; border: 2px solid CanvasText; }
   .chart svg .line.c1 { stroke: CanvasText; }
 }
 @media print {
