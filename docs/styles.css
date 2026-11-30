@@ -406,6 +406,7 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
 }
 .stat p { display: contents; }
 .stat-value { display: block; font: 600 clamp(1.55rem, 1.2rem + 1.2vw, 2rem)/1.1 var(--serif);  font-optical-sizing: auto; color: var(--accent); font-variant-numeric: tabular-nums; }
+.stat-value .approx { font-size: .72em; margin-inline-end: .08em; }
 .stat-label { display: block; font-size: .84rem; line-height: 1.4; color: var(--muted); }
 .page figure { margin: 22px 0; padding: 0; break-inside: avoid; }
 .page figure > p, .page .quarto-figure > p { margin: 0; }
@@ -777,6 +778,7 @@ a.chip:focus-visible {
 .btn.primary { border-color: var(--accent); box-shadow: 0 8px 22px -14px var(--glow); }
 .btn.primary:hover { filter: brightness(1.08); box-shadow: 0 12px 28px -14px var(--glow); }
 .stat { background: var(--bg); border-color: transparent; border-radius: 14px; padding: 16px 14px; }
+@media (max-width: 360px) { .stat { padding-inline: 10px; } }
 .project-nav a[aria-current="page"] {
   background: var(--accent-soft);
   border-color: color-mix(in srgb, var(--accent) 22%, transparent);

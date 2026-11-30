@@ -745,6 +745,24 @@ def test_chart_tooltip_never_covers_its_own_row_label(site):
         page.close()
 
 
+@pytest.mark.parametrize("width", [320, 375, 1280])
+def test_short_stat_values_keep_one_line(site, width):
+    """A short headline number such as the RVL cost (≈$0.0004) never strands its qualifier on a line of its own."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 900})
+    try:
+        page.goto(base + "projects/rvl-cdip-classifier.html")
+        page.evaluate("document.fonts.ready")
+        lines = page.eval_on_selector_all(
+            ".stat-value",
+            "els => els.map(v => [v.textContent, v.getBoundingClientRect().height / parseFloat(getComputedStyle(v).lineHeight)])",
+        )
+        assert len(lines) == 4, lines
+        assert all(n < 1.5 for _, n in lines), lines
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize("width", [375, 1280])
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_search_type_filter_url_and_restoration(site, width, theme):
