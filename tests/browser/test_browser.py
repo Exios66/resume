@@ -745,6 +745,54 @@ def test_chart_tooltip_never_covers_its_own_row_label(site):
         page.close()
 
 
+@pytest.mark.parametrize("scheme", ["light", "dark"])
+def test_forced_colours_keep_two_bar_series_and_their_legend_apart(site, scheme):
+    """Under forced colours the series colours go; solid and outlined bars, with matching keys, carry identity."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 900}, color_scheme=scheme, forced_colors="active")
+    try:
+        page.goto(base + "projects/natd.html")
+        figure = page.locator("figure.chart:has(.bar.c2)").first
+        style = """el => { const s = getComputedStyle(el);
+            return [s.fill, s.stroke, s.backgroundColor, s.borderTopColor, s.borderTopWidth]; }"""
+        bar1 = figure.locator("svg .bar.c1").first.evaluate(style)
+        bar2 = figure.locator("svg .bar.c2").first.evaluate(style)
+        key1 = figure.locator(".chart-legend .key.c1").evaluate(style)
+        key2 = figure.locator(".chart-legend .key.c2").evaluate(style)
+        canvas, text = page.evaluate("""() => { const p = document.createElement('p'); document.body.append(p);
+            p.style.color = 'CanvasText'; p.style.backgroundColor = 'Canvas';
+            const s = getComputedStyle(p); const r = [s.backgroundColor, s.color]; p.remove(); return r; }""")
+        assert bar1[0] == text, bar1                      # first series: solid in the text colour
+        assert bar2[0] == canvas and bar2[1] == text, bar2  # second series: outlined
+        assert key1[2] == text, key1                      # keys match the marks they name
+        assert key2[2] == canvas and key2[3] == text and key2[4] == "2px", key2
+        # A strip chart's second series is a dot; it is drawn hollow, like its key.
+        page.goto(base + "projects/langtons-ant.html")
+        dot2 = page.locator("figure.chart svg .dot.c2").first.evaluate(style)
+        assert dot2[0] == canvas and dot2[1] == text, dot2
+    finally:
+        page.close()
+
+
+def test_code_font_loads_only_where_code_is_shown(site):
+    """The search key hint is set in the text face, so a page with no code never downloads the code font."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    try:
+        fonts = []
+        page.on("request", lambda r: fonts.append(r.url) if r.url.endswith(".woff2") else None)
+        page.goto(base + "index.html")
+        page.wait_for_load_state("networkidle")
+        expect(page.locator(".nav-link .key-hint")).to_be_visible()
+        assert not any("jetbrains-mono" in url for url in fonts), fonts
+        fonts.clear()
+        page.goto(base + "projects/langtons-ant.html")
+        page.wait_for_load_state("networkidle")
+        assert any("jetbrains-mono" in url for url in fonts), fonts
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize("width", [320, 375, 1280])
 def test_short_stat_values_keep_one_line(site, width):
     """A short headline number such as the RVL cost (≈$0.0004) never strands its qualifier on a line of its own."""

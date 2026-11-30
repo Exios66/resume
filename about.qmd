@@ -19,7 +19,7 @@ I build AI systems from start to finish: multi-agent document pipelines, transfo
 - **Simulation and graphics:** physics-based, interactive software in the browser. See [Wave Laboratory](projects/wave-laboratory.qmd).
 - **Behavior and cognition:** what predicts how people act, and where models of people go wrong.
 
-## Technical Skills
+## Technical skills
 
 ::: {.skills}
 **Languages & Data**
@@ -67,7 +67,7 @@ Concentration: Neuroscience. **GPA: 3.93**
 - Minor in Sociology; Provost's List (7x), Dean's List (8x), Distinguished Achievement Award (2025), and Psychological Research Certification (300 lab hours).
 :::
 
-## Research Training
+## Research training
 
 ::: {.training}
 - **CITI Program:** Conflicts of Interest training [2025]{.date}

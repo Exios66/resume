@@ -17,6 +17,8 @@ image-alt: "Mailroom-ML project motif"
 
 [ML training, evaluation & calibration]{.kicker}
 
+A ModernBERT document classifier with calibrated confidence, a routing gate that decides which documents can skip an LLM, and a leak audit that caught a label leak in my own training data.
+
 ## At a glance
 
 ::: {.stats}

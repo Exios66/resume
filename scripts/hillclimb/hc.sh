@@ -8,6 +8,12 @@
 #   hc.sh experiment "<what>" <paths...>      render + audit, then commit <paths> and docs/ as "experiment: <what>"
 #   hc.sh shot <page> <width> <light|dark> <name> [--at css] [--text words] [--height px] [--full]
 #                                             screenshot; name it run-<N>-... so evidence picks it up
+#   hc.sh verify <name> [verify.cjs options]  real-browser measurements, interactions and expectations; writes a
+#                                             hashed record .hillclimb-evidence/verify/<name>.json (name it run-<N>-...)
+#   hc.sh compare <name> [--rev R] [options]  the same on the docs/ committed at R (default HEAD~1) and on docs/, and
+#                                             fails unless an expectation fails before and all pass after
+#   hc.sh serve [--host 0.0.0.0] [--port P] [--rev R]   serve a build for a phone or another computer to open
+#   hc.sh attest <file> "<device>" "<what you saw>"     add a capture from a real device to run <N>, with its hash
 #   hc.sh checks                              correctness gate; on success stamps the commit in checks.ok
 #   hc.sh evidence ["<visual review notes>"]  write .hillclimb-evidence/run-<N>.md for the current experiment
 #   hc.sh log <status> "<what>" ['<asi>']     append the run to autoresearch.jsonl (keep is refused without evidence)
@@ -18,6 +24,7 @@
 #                                             keeps that exceed the limit (for example polish_defects=0)
 #   hc.sh probe [--pages a,b]                 discovery probes beyond the audit; appends to autoresearch.probes.jsonl
 #   hc.sh next [--json]                       rank improvement areas from outcomes, probes and weight (Bayesian)
+#   hc.sh verify-evidence [N|all] [--strict]  re-check evidence: commits, check stamps, hashes, verify records
 #   hc.sh snapshot                            copy session files and evidence records into .autoresearch/ to commit
 #   hc.sh restore                             copy .autoresearch/ back to the living files (fresh clone)
 #
@@ -90,6 +97,11 @@ case "${1:-}" in
       check "Python $engine" ".venv/bin/python -c 'from playwright.sync_api import sync_playwright; p = sync_playwright().start(); b = p.$engine.launch(); b.close(); p.stop()'" ".venv/bin/python -m playwright install $engine"
     done
     check "built site in docs/" "[ -f docs/index.html ]" "run: hc.sh baseline"
+    check "browser verification runner (verify.cjs)" "node --check $HERE/verify.cjs && python3 -c 'import ast, sys; ast.parse(open(sys.argv[1]).read())' $HERE/evidence_check.py" "restore scripts/hillclimb/verify.cjs and evidence_check.py"
+    # Optional real-browser and real-device routes: reported, never required.
+    info() { if eval "$2" >/dev/null 2>&1; then echo "info  $1: yes"; else echo "info  $1: no ($3)"; fi; }
+    info "Google Chrome for --channel chrome" "node -e 'require(\"playwright\").chromium.launch({channel:\"chrome\"}).then(b=>b.close())'" "install Chrome to verify in the branded browser"
+    info "adb for an Android phone over USB (--cdp)" "command -v adb" "see 'Real browsers and devices' in scripts/hillclimb/README.md"
     [ $ok = 1 ] && echo "All tools present." || { echo "Fix the MISSING items before running the loop."; exit 1; } ;;
   status) ledger status ;;
   baseline) bench; settle_sitemap; metrics ;;
@@ -105,6 +117,33 @@ case "${1:-}" in
     metrics
     echo "Next: screenshots named run-$(ledger next)-<page>-<width>-<theme>, then hc.sh checks, then hc.sh evidence" ;;
   shot) shift; node "$HERE/shot.cjs" "$@" ;;
+  verify)
+    [ $# -ge 2 ] || { echo 'usage: hc.sh verify <name> [verify.cjs options]   (see scripts/hillclimb/verify.cjs)'; exit 2; }
+    name=$2; shift 2; node "$HERE/verify.cjs" --name "$name" "$@" ;;
+  compare)
+    [ $# -ge 2 ] || { echo 'usage: hc.sh compare <name> [--rev R] [verify.cjs options]'; exit 2; }
+    name=$2; shift 2; rev=HEAD~1
+    if [ "${1:-}" = --rev ]; then rev=$2; shift 2; fi
+    node "$HERE/verify.cjs" --name "$name" --compare "$rev" --expect-fail-before "$@" ;;
+  serve) shift; node "$HERE/verify.cjs" --serve "$@" ;;
+  attest)
+    [ $# -ge 4 ] && [ -f "$2" ] || { echo 'usage: hc.sh attest <file> "<device, OS, browser>" "<what you saw>"'; exit 2; }
+    no_links "$3" "$4"
+    run=$(ledger next); mkdir -p "$SHOTS" "$EVID"
+    file=$(basename "$2" | tr -c 'A-Za-z0-9._\n-' '_'); stem=${file%.*}; ext=${file#"$stem"}
+    dest="$SHOTS/run-$run-attest-$file"; n=1   # a second capture with the same name gets its own copy, never replaces one
+    while [ -e "$dest" ]; do n=$((n + 1)); dest="$SHOTS/run-$run-attest-$stem-$n$ext"; done
+    cp "$2" "$dest"
+    python3 - "$dest" "$3" "$4" "$(head_short)" >> "$EVID/run-$run.attest.jsonl" <<'PY'
+import hashlib, json, os, sys, time
+path, device, note, commit = sys.argv[1:5]
+print(json.dumps({"file": path, "sha256": hashlib.sha256(open(path, "rb").read()).hexdigest(),
+                  "bytes": os.path.getsize(path), "device": device, "observed": note, "commit": commit,
+                  "source": "physical device (attested by the agent or owner who captured it)",
+                  "recorded": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}))
+PY
+    echo "attested $dest for run $run" ;;
+  verify-evidence) shift; python3 "$HERE/evidence_check.py" "$@" ;;
   checks)
     rm -f checks.ok
     if bash autoresearch.checks.sh > checks.log 2>&1; then
@@ -157,13 +196,39 @@ case "${1:-}" in
       fi
       echo
       echo "## Visual evidence"
-      if [ -n "$shots" ]; then for s in $shots; do echo "- \`$s\`"; done; else echo "- none"; fi
+      if [ -n "$shots" ]; then for s in $shots; do echo "- \`$s\` sha256 $(sha256sum "$s" | cut -d' ' -f1)"; done; else echo "- none"; fi
+      echo
+      echo "## Browser verification records"
+      records=$(ls "$EVID"/verify/run-"$run"-*.json 2>/dev/null || true)
+      if [ -n "$records" ]; then
+        for r in $records; do
+          echo "- \`$r\` sha256 $(sha256sum "$r" | cut -d' ' -f1)"
+          python3 -c 'import json,sys
+r=json.load(open(sys.argv[1])); s=r["summary"]; o=r["options"]
+eng=sorted({c["engine"]+" "+c["browserVersion"] for c in r["cases"]})
+print("  - "+("passed" if s["ok"] else "FAILED")+": %d case(s), %d expectation(s), %d failed%s; %s; %s; pages %s" % (s["cases"], s["expectations"], s["failed"],
+  ("; before the change %d failed" % s["before_failed"]) if "before_failed" in s else "", ", ".join(eng),
+  ", ".join(o["devices"]) or "widths "+",".join(map(str,o["widths"])), ", ".join(o["pages"])))' "$r"
+        done
+      else
+        echo "- none (hc.sh verify / hc.sh compare record measured, asserted claims)"
+      fi
+      if [ -f "$EVID/run-$run.attest.jsonl" ]; then
+        echo
+        echo "## Real-device captures (attested)"
+        python3 -c 'import json,sys
+for line in open(sys.argv[1]):
+    a=json.loads(line); print("- `%s` sha256 %s: %s. %s" % (a["file"], a["sha256"], a["device"], a["observed"]))' "$EVID/run-$run.attest.jsonl"
+      fi
+      echo
+      echo "## Environment"
+      echo "- $(node "$HERE/verify.cjs" --versions 2>/dev/null || echo 'versions unavailable')"
       echo
       echo "Reviewer notes: ${review:-none given}"
       echo
       echo "## Not checked"
-      echo "- Firefox and WebKit unless installed; real phones and tablets; screen readers (VoiceOver, NVDA, TalkBack);"
-      echo "  external links and live GitHub Pages deployment."
+      echo "- Engines and devices absent from the verification records above; real phones and tablets unless attested;"
+      echo "  screen readers (VoiceOver, NVDA, TalkBack); external links and live GitHub Pages deployment."
     } > "$out"
     echo "$out" ;;
   log)
@@ -171,8 +236,8 @@ case "${1:-}" in
     [ -n "$status" ] && [ -n "$what" ] || { echo 'usage: hc.sh log <keep|discard|crash|checks_failed> "<what>" [asi]'; exit 2; }
     no_links "$what" "${4:-}"
     # The first run of a segment is its baseline; every later keep needs the full evidence contract.
+    run=$(ledger next)
     if [ "$status" = keep ] && [ "$(ledger status | sed -n 's/^SEGMENT_RUNS=//p')" != 0 ]; then
-      run=$(ledger next)
       [ -f checks.ok ] && [ "$(cat checks.ok)" = "$(head_short)" ] || {
         echo "REFUSED: checks have not passed on $(head_short). Run hc.sh checks."; exit 1; }
       [ -f "$EVID/run-$run.md" ] || { echo "REFUSED: no evidence record. Run hc.sh evidence \"<review notes>\"."; exit 1; }
@@ -182,9 +247,23 @@ case "${1:-}" in
       fi
       grep -q "Reviewer notes: none given" "$EVID/run-$run.md" && {
         echo "REFUSED: evidence lacks your visual review notes. Re-run hc.sh evidence \"<what you saw>\"."; exit 1; }
+      # A failed browser verification, or an artefact changed since the record was written, blocks the keep.
+      # Strict: everything the record cites must be on disk now, so a keep never rests on an unchecked artefact.
+      python3 "$HERE/evidence_check.py" "$run" --strict >/dev/null || {
+        python3 "$HERE/evidence_check.py" "$run" --strict | grep -E "FAIL" || true  # pipefail must not skip the REFUSED line
+        echo "REFUSED: the evidence for run $run does not hold (see FAIL lines). Fix it, or log the run as discard."; exit 1; }
     fi
     if [ "$status" = keep ] && [ -f findings.tsv ]; then cp findings.tsv findings.best.tsv; fi
-    shift; ledger log "$@" ;;
+    shift; ledger log "$@"
+    # A kept run's screenshots and device captures are archived where a fresh clone can see them, and its
+    # record cites those tracked copies (identical bytes, so the recorded hashes still hold).
+    if [ "$status" = keep ] && ls "$SHOTS"/run-"$run"-* >/dev/null 2>&1; then
+      mkdir -p "$SNAP/screenshots"; cp "$SHOTS"/run-"$run"-* "$SNAP/screenshots/"
+      for f in "$EVID/run-$run.md" "$EVID/run-$run.attest.jsonl"; do
+        [ -f "$f" ] && sed -i "s#$SHOTS/run-$run-#$SNAP/screenshots/run-$run-#g" "$f"
+      done
+      echo "archived $(ls "$SHOTS"/run-"$run"-* | wc -l) screenshot(s) to $SNAP/screenshots/ (commit them with hc.sh snapshot)"
+    fi ;;
   discard)
     git checkout -- docs 2>/dev/null || true
     git revert --no-edit HEAD >/dev/null
@@ -206,10 +285,13 @@ case "${1:-}" in
       [ -f "${pair%%:*}" ] && cp "${pair%%:*}" "$SNAP/${pair##*:}"
     done
     cp "$EVID"/*.md "$SNAP/evidence/" 2>/dev/null || true
+    cp "$EVID"/*.attest.jsonl "$SNAP/evidence/" 2>/dev/null || true
+    # Verify records for logged runs (small JSON) travel with the evidence; ad hoc records stay local.
+    ls "$EVID"/verify/run-*.json >/dev/null 2>&1 && { mkdir -p "$SNAP/evidence/verify"; cp "$EVID"/verify/run-*.json "$SNAP/evidence/verify/"; }
     ls -R "$SNAP" ;;
   restore)
     for pair in autoresearch.md:session-notes.md autoresearch.ideas.md:ideas-backlog.md autoresearch.jsonl:session-log.jsonl autoresearch.probes.jsonl:probe-log.jsonl; do
       if [ -f "$SNAP/${pair##*:}" ] && [ ! -f "${pair%%:*}" ]; then cp "$SNAP/${pair##*:}" "${pair%%:*}"; echo "restored ${pair%%:*}"; fi
     done ;;
-  *) sed -n '2,23p' "$0"; exit 2 ;;
+  *) sed -n '2,31p' "$0"; exit 2 ;;
 esac

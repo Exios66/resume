@@ -122,7 +122,7 @@ def project_card_html(slug: str) -> str:
 <meta charset="utf-8">
 <style>
   @font-face {{ font-family: "Inter"; font-weight: 600; src: url("{(ROOT / 'assets/fonts/inter-latin-600-normal.woff2').as_uri()}") format("woff2"); }}
-  @font-face {{ font-family: "Newsreader"; font-weight: 200 800; font-style: normal; src: url("{(ROOT / 'assets/fonts/newsreader-latin-opsz-normal.woff2').as_uri()}") format("woff2"); }}
+  @font-face {{ font-family: "Newsreader"; font-weight: 400 600; font-style: normal; src: url("{(ROOT / 'assets/fonts/newsreader-latin-opsz-normal.woff2').as_uri()}") format("woff2"); }}
   * {{ box-sizing: border-box; margin: 0; }}
   body {{ width: 1200px; height: 630px; background: #0d1316; font-family: "Inter", sans-serif; color: #e6edef; }}
   .card {{

@@ -14,7 +14,7 @@ Site pages stay at the paths that become their URLs (root `*.qmd`, `projects/`, 
 
 # Polish hill-climb
 
-To polish, sweep or audit the site's quality, follow `.claude/skills/portfolio-hillclimb/SKILL.md` (any agent can; Claude Code also loads it as a skill and offers the `portfolio-hillclimber` subagent in `.claude/agents/`). It is a measured loop: one small change, `scripts/hillclimb/hc.sh experiment`, screenshots, `hc.sh checks`, then keep or revert, logged in `autoresearch.jsonl`. The audit (`autoresearch.audit.cjs`) and checks are fixed within a segment; never change them to rescue a result.
+To polish, sweep or audit the site's quality, follow `.claude/skills/portfolio-hillclimb/SKILL.md` (any agent can; Claude Code also loads it as a skill and offers the `portfolio-hillclimber` subagent in `.claude/agents/`). It is a measured loop: one small change, `scripts/hillclimb/hc.sh experiment`, screenshots, `hc.sh checks`, then keep or revert, logged in `autoresearch.jsonl`. The audit (`autoresearch.audit.cjs`) and checks are fixed within a segment; never change them to rescue a result. Prove measurable claims in real browsers with `hc.sh verify` / `hc.sh compare` (`scripts/hillclimb/verify.cjs`: engines, device profiles, a real Chrome or phone over CDP, interactions, hashed records), and re-check records with `hc.sh verify-evidence`; see "Proving a change in real browsers" in `scripts/hillclimb/README.md`.
 
 # Commits, pull requests and issues
 

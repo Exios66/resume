@@ -526,3 +526,17 @@ Pandoc(nested)
 assert(nested.blocks[2].content[2].content[1].attributes.loading == "lazy",
   "A Div-wrapped first image below the first section heading must stay lazy")
 print("content image sizing and loading ok")
+
+pandoc.Span = function(content, attr) return { tag = "Span", content = content, attr = attr } end
+pandoc.Attr = function(id, classes) return { identifier = id, classes = classes } end
+local range = page_range(pandoc.Str("643-659."))
+assert(range[1].tag == "Span" and range[1].attr.classes[1] == "pages", "A page range must sit in a no-break span")
+assert(range[1].content[1].text == "643\u{2013}659" and range[2].text == ".", "A page range must take an en dash and keep its full stop")
+assert(#page_range(pandoc.Str("2-25")) == 1, "A range without punctuation must be the span alone")
+local pp = page_range(pandoc.Str("(pp.\u{a0}3623-3643)."))
+assert(pp[1].text == "(pp.\u{a0}" and pp[2].content[1].text == "3623\u{2013}3643" and pp[3].text == ").",
+  "A range after \"pp.\" and a no-break space must keep both, and its closing bracket")
+assert(page_range(pandoc.Str("2026-11")) == nil, "A pair whose first number is larger, such as a date, must be left alone")
+assert(page_range(pandoc.Str("j.1468-2958.2009")) == nil, "Text that is not a bare range must be left alone")
+assert(page_range(pandoc.Str("ISBN978-1000")) == nil, "A range glued to other text must be left alone")
+print("note page ranges ok")

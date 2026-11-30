@@ -31,7 +31,7 @@ I build AI systems that know when they are unsure, from the dataset to the deplo
 
 I'm finishing an M.S. in Psychology: Data Science in Human Behavior at UW–Madison (expected December 2026). My capstone, **Digital-Mailroom**, is with American Family Insurance and asks a practical question: how do you cut the cost of AI inference while reading documents better, not worse? My part is the engineering: a pipeline that routes each document to the cheapest step that can handle it, and the scoring that shows whether the routing works.
 
-## Featured Projects
+## Featured projects
 
 ::: {.cards}
 ::: {.card cover="digital-mailroom"}
@@ -50,7 +50,7 @@ A ModernBERT classifier that calibrates its own confidence, answers the easy doc
 
 ::: {.card cover="neuron-atlas"}
 ### [Neuron Atlas](projects/neuron-atlas.qmd)
-[Mechanistic interpretability · live browser model]{.kicker}
+[Interpretability · live browser model]{.kicker}
 
 Explore and steer all 8,192 neurons of TinyStories-8M in the browser, with random-direction controls and replayable findings. Larger Qwen studies are recorded offline.
 :::

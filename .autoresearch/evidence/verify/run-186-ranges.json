@@ -1,0 +1,1963 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-186-ranges",
+ "created": "2026-11-30T18:02:37.149Z",
+ "commit": "8a18654d526cbc4cc2d7add2edec0735b2a8287c",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v880",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-186-ranges",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "projects/natd/report.html",
+  "--widths",
+  "320,414,430,768,1280",
+  "--themes",
+  "light",
+  "--engines",
+  "chromium,firefox,webkit",
+  "--measure",
+  "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()",
+  "--expect",
+  "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+  "--expect",
+  "errors count == 0",
+  "--expect",
+  "overflow max == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/natd/report.html"
+  ],
+  "widths": [
+   320,
+   414,
+   430,
+   768,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light"
+  ],
+  "engines": [
+   "chromium",
+   "firefox",
+   "webkit"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/ec9aa008e47484e596bab0a93d3afcba5c1890bb/docs",
+   "url": null,
+   "rev": "ec9aa008e47484e596bab0a93d3afcba5c1890bb",
+   "documents": {
+    "/resume/projects/natd/report.html": "3aee3ca4d36a39cd5177d94e021a205a7c43c2a86742c58fce8635c9e923ccdb",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=97ab7d9c8a": "97ab7d9c8a913f63ae3719e9c7cf128dd9185ae5773b44e01cf572fef4e6f191",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/natd/report.html": "a1c626146bfd203177dd74030e4034d2945344ad71a216aacad02aaa8599072b",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=8639539bfa": "8639539bfa648b601c2d3cd15d853a620b24610a023d47544279670f48bdce6d",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43941/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      4
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 4,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "414",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43941/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 414,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "430",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43941/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 430,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "768",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43941/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43941/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43941/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "414",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43941/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 414,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "430",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43941/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 430,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "768",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43941/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43941/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43941/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "414",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43941/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 414,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "430",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43941/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 430,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "768",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43941/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43941/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:41187/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "414",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:41187/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 414,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "430",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:41187/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 430,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "768",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:41187/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:41187/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:41187/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "414",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:41187/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 414,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "430",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:41187/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 430,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "768",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:41187/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:41187/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:41187/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "414",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:41187/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 414,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "430",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:41187/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 430,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "768",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:41187/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:41187/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const re = /(\\d+)[-–](\\d+)/g; let n = 0; const fn = document.querySelector('.footnotes'); if (!fn) return -1;  const w = document.createTreeWalker(fn, NodeFilter.SHOW_TEXT);  while (w.nextNode()) { const t = w.currentNode; if (t.parentElement.closest('a')) continue; re.lastIndex = 0; let m;    while ((m = re.exec(t.data))) { if (+m[1] >= +m[2]) continue; const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);      if (new Set([...r.getClientRects()].map(x => Math.round(x.top))).size > 1) n++; } }  return n; })() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 15,
+  "expectations": 45,
+  "failed": 0,
+  "before_failed": 10,
+  "ok": true
+ }
+}
