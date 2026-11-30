@@ -307,7 +307,11 @@ assert_eq(Div({ classes = { "note" }, attributes = {}, content = {} }), nil, "ot
 
 local compact = CHARTS.render({ kind = "bars", label = "Job", value = "Speedup", ["plot-width"] = "320" }, MAPRED)
 assert(compact:find('<svg viewBox="0 0 320 ', 1, true), "compact bar geometry uses the requested width")
-for _, hitbox in ipairs(spans(compact)) do assert(hitbox[3] <= 320, "compact hit box stays inside its viewBox") end
+-- Row bands follow the requested width, reaching the 5-unit ring margin past each side.
+for _, hitbox in ipairs(spans(compact)) do
+  assert_eq(hitbox[1], -5, "compact row band starts one ring margin left of the drawing")
+  assert_eq(hitbox[3], 325, "compact row band ends one ring margin past its 320-unit viewBox")
+end
 fails("plot-width requires bars", { kind = "bars", label = "Job", value = "Speedup", ["plot-width"] = "200" }, MAPRED)
 
 -- An estimate and its confidence interval are different from two endpoints.
@@ -375,7 +379,8 @@ for _, chart in ipairs(PHONE) do
   local s = spans(chart.svg)
   for i = 1, #s do
     local A = s[i]
-    assert(A[1] >= -0.01 and A[3] <= 256.01, chart.kind .. ": phone hit area inside the drawing")
+    -- Row bands may reach the 5-unit ring margin past each side (room styles.css gives .chart-body).
+    assert(A[1] >= -5.01 and A[3] <= 261.01, chart.kind .. ": phone hit area inside the drawing and its ring margin")
     for j = i + 1, #s do
       local B = s[j]
       local overlap = math.min(A[3], B[3]) - math.max(A[1], B[1]) > 0.11 and math.min(A[4], B[4]) - math.max(A[2], B[2]) > 0.11

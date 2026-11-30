@@ -1109,7 +1109,9 @@ a.chip:focus-visible {
 .chart-legend .key.c2 { background: var(--chart-2); }
 .chart-legend .key.c1s { box-sizing: border-box; background: transparent; border: 2px solid var(--chart-1); }
 .chart-dumbbell .chart-legend .key { border-radius: 50%; }
-.chart-body { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+/* Inline room (offset by the margin, so the drawing stays put) for row bands that reach past the
+   drawing's edges (RING in scripts/filters/charts.lua): their focus ring clears an edge-flush label. */
+.chart-body { overflow-x: auto; -webkit-overflow-scrolling: touch; padding-inline: 8px; margin-inline: -8px; }
 .chart svg { display: block; width: 100%; min-width: 640px; height: auto; overflow: visible; font-family: var(--sans); font-size: 13px; }
 /* The phone drawing (swapped in by site.js) fits its column and never needs the scroll hint. */
 .chart svg.chart-narrow { min-width: 0; max-width: 460px; }

@@ -118,6 +118,9 @@ local BAND = 40        -- row height (also the hit-area height)
 local BAR = 20         -- bar thickness (dataviz cap is 24)
 local R = 5            -- dot radius (8px minimum diameter)
 local LABEL_ROOM = 64  -- plot inset that keeps a value label left of the data clear of row labels
+local RING = 5         -- a full-width row band reaches this far past each side of the drawing, so its
+                       -- focus ring clears a row label set flush against the edge (styles.css gives
+                       -- .chart-body the room to show it)
 
 -- A chart is drawn twice: the wide layout above, and a 256-unit layout for phones
 -- in which each row label sits on its own line above its marks, so the whole plot
@@ -225,6 +228,11 @@ end
 --- Return SVG text for a row label, right-aligned in the gutter and centered on cy.
 -- Labels wrap to at most two lines. The gutter defaults to GUTTER when omitted;
 -- cy and gutter are in SVG viewBox units.
+--- The hit band of a whole row, widened by RING on each side.
+local function row_hit(y, width, h)
+  return hit(-RING, y, width + 2 * RING, h)
+end
+
 local function row_label(label, cy, gutter, y)
   if NARROW.stack > 0 then
     -- Phone layout: one line above the marks, starting at the left edge.
@@ -378,7 +386,7 @@ function DRAW.bars(spec, rows)
     local vx = sx(v)
     local tip = v >= 0 and text("val", vx + 6, by + BAND / 2 + 4.5, "start", value_text)
       or text("val", vx - 6, by + BAND / 2 + 4.5, "end", value_text)
-    out[#out + 1] = mark(value_text, label, hit(0, y, width, band) .. row_label(row[spec.label], by + BAND / 2, gutter, y)
+    out[#out + 1] = mark(value_text, label, row_hit(y, width, band) .. row_label(row[spec.label], by + BAND / 2, gutter, y)
       .. bar_path(color, sx(math.max(lo, 0)), vx, by + (BAND - BAR) / 2) .. tip, i)
   end
   return out, bottom + 28, legend, function(i) return i end
@@ -416,7 +424,7 @@ function DRAW.dumbbell(spec, rows)
     local cy = y + stack + BAND / 2
     local fx, tx = sx(a[i]), sx(b[i])
     out[#out + 1] = mark(M.fmt(a[i], spec.unit) .. " → " .. M.fmt(b[i], spec.unit), row[spec.label],
-      hit(0, y, width, band) .. row_label(row[spec.label], cy, nil, y)
+      row_hit(y, width, band) .. row_label(row[spec.label], cy, nil, y)
       .. line("link", fx, cy, tx, cy, PAINT.muted) .. dot("c1s", fx, cy) .. dot("c1", tx, cy)
       .. (tx >= fx and text("val", tx + 10, cy + 4.5, "start", M.fmt(b[i], spec.unit))
         or text("val", tx - 10, cy + 4.5, "end", M.fmt(b[i], spec.unit))), i)
@@ -541,7 +549,7 @@ function DRAW.interval(spec, rows)
     -- the source cells in column order without an extra numeric confidence label.
     local tip = M.fmt(means[i], spec.unit, true) .. "; " .. M.fmt(lows[i], spec.unit, true) .. " to " .. M.fmt(highs[i], spec.unit, true)
     out[#out + 1] = mark(tip, row[spec.label] .. " (mean and " .. (spec["interval-label"] or "interval") .. ")",
-      hit(0, top + (i - 1) * band, width, i == #rows and 80 or band) .. category
+      row_hit(top + (i - 1) * band, width, i == #rows and 80 or band) .. category
       .. line("interval-range c1", lx, cy, hx, cy, PAINT.c1)
       .. line("interval-cap c1", lx, cy - 7, lx, cy + 7, PAINT.c1)
       .. line("interval-cap c1", hx, cy - 7, hx, cy + 7, PAINT.c1)
