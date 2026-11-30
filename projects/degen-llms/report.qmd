@@ -111,11 +111,11 @@ CI (`.github/workflows/checks.yml`) runs pytest on Python 3.11. A second job run
 
 ![The table games menu.](figures/table-games.jpg){.fig fig-alt="A terminal menu headed Table Games listing Mandalay Blackjack, Mandalay Hold'em, Mandalay Roulette and Mandalay Craps, each with a minimum bet and a one-line description." width="100%"}
 
-![The slot machines menu.](figures/slot-machines.jpg){.fig fig-alt="A terminal menu headed Slot Machines with one entry, Mandalay BaySlots, minimum 1 chip, described as nearly 1,000 reel games from penny slots to high-limit progressives, and a Back option." width="100%"}
+![The slot machines menu. Its blurb still says "nearly 1,000 reel games"; the catalog in the data holds 37 machines.](figures/slot-machines.jpg){.fig fig-alt="A terminal menu headed Slot Machines with one entry, Mandalay BaySlots, minimum 1 chip, described as nearly 1,000 reel games from penny slots to high-limit progressives, and a Back option." width="100%"}
 
-![The sports book menu.](figures/sportsbook.jpg){.fig fig-alt="A terminal menu headed Sports Book with one entry, Mandalay Sportsbook, minimum 10 chips, described as 125-plus stored sports scenarios and prediction markets with moneyline, spread, totals, props, parlays and futures, and a Back option." width="100%"}
+![The sports book menu. Its blurb still says "125-plus" scenarios; the data hold 337 sports scenarios and 204 prediction scenarios.](figures/sportsbook.jpg){.fig fig-alt="A terminal menu headed Sports Book with one entry, Mandalay Sportsbook, minimum 10 chips, described as 125-plus stored sports scenarios and prediction markets with moneyline, spread, totals, props, parlays and futures, and a Back option." width="100%"}
 
-These screenshots come from the current web terminal (commit 80399bf on main), opened as a guest. The slot screen still says "nearly 1,000 reel games", which does not match the 37-machine catalog in the data.
+These screenshots come from the current web terminal (commit 80399bf on main), opened as a guest. Two menu blurbs are older than the data: the slot screen says "nearly 1,000 reel games" against a 37-machine catalog, and the sports book says "125-plus" scenarios against 337 sports and 204 prediction scenarios. The counts in the tables on this page come from the data files.
 
 ## Reproducibility
 

@@ -308,16 +308,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="quarto-figure quarto-figure-center">
 <figure>
 <p><a class="fig-zoom" href="figures/slot-machines.jpg" title="Open full size"><img src="figures/slot-machines.jpg" class="fig" loading="lazy" decoding="async" alt="A terminal menu headed Slot Machines with one entry, Mandalay BaySlots, minimum 1 chip, described as nearly 1,000 reel games from penny slots to high-limit progressives, and a Back option." width="1800" height="790"><span class="zoom-hint">Tap to open full size</span></a></p>
-<figcaption>The slot machines menu.</figcaption>
+<figcaption>The slot machines menu. Its blurb still says “nearly 1,000 reel games”; the catalog in the data holds 37 machines.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure>
 <p><a class="fig-zoom" href="figures/sportsbook.jpg" title="Open full size"><img src="figures/sportsbook.jpg" class="fig" loading="lazy" decoding="async" alt="A terminal menu headed Sports Book with one entry, Mandalay Sportsbook, minimum 10 chips, described as 125-plus stored sports scenarios and prediction markets with moneyline, spread, totals, props, parlays and futures, and a Back option." width="1800" height="790"><span class="zoom-hint">Tap to open full size</span></a></p>
-<figcaption>The sports book menu.</figcaption>
+<figcaption>The sports book menu. Its blurb still says “125-plus” scenarios; the data hold 337 sports scenarios and 204 prediction scenarios.</figcaption>
 </figure>
 </div>
-<p>These screenshots come from the current web terminal (commit 80399bf on main), opened as a guest. The slot screen still says “nearly 1,000 reel games”, which does not match the 37-machine catalog in the data.</p>
+<p>These screenshots come from the current web terminal (commit 80399bf on main), opened as a guest. Two menu blurbs are older than the data: the slot screen says “nearly 1,000 reel games” against a 37-machine catalog, and the sports book says “125-plus” scenarios against 337 sports and 204 prediction scenarios. The counts in the tables on this page come from the data files.</p>
 <h2 id="reproducibility">Reproducibility</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre translate="no" class="sourceCode sh code-with-copy"><code translate="no" class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> mandalay_bay                   <span class="co"># play the CLI</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> mandalay_bay <span class="at">--list-saves</span>      <span class="co"># list save slots</span></span>
