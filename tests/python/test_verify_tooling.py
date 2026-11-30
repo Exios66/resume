@@ -198,3 +198,43 @@ def test_verify_refuses_a_before_build_that_crashed_and_keeps_every_measure_and_
     files = [shot["file"] for shot in after_case["shots"]]
     assert len(files) == 2 and len(set(files)) == 2
     assert all((ROOT / f).is_file() for f in files)
+
+
+def test_keep_is_refused_when_a_listed_capture_is_missing(tmp_path):
+    """hc.sh log keep, end to end in a scratch repository: the strict evidence check blocks a keep whose record lists a
+    capture that nobody can open, and the same keep goes through once the capture is back."""
+    hill = tmp_path / "scripts/hillclimb"
+    hill.mkdir(parents=True)
+    for name in ("hc.sh", "ledger.py", "evidence_check.py"):
+        (hill / name).write_bytes((ROOT / "scripts/hillclimb" / name).read_bytes())
+    git = lambda *a: subprocess.run(["git", "-c", "user.email=t@example.com", "-c", "user.name=t", *a], cwd=tmp_path,
+                                    capture_output=True, text=True, check=True).stdout.strip()
+    git("init", "-q")
+    for text in ("one", "two"):
+        (tmp_path / "a.txt").write_text(text)
+        git("add", "-A")
+        git("commit", "-qm", f"experiment: {text}")
+    subprocess.run(["python3", str(hill / "ledger.py"), "segment", "test"], cwd=tmp_path, capture_output=True, check=True)
+    (tmp_path / "run.log").write_text("METRIC polish_defects=0\nMETRIC experience_gaps=5\n")
+    baseline = subprocess.run(["bash", str(hill / "hc.sh"), "log", "keep", "baseline", "{}"], cwd=tmp_path,
+                              capture_output=True, text=True)
+    assert baseline.returncode == 0, baseline.stdout + baseline.stderr  # a segment's first run needs no evidence
+    run = subprocess.run(["python3", str(hill / "ledger.py"), "next"], cwd=tmp_path, capture_output=True, text=True).stdout.strip()
+    short = git("rev-parse", "--short=7", "HEAD")
+    (tmp_path / "checks.ok").write_text(short + "\n")
+    capture = tmp_path / "capture.png"
+    capture.write_bytes(b"phone pixels")
+    (tmp_path / ".hillclimb-evidence").mkdir()
+    (tmp_path / f".hillclimb-evidence/run-{run}.md").write_text(
+        f"# Evidence for run {run}\n\n- Commit: `{short} experiment: two` (parent `x`)\n"
+        f"- Command: `bash autoresearch.checks.sh` on `{short}`\n- Reviewer notes: looked at it\n"
+        f"- `capture.png` sha256 {hashlib.sha256(b'phone pixels').hexdigest()}\n")
+    keep = lambda: subprocess.run(["bash", str(hill / "hc.sh"), "log", "keep", "a test keep", '{"hypothesis": "h"}'],
+                                  cwd=tmp_path, capture_output=True, text=True)
+    capture.unlink()
+    refused = keep()
+    assert refused.returncode == 1
+    assert "capture.png is not on this machine" in refused.stdout and "REFUSED" in refused.stdout
+    capture.write_bytes(b"phone pixels")
+    kept = keep()
+    assert kept.returncode == 0, kept.stdout + kept.stderr

@@ -250,7 +250,7 @@ for line in open(sys.argv[1]):
       # A failed browser verification, or an artefact changed since the record was written, blocks the keep.
       # Strict: everything the record cites must be on disk now, so a keep never rests on an unchecked artefact.
       python3 "$HERE/evidence_check.py" "$run" --strict >/dev/null || {
-        python3 "$HERE/evidence_check.py" "$run" --strict | grep -E "FAIL"
+        python3 "$HERE/evidence_check.py" "$run" --strict | grep -E "FAIL" || true  # pipefail must not skip the REFUSED line
         echo "REFUSED: the evidence for run $run does not hold (see FAIL lines). Fix it, or log the run as discard."; exit 1; }
     fi
     if [ "$status" = keep ] && [ -f findings.tsv ]; then cp findings.tsv findings.best.tsv; fi
