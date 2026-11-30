@@ -352,6 +352,24 @@ for _, bounds in ipairs({ { min = "-0.38", max = "0.16" }, { min = "-0.38" }, { 
   end
 end
 
+-- An authored end near the last nice tick replaces it, so their labels never collide.
+do
+  local svg = CHARTS.render({ kind = "interval", label = "Comparison", value = "Mean", lower = "Low", upper = "High",
+    min = "-10", max = "25" }, rows_of({ "Comparison", "Mean", "Low", "High" }, { { "Gap", "13.3", "6.3", "20.3" } }))
+  assert(not svg:find(">20<", 1, true) and svg:find(">25<", 1, true), "authored end 25 replaces the nearby 20 tick")
+end
+
+-- The zero line breaks around a later row's label that would reach it, and stays whole otherwise.
+do
+  local long = rows_of({ "Comparison", "Mean", "Low", "High" }, {
+    { "Helpful personas, 7 sessions", "12.3", "6.5", "18.1" },
+    { "Deceitful personas, 11 sessions", "-1", "-6", "4" },
+    { "Gap, helpful minus deceitful", "13.3", "6.3", "20.3" } })
+  local spec = { kind = "interval", label = "Comparison", value = "Mean", lower = "Low", upper = "High", min = "-10", max = "30" }
+  assert_eq(count(CHARTS.render(spec, long), '<line class="ref"'), 3, "zero line breaks around two long labels")
+  local short = rows_of({ "Comparison", "Mean", "Low", "High" }, { { "A", "1", "0", "2" }, { "B", "-1", "-2", "0" } })
+  assert_eq(count(CHARTS.render(spec, short), '<line class="ref"'), 1, "short labels leave the zero line whole")
+end
 
 local zero_interval = rows_of({ "Comparison", "Mean", "Low", "High" }, { { "No difference", "0", "0", "0" } })
 assert(CHARTS.render({ kind = "interval", label = "Comparison", value = "Mean", lower = "Low", upper = "High" }, zero_interval),
@@ -409,6 +427,33 @@ do
       assert(x < zero, "signed phone negative tip stays to the left of zero")
     end
   end
+end
+
+-- Error bars: lower/upper columns draw a whisker with caps on each bar, the value label clears
+-- the whisker's far end, and the interval joins each mark's accessible name.
+do
+  local ARC = rows_of({ "Version", "Accuracy", "Lo", "Hi" }, {
+    { "v1", "80.1%", "73.2%", "85.6%" }, { "v11.8", "99.4%", "96.5%", "99.9%" } })
+  local spec = { kind = "bars", title = "Accuracy", label = "Version", value = "Accuracy", lower = "Lo", upper = "Hi",
+    unit = "%", min = "0", max = "100", ["interval-label"] = "95% interval" }
+  local svg = CHARTS.render(spec, ARC)
+  local wide = svg:match('^(.-)<template') or svg
+  assert_eq(count(wide, '<line class="whisker"'), 6, "one whisker and two caps per bar")
+  local m = marks(wide)
+  local v1 = m["v1"]
+  assert(v1:find('aria-label="v1: 80.1%; 95% interval 73.2% to 85.6%"', 1, true), "interval in the accessible name")
+  local wx = {}
+  for x1, x2 in v1:gmatch('<line class="whisker" x1="([%d%.]+)" y1="[%d%.]+" x2="([%d%.]+)"') do
+    wx[#wx + 1] = { tonumber(x1), tonumber(x2) }
+  end
+  local _, bar_end = bar_x(v1)
+  assert(wx[1][1] < bar_end and wx[1][2] > bar_end, "whisker spans the bar's end")
+  local vx = tonumber(v1:match('<text class="val" x="([%d%.]+)"'))
+  assert(vx >= wx[1][2] + 6, "value label starts past the whisker")
+  assert(PHONE[#PHONE].svg:find('<line class="whisker"', 1, true), "phone drawing keeps the whiskers")
+  fails("error bars need both lower and upper columns", { kind = "bars", label = "Version", value = "Accuracy", lower = "Lo" }, ARC)
+  fails("error bar on row 2 must contain its value", spec,
+    rows_of({ "Version", "Accuracy", "Lo", "Hi" }, { { "a", "50" , "40", "60" }, { "b", "70", "72", "80" } }))
 end
 
 print("chart unit tests passed")

@@ -332,22 +332,48 @@ end
 --- Draw horizontal bars and their labels from the selected table columns.
 -- @param spec table Chart attributes, including label and value column names;
 --   optional series, min, max, ref, ref-label, unit and signed control the display.
+--   Optional lower and upper name interval columns; each row then gets an error-bar
+--   whisker, and interval-label names the interval in each mark's accessible name.
 -- @param rows table Rows mapping column names to cell text.
 -- @return table, number, table, function SVG fragments, height in viewBox units,
 --   legend names in series order, and an identity function for row indices.
 -- Raises an error for missing columns or numeric values, more than two series,
--- or a positive minimum. Other errors from invalid attributes propagate.
+-- a positive minimum, or an interval that does not contain its value. Other errors from
+-- invalid attributes propagate.
 function DRAW.bars(spec, rows)
   local stack = NARROW.stack
   local width = stack > 0 and NARROW_W or tonumber(spec["plot-width"]) or W
   local band = BAND + stack
   column(spec, rows, spec.label); column(spec, rows, spec.value)
   local vals = values(spec, rows, spec.value)
+  local lows, highs
+  if spec.lower or spec.upper then
+    if not (spec.lower and spec.upper) then fail(spec, "error bars need both lower and upper columns") end
+    column(spec, rows, spec.lower); column(spec, rows, spec.upper)
+    lows, highs = values(spec, rows, spec.lower), values(spec, rows, spec.upper)
+    for i = 1, #rows do
+      if lows[i] > vals[i] or vals[i] > highs[i] then fail(spec, "error bar on row " .. i .. " must contain its value") end
+    end
+  end
   local color_of, legend = series_colors(spec, rows)
   if tonumber(spec.min) and tonumber(spec.min) > 0 then
     fail(spec, "a bar chart must start at zero (min=\"" .. spec.min .. "\")")
   end
-  local lo, hi, ticks = domain(spec, vals, true)
+  local extent = {}
+  for i, v in ipairs(vals) do
+    extent[#extent + 1] = v
+    if lows then extent[#extent + 1] = lows[i]; extent[#extent + 1] = highs[i] end
+  end
+  local lo, hi, ticks = domain(spec, extent, true)
+  if lows and (lo > math.min(table.unpack(extent)) + 1e-9 or hi < math.max(table.unpack(extent)) - 1e-9) then
+    fail(spec, "the axis must include every error-bar bound")
+  end
+  -- A value label sits past the bar's end, or past its whisker when it has one.
+  local function label_x(i, sx)
+    local v = vals[i]
+    if v >= 0 then return math.max(sx(v), lows and sx(highs[i]) or -math.huge) + 6 end
+    return math.min(sx(v), lows and sx(lows[i]) or math.huge) - 6
+  end
   local top = spec.ref and 26 or 10
   local bottom = top + #rows * band
   -- Short category names should not spend 190px on an empty label gutter.
@@ -370,8 +396,8 @@ function DRAW.bars(spec, rows)
     local spans = {}
     for i, v in ipairs(vals) do
       local width = utf8.len(M.fmt(v, spec.unit, signed)) * 7.5
-      local vx = sx(v)
-      spans[i] = { v >= 0 and vx + 6 or vx - 6 - width, v >= 0 and vx + 6 + width or vx - 6 }
+      local lx = label_x(i, sx)
+      spans[i] = { v >= 0 and lx or lx - width, v >= 0 and lx + width or lx }
     end
     local names = {}
     for i, row in ipairs(rows) do names[i] = row[spec.label] end
@@ -384,10 +410,19 @@ function DRAW.bars(spec, rows)
     local label = row[spec.label] .. (spec.series and (" · " .. row[spec.series]) or "")
     local value_text = M.fmt(v, spec.unit, signed)
     local vx = sx(v)
-    local tip = v >= 0 and text("val", vx + 6, by + BAND / 2 + 4.5, "start", value_text)
-      or text("val", vx - 6, by + BAND / 2 + 4.5, "end", value_text)
-    out[#out + 1] = mark(value_text, label, row_hit(y, width, band) .. row_label(row[spec.label], by + BAND / 2, gutter, y)
-      .. bar_path(color, sx(math.max(lo, 0)), vx, by + (BAND - BAR) / 2) .. tip, i)
+    local lx = label_x(i, sx)
+    local tip = v >= 0 and text("val", lx, by + BAND / 2 + 4.5, "start", value_text)
+      or text("val", lx, by + BAND / 2 + 4.5, "end", value_text)
+    local whisker, tip_value = "", value_text
+    if lows then
+      local cy, x0, x1 = by + BAND / 2, sx(lows[i]), sx(highs[i])
+      whisker = line("whisker", x0, cy, x1, cy, PAINT.muted)
+        .. line("whisker", x0, cy - 6, x0, cy + 6, PAINT.muted) .. line("whisker", x1, cy - 6, x1, cy + 6, PAINT.muted)
+      tip_value = value_text .. "; " .. (spec["interval-label"] or "interval") .. " "
+        .. M.fmt(lows[i], spec.unit, signed) .. " to " .. M.fmt(highs[i], spec.unit, signed)
+    end
+    out[#out + 1] = mark(tip_value, label, row_hit(y, width, band) .. row_label(row[spec.label], by + BAND / 2, gutter, y)
+      .. bar_path(color, sx(math.max(lo, 0)), vx, by + (BAND - BAR) / 2) .. whisker .. tip, i)
   end
   return out, bottom + 28, legend, function(i) return i end
 end
@@ -530,15 +565,32 @@ function DRAW.interval(spec, rows)
   if spec.min then ticks[1] = requested_lo end
   if spec.max then
     while #ticks > 1 and ticks[#ticks] > requested_hi + 1e-9 do ticks[#ticks] = nil end
-    if ticks[#ticks] < requested_hi - 1e-9 then ticks[#ticks + 1] = requested_hi end
+    if ticks[#ticks] < requested_hi - 1e-9 then
+      -- An authored end close to the last nice tick replaces it, so the two labels cannot collide.
+      local step = #ticks > 1 and ticks[2] - ticks[1] or 0
+      if #ticks > 1 and requested_hi - ticks[#ticks] < step * 0.6 and ticks[#ticks] ~= 0 then ticks[#ticks] = nil end
+      ticks[#ticks + 1] = requested_hi
+    end
   end
   lo, hi = ticks[1], ticks[#ticks]
   local top, band, width = 70, 120, 320
   local bottom = top + (#rows - 1) * band + 80
   local sx = linear(lo, hi, 44, width - 24)
-  local out = { x_axis(ticks, sx, top, bottom, spec.unit),
-    line("ref", sx(0), top - 8, sx(0), bottom, PAINT.muted),
-    text("ref-label", sx(0), top - 12, "middle", "no change") }
+  -- The zero line breaks around any row label long enough to reach it.
+  local zx, ref, from = sx(0), {}, top - 8
+  for i = 2, #rows do
+    local labels = M.wrap_label(rows[i][spec.label], 26)
+    local reach = 0
+    for _, l in ipairs(labels) do reach = math.max(reach, utf8.len(l) * 7.5) end
+    if reach > zx - 6 then
+      local first = top + (i - 1) * band - 48
+      ref[#ref + 1] = line("ref", zx, from, zx, first - 18, PAINT.muted)
+      from = first + (labels[2] and 16 or 0) + 8
+    end
+  end
+  ref[#ref + 1] = line("ref", zx, from, zx, bottom, PAINT.muted)
+  local out = { x_axis(ticks, sx, top, bottom, spec.unit), table.concat(ref),
+    text("ref-label", zx, top - 12, "middle", "no change") }
   for i, row in ipairs(rows) do
     local cy = top + (i - 1) * band + 32
     local lx, mx, hx = sx(lows[i]), sx(means[i]), sx(highs[i])

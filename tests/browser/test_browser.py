@@ -552,7 +552,8 @@ def test_chart_tooltip_hover_and_keyboard(site):
         expect(tip).to_contain_text("Athena")
         page.mouse.move(0, 0)
         expect(tip).to_be_hidden()
-        last = page.locator(".chart .mark").last
+        # The persona chart's last bar (Scarlet); the page's later interval chart has its own marks.
+        last = page.locator(".chart").first.locator(".mark").last
         last.focus()
         expect(tip).to_be_visible()
         expect(tip).to_contain_text("−3.6 pts")
@@ -974,12 +975,14 @@ def test_chart_evidence_linking_uses_every_source_row(site, width, theme):
     try:
         for path in CHART_PAGES:
             page.goto(base + path)
-            for figure in page.locator("figure.chart").all():
+            figures = page.locator("figure.chart").all()
+            # Every figure is closed until the reader selects something: only the hint shows, no
+            # row is pre-selected, and nothing in the chart or table is marked as linked. Checked
+            # on the fresh page, because the relayouts below can slide a later table under the
+            # test's resting pointer, which then selects its row as a real hover would.
+            for figure in figures:
                 table = page.locator(figure.locator(".chart-tools a").get_attribute("href"))
-                rows = table.locator("tbody tr")
                 readout = figure.locator(".chart-readout")
-                # Closed until the reader selects something: only the hint shows, no row is
-                # pre-selected, and nothing in the chart or table is marked as linked.
                 expect(readout).to_be_visible()
                 expect(readout).to_have_class(re.compile(r"\bis-idle\b"))
                 expect(readout.locator(".chart-readout-hint")).to_be_visible()
@@ -988,6 +991,10 @@ def test_chart_evidence_linking_uses_every_source_row(site, width, theme):
                 expect(readout.locator(".chart-readout-name")).to_be_hidden()
                 assert figure.locator(".mark.is-linked").count() == 0
                 assert table.locator("tr.is-linked").count() == 0
+            for figure in figures:
+                table = page.locator(figure.locator(".chart-tools a").get_attribute("href"))
+                rows = table.locator("tbody tr")
+                readout = figure.locator(".chart-readout")
                 for mark in figure.locator(".mark").all():
                     index = int(mark.get_attribute("data-source-row")) - 1
                     row = rows.nth(index)

@@ -1134,6 +1134,8 @@ a.chip:focus-visible {
 .chart .zero { stroke: var(--muted); stroke-width: 1; }
 .chart .ref { stroke: var(--muted); stroke-width: 1.5; }
 .chart .link { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
+/* Error bars draw in text ink, so they read over a bar fill and past its end in both themes. */
+.chart .whisker { stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; }
 .chart :is(.bar, .dot).c1 { fill: var(--chart-1); }
 .chart :is(.bar, .dot).c2 { fill: var(--chart-2); }
 .chart .line.c1 { fill: none; stroke: var(--chart-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
@@ -1307,7 +1309,7 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
 .chart .interval-range.c1, .chart .interval-cap.c1 { stroke: var(--chart-1); stroke-width: 2; }
 .chart-interval .ref { stroke-dasharray: 4 4; }
 @media (forced-colors: active) {
-  .chart .interval-range.c1, .chart .interval-cap.c1 { stroke: CanvasText; }
+  .chart .interval-range.c1, .chart .interval-cap.c1, .chart .whisker { stroke: CanvasText; }
 }
 
 /* This compact interval fits normal phone widths; retain a cue only at 320px. */
