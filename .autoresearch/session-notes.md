@@ -419,6 +419,7 @@ Learnings:
 | 178 | content | keep: RVL cost tile shows `≈$0.0004` with a small closed-up approx sign (like a unit) and tiles get 10px side padding at ≤360px, so the value keeps one line at 320–1440; new browser test fails before, passes after |
 | 179 | weight | keep: post-render drops Quarto's dead Tabby setup loop from the after-body script on pages with no tabset (all 43), ~65 B gz per page; copy button verified |
 | 180 | colour | keep: forced colours: second series (bars and dots) outlined, legend keys drawn in system colours, so two-series charts keep their key; the old forced bar rule lost on specificity; new test fails on main, passes |
+| 181 | weight | keep: Newsreader weight axis cut to 400–600 (opsz kept): 132 kB to 92 kB on every page; 0 of 1,388 serif element heights changed across 42 pages x 4 widths |
 
 Review fix 0867a31 (not a run): post-render pruning edits only Quarto's after-body script; Tippy calls counted after removing only Quarto's helper; data-original-href in any case or quoting. Docs unchanged; gate 405 passed.
 

@@ -149,3 +149,4 @@ Tag open items with `#area/<name>` so `hc.sh next` counts them (areas: weight fo
 - [ ] Résumé contact pills 28px tall, 6px apart (tap_near_miss 4): owner design call #area/touch
 - [x] Quarto after-body script: the tabset loop was dead on every page. Done in run 179 (dropped where no panel-tabset; ~65 B gz per page); clipboard setup is needed #area/weight
 - [ ] measure probe flags 3 NATD report footnotes (83 median, 96 max cpl in 14.4px notes on the body measure). Book convention sets notes smaller on the same measure and long DOIs inflate counts; judged acceptable, no change. #area/readability
+- [x] Forced-colours sweep (30 Nov, after run 180): all 42 pages, light and dark emulation. Remaining non-system SVG colours are the theme's own tokens; every essential text/stroke is >= 5.9:1 against Canvas. Only the accent box fill is 1.2:1, bounded by its 5.9:1 outline. No further change. #area/colour
