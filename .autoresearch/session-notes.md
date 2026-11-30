@@ -423,6 +423,7 @@ Learnings:
 | 182 | weight | keep: search key hint set in Inter 600, so the code font (21 kB) loads only on the 29 pages that show code (was 42) |
 | 183 | readability | keep: notes list capped at 40em (the body measure in em), NATD reference lines 67-96 -> 56-71 cpl; MapReduce M = 32 / R = 4 no-break |
 | 184 | type | keep: .card p, .explore-card and .degree on the 14.4px step (were 14.72 and 14.88); 31 blocks one line shorter, none longer; 17px for the 16.8px leads wrapped résumé titles, reverted |
+| 185 | readability | discard: en-dash no-wrap page ranges in NATD notes; the citation test pins the source notes byte-for-byte |
 
 Review fix 0867a31 (not a run): post-render pruning edits only Quarto's after-body script; Tippy calls counted after removing only Quarto's helper; data-original-href in any case or quoting. Docs unchanged; gate 405 passed.
 
