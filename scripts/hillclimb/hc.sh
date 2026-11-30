@@ -97,7 +97,7 @@ case "${1:-}" in
       check "Python $engine" ".venv/bin/python -c 'from playwright.sync_api import sync_playwright; p = sync_playwright().start(); b = p.$engine.launch(); b.close(); p.stop()'" ".venv/bin/python -m playwright install $engine"
     done
     check "built site in docs/" "[ -f docs/index.html ]" "run: hc.sh baseline"
-    check "browser verification runner (verify.cjs)" "node --check $HERE/verify.cjs && python3 $HERE/evidence_check.py --help >/dev/null; [ \$? -le 2 ]" "restore scripts/hillclimb/verify.cjs and evidence_check.py"
+    check "browser verification runner (verify.cjs)" "node --check $HERE/verify.cjs && python3 -c 'import ast, sys; ast.parse(open(sys.argv[1]).read())' $HERE/evidence_check.py" "restore scripts/hillclimb/verify.cjs and evidence_check.py"
     # Optional real-browser and real-device routes: reported, never required.
     info() { if eval "$2" >/dev/null 2>&1; then echo "info  $1: yes"; else echo "info  $1: no ($3)"; fi; }
     info "Google Chrome for --channel chrome" "node -e 'require(\"playwright\").chromium.launch({channel:\"chrome\"}).then(b=>b.close())'" "install Chrome to verify in the branded browser"
@@ -130,7 +130,9 @@ case "${1:-}" in
     [ $# -ge 4 ] && [ -f "$2" ] || { echo 'usage: hc.sh attest <file> "<device, OS, browser>" "<what you saw>"'; exit 2; }
     no_links "$3" "$4"
     run=$(ledger next); mkdir -p "$SHOTS" "$EVID"
-    dest="$SHOTS/run-$run-attest-$(basename "$2" | tr -c 'A-Za-z0-9._\n-' '_')"
+    file=$(basename "$2" | tr -c 'A-Za-z0-9._\n-' '_'); stem=${file%.*}; ext=${file#"$stem"}
+    dest="$SHOTS/run-$run-attest-$file"; n=1   # a second capture with the same name gets its own copy, never replaces one
+    while [ -e "$dest" ]; do n=$((n + 1)); dest="$SHOTS/run-$run-attest-$stem-$n$ext"; done
     cp "$2" "$dest"
     python3 - "$dest" "$3" "$4" "$(head_short)" >> "$EVID/run-$run.attest.jsonl" <<'PY'
 import hashlib, json, os, sys, time
@@ -246,8 +248,9 @@ for line in open(sys.argv[1]):
       grep -q "Reviewer notes: none given" "$EVID/run-$run.md" && {
         echo "REFUSED: evidence lacks your visual review notes. Re-run hc.sh evidence \"<what you saw>\"."; exit 1; }
       # A failed browser verification, or an artefact changed since the record was written, blocks the keep.
-      python3 "$HERE/evidence_check.py" "$run" >/dev/null || {
-        python3 "$HERE/evidence_check.py" "$run" | grep -E "FAIL"
+      # Strict: everything the record cites must be on disk now, so a keep never rests on an unchecked artefact.
+      python3 "$HERE/evidence_check.py" "$run" --strict >/dev/null || {
+        python3 "$HERE/evidence_check.py" "$run" --strict | grep -E "FAIL"
         echo "REFUSED: the evidence for run $run does not hold (see FAIL lines). Fix it, or log the run as discard."; exit 1; }
     fi
     if [ "$status" = keep ] && [ -f findings.tsv ]; then cp findings.tsv findings.best.tsv; fi

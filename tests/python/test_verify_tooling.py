@@ -88,7 +88,8 @@ def test_verify_proves_a_change_against_the_build_before_it(tmp_path):
                         "--expect", "errors count == 0", "--expect-fail-before", "--shots")
     assert result.returncode == 0, result.stdout + result.stderr
     record = json.loads((tmp_path / "records/claim.json").read_text())
-    assert record["summary"] == {"cases": 1, "expectations": 2, "failed": 0, "before_failed": 1, "ok": True}
+    assert record["summary"] == {"cases": 1, "expectations": 2, "failed": 0, "before_failed": 1, "before_crashed": 0,
+                                 "ok": True}
     after_case = next(c for c in record["cases"] if c["source"] == "after")
     assert after_case["browserVersion"] and after_case["viewport"]["width"] == 800
     shot = after_case["shots"][0]
@@ -136,3 +137,64 @@ def test_evidence_check_finds_a_kept_screenshot_in_the_tracked_archive(tmp_path,
     digest = hashlib.sha256(b"kept").hexdigest()
     write_record(tmp_path / "live", "9", f"- `.hillclimb-shots/run-9-zz-not-on-disk.png` sha256 {digest}\n")
     assert ("ok", ".hillclimb-shots/run-9-zz-not-on-disk.png sha256 matches") in checker.check_run("9", strict=True)
+
+
+def full_head() -> str:
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
+
+def committed_index_hash() -> str:
+    blob = subprocess.run(["git", "show", "HEAD:docs/index.html"], cwd=ROOT, capture_output=True).stdout
+    return hashlib.sha256(blob).hexdigest()
+
+
+def write_verify_record(tmp_path: Path, run: str, record: dict) -> None:
+    write_record(tmp_path / "live", run, f"- Command: `bash autoresearch.checks.sh` on `{head()}`\n")
+    (tmp_path / "live/verify").mkdir(exist_ok=True)
+    (tmp_path / f"live/verify/run-{run}-claim.json").write_text(json.dumps(
+        {"commit": full_head(), "dirty": False, "summary": {"ok": True, "failed": 0, "cases": 1, "expectations": 1},
+         "cases": [], **record}))
+
+
+def test_evidence_check_binds_served_documents_and_the_measured_build_to_the_commit(tmp_path, monkeypatch):
+    checker = load_checker()
+    monkeypatch.setattr(checker, "LIVE", tmp_path / "live")
+    monkeypatch.setattr(checker, "SNAP", tmp_path / "snap")
+    after = {"label": "after", "kind": "dir", "path": "docs", "rev": None}
+    write_verify_record(tmp_path, "11", {"sources": [{**after, "documents": {"/resume/index.html": committed_index_hash()}}]})
+    rows = checker.check_run("11", strict=True)
+    assert not [m for s, m in rows if s == "FAIL"] and any("match" in m and "docs/" in m for _, m in rows)
+    # A build edited after the commit, or a page the commit never had, does not count as the commit's build.
+    write_verify_record(tmp_path, "12", {"sources": [{**after, "documents": {
+        "/resume/index.html": "0" * 64, "/resume/not-a-page.html": "0" * 64}}]})
+    failures = [m for s, m in checker.check_run("12", strict=False) if s == "FAIL"]
+    assert any("2 of 2 document(s)" in m and "not in" in m for m in failures)
+    # A record taken on a dirty tree, or one that measured another revision's build, does not prove the commit.
+    write_verify_record(tmp_path, "13", {"dirty": True, "sources": [
+        {"label": "rev", "kind": "rev", "path": "x", "rev": "0" * 40, "documents": {}}]})
+    failures = [m for s, m in checker.check_run("13", strict=False) if s == "FAIL"]
+    assert any("uncommitted changes" in m for m in failures)
+    assert any("measured the build of 0000000" in m for m in failures)
+
+
+@needs_browser
+def test_verify_refuses_a_before_build_that_crashed_and_keeps_every_measure_and_shot(tmp_path):
+    items = "<ul>" + "<li>x</li>" * 450 + "</ul>"
+    before = site(tmp_path, "before", "word", "<div id=f>not a field</div>" + items)
+    after = site(tmp_path, "after", "word", "<input id=f>" + items)
+    steps = tmp_path / "steps.json"
+    steps.write_text(json.dumps([{"action": "shot"}, {"action": "fill", "selector": "#f", "text": "hi"},
+                                 {"action": "shot"}]))
+    result = run_verify(tmp_path, "--name", "crashy", "--before-docs", str(before), "--docs", str(after),
+                        "--widths", "800", "--themes", "light", "--steps", str(steps),
+                        "--expect", "text:li count == 450", "--expect-fail-before")
+    assert result.returncode == 1, result.stdout + result.stderr
+    record = json.loads((tmp_path / "records/crashy.json").read_text())
+    assert record["summary"]["before_crashed"] == 1 and record["summary"]["before_failed"] == 0
+    assert "crashed before the change" in record["summary"]["failed_reason"]
+    after_case = next(c for c in record["cases"] if c["source"] == "after")
+    measure = after_case["measures"]["text:li"]
+    assert len(measure["values"]) == 450 and len(measure["items"]) == 400 and measure["items_truncated"] == 50
+    files = [shot["file"] for shot in after_case["shots"]]
+    assert len(files) == 2 and len(set(files)) == 2
+    assert all((ROOT / f).is_file() for f in files)

@@ -176,8 +176,10 @@ function measureInPage(specs) {
         style: el => getComputedStyle(el).getPropertyValue(prop),
       }[kind];
       if (!pick) { out[spec] = { error: `unknown measure kind "${kind}"`, values: [] }; continue; }
-      const rows = els.slice(0, 400);
-      out[spec] = { values: rows.map(pick), items: rows.map(name) };
+      // Every match is measured, so an expectation sees them all; only the item names are capped, to keep
+      // the record readable. items_truncated says how many names were left out.
+      out[spec] = { values: els.map(pick), items: els.slice(0, 400).map(name) };
+      if (els.length > 400) out[spec].items_truncated = els.length - 400;
     } catch (e) { out[spec] = { error: String(e && e.message || e), values: [] }; }
   }
   return out;
@@ -272,7 +274,9 @@ async function runCase(page, c, o, specs, expects, docHashes) {
   const shots = [];
   const shot = async label => {
     fs.mkdirSync(SHOTS, { recursive: true });
-    const file = path.join(SHOTS, `${o.name}-${c.source}-${c.engine}-${c.page.replace(/\.html$/, '').replace(/\W+/g, '_')}-${c.view}-${c.theme}${label ? '-' + label : ''}.png`);
+    // A per-case sequence keeps two shots with the same label (or none) from overwriting each other.
+    const seq = String(shots.length + 1).padStart(2, '0');
+    const file = path.join(SHOTS, `${o.name}-${c.source}-${c.engine}-${c.page.replace(/\.html$/, '').replace(/\W+/g, '_')}-${c.view}-${c.theme}-${seq}${label ? '-' + label : ''}.png`);
     await page.screenshot({ path: file, fullPage: !!o.full });
     shots.push({ file: path.relative(ROOT, file), sha256: sha256(fs.readFileSync(file)) });
   };
@@ -390,8 +394,13 @@ async function runSource(source, o, specs, expects) {
   const after = casesOf(sources[sources.length - 1].label);
   record.summary = { cases: after.length, expectations: after.reduce((n, c) => n + c.expectations.length, 0), failed: fails(after) };
   if (sources.length > 1) {
-    record.summary.before_failed = fails(casesOf('before'));
-    if (o.expectFailBefore && record.summary.before_failed === 0)
+    // A crash before the change proves nothing about it, so only evaluated expectations count as failing before.
+    const before = casesOf('before');
+    record.summary.before_failed = fails(before.filter(c => !c.crash));
+    record.summary.before_crashed = before.filter(c => c.crash).length;
+    if (o.expectFailBefore && record.summary.before_crashed)
+      record.summary.failed_reason = `${record.summary.before_crashed} case(s) crashed before the change: fix the check so it runs on both builds`;
+    else if (o.expectFailBefore && record.summary.before_failed === 0)
       record.summary.failed_reason = 'no expectation failed before: the check does not tell the change apart';
   }
   record.summary.ok = record.summary.failed === 0 && !record.summary.failed_reason;

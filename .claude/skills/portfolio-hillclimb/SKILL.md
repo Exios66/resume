@@ -138,8 +138,10 @@ A keep is a claim that one change made the site better. `hc.sh log keep` refuses
    at least one `.hillclimb-shots/run-N-*.png` must exist, and you must have opened it.
 4. **Review notes are written.** `hc.sh evidence` without notes leaves "none given", and the keep is refused.
 5. **Claims are proven where they can be.** Every `hc.sh verify`/`compare` record named `run-N-*` must pass, and
-   `hc.sh verify-evidence N` must find every listed screenshot, record and device capture unchanged since the record was
-   written; `hc.sh log keep` runs it and refuses otherwise. A measurable claim (line length, a request no longer made,
+   `hc.sh verify-evidence N --strict` must find every listed screenshot, record and device capture on disk and unchanged
+   since the record was written. Each verify record must also have been taken on the run's commit with no uncommitted
+   changes to tracked files, measure that commit's build, and have received documents that hash the same as the
+   committed `docs/` (a compared build: as the docs/ of its revision). `hc.sh log keep` runs this and refuses otherwise. A measurable claim (line length, a request no longer made,
    a style under forced colours, a focus target) should have a `compare` record rather than only a screenshot. A capture
    from a real phone or tablet enters through `hc.sh attest`.
 6. **No session links.** Descriptions and ASI with session URLs, co-author trailers or tool footers are refused.

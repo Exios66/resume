@@ -6,7 +6,9 @@
 For each record .hillclimb-evidence/run-N.md (or its committed copy in .autoresearch/evidence/) it checks that
 - the commit it names exists in this repository, and the correctness checks were stamped on that same commit;
 - every artefact listed with a SHA-256 (screenshots, verify records, attested device captures) still hashes the same;
-- every browser verification record for the run passed, and was taken on the commit the record names.
+- every browser verification record for the run passed, was taken on the commit the record names with no uncommitted
+  changes to tracked files, measured that commit's build, and served documents that hash the same as that commit's
+  docs/ (for a compared build, as the docs/ of the revision it was built from).
 
 A kept run's screenshots and device captures are archived in .autoresearch/screenshots/ (hc.sh log keep), and a
 listed .hillclimb-shots/ file is looked up there too. Anything found nowhere is reported as unavailable, which is a
@@ -20,6 +22,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[2]
 LIVE, SNAP = ROOT / ".hillclimb-evidence", ROOT / ".autoresearch" / "evidence"
@@ -109,6 +112,52 @@ def commit_rows(text: str, commit: str | None, strict: bool) -> list[tuple[str, 
     return rows
 
 
+def same_commit(a: str, b: str) -> bool:
+    return bool(a) and bool(b) and (a.startswith(b) or b.startswith(a))
+
+
+def committed_doc(rev: str, url: str) -> bytes | None:
+    """The bytes a /resume/ URL maps to in rev's docs/, or None when rev's docs/ has no such file."""
+    rel = unquote(url.split("#")[0].split("?")[0])[len("/resume/"):]
+    if rel == "" or rel.endswith("/"):
+        rel += "index.html"
+    shown = subprocess.run(["git", "show", f"{rev}:docs/{rel}"], cwd=ROOT, capture_output=True)
+    return shown.stdout if shown.returncode == 0 else None
+
+
+def document_rows(rec: dict, name: object, strict: bool) -> list[tuple[str, str]]:
+    """Bind each served build to committed docs/: the working tree's docs/ to the record's commit, a compared build
+    to the revision it was built from. Builds served from elsewhere (a test fixture, a live URL) are not bound."""
+    rows = []
+    for src in rec.get("sources", []):
+        if src.get("kind") == "rev":
+            rev = src.get("rev")
+        elif src.get("kind") == "dir" and src.get("path") == "docs":
+            rev = rec.get("commit")
+        else:
+            continue
+        docs = {url: want for url, want in (src.get("documents") or {}).items() if url.startswith("/resume/")}
+        if not rev or not docs:
+            continue
+        if not commit_exists(rev):
+            rows.append(("FAIL" if strict else "unavailable",
+                         f"{name}: {src.get('label')} build's commit {rev[:7]} is not in this clone; documents not compared"))
+            continue
+        bad = []
+        for url, want in docs.items():
+            blob = committed_doc(rev, url)
+            if blob is None:
+                bad.append(f"{url} is not in {rev[:7]}'s docs/")
+            elif hashlib.sha256(blob).hexdigest() != want:
+                bad.append(f"{url} differs from {rev[:7]}'s docs/")
+        if bad:
+            rows.append(("FAIL", f"{name}: the {src.get('label')} build served {len(bad)} of {len(docs)} document(s) "
+                                 f"that are not the committed ones: {'; '.join(bad[:3])}"))
+        else:
+            rows.append(("ok", f"{name}: {src.get('label')} build's {len(docs)} document(s) match {rev[:7]}'s docs/"))
+    return rows
+
+
 def verify_rows(rec_path: Path, commit: str | None, strict: bool) -> list[tuple[str, str]]:
     rec = json.loads(rec_path.read_text())
     summary = rec.get("summary", {})
@@ -120,6 +169,12 @@ def verify_rows(rec_path: Path, commit: str | None, strict: bool) -> list[tuple[
         rows = [("FAIL", f"{name}: verification failed ({summary.get('failed')} expectation(s){reason})")]
     if commit and not str(rec.get("commit", "")).startswith(commit):
         rows.append(("FAIL", f"{name} was taken on {str(rec.get('commit'))[:7]}, not on the record's commit {commit}"))
+    if rec.get("dirty"):
+        rows.append(("FAIL", f"{name} was taken with uncommitted changes to tracked files, so it does not prove the commit"))
+    measured = (rec.get("sources") or [{}])[-1]
+    if commit and measured.get("kind") == "rev" and not same_commit(str(measured.get("rev") or ""), commit):
+        rows.append(("FAIL", f"{name} measured the build of {str(measured.get('rev'))[:7]}, not the record's commit {commit}"))
+    rows += document_rows(rec, name, strict)
     shots = [shot for case in rec.get("cases", []) for shot in case.get("shots", [])]
     rows += [row for row in (hash_row(s["file"], s["sha256"], strict, str(name)) for s in shots) if row[0] != "ok"]
     return rows
