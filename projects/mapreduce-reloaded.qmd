@@ -188,7 +188,7 @@ Negative means faster with backups. The interval crosses no change, so it **does
 
 The [final report](https://github.com/Exios66/MapReduce-Reloaded/blob/6d93f33318a4d9195114ed59d7ad1343ce7d2c55/docs/report.md) links the raw results, design decisions and reproduction steps.
 
-[^mr-bench]: Source: E0–E7 in the [benchmark notes on main at 6d93f33](https://github.com/Exios66/MapReduce-Reloaded/blob/6d93f33318a4d9195114ed59d7ad1343ce7d2c55/bench/README.md#evaluation-e0e7): the system at commit `8f0ddb9` (E0 at `3a907de`), four one-CPU workers sharing one VM, M = 32 and R = 4, each run's output checked against the undisturbed run. Byte ratios are computed from the reported bytes shuffled.
+[^mr-bench]: Source: E0–E7 in the [benchmark notes on main at 6d93f33](https://github.com/Exios66/MapReduce-Reloaded/blob/6d93f33318a4d9195114ed59d7ad1343ce7d2c55/bench/README.md#evaluation-e0e7): the system at commit `8f0ddb9` (E0 at `3a907de`), four one-CPU workers sharing one VM, M\ =\ 32 and R\ =\ 4, each run's output checked against the undisturbed run. Byte ratios are computed from the reported bytes shuffled.
 
 [^mr-e2]: Source: [E2 in the benchmark notes](https://github.com/Exios66/MapReduce-Reloaded/blob/6d93f33318a4d9195114ed59d7ad1343ce7d2c55/bench/README.md#e2-backup-tasks-and-a-straggler) and the [final report](https://github.com/Exios66/MapReduce-Reloaded/blob/6d93f33318a4d9195114ed59d7ad1343ce7d2c55/docs/report.md#evaluation).
 
