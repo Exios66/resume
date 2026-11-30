@@ -421,6 +421,8 @@ Learnings:
 | 180 | colour | keep: forced colours: second series (bars and dots) outlined, legend keys drawn in system colours, so two-series charts keep their key; the old forced bar rule lost on specificity; new test fails on main, passes |
 | 181 | weight | keep: Newsreader weight axis cut to 400–600 (opsz kept): 132 kB to 92 kB on every page; 0 of 1,388 serif element heights changed across 42 pages x 4 widths |
 | 182 | weight | keep: search key hint set in Inter 600, so the code font (21 kB) loads only on the 29 pages that show code (was 42) |
+| 183 | readability | keep: notes list capped at 40em (the body measure in em), NATD reference lines 67-96 -> 56-71 cpl; MapReduce M = 32 / R = 4 no-break |
+| 184 | type | keep: .card p, .explore-card and .degree on the 14.4px step (were 14.72 and 14.88); 31 blocks one line shorter, none longer; 17px for the 16.8px leads wrapped résumé titles, reverted |
 
 Review fix 0867a31 (not a run): post-render pruning edits only Quarto's after-body script; Tippy calls counted after removing only Quarto's helper; data-original-href in any case or quoting. Docs unchanged; gate 405 passed.
 
