@@ -124,3 +124,15 @@ def test_verify_reports_errors_runs_steps_and_emulates_a_device(tmp_path):
 def test_verify_rejects_unsafe_names_and_unreadable_expectations(tmp_path):
     assert run_verify(tmp_path, "--name", "../x").returncode == 2
     assert run_verify(tmp_path, "--name", "ok", "--expect", "lines:p").returncode == 2
+
+
+def test_evidence_check_finds_a_kept_screenshot_in_the_tracked_archive(tmp_path, monkeypatch):
+    checker = load_checker()
+    monkeypatch.setattr(checker, "LIVE", tmp_path / "live")
+    monkeypatch.setattr(checker, "SNAP", tmp_path / "snap")
+    monkeypatch.setattr(checker, "SHOTS_ARCHIVE", tmp_path / "archive")
+    (tmp_path / "archive").mkdir()
+    (tmp_path / "archive/run-9-zz-not-on-disk.png").write_bytes(b"kept")
+    digest = hashlib.sha256(b"kept").hexdigest()
+    write_record(tmp_path / "live", "9", f"- `.hillclimb-shots/run-9-zz-not-on-disk.png` sha256 {digest}\n")
+    assert ("ok", ".hillclimb-shots/run-9-zz-not-on-disk.png sha256 matches") in checker.check_run("9", strict=True)

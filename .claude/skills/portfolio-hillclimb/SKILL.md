@@ -145,9 +145,10 @@ A keep is a claim that one change made the site better. `hc.sh log keep` refuses
 6. **No session links.** Descriptions and ASI with session URLs, co-author trailers or tool footers are refused.
 
 After a keep, `findings.tsv` becomes `findings.best.tsv`, so the next record shows only that experiment's delta.
-Screenshots stay in `.hillclimb-shots/` and records in `.hillclimb-evidence/`, both outside the published site.
-`hc.sh snapshot` copies the records (not the images) into `.autoresearch/evidence/` for hand-off. Before
-sharing any screenshot, check it for private data.
+Screenshots go to `.hillclimb-shots/` and records to `.hillclimb-evidence/`, both outside the published site. A keep
+also copies the run's screenshots and device captures to `.autoresearch/screenshots/` and points its record at those
+tracked copies, so reviewers on a fresh clone can open them. `hc.sh snapshot` copies the records, verify records and
+attestations into `.autoresearch/evidence/` for hand-off. Before a keep, check every screenshot for private data.
 
 The gate checks that evidence exists and is unchanged, not that it is true. Never write notes for images you did not open, and
 never claim checks, browsers or devices you did not run.

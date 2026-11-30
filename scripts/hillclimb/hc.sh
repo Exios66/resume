@@ -234,8 +234,8 @@ for line in open(sys.argv[1]):
     [ -n "$status" ] && [ -n "$what" ] || { echo 'usage: hc.sh log <keep|discard|crash|checks_failed> "<what>" [asi]'; exit 2; }
     no_links "$what" "${4:-}"
     # The first run of a segment is its baseline; every later keep needs the full evidence contract.
+    run=$(ledger next)
     if [ "$status" = keep ] && [ "$(ledger status | sed -n 's/^SEGMENT_RUNS=//p')" != 0 ]; then
-      run=$(ledger next)
       [ -f checks.ok ] && [ "$(cat checks.ok)" = "$(head_short)" ] || {
         echo "REFUSED: checks have not passed on $(head_short). Run hc.sh checks."; exit 1; }
       [ -f "$EVID/run-$run.md" ] || { echo "REFUSED: no evidence record. Run hc.sh evidence \"<review notes>\"."; exit 1; }
@@ -251,7 +251,16 @@ for line in open(sys.argv[1]):
         echo "REFUSED: the evidence for run $run does not hold (see FAIL lines). Fix it, or log the run as discard."; exit 1; }
     fi
     if [ "$status" = keep ] && [ -f findings.tsv ]; then cp findings.tsv findings.best.tsv; fi
-    shift; ledger log "$@" ;;
+    shift; ledger log "$@"
+    # A kept run's screenshots and device captures are archived where a fresh clone can see them, and its
+    # record cites those tracked copies (identical bytes, so the recorded hashes still hold).
+    if [ "$status" = keep ] && ls "$SHOTS"/run-"$run"-* >/dev/null 2>&1; then
+      mkdir -p "$SNAP/screenshots"; cp "$SHOTS"/run-"$run"-* "$SNAP/screenshots/"
+      for f in "$EVID/run-$run.md" "$EVID/run-$run.attest.jsonl"; do
+        [ -f "$f" ] && sed -i "s#$SHOTS/run-$run-#$SNAP/screenshots/run-$run-#g" "$f"
+      done
+      echo "archived $(ls "$SHOTS"/run-"$run"-* | wc -l) screenshot(s) to $SNAP/screenshots/ (commit them with hc.sh snapshot)"
+    fi ;;
   discard)
     git checkout -- docs 2>/dev/null || true
     git revert --no-edit HEAD >/dev/null

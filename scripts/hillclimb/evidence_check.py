@@ -8,7 +8,8 @@ For each record .hillclimb-evidence/run-N.md (or its committed copy in .autorese
 - every artefact listed with a SHA-256 (screenshots, verify records, attested device captures) still hashes the same;
 - every browser verification record for the run passed, and was taken on the commit the record names.
 
-Screenshots and device captures are not committed, so on another clone they are reported as unavailable; that is a
+A kept run's screenshots and device captures are archived in .autoresearch/screenshots/ (hc.sh log keep), and a
+listed .hillclimb-shots/ file is looked up there too. Anything found nowhere is reported as unavailable, which is a
 failure only with --strict. Exit 0 when nothing contradicts a record, 1 when something does, 2 on usage errors.
 """
 from __future__ import annotations
@@ -22,6 +23,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 LIVE, SNAP = ROOT / ".hillclimb-evidence", ROOT / ".autoresearch" / "evidence"
+SHOTS_ARCHIVE = ROOT / ".autoresearch" / "screenshots"  # tracked copies of kept runs' screenshots
 COMMIT = re.compile(r"^- Commit: `([0-9a-f]{7,40}) ", re.M)
 CHECKS = re.compile(r"^- Command: `bash autoresearch\.checks\.sh` on `([0-9a-f]{7,40})`", re.M)
 HASHED = re.compile(r"`([^`]+)` sha256 ([0-9a-f]{64})")
@@ -68,67 +70,76 @@ def attestations(run: str) -> list[dict]:
     return []
 
 
+def locate(rel: str) -> Path | None:
+    """The file a record names, or its tracked copy: verify records are snapshotted, kept screenshots archived."""
+    candidates = [ROOT / rel]
+    if rel.startswith(".hillclimb-evidence/verify/"):
+        candidates.append(SNAP / "verify" / Path(rel).name)
+    if rel.startswith(".hillclimb-shots/"):
+        candidates.append(SHOTS_ARCHIVE / Path(rel).name)
+    return next((path for path in candidates if path.is_file()), None)
+
+
+def hash_row(rel: str, want: str, strict: bool, written_by: str = "the record") -> tuple[str, str]:
+    file = locate(rel)
+    if file is None:
+        return ("FAIL" if strict else "unavailable", f"{rel} is not on this machine")
+    if sha256(file) != want:
+        return ("FAIL", f"{rel} changed since {written_by} was written (sha256 differs)")
+    return ("ok", f"{rel} sha256 matches")
+
+
+def commit_rows(text: str, commit: str | None, strict: bool) -> list[tuple[str, str]]:
+    if not commit:
+        return [("FAIL", "no commit line")]
+    if commit_exists(commit):
+        rows = [("ok", f"commit {commit} exists")]
+    elif shallow():
+        rows = [("FAIL" if strict else "unavailable",
+                 f"commit {commit} is older than this shallow clone (git fetch --unshallow to check it)")]
+    else:
+        rows = [("FAIL", f"commit {commit} is not in this repository")]
+    checks = CHECKS.search(text)
+    if checks:
+        same = checks.group(1).startswith(commit) or commit.startswith(checks.group(1))
+        rows.append(("ok" if same else "FAIL", f"checks stamped on {checks.group(1)}"
+                     + ("" if same else f", not on the record's commit {commit}")))
+    elif "NOT RUN on this commit" in text:
+        rows.append(("ok", "record says checks were not run (no keep can rest on it)"))
+    return rows
+
+
+def verify_rows(rec_path: Path, commit: str | None, strict: bool) -> list[tuple[str, str]]:
+    rec = json.loads(rec_path.read_text())
+    summary = rec.get("summary", {})
+    name = rec_path.relative_to(ROOT) if rec_path.is_relative_to(ROOT) else rec_path
+    if summary.get("ok"):
+        rows = [("ok", f"{name}: {summary.get('cases')} case(s), {summary.get('expectations')} expectation(s) passed")]
+    else:
+        reason = f", {summary['failed_reason']}" if summary.get("failed_reason") else ""
+        rows = [("FAIL", f"{name}: verification failed ({summary.get('failed')} expectation(s){reason})")]
+    if commit and not str(rec.get("commit", "")).startswith(commit):
+        rows.append(("FAIL", f"{name} was taken on {str(rec.get('commit'))[:7]}, not on the record's commit {commit}"))
+    shots = [shot for case in rec.get("cases", []) for shot in case.get("shots", [])]
+    rows += [row for row in (hash_row(s["file"], s["sha256"], strict, str(name)) for s in shots) if row[0] != "ok"]
+    return rows
+
+
 def check_run(run: str, strict: bool) -> list[tuple[str, str]]:
     """Return (status, message) rows; status is ok, unavailable or FAIL."""
-    rows: list[tuple[str, str]] = []
     path = record_path(run)
     if path is None:
         return [("FAIL", f"run {run}: no evidence record")]
     text = path.read_text()
     match = COMMIT.search(text)
     commit = match.group(1) if match else None
-    if not commit:
-        rows.append(("FAIL", "no commit line"))
-    elif commit_exists(commit):
-        rows.append(("ok", f"commit {commit} exists"))
-    elif shallow():
-        rows.append(("FAIL" if strict else "unavailable",
-                     f"commit {commit} is older than this shallow clone (git fetch --unshallow to check it)"))
-    else:
-        rows.append(("FAIL", f"commit {commit} is not in this repository"))
-    checks = CHECKS.search(text)
-    if checks and commit:
-        same = checks.group(1).startswith(commit) or commit.startswith(checks.group(1))
-        rows.append(("ok" if same else "FAIL", f"checks stamped on {checks.group(1)}"
-                     + ("" if same else f", not on the record's commit {commit}")))
-    elif "NOT RUN on this commit" in text:
-        rows.append(("ok", "record says checks were not run (no keep can rest on it)"))
-
-    hashed = HASHED.findall(text)
-    for att in attestations(run):
-        hashed.append((att["file"], att["sha256"]))
-    for rel, want in dict.fromkeys(hashed):  # each artefact once, in order
-        file = ROOT / rel
-        if not file.is_file():
-            # A verify record also has a committed copy in the snapshot.
-            snap = SNAP / "verify" / Path(rel).name
-            file = snap if rel.startswith(".hillclimb-evidence/verify/") and snap.is_file() else file
-        if not file.is_file():
-            rows.append(("FAIL" if strict else "unavailable", f"{rel} is not on this machine"))
-        elif sha256(file) == want:
-            rows.append(("ok", f"{rel} sha256 matches"))
-        else:
-            rows.append(("FAIL", f"{rel} changed since the record was written (sha256 differs)"))
-
-    for rec_path in verify_records(run):
-        rec = json.loads(rec_path.read_text())
-        summary = rec.get("summary", {})
-        name = rec_path.relative_to(ROOT) if rec_path.is_relative_to(ROOT) else rec_path
-        if not summary.get("ok"):
-            rows.append(("FAIL", f"{name}: verification failed ({summary.get('failed')} expectation(s)"
-                         f"{', ' + summary['failed_reason'] if summary.get('failed_reason') else ''})"))
-        else:
-            rows.append(("ok", f"{name}: {summary.get('cases')} case(s), {summary.get('expectations')} expectation(s) passed"))
-        if commit and not str(rec.get("commit", "")).startswith(commit):
-            rows.append(("FAIL", f"{name} was taken on {str(rec.get('commit'))[:7]}, not on the record's commit {commit}"))
-        for case in rec.get("cases", []):
-            for shot in case.get("shots", []):
-                file = ROOT / shot["file"]
-                if not file.is_file():
-                    rows.append(("FAIL" if strict else "unavailable", f"{shot['file']} is not on this machine"))
-                elif sha256(file) != shot["sha256"]:
-                    rows.append(("FAIL", f"{shot['file']} changed since {name} was written"))
-    if not hashed and not verify_records(run):
+    rows = commit_rows(text, commit, strict)
+    hashed = HASHED.findall(text) + [(a["file"], a["sha256"]) for a in attestations(run)]
+    rows += [hash_row(rel, want, strict) for rel, want in dict.fromkeys(hashed)]  # each artefact once, in order
+    records = verify_records(run)
+    for rec_path in records:
+        rows += verify_rows(rec_path, commit, strict)
+    if not hashed and not records:
         rows.append(("ok", "no hashed artefacts (the record predates hashing or names none)"))
     return rows
 
