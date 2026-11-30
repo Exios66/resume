@@ -139,7 +139,7 @@ Tag open items with `#area/<name>` so `hc.sh next` counts them (areas: weight fo
 - [ ] Probe refinement (own commit): row_misalign should compare where a title meets its kicker, not title tops
 
 ## Segment 23 queue
-- Phone chart tooltip covers the focused row's own label and the row above (rvl-cdip dumbbell at 375; run-143-rvl-chart-375-dark.png). The readout below already shows the row on phones; consider placing the tooltip clear of the hit band, or hiding it on phones while the readout is open.
+- [x] Phone chart tooltip covered the focused row's own label (rvl-cdip dumbbell at 375). Done in run 177: the tooltip is placed clear of the union of the hit band and row labels; a browser test pins it.
 - [x] (run 176) Dumbbell row hit bands start at the svg edge, so the right-aligned row label's first letter sits ~2px inside the focus ring (run-143-rvl-chart-1280-light.png). Inset the band or pad the label in scripts/filters/charts.lua.
 - measure probe: body paragraphs run 91-93 characters per line in the 760px column; narrowing the column is global, low value.
 - cover_empty: single-card side covers draw an 8:3 motif inside a tall panel; cropping would lose content.
