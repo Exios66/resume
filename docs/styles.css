@@ -180,7 +180,7 @@ p { margin: 0 0 12px; }
 .sub { color: var(--muted); font-size: .9rem; }
 .sub:first-of-type { font-style: italic; }
 .date { margin-left: auto; color: var(--muted); font-size: .84rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.degree { color: var(--muted); font-size: .93rem; margin: 2px 0 4px; }
+.degree { color: var(--muted); font-size: .9rem; margin: 2px 0 4px; }
 .degree p { margin: 0; }
 .degree strong { color: var(--ink); }
 .entry ul, .training ul { margin: 6px 0 0; padding-left: 1.2rem; }
@@ -305,7 +305,7 @@ h1.page-title { margin: 0 0 12px; font: 450 clamp(1.7rem, .68rem + 3.4vw, 3.4rem
   .role.segs .seg { display: block; }
   .role.segs .sep { display: none; }
 }
-.card p { margin: 0 0 10px; color: var(--muted); font-size: .92rem; }
+.card p { margin: 0 0 10px; color: var(--muted); font-size: .9rem; }
 .card p:last-child { margin-bottom: 0; }
 .card p:has(.tag) { margin-top: auto; padding-top: 6px; }
 .tag {
@@ -822,7 +822,7 @@ a.chip:focus-visible {
 .explore a.explore-card {
   display: flex; flex-direction: column; gap: .3rem; min-height: 100%;
   padding: 18px 0 20px; border-top: 1px solid var(--rule);
-  color: var(--muted); font-size: .92rem; line-height: 1.45; text-decoration: none;
+  color: var(--muted); font-size: .9rem; line-height: 1.45; text-decoration: none;
   transition: border-color var(--motion-fast) var(--motion-ease), opacity var(--motion-slow) var(--motion-ease), transform var(--motion-slow) var(--motion-ease);
 }
 .explore a.explore-card:hover, .explore a.explore-card:focus-visible { border-top-color: var(--accent); }
