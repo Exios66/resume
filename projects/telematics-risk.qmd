@@ -90,14 +90,14 @@ Several states restrict credit-based insurance scores or gender in auto rating, 
 
 ## A check on real data
 
-The [Irish fleet telematics set](https://data.mendeley.com/datasets/zf5zv7d8rs/1) (Murphy et al., 2024) has real driving data for 354 commercial drivers and 62 at-fault claims: too few to train on, enough to ask whether the synthetic model's main behaviours separate real claimants. The two sets measure in different units, so the comparison uses the rate ratio per doubling, with the fleet's kilometres per week and events per 1,000 km converted to the synthetic set's annual miles and events per 1,000 miles.
+The [Irish fleet telematics set](https://data.mendeley.com/datasets/zf5zv7d8rs/1) (Murphy et al., 2024) has real driving data for 354 commercial drivers and 62 at-fault claims: too few to train on, enough to ask whether the synthetic model's main behaviours separate real claimants. The two sets measure in different units, so the comparison uses the change in claim rate per doubling, with the fleet's kilometres per week and events per 1,000 km converted to the synthetic set's annual miles and events per 1,000 miles.
 
-::: {.chart kind="interval" title="Claim rate ratio per doubling, real fleet, with 95% bootstrap interval" label="Behaviour" value="Rate ratio" lower="95% lower" upper="95% upper" min="0.6" max="2" interval-label="95% bootstrap interval"}
-| Behaviour | Rate ratio | 95% lower | 95% upper | Same behaviour, synthetic set |
+::: {.chart kind="interval" title="Change in claim rate per doubling, real fleet, with 95% bootstrap interval (%)" label="Behaviour" value="Change per doubling (%)" lower="95% lower (%)" upper="95% upper (%)" unit="%" min="-40" max="100" interval-label="95% bootstrap interval"}
+| Behaviour | Change per doubling (%) | 95% lower (%) | 95% upper (%) | Same behaviour, synthetic set (%) |
 | --- | ---: | ---: | ---: | ---: |
-| Kilometres driven | 1.21 | 0.91 | 1.74 | 1.88 |
-| Harsh braking | 0.97 | 0.79 | 1.13 | 1.31 |
-| Harsh acceleration | 0.97 | 0.80 | 1.11 | 1.17 |
+| Kilometres driven | +21 | −9 | +74 | +88 |
+| Harsh braking | −3 | −21 | +13 | +31 |
+| Harsh acceleration | −3 | −20 | +11 | +17 |
 :::
 
 All three fleet intervals sit below the synthetic values, mileage only just. The comparison is still approximate: the two devices count harsh events at their own thresholds, and the synthetic model has an exposure offset that the fleet, with one shared claim window, does not need. Screening all 13 fleet behaviours per standard deviation of their own spread, only lane departures without indicating (1.35) and motorway share (1.33) clear 1.0, and with 13 tests at the 5% level two or more would happen by chance about one time in seven. The caveats cut both ways: these are full-time commercial drivers who drive more than four times the synthetic median mileage, they were coached during monitoring, and their claims (2020 to 2021) precede the driving data, so this tests whether drivers with a claim history drive differently, not prediction. It does not show the synthetic relationships are wrong for personal auto. It shows they cannot be assumed.
