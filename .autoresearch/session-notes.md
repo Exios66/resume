@@ -414,6 +414,7 @@ Learnings:
 | 173 | alignment | keep: search suggestion chips wrap under the first chip, not under "Try" |
 | 174 | readability | keep: tables of 3+ columns that Pandoc split evenly (from `\|---\|` separators) size by content; two-column contrasts and uneven widths kept. 38 tables shorter, 0 taller at 1024/1280; total table height -7% |
 | 175 | content | keep: MORNINGSTAR folds in the LLM_Personas b731f9b court-record export as native site components (member vote-alignment chart, dissent table, metrics-vs-export recount, 13-ruling record, a 90-test run I executed at b731f9b, hardening fixes). Iframe of the export's showcase not used: Google Fonts requests, foreign styling and a fictional-character bench. Side fix: tables.lua marks short hyphenated tokens (dates, case numbers, tallies) `whole` (nowrap); hyphen-split tokens 29 → 0 |
+| 176 | alignment | keep: full-width chart row bands reach 5 units past the drawing (`.chart-body` gets 8px inline room offset by a negative margin), so the focus ring clears edge-flush row labels: 6px gap at 1280, 4px on phones; chart-body scrolling unchanged |
 
 Review fix 0867a31 (not a run): post-render pruning edits only Quarto's after-body script; Tippy calls counted after removing only Quarto's helper; data-original-href in any case or quoting. Docs unchanged; gate 405 passed.
 
