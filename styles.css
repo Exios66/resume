@@ -1376,7 +1376,8 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
 /* ---------- Hot pink ----------
    --pop (#fe01b1, the pink of the GitHub profile) is a spice, not a second brand colour: small
    decorative marks only, never text or anything a reader must be able to see to use the page:
-   list bullets, résumé timeline nodes, the underline under a hovered link, card arrows, the
+   list bullets, the nodes of the iteration-history timelines in technical reports, the underline
+   under a hovered link, card arrows, the
    reading bar. Each clears 3:1 against its surface in both themes. */
 .card:is(:hover, :focus-within) .icon-go, .more:hover .icon-go { color: var(--pop); }
 .read-progress { background: linear-gradient(90deg, var(--brand), var(--pop)); }

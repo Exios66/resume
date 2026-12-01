@@ -489,3 +489,9 @@ Learnings:
 - Run 204 (owner request): the original teal returns as `--brand` on non-text structure and large figures, fuchsia on
   bullets and hover underlines; AAA text untouched. A prose-link rule's `text-decoration` shorthand resets the
   underline colour, so a hover colour needs the same selector plus `:hover`.
+- Correction to run 204: the fuchsia timeline nodes do show. `.timeline` is the "Iteration history" list on six
+  technical reports (Mandalay Bay, MORNINGSTAR, Mailroom-ML, RVL-CDIP-Classifier, Wave Laboratory, Mailroom
+  Reloaded). The run-204 record's "not used on any page" came from a search of top-level pages only. Reviewed after
+  the fact at 375/1280 light/dark (`.autoresearch/screenshots/run-204-followup-timeline-*.png`): fuchsia nodes on the
+  original-teal line, legible in both themes. `tests/python/test_brand_colours.py` now pins the two-teal palette, the
+  fuchsia marks and the report timelines.
