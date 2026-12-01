@@ -1,19 +1,19 @@
 ---
 pagetitle: "Projects — Jack J. Burleson"
-description: "Selected work in mechanistic interpretability, document intelligence, data engineering, distributed systems, behavioral machine learning, LLM agent design, and simulation, with case studies and selected technical reports."
+description: "Selected work in mechanistic interpretability, document intelligence, insurance pricing, data engineering, distributed systems, behavioral machine learning, LLM agent design, and simulation, with case studies and selected technical reports."
 ---
 
 ::: {.page}
 
 # Projects {.page-title}
 
-Most of this work comes back to one idea: a system is only as useful as its honesty about its own errors. It runs through document intelligence, interpretability, data engineering, distributed systems, behavioral machine learning, LLM agent design and simulation. Each project has a short case study. Most also have a technical report with the experiment history, the metrics and the steps to reproduce the results, including the results that did not go my way.
+Most of this work comes back to one idea: a system is only as useful as its honesty about its own errors. It runs through document intelligence, insurance pricing, interpretability, data engineering, distributed systems, behavioral machine learning, LLM agent design and simulation. Each project has a short case study. Most also have a technical report with the experiment history, the metrics and the steps to reproduce the results, including the results that did not go my way.
 
-Every page was checked against its repository on **26 November 2026**. An outlined tag gives the status of a project that is not finished, such as In active development.
+Every page was checked against its repository on **26 November 2026**, except the Telematics Risk Model, added on 1 December 2026 and checked that day. An outlined tag gives the status of a project that is not finished, such as In active development.
 
 <nav class="project-jump" aria-label="Project categories">
 
-[Interpretability](#mechanistic-interpretability) [Document AI](#document-intelligence) [Data & visualization](#data-engineering-visualization) [Distributed systems](#big-data-distributed-systems) [Behavioral ML](#behavioral-machine-learning) [Neuroscience](#cognitive-neuroscience) [Agents](#llm-agent-design) [Simulations](#side-projects-interests)
+[Interpretability](#mechanistic-interpretability) [Document AI](#document-intelligence) [Insurance pricing](#insurance-pricing) [Data & visualization](#data-engineering-visualization) [Distributed systems](#big-data-distributed-systems) [Behavioral ML](#behavioral-machine-learning) [Neuroscience](#cognitive-neuroscience) [Agents](#llm-agent-design) [Simulations](#side-projects-interests)
 
 </nav>
 
@@ -77,6 +77,19 @@ The mailroom as one service you can deploy. A deterministic driver runs CrewAI a
 A study of zero-shot document classification with vision LLMs. It covers 29 tracked prompt versions, accuracy checked on larger slices than the tuning set, cost per page, and Monte Carlo analysis of ensembles and routing.
 
 [OpenRouter]{.tag} [Evaluation]{.tag} [Error analysis]{.tag}
+:::
+:::
+
+## Insurance pricing {.group-title}
+
+::: {.cards .cards-wide}
+::: {.card cover="telematics-risk"}
+### [Telematics Risk Model](telematics-risk.qmd)
+[Usage-based insurance · GLMs, boosting & credibility]{.kicker}
+
+How far should driving data move a driver's price? Telematics and gradient boosting lift claim-frequency Gini from 0.28 to 0.74, and telematics alone delivers 60% of that inside an explainable GLM an insurer could file. The tiers are credibility-weighted, capped, revenue-neutral and fairness-tested.
+
+[GLMs]{.tag} [LightGBM]{.tag} [Credibility]{.tag} [Ratemaking]{.tag}
 :::
 :::
 

@@ -62,6 +62,11 @@ assert_eq(CHARTS.fmt(14.5, "pts", true), "+14.5 pts", "positive signed")
 assert_eq(CHARTS.fmt(0.9505), "0.9505", "plain decimal")
 assert_eq(CHARTS.fmt(4.0, "×"), "4×", "integer with unit")
 assert_eq(CHARTS.fmt(0, nil, true), "0", "zero carries no sign")
+assert_eq(CHARTS.fmt(0.56, nil, false, 3), "0.560", "decimals keep trailing zeros")
+assert_eq(CHARTS.fmt(-0.5, "pts", true, 2), "−0.50 pts", "decimals with sign and unit")
+assert_eq(CHARTS.fmt(1234.5, nil, false, 2), "1,234.50", "decimals keep thousands commas")
+assert_eq(CHARTS.fmt(0.56), "0.56", "no decimals attribute keeps the shortest form")
+assert_eq(CHARTS.fmt(-0.0004, nil, true, 3), "0.000", "a value rounding to zero carries no sign")
 
 -- ---------------------------------------------------------------- renderers
 local function count(s, needle)
@@ -201,6 +206,19 @@ local function fails(pattern, spec, rows)
   local ok, err = pcall(CHARTS.render, spec, rows)
   assert(not ok and tostring(err):find(pattern, 1, true), "expected error '" .. pattern .. "', got " .. tostring(err))
 end
+-- decimals="3": values keep the source table's precision; axis ticks stay short.
+local GINI = { { Model = "A", Gini = "0.284" }, { Model = "B", Gini = "0.560" } }
+local dec = CHARTS.render({ kind = "bars", title = "Gini", label = "Model", value = "Gini", min = "0", max = "0.8",
+  decimals = "3" }, GINI)
+assert(dec:find('>0.560</text>', 1, true), "decimals: drawn value label keeps the trailing zero")
+assert(dec:find('aria-label="B: 0.560"', 1, true), "decimals: mark name keeps the trailing zero")
+assert(dec:find('data-tip-value="0.560"', 1, true), "decimals: tooltip keeps the trailing zero")
+assert(dec:find('B 0.560. Full values', 1, true), "decimals: chart summary keeps the trailing zero")
+assert(dec:find('>0.4</text>', 1, true) and not dec:find('0.400', 1, true), "decimals: axis ticks are unchanged")
+local nodec = CHARTS.render({ kind = "bars", title = "Gini", label = "Model", value = "Gini", min = "0", max = "0.8" }, GINI)
+assert(nodec:find('>0.56</text>', 1, true), "without decimals the shortest form is kept")
+fails("decimals must be a whole number from 0 to 6", { kind = "bars", label = "Model", value = "Gini", decimals = "x" }, GINI)
+
 fails("column 'Nope' not found", { kind = "bars", label = "Job", value = "Nope" }, MAPRED)
 fails("needs at least two rows", { kind = "bars", label = "Job", value = "Speedup" }, { MAPRED[1] })
 fails("no number in column 'V', row 2", { kind = "bars", label = "L", value = "V" },

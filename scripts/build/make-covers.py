@@ -5,7 +5,7 @@ Run from the repository root: python3 scripts/build/make-covers.py
 Each motif pictures a project's subject. None of them plots data. They draw with shared classes
 (cv-*) that styles.css colours from the theme, so they carry no colours and no ids.
 
-House style, so the fourteen read as one set:
+House style, so the fifteen read as one set:
 - canvas 320 x 120, content inside a 20 px margin (the two full-bleed scenes excepted);
 - one stroke weight; pages have radius 4, pills radius 7, nodes are a 9 px ring with a 3.5 px core;
 - cards, pages and pills cast a soft offset shade; each motif has one focal element with a glow,
@@ -472,12 +472,53 @@ def degen_llms():
     return out
 
 
+def telematics_risk():
+    # a recorded drive on a road, with its three harsh-braking events marked across the route, priced
+    # into a five-step ladder of discount and surcharge tiers around the dashed base rate; the drive
+    # lands in a discount step
+    def road(x):
+        return 62 + 15 * math.sin((x - 20) / 26) + 6 * math.sin((x - 20) / 11 + 0.8)
+
+    def normal(x):
+        dy = road(x + 0.5) - road(x - 0.5)
+        k = math.hypot(1, dy)
+        return -dy / k, 1 / k
+
+    def edge(off):
+        return smooth([(x + normal(x)[0] * off, road(x) + normal(x)[1] * off) for x in xs])
+
+    xs = list(range(30, 177, 6))
+    out = path("cv-line cv-faint", edge(-8)) + path("cv-line cv-faint", edge(8))
+    out += path("cv-accent", smooth([(x, road(x)) for x in xs]))
+    for bx in (66, 108, 146):
+        nx, ny = normal(bx)
+        x, y = bx, road(bx)
+        out += path("cv-accent", f"M{n(x - nx * 11)} {n(y - ny * 11)} L{n(x + nx * 11)} {n(y + ny * 11)}")
+        out += circle("cv-dot", x, y, 2.6)
+    out += node(30, road(30))
+    base, foot, steps = 47, 98, (22, 32, 44, 60, 72)
+    focal = 1
+    fx = 210 + focal * 19 + 7.5
+    out += glow(fx, foot - steps[focal] / 2, 28)
+    y0, top = road(176), foot - steps[focal] - 5
+    out += path("cv-accent", f"M176 {n(y0)} C{n(fx - 22)} {n(y0)} {n(fx)} {n(top - 26)} {n(fx)} {n(top)}")
+    for i, h in enumerate(steps):
+        x = 210 + i * 19
+        if i == focal:
+            out += rect("cv-shade", x + 3, foot - h + 3, 15, h, 4) + rect("cv-fill cv-pop", x, foot - h, 15, h, 4)
+        else:
+            out += shaded(x, foot - h, 15, h, 4)
+    out += path("cv-line cv-dash", f"M202 {base} H304")
+    out += path("cv-line cv-faint", f"M202 {foot + 4} H304")
+    return out
+
+
 MOTIFS = {
     "wave-laboratory": wave_laboratory, "neuron-atlas": neuron_atlas, "digital-mailroom": digital_mailroom,
     "mailroom-ml": mailroom_ml, "mailroom-reloaded": mailroom_reloaded, "rvl-cdip-classifier": rvl_cdip_classifier,
     "mailroom-corpus-eda": mailroom_corpus_eda, "aeroglobe": aeroglobe, "mapreduce-reloaded": mapreduce_reloaded,
     "psychometric-digital-twin": psychometric_digital_twin, "natd": natd, "llm-personas": llm_personas,
-    "langtons-ant": langtons_ant, "degen-llms": degen_llms,
+    "langtons-ant": langtons_ant, "degen-llms": degen_llms, "telematics-risk": telematics_risk,
 }
 
 if __name__ == "__main__":

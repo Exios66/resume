@@ -69,7 +69,8 @@ class LangtonsAntTests(unittest.TestCase):
         block = source[source.index("local ICONS = {"):]
         icon_set = re.findall(r'^  \{ "([\w-]+)"', block[:block.index("\n}\n")], re.M)
         # 21 since the résumé contact line gained a globe icon for the portfolio address.
-        self.assertEqual(len(icon_set), 21, "The icon set must keep exactly the existing 21 icons")
+        # 22 since the Insurance pricing group gained a gauge icon.
+        self.assertEqual(len(icon_set), 22, "The icon set must keep exactly the existing 22 icons")
         self.assertNotIn("ant", icon_set)
         _, parser = self.read_page()
         symbols = [checks.attr(attrs, "id") for tag, attrs, _ in parser.elements if tag == "symbol"]
