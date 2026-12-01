@@ -662,12 +662,6 @@ div.code-copy-outer-scaffold div.sourceCode pre { padding-right: 76px; }
 @media (prefers-reduced-motion: no-preference) {
   .card .icon-go, .more .icon-go { transition: transform var(--motion-fast) var(--motion-ease); }
   .card:is(:hover, :focus-within) .icon-go, .more:hover .icon-go { transform: translateX(3px); }
-  html.js-motion .rv {
-    opacity: 0; transform: translateY(8px);
-    transition: opacity var(--motion-slow) var(--motion-ease), transform var(--motion-slow) var(--motion-ease);
-    transition-delay: calc(var(--rv-i, 0) * 50ms);
-  }
-  html.js-motion .rv.is-in { opacity: 1; transform: none; }
   html.js-motion.page-pending .page:not(.is-entered) {
     opacity: 0;
     transform: translateY(6px);
@@ -738,7 +732,6 @@ div.code-copy-outer-scaffold div.sourceCode pre { padding-right: 76px; }
 }
 @media print {
   .read-progress { display: none !important; }
-  html.js-motion .rv { opacity: 1 !important; transform: none !important; transition: none !important; }
   html.js-motion.page-pending .page,
   html.js-motion .page.is-entered { opacity: 1 !important; transform: none !important; transition: none !important; }
 }
@@ -852,9 +845,6 @@ a.chip:focus-visible {
 @media (prefers-reduced-motion: no-preference) {
   a.chip:hover,
   a.chip:focus-visible { transform: translateY(-1px); }
-  html.js-motion .explore a.explore-card.rv {
-    transition-delay: calc(var(--rv-i, 0) * 70ms);
-  }
 }
 @media print {
   .explore { display: block; border: 0; }
@@ -874,7 +864,6 @@ a.chip:focus-visible {
   .nav-link[aria-current="page"] {
     background: Highlight; color: HighlightText; box-shadow: none; forced-color-adjust: none;
   }
-  html.js-motion .rv,
   html.js-motion.page-pending .page,
   html.js-motion .page.is-entered {
     opacity: 1 !important; transform: none !important; transition: none !important;

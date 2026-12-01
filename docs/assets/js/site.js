@@ -501,41 +501,4 @@
       });
     })();
   }
-  if (!("IntersectionObserver" in window) || location.hash || scrollTop() > 0) return;
-  try {
-    var nav = performance.getEntriesByType("navigation")[0];
-    if (nav && (nav.type === "reload" || nav.type === "back_forward")) return;
-  } catch (e) {}
-  var observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (!entry.isIntersecting) return;
-      var el = entry.target;
-      observer.unobserve(el);
-      el.classList.add("is-in");
-      setTimeout(function () { el.classList.remove("rv", "is-in"); el.style.removeProperty("--rv-i"); }, 1000);
-    });
-  }, { threshold: 0, rootMargin: "0px 0px -8% 0px" });
-  var fold = window.innerHeight * 0.92;
-  var grids = doc.querySelectorAll(".page .cards");
-  Array.prototype.forEach.call(grids, function (grid) {
-    var n = 0;
-    Array.prototype.forEach.call(grid.children, function (card) {
-      if (!card.classList.contains("card") || card.getBoundingClientRect().top < fold) return;
-      card.style.setProperty("--rv-i", String(Math.min(n++, 3)));
-      card.classList.add("rv");
-      observer.observe(card);
-    });
-  });
-  Array.prototype.forEach.call(doc.querySelectorAll(".page .explore"), function (grid) {
-    var n = 0;
-    Array.prototype.forEach.call(grid.querySelectorAll("a.explore-card"), function (tile) {
-      if (tile.getBoundingClientRect().top < fold) return;
-      tile.style.setProperty("--rv-i", String(Math.min(n++, 3)));
-      tile.classList.add("rv");
-      observer.observe(tile);
-    });
-  });
-  window.addEventListener("beforeprint", function () {
-    Array.prototype.forEach.call(doc.querySelectorAll(".rv"), function (el) { el.classList.remove("rv", "is-in"); });
-  });
 })();
