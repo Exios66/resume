@@ -27,7 +27,7 @@ now a scored KPI, `excellence_gaps`, printed by `scripts/hillclimb/excellence.cj
 | --- | --- | --- | --- |
 | Text contrast | WCAG AA, 4.5:1 (axe, Chromium) | **WCAG AAA, 7:1** (4.5:1 for large text), light and dark, 375 and 1280 px | Readers on phones outdoors and readers with low vision; axe leaves AAA "incomplete", so the script computes it |
 | Phone targets | 24 px (WCAG 2.2 AA) | **44 × 44 px** (WCAG 2.5.5 AAA) outside running text | Thumb-sized controls; chart marks count their 44 px source-table row |
-| Phone text size | 12 px | **14 px** for all visible HTML text at 375 px | The 13.4 px small step (nav, kickers, tags, captions) is below comfortable phone reading |
+| Phone text size | 12 px | **14 px** for visible HTML text at 375 px (monospace 13 px; superscript and subscript marks exempt) | The 13.4 px small step (nav, kickers, tags, captions) is below comfortable phone reading |
 | Line length | 30–90 characters (probe, unscored) | **45–80 characters** per line for prose over 160 characters at 1280 px | The classic readable measure; the 720 px column gives 82–90 |
 | Sentences | none | **≤ 35 words** in prose | A hiring reader skims; long sentences hide the result |
 | First load | per-page HTML gzip budgets (13–26 KB) | **≤ 150 KB** transferred on a phone, cold cache, gzip as GitHub Pages serves it | Fonts alone are 161–182 KB today |
@@ -52,6 +52,10 @@ so progress inside a part shows before a page clears.
 | `slow_pages` | 1 | 1 | Neuron Atlas: LCP 3.9 s, the 464 KB lead JPEG (next slowest 2.1 s) |
 | `engine_pages` | 0 | 0 | Guard |
 | **`excellence_gaps`** | **214** | | |
+
+Correction (segment 26, after run 202): the first cut held monospace and footnote superscripts to 14 px too. Code
+set at 0.88em in JetBrains Mono reads as large as 14 px Inter, and a footnote mark is not reading text, so the bar is
+13 px for monospace and exempts `sup`/`sub`. Re-baselined in segment 26.
 
 Speed context (same run): median first load 218 KB, median LCP 1.0–1.3 s (noisy between runs; the page counts
 above 2.5 s and 1.8 s were stable across three runs). One full measurement takes about 2.5 minutes.

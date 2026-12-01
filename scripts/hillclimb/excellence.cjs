@@ -11,7 +11,8 @@
 //
 //   contrast_pages   text below WCAG AAA contrast (7:1, or 4.5:1 for large text) in any of 375/1280 x light/dark
 //   target_pages     phone (375 px) controls outside running text smaller than 44 x 44 px (WCAG 2.5.5, AAA)
-//   small_text_pages phone (375 px) visible HTML text set below 14 px
+//   small_text_pages phone (375 px) visible HTML text set below 14 px (monospace below 13 px, which reads as large;
+//                    superscripts and subscripts are marks, not reading text)
 //   measure_pages    desktop (1280 px) prose paragraphs over 160 characters outside 45-80 characters per line
 //   sentence_pages   prose sentences longer than 35 words (1280 px, main column, not references or code)
 //   heavy_pages      first load over 150 KB transferred on a phone, gzip as GitHub Pages serves it, cold cache
@@ -28,7 +29,7 @@ const DOCS = path.join(ROOT, 'docs');
 const LIST = process.env.AUDIT_LIST || '';
 
 const BAR = {
-  aaa: 7, aaaLarge: 4.5, target: 44, text: 14, measure: [45, 80], measureMin: 160, sentenceWords: 35,
+  aaa: 7, aaaLarge: 4.5, target: 44, text: 14, monoText: 13, measure: [45, 80], measureMin: 160, sentenceWords: 35,
   firstLoadKB: 150, lcpMs: 2500, title: 60, description: [50, 160],
 };
 // Slow-4G phone: Lighthouse's mobile network profile with its 4x CPU slowdown.
@@ -160,7 +161,8 @@ function inspect({ bar, mobile, desktop }) {
     const px = parseFloat(s.fontSize), weight = +s.fontWeight;
     const need = px >= 24 || (weight >= 700 && px >= 18.66) ? bar.aaaLarge : bar.aaa;
     if (ratio < need - 0.005) out.contrast.push(`${sig(el)} ${ratio.toFixed(2)}`);
-    if (mobile && px < bar.text - 0.05) out.text.push(`${sig(el)} ${px.toFixed(1)}px`);
+    const mono = /mono|courier|consolas|menlo/i.test(s.fontFamily);
+    if (mobile && !el.closest('sup, sub') && px < (mono ? bar.monoText : bar.text) - 0.05) out.text.push(`${sig(el)} ${px.toFixed(1)}px`);
   }
 
   if (mobile) {

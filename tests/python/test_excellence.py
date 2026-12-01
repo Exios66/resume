@@ -60,3 +60,8 @@ def test_snippet_issues_count_characters_after_entities():
     assert call(f"x.snippetIssues({json.dumps(entity)})") == []
     missing = "<title>Home</title>"
     assert call(f"x.snippetIssues({json.dumps(missing)})") == ["description 0 chars"]
+
+
+def test_phone_text_bar_allows_13px_monospace():
+    bar = call("x.BAR")
+    assert bar["text"] == 14 and bar["monoText"] == 13
