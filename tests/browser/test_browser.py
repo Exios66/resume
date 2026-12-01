@@ -132,7 +132,7 @@ def test_project_navigation_theme_and_keyboard(site):
               const target = document.getElementById('document-intelligence').getBoundingClientRect();
               return getComputedStyle(header).position !== 'sticky' || target.top >= header.getBoundingClientRect().bottom;
             }""")
-        page.get_by_role("link", name="Simulations", exact=True).click()
+        page.get_by_role("link", name="Side projects", exact=True).click()
         expect(page.locator("#wave-laboratory.card")).to_have_css("opacity", "1")
     finally:
         context.close()
