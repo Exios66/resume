@@ -56,4 +56,15 @@ OK  ae by sex: source '0.98 for women and 1.05 for men'; page '0.98 for women an
 OK  gbm migration: source '23%'; page '23% of drivers change'
 OK  glm migration: source '5%'; page 'Only 5% change'
 OK  sex auc: source '0.67'; page 'AUC of 0.67'
-58 checks, 0 mismatches
+OK  tile1 names both sources: source 'Gini lift from telematics and gradient boosting together'; page 'Gini lift from telematics and gradient boosting together'
+OK  tile1 names the models: source 'traditional GLM 0.28 to LightGBM 0.74'; page 'traditional GLM 0.28 to LightGBM 0.74'
+OK  tile2 telematics alone: source '(+0.28 of +0.46)'; page '(+0.28 of +0.46)'
+OK  tile3 names its tiering: source 'plan tiered on the boosted model'; page 'plan tiered on the boosted model'
+OK  pricing names its tiering: source "Tiered on the boosted model's telematics relativity"; page "Tiered on the boosted model's telematics relativity"
+OK  old tile1: source 'absent'; page 'absent'
+OK  filed for boosted plan: source 'absent'; page 'absent'
+OK  filed rating plan: source 'absent'; page 'absent'
+OK  discount tiers: source 'absent'; page 'absent'
+OK  index credits boosting: source 'telematics and gradient boosting'; page 'telematics and gradient boosting'
+OK  README credits boosting: source 'telematics and gradient boosting'; page 'telematics and gradient boosting'
+69 checks, 0 mismatches

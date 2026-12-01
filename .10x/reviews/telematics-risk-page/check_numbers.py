@@ -76,9 +76,27 @@ c("ae by sex", f"{f2(ae['Female'])} for women and {f2(ae['Male'])} for men", "0.
 mg = fa["migration_vs_all_factors"]["no_sex_no_credit"]
 c("gbm migration", pct(mg["ubi_tier"]), "23% of drivers change"); c("glm migration", pct(mg["glm_tier"]), "Only 5% change")
 c("sex auc", f2(fa["proxy"]["sex_auc_from_telematics"]), "AUC of 0.67")
+# Framing: what each headline figure is a lift or plan of (final review issues 2 and 3).
+def phrase(label, text, where=PAGE):
+    checks.append((label, text, text if text in where else "(missing)"))
+def absent(label, text):
+    checks.append((label, "absent", "absent" if text not in PAGE else text))
+phrase("tile1 names both sources", "Gini lift from telematics and gradient boosting together")
+phrase("tile1 names the models", "traditional GLM 0.28 to LightGBM 0.74")
+phrase("tile2 telematics alone", f"(+{gl['glm_telematics_vs_glm_traditional']['delta_gini']:.2f} of +{L['delta_gini']:.2f})")
+phrase("tile3 names its tiering", "plan tiered on the boosted model")
+phrase("pricing names its tiering", "Tiered on the boosted model's telematics relativity")
+absent("old tile1", "Gini lift from telematics on")
+absent("filed for boosted plan", "at the capped filed factors")
+absent("filed rating plan", "a filed rating plan")
+absent("discount tiers", "discount tiers")
+INDEX = open(sys.argv[2].replace("telematics-risk.qmd", "index.qmd"), encoding="utf-8").read()
+README = open(sys.argv[2].replace("projects/telematics-risk.qmd", "README.md"), encoding="utf-8").read()
+for name, doc in (("index", INDEX), ("README", README)):
+    checks.append((f"{name} credits boosting", "telematics and gradient boosting", "telematics and gradient boosting" if "elematics and gradient boosting lift" in doc else "(missing)"))
 bad = 0
 for label, value, text in checks:
-    ok = value in text and text.replace("[", "").replace("]", "") in PAGE.replace("[", "").replace("]", "") if text.startswith("[") else (value in text and text in PAGE) or (label.startswith(("table", "chart")) and value == text)
+    ok = value in text and text.replace("[", "").replace("]", "") in PAGE.replace("[", "").replace("]", "") if text.startswith("[") else (value in text and text in PAGE) or (label.startswith(("table", "chart")) and value == text) or value == text
     if not ok: bad += 1
     print(("OK  " if ok else "BAD ") + f"{label}: source {value!r}; page {text!r}")
 print(f"{len(checks)} checks, {bad} mismatches"); sys.exit(1 if bad else 0)

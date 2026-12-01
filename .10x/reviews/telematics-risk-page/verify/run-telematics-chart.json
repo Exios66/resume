@@ -2,8 +2,8 @@
  "tool": "scripts/hillclimb/verify.cjs",
  "version": 1,
  "name": "run-telematics-chart",
- "created": "2026-12-01T13:07:45.623Z",
- "commit": "b99ec0e59349fbca4b9ebb3343ab629c1aa35af8",
+ "created": "2026-12-01T13:24:34.527Z",
+ "commit": "e71df74ab3fdc272c2813dd1440e9d4b3bfb3a66",
  "dirty": false,
  "host": {
   "platform": "linux",
@@ -57,7 +57,7 @@
    "url": null,
    "rev": null,
    "documents": {
-    "/resume/projects/telematics-risk.html": "f2ab9492e0b1391839e603d0d126d58166f6f9ebf47374ae1b1315853506f472",
+    "/resume/projects/telematics-risk.html": "a5dbbc8728c58275c64701cebede83d62fe86c27f6e975508e5e25599efe2c6a",
     "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
     "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
     "/resume/styles.css?v=70b94ac336": "70b94ac3367f418122827515d6d7055f535ed6290fa3edab31ff334185ce2df5",
@@ -73,7 +73,7 @@
    "view": "375",
    "theme": "light",
    "page": "projects/telematics-risk.html",
-   "url": "http://127.0.0.1:37865/resume/projects/telematics-risk.html",
+   "url": "http://127.0.0.1:37011/resume/projects/telematics-risk.html",
    "attached": false,
    "forcedColors": false,
    "status": 200,
@@ -126,7 +126,7 @@
    "view": "375",
    "theme": "dark",
    "page": "projects/telematics-risk.html",
-   "url": "http://127.0.0.1:37865/resume/projects/telematics-risk.html",
+   "url": "http://127.0.0.1:37011/resume/projects/telematics-risk.html",
    "attached": false,
    "forcedColors": false,
    "status": 200,
@@ -179,7 +179,7 @@
    "view": "1280",
    "theme": "light",
    "page": "projects/telematics-risk.html",
-   "url": "http://127.0.0.1:37865/resume/projects/telematics-risk.html",
+   "url": "http://127.0.0.1:37011/resume/projects/telematics-risk.html",
    "attached": false,
    "forcedColors": false,
    "status": 200,
@@ -221,7 +221,7 @@
    "shots": [
     {
      "file": ".hillclimb-shots/run-telematics-chart-after-chromium-projects_telematics_risk-1280-light-01.png",
-     "sha256": "1c6d533232f246c8736716f24e788f4473543fb850470ea78f24cfd97b9307d5"
+     "sha256": "f6c10d6e7b10288544a4b8856114a354798a247058cc0a84080d5a60cc101c54"
     }
    ]
   },
@@ -232,7 +232,7 @@
    "view": "1280",
    "theme": "dark",
    "page": "projects/telematics-risk.html",
-   "url": "http://127.0.0.1:37865/resume/projects/telematics-risk.html",
+   "url": "http://127.0.0.1:37011/resume/projects/telematics-risk.html",
    "attached": false,
    "forcedColors": false,
    "status": 200,
@@ -274,7 +274,7 @@
    "shots": [
     {
      "file": ".hillclimb-shots/run-telematics-chart-after-chromium-projects_telematics_risk-1280-dark-01.png",
-     "sha256": "61ac9292724549a36b0e527149055b06cb577f555ea3f2e4b1a4e004bb972141"
+     "sha256": "599233a98ba4a9322f5c213c7b00b1557e1b13fd2bcfb16d72dd9bde7f434b35"
     }
    ]
   }

@@ -2,7 +2,7 @@
 
 Evidence for the new case study `projects/telematics-risk.qmd`, its cover motif, social card,
 projects-index card and group, pager entry and README row. Every verify record below was taken
-on commit `b99ec0e` with a clean tree (the record's `commit` and `dirty` fields), so
+on commit `e71df74` with a clean tree (the record's `commit` and `dirty` fields), so
 `scripts/hillclimb/hc.sh verify-evidence` can re-check them against the committed `docs/`.
 
 ## Source of the numbers
@@ -16,7 +16,7 @@ Every figure on the page is copied from `Exios66/telematics-risk` at
 python3 -I check_numbers.py <dir with the three files> projects/telematics-risk.qmd
 ```
 
-Result: `58 checks, 0 mismatches` (`number-check.txt`). The checker caught two rounding errors in
+Result: `69 checks, 0 mismatches` (`number-check.txt`). Eleven of the checks cover framing, not values: that the headline lift is credited to telematics and gradient boosting together, that the 81% plan is named as tiered on the boosted model, and that "filed" is kept for the GLM's plan. The checker caught two rounding errors in
 drafts, both fixed before this run: the caps cost the GLM's plan 0.10 tier Gini, not 0.11, and
 the curated LightGBM model's Gini is 0.69 (0.6949), not 0.70.
 
@@ -35,6 +35,12 @@ the curated LightGBM model's Gini is 0.69 (0.6949), not 0.70.
 | Translation | `node scripts/hillclimb/translation-sweep.cjs --engines chromium,firefox,webkit --widths 320,375,1280 --pages projects/telematics-risk.html,projects/index.html` | `90 translated page views, 0 with problems` (simulated translation; includes the `names` check that the protected title survives) |
 
 ## What changed because of these checks
+
+- The final whole-branch review found two headline sentences that a pricing reader would
+  misread: the +0.46 compares a LightGBM with telematics against a traditional GLM, so it is now
+  credited to telematics and gradient boosting together (telematics alone, in the GLM, is +0.28);
+  and the 81% / ×1.21 plan is tiered on the boosted model, not on the GLM the page says would be
+  filed, so both plans are now named. The same wording is fixed in the index card and the README row.
 
 - The first draft charted paired Gini lifts with the `interval` kind. The screenshots showed its
   low and high labels colliding on the narrow intervals at 375 and 1280 px, so the chart is now a
