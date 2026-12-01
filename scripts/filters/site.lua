@@ -2,12 +2,14 @@
 -- Needed because `theme: none` disables Quarto's own navbar and footer.
 -- Links are computed relative to the page, so the site works under any base path.
 
+-- Writing is an AI-agent-written blog, so it sits in the footer rather than the main menu.
+local WRITING = { label = "Writing", href = "writing/index.html", section = "writing/" }
+
 local NAV = {
   { label = "Home",     href = "index.html",          section = "index.html" },
   { label = "About",    href = "about.html",          section = "about.html" },
   { label = "Projects", href = "projects/index.html", section = "projects/" },
   { label = "Research", href = "research.html",       section = "research.html" },
-  { label = "Writing",  href = "writing/index.html",  section = "writing/" },
   { label = "Résumé",   href = "resume.html",         section = "resume.html" },
   { label = "Search",   href = "search.html",         section = "search.html", shortcut = "/" },
 }
@@ -665,15 +667,16 @@ function Pandoc(doc)
 
   -- The sprite goes after the footer so it never sits between the header and <main> in the layout.
   -- Project schema sits after </main> so it stays out of the main landmark.
+  local writing_current = is_current(WRITING, path) and ' aria-current="page"' or ""
   local footer = [[
 </main>
 ]] .. project_schema(path, doc) .. string.format([[
 <footer class="site-footer">
-  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
+  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a> <a href="%s%s"%s>%s</a></p>
   <p>© 2026 Jack J. Burleson · Built with <a href="https://quarto.org">Quarto</a></p>
 </footer>
 <script src="%sassets/js/site.js" defer></script>
-]], prefix) .. sprite()
+]], prefix, WRITING.href, writing_current, WRITING.label, prefix) .. sprite()
 
   table.insert(doc.blocks, 1, pandoc.RawBlock("html", header))
   table.insert(doc.blocks, pandoc.RawBlock("html", footer))

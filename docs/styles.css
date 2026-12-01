@@ -1128,6 +1128,8 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
 }
 .site-footer .footer-links a:hover { color: var(--accent); }
 .site-footer .footer-links a:hover::before { background: var(--accent-soft); }
+.site-footer .footer-links a[aria-current="page"] { color: var(--accent); }
+.site-footer .footer-links a[aria-current="page"]::before { background: var(--accent-soft); }
 .site-footer .footer-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 999px; }
 @media (forced-colors: active) { .site-footer .footer-links a:hover { text-decoration: underline; } }
 .home > p, .home > .more { max-width: 40rem; }

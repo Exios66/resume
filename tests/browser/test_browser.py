@@ -73,8 +73,11 @@ def test_every_page_layout_and_resources(site, width, theme):
             page.evaluate("document.fonts.ready")
             expect(page.locator("main")).to_have_count(1)
             expect(page.get_by_role("heading", level=1)).to_have_count(1)
-            # The 404 page is not a section of the site, so no nav item is current there.
-            expect(page.locator('.site-nav [aria-current="page"]')).to_have_count(0 if path == "404.html" else 1)
+            # The 404 page is not a section of the site, so no nav item is current there. Writing sits in the
+            # footer rather than the menu, so its pages mark the footer link instead.
+            writing = path.startswith("writing/")
+            expect(page.locator('.site-nav [aria-current="page"]')).to_have_count(0 if path == "404.html" or writing else 1)
+            expect(page.locator('.site-footer [aria-current="page"]')).to_have_count(1 if writing else 0)
             failures = page.evaluate("""() => {
               const failures = [];
               if (document.documentElement.scrollWidth > innerWidth + 1) failures.push('page overflow');
@@ -1364,7 +1367,7 @@ def test_phone_header_takes_two_rows(site, width):
         assert layout["titleRight"] + 4 <= layout["searchLeft"], layout
         assert layout["right"] <= width - 15, layout
         assert layout["small"] == 0 and layout["overflow"] <= 0, layout
-        assert layout["labels"][:6] == ["About", "Projects", "Research", "Writing", "Résumé", "Search"], layout
+        assert layout["labels"][:5] == ["About", "Projects", "Research", "Résumé", "Search"], layout
         expect(page.locator(".site-title")).to_have_attribute("href", re.compile(r"index\.html$"))
     finally:
         page.close()

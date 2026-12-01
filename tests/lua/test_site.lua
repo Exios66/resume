@@ -43,7 +43,7 @@ end
 
 local destinations = {
   "index.html", "about.html", "projects/index.html",
-  "research.html", "writing/index.html", "resume.html", "search.html",
+  "research.html", "resume.html", "search.html",
 }
 
 local cases = {
@@ -54,8 +54,9 @@ local cases = {
   { input = "projects/index.qmd", prefix = "../", current = "projects/index.html" },
   { input = "projects/mailroom-ml.qmd", prefix = "../", current = "projects/index.html" },
   { input = "projects/nested/study.qmd", prefix = "../../", current = "projects/index.html" },
-  { input = "writing/index.qmd", prefix = "../", current = "writing/index.html" },
-  { input = "writing/post.qmd", prefix = "../", current = "writing/index.html" },
+  -- Writing lives in the footer, which marks the current page there instead of in the menu.
+  { input = "writing/index.qmd", prefix = "../", footer_current = "writing/index.html" },
+  { input = "writing/post.qmd", prefix = "../", footer_current = "writing/index.html" },
   -- A similarly named directory or page must not activate a navigation item.
   { input = "projects-archive/study.qmd", prefix = "../" },
   { input = "writing-old/index.qmd", prefix = "../" },
@@ -107,6 +108,10 @@ local function check(case, root, absolute, empty)
   for _, destination in ipairs(destinations) do
     contains(header.text, 'class="nav-link" href="' .. case.prefix .. destination .. '"')
   end
+  assert(not header.text:find("writing/index.html", 1, true), "Writing is not in the main menu")
+  local _, footer_active = footer.text:gsub('aria%-current="page"', "")
+  assert(footer_active == (case.footer_current and 1 or 0), "Unexpected footer current count for " .. tostring(input))
+  contains(footer.text, '<a href="' .. case.prefix .. 'writing/index.html"' .. (case.footer_current and ' aria-current="page"' or "") .. '>Writing</a>')
   -- Search announces its keyboard shortcut and shows the key cap beside the label.
   contains(header.text, 'data-search-shortcut="/"')
   contains(header.text, '<kbd class="key-hint" aria-hidden="true" hidden>/</kbd>')
