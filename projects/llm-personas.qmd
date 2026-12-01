@@ -17,6 +17,8 @@ image-alt: "MORNINGSTAR project motif"
 
 [LLM agent design · prompt architecture]{.kicker}
 
+[Version 0.0.4]{.tag .status}
+
 The repository is called LLM_Personas. MORNINGSTAR is the name of the court inside it.
 
 ## At a glance

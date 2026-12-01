@@ -17,6 +17,8 @@ image-alt: "Wave Laboratory project motif"
 
 [Simulation & graphics]{.kicker}
 
+[Version 0.2.0]{.tag .status}
+
 ![The lab with its default moderate sea: a container ship under way, with scene tree, sea-state readout and instrument dock.](wave-laboratory/figures/overview-light.jpg){.fig fig-alt="The Wave Laboratory app in its light theme. A container ship leaves a white wake on a blue-green sea in the central 3D view, with a round chart overlay. A scene list is on the left, a sea-state panel with significant wave height, wind and depth is on the right, and playback controls and chart tabs run along the bottom." width="100%"}
 
 ::: {.actions}

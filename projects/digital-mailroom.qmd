@@ -17,7 +17,7 @@ image-alt: "Digital-Mailroom project motif"
 
 [Document routing · Data Science in Human Behavior capstone with American Family Insurance]{.kicker}
 
-[UW–Madison · Capstone · February 2026 – present]{.tag}
+[Version 0.10.0]{.tag .status} [UW–Madison · Capstone · February 2026 – present]{.tag}
 
 One LangGraph pipeline for document routing, prompt experiments, deterministic scoring and reproducible deployment, built and tested on a dataset I assembled from public sources.
 

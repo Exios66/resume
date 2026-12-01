@@ -17,6 +17,8 @@ image-alt: "RVL-CDIP-Classifier project motif"
 
 [Vision LLMs & prompt engineering]{.kicker}
 
+[Version 1.0.1]{.tag .status}
+
 A prompt-engineering study that sorts scanned documents into the 16 RVL-CDIP categories with an off-the-shelf vision model.
 
 ## At a glance

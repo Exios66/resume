@@ -17,6 +17,8 @@ image-alt: "The Neural Architecture of Truth and Deception project motif"
 
 [Cognitive neuroscience research · UW–Parkside]{.kicker}
 
+[Version 0.1.9]{.tag .status}
+
 A pilot study from the Cognitive Neuroscience Lab at UW–Parkside, advised by Dr. Melissa Gregg, by Jack J. Burleson.
 
 ::: {.actions}
