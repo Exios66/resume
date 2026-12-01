@@ -2,8 +2,10 @@
 
 Evidence for the new case study `projects/telematics-risk.qmd`, its cover motif, social card,
 projects-index card and group, pager entry and README row. Every verify record below was taken
-on commit `e71df74` with a clean tree (the record's `commit` and `dirty` fields), so
-`scripts/hillclimb/hc.sh verify-evidence` can re-check them against the committed `docs/`.
+on commit `fc931eb` with a clean tree (the record's `commit` and `dirty` fields), and the 31
+documents the records hash match that commit's `docs/` byte for byte. (`hc.sh verify-evidence`
+re-checks hill-climb `run-N.md` records, not standalone verify records like these, so that
+comparison was a direct SHA-256 check of each record's `sources` against `git show`.)
 
 ## Source of the numbers
 
@@ -16,9 +18,18 @@ Every figure on the page is copied from `Exios66/telematics-risk` at
 python3 -I check_numbers.py <dir with the three files> projects/telematics-risk.qmd
 ```
 
-Result: `69 checks, 0 mismatches` (`number-check.txt`). Eleven of the checks cover framing, not values: that the headline lift is credited to telematics and gradient boosting together, that the 81% plan is named as tiered on the boosted model, and that "filed" is kept for the GLM's plan. The checker caught two rounding errors in
-drafts, both fixed before this run: the caps cost the GLM's plan 0.10 tier Gini, not 0.11, and
-the curated LightGBM model's Gini is 0.69 (0.6949), not 0.70.
+Result: `71 checks, 0 mismatches` (`number-check.txt`). Thirteen of the checks cover framing,
+not values: that the headline lift is credited to telematics and gradient boosting together, that
+the 81% plan is named as tiered on the boosted model, that "filed" is kept for the GLM's plan,
+that the README's test claim is scoped to its headline figures, and that the projects index dates
+the new page. The checker caught two rounding errors in drafts, both fixed before this run: the
+caps cost the GLM's plan 0.10 tier Gini, not 0.11, and the curated LightGBM model's Gini is 0.695
+(0.6949), not 0.70.
+
+The checker was rewritten to PEP 8 at a 100-character line limit after CodeFactor flagged its
+style. To check that the rewrite still catches errors, four wrong figures were seeded into a copy
+of the page (a stat value, a results-table cell, a chart value and a prose figure); it reported
+all four as mismatches.
 
 ## Commands and results
 
@@ -26,7 +37,7 @@ the curated LightGBM model's Gini is 0.69 (0.6949), not 0.70.
 | --- | --- | --- |
 | Setup | `SETUP_INSTALL_BROWSER_DEPS=1 bash scripts/setup-agent.sh`, then `hc.sh doctor` | `All tools present.` (WebKit needed the system libraries) |
 | Render | `"$QUARTO" render --quiet` (Quarto 1.10.19) | exit 0 |
-| Full gate | `bash autoresearch.checks.sh` | `423 passed, 1472 subtests passed`, `All checks passed.` |
+| Full gate | `bash autoresearch.checks.sh` on `fc931eb` | `423 passed, 1472 subtests passed`, `All checks passed.` |
 | Experience metric | `.venv/bin/python scripts/hillclimb/kpi.py` | `experience_gaps=5` (unchanged), `cards_without_cover=0`, `projects_without_own_social_card=0`, `projects_without_structured_data=0`, `pages_over_budget=0`; 15 cards for 15 projects |
 | Layout, both themes | `hc.sh verify run-telematics-page --pages projects/telematics-risk.html,projects/index.html --widths 320,375,1280` | 12 cases, 36 expectations, 0 failed: no horizontal overflow, no console errors, no failed requests |
 | Three engines | `hc.sh verify run-telematics-engines --pages projects/telematics-risk.html --widths 320,1280 --engines chromium,firefox,webkit` | 12 cases, 72 expectations, 0 failed: chart drawn, 4 stat tiles, 5 source rows, title intact, no overflow or errors (Chromium 156.0.8078.4, Firefox 157.0, WebKit 27.2) |
@@ -48,6 +59,12 @@ the curated LightGBM model's Gini is 0.69 (0.6949), not 0.70.
   results table.
 - The screenshots showed the new "Insurance pricing" group heading without an icon. It now has a
   lucide `gauge` icon, added test-first in `tests/lua/test_site.lua`.
+- The final review's minor findings are fixed: the chart's values now carry three decimals, like
+  the results table they repeat; the tier Gini figures carry three, so the differences quoted later
+  (0.16, 0.18, 0.10) follow from them; the projects index says the new page was added and checked
+  on 1 December 2026, not on the 26 November date of the other pages; the page's README claim now
+  says only its headline figures are test-checked; and the cover generator's road-edge loop is
+  simpler, with a byte-identical SVG.
 - Two fixtures that count site content were updated: the search test's "calibration" result count
   (11 → 12; the new page matches "recalibration", confirmed as the 12th result in a browser) and the
   pager order in `tests/python/test_site_integrity.py`. The icon-set guards in two page tests moved

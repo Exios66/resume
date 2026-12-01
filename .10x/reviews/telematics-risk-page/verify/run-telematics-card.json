@@ -2,8 +2,8 @@
  "tool": "scripts/hillclimb/verify.cjs",
  "version": 1,
  "name": "run-telematics-card",
- "created": "2026-12-01T13:24:38.469Z",
- "commit": "e71df74ab3fdc272c2813dd1440e9d4b3bfb3a66",
+ "created": "2026-12-01T16:22:00.328Z",
+ "commit": "fc931eb8c8c229054eaa794f602ed2b84279a72d",
  "dirty": false,
  "host": {
   "platform": "linux",
@@ -57,7 +57,7 @@
    "url": null,
    "rev": null,
    "documents": {
-    "/resume/projects/index.html": "b6883cfe98e44943b5628c366a3740c487b70e0539e34df7a83f11b646fb0b98",
+    "/resume/projects/index.html": "c0178c5a4f659751db67a354ccc48502263d52fd109c89df8251a2f92608bf33",
     "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
     "/resume/styles.css?v=70b94ac336": "70b94ac3367f418122827515d6d7055f535ed6290fa3edab31ff334185ce2df5",
     "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
@@ -73,7 +73,7 @@
    "view": "375",
    "theme": "light",
    "page": "projects/index.html",
-   "url": "http://127.0.0.1:32947/resume/projects/index.html",
+   "url": "http://127.0.0.1:38321/resume/projects/index.html",
    "attached": false,
    "forcedColors": false,
    "status": 200,
@@ -115,7 +115,7 @@
    "shots": [
     {
      "file": ".hillclimb-shots/run-telematics-card-after-chromium-projects_index-375-light-01.png",
-     "sha256": "2da2849225ed620b248c22091d5a399a0e32d3555001dc38716f957f4edc77fe"
+     "sha256": "0c316117c6bce128e97b546a0db4b42ec4d04e87ef6220237bb92921a4a6db76"
     }
    ]
   },
@@ -126,7 +126,7 @@
    "view": "375",
    "theme": "dark",
    "page": "projects/index.html",
-   "url": "http://127.0.0.1:32947/resume/projects/index.html",
+   "url": "http://127.0.0.1:38321/resume/projects/index.html",
    "attached": false,
    "forcedColors": false,
    "status": 200,
@@ -168,7 +168,7 @@
    "shots": [
     {
      "file": ".hillclimb-shots/run-telematics-card-after-chromium-projects_index-375-dark-01.png",
-     "sha256": "32f7faf448753d683446af86d960ec3fec6b6f5be70d32b7c5ad21f0b24f89fa"
+     "sha256": "80741ac3fbec31dbe593401b6c9db96b8a0d5b61ff704b8065c1c4af8e2b556c"
     }
    ]
   },
@@ -179,7 +179,7 @@
    "view": "1280",
    "theme": "light",
    "page": "projects/index.html",
-   "url": "http://127.0.0.1:32947/resume/projects/index.html",
+   "url": "http://127.0.0.1:38321/resume/projects/index.html",
    "attached": false,
    "forcedColors": false,
    "status": 200,
@@ -221,7 +221,7 @@
    "shots": [
     {
      "file": ".hillclimb-shots/run-telematics-card-after-chromium-projects_index-1280-light-01.png",
-     "sha256": "01700caab05ad55bb3737ac51c621b500540ce834f0ed21b1be3bb02a5bce1c3"
+     "sha256": "6753a74367760a5d6bd8f35eaa0989341eeb6e44a72822568f1612db129399fc"
     }
    ]
   },
@@ -232,7 +232,7 @@
    "view": "1280",
    "theme": "dark",
    "page": "projects/index.html",
-   "url": "http://127.0.0.1:32947/resume/projects/index.html",
+   "url": "http://127.0.0.1:38321/resume/projects/index.html",
    "attached": false,
    "forcedColors": false,
    "status": 200,
@@ -274,7 +274,7 @@
    "shots": [
     {
      "file": ".hillclimb-shots/run-telematics-card-after-chromium-projects_index-1280-dark-01.png",
-     "sha256": "a85c7079fc4e4a0720e420a4dd79d818f570862632468e305798994e7b27e1b4"
+     "sha256": "fbcf41f923025b816421b8f91592ca9ad96b3730151ab5544f11ca57978b9b94"
     }
    ]
   }
