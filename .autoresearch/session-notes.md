@@ -445,3 +445,32 @@ Learnings:
   element's height by its line-height instead.
 - Under forced colours, CSS backgrounds (legend keys) vanish unless they name a system colour, while SVG fills set
   by a more specific author rule survive; give each series a system-colour solid/outline encoding and match its key.
+
+### Segment 24, runs 195–200 (Telematics Risk Model and merged PRs 176–178)
+
+Branch `claude/laughing-gates-qnqal9` from main `38b5fab`. Merged the open PRs with merge commits: #178 (Telematics
+Risk Model case study), #176 (Mailroom-ML selective-risk relabel) and #177 (runs 192–194, owner job-search list; that
+branch is still active). The case study pinned telematics-risk `a4a4503`; the repository has since made LightGBM
+deterministic and fixed the per-doubling ratio, so the page now uses `bb0f641` (curated-feature GBM 0.698, lift split
++0.14/+0.04, GLM 60% of the lift, Thursday fifth in SHAP, fleet harsh braking −2 (−13, +8) and acceleration 0 (−3, +1)
+per doubling, A/E 0.98 by sex without either factor, 41 tests and ruff re-run here on Python 3.13). Segment scored on
+`experience_gaps` with the `polish_defects=0` gate; baseline 5 / 0 at 44 pages, gate 423 passed / 2,127 subtests.
+
+| Run | Area | Result |
+|---|---|---|
+| 195 | baseline | keep: merged PRs, Telematics numbers at bb0f641, .gitignore |
+| 196 | consistency | keep: Insurance pricing group heading gets the balance icon; test that every group heading has one icon |
+| 197 | readability | keep: separators differing only by alignment colons (`---` vs `---:`) count as even splits; 35 of 248 table views shorter, 1 taller (Psych Twin SHAP header at 375, +22px); Telematics model column 4 lines -> 1-2 |
+| 198 | alignment | discard: side-by-side interval labels with a flat 8.5-unit character width also moved NATD's roomy helpful row |
+| 199 | alignment | keep: same idea with per-character widths; only the Telematics harsh-acceleration row changes ("−+1%" -> "−3% +1%") |
+| 200 | content | keep: bar, interval and step labels repeat the source cell's decimals (0.560, 17.90 s, 2.0×); one browser test pinned 17.9 s |
+
+Not done on purpose: page weight (RVL report at 99% of budget). The weight is #177's new charts, still in progress on
+that branch, so trimming here would collide with it.
+
+Learnings:
+- Pandoc counts an alignment colon as a dash, so `|---|---:|` gives 3:4 widths; an "even split" test must allow it.
+- Chart label width: Inter bold digits are about 7 units, `%` 10, signs 8, space and point 3.5 in the 320-unit
+  interval drawing; a flat per-character width overestimates labels with spaces and points.
+- `hc.sh shot --at` needs a selector that exists on the page (a chart's `-title` id, not the `-data` table id when the
+  table sits in the chart block).

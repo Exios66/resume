@@ -2,6 +2,10 @@
 
 Read `AGENTS.md`, `.github/BUILDING.md`, `scripts/hillclimb/README.md`, this file, `.10x/status.md`, and the live issue before editing. Run `bash scripts/setup-agent.sh` once per worktree and source `.autoresearch-tools/env.sh` in every render/audit shell. Doctor must end with `All tools present.`
 
+## Current state (2026-12-01)
+
+Branch `claude/laughing-gates-qnqal9`, segment 24 (runs 195–200), pushed. It merges open PRs #178, #176 and #177 into one build. #177's branch (`claude/focused-faraday-talpbn`) is still being worked on; when it lands, the overlap is its own history, so expect clean merges except `docs/` (re-render). Its open review findings (evidence paths, forced-colour lower whisker, paired-difference caveat on RVL Wilson intervals, two tick-collision edge cases in `charts.lua`) were left to that branch. Telematics Risk Model is checked against telematics-risk `bb0f641`; update the page if that repository regenerates its reports again. Next by `hc.sh next`: weight (RVL report 99% of budget), then interval-chart desktop width (see the ideas file).
+
 ## Current state (2026-11-28)
 
 Branch `claude/magical-babbage-0xtnx7`, segment 21 (runs 106–116), pushed, no PR yet. Start a session with `hc.sh restore`, `hc.sh status`, then `hc.sh next`: it ranks improvement areas from the ledger, the latest full `hc.sh probe` record, page weight and tagged backlog items. Re-run `hc.sh probe` every few keeps and at a segment start; log runs with `"area"` in the ASI. Current ranking after run 116: type 79% (next: fold the .88–.93rem cluster; hero "•" vs "·" separators; Explore tile title face), focus 16% (`focus_unseen=13`: a chart's first mark is pre-highlighted, so focusing it shows nothing new), weight 4% (case study 99.5%, projects index 94%). Open probe refinement for its own commit: `row_misalign` should compare where a title meets its kicker. Owner call: the phone home hero is seven centred lines; only a shorter lede fixes it.

@@ -153,3 +153,11 @@ Tag open items with `#area/<name>` so `hc.sh next` counts them (areas: weight fo
 - [x] Near-duplicate sizes 14.72 (.card p) and 14.88 (.degree) moved to the 14.4 step in run 184. The 16.8px résumé entry titles stay: at 17px they wrap. #area/type
 - [x] Forced-colours sweep (30 Nov, after run 180): all 42 pages, light and dark emulation. Remaining non-system SVG colours are the theme's own tokens; every essential text/stroke is >= 5.9:1 against Canvas. Only the accent box fill is 1.2:1, bounded by its 5.9:1 outline. No further change. #area/colour
 - [x] type_sprawl 3 (23px, 32px, 54.5px at 1280) judged 30 Nov, run 186 cycle: the 11 sizes are the scale plus em-relative children: the "≈" prefix in an RVL stat (.72em of 32px) and code inside report h3s (.88em of 20.8px). Pinning them to scale steps would shrink or enlarge them against their parent for no reader benefit. #waive/type_sprawl=3
+
+## After segment 24
+- #area/layout Interval charts draw at a fixed 320-unit width, so at 1280 the right third of the frame is empty
+  (Telematics, NATD). Consider a wider desktop drawing like bars' narrow/wide pair.
+- #area/weight RVL report 99% and Psych Twin report 98% of the technical-report budget after #177's charts; coordinate
+  with that branch before trimming chart markup.
+- #area/content Résumé and home do not list Telematics Risk Model; owner call (résumé entries are owner-curated, #71).
+- #area/readability Psych Twin SHAP table header "Mean absolute SHAP (points)" wraps to 4 lines at 375 after run 197.
