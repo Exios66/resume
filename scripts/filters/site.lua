@@ -129,7 +129,7 @@ local GROUP_ICONS = {
   { "document intelligence", "layers" }, { "data engineering", "database" }, { "big data", "layers" },
   { "behavioral machine learning", "brain" },
   { "cognitive neuroscience", "brain" },
-  { "llm agent design", "scale" }, { "side projects", "waves" },
+  { "llm agent design", "scale" }, { "insurance pricing", "scale" }, { "side projects", "waves" },
 }
 
 --- Icon for a project-nav tab, chosen from its label.

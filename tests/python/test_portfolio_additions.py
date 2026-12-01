@@ -128,6 +128,17 @@ class PortfolioAdditionTests(unittest.TestCase):
             self.assertEqual(checks.attr(icons[0], key), value)
         self.one(parser, "symbol", id="i-database")
 
+    def test_every_project_group_heading_has_one_icon(self):
+        _, parser = self.read_page("projects/index.html")
+        headings = [attrs for tag, attrs, _ in parser.elements
+                    if tag == "h2" and "group-title" in checks.classes(attrs)]
+        self.assertGreaterEqual(len(headings), 9)
+        for heading in headings:
+            with self.subTest(group=checks.attr(heading, "id")):
+                uses = [attrs for tag, attrs in parser.children(heading) if tag == "use"]
+                self.assertEqual(len(uses), 1)
+                self.one(parser, "symbol", id=checks.attr(uses[0], "href")[1:])
+
     def test_navigation_has_exact_destinations_and_only_the_current_tab_is_marked(self):
         study = (checks.DOCS / "projects/mailroom-corpus-eda.html").resolve()
         report = (checks.DOCS / "projects/mailroom-corpus-eda/report.html").resolve()

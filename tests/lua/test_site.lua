@@ -348,6 +348,7 @@ for _, label in ipairs({ "", "Data", "Data engineer", "Data visualization",
 end
 assert(group_icon_name(nil) == nil, "Missing group label has no icon")
 assert(group_icon_name("Big data & distributed systems") == "layers", "Distributed-systems group reuses an existing icon")
+assert(group_icon_name("Insurance pricing") == "scale", "Insurance-pricing group reuses the balance icon")
 
 -- Pandoc splits the real heading into inlines. Preserve their order and the heading's attributes.
 local data_content = { str("Data"), SPACE, str("engineering"), SPACE, str("&"), SPACE, str("visualization") }
