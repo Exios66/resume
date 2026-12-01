@@ -1,0 +1,1141 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-201-home",
+ "created": "2026-12-01T23:03:33.961Z",
+ "commit": "40d014baff61789d15117d6ce4b4c64e94a39e82",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1045",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-201-home",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "index.html",
+  "--widths",
+  "320,375,1280",
+  "--themes",
+  "light,dark",
+  "--engines",
+  "chromium",
+  "--expect",
+  "js:document.querySelector('.hero .availability').textContent.includes('January 2027') all == true",
+  "--expect",
+  "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/')) all == true",
+  "--expect",
+  "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]') all == true",
+  "--expect",
+  "errors sum == 0",
+  "--expect",
+  "overflow sum == 0"
+ ],
+ "options": {
+  "pages": [
+   "index.html"
+  ],
+  "widths": [
+   320,
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/c23a04ebc73ec5cd9b8be477a7943c40fcdae0d4/docs",
+   "url": null,
+   "rev": "c23a04ebc73ec5cd9b8be477a7943c40fcdae0d4",
+   "documents": {
+    "/resume/index.html": "3c1ec9205104b87faf877aa4f47433fb01e8137080cb25b5e39babef33386c9d",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=fed580a061": "fed580a0619ba76b268d887ae02503a09f77d657bd1ae2908de3b722964494dc",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/index.html": "96425aaa74bad3688739977f03b3462b3c22b9d4b7a0c51c3bab642c4ad02395",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=7086c7f503": "7086c7f50300c04ea9aec7b5903995573c7e81f29c13061485f5cc41cc11fe63",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:43043/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelector('.hero .availability').textContent.includes('January 2027')": {
+     "error": "Cannot read properties of null (reading 'textContent')",
+     "values": []
+    },
+    "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/'))": {
+     "values": [
+      false
+     ]
+    },
+    "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]')": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelector('.hero .availability').textContent.includes('January 2027') all == true",
+     "actual": "Cannot read properties of null (reading 'textContent')",
+     "pass": false
+    },
+    {
+     "expect": "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:43043/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelector('.hero .availability').textContent.includes('January 2027')": {
+     "error": "Cannot read properties of null (reading 'textContent')",
+     "values": []
+    },
+    "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/'))": {
+     "values": [
+      false
+     ]
+    },
+    "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]')": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelector('.hero .availability').textContent.includes('January 2027') all == true",
+     "actual": "Cannot read properties of null (reading 'textContent')",
+     "pass": false
+    },
+    {
+     "expect": "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:43043/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelector('.hero .availability').textContent.includes('January 2027')": {
+     "error": "Cannot read properties of null (reading 'textContent')",
+     "values": []
+    },
+    "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/'))": {
+     "values": [
+      false
+     ]
+    },
+    "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]')": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelector('.hero .availability').textContent.includes('January 2027') all == true",
+     "actual": "Cannot read properties of null (reading 'textContent')",
+     "pass": false
+    },
+    {
+     "expect": "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:43043/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelector('.hero .availability').textContent.includes('January 2027')": {
+     "error": "Cannot read properties of null (reading 'textContent')",
+     "values": []
+    },
+    "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/'))": {
+     "values": [
+      false
+     ]
+    },
+    "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]')": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelector('.hero .availability').textContent.includes('January 2027') all == true",
+     "actual": "Cannot read properties of null (reading 'textContent')",
+     "pass": false
+    },
+    {
+     "expect": "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:43043/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelector('.hero .availability').textContent.includes('January 2027')": {
+     "error": "Cannot read properties of null (reading 'textContent')",
+     "values": []
+    },
+    "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/'))": {
+     "values": [
+      false
+     ]
+    },
+    "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]')": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelector('.hero .availability').textContent.includes('January 2027') all == true",
+     "actual": "Cannot read properties of null (reading 'textContent')",
+     "pass": false
+    },
+    {
+     "expect": "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:43043/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelector('.hero .availability').textContent.includes('January 2027')": {
+     "error": "Cannot read properties of null (reading 'textContent')",
+     "values": []
+    },
+    "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/'))": {
+     "values": [
+      false
+     ]
+    },
+    "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]')": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelector('.hero .availability').textContent.includes('January 2027') all == true",
+     "actual": "Cannot read properties of null (reading 'textContent')",
+     "pass": false
+    },
+    {
+     "expect": "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:40053/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelector('.hero .availability').textContent.includes('January 2027')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/'))": {
+     "values": [
+      true
+     ]
+    },
+    "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelector('.hero .availability').textContent.includes('January 2027') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:40053/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelector('.hero .availability').textContent.includes('January 2027')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/'))": {
+     "values": [
+      true
+     ]
+    },
+    "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelector('.hero .availability').textContent.includes('January 2027') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:40053/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelector('.hero .availability').textContent.includes('January 2027')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/'))": {
+     "values": [
+      true
+     ]
+    },
+    "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelector('.hero .availability').textContent.includes('January 2027') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:40053/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelector('.hero .availability').textContent.includes('January 2027')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/'))": {
+     "values": [
+      true
+     ]
+    },
+    "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelector('.hero .availability').textContent.includes('January 2027') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:40053/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelector('.hero .availability').textContent.includes('January 2027')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/'))": {
+     "values": [
+      true
+     ]
+    },
+    "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelector('.hero .availability').textContent.includes('January 2027') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:40053/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelector('.hero .availability').textContent.includes('January 2027')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/'))": {
+     "values": [
+      true
+     ]
+    },
+    "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelector('.hero .availability').textContent.includes('January 2027') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelectorAll('.results .stat').length === 4 && [...document.querySelectorAll('.results .stat-label a')].every(a => new URL(a.href).pathname.includes('/projects/')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:!!document.querySelector('.card a[href$=\"projects/psychometric-digital-twin.html\"]') && !document.querySelector('.card a[href$=\"projects/wave-laboratory.html\"]') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 6,
+  "expectations": 30,
+  "failed": 0,
+  "before_failed": 18,
+  "before_crashed": 0,
+  "ok": true
+ }
+}
