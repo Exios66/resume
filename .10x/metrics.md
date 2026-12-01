@@ -81,7 +81,11 @@ Rules for this KPI:
   lowering text size elsewhere, no removing a control. A long sentence is split or tightened with its meaning kept;
   a description is shortened by writing a separate, accurate meta description.
 - Colour changes keep the brand hue (teal accent, slate ink) and must keep AA everywhere it already holds, including
-  forced colours and print.
+  forced colours and print. Since run 204 the palette has two teals on purpose: `--accent` (`#0b575f` light,
+  `#7cd1d9` dark) for all small text, and `--brand`, the owner's original teal (`#0e6f7a` / `#5cc6d0`), for rules,
+  borders, icons and large figures (AAA large text needs 4.5:1, which it meets). Fuchsia `--pop` (`#fe01b1`) marks
+  decoration only: bullets, hovered-link underlines, card arrows, the reading bar, the logo. Keep the original teal
+  and fuchsia visible; the owner asked for both.
 
 ## Quality levels (grade the loop here)
 

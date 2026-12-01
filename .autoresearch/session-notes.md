@@ -486,3 +486,6 @@ Learnings:
   computation: composite text colour and ancestor opacity over the nearest solid backgrounds.
 - Throttled LCP medians move 20% between runs; page counts over 2.5 s and 1.8 s did not, so score counts, not medians.
 - A local server without gzip overstated first-load sizes by half; serve gzip as GitHub Pages does.
+- Run 204 (owner request): the original teal returns as `--brand` on non-text structure and large figures, fuchsia on
+  bullets and hover underlines; AAA text untouched. A prose-link rule's `text-decoration` shorthand resets the
+  underline colour, so a hover colour needs the same selector plus `:hover`.
