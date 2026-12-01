@@ -2,6 +2,10 @@
 
 Read `AGENTS.md`, `.github/BUILDING.md`, `scripts/hillclimb/README.md`, this file, `.10x/status.md`, and the live issue before editing. Run `bash scripts/setup-agent.sh` once per worktree and source `.autoresearch-tools/env.sh` in every render/audit shell. Doctor must end with `All tools present.`
 
+## Current state (2026-12-01, later)
+
+Segment 26 scores `excellence_gaps` (170 at run 203) with gates `polish_defects=0` and `experience_gaps=5`. The benchmark now takes about 4.5 minutes (render, audit, KPI, excellence). Next levers, in expected yield: the .84rem small step and .75rem labels to 14 px (44 pages; check the phone nav still fits at 320–390 px, and tables at .84rem), fonts under 100 KB (44 pages: subset Newsreader, check Inter 700 use), short meta descriptions separate from the on-page summary (25), then measure and sentences. Owner calls worth asking before they land: the deeper teal from run 202 (reversible in two tokens), and whether case-study ledes may get a shorter meta description.
+
 ## Current state (2026-12-01)
 
 Branch `claude/laughing-gates-qnqal9`, segment 24 (runs 195–200), pushed. It merges open PRs #178, #176 and #177 into one build. #177's branch (`claude/focused-faraday-talpbn`) is still being worked on; when it lands, the overlap is its own history, so expect clean merges except `docs/` (re-render). Its open review findings (evidence paths, forced-colour lower whisker, paired-difference caveat on RVL Wilson intervals, two tick-collision edge cases in `charts.lua`) were left to that branch. Telematics Risk Model is checked against telematics-risk `bb0f641`; update the page if that repository regenerates its reports again. Next by `hc.sh next`: weight (RVL report 99% of budget), then interval-chart desktop width (see the ideas file).

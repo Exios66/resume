@@ -1,0 +1,1941 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-202-aaa",
+ "created": "2026-12-01T02:37:37.957Z",
+ "commit": "9b823195145c623ffeb220fb3f3acaa838bdd540",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1045",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-202-aaa",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "index.html,projects/index.html,projects/telematics-risk.html,resume.html",
+  "--widths",
+  "375,1280",
+  "--expect",
+  "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "index.html",
+   "projects/index.html",
+   "projects/telematics-risk.html",
+   "resume.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/25d12a21cedacb96c07aea222207448775a22924/docs",
+   "url": null,
+   "rev": "25d12a21cedacb96c07aea222207448775a22924",
+   "documents": {
+    "/resume/index.html": "5807c2d7fd0ba4eaddd7fd7d62275726d208a2235202d28b9b4bca0c8982e558",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=a3c1c5f858": "a3c1c5f858875f616045179677490b8e0d5d2ba3a15d68bdba1e161874564de9",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25",
+    "/resume/projects/index.html": "503d46c4e41697fe940e8f8b489d6de4c4edaf6780f44cc4c89df7edf84f6341",
+    "/resume/projects/telematics-risk.html": "1d7df38fc2552dbe12390e5479501c664020203a5db63a3c6ce6fceb2e8a0d14",
+    "/resume/resume.html": "25ca5c391c55090f3210d45b5c9d0d8b8d0a1934894a53dbb578b490c2aa21c7"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/index.html": "ec5b3f42a01c9dec804d9b1ec4399b9e906af9ae97260f709adef289532f73a8",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=3326e14e60": "3326e14e6013522fcf1561a23736f497638263d6844cbaa2a1b36075b35b01a8",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25",
+    "/resume/projects/index.html": "f7ee9bebd561997a90c2566ca8ee0094b68ec57b2ce8a8e45a2cc645333fca33",
+    "/resume/projects/telematics-risk.html": "fda8293c93b4e514799c0cdff883e869c6d25db439777632e428208908ba6ca5",
+    "/resume/resume.html": "39855b28048257790e0e4cd59ee380b0588b9479a9597e7702aa36a8f44434bf"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:39905/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      33
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 33,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:39905/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      141
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 141,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:39905/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      41
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 41,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:39905/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      33
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 33,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:39905/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:39905/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      57
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 57,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:39905/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      16
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 16,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:39905/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      5
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 5,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:39905/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      33
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 33,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:39905/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      141
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 141,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:39905/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      41
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 41,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:39905/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      33
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 33,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:39905/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:39905/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      57
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 57,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:39905/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      16
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 16,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:39905/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      5
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 5,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:35735/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:35735/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:35735/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:35735/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:35735/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:35735/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:35735/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:35735/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:35735/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:35735/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:35735/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:35735/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:35735/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:35735/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:35735/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:35735/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const P=c=>{const m=/rgba?\\(([^)]+)\\)/.exec(c);const v=m[1].split(/[\\s,/]+/).filter(Boolean).map(Number);return [v[0],v[1],v[2],v.length>3?v[3]:1]};const L=([r,g,b])=>{const f=c=>{c/=255;return c<=.03928?c/12.92:((c+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};const O=(t,b)=>[0,1,2].map(i=>t[i]*t[3]+b[i]*(1-t[3])).concat(1);let n=0;for(const el of document.querySelectorAll(\".nav-link,.kicker,.tag,.stat-label,.card p,.date,main p,main a,.site-footer a\")){const r=el.getBoundingClientRect();if(!r.width||!el.textContent.trim())continue;const ls=[];for(let e=el;e;e=e.parentElement){const c=P(getComputedStyle(e).backgroundColor);if(c[3]>0){ls.push(c);if(c[3]>=1)break}}let bg=[255,255,255,1];for(let i=ls.length-1;i>=0;i--)bg=O(ls[i],bg);const s=getComputedStyle(el);const fg=O(P(s.color),bg);const a=L(fg),b=L(bg);const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);const px=parseFloat(s.fontSize);const need=px>=24||(+s.fontWeight>=700&&px>=18.66)?4.5:7;if(ratio<need-.005)n++}return n})() max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 16,
+  "expectations": 32,
+  "failed": 0,
+  "before_failed": 16,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

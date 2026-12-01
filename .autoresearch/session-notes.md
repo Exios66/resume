@@ -474,3 +474,15 @@ Learnings:
   interval drawing; a flat per-character width overestimates labels with spaces and points.
 - `hc.sh shot --at` needs a selector that exists on the page (a chart's `-title` id, not the `-data` table id when the
   table sits in the chart block).
+
+### Segments 25–26: the excellence bar (runs 201–203)
+
+Standards remeasured on 1 December 2026: `excellence.cjs` scores stricter bars (see `.10x/metrics.md`). Baseline 214
+(run 201). Run 202 kept: AAA colour tokens, 214 → 170, contrast_items 4706 → 0. Segment 26: the phone-text bar
+corrected for monospace (13 px) and sup/sub (exempt) in its own commit; baseline 170 (run 203).
+
+Learnings:
+- axe-core leaves `color-contrast-enhanced` incomplete on this site (182 of 182 nodes), so AAA needs its own
+  computation: composite text colour and ancestor opacity over the nearest solid backgrounds.
+- Throttled LCP medians move 20% between runs; page counts over 2.5 s and 1.8 s did not, so score counts, not medians.
+- A local server without gzip overstated first-load sizes by half; serve gzip as GitHub Pages does.
