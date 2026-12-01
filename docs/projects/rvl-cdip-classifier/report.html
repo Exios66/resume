@@ -122,7 +122,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </script>
 
 
-<link rel="stylesheet" href="../../styles.css?v=1ac3797ca2">
+<link rel="stylesheet" href="../../styles.css?v=be5c231284">
 <meta property="og:title" content="RVL-CDIP-Classifier: technical report — Jack J. Burleson">
 <meta property="og:description" content="Method, iteration history, results and limits of a prompt-only, zero-shot RVL-CDIP classifier built on an off-the-shelf vision model.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/rvl-cdip-classifier.png">
@@ -715,7 +715,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     }
     var print = document.querySelector(".print-btn");
     if (print) {
+      // A real button, shown only once this script can act on it; without the script it would do nothing.
       print.addEventListener("click", function (e) { e.preventDefault(); window.print(); });
+      if (typeof window.print === "function") print.hidden = false;
     }
   })();
 </script>

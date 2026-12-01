@@ -21,7 +21,9 @@ description: "Résumé of Jack J. Burleson: M.S. candidate in Psychology: Data S
 ::: {.actions}
 [Download PDF](assets/Jack_Burleson_Resume.pdf){.btn .primary download="Jack_Burleson_Resume.pdf"}
 [Email me](mailto:jackjburleson@proton.me){.btn}
-[Print](#){.btn .print-btn}
+```{=html}
+<button type="button" class="btn print-btn" hidden>Print</button>
+```
 :::
 :::
 
@@ -99,7 +101,7 @@ Concentration: Neuroscience. **GPA: 3.93**
 **[Digital-Mailroom](https://github.com/LLM-Mailroom-Services/Digital-Mailroom)** [Data Science in Human Behavior capstone — American Family Insurance (industry partner)]{.sub}
 :::
 
-- Capstone developed with American Family Insurance as industry partner: 5 Python packages addressing document-intelligence problems scoped by their Enterprise Data Science division — entity extraction, classification, and scalable legal-document workflows.
+- Capstone developed with American Family Insurance as industry partner: 5 Python packages for document-intelligence problems scoped by their Enterprise Data Science division — a LangGraph routing pipeline, a scoring engine, a local and GPU test sandbox, a trace visualizer, and corpus analysis.
 - Implemented a unified LangGraph pipeline integrating legal-document routing, prompt experimentation, deterministic scoring, corpus analysis, and deployment workflows in a reproducible Docker environment.
 :::
 
@@ -126,7 +128,7 @@ Concentration: Neuroscience. **GPA: 3.93**
 **[Psychometric Digital Twin](https://github.com/Exios66/psych755-jjb)** [Behavioral ML research · UW–Madison]{.sub}
 :::
 
-- Built a behavioral prediction pipeline on 241 complete respondents from 252 matched survey records — Ridge, Elastic Net, k-NN, Random Forest, XGBoost, and MLP predicting communication-apprehension scores from demographic, employment, geographic, and transit features, with cross-validation and SHAP feature importance.
+- Built a behavioral prediction pipeline on 241 complete respondents from 252 matched survey records — seven models (Ridge, Elastic Net, k-NN, Random Forest, histogram gradient boosting, XGBoost, and MLP) predicting communication-apprehension scores from demographic, employment, geographic, and transit features, with cross-validation and SHAP feature importance.
 - Validated the PRCA's psychometric structure with factor analysis, then built LLM 'digital twin' personas via tiered embodiment prompts (Ollama/OpenRouter/vLLM) and benchmarked them against the ML baselines on shared metrics (MAE, band accuracy, F1) — analyzing systematic bias by demographic group.
 :::
 
@@ -141,7 +143,7 @@ Concentration: Neuroscience. **GPA: 3.93**
 
 ::: {.entry}
 ::: {.entry-head}
-**MapReduce-Reloaded** [Distributed systems · Go + Python]{.sub}
+**[MapReduce-Reloaded](https://github.com/Exios66/MapReduce-Reloaded)** [Distributed systems · Go + Python]{.sub}
 :::
 
 - From-scratch Go re-implementation of Google's MapReduce (Dean & Ghemawat, OSDI 2004), extended for modern infrastructure: gRPC coordinator/worker protocol, Docker Compose cluster deployment, and a Python reference implementation sharing the same protobuf contract and file format.

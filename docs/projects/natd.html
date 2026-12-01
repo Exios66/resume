@@ -88,7 +88,7 @@ ul.task-list li input[type="checkbox"] {
 </script>
 
 
-<link rel="stylesheet" href="../styles.css?v=1ac3797ca2">
+<link rel="stylesheet" href="../styles.css?v=be5c231284">
 <meta property="og:title" content="The Neural Architecture of Truth and Deception — Jack J. Burleson">
 <meta property="og:description" content="A pilot study of what happens when people talk to chatbots told to help or to deceive: nine participants, 18 sessions, five personas. Exam scores rose after helpful personas and fell after deceitful ones, and almost nobody flagged the deception.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/natd.png">
@@ -318,7 +318,9 @@ ul.task-list li input[type="checkbox"] {
     }
     var print = document.querySelector(".print-btn");
     if (print) {
+      // A real button, shown only once this script can act on it; without the script it would do nothing.
       print.addEventListener("click", function (e) { e.preventDefault(); window.print(); });
+      if (typeof window.print === "function") print.hidden = false;
     }
   })();
 </script>

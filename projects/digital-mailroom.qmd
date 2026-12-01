@@ -25,7 +25,7 @@ One LangGraph pipeline for document routing, prompt experiments, deterministic s
 
 ::: {.stats}
 ::: {.stat}
-[5]{.stat-value} [Python packages: entity extraction, classification, routing, scalable workflows]{.stat-label}
+[5]{.stat-value} [Python packages: routing pipeline, scoring engine, test sandbox, trace visualizer, corpus analysis]{.stat-label}
 :::
 ::: {.stat}
 [1]{.stat-value} [LangGraph pipeline joining routing, experiments, scoring, data and deployment]{.stat-label}
@@ -54,7 +54,7 @@ I split the work into five packages so each part can be tested and swapped on it
 
 ## What I built
 
-- **Five Python packages** covering entity extraction, classification, routing and scalable workflows.
+- **Five Python packages:** the LangGraph routing pipeline, a scoring engine for every metric, a local and GPU test sandbox, a pixel-art trace visualizer, and the corpus analysis.
 - **One LangGraph pipeline** that joins legal-document routing, prompt experiments, deterministic scoring, dataset management and deployment.
 - **Prompt experiments and deterministic scoring**, so prompt choices are judged by fixed rules against known labels instead of by another model.
 - **Dataset management** for the public-source dataset described below.

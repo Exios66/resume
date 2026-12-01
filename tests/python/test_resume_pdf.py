@@ -103,6 +103,7 @@ class ResumePdfLayout(unittest.TestCase):
             "https://github.com/Exios66/RVL-CDIP-Classifier",
             "https://github.com/Exios66/psych755-jjb",
             "https://github.com/Exios66/LLM_Viz",
+            "https://github.com/Exios66/MapReduce-Reloaded",
         )
         links = [annotation.get_object().get("/A", {}).get("/URI")
                  for annotation in self.reader.pages[1].get("/Annots", [])]

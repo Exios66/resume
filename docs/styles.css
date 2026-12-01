@@ -151,6 +151,8 @@ a.chip:hover { text-decoration: none; filter: brightness(.95); }
 .btn:hover { background: var(--accent-soft); text-decoration: none; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); }
 .btn.primary:hover { filter: brightness(1.08); background: var(--accent); }
+button.btn { font-family: inherit; background: transparent; cursor: pointer; }
+.btn[hidden] { display: none; }
 h1, h2, h3 { text-wrap: balance; }
 h2 {
   margin: 56px 0 14px;

@@ -18,7 +18,7 @@ PROJECT_REPOS = (
     ("RVL-CDIP-Classifier", "https://github.com/Exios66/RVL-CDIP-Classifier"),
     ("Psychometric Digital Twin", "https://github.com/Exios66/psych755-jjb"),
     ("Neuron Atlas", "https://github.com/Exios66/LLM_Viz"),
-    ("MapReduce-Reloaded", None),
+    ("MapReduce-Reloaded", "https://github.com/Exios66/MapReduce-Reloaded"),
 )
 SECTIONS = ("Professional Summary", "Education", "Professional Experience",
             "Projects", "Technical Skills")

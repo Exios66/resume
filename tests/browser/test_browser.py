@@ -528,7 +528,7 @@ def test_mailroom_accessible_link_names_and_print_action(site):
                                 exact=True)).to_have_count(0)
         page.goto(base + "resume.html")
         page.evaluate("window.printCalls = 0; window.print = () => window.printCalls++")
-        page.get_by_role("link", name="Print", exact=True).click()
+        page.get_by_role("button", name="Print", exact=True).click()
         assert page.evaluate("window.printCalls") >= 1
         assert not page.url.endswith("#")
     finally:

@@ -88,7 +88,7 @@ ul.task-list li input[type="checkbox"] {
 </script>
 
 
-<link rel="stylesheet" href="styles.css?v=1ac3797ca2">
+<link rel="stylesheet" href="styles.css?v=be5c231284">
 <meta property="og:title" content="Résumé — Jack J. Burleson">
 <meta property="og:description" content="Résumé of Jack J. Burleson: M.S. candidate in Psychology: Data Science in Human Behavior at UW–Madison with experience in LLM pipelines, transformer fine-tuning, and behavioral ML.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og-image.png">
@@ -134,7 +134,8 @@ ul.task-list li input[type="checkbox"] {
 <p><span class="chip"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-map-pin"></use></svg>Madison, WI · Open to relocation</span> <a href="mailto:jackjburleson@proton.me" class="chip"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-mail"></use></svg>jackjburleson@proton.me</a> <a href="https://www.linkedin.com/in/jackjburleson" class="chip"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-linkedin"></use></svg>linkedin.com/in/jackjburleson</a> <a href="https://github.com/Exios66" class="chip"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-github"></use></svg>github.com/Exios66</a> <a href="https://exios66.github.io/resume/" class="chip"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-globe"></use></svg>exios66.github.io/resume</a></p>
 </div>
 <div class="actions">
-<p><a href="assets/Jack_Burleson_Resume.pdf" class="btn primary" download="Jack_Burleson_Resume.pdf"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-download"></use></svg>Download PDF</a> <a href="mailto:jackjburleson@proton.me" class="btn"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-mail"></use></svg>Email me</a> <a href="#" class="btn print-btn">Print</a></p>
+<p><a href="assets/Jack_Burleson_Resume.pdf" class="btn primary" download="Jack_Burleson_Resume.pdf"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-download"></use></svg>Download PDF</a> <a href="mailto:jackjburleson@proton.me" class="btn"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-mail"></use></svg>Email me</a></p>
+<button type="button" class="btn print-btn" hidden="">Print</button>
 </div>
 </div>
 <h2 id="professional-summary">Professional Summary</h2>
@@ -203,7 +204,7 @@ ul.task-list li input[type="checkbox"] {
 <p><strong><a href="https://github.com/LLM-Mailroom-Services/Digital-Mailroom"><span translate="no">Digital-Mailroom</span>⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a></strong> <span class="sub">Data Science in Human Behavior capstone — American Family Insurance (industry partner)</span></p>
 </div>
 <ul>
-<li>Capstone developed with American Family Insurance as industry partner: 5 Python packages addressing document-intelligence problems scoped by their Enterprise Data Science division — entity extraction, classification, and scalable legal-document workflows.</li>
+<li>Capstone developed with American Family Insurance as industry partner: 5 Python packages for document-intelligence problems scoped by their Enterprise Data Science division — a LangGraph routing pipeline, a scoring engine, a local and GPU test sandbox, a trace visualizer, and corpus analysis.</li>
 <li>Implemented a unified LangGraph pipeline integrating legal-document routing, prompt experimentation, deterministic scoring, corpus analysis, and deployment workflows in a reproducible Docker environment.</li>
 </ul>
 </div>
@@ -230,7 +231,7 @@ ul.task-list li input[type="checkbox"] {
 <p><strong><a href="https://github.com/Exios66/psych755-jjb"><span translate="no">Psychometric Digital Twin</span>⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a></strong> <span class="sub">Behavioral ML research · UW–Madison</span></p>
 </div>
 <ul>
-<li>Built a behavioral prediction pipeline on 241 complete respondents from 252 matched survey records — Ridge, Elastic Net, k-NN, Random Forest, XGBoost, and MLP predicting communication-apprehension scores from demographic, employment, geographic, and transit features, with cross-validation and SHAP feature importance.</li>
+<li>Built a behavioral prediction pipeline on 241 complete respondents from 252 matched survey records — seven models (Ridge, Elastic Net, k-NN, Random Forest, histogram gradient boosting, XGBoost, and MLP) predicting communication-apprehension scores from demographic, employment, geographic, and transit features, with cross-validation and SHAP feature importance.</li>
 <li>Validated the PRCA’s psychometric structure with factor analysis, then built LLM ‘digital twin’ personas via tiered embodiment prompts (Ollama/OpenRouter/vLLM) and benchmarked them against the ML baselines on shared metrics (MAE, band accuracy, F1) — analyzing systematic bias by demographic group.</li>
 </ul>
 </div>
@@ -245,7 +246,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div class="entry">
 <div class="entry-head">
-<p><strong><span translate="no">MapReduce-Reloaded</span></strong> <span class="sub">Distributed systems · Go + Python</span></p>
+<p><strong><a href="https://github.com/Exios66/MapReduce-Reloaded"><span translate="no">MapReduce-Reloaded</span>⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a></strong> <span class="sub">Distributed systems · Go + Python</span></p>
 </div>
 <ul>
 <li>From-scratch Go re-implementation of Google’s MapReduce (Dean &amp; Ghemawat, OSDI 2004), extended for modern infrastructure: gRPC coordinator/worker protocol, Docker Compose cluster deployment, and a Python reference implementation sharing the same protobuf contract and file format.</li>
@@ -333,7 +334,9 @@ Docker, gRPC, Apache Spark, PySpark, HDFS, shell scripting (bash), pytest, Quart
     }
     var print = document.querySelector(".print-btn");
     if (print) {
+      // A real button, shown only once this script can act on it; without the script it would do nothing.
       print.addEventListener("click", function (e) { e.preventDefault(); window.print(); });
+      if (typeof window.print === "function") print.hidden = false;
     }
   })();
 </script>
