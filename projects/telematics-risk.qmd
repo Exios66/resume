@@ -71,11 +71,11 @@ Gini here is the exposure-weighted claim-frequency Gini; A/E is actual-to-expect
 ::: {.chart kind="bars" title="Claim-frequency Gini on 15,000 test drivers, by model" label="Model" value="Gini" min="0" max="0.8"}
 | Model | Gini |
 | --- | ---: |
-| GLM, traditional factors | 0.28 |
-| GLM, traditional + telematics | 0.56 |
-| GLM + top 3 interactions | 0.57 |
-| LightGBM, GLM's features | 0.69 |
-| LightGBM, all telematics fields | 0.74 |
+| GLM, traditional factors | 0.284 |
+| GLM, traditional + telematics | 0.560 |
+| GLM + top 3 interactions | 0.567 |
+| LightGBM, GLM's features | 0.695 |
+| LightGBM, all telematics fields | 0.742 |
 :::
 
 The filable GLM captures 60% of the total lift. Of the boosted model's further +0.18, +0.13 is flexibility on the GLM's own features and +0.05 comes from raw device fields the GLM leaves out. Its top three interactions add only +0.007 to the GLM. Mileage dominates, followed by the share of days driven and credit score. The share of driving done on Thursdays ranks fifth, which has no behavioural explanation and is exactly the kind of feature to keep out of a filed plan.
@@ -86,7 +86,7 @@ Tiered on the boosted model's telematics relativity, indicated tier factors run 
 
 The credibility constant is k = 44, so the weights run from 0.12 for the tier with the fewest expected claims to 0.92 for the one with the most. After capping they change one factor: Tier 4 moves from ×0.70 to ×0.75.
 
-The plan an insurer would file tiers on the GLM's own telematics score instead: it files ×0.70, ×0.70, ×0.70, ×1.15 and ×1.25, discounts 60% of drivers and needs a ×1.09 off-balance. The two tierings put 49% of drivers in the same tier and 90% within one. At their credibility-weighted factors the boosted model's tiers reach a Gini of 0.70 and the GLM's 0.54; at their capped factors, 0.52 and 0.43. The caps cost both plans much of their segmentation.
+The plan an insurer would file tiers on the GLM's own telematics score instead: it files ×0.70, ×0.70, ×0.70, ×1.15 and ×1.25, discounts 60% of drivers and needs a ×1.09 off-balance. The two tierings put 49% of drivers in the same tier and 90% within one. At their credibility-weighted factors the boosted model's tiers reach a Gini of 0.699 and the GLM's 0.535; at their capped factors, 0.516 and 0.434. The caps cost both plans much of their segmentation.
 
 ## Fairness
 
@@ -97,7 +97,7 @@ That is not the whole story. 23% of drivers change tier under the boosted model,
 ## What I built
 
 - **A reproducible pipeline** in Python: checksum-verified downloads, schema validation, a stratified 70/15/15 split, the GLMs (statsmodels), the boosted model (LightGBM), Gamma severity models, bootstrap inference, TreeSHAP and partial-dependence explanations, tiers, credibility and fairness refits. One command reruns everything in about 20 minutes on four cores.
-- **Generated reporting.** The [interactive report](https://exios66.github.io/telematics-risk/), a one-page memo and a model card are all written from the run's results, so no number is copied by hand except in the README, which a test checks against the run.
+- **Generated reporting.** The [interactive report](https://exios66.github.io/telematics-risk/), a one-page memo and a model card are all written from the run's results, so no number is copied by hand except in the README, whose headline figures a test checks against the run.
 - **A rate-a-driver panel** on the interactive report that moves a driver's mileage, timing and harsh-event inputs through the filed GLM in the browser and shows the tier and premium they land in.
 - **Tests and CI.** pytest on a generated fixture with the dataset's schema, Playwright browser tests for the panel, and CircleCI running lint and the unit tests on Python 3.11 and 3.13.
 

@@ -480,17 +480,15 @@ def telematics_risk():
         return 62 + 15 * math.sin((x - 20) / 26) + 6 * math.sin((x - 20) / 11 + 0.8)
 
     def normal(x):
-        dy = (road(x + 0.5) - road(x - 0.5))
+        dy = road(x + 0.5) - road(x - 0.5)
         k = math.hypot(1, dy)
         return -dy / k, 1 / k
 
+    def edge(off):
+        return smooth([(x + normal(x)[0] * off, road(x) + normal(x)[1] * off) for x in xs])
+
     xs = list(range(30, 177, 6))
-    for off, cls in ((-8, "cv-line cv-faint"), (8, "cv-line cv-faint")):
-        out_pts = [(x + normal(x)[0] * off, road(x) + normal(x)[1] * off) for x in xs]
-        if off < 0:
-            out = path(cls, smooth(out_pts))
-        else:
-            out += path(cls, smooth(out_pts))
+    out = path("cv-line cv-faint", edge(-8)) + path("cv-line cv-faint", edge(8))
     out += path("cv-accent", smooth([(x, road(x)) for x in xs]))
     for bx in (66, 108, 146):
         nx, ny = normal(bx)
