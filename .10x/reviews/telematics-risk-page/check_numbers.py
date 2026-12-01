@@ -1,102 +1,229 @@
-"""Check every figure on projects/telematics-risk.qmd against telematics-risk outputs at 249a2c4."""
-import csv, json, sys
-SP = sys.argv[1]; PAGE = open(sys.argv[2], encoding="utf-8").read()
-R = json.load(open(f"{SP}/results.json")); RD = json.load(open(f"{SP}/real.json"))
-T = list(csv.DictReader(open(f"{SP}/tiers_test.csv")))
-fm, gl, tr, gt, fa = R["frequency_metrics"], R["gini_lift"], R["tiers"], R["glm_tiers"], R["fairness"]
-sd, gd = tr["programs"]["surcharge_and_discount"], gt["programs"]["surcharge_and_discount"]
-f2 = lambda x: f"{x:.2f}"; f3 = lambda x: f"{x:.3f}"; pct = lambda x, d=0: f"{100*x:.{d}f}%"
-sg = lambda x, d=2: f"+{x:.{d}f}"
-checks = []
-def c(label, value, text): checks.append((label, value, text))
-h = R["headline"]; fd = RD["fleet_per_doubling"]; sc = RD["synthetic_comparators"]
-c("headline lift", sg(h["gini_lift_from_telematics"]), "[+0.46]")
-c("trad gini", f2(h["gini_traditional"]), "0.28 to 0.74")
-c("chosen gini", f2(h["gini_chosen"]), "0.28 to 0.74")
-L = gl["gbm_vs_glm_traditional"]; c("lift CI", f"{sg(L['lo'])} to {sg(L['hi'])}", "+0.42 to +0.50")
-share = gl["glm_telematics_vs_glm_traditional"]["delta_gini"] / L["delta_gini"]
-c("GLM share", pct(share), "[60%]")
-c("discounted", pct(h["share_earning_discount"]), "[81%]")
-c("off-balance", f"×{sd['off_balance']:.2f}", "×1.21 base-rate")
-c("floor/cap", f"×{sd['policy']['floor']:.2f} to ×{sd['policy']['cap']:.2f}", "×0.70 to ×1.25")
-c("A/E", f2(h["calibration_ae_test"]), "[0.99]")
-c("seed", str(R["meta"]["seed"]), "seed 20261130")
-c("n_boot", f"{R['meta']['n_boot']:,}", "1,000 bootstrap")
-c("run date", __import__("datetime").date.fromisoformat(R["meta"]["run_date"]).strftime("%-d %B %Y"), "run of 1 December 2026")
-c("test size", f"{R['data']['split_sizes']['test']:,}", "15,000")
-c("policies", f"{R['data']['policies']:,}", "100,000 policies")
-c("fleet drivers", str(RD["drivers"]), "354 Irish")
-c("fleet claims", str(RD["claims"]), "62 claims")
-c("fleet doubling", f"{f2(fd['km_per_week']['rate_ratio'])} for mileage and {f2(fd['harsh_braking']['rate_ratio'])} for harsh braking", "1.21 for mileage and 0.98 for harsh braking")
-c("synthetic doubling", f"{f2(sc['km_per_week']['rate_ratio_per_doubling'])} and {f2(sc['harsh_braking']['rate_ratio_per_doubling'])} in the synthetic", "1.88 and 1.27 in the synthetic")
+"""Check the figures and framing of the Telematics Risk Model page against its source run.
 
-for k in fd: print("  fleet_per_doubling", k, fd[k]); 
-for k in sc: print("  synthetic", k, sc[k])
-rows = [("glm_traditional", "GLM, traditional factors"), ("glm_telematics", "GLM, traditional + telematics"),
-        ("glm_interactions", "GLM + top 3"), ("gbm_curated", "LightGBM, the GLM's 11"), ("gbm", "LightGBM, all telematics")]
-for key, lab in rows:
+Usage: python3 -I check_numbers.py DATA_DIR projects/telematics-risk.qmd
+
+DATA_DIR holds three files from Exios66/telematics-risk at commit 249a2c4:
+results.json (reports/results.json), tiers_test.csv (reports/tables/tiers_test.csv) and
+real.json (reports/figures/data/real_data_check.json). The projects index and the README are
+read from the same checkout as the page. Exit status 1 if any check fails.
+"""
+import csv
+import datetime
+import json
+import sys
+from pathlib import Path
+
+DATA = Path(sys.argv[1])
+PAGE_PATH = Path(sys.argv[2])
+ROOT = PAGE_PATH.resolve().parents[1]
+PAGE = PAGE_PATH.read_text(encoding="utf-8")
+INDEX = (ROOT / "projects" / "index.qmd").read_text(encoding="utf-8")
+README = (ROOT / "README.md").read_text(encoding="utf-8")
+
+R = json.loads((DATA / "results.json").read_text(encoding="utf-8"))
+REAL = json.loads((DATA / "real.json").read_text(encoding="utf-8"))
+with open(DATA / "tiers_test.csv", encoding="utf-8") as f:
+    TIERS_TEST = list(csv.DictReader(f))
+
+checks = []  # (label, passed, detail)
+
+
+def f2(x):
+    return f"{x:.2f}"
+
+
+def f3(x):
+    return f"{x:.3f}"
+
+
+def pct(x, digits=0):
+    return f"{100 * x:.{digits}f}%"
+
+
+def signed(x, digits=2):
+    return f"+{x:.{digits}f}"
+
+
+def times(x):
+    return f"×{x:.2f}"
+
+
+def expect(label, value, phrase, doc=PAGE):
+    """The source value, formatted as the page prints it, appears inside a phrase on the page."""
+    checks.append((label, value in phrase and phrase in doc, f"source {value!r}; page {phrase!r}"))
+
+
+def equal(label, value, actual):
+    checks.append((label, value == actual, f"source {value!r}; page {actual!r}"))
+
+
+def absent(label, phrase, doc=PAGE):
+    checks.append((label, phrase not in doc, f"must not appear: {phrase!r}"))
+
+
+def table_cells(label, which):
+    """Cells after the first of a page table row whose first cell is `label`.
+
+    The results table and the chart's source table share some labels: `which` is 0 for the
+    results table (first on the page) and -1 for the chart's table (last).
+    """
+    rows = [line for line in PAGE.splitlines() if line.startswith(f"| {label} |")]
+    if not rows:
+        return None
+    return [cell.strip().strip("*") for cell in rows[which].strip("|").split("|")][1:]
+
+
+SECTIONS = ("frequency_metrics", "gini_lift", "tiers", "glm_tiers", "fairness")
+fm, gl, tiers, glm_tiers, fair = (R[k] for k in SECTIONS)
+gbm_plan = tiers["programs"]["surcharge_and_discount"]
+glm_plan = glm_tiers["programs"]["surcharge_and_discount"]
+head = R["headline"]
+total = gl["gbm_vs_glm_traditional"]
+glm_lift = gl["glm_telematics_vs_glm_traditional"]
+
+# At a glance
+expect("headline lift", signed(head["gini_lift_from_telematics"]), "[+0.46]")
+expect("traditional Gini", f2(head["gini_traditional"]), "traditional GLM 0.28 to LightGBM 0.74")
+expect("chosen Gini", f2(head["gini_chosen"]), "traditional GLM 0.28 to LightGBM 0.74")
+expect("lift interval", f"{signed(total['lo'])} to {signed(total['hi'])}", "+0.42 to +0.50")
+expect("GLM share", pct(glm_lift["delta_gini"] / total["delta_gini"]), "[60%]")
+expect("discounted", pct(head["share_earning_discount"]), "[81%]")
+expect("off-balance", times(gbm_plan["off_balance"]), "×1.21 base-rate")
+policy = gbm_plan["policy"]
+expect("floor and cap", f"{times(policy['floor'])} to {times(policy['cap'])}", "×0.70 to ×1.25")
+expect("A/E", f2(head["calibration_ae_test"]), "[0.99]")
+
+# Source paragraph and caveat
+meta = R["meta"]
+run_date = datetime.date.fromisoformat(meta["run_date"])
+expect("run date", f"{run_date.day} {run_date:%B %Y}", "run of 1 December 2026")
+expect("seed", str(meta["seed"]), "seed 20261130")
+expect("bootstraps", f"{meta['n_boot']:,}", "1,000 bootstrap")
+expect("test size", f"{R['data']['split_sizes']['test']:,}", "15,000")
+expect("policies", f"{R['data']['policies']:,}", "100,000 policies")
+expect("fleet drivers", str(REAL["drivers"]), "354 Irish")
+expect("fleet claims", str(REAL["claims"]), "62 claims")
+fleet, synth = REAL["fleet_per_doubling"], REAL["synthetic_comparators"]
+expect("fleet per doubling",
+       f"{f2(fleet['km_per_week']['rate_ratio'])} for mileage and "
+       f"{f2(fleet['harsh_braking']['rate_ratio'])} for harsh braking",
+       "1.21 for mileage and 0.98 for harsh braking")
+expect("synthetic per doubling",
+       f"{f2(synth['km_per_week']['rate_ratio_per_doubling'])} and "
+       f"{f2(synth['harsh_braking']['rate_ratio_per_doubling'])} in the synthetic",
+       "1.88 and 1.27 in the synthetic")
+
+# Results table and chart
+TABLE_ROWS = {
+    "glm_traditional": "GLM, traditional factors",
+    "glm_telematics": "GLM, traditional + telematics",
+    "glm_interactions": "GLM + top 3 boosted-model interactions",
+    "gbm_curated": "LightGBM, the GLM's 11 telematics features",
+    "gbm": "LightGBM, all telematics fields",
+}
+for key, label in TABLE_ROWS.items():
     m = fm[key]
-    line = next(l for l in PAGE.splitlines() if l.startswith(f"| {lab}") or l.startswith(f"| {lab}".replace("top 3", "top 3")))
-    cells = [x.strip().strip("*") for x in line.strip("|").split("|")]
-    exp = [f3(m["poisson_deviance"]), f"{f3(m['gini'])} [{f2(m['gini_lo'])}, {f2(m['gini_hi'])}]", f2(m["ae"]), f3(m["auc_any_claim"])]
-    c(f"table {key}", " | ".join(exp), " | ".join(cells[1:]))
-for key, lab in [("glm_traditional", "GLM, traditional factors"), ("glm_telematics", "GLM, traditional + telematics"),
-                 ("glm_interactions", "GLM + top 3 interactions"), ("gbm_curated", "LightGBM, GLM's features"), ("gbm", "LightGBM, all telematics fields")]:
-    line = [l for l in PAGE.splitlines() if l.startswith(f"| {lab} |")][-1]
-    c(f"chart {key}", f2(fm[key]["gini"]), line.strip("|").split("|")[1].strip())
-g1, g2 = gl["glm_telematics_vs_glm_traditional"], gl["gbm_vs_glm_traditional"]
-c("prose glm lift", f"{sg(g1['delta_gini'])} Gini within the GLM (95% interval {sg(g1['lo'])} to {sg(g1['hi'])})", "+0.28 Gini within the GLM (95% interval +0.24 to +0.31)")
-c("prose gbm lift", f"{sg(g2['delta_gini'])} over the traditional GLM ({sg(g2['lo'])} to {sg(g2['hi'])})", "+0.46 over the traditional GLM (+0.42 to +0.50)")
-c("interactions", sg(gl["glm_interactions_vs_glm_telematics"]["delta_gini"], 3), "add only +0.007")
-c("curated lift", sg(gl["gbm_curated_vs_glm_telematics"]["delta_gini"]), "+0.13 is flexibility")
-c("raw fields", sg(gl["gbm_vs_gbm_curated"]["delta_gini"]), "+0.05 comes")
-c("ae before recal", f"×{R['gbm']['ae_before_recalibration']['va']:.2f}", "×1.46")
-ind = [float(r["indicated_factor"]) for r in T]
-c("indicated range", f"×{min(ind):.2f} to ×{max(ind):.2f}", "×0.05 to ×3.71")
-c("premium give-up", pct(-sd["premium_change"]), "18% of premium")
-c("discount-only OB", f"×{tr['programs']['discount_only']['off_balance']:.2f}", "×1.30")
-cr = tr["credibility"]
-c("k", f"k = {cr['k']:.0f}", "k = 44"); c("z lo", f2(min(cr["z"].values())), "0.12 for"); c("z hi", f2(max(cr["z"].values())), "0.92 for")
-c("tier4", f"×{sd['uncredible_factors']['4']:.2f} to ×{sd['factors']['4']:.2f}", "×0.70 to ×0.75")
-fv = [f"×{v:.2f}" for v in gd["factors"].values()]; c("glm plan", ", ".join(fv[:-1]) + " and " + fv[-1], "×0.70, ×0.70, ×0.70, ×1.15 and ×1.25")
-c("glm discounted", pct(gd["share_discounted"]), "discounts 60%"); c("glm OB", f"×{gd['off_balance']:.2f}", "×1.09")
-a = gt["agreement"]
-c("same tier", pct(a["same_tier"]), "49% of drivers in the same"); c("within one", pct(a["within_one"]), "90% within one")
-c("tier gini", f"{f2(a['gini_tiered_gbm'])} and the GLM's {f2(a['gini_tiered_glm'])}", "0.70 and the GLM's 0.54")
-c("filed gini", f"{f2(a['gini_filed_gbm'])} and {f2(a['gini_filed_glm'])}", "0.52 and 0.43")
-c("gbm-glm tier gap", f2(a["gini_tiered_gbm"] - a["gini_tiered_glm"]), "costs 0.16 tier Gini")
-c("cap cost gbm", f2(a["gini_tiered_gbm"] - a["gini_filed_gbm"]), "plan 0.18")
-c("cap cost glm", f2(a["gini_tiered_glm"] - a["gini_filed_glm"]), "GLM's 0.10")
-lost = fa["gini_lost_dropping_both"]; base = fa["variants"]["all_factors"]
-c("lost trad", f"{f3(lost['traditional_glm'])} Gini ({pct(lost['traditional_glm']/base['gini_traditional_glm'][0])} of its", "0.049 Gini (17% of its")
-c("lost glm", f"{f3(lost['telematics_glm'])} ({pct(lost['telematics_glm']/base['gini_telematics_glm'][0],1)})", "0.018 (3.3%)")
-c("lost gbm", f"{f3(lost['gbm'])} ({pct(lost['gbm']/base['gini_gbm'][0],1)})", "0.010 (1.4%)")
-ae = fa["ae_by_sex"]["no_sex_no_credit"]["telematics_glm"]
-c("ae by sex", f"{f2(ae['Female'])} for women and {f2(ae['Male'])} for men", "0.98 for women and 1.05 for men")
-mg = fa["migration_vs_all_factors"]["no_sex_no_credit"]
-c("gbm migration", pct(mg["ubi_tier"]), "23% of drivers change"); c("glm migration", pct(mg["glm_tier"]), "Only 5% change")
-c("sex auc", f2(fa["proxy"]["sex_auc_from_telematics"]), "AUC of 0.67")
-# Framing: what each headline figure is a lift or plan of (final review issues 2 and 3).
-def phrase(label, text, where=PAGE):
-    checks.append((label, text, text if text in where else "(missing)"))
-def absent(label, text):
-    checks.append((label, "absent", "absent" if text not in PAGE else text))
-phrase("tile1 names both sources", "Gini lift from telematics and gradient boosting together")
-phrase("tile1 names the models", "traditional GLM 0.28 to LightGBM 0.74")
-phrase("tile2 telematics alone", f"(+{gl['glm_telematics_vs_glm_traditional']['delta_gini']:.2f} of +{L['delta_gini']:.2f})")
-phrase("tile3 names its tiering", "plan tiered on the boosted model")
-phrase("pricing names its tiering", "Tiered on the boosted model's telematics relativity")
-absent("old tile1", "Gini lift from telematics on")
-absent("filed for boosted plan", "at the capped filed factors")
-absent("filed rating plan", "a filed rating plan")
-absent("discount tiers", "discount tiers")
-INDEX = open(sys.argv[2].replace("telematics-risk.qmd", "index.qmd"), encoding="utf-8").read()
-README = open(sys.argv[2].replace("projects/telematics-risk.qmd", "README.md"), encoding="utf-8").read()
+    gini = f"{f3(m['gini'])} [{f2(m['gini_lo'])}, {f2(m['gini_hi'])}]"
+    row = [f3(m["poisson_deviance"]), gini, f2(m["ae"]), f3(m["auc_any_claim"])]
+    equal(f"table {key}", row, table_cells(label, 0))
+CHART_ROWS = {
+    "glm_traditional": "GLM, traditional factors",
+    "glm_telematics": "GLM, traditional + telematics",
+    "glm_interactions": "GLM + top 3 interactions",
+    "gbm_curated": "LightGBM, GLM's features",
+    "gbm": "LightGBM, all telematics fields",
+}
+for key, label in CHART_ROWS.items():
+    equal(f"chart {key}", [f3(fm[key]["gini"])], table_cells(label, -1))
+
+expect("GLM lift in prose",
+       f"{signed(glm_lift['delta_gini'])} Gini within the GLM (95% interval "
+       f"{signed(glm_lift['lo'])} to {signed(glm_lift['hi'])})",
+       "+0.28 Gini within the GLM (95% interval +0.24 to +0.31)")
+expect("total lift in prose",
+       f"{signed(total['delta_gini'])} over the traditional GLM "
+       f"({signed(total['lo'])} to {signed(total['hi'])})",
+       "+0.46 over the traditional GLM (+0.42 to +0.50)")
+expect("interactions", signed(gl["glm_interactions_vs_glm_telematics"]["delta_gini"], 3),
+       "add only +0.007")
+expect("flexibility", signed(gl["gbm_curated_vs_glm_telematics"]["delta_gini"]),
+       "+0.13 is flexibility")
+expect("raw fields", signed(gl["gbm_vs_gbm_curated"]["delta_gini"]), "+0.05 comes")
+expect("A/E before recalibration", times(R["gbm"]["ae_before_recalibration"]["va"]), "×1.46")
+
+# Pricing and credibility
+indicated = [float(row["indicated_factor"]) for row in TIERS_TEST]
+expect("indicated range", f"{times(min(indicated))} to {times(max(indicated))}",
+       "×0.05 to ×3.71")
+expect("premium given up", pct(-gbm_plan["premium_change"]), "18% of premium")
+expect("discount-only off-balance", times(tiers["programs"]["discount_only"]["off_balance"]),
+       "×1.30")
+cred = tiers["credibility"]
+expect("k", f"k = {cred['k']:.0f}", "k = 44")
+expect("lowest Z", f2(min(cred["z"].values())), "0.12 for")
+expect("highest Z", f2(max(cred["z"].values())), "0.92 for")
+tier4 = f"{times(gbm_plan['uncredible_factors']['4'])} to {times(gbm_plan['factors']['4'])}"
+expect("Tier 4", tier4, "×0.70 to ×0.75")
+glm_factors = [times(v) for v in glm_plan["factors"].values()]
+expect("GLM plan", ", ".join(glm_factors[:-1]) + " and " + glm_factors[-1],
+       "×0.70, ×0.70, ×0.70, ×1.15 and ×1.25")
+expect("GLM discounted", pct(glm_plan["share_discounted"]), "discounts 60%")
+expect("GLM off-balance", times(glm_plan["off_balance"]), "×1.09")
+agree = glm_tiers["agreement"]
+expect("same tier", pct(agree["same_tier"]), "49% of drivers in the same")
+expect("within one", pct(agree["within_one"]), "90% within one")
+# Three decimals, so the differences quoted later (0.16, 0.18, 0.10) follow from them.
+expect("tier Gini",
+       f"{f3(agree['gini_tiered_gbm'])} and the GLM's {f3(agree['gini_tiered_glm'])}",
+       "0.699 and the GLM's 0.535")
+expect("capped Gini", f"{f3(agree['gini_filed_gbm'])} and {f3(agree['gini_filed_glm'])}",
+       "0.516 and 0.434")
+expect("tiering gap", f2(agree["gini_tiered_gbm"] - agree["gini_tiered_glm"]),
+       "costs 0.16 tier Gini")
+expect("cap cost, boosted", f2(agree["gini_tiered_gbm"] - agree["gini_filed_gbm"]), "plan 0.18")
+expect("cap cost, GLM", f2(agree["gini_tiered_glm"] - agree["gini_filed_glm"]), "GLM's 0.10")
+
+# Fairness
+lost = fair["gini_lost_dropping_both"]
+base = fair["variants"]["all_factors"]
+trad_share = pct(lost["traditional_glm"] / base["gini_traditional_glm"][0])
+expect("lost, traditional", f"{f3(lost['traditional_glm'])} Gini ({trad_share} of its",
+       "0.049 Gini (17% of its")
+glm_share = pct(lost["telematics_glm"] / base["gini_telematics_glm"][0], 1)
+expect("lost, GLM", f"{f3(lost['telematics_glm'])} ({glm_share})", "0.018 (3.3%)")
+gbm_share = pct(lost["gbm"] / base["gini_gbm"][0], 1)
+expect("lost, boosted", f"{f3(lost['gbm'])} ({gbm_share})", "0.010 (1.4%)")
+ae = fair["ae_by_sex"]["no_sex_no_credit"]["telematics_glm"]
+expect("A/E by sex", f"{f2(ae['Female'])} for women and {f2(ae['Male'])} for men",
+       "0.98 for women and 1.05 for men")
+moved = fair["migration_vs_all_factors"]["no_sex_no_credit"]
+expect("boosted migration", pct(moved["ubi_tier"]), "23% of drivers change")
+expect("GLM migration", pct(moved["glm_tier"]), "Only 5% change")
+expect("sex AUC", f2(fair["proxy"]["sex_auc_from_telematics"]), "AUC of 0.67")
+
+# Framing: what each headline figure is a lift or a plan of
+for phrase in ("Gini lift from telematics and gradient boosting together",
+               "plan tiered on the boosted model",
+               "Tiered on the boosted model's telematics relativity"):
+    expect(f"names: {phrase}", phrase, phrase)
+expect("telematics alone",
+       f"(+{f2(glm_lift['delta_gini'])} of +{f2(total['delta_gini'])})", "(+0.28 of +0.46)")
+for phrase in ("Gini lift from telematics on", "at the capped filed factors",
+               "a filed rating plan", "discount tiers"):
+    absent(f"retired: {phrase}", phrase)
+expect("README test scope", "whose headline figures a test checks against the run",
+       "whose headline figures a test checks against the run")
+absent("retired: README test overclaim",
+       "except in the README, which a test checks against the run")
+expect("index dates the new page", "1 December 2026",
+       "Telematics Risk Model, added on 1 December 2026", INDEX)
 for name, doc in (("index", INDEX), ("README", README)):
-    checks.append((f"{name} credits boosting", "telematics and gradient boosting", "telematics and gradient boosting" if "elematics and gradient boosting lift" in doc else "(missing)"))
-bad = 0
-for label, value, text in checks:
-    ok = value in text and text.replace("[", "").replace("]", "") in PAGE.replace("[", "").replace("]", "") if text.startswith("[") else (value in text and text in PAGE) or (label.startswith(("table", "chart")) and value == text) or value == text
-    if not ok: bad += 1
-    print(("OK  " if ok else "BAD ") + f"{label}: source {value!r}; page {text!r}")
-print(f"{len(checks)} checks, {bad} mismatches"); sys.exit(1 if bad else 0)
+    expect(f"{name} credits boosting", "elematics and gradient boosting lift",
+           "elematics and gradient boosting lift", doc)
+
+failed = 0
+for label, passed, detail in checks:
+    failed += not passed
+    print(f"{'OK ' if passed else 'BAD'} {label}: {detail}")
+print(f"{len(checks)} checks, {failed} mismatches")
+sys.exit(1 if failed else 0)
