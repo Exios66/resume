@@ -13,7 +13,7 @@ Every page was checked against its repository on **26 November 2026**. An outlin
 
 <nav class="project-jump" aria-label="Project categories">
 
-[Interpretability](#mechanistic-interpretability) [Document AI](#document-intelligence) [Data & visualization](#data-engineering-visualization) [Distributed systems](#big-data-distributed-systems) [Behavioral ML](#behavioral-machine-learning) [Neuroscience](#cognitive-neuroscience) [Agents](#llm-agent-design) [Simulations](#side-projects-interests)
+[Interpretability](#mechanistic-interpretability) [Document AI](#document-intelligence) [Data & visualization](#data-engineering-visualization) [Distributed systems](#big-data-distributed-systems) [Behavioral ML](#behavioral-machine-learning) [Neuroscience](#cognitive-neuroscience) [Agents](#llm-agent-design) [Side projects](#side-projects-interests)
 
 </nav>
 
@@ -156,7 +156,9 @@ A courtroom of LLM personas that argue, vote, and issue a written ruling on engi
 
 ## Side projects & interests {.group-title}
 
-::: {.cards .cards-wide}
+Simulations and games built for fun, outside research. Each runs in the browser or a terminal.
+
+::: {.cards .cards-side}
 ::: {.card cover="wave-laboratory"}
 ### [Wave Laboratory](wave-laboratory.qmd)
 [Simulation & graphics · runs in the browser]{.kicker}

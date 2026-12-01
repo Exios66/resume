@@ -325,6 +325,25 @@ h1.page-title { margin: 0 0 12px; font: 450 clamp(1.7rem, .68rem + 3.4vw, 3.4rem
 
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 20px; margin: 4px 0 14px; }
 .cards-wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); margin-top: 22px; }
+/* Side projects: a compact list under a divider, so the research cards above carry the weight. On wider
+   screens each cover becomes a narrow side panel (as for a card alone on its row), with smaller type. */
+.page h2#side-projects-interests { margin-top: 64px; padding-top: 32px; border-top: 1px solid var(--rule); }
+.cards-side { grid-template-columns: 1fr; gap: 12px; margin-top: 18px; }
+.cards-side > .card { padding: 16px 18px; }
+.cards-side > .card > .card-cover { margin: -16px -18px 12px; }
+.cards-side > .card :is(h2, h3) { font-size: 1.12rem; }
+.cards-side > .card .kicker { margin-bottom: 6px; }
+@media (min-width: 640px) {
+  .cards-side > .card { display: grid; grid-template-columns: 176px minmax(0, 1fr); column-gap: 20px; align-content: start; }
+  .cards-side > .card > * { grid-column: 2; }
+  .cards-side > .card > .card-cover {
+    grid-column: 1; grid-row: 1 / span 12; aspect-ratio: auto; margin: -16px 0 -16px -18px;
+    border-radius: 15px 0 0 15px; border-bottom: 0; border-right: 1px solid var(--rule);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent-soft) 70%, var(--paper)), var(--paper));
+    display: flex; align-items: center;
+  }
+  .cards-side > .card > .card-cover svg { height: auto; aspect-ratio: 8 / 3; }
+}
 /* Essay cards need room for full titles before sharing a row. */
 .writing-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
 /* Exactly four cards sit in a 2x2 grid instead of leaving one alone on a third row. */
