@@ -1056,7 +1056,7 @@ def test_mapreduce_duration_keeps_condition_and_source_context(site, width, them
         expect(panel).to_contain_text("one shared VM")
         marks = panel.locator(".mark")
         expect(marks).to_have_count(2)
-        assert [m.get_attribute("data-tip-value") for m in marks.all()] == ["17.9 s", "11.36 s"]
+        assert [m.get_attribute("data-tip-value") for m in marks.all()] == ["17.90 s", "11.36 s"]
         if width == 375:
             for label in panel.locator('.chart text.val').all():
                 box = label.bounding_box()

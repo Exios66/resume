@@ -392,6 +392,18 @@ do
     "labels with room stay centred on their caps")
 end
 
+-- Labels repeat the source cell's decimal places, so "0.560" is not shown as "0.56" beside "0.567".
+do
+  local svg = CHARTS.render({ kind = "bars", title = "Gini", label = "Model", value = "Gini", min = "0", max = "0.8" },
+    rows_of({ "Model", "Gini" }, { { "A", "0.560" }, { "B", "0.567" }, { "C", "2" } }))
+  assert(svg:find('>0.560</text>', 1, true) and svg:find('>0.567</text>', 1, true), "bar label keeps the trailing zero")
+  assert(svg:find('>2</text>', 1, true) and not svg:find('>2.0', 1, true), "whole numbers stay whole")
+  local ci = CHARTS.render({ kind = "interval", label = "C", value = "M", lower = "L", upper = "H", min = "-2", max = "2" },
+    rows_of({ "C", "M", "L", "H" }, { { "A", "−1.0", "−1.50", "0.5" } }))
+  assert(ci:find('>−1.0</text>', 1, true) and ci:find('>−1.50</text>', 1, true), "interval labels keep source places")
+  assert_eq(CHARTS.fmt(1234.5, "%", false, 2), "1,234.50%", "places with thousands grouping")
+end
+
 local zero_interval = rows_of({ "Comparison", "Mean", "Low", "High" }, { { "No difference", "0", "0", "0" } })
 assert(CHARTS.render({ kind = "interval", label = "Comparison", value = "Mean", lower = "Low", upper = "High" }, zero_interval),
   "automatic domain expands a collapsed interval")
