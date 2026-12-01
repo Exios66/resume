@@ -14,13 +14,38 @@ Thumbs.db
 .vscode/
 .idea/
 *~
+*.swp
+*.swo
+
+# Claude Code: per-user settings and local worktrees
+.claude/settings.local.json
+.claude/worktrees/
+
+# Secrets and local environment
+.env
+.env.*
 
 **/*.quarto_ipynb
 
-# Python
+# Python and test runners
 .venv/
 __pycache__/
+*.py[cod]
 .pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+test-results/
+playwright-report/
+blob-report/
+
+# Stray build outputs (the site is rendered into docs/ only)
+/_site/
+/site_libs/
+/*_files/
+/*.log
 
 # Polish hill-climb: living session state and local outputs (snapshots go in .autoresearch/)
 autoresearch.jsonl
