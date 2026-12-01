@@ -2,8 +2,8 @@
  "tool": "scripts/hillclimb/verify.cjs",
  "version": 1,
  "name": "run-telematics-card",
- "created": "2026-12-01T16:22:00.328Z",
- "commit": "fc931eb8c8c229054eaa794f602ed2b84279a72d",
+ "created": "2026-12-01T19:54:38.129Z",
+ "commit": "a2cf2b02ba689a4ca3e5f30aa3363375e4603bc6",
  "dirty": false,
  "host": {
   "platform": "linux",
@@ -59,8 +59,8 @@
    "documents": {
     "/resume/projects/index.html": "c0178c5a4f659751db67a354ccc48502263d52fd109c89df8251a2f92608bf33",
     "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
-    "/resume/styles.css?v=70b94ac336": "70b94ac3367f418122827515d6d7055f535ed6290fa3edab31ff334185ce2df5",
     "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=70b94ac336": "70b94ac3367f418122827515d6d7055f535ed6290fa3edab31ff334185ce2df5",
     "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25"
    }
   }
@@ -73,7 +73,7 @@
    "view": "375",
    "theme": "light",
    "page": "projects/index.html",
-   "url": "http://127.0.0.1:38321/resume/projects/index.html",
+   "url": "http://127.0.0.1:34649/resume/projects/index.html",
    "attached": false,
    "forcedColors": false,
    "status": 200,
@@ -126,7 +126,7 @@
    "view": "375",
    "theme": "dark",
    "page": "projects/index.html",
-   "url": "http://127.0.0.1:38321/resume/projects/index.html",
+   "url": "http://127.0.0.1:34649/resume/projects/index.html",
    "attached": false,
    "forcedColors": false,
    "status": 200,
@@ -168,7 +168,7 @@
    "shots": [
     {
      "file": ".hillclimb-shots/run-telematics-card-after-chromium-projects_index-375-dark-01.png",
-     "sha256": "80741ac3fbec31dbe593401b6c9db96b8a0d5b61ff704b8065c1c4af8e2b556c"
+     "sha256": "227ea085759930c69cd5de13c319ccb1ba7eb1d7a64976b223b69276ade9a138"
     }
    ]
   },
@@ -179,7 +179,7 @@
    "view": "1280",
    "theme": "light",
    "page": "projects/index.html",
-   "url": "http://127.0.0.1:38321/resume/projects/index.html",
+   "url": "http://127.0.0.1:34649/resume/projects/index.html",
    "attached": false,
    "forcedColors": false,
    "status": 200,
@@ -232,7 +232,7 @@
    "view": "1280",
    "theme": "dark",
    "page": "projects/index.html",
-   "url": "http://127.0.0.1:38321/resume/projects/index.html",
+   "url": "http://127.0.0.1:34649/resume/projects/index.html",
    "attached": false,
    "forcedColors": false,
    "status": 200,
