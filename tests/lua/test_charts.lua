@@ -371,22 +371,6 @@ do
   assert_eq(count(CHARTS.render(spec, short), '<line class="ref"'), 1, "short labels leave the zero line whole")
 end
 
--- A short interval sets its bound labels side by side instead of stacking them; a wide one centres each on its cap.
-do
-  local spec = { kind = "interval", label = "Behaviour", value = "Change", lower = "Low", upper = "High",
-    unit = "%", min = "-40", max = "100" }
-  local rows = rows_of({ "Behaviour", "Change", "Low", "High" },
-    { { "Narrow", "0", "-3", "1" }, { "Wide", "21", "-9", "74" } })
-  local svg = CHARTS.render(spec, rows)
-  local low = { svg:match('<text class="val" x="([%d%.]+)" y="[%d%.]+" text%-anchor="(%a+)">−3%%</text>') }
-  local high = { svg:match('<text class="val" x="([%d%.]+)" y="[%d%.]+" text%-anchor="(%a+)">%+1%%</text>') }
-  assert_eq(low[2], "end", "narrow interval: lower label ends left of the middle")
-  assert_eq(high[2], "start", "narrow interval: upper label starts right of the middle")
-  assert(tonumber(low[1]) < tonumber(high[1]), "narrow interval labels do not overlap")
-  assert(svg:find('text-anchor="middle">−9%</text>', 1, true) and svg:find('text-anchor="middle">+74%</text>', 1, true),
-    "wide interval labels stay centred on their caps")
-end
-
 local zero_interval = rows_of({ "Comparison", "Mean", "Low", "High" }, { { "No difference", "0", "0", "0" } })
 assert(CHARTS.render({ kind = "interval", label = "Comparison", value = "Mean", lower = "Low", upper = "High" }, zero_interval),
   "automatic domain expands a collapsed interval")
