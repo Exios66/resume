@@ -68,8 +68,8 @@ Concentration: Neuroscience. **GPA: 3.93**
 [**UW–Madison Recreation & Wellbeing — Building Services** [Madison, WI]{.sub}]{.head-main} [Jun 2026 – Present]{.date}
 :::
 
-- Maintain recreation and wellbeing centers across campus to high standards of cleanliness, safety, and operational readiness.
-- Respond to facility and equipment issues across multiple locations, keeping centers safe and fully operational during peak use.
+- Keep campus recreation and wellbeing centers clean, safe, and ready to open, so students and members can rely on working facilities.
+- Resolve facility and equipment issues across multiple locations during peak use, limiting downtime so programs run on schedule.
 :::
 
 ::: {.entry}
@@ -77,9 +77,9 @@ Concentration: Neuroscience. **GPA: 3.93**
 [**UW–Parkside — Undergrad Researcher, Cognitive Neuroscience Lab** [Kenosha, WI]{.sub}]{.head-main} [Jun 2024 – Aug 2025]{.date}
 :::
 
-- Conducted cognitive neuroscience research under Dr. Melissa Gregg, designing and pilot-testing an experimental study on truth, deception, and cognitive workload (study code: [github.com/Exios66/truth-deception-architecture](https://github.com/Exios66/truth-deception-architecture)).
-- Operated EEG systems and analyzed neural time-series data to quantify brain activity, contributing signal-processing and statistical insights to ongoing lab research on sleep quality and cognitive load.
-- Presented findings at the 2025 Midwestern Psychological Association conference in Chicago and at Research in the Rotunda.
+- Designed and pilot-tested a helpful-vs-deceitful chatbot study under Dr. Melissa Gregg (9 participants, 18 sessions), groundwork for a larger EEG study (code: [github.com/Exios66/truth-deception-architecture](https://github.com/Exios66/truth-deception-architecture)).
+- Ran EEG systems and analyzed neural time-series data, adding signal-processing and statistical analysis to the lab's research on sleep quality and cognitive load.
+- Presented findings (exam scores +12.3 points after helpful chatbots vs. −1.0 after deceitful; deception caught in 1 of 18 sessions) at the 2025 Midwestern Psychological Association conference, Chicago, and Research in the Rotunda.
 :::
 
 ::: {.entry}
@@ -87,9 +87,9 @@ Concentration: Neuroscience. **GPA: 3.93**
 [**Meijer Distribution — Logistics Coordinator** [Pleasant Prairie, WI]{.sub}]{.head-main} [Jul 2020 – Aug 2025]{.date}
 :::
 
-- Promoted from Retail Loader to Logistics Coordinator for reliability in quality assurance and data-driven process documentation across high-volume operations.
-- Analyzed quality-assurance data for 64 daily deliveries across a Midwest regional network, maintaining error rates below 1% through root-cause investigation and process refinement.
-- Partnered with warehouse and transportation teams to investigate quality problems and resolve logistics exceptions before shipment.
+- Promoted from Retail Loader to Logistics Coordinator for consistent quality-assurance results and data-driven process documentation the team relied on.
+- Owned quality-assurance data for 64 daily deliveries across a Midwest regional network, holding error rates below 1% through root-cause investigation and process refinement.
+- Partnered with warehouse and transportation teams to catch quality problems and resolve logistics exceptions before shipment, keeping errors away from stores.
 :::
 
 ## Projects {.print-new-page}
