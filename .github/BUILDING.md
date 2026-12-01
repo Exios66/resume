@@ -85,8 +85,9 @@ The site has one English source (`lang="en"`) and no translated copies. Readers 
 2. Copy figures into `projects/<slug>/figures/` and add a line to its `MANIFEST.txt` naming the source file.
 3. Check every number against the source repo before publishing. HTML comments are removed from the rendered pages, but they stay visible in this public source, so don't use them for private notes.
 4. Add a card to `projects/index.qmd`, and to `index.qmd` if the project should be featured.
-5. Add the project's name to `PROTECTED_NAMES` in `scripts/build/post-render.py`, so browser translators leave it as written (see Translation).
-6. To chart a table, wrap it: `::: {.chart kind="bars" title="…" label="<category column>" value="<number column>"}` … `:::`. Column names match the header text exactly; a missing column, a cell without a number or a one-row table stops the render with an error naming the page. `"$QUARTO" pandoc lua tests/lua/test_charts.lua` and `tests/python/test_charts.py` cover the renderer and the published charts.
+5. If the repository has a release (a tag shaped `vX.Y.Z`), show its newest one as `[Version X.Y.Z]{.tag .status}` under the case study's kicker and among the card's tags; with no release, show a version only if it matches the repository's `package.json` or `pyproject.toml`. `python3 scripts/build/check_versions.py` compares both places with GitHub (it reads the repository from the case study's Code tab) and runs in `autoresearch.checks.sh`, so a newer release elsewhere fails the checks until the tag here is updated. `VERSIONS_OFFLINE=1` skips it explicitly, printing SKIPPED.
+6. Add the project's name to `PROTECTED_NAMES` in `scripts/build/post-render.py`, so browser translators leave it as written (see Translation).
+7. To chart a table, wrap it: `::: {.chart kind="bars" title="…" label="<category column>" value="<number column>"}` … `:::`. Column names match the header text exactly; a missing column, a cell without a number or a one-row table stops the render with an error naming the page. `"$QUARTO" pandoc lua tests/lua/test_charts.lua` and `tests/python/test_charts.py` cover the renderer and the published charts.
 
 ## Update the site
 

@@ -65,7 +65,8 @@ above 2.5 s and 1.8 s were stable across three runs). One full measurement takes
 | Milestone | `excellence_gaps` | What it takes (expected levers) |
 | --- | ---: | --- |
 | **E0** baseline | 214 | — |
-| *now (run 203)* | *170* | *AAA colour tokens kept in run 202 (contrast 44 → 0)* |
+| *run 203* | *170* | *AAA colour tokens kept in run 202 (contrast 44 → 0)* |
+| *now (run 206)* | *126* | *14 px small step kept in run 205 (small text 44 → 0)* |
 | **E1** | ≤ 120 | AAA colour tokens (muted, accent, dark tag) and a 14 px small step: two token changes, each checked at every page |
 | **E2** | ≤ 60 | Fonts under 100 KB (subset or instance Newsreader, drop unused Inter weights), Neuron Atlas lead image sized for phones, short meta descriptions separate from the on-page summary |
 | **E3** | ≤ 20 | Reading measure ≤ 80 (column or size), long sentences split page by page (author's words kept), 44 px footnote and chip targets |

@@ -2,6 +2,10 @@
 
 Read `AGENTS.md`, `.github/BUILDING.md`, `scripts/hillclimb/README.md`, this file, `.10x/status.md`, and the live issue before editing. Run `bash scripts/setup-agent.sh` once per worktree and source `.autoresearch-tools/env.sh` in every render/audit shell. Doctor must end with `All tools present.`
 
+## Current state (2026-12-01, night)
+
+Segment 26 at `excellence_gaps=126` (run 206). E1 (≤ 120) needs six more pages: the three 44 px target pages (footnote back-links on MapReduce and the NATD report, résumé contact chips) and short meta descriptions (25 pages) are the nearest. The checks now need GitHub for `check_versions.py`; when a project publishes a new release tag the gate fails until its `[Version X.Y.Z]{.tag .status}` is updated on the case study and the projects card.
+
 ## Current state (2026-12-01, later)
 
 Segment 26 scores `excellence_gaps` (170 at run 203) with gates `polish_defects=0` and `experience_gaps=5`. The benchmark now takes about 4.5 minutes (render, audit, KPI, excellence). Next levers, in expected yield: the .84rem small step and .75rem labels to 14 px (44 pages; check the phone nav still fits at 320–390 px, and tables at .84rem), fonts under 100 KB (44 pages: subset Newsreader, check Inter 700 use), short meta descriptions separate from the on-page summary (25), then measure and sentences. Owner calls worth asking before they land: the deeper teal from run 202 (reversible in two tokens), and whether case-study ledes may get a shorter meta description.

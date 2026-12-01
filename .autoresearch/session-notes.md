@@ -495,3 +495,7 @@ Learnings:
   the fact at 375/1280 light/dark (`.autoresearch/screenshots/run-204-followup-timeline-*.png`): fuchsia nodes on the
   original-teal line, legible in both themes. `tests/python/test_brand_colours.py` now pins the two-teal palette, the
   fuchsia marks and the report timelines.
+- Run 205: one 14 px small step and a 13 px code floor; the phone nav needed 4 px link padding at <=390 px and 2 px
+  at <=340 px to keep five 14 px links on one row (measure rows at 320/344/360/375/390, not only 375).
+- Run 206 (owner request): newest release tags shown on nine projects; `check_versions.py` in the checks. A release
+  is a three-part semver tag; manifest versions without a tag (AeroGlobe 1.0.0, Mailroom-ML 0.1.0) are not releases.
