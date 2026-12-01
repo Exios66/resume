@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="A usage-based insurance pricing study: telematics lifts claim-frequency Gini from 0.28 to 0.74, an explainable GLM an insurer could file keeps 60% of that lift, and the discount tiers are credibility-weighted, capped and fairness-tested.">
+
+<title>Telematics Risk Model — Jack J. Burleson</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+
+
+<link href="../assets/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<link href="../site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css" rel="stylesheet" append-hash="true" data-mode="light">
+<meta name="theme-color" content="#0e6f7a">
+<meta name="author" content="Jack J. Burleson">
+<link rel="preload" href="../assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin="">
+
+<link rel="preload" href="../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin="">
+<link rel="preload" href="../assets/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin="">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image-width" content="1200">
+<meta name="twitter:image-height" content="630">
+<script>
+  // Apply the saved theme before first paint so there is no light/dark flash.
+  try {
+    var t = localStorage.getItem("theme");
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+  // Motion styles apply only when the visitor has not asked for reduced motion.
+  // page-pending hides .page until site.js runs the once-per-navigation enter
+  // (skipped for hash deep-links so the target is never blank).
+  try {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("js-motion");
+      if (!location.hash) document.documentElement.classList.add("page-pending");
+    }
+  } catch (e) {}
+</script>
+<noscript>
+  <style>
+    html.page-pending .page { opacity: 1 !important; transform: none !important; }
+    .site-header { background: var(--paper) !important; }
+  </style>
+</noscript>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Jack J. Burleson",
+  "url": "https://exios66.github.io/resume/",
+  "jobTitle": "Machine Learning, Data Science, and AI Engineering & Safety",
+  "email": "mailto:jackjburleson@proton.me",
+  "address": { "@type": "PostalAddress", "addressLocality": "Madison", "addressRegion": "WI", "addressCountry": "US" },
+  "alumniOf": [
+    { "@type": "CollegeOrUniversity", "name": "University of Wisconsin–Madison" },
+    { "@type": "CollegeOrUniversity", "name": "University of Wisconsin–Parkside" }
+  ],
+  "knowsAbout": ["Machine learning", "Natural language processing", "LLM evaluation", "Computer vision", "Behavioral data science"],
+  "sameAs": [
+    "https://www.linkedin.com/in/jackjburleson",
+    "https://github.com/Exios66"
+  ]
+}
+</script>
+
+
+<link rel="stylesheet" href="../styles.css?v=70b94ac336">
+<meta property="og:title" content="Telematics Risk Model — Jack J. Burleson">
+<meta property="og:description" content="A usage-based insurance pricing study: telematics lifts claim-frequency Gini from 0.28 to 0.74, an explainable GLM an insurer could file keeps 60% of that lift, and the discount tiers are credibility-weighted, capped and fairness-tested.">
+<meta property="og:image" content="https://exios66.github.io/resume/assets/og/telematics-risk.png">
+<meta property="og:site_name" content="Jack J. Burleson">
+<meta property="og:image:alt" content="Jack J. Burleson — Machine Learning · Data Science · AI Engineering &amp; Safety">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:title" content="Telematics Risk Model — Jack J. Burleson">
+<meta name="twitter:description" content="A usage-based insurance pricing study: telematics lifts claim-frequency Gini from 0.28 to 0.74, an explainable GLM an insurer could file keeps 60% of that lift, and the discount tiers are credibility-weighted, capped and fairness-tested.">
+<meta name="twitter:image" content="https://exios66.github.io/resume/assets/og/telematics-risk.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="Telematics Risk Model project motif">
+<link rel="canonical" href="https://exios66.github.io/resume/projects/telematics-risk.html">
+</head>
+
+<body>
+
+<a class="skip-link" href="#main">Skip to main content</a>
+
+
+
+
+<header class="site-header">
+  <nav class="site-nav" aria-label="Main">
+    <a class="site-title" href="../index.html"><span translate="no">Jack J. Burleson</span></a>
+    <ul class="nav-list">
+      <li><a class="nav-link" href="../index.html">Home</a></li>
+      <li><a class="nav-link" href="../about.html">About</a></li>
+      <li><a class="nav-link" href="../projects/index.html" aria-current="page">Projects</a></li>
+      <li><a class="nav-link" href="../research.html">Research</a></li>
+      <li><a class="nav-link" href="../writing/index.html">Writing</a></li>
+      <li><a class="nav-link" href="../resume.html">Résumé</a></li>
+      <li><a class="nav-link" href="../search.html" data-search-shortcut="/">Search <kbd translate="no" class="key-hint" aria-hidden="true" hidden="">/</kbd></a></li>
+      <li hidden=""><button type="button" class="theme-toggle" aria-label="Switch theme"><span class="i-sun" hidden=""><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-sun"></use></svg></span><span class="i-moon"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg></span></button></li>
+    </ul>
+  </nav>
+</header>
+<main id="main"><header id="title-block-header" class="quarto-title-block"></header>
+<div class="page">
+<p><a href="../projects/index.html" class="back"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg>All projects</a></p>
+<div class="project-nav">
+<p><a href="../projects/telematics-risk.html" aria-current="page"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-book-open"></use></svg>Case study</a> <a href="https://exios66.github.io/telematics-risk/">Interactive report</a> <a href="https://github.com/Exios66/telematics-risk/blob/249a2c439b7205ac563af47755ab0e373f3d2a12/reports/memo.md">Memo</a> <a href="https://github.com/Exios66/telematics-risk/blob/249a2c439b7205ac563af47755ab0e373f3d2a12/reports/model_card.md">Model card</a> <a href="https://github.com/Exios66/telematics-risk"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-code"></use></svg>Code</a></p>
+</div>
+<h1 class="page-title" id="telematics-risk-model"><span translate="no">Telematics Risk Model</span></h1>
+<p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Insurance pricing</span><span class="seg"> <span class="sep">·</span> GLMs, gradient boosting &amp; credibility</span></span></span></span></p>
+<p>A usage-based insurance (UBI) pricing study. It asks which drivers are likely to claim, and how far their driving data should move their price beyond the traditional rating plan. The answer is a filed rating plan as well as a model: five tiers with credibility-weighted, capped factors and a fairness check.</p>
+<h2 id="at-a-glance">At a glance</h2>
+<div class="stats">
+<div class="stat">
+<p><span class="stat-value">+0.46</span> <span class="stat-label">Claim-frequency Gini lift from telematics on 15,000 held-out drivers: 0.28 to 0.74 (95% interval +0.42 to +0.50)</span></p>
+</div>
+<div class="stat">
+<p><span class="stat-value">60%</span> <span class="stat-label">Share of that lift kept by the explainable GLM an insurer would file (+0.28 of +0.46)</span></p>
+</div>
+<div class="stat">
+<p><span class="stat-value">81%</span> <span class="stat-label">Drivers discounted under a plan capped at ×0.70 to ×1.25, which needs a ×1.21 base-rate off-balance</span></p>
+</div>
+<div class="stat">
+<p><span class="stat-value">0.99</span> <span class="stat-label">Test actual-to-expected claims after recalibrating the gradient-boosted model</span></p>
+</div>
+</div>
+<p>Every number on this page comes from the pipeline’s run of 1 December 2026 (seed 20261130, 1,000 bootstrap resamples), as recorded in <a href="https://github.com/Exios66/telematics-risk/blob/249a2c439b7205ac563af47755ab0e373f3d2a12/reports/results.json"><code translate="no">reports/results.json</code> at 249a2c4⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> and the <a href="https://github.com/Exios66/telematics-risk/blob/249a2c439b7205ac563af47755ab0e373f3d2a12/README.md">source README at the same commit⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>. The test set is 15,000 drivers held out from both training and the choice of tier cuts.</p>
+<div class="caveat">
+<p><strong>Synthetic data.</strong> The main dataset of 100,000 policies was generated to emulate a real Canadian UBI program, and it is more predictable than real claims, so the absolute Gini values are optimistic. A check on real fleet data (354 Irish drivers, 62 claims) does not reproduce its main effects: the claim-rate ratio per doubling is 1.21 for mileage and 0.98 for harsh braking in the fleet, against 1.88 and 1.27 in the synthetic data. Read the magnitudes as illustrative; the method and the pricing logic are what carry over.</p>
+</div>
+<h2 id="the-problem">The problem</h2>
+<p>An insurer running a UBI program needs two answers for each enrolled driver. How likely are they to file a claim next year? And how far should their telematics data move their price, relative to the age, territory, credit and claims-history factors that already set it?</p>
+<p>The first is a modelling question. The second is a pricing and product question, and it has constraints a leaderboard doesn’t: the plan must be explainable factor by factor, revenue-neutral, stable for small segments, and defensible on contested factors such as sex and credit score.</p>
+<h2 id="approach">Approach</h2>
+<ul>
+<li><strong>Frequency models.</strong> Poisson GLMs with a log-exposure offset, first on traditional factors alone, then with an 11-term telematics block of splines. A LightGBM Poisson model with the same offset, monotone constraints, 5-fold cross-validated tuning and early stopping is the benchmark.</li>
+<li><strong>Recalibration.</strong> The boosted model under-predicts validation claims by ×1.46, so a two-parameter Poisson recalibration on validation fixes the level without changing the ranking.</li>
+<li><strong>Tiers.</strong> Drivers are cut into five tiers on their telematics relativity (the boosted model’s prediction divided by the traditional GLM’s), so nobody is surcharged twice for something the base rate already prices. The cuts are validation quintiles.</li>
+<li><strong>Credibility.</strong> Each tier’s indicated factor is weighted by Bühlmann-Straub credibility toward the model’s predicted factor, because a new program has a model before it has experience.</li>
+<li><strong>The filed plan.</strong> Factors are rounded to 0.05, capped at ×0.70 to ×1.25, and balanced by a base-rate off-balance so the program stays revenue-neutral.</li>
+</ul>
+<h2 id="results">Results</h2>
+<table class="caption-top stack" style="width:100%;" role="table" data-prose-rows="true">
+<colgroup>
+<col style="width: 16%">
+<col style="width: 22%">
+<col style="width: 16%">
+<col style="width: 22%">
+<col style="width: 22%">
+</colgroup>
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Model (15,000 test drivers)</th>
+<th style="text-align: right;" role="columnheader">Poisson deviance</th>
+<th role="columnheader">Gini [95% interval]</th>
+<th style="text-align: right;" role="columnheader">A/E</th>
+<th style="text-align: right;" role="columnheader">AUC, any claim</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Model (15,000 test drivers)">GLM, traditional factors</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Poisson deviance">0.268</td>
+<td role="cell" data-label="Gini [95% interval]">0.284 [0.24, 0.32]</td>
+<td class="num" style="text-align: right;" role="cell" data-label="A/E">1.02</td>
+<td class="num" style="text-align: right;" role="cell" data-label="AUC, any claim">0.676</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Model (15,000 test drivers)">GLM, traditional + telematics</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Poisson deviance">0.227</td>
+<td role="cell" data-label="Gini [95% interval]">0.560 [0.53, 0.59]</td>
+<td class="num" style="text-align: right;" role="cell" data-label="A/E">1.01</td>
+<td class="num" style="text-align: right;" role="cell" data-label="AUC, any claim">0.801</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Model (15,000 test drivers)">GLM + top 3 boosted-model interactions</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Poisson deviance">0.226</td>
+<td role="cell" data-label="Gini [95% interval]">0.567 [0.53, 0.60]</td>
+<td class="num" style="text-align: right;" role="cell" data-label="A/E">1.01</td>
+<td class="num" style="text-align: right;" role="cell" data-label="AUC, any claim">0.805</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Model (15,000 test drivers)">LightGBM, the GLM’s 11 telematics features</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Poisson deviance">0.191</td>
+<td role="cell" data-label="Gini [95% interval]">0.695 [0.67, 0.72]</td>
+<td class="num" style="text-align: right;" role="cell" data-label="A/E">0.97</td>
+<td class="num" style="text-align: right;" role="cell" data-label="AUC, any claim">0.867</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Model (15,000 test drivers)">LightGBM, all telematics fields</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Poisson deviance"><strong>0.173</strong></td>
+<td role="cell" data-label="Gini [95% interval]"><strong>0.742 [0.72, 0.77]</strong></td>
+<td class="num" style="text-align: right;" role="cell" data-label="A/E">0.99</td>
+<td class="num" style="text-align: right;" role="cell" data-label="AUC, any claim"><strong>0.892</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Gini here is the exposure-weighted claim-frequency Gini; A/E is actual-to-expected claims. The chart compares models on the same bootstrap resamples, so each interval is for the difference itself.</p>
+<figure class="chart chart-interval"><figcaption class="chart-title" id="chart-evidence-1-title" tabindex="-1">Claim-frequency Gini lift: estimate and 95% paired-bootstrap interval</figcaption><div class="chart-body" tabindex="0" role="group" aria-label="Claim-frequency Gini lift: estimate and 95% paired-bootstrap interval, scrollable"><svg translate="no" viewbox="0 0 320 544" width="320" height="544" role="group" aria-label="Claim-frequency Gini lift: estimate and 95% paired-bootstrap interval: Traditional GLM to telematics GLM mean +0.28, 95% paired-bootstrap interval +0.24 to +0.31; Traditional GLM to LightGBM mean +0.46, 95% paired-bootstrap interval +0.42 to +0.50; Telematics GLM to LightGBM mean +0.18, 95% paired-bootstrap interval +0.15 to +0.21; Telematics GLM to GLM + interactions mean +0.007, 95% paired-bootstrap interval +0.001 to +0.012. Zero is no change. Full values in the table below."><line class="grid" x1="44" y1="70" x2="44" y2="510" fill="none" stroke="#e2e8eb"></line><text class="tick" x="44" y="528" text-anchor="middle">0</text><line class="grid" x1="144.8" y1="70" x2="144.8" y2="510" fill="none" stroke="#e2e8eb"></line><text class="tick" x="144.8" y="528" text-anchor="middle">0.2</text><line class="grid" x1="245.6" y1="70" x2="245.6" y2="510" fill="none" stroke="#e2e8eb"></line><text class="tick" x="245.6" y="528" text-anchor="middle">0.4</text><line class="grid" x1="296" y1="70" x2="296" y2="510" fill="none" stroke="#e2e8eb"></line><text class="tick" x="296" y="528" text-anchor="middle">0.5</text><line class="ref" x1="44" y1="62" x2="44" y2="510" fill="none" stroke="#5b6970"></line><text class="ref-label" x="44" y="58" text-anchor="middle">no change</text><g class="mark" tabindex="0" role="img" aria-label="Traditional GLM to telematics GLM (mean and 95% paired-bootstrap interval): +0.28; +0.24 to +0.31" data-tip-value="+0.28; +0.24 to +0.31" data-tip-label="Traditional GLM to telematics GLM (mean and 95% paired-bootstrap interval)" data-source-row="1"><rect class="hit" x="-5" y="70" width="330" height="120" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="22" text-anchor="start">Traditional GLM to</text><text class="cat" x="0" y="38" text-anchor="start">telematics GLM</text><line class="interval-range c1" x1="165" y1="102" x2="200.2" y2="102" fill="none" stroke="#008b9a"></line><line class="interval-cap c1" x1="165" y1="95" x2="165" y2="109" fill="none" stroke="#008b9a"></line><line class="interval-cap c1" x1="200.2" y1="95" x2="200.2" y2="109" fill="none" stroke="#008b9a"></line><circle class="dot c1" cx="185.1" cy="102" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="165" y="88" text-anchor="middle">+0.24</text><text class="val" x="200.2" y="88" text-anchor="middle">+0.31</text><text class="val" x="185.1" y="126" text-anchor="middle">+0.28</text></g><g class="mark" tabindex="0" role="img" aria-label="Traditional GLM to LightGBM (mean and 95% paired-bootstrap interval): +0.46; +0.42 to +0.5" data-tip-value="+0.46; +0.42 to +0.5" data-tip-label="Traditional GLM to LightGBM (mean and 95% paired-bootstrap interval)" data-source-row="2"><rect class="hit" x="-5" y="190" width="330" height="120" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="142" text-anchor="start">Traditional GLM to</text><text class="cat" x="0" y="158" text-anchor="start">LightGBM</text><line class="interval-range c1" x1="255.7" y1="222" x2="296" y2="222" fill="none" stroke="#008b9a"></line><line class="interval-cap c1" x1="255.7" y1="215" x2="255.7" y2="229" fill="none" stroke="#008b9a"></line><line class="interval-cap c1" x1="296" y1="215" x2="296" y2="229" fill="none" stroke="#008b9a"></line><circle class="dot c1" cx="275.8" cy="222" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="255.7" y="208" text-anchor="middle">+0.42</text><text class="val" x="296" y="208" text-anchor="middle">+0.5</text><text class="val" x="275.8" y="246" text-anchor="middle">+0.46</text></g><g class="mark" tabindex="0" role="img" aria-label="Telematics GLM to LightGBM (mean and 95% paired-bootstrap interval): +0.18; +0.15 to +0.21" data-tip-value="+0.18; +0.15 to +0.21" data-tip-label="Telematics GLM to LightGBM (mean and 95% paired-bootstrap interval)" data-source-row="3"><rect class="hit" x="-5" y="310" width="330" height="120" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="262" text-anchor="start">Telematics GLM to LightGBM</text><line class="interval-range c1" x1="119.6" y1="342" x2="149.8" y2="342" fill="none" stroke="#008b9a"></line><line class="interval-cap c1" x1="119.6" y1="335" x2="119.6" y2="349" fill="none" stroke="#008b9a"></line><line class="interval-cap c1" x1="149.8" y1="335" x2="149.8" y2="349" fill="none" stroke="#008b9a"></line><circle class="dot c1" cx="134.7" cy="342" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="119.6" y="328" text-anchor="middle">+0.15</text><text class="val" x="149.8" y="328" text-anchor="middle">+0.21</text><text class="val" x="134.7" y="366" text-anchor="middle">+0.18</text></g><g class="mark" tabindex="0" role="img" aria-label="Telematics GLM to GLM + interactions (mean and 95% paired-bootstrap interval): +0.007; +0.001 to +0.012" data-tip-value="+0.007; +0.001 to +0.012" data-tip-label="Telematics GLM to GLM + interactions (mean and 95% paired-bootstrap interval)" data-source-row="4"><rect class="hit" x="-5" y="430" width="330" height="80" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="382" text-anchor="start">Telematics GLM to GLM +</text><text class="cat" x="0" y="398" text-anchor="start">interactions</text><line class="interval-range c1" x1="44.5" y1="462" x2="50" y2="462" fill="none" stroke="#008b9a"></line><line class="interval-cap c1" x1="44.5" y1="455" x2="44.5" y2="469" fill="none" stroke="#008b9a"></line><line class="interval-cap c1" x1="50" y1="455" x2="50" y2="469" fill="none" stroke="#008b9a"></line><circle class="dot c1" cx="47.5" cy="462" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="44.5" y="448" text-anchor="middle">+0.001</text><text class="val" x="50" y="448" text-anchor="middle">+0.012</text><text class="val" x="47.5" y="486" text-anchor="middle">+0.007</text></g></svg></div><p class="chart-tools"><a href="#chart-evidence-1-data" aria-label="View exact values for Claim-frequency Gini lift: estimate and 95% paired-bootstrap interval">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
+<table id="chart-evidence-1-data" class="chart-source caption-top stack" tabindex="-1" aria-labelledby="chart-evidence-1-title" role="table">
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Comparison</th>
+<th style="text-align: right;" role="columnheader">Gini lift</th>
+<th style="text-align: right;" role="columnheader">95% lower</th>
+<th style="text-align: right;" role="columnheader">95% upper</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Comparison">Traditional GLM to telematics GLM</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Gini lift">+0.28</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% lower">+0.24</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% upper">+0.31</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Comparison">Traditional GLM to LightGBM</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Gini lift">+0.46</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% lower">+0.42</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% upper">+0.50</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Comparison">Telematics GLM to LightGBM</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Gini lift">+0.18</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% lower">+0.15</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% upper">+0.21</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Comparison">Telematics GLM to GLM + interactions</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Gini lift">+0.007</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% lower">+0.001</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% upper">+0.012</td>
+</tr>
+</tbody>
+</table>
+<p class="chart-return"><a href="#chart-evidence-1-title" aria-label="Return to chart: Claim-frequency Gini lift: estimate and 95% paired-bootstrap interval">Return to chart</a></p>
+<p>The filable GLM captures 60% of the total lift. Of the boosted model’s further +0.18, +0.13 is flexibility on the GLM’s own features and +0.05 comes from raw device fields the GLM leaves out. Its top three interactions add only +0.007 to the GLM. Mileage dominates, followed by the share of days driven and credit score. The share of driving done on Thursdays ranks fifth, which has no behavioural explanation and is exactly the kind of feature to keep out of a filed plan.</p>
+<h2 id="pricing-and-credibility">Pricing and credibility</h2>
+<p>Indicated tier factors run from ×0.05 to ×3.71. Capped at ×0.70 to ×1.25, the plan discounts 81% of drivers and gives up 18% of premium before a ×1.21 off-balance; a discount-only launch would need ×1.30.</p>
+<p>The credibility constant is k = 44, so the weights run from 0.12 for the tier with the fewest expected claims to 0.92 for the one with the most. After the caps they change one filed factor: Tier 4 moves from ×0.70 to ×0.75.</p>
+<p>Tiered on the filed GLM’s own telematics score instead, the plan files ×0.70, ×0.70, ×0.70, ×1.15 and ×1.25, discounts 60% of drivers and needs a ×1.09 off-balance. The two tierings put 49% of drivers in the same tier and 90% within one. At their credibility-weighted factors the boosted model’s tiers reach a Gini of 0.70 and the GLM’s 0.54; at the capped filed factors, 0.52 and 0.43. The caps cost both plans much of their segmentation.</p>
+<h2 id="fairness">Fairness</h2>
+<p>Every model is refit without sex and credit score. Dropping both costs the traditional GLM 0.049 Gini (17% of its segmentation), but the telematics GLM only 0.018 (3.3%) and the boosted model 0.010 (1.4%). Without either factor, the GLM’s actual-to-expected claims stay near 1 by sex: 0.98 for women and 1.05 for men.</p>
+<p>That is not the whole story. 23% of drivers change tier under the boosted model, and the telematics fields alone predict sex with an AUC of 0.67. Only 5% change GLM tier, but that is structural, not a sign of a fairer model: the GLM tier depends only on its telematics terms, while the boosted model’s tier is a ratio to a traditional plan that itself changes when the factors are removed.</p>
+<h2 id="what-i-built">What I built</h2>
+<ul>
+<li><strong>A reproducible pipeline</strong> in Python: checksum-verified downloads, schema validation, a stratified 70/15/15 split, the GLMs (statsmodels), the boosted model (LightGBM), Gamma severity models, bootstrap inference, TreeSHAP and partial-dependence explanations, tiers, credibility and fairness refits. One command reruns everything in about 20 minutes on four cores.</li>
+<li><strong>Generated reporting.</strong> The <a href="https://exios66.github.io/telematics-risk/">interactive report⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, a one-page memo and a model card are all written from the run’s results, so no number is copied by hand except in the README, which a test checks against the run.</li>
+<li><strong>A rate-a-driver panel</strong> on the interactive report that moves a driver’s mileage, timing and harsh-event inputs through the filed GLM in the browser and shows the tier and premium they land in.</li>
+<li><strong>Tests and CI.</strong> pytest on a generated fixture with the dataset’s schema, Playwright browser tests for the panel, and CircleCI running lint and the unit tests on Python 3.11 and 3.13.</li>
+</ul>
+<h2 id="what-i-learned">What I learned</h2>
+<ul>
+<li>Boosting breaks the balance property out of sample. The model matched the training claim total and under-predicted validation by ×1.46; a recalibration step is part of the model, not an afterthought.</li>
+<li>The complement is the real decision in credibility. Weighting toward the model’s own prediction, not toward no change, is what lets a new program file sensible factors for thin tiers.</li>
+<li>Caps compress a plan as much as the choice of model does. Moving from the boosted model’s tiers to the GLM’s costs 0.16 tier Gini; the caps cost the boosted model’s plan 0.18 and the GLM’s 0.10.</li>
+<li>Removing a column does not remove its proxies. Fewer tier changes looked like fairness until I traced them to how each tier is built.</li>
+</ul>
+<h2 id="stack">Stack</h2>
+<p><span class="tag">Python</span> <span class="tag">statsmodels</span> <span class="tag">LightGBM</span> <span class="tag">SHAP</span> <span class="tag">pandas</span> <span class="tag">pytest</span> <span class="tag">Playwright</span> <span class="tag">CircleCI</span></p>
+<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/rvl-cdip-classifier.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">RVL-CDIP-Classifier</span></span></span></a><a class="pager-next" href="../projects/mailroom-corpus-eda.html" rel="next"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">Mailroom-Corpus-EDA</span></span></span></a></nav>
+</div>
+
+</main>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Telematics Risk Model","description":"A usage-based insurance pricing study: telematics lifts claim-frequency Gini from 0.28 to 0.74, an explainable GLM an insurer could file keeps 60% of that lift, and the discount tiers are credibility-weighted, capped and fairness-tested.","url":"https://exios66.github.io/resume/projects/telematics-risk.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/telematics-risk.png"}</script><footer class="site-footer">
+  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
+  <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
+</footer>
+<script src="../assets/js/site.js?v=2418c550bf" defer=""></script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
+
+<script>
+  // Theme toggle: shown only once this script runs; switches to the opposite of what is currently shown and remembers the choice.
+  // Print button: opens the browser print dialog.
+  (function () {
+    var root = document.documentElement;
+    /** Return a nonempty data-theme value, or the system's dark/light preference. */
+    function current() {
+      var set = root.getAttribute("data-theme");
+      if (set) return set;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    /** Set the button's accessible label and icon to offer the opposite theme. */
+    function label(btn) {
+      var dark = current() === "dark";
+      btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+      btn.setAttribute("data-mode", dark ? "dark" : "light");
+      // The hidden attribute, not CSS, picks the icon, so only one shows even without styles.css.
+      var sun = btn.querySelector && btn.querySelector(".i-sun");
+      var moon = btn.querySelector && btn.querySelector(".i-moon");
+      if (sun && moon) { sun.hidden = !dark; moon.hidden = dark; }
+    }
+    var toggle = document.querySelector(".theme-toggle");
+    var themeCleanup = null;
+    if (toggle) {
+      // Its list item is rendered hidden so there is no dead control (or stray bullet) without JavaScript; shown once it can work.
+      if (toggle.parentNode) toggle.parentNode.hidden = false;
+      toggle.hidden = false;
+      label(toggle);
+      toggle.addEventListener("click", function () {
+        var next = current() === "dark" ? "light" : "dark";
+        var reduce = false;
+        try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+        if (!reduce) {
+          root.classList.add("theme-switching");
+          // Cancel any prior cleanup so a rapid second click keeps the full cross-fade.
+          if (themeCleanup !== null) window.clearTimeout(themeCleanup);
+          themeCleanup = window.setTimeout(function () {
+            themeCleanup = null;
+            root.classList.remove("theme-switching");
+          }, 320);
+        }
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        label(toggle);
+      });
+    }
+    var print = document.querySelector(".print-btn");
+    if (print) {
+      print.addEventListener("click", function (e) { e.preventDefault(); window.print(); });
+    }
+  })();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+  });
+  </script>
+
+
+
+
+</body></html>
