@@ -1,0 +1,56 @@
+# Telematics Risk Model page: verification, 2026-12-01
+
+Evidence for the new case study `projects/telematics-risk.qmd`, its cover motif, social card,
+projects-index card and group, pager entry and README row. Every verify record below was taken
+on commit `b99ec0e` with a clean tree (the record's `commit` and `dirty` fields), so
+`scripts/hillclimb/hc.sh verify-evidence` can re-check them against the committed `docs/`.
+
+## Source of the numbers
+
+Every figure on the page is copied from `Exios66/telematics-risk` at
+`249a2c439b7205ac563af47755ab0e373f3d2a12`: `reports/results.json`, `reports/tables/tiers_test.csv`,
+`reports/figures/data/real_data_check.json` and the README at that commit.
+`check_numbers.py` recomputes each one from those files and looks for it on the page.
+
+```
+python3 -I check_numbers.py <dir with the three files> projects/telematics-risk.qmd
+```
+
+Result: `58 checks, 0 mismatches` (`number-check.txt`). The checker caught two rounding errors in
+drafts, both fixed before this run: the caps cost the GLM's plan 0.10 tier Gini, not 0.11, and
+the curated LightGBM model's Gini is 0.69 (0.6949), not 0.70.
+
+## Commands and results
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Setup | `SETUP_INSTALL_BROWSER_DEPS=1 bash scripts/setup-agent.sh`, then `hc.sh doctor` | `All tools present.` (WebKit needed the system libraries) |
+| Render | `"$QUARTO" render --quiet` (Quarto 1.10.19) | exit 0 |
+| Full gate | `bash autoresearch.checks.sh` | `423 passed, 1472 subtests passed`, `All checks passed.` |
+| Experience metric | `.venv/bin/python scripts/hillclimb/kpi.py` | `experience_gaps=5` (unchanged), `cards_without_cover=0`, `projects_without_own_social_card=0`, `projects_without_structured_data=0`, `pages_over_budget=0`; 15 cards for 15 projects |
+| Layout, both themes | `hc.sh verify run-telematics-page --pages projects/telematics-risk.html,projects/index.html --widths 320,375,1280` | 12 cases, 36 expectations, 0 failed: no horizontal overflow, no console errors, no failed requests |
+| Three engines | `hc.sh verify run-telematics-engines --pages projects/telematics-risk.html --widths 320,1280 --engines chromium,firefox,webkit` | 12 cases, 72 expectations, 0 failed: chart drawn, 4 stat tiles, 5 source rows, title intact, no overflow or errors (Chromium 156.0.8078.4, Firefox 157.0, WebKit 27.2) |
+| Index card and icon | `hc.sh verify run-telematics-index --pages projects/index.html --widths 320,1280` | 4 cases, 12 expectations, 0 failed: gauge icon on the group heading, 15 card covers, no overflow |
+| Screenshots | `hc.sh verify run-telematics-{top,chart,card} --widths 375,1280 --shots [--at …]` | 12 screenshots in `shots/`, all cases pass `overflow max <= 0` |
+| Translation | `node scripts/hillclimb/translation-sweep.cjs --engines chromium,firefox,webkit --widths 320,375,1280 --pages projects/telematics-risk.html,projects/index.html` | `90 translated page views, 0 with problems` (simulated translation; includes the `names` check that the protected title survives) |
+
+## What changed because of these checks
+
+- The first draft charted paired Gini lifts with the `interval` kind. The screenshots showed its
+  low and high labels colliding on the narrow intervals at 375 and 1280 px, so the chart is now a
+  `bars` chart of test Gini per model, with the lifts and their intervals in the prose and the
+  results table.
+- The screenshots showed the new "Insurance pricing" group heading without an icon. It now has a
+  lucide `gauge` icon, added test-first in `tests/lua/test_site.lua`.
+- Two fixtures that count site content were updated: the search test's "calibration" result count
+  (11 → 12; the new page matches "recalibration", confirmed as the 12th result in a browser) and the
+  pager order in `tests/python/test_site_integrity.py`. The icon-set guards in two page tests moved
+  from 21 to 22 icons, with a comment.
+
+## Not checked
+
+- Real phones and tablets, and branded Chrome or Safari: every run is Playwright's engines on Linux.
+- External links. The page links `https://exios66.github.io/telematics-risk/`, which returned 404 when
+  this was recorded: the telematics-risk change that publishes it is merged, but GitHub Pages had not
+  been switched to deploy `main` / `docs`. The GitHub links point at a commit that exists on `main`.
+- Real machine translation; the sweep uses the repository's simulated in-place translation.
