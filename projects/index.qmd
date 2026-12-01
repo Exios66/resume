@@ -87,7 +87,7 @@ A study of zero-shot document classification with vision LLMs. It covers 29 trac
 ### [Telematics Risk Model](telematics-risk.qmd)
 [Usage-based insurance · GLMs, boosting & credibility]{.kicker}
 
-How far should driving data move a driver's price? Telematics lifts claim-frequency Gini from 0.28 to 0.74, and an explainable GLM an insurer could file keeps 60% of that. The tiers are credibility-weighted, capped, revenue-neutral and fairness-tested.
+How far should driving data move a driver's price? Telematics and gradient boosting lift claim-frequency Gini from 0.28 to 0.74, and telematics alone delivers 60% of that inside an explainable GLM an insurer could file. The tiers are credibility-weighted, capped, revenue-neutral and fairness-tested.
 
 [GLMs]{.tag} [LightGBM]{.tag} [Credibility]{.tag} [Ratemaking]{.tag}
 :::

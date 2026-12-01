@@ -1,6 +1,6 @@
 ---
 pagetitle: "Telematics Risk Model — Jack J. Burleson"
-description: "A usage-based insurance pricing study: telematics lifts claim-frequency Gini from 0.28 to 0.74, an explainable GLM an insurer could file keeps 60% of that lift, and the discount tiers are credibility-weighted, capped and fairness-tested."
+description: "A usage-based insurance pricing study: telematics and gradient boosting lift claim-frequency Gini from 0.28 to 0.74, telematics alone delivers 60% of that inside an explainable GLM an insurer could file, and the tiers are credibility-weighted, capped and fairness-tested."
 image: https://exios66.github.io/resume/assets/og/telematics-risk.png
 image-alt: "Telematics Risk Model project motif"
 ---
@@ -17,19 +17,19 @@ image-alt: "Telematics Risk Model project motif"
 
 [Insurance pricing · GLMs, gradient boosting & credibility]{.kicker}
 
-A usage-based insurance (UBI) pricing study. It asks which drivers are likely to claim, and how far their driving data should move their price beyond the traditional rating plan. The answer is a filed rating plan as well as a model: five tiers with credibility-weighted, capped factors and a fairness check.
+A usage-based insurance (UBI) pricing study. It asks which drivers are likely to claim, and how far their driving data should move their price beyond the traditional rating plan. The answer is a rating plan ready to file as well as a model: five tiers with credibility-weighted, capped factors and a fairness check.
 
 ## At a glance
 
 ::: {.stats}
 ::: {.stat}
-[+0.46]{.stat-value} [Claim-frequency Gini lift from telematics on 15,000 held-out drivers: 0.28 to 0.74 (95% interval +0.42 to +0.50)]{.stat-label}
+[+0.46]{.stat-value} [Claim-frequency Gini lift from telematics and gradient boosting together on 15,000 held-out drivers: traditional GLM 0.28 to LightGBM 0.74 (95% interval +0.42 to +0.50)]{.stat-label}
 :::
 ::: {.stat}
-[60%]{.stat-value} [Share of that lift kept by the explainable GLM an insurer would file (+0.28 of +0.46)]{.stat-label}
+[60%]{.stat-value} [Share of that lift from telematics alone, inside the explainable GLM an insurer would file (+0.28 of +0.46)]{.stat-label}
 :::
 ::: {.stat}
-[81%]{.stat-value} [Drivers discounted under a plan capped at ×0.70 to ×1.25, which needs a ×1.21 base-rate off-balance]{.stat-label}
+[81%]{.stat-value} [Drivers discounted under the plan tiered on the boosted model, capped at ×0.70 to ×1.25, which needs a ×1.21 base-rate off-balance]{.stat-label}
 :::
 ::: {.stat}
 [0.99]{.stat-value} [Test actual-to-expected claims after recalibrating the gradient-boosted model]{.stat-label}
@@ -54,7 +54,7 @@ The first is a modelling question. The second is a pricing and product question,
 - **Recalibration.** The boosted model under-predicts validation claims by ×1.46, so a two-parameter Poisson recalibration on validation fixes the level without changing the ranking.
 - **Tiers.** Drivers are cut into five tiers on their telematics relativity (the boosted model's prediction divided by the traditional GLM's), so nobody is surcharged twice for something the base rate already prices. The cuts are validation quintiles.
 - **Credibility.** Each tier's indicated factor is weighted by Bühlmann-Straub credibility toward the model's predicted factor, because a new program has a model before it has experience.
-- **The filed plan.** Factors are rounded to 0.05, capped at ×0.70 to ×1.25, and balanced by a base-rate off-balance so the program stays revenue-neutral.
+- **Caps and balance.** Factors are rounded to 0.05, capped at ×0.70 to ×1.25, and balanced by a base-rate off-balance so the program stays revenue-neutral.
 
 ## Results
 
@@ -82,11 +82,11 @@ The filable GLM captures 60% of the total lift. Of the boosted model's further +
 
 ## Pricing and credibility
 
-Indicated tier factors run from ×0.05 to ×3.71. Capped at ×0.70 to ×1.25, the plan discounts 81% of drivers and gives up 18% of premium before a ×1.21 off-balance; a discount-only launch would need ×1.30.
+Tiered on the boosted model's telematics relativity, indicated tier factors run from ×0.05 to ×3.71. Capped at ×0.70 to ×1.25, that plan discounts 81% of drivers and gives up 18% of premium before a ×1.21 off-balance; a discount-only launch would need ×1.30.
 
-The credibility constant is k = 44, so the weights run from 0.12 for the tier with the fewest expected claims to 0.92 for the one with the most. After the caps they change one filed factor: Tier 4 moves from ×0.70 to ×0.75.
+The credibility constant is k = 44, so the weights run from 0.12 for the tier with the fewest expected claims to 0.92 for the one with the most. After capping they change one factor: Tier 4 moves from ×0.70 to ×0.75.
 
-Tiered on the filed GLM's own telematics score instead, the plan files ×0.70, ×0.70, ×0.70, ×1.15 and ×1.25, discounts 60% of drivers and needs a ×1.09 off-balance. The two tierings put 49% of drivers in the same tier and 90% within one. At their credibility-weighted factors the boosted model's tiers reach a Gini of 0.70 and the GLM's 0.54; at the capped filed factors, 0.52 and 0.43. The caps cost both plans much of their segmentation.
+The plan an insurer would file tiers on the GLM's own telematics score instead: it files ×0.70, ×0.70, ×0.70, ×1.15 and ×1.25, discounts 60% of drivers and needs a ×1.09 off-balance. The two tierings put 49% of drivers in the same tier and 90% within one. At their credibility-weighted factors the boosted model's tiers reach a Gini of 0.70 and the GLM's 0.54; at their capped factors, 0.52 and 0.43. The caps cost both plans much of their segmentation.
 
 ## Fairness
 

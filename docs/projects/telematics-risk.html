@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="A usage-based insurance pricing study: telematics lifts claim-frequency Gini from 0.28 to 0.74, an explainable GLM an insurer could file keeps 60% of that lift, and the discount tiers are credibility-weighted, capped and fairness-tested.">
+<meta name="description" content="A usage-based insurance pricing study: telematics and gradient boosting lift claim-frequency Gini from 0.28 to 0.74, telematics alone delivers 60% of that inside an explainable GLM an insurer could file, and the tiers are credibility-weighted, capped and fairness-tested.">
 
 <title>Telematics Risk Model — Jack J. Burleson</title>
 <style>
@@ -90,13 +90,13 @@ ul.task-list li input[type="checkbox"] {
 
 <link rel="stylesheet" href="../styles.css?v=70b94ac336">
 <meta property="og:title" content="Telematics Risk Model — Jack J. Burleson">
-<meta property="og:description" content="A usage-based insurance pricing study: telematics lifts claim-frequency Gini from 0.28 to 0.74, an explainable GLM an insurer could file keeps 60% of that lift, and the discount tiers are credibility-weighted, capped and fairness-tested.">
+<meta property="og:description" content="A usage-based insurance pricing study: telematics and gradient boosting lift claim-frequency Gini from 0.28 to 0.74, telematics alone delivers 60% of that inside an explainable GLM an insurer could file, and the tiers are credibility-weighted, capped and fairness-tested.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/telematics-risk.png">
 <meta property="og:site_name" content="Jack J. Burleson">
 <meta property="og:image:alt" content="Jack J. Burleson — Machine Learning · Data Science · AI Engineering &amp; Safety">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:title" content="Telematics Risk Model — Jack J. Burleson">
-<meta name="twitter:description" content="A usage-based insurance pricing study: telematics lifts claim-frequency Gini from 0.28 to 0.74, an explainable GLM an insurer could file keeps 60% of that lift, and the discount tiers are credibility-weighted, capped and fairness-tested.">
+<meta name="twitter:description" content="A usage-based insurance pricing study: telematics and gradient boosting lift claim-frequency Gini from 0.28 to 0.74, telematics alone delivers 60% of that inside an explainable GLM an insurer could file, and the tiers are credibility-weighted, capped and fairness-tested.">
 <meta name="twitter:image" content="https://exios66.github.io/resume/assets/og/telematics-risk.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image:alt" content="Telematics Risk Model project motif">
@@ -133,17 +133,17 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <h1 class="page-title" id="telematics-risk-model"><span translate="no">Telematics Risk Model</span></h1>
 <p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Insurance pricing</span><span class="seg"> <span class="sep">·</span> GLMs, gradient boosting &amp; credibility</span></span></span></span></p>
-<p>A usage-based insurance (UBI) pricing study. It asks which drivers are likely to claim, and how far their driving data should move their price beyond the traditional rating plan. The answer is a filed rating plan as well as a model: five tiers with credibility-weighted, capped factors and a fairness check.</p>
+<p>A usage-based insurance (UBI) pricing study. It asks which drivers are likely to claim, and how far their driving data should move their price beyond the traditional rating plan. The answer is a rating plan ready to file as well as a model: five tiers with credibility-weighted, capped factors and a fairness check.</p>
 <h2 id="at-a-glance">At a glance</h2>
 <div class="stats">
 <div class="stat">
-<p><span class="stat-value">+0.46</span> <span class="stat-label">Claim-frequency Gini lift from telematics on 15,000 held-out drivers: 0.28 to 0.74 (95% interval +0.42 to +0.50)</span></p>
+<p><span class="stat-value">+0.46</span> <span class="stat-label">Claim-frequency Gini lift from telematics and gradient boosting together on 15,000 held-out drivers: traditional GLM 0.28 to LightGBM 0.74 (95% interval +0.42 to +0.50)</span></p>
 </div>
 <div class="stat">
-<p><span class="stat-value">60%</span> <span class="stat-label">Share of that lift kept by the explainable GLM an insurer would file (+0.28 of +0.46)</span></p>
+<p><span class="stat-value">60%</span> <span class="stat-label">Share of that lift from telematics alone, inside the explainable GLM an insurer would file (+0.28 of +0.46)</span></p>
 </div>
 <div class="stat">
-<p><span class="stat-value">81%</span> <span class="stat-label">Drivers discounted under a plan capped at ×0.70 to ×1.25, which needs a ×1.21 base-rate off-balance</span></p>
+<p><span class="stat-value">81%</span> <span class="stat-label">Drivers discounted under the plan tiered on the boosted model, capped at ×0.70 to ×1.25, which needs a ×1.21 base-rate off-balance</span></p>
 </div>
 <div class="stat">
 <p><span class="stat-value">0.99</span> <span class="stat-label">Test actual-to-expected claims after recalibrating the gradient-boosted model</span></p>
@@ -162,7 +162,7 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>Recalibration.</strong> The boosted model under-predicts validation claims by ×1.46, so a two-parameter Poisson recalibration on validation fixes the level without changing the ranking.</li>
 <li><strong>Tiers.</strong> Drivers are cut into five tiers on their telematics relativity (the boosted model’s prediction divided by the traditional GLM’s), so nobody is surcharged twice for something the base rate already prices. The cuts are validation quintiles.</li>
 <li><strong>Credibility.</strong> Each tier’s indicated factor is weighted by Bühlmann-Straub credibility toward the model’s predicted factor, because a new program has a model before it has experience.</li>
-<li><strong>The filed plan.</strong> Factors are rounded to 0.05, capped at ×0.70 to ×1.25, and balanced by a base-rate off-balance so the program stays revenue-neutral.</li>
+<li><strong>Caps and balance.</strong> Factors are rounded to 0.05, capped at ×0.70 to ×1.25, and balanced by a base-rate off-balance so the program stays revenue-neutral.</li>
 </ul>
 <h2 id="results">Results</h2>
 <table class="caption-top stack" style="width:100%;" role="table" data-prose-rows="true">
@@ -255,9 +255,9 @@ ul.task-list li input[type="checkbox"] {
 <p class="chart-return"><a href="#chart-evidence-1-title" aria-label="Return to chart: Claim-frequency Gini on 15,000 test drivers, by model">Return to chart</a></p>
 <p>The filable GLM captures 60% of the total lift. Of the boosted model’s further +0.18, +0.13 is flexibility on the GLM’s own features and +0.05 comes from raw device fields the GLM leaves out. Its top three interactions add only +0.007 to the GLM. Mileage dominates, followed by the share of days driven and credit score. The share of driving done on Thursdays ranks fifth, which has no behavioural explanation and is exactly the kind of feature to keep out of a filed plan.</p>
 <h2 id="pricing-and-credibility">Pricing and credibility</h2>
-<p>Indicated tier factors run from ×0.05 to ×3.71. Capped at ×0.70 to ×1.25, the plan discounts 81% of drivers and gives up 18% of premium before a ×1.21 off-balance; a discount-only launch would need ×1.30.</p>
-<p>The credibility constant is k = 44, so the weights run from 0.12 for the tier with the fewest expected claims to 0.92 for the one with the most. After the caps they change one filed factor: Tier 4 moves from ×0.70 to ×0.75.</p>
-<p>Tiered on the filed GLM’s own telematics score instead, the plan files ×0.70, ×0.70, ×0.70, ×1.15 and ×1.25, discounts 60% of drivers and needs a ×1.09 off-balance. The two tierings put 49% of drivers in the same tier and 90% within one. At their credibility-weighted factors the boosted model’s tiers reach a Gini of 0.70 and the GLM’s 0.54; at the capped filed factors, 0.52 and 0.43. The caps cost both plans much of their segmentation.</p>
+<p>Tiered on the boosted model’s telematics relativity, indicated tier factors run from ×0.05 to ×3.71. Capped at ×0.70 to ×1.25, that plan discounts 81% of drivers and gives up 18% of premium before a ×1.21 off-balance; a discount-only launch would need ×1.30.</p>
+<p>The credibility constant is k = 44, so the weights run from 0.12 for the tier with the fewest expected claims to 0.92 for the one with the most. After capping they change one factor: Tier 4 moves from ×0.70 to ×0.75.</p>
+<p>The plan an insurer would file tiers on the GLM’s own telematics score instead: it files ×0.70, ×0.70, ×0.70, ×1.15 and ×1.25, discounts 60% of drivers and needs a ×1.09 off-balance. The two tierings put 49% of drivers in the same tier and 90% within one. At their credibility-weighted factors the boosted model’s tiers reach a Gini of 0.70 and the GLM’s 0.54; at their capped factors, 0.52 and 0.43. The caps cost both plans much of their segmentation.</p>
 <h2 id="fairness">Fairness</h2>
 <p>Every model is refit without sex and credit score. Dropping both costs the traditional GLM 0.049 Gini (17% of its segmentation), but the telematics GLM only 0.018 (3.3%) and the boosted model 0.010 (1.4%). Without either factor, the GLM’s actual-to-expected claims stay near 1 by sex: 0.98 for women and 1.05 for men.</p>
 <p>That is not the whole story. 23% of drivers change tier under the boosted model, and the telematics fields alone predict sex with an AUC of 0.67. Only 5% change GLM tier, but that is structural, not a sign of a fairer model: the GLM tier depends only on its telematics terms, while the boosted model’s tier is a ratio to a traditional plan that itself changes when the factors are removed.</p>
@@ -281,7 +281,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 
 </main>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Telematics Risk Model","description":"A usage-based insurance pricing study: telematics lifts claim-frequency Gini from 0.28 to 0.74, an explainable GLM an insurer could file keeps 60% of that lift, and the discount tiers are credibility-weighted, capped and fairness-tested.","url":"https://exios66.github.io/resume/projects/telematics-risk.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/telematics-risk.png"}</script><footer class="site-footer">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Telematics Risk Model","description":"A usage-based insurance pricing study: telematics and gradient boosting lift claim-frequency Gini from 0.28 to 0.74, telematics alone delivers 60% of that inside an explainable GLM an insurer could file, and the tiers are credibility-weighted, capped and fairness-tested.","url":"https://exios66.github.io/resume/projects/telematics-risk.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/telematics-risk.png"}</script><footer class="site-footer">
   <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
 </footer>
