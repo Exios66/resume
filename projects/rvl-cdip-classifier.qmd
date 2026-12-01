@@ -62,11 +62,32 @@ The model gets the page image and a long written prompt. The prompt names the 16
 
 On the 160-image slice, accuracy climbed from 80.1% at v1 to 99.4% at v11.8. That is a tuning-slice number. I read the misses on that slice and wrote rules for them, so it overstates what the prompt can do on pages it has not seen.
 
-![Accuracy of qwen3.7-flash on the 160-image tuning slice across prompt versions, rising from 80.1% at v1 to 99.4% at v11.8.](rvl-cdip-classifier/figures/f1_accuracy_arc.svg){.fig fig-alt="Line chart of exact-match accuracy on the 160-image tuning slice for prompt versions v1, v4, v7, v10, v11 and v11.8, rising from 80.1 percent to 99.4 percent." width="100%"}
+Accuracy on the 160-image tuning slice by prompt version, with 95% Wilson intervals from the correct counts. The intervals for v10 to v11.8 overlap heavily, so those last steps are small next to the noise, even on the slice they were tuned on.
+
+::: {.chart kind="bars" title="Exact-match accuracy by prompt version, 160-image tuning slice, with 95% intervals" label="Prompt version" value="Accuracy" lower="95% lower" upper="95% upper" unit="%" min="0" max="100" interval-label="Wilson interval" summary="Accuracy of qwen3.7-flash on the tuning slice by prompt version: v1, class definitions 80.1% (95% interval 73.2 to 85.6); v4, pair rules 83.5% (95% interval 77.0 to 88.5); v7, cover and slide rules 91.1% (95% interval 85.7 to 94.6); v10, check cascade 97.5% (95% interval 93.7 to 99.0); v11, budget-versus-invoice rule 98.7% (95% interval 95.5 to 99.7); v11.8, last three misses 99.4% (95% interval 96.5 to 99.9). Full values in the table below."}
+| Prompt version | Correct | Accuracy | 95% lower | 95% upper |
+| --- | ---: | ---: | ---: | ---: |
+| v1, class definitions | 125 of 156 | 80.1% | 73.2% | 85.6% |
+| v4, pair rules | 132 of 158 | 83.5% | 77.0% | 88.5% |
+| v7, cover and slide rules | 144 of 158 | 91.1% | 85.7% | 94.6% |
+| v10, check cascade | 154 of 158 | 97.5% | 93.7% | 99.0% |
+| v11, budget-versus-invoice rule | 156 of 158 | 98.7% | 95.5% | 99.7% |
+| v11.8, last three misses | 157 of 158 | 99.4% | 96.5% | 99.9% |
+:::
 
 The honest headline comes from larger slices. The same v11.8 prompt scored 82.6% on a balanced 1,120-image slice. That slice is a seeded, class-balanced sample of 70 images per class from the Hugging Face mirror of RVL-CDIP, which holds 100 per class across its three splits. The 800-image slice is the mirror's train split (50 per class), so the two slices share at least 20 images per class, 320 in all, and the 83.1% and 82.6% results are not independent. I did not verify whether the 1,120-image slice shares images with the 160-image tuning slice. Across slice sizes it scored 87.2% at 320 images, 89.1% on the 480-image slice (476 of its images were scored), and 83.1% at 800. On that 800-image slice, the untuned v0 prompt scored 66.1%, so the prompt work is worth about 17 points on that slice. I did not check whether the 800-image slice shares images with the 160-image tuning slice either.
 
-![v11.8 accuracy by slice size: 99.4% on the 160-image tuning slice, then 87.2%, 89.1%, 83.1% and 82.6% on larger slices. The 800- and 1,120-image slices overlap.](rvl-cdip-classifier/figures/f2_generalization_falloff.svg){.fig fig-alt="Line chart of v11.8 exact-match accuracy against slice size, falling from 99.4 percent at 160 images to 87.2, 89.1, 83.1 and 82.6 percent at 320, 480 (476 scored), 800 and 1,120 images." width="100%"}
+The same v11.8 prompt by slice size, with 95% Wilson intervals. The 800- and 1,120-image slices overlap, so their intervals are not independent.
+
+::: {.chart kind="bars" title="v11.8 exact-match accuracy by slice size, with 95% intervals" label="Slice" value="Accuracy" lower="95% lower" upper="95% upper" unit="%" min="0" max="100" interval-label="Wilson interval" summary="Accuracy of prompt v11.8 by slice: 160 images (tuning slice) 99.4% (95% interval 96.5 to 99.9); 320 images 87.2% (95% interval 83.1 to 90.4); 480 images (476 scored) 89.1% (95% interval 86.0 to 91.6); 800 images 83.1% (95% interval 80.4 to 85.6); 1,120 images 82.6% (95% interval 80.3 to 84.7). The 800- and 1,120-image slices overlap. Full values in the table below."}
+| Slice | Correct | Accuracy | 95% lower | 95% upper |
+| --- | ---: | ---: | ---: | ---: |
+| 160 images (tuning slice) | 157 of 158 | 99.4% | 96.5% | 99.9% |
+| 320 images | 279 of 320 | 87.2% | 83.1% | 90.4% |
+| 480 images (476 scored) | 424 of 476 | 89.1% | 86.0% | 91.6% |
+| 800 images | 665 of 800 | 83.1% | 80.4% | 85.6% |
+| 1,120 images | 925 of 1,120 | 82.6% | 80.3% | 84.7% |
+:::
 
 ::: {.caveat}
 **Heads up.** The 160-image points in both charts come from the slice I iterated on. The 1,120-image point is the one to quote. The 1,120-image slice shares at least 20 images per class with the 800-image slice, so those two results are not independent evidence. I did not check it against the 160-image tuning slice or the other earlier slices, so it may share images with them. Treat it as a better estimate than the tuning slice, not as a clean test.

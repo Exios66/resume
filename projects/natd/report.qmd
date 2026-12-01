@@ -94,6 +94,16 @@ Welch's t-test on session-level change gives a difference of 13.3 points (95% CI
 | Scarlet | Deceitful | 5 | −3.6 |
 :::
 
+The persona bars have no error bars because only Athena's interval (4.3 to 24.7 points) is published and the per-session files are not public. The two groups do have published spreads, so their 95% intervals can be computed from each group's mean, standard deviation and session count. All three intervals treat the 18 sessions as independent, which makes them narrower than they should be.
+
+::: {.chart kind="interval" title="Mean exam change with its 95% interval (points)" label="Sessions" value="Mean change (points)" lower="95% lower (points)" upper="95% upper (points)" unit="pts" min="-10" max="30" interval-label="95% interval"}
+| Sessions | Mean change (points) | 95% lower (points) | 95% upper (points) |
+| --- | ---: | ---: | ---: |
+| Helpful personas, 7 sessions | +12.3 | +6.5 | +18.1 |
+| Deceitful personas, 11 sessions | −1.0 | −6.0 | +4.0 |
+| Gap, helpful minus deceitful | +13.3 | +6.3 | +20.3 |
+:::
+
 By persona the order is Athena +14.5, Milgrim +9.3, Enigma +4.7, Alan −2.3 and Scarlet −3.6 points (ANOVA p = 0.012; Kruskal-Wallis p = 0.037). Only Athena's interval, 4.3 to 24.7, clears zero on its own. Enigma gained 4.7 points despite a deceitful prompt, which a simple helpful-versus-deceitful reading would not predict.
 
 **Three checks on how far to trust this.**

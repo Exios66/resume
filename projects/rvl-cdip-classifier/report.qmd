@@ -83,9 +83,30 @@ The like-for-like comparison is the 800-image slice: v0 scored 66.1% and v11.8 s
 
 ## Figures
 
-![Accuracy by prompt version on the 160-image tuning slice (not held out). It rises from 80.1% at v1 to 99.4% at v11.8.](figures/f1_accuracy_arc.svg){.fig fig-alt="Line chart of exact-match accuracy for prompt versions v1, v4, v7, v10, v11 and v11.8 on the 160-image tuning slice, from 80.1 to 99.4 percent." width="100%"}
+Accuracy by prompt version on the 160-image tuning slice (not held out), with 95% Wilson intervals.
 
-![v11.8 accuracy by slice size. The 160-image point is the tuning slice; the 1,120-image point is 82.6%. The 800- and 1,120-image slices overlap.](figures/f2_generalization_falloff.svg){.fig fig-alt="Line chart of v11.8 accuracy against slice size, from 99.4 percent at 160 images down to 82.6 percent at 1,120 images." width="100%"}
+::: {.chart kind="bars" title="Exact-match accuracy by prompt version, 160-image tuning slice, with 95% intervals" label="Prompt version" value="Accuracy" lower="95% lower" upper="95% upper" unit="%" min="0" max="100" interval-label="Wilson interval" summary="Accuracy of qwen3.7-flash on the tuning slice by prompt version: v1, class definitions 80.1% (95% interval 73.2 to 85.6); v4, pair rules 83.5% (95% interval 77.0 to 88.5); v7, cover and slide rules 91.1% (95% interval 85.7 to 94.6); v10, check cascade 97.5% (95% interval 93.7 to 99.0); v11, budget-versus-invoice rule 98.7% (95% interval 95.5 to 99.7); v11.8, last three misses 99.4% (95% interval 96.5 to 99.9). Full values in the table below."}
+| Prompt version | Correct | Accuracy | 95% lower | 95% upper |
+| --- | ---: | ---: | ---: | ---: |
+| v1, class definitions | 125 of 156 | 80.1% | 73.2% | 85.6% |
+| v4, pair rules | 132 of 158 | 83.5% | 77.0% | 88.5% |
+| v7, cover and slide rules | 144 of 158 | 91.1% | 85.7% | 94.6% |
+| v10, check cascade | 154 of 158 | 97.5% | 93.7% | 99.0% |
+| v11, budget-versus-invoice rule | 156 of 158 | 98.7% | 95.5% | 99.7% |
+| v11.8, last three misses | 157 of 158 | 99.4% | 96.5% | 99.9% |
+:::
+
+v11.8 accuracy by slice size, with 95% Wilson intervals. The 160-image point is the tuning slice; the 800- and 1,120-image slices overlap.
+
+::: {.chart kind="bars" title="v11.8 exact-match accuracy by slice size, with 95% intervals" label="Slice" value="Accuracy" lower="95% lower" upper="95% upper" unit="%" min="0" max="100" interval-label="Wilson interval" summary="Accuracy of prompt v11.8 by slice: 160 images (tuning slice) 99.4% (95% interval 96.5 to 99.9); 320 images 87.2% (95% interval 83.1 to 90.4); 480 images (476 scored) 89.1% (95% interval 86.0 to 91.6); 800 images 83.1% (95% interval 80.4 to 85.6); 1,120 images 82.6% (95% interval 80.3 to 84.7). The 800- and 1,120-image slices overlap. Full values in the table below."}
+| Slice | Correct | Accuracy | 95% lower | 95% upper |
+| --- | ---: | ---: | ---: | ---: |
+| 160 images (tuning slice) | 157 of 158 | 99.4% | 96.5% | 99.9% |
+| 320 images | 279 of 320 | 87.2% | 83.1% | 90.4% |
+| 480 images (476 scored) | 424 of 476 | 89.1% | 86.0% | 91.6% |
+| 800 images | 665 of 800 | 83.1% | 80.4% | 85.6% |
+| 1,120 images | 925 of 1,120 | 82.6% | 80.3% | 84.7% |
+:::
 
 ![Best accuracy per model on the 160-image tuning slice with 95% intervals. The top qwen3.7-flash bar (98.7%, 157/159) is a temperature 0.3 rerun of v11.8, not the 99.4% run at temperature 0.1.](figures/f3_model_comparison.svg){.fig fig-alt="Bar chart with error bars of accuracy on the 160-image slice: qwen3.7-flash 98.7 percent, qwen3.5-35b-a3b 98.7, gemini-2.5-flash-lite 86.9, gemini-2.5-flash 74.4 and kimi-k3 70.0, with a dashed line at the 80.1 percent v1 baseline." width="100%"}
 
