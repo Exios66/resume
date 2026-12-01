@@ -1,0 +1,1919 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-197-mailroom-figs",
+ "created": "2026-12-01T22:20:27.849Z",
+ "commit": "7a811b01256ab7fee1320165c17bdc111cbb464b",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1045",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-197-mailroom-figs",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "projects/mailroom-ml.html,projects/mailroom-ml/report.html",
+  "--widths",
+  "375,1280",
+  "--themes",
+  "light,dark",
+  "--engines",
+  "chromium",
+  "--expect",
+  "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src)) all == true",
+  "--expect",
+  "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3) all == true",
+  "--expect",
+  "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)')) all == true",
+  "--expect",
+  "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true all == true",
+  "--expect",
+  "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth) all == true",
+  "--expect",
+  "errors sum == 0",
+  "--expect",
+  "overflow sum == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/mailroom-ml.html",
+   "projects/mailroom-ml/report.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/1e69586e0aba37f5ad7a7a7c492a2a95c31c8c99/docs",
+   "url": null,
+   "rev": "1e69586e0aba37f5ad7a7a7c492a2a95c31c8c99",
+   "documents": {
+    "/resume/projects/mailroom-ml.html": "0611dac59ef09d80e0083203b8802b437aad36bf74456515d635760d27e49254",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=a3c1c5f858": "a3c1c5f858875f616045179677490b8e0d5d2ba3a15d68bdba1e161874564de9",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25",
+    "/resume/projects/mailroom-ml/report.html": "06b9f1b38826fb8a730146243ca281c9f287e38b5e5ebdcdd5b41946648ad7d2",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/mailroom-ml.html": "299e80824b75924ad92a83eeb5acee5ee72e25bb71393e7d4627955d10a42ce0",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=d00cabee5e": "d00cabee5e5aa5991c447e86f1bf89626ac472074b0bf0838dbebe577892cf64",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25",
+    "/resume/projects/mailroom-ml/report.html": "25e1cd001caa4b5fb7d7c85b969e6ef83fedf6eec92c0454da077a2f6d99c0fa",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:40481/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src))": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3)": {
+     "values": [
+      false
+     ]
+    },
+    "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)'))": {
+     "values": [
+      false
+     ]
+    },
+    "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src)) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:40481/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src))": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3)": {
+     "values": [
+      false
+     ]
+    },
+    "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)'))": {
+     "values": [
+      false
+     ]
+    },
+    "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true": {
+     "values": [
+      false
+     ]
+    },
+    "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src)) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:40481/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src))": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3)": {
+     "values": [
+      false
+     ]
+    },
+    "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)'))": {
+     "values": [
+      false
+     ]
+    },
+    "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src)) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:40481/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src))": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3)": {
+     "values": [
+      false
+     ]
+    },
+    "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)'))": {
+     "values": [
+      false
+     ]
+    },
+    "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true": {
+     "values": [
+      false
+     ]
+    },
+    "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src)) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:40481/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src))": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3)": {
+     "values": [
+      false
+     ]
+    },
+    "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)'))": {
+     "values": [
+      false
+     ]
+    },
+    "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src)) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:40481/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src))": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3)": {
+     "values": [
+      false
+     ]
+    },
+    "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)'))": {
+     "values": [
+      false
+     ]
+    },
+    "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true": {
+     "values": [
+      false
+     ]
+    },
+    "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src)) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:40481/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src))": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3)": {
+     "values": [
+      false
+     ]
+    },
+    "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)'))": {
+     "values": [
+      false
+     ]
+    },
+    "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src)) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:40481/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src))": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3)": {
+     "values": [
+      false
+     ]
+    },
+    "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)'))": {
+     "values": [
+      false
+     ]
+    },
+    "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true": {
+     "values": [
+      false
+     ]
+    },
+    "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src)) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:38595/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src))": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3)": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)'))": {
+     "values": [
+      true
+     ]
+    },
+    "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src)) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:38595/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src))": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3)": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)'))": {
+     "values": [
+      true
+     ]
+    },
+    "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src)) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:38595/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src))": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3)": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)'))": {
+     "values": [
+      true
+     ]
+    },
+    "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src)) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:38595/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src))": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3)": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)'))": {
+     "values": [
+      true
+     ]
+    },
+    "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src)) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:38595/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src))": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3)": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)'))": {
+     "values": [
+      true
+     ]
+    },
+    "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src)) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:38595/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src))": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3)": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)'))": {
+     "values": [
+      true
+     ]
+    },
+    "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src)) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:38595/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src))": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3)": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)'))": {
+     "values": [
+      true
+     ]
+    },
+    "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src)) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:38595/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src))": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3)": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)'))": {
+     "values": [
+      true
+     ]
+    },
+    "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => /(confusion|doc_type_recall|head_ece|accuracy_by_windows|subclass_collapse)\\.svg/.test(i.src)) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelectorAll('figure.chart').length >= (location.pathname.includes('/report') ? 6 : 3) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('table')].some(t => t.innerText.includes('True type (documents)')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') ? document.querySelectorAll('figure.chart-dumbbell').length >= 2 : true all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.table-scroll')].every(d => d.scrollWidth <= d.clientWidth) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 8,
+  "expectations": 56,
+  "failed": 0,
+  "before_failed": 28,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

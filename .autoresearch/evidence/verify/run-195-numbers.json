@@ -1,0 +1,1177 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-195-numbers",
+ "created": "2026-11-30T21:49:37.020Z",
+ "commit": "e3145d4b2b5c0c647bf7a6fb1a071962fc3cd2f9",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v880",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-195-numbers",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "projects/rvl-cdip-classifier.html,projects/rvl-cdip-classifier/report.html,projects/degen-llms/report.html",
+  "--widths",
+  "375,1280",
+  "--themes",
+  "light",
+  "--engines",
+  "chromium",
+  "--expect",
+  "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html') all == true",
+  "--expect",
+  "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report') all == true",
+  "--expect",
+  "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms') all == true",
+  "--expect",
+  "errors sum == 0",
+  "--expect",
+  "overflow sum == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/rvl-cdip-classifier.html",
+   "projects/rvl-cdip-classifier/report.html",
+   "projects/degen-llms/report.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/16ace5a9c954b5b70763e50160dc0f64ee583478/docs",
+   "url": null,
+   "rev": "16ace5a9c954b5b70763e50160dc0f64ee583478",
+   "documents": {
+    "/resume/projects/rvl-cdip-classifier.html": "e4d4d9cb2889e59cc85fafa2a7cb264d2ec22b5d73f709e5f2128f837278f9ee",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=a3c1c5f858": "a3c1c5f858875f616045179677490b8e0d5d2ba3a15d68bdba1e161874564de9",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25",
+    "/resume/projects/rvl-cdip-classifier/report.html": "10956ec1289ca70b3a04343f93115b8f87580f67cb7171d1a30e8a1560d5f8e6",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5",
+    "/resume/projects/degen-llms/report.html": "e42bca6d7dc01abb2c679d90fba3805b5285e2de05fbe3f1a472f4f17a18c8c7"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/rvl-cdip-classifier.html": "47100cca1ffca31a8ca6831f0c00b02e77693415038df2c85614512a4cb93b40",
+    "/resume/styles.css?v=a3c1c5f858": "a3c1c5f858875f616045179677490b8e0d5d2ba3a15d68bdba1e161874564de9",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25",
+    "/resume/projects/rvl-cdip-classifier/report.html": "cb6150be545c7956d58151af8600cba617cf70f3d903d87dd0fc6b806202a9d3",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5",
+    "/resume/projects/degen-llms/report.html": "f10fdaacb162a799538e59b9cd29ff748003dc55b77f0a75d6a83ffe48be0ee7"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:34159/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:34159/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/degen-llms/report.html",
+   "url": "http://127.0.0.1:34159/resume/projects/degen-llms/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms')": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:34159/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:34159/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/degen-llms/report.html",
+   "url": "http://127.0.0.1:34159/resume/projects/degen-llms/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms')": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:43137/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:43137/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/degen-llms/report.html",
+   "url": "http://127.0.0.1:43137/resume/projects/degen-llms/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:43137/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:43137/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/degen-llms/report.html",
+   "url": "http://127.0.0.1:43137/resume/projects/degen-llms/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.body.innerText.includes('v18.1 from 96.2% to 94.3%') || !location.pathname.endsWith('rvl-cdip-classifier.html') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.body.innerText.includes('155 of the 159 completed rows is 97.5%') || !location.pathname.includes('rvl-cdip-classifier/report') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.body.innerText.includes('337 sports scenarios') || !location.pathname.includes('degen-llms') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 6,
+  "expectations": 30,
+  "failed": 0,
+  "before_failed": 6,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

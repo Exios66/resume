@@ -1,0 +1,1725 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-196-mailroom-cutoff",
+ "created": "2026-11-30T22:02:11.578Z",
+ "commit": "1e69586e0aba37f5ad7a7a7c492a2a95c31c8c99",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v880",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-196-mailroom-cutoff",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "projects/mailroom-ml.html,projects/mailroom-ml/report.html",
+  "--widths",
+  "375,1280",
+  "--themes",
+  "light,dark",
+  "--engines",
+  "chromium",
+  "--expect",
+  "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0 all == true",
+  "--expect",
+  "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen') all == true",
+  "--expect",
+  "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff') all == true",
+  "--expect",
+  "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90')) all == true",
+  "--expect",
+  "errors sum == 0",
+  "--expect",
+  "overflow sum == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/mailroom-ml.html",
+   "projects/mailroom-ml/report.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/e3145d4b2b5c0c647bf7a6fb1a071962fc3cd2f9/docs",
+   "url": null,
+   "rev": "e3145d4b2b5c0c647bf7a6fb1a071962fc3cd2f9",
+   "documents": {
+    "/resume/projects/mailroom-ml.html": "f2eb09c83aac72459f15b57271aec96d729466d9294caf71741b31f3f2f4edd5",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=a3c1c5f858": "a3c1c5f858875f616045179677490b8e0d5d2ba3a15d68bdba1e161874564de9",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25",
+    "/resume/projects/mailroom-ml/report.html": "3bf7a3bb5dfc26beab62593d4f6b1a7bcd0ae1ea862afba48379ef25345b7b22",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/mailroom-ml.html": "0611dac59ef09d80e0083203b8802b437aad36bf74456515d635760d27e49254",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=a3c1c5f858": "a3c1c5f858875f616045179677490b8e0d5d2ba3a15d68bdba1e161874564de9",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25",
+    "/resume/projects/mailroom-ml/report.html": "06b9f1b38826fb8a730146243ca281c9f287e38b5e5ebdcdd5b41946648ad7d2",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:44683/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0": {
+     "values": [
+      false
+     ]
+    },
+    "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen')": {
+     "values": [
+      false
+     ]
+    },
+    "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff')": {
+     "values": [
+      true
+     ]
+    },
+    "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90'))": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0 all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:44683/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0": {
+     "values": [
+      true
+     ]
+    },
+    "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen')": {
+     "values": [
+      true
+     ]
+    },
+    "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff')": {
+     "values": [
+      false
+     ]
+    },
+    "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90'))": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0 all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:44683/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0": {
+     "values": [
+      false
+     ]
+    },
+    "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen')": {
+     "values": [
+      false
+     ]
+    },
+    "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff')": {
+     "values": [
+      true
+     ]
+    },
+    "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90'))": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0 all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:44683/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0": {
+     "values": [
+      true
+     ]
+    },
+    "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen')": {
+     "values": [
+      true
+     ]
+    },
+    "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff')": {
+     "values": [
+      false
+     ]
+    },
+    "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90'))": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0 all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:44683/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0": {
+     "values": [
+      false
+     ]
+    },
+    "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen')": {
+     "values": [
+      false
+     ]
+    },
+    "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff')": {
+     "values": [
+      true
+     ]
+    },
+    "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90'))": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0 all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:44683/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0": {
+     "values": [
+      true
+     ]
+    },
+    "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen')": {
+     "values": [
+      true
+     ]
+    },
+    "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff')": {
+     "values": [
+      false
+     ]
+    },
+    "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90'))": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0 all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:44683/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0": {
+     "values": [
+      false
+     ]
+    },
+    "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen')": {
+     "values": [
+      false
+     ]
+    },
+    "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff')": {
+     "values": [
+      true
+     ]
+    },
+    "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90'))": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0 all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:44683/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0": {
+     "values": [
+      true
+     ]
+    },
+    "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen')": {
+     "values": [
+      true
+     ]
+    },
+    "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff')": {
+     "values": [
+      false
+     ]
+    },
+    "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90'))": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0 all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90')) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:45435/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0": {
+     "values": [
+      true
+     ]
+    },
+    "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen')": {
+     "values": [
+      true
+     ]
+    },
+    "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff')": {
+     "values": [
+      true
+     ]
+    },
+    "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90'))": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0 all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:45435/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0": {
+     "values": [
+      true
+     ]
+    },
+    "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen')": {
+     "values": [
+      true
+     ]
+    },
+    "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff')": {
+     "values": [
+      true
+     ]
+    },
+    "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90'))": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0 all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:45435/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0": {
+     "values": [
+      true
+     ]
+    },
+    "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen')": {
+     "values": [
+      true
+     ]
+    },
+    "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff')": {
+     "values": [
+      true
+     ]
+    },
+    "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90'))": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0 all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:45435/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0": {
+     "values": [
+      true
+     ]
+    },
+    "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen')": {
+     "values": [
+      true
+     ]
+    },
+    "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff')": {
+     "values": [
+      true
+     ]
+    },
+    "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90'))": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0 all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:45435/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0": {
+     "values": [
+      true
+     ]
+    },
+    "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen')": {
+     "values": [
+      true
+     ]
+    },
+    "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff')": {
+     "values": [
+      true
+     ]
+    },
+    "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90'))": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0 all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:45435/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0": {
+     "values": [
+      true
+     ]
+    },
+    "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen')": {
+     "values": [
+      true
+     ]
+    },
+    "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff')": {
+     "values": [
+      true
+     ]
+    },
+    "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90'))": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0 all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:45435/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0": {
+     "values": [
+      true
+     ]
+    },
+    "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen')": {
+     "values": [
+      true
+     ]
+    },
+    "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff')": {
+     "values": [
+      true
+     ]
+    },
+    "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90'))": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0 all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:45435/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0": {
+     "values": [
+      true
+     ]
+    },
+    "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen')": {
+     "values": [
+      true
+     ]
+    },
+    "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff')": {
+     "values": [
+      true
+     ]
+    },
+    "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90'))": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:location.pathname.includes('/report') || document.querySelectorAll('.chart .whisker').length > 0 all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:location.pathname.includes('/report') || document.body.innerText.includes('How the confidence cutoff was chosen') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:!location.pathname.includes('/report') || document.body.innerText.includes('sweep picks its own cutoff') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:![...document.querySelectorAll('img')].some(i => (i.alt||'').includes('Grey bars show subclass accuracy') || (i.alt||'').includes('from 0.60 to 0.90')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 8,
+  "expectations": 48,
+  "failed": 0,
+  "before_failed": 20,
+  "before_crashed": 0,
+  "ok": true
+ }
+}
