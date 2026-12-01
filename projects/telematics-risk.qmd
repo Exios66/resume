@@ -68,7 +68,7 @@ The first is a modelling question. The second is a pricing and product question,
 
 Gini here is the exposure-weighted claim-frequency Gini; A/E is actual-to-expected claims. Compared on the same bootstrap resamples, telematics adds +0.28 Gini within the GLM (95% interval +0.24 to +0.31), and the boosted model with every telematics field adds +0.46 over the traditional GLM (+0.42 to +0.50).
 
-::: {.chart kind="bars" title="Claim-frequency Gini on 15,000 test drivers, by model" label="Model" value="Gini" min="0" max="0.8"}
+::: {.chart kind="bars" title="Claim-frequency Gini on 15,000 test drivers, by model" label="Model" value="Gini" min="0" max="0.8" decimals="3"}
 | Model | Gini |
 | --- | ---: |
 | GLM, traditional factors | 0.284 |

@@ -22,10 +22,15 @@ OK  table glm_interactions: source ['0.226', '0.567 [0.53, 0.60]', '1.01', '0.80
 OK  table gbm_curated: source ['0.191', '0.695 [0.67, 0.72]', '0.97', '0.867']; page ['0.191', '0.695 [0.67, 0.72]', '0.97', '0.867']
 OK  table gbm: source ['0.173', '0.742 [0.72, 0.77]', '0.99', '0.892']; page ['0.173', '0.742 [0.72, 0.77]', '0.99', '0.892']
 OK  chart glm_traditional: source ['0.284']; page ['0.284']
+OK  drawn glm_traditional: twice in docs/: aria-label="GLM, traditional factors: 0.284"
 OK  chart glm_telematics: source ['0.560']; page ['0.560']
+OK  drawn glm_telematics: twice in docs/: aria-label="GLM, traditional + telematics: 0.560"
 OK  chart glm_interactions: source ['0.567']; page ['0.567']
+OK  drawn glm_interactions: twice in docs/: aria-label="GLM + top 3 interactions: 0.567"
 OK  chart gbm_curated: source ['0.695']; page ['0.695']
+OK  drawn gbm_curated: twice in docs/: aria-label="LightGBM, GLM’s features: 0.695"
 OK  chart gbm: source ['0.742']; page ['0.742']
+OK  drawn gbm: twice in docs/: aria-label="LightGBM, all telematics fields: 0.742"
 OK  GLM lift in prose: source '+0.28 Gini within the GLM (95% interval +0.24 to +0.31)'; page '+0.28 Gini within the GLM (95% interval +0.24 to +0.31)'
 OK  total lift in prose: source '+0.46 over the traditional GLM (+0.42 to +0.50)'; page '+0.46 over the traditional GLM (+0.42 to +0.50)'
 OK  interactions: source '+0.007'; page 'add only +0.007'
@@ -69,4 +74,4 @@ OK  retired: README test overclaim: must not appear: 'except in the README, whic
 OK  index dates the new page: source '1 December 2026'; page 'Telematics Risk Model, added on 1 December 2026'
 OK  index credits boosting: source 'elematics and gradient boosting lift'; page 'elematics and gradient boosting lift'
 OK  README credits boosting: source 'elematics and gradient boosting lift'; page 'elematics and gradient boosting lift'
-71 checks, 0 mismatches
+76 checks, 0 mismatches

@@ -91,11 +91,14 @@ end
 -- @param n number Value.
 -- @param unit string|nil Suffix such as "pts", "%" or "×".
 -- @param signed boolean|nil Prefix positive values with "+".
+-- @param decimals number|nil Fixed decimal places, so 0.560 keeps its zero; nil gives the shortest form.
 -- @return string Text using a typographic minus for negatives.
-function M.fmt(n, unit, signed)
-  local body = string.format("%.10g", math.abs(n))
+function M.fmt(n, unit, signed, decimals)
+  local body = decimals and string.format("%." .. decimals .. "f", math.abs(n)) or string.format("%.10g", math.abs(n))
   local int, frac = body:match("^(%d+)(%.?%d*)$")
   if int then body = group_thousands(int) .. frac end
+  -- A value that rounds to zero at the chosen places carries no sign.
+  if decimals and tonumber((body:gsub(",", ""))) == 0 then n = 0 end
   local sign = ""
   if n < 0 then sign = MINUS elseif signed and n > 0 then sign = "+" end
   unit = unit or ""
@@ -103,6 +106,13 @@ function M.fmt(n, unit, signed)
   -- cannot parse a fenced-div attribute that starts with a space, so pages write "pts".
   if unit:match("^%a") then unit = " " .. unit end
   return sign .. body .. unit
+end
+
+--- A plotted value as the chart shows it: the chart's unit, and its `decimals` attribute when it
+-- has one, so labels, mark names, tooltips and the summary match the source table. Axis ticks use
+-- M.fmt directly and keep the shortest form.
+local function vfmt(spec, n, signed)
+  return M.fmt(n, spec.unit, signed, spec.decimals and tonumber(spec.decimals))
 end
 
 -- ------------------------------------------------------------------ drawing
@@ -129,9 +139,9 @@ local NARROW_W = 256
 local NARROW = { stack = 0 }
 
 --- Room a value label needs beside a mark, from the longest formatted value.
-local function label_room(list, unit, signed)
+local function label_room(list, spec, signed)
   local longest = 0
-  for _, v in ipairs(list) do longest = math.max(longest, utf8.len(M.fmt(v, unit, signed))) end
+  for _, v in ipairs(list) do longest = math.max(longest, utf8.len(vfmt(spec, v, signed))) end
   return longest * 7.5 + 14
 end
 
@@ -326,7 +336,7 @@ local function ref_line(out, spec, sx, top, bottom, band, stack, spans, labels)
     y0 = math.max(y0, gap[2])
   end
   out[#out + 1] = line("ref", rx, y0, rx, bottom, PAINT.muted)
-  out[#out + 1] = text("ref-label", rx, top - 12, "end", spec["ref-label"] or M.fmt(tonumber(spec.ref), spec.unit))
+  out[#out + 1] = text("ref-label", rx, top - 12, "end", spec["ref-label"] or vfmt(spec, tonumber(spec.ref)))
 end
 
 --- Draw horizontal bars and their labels from the selected table columns.
@@ -359,7 +369,7 @@ function DRAW.bars(spec, rows)
   local signed = spec.signed == "true"
   local sx = linear(lo, hi, gutter + (lo < 0 and LABEL_ROOM or 0), width - RIGHT)
   if stack > 0 then
-    local room = label_room(vals, spec.unit, signed)
+    local room = label_room(vals, spec, signed)
     gutter = 14
     local left, right = scale_ends(width, lo < 0 and room or gutter, width - room)
     sx = linear(lo, hi, left, right)
@@ -369,7 +379,7 @@ function DRAW.bars(spec, rows)
   if spec.ref then
     local spans = {}
     for i, v in ipairs(vals) do
-      local width = utf8.len(M.fmt(v, spec.unit, signed)) * 7.5
+      local width = utf8.len(vfmt(spec, v, signed)) * 7.5
       local vx = sx(v)
       spans[i] = { v >= 0 and vx + 6 or vx - 6 - width, v >= 0 and vx + 6 + width or vx - 6 }
     end
@@ -382,7 +392,7 @@ function DRAW.bars(spec, rows)
     local by = y + stack
     local v, color = vals[i], color_of(row)
     local label = row[spec.label] .. (spec.series and (" · " .. row[spec.series]) or "")
-    local value_text = M.fmt(v, spec.unit, signed)
+    local value_text = vfmt(spec, v, signed)
     local vx = sx(v)
     local tip = v >= 0 and text("val", vx + 6, by + BAND / 2 + 4.5, "start", value_text)
       or text("val", vx - 6, by + BAND / 2 + 4.5, "end", value_text)
@@ -404,7 +414,7 @@ function DRAW.dumbbell(spec, rows)
   local bottom = top + #rows * band
   local sx = linear(lo, hi, GUTTER + LABEL_ROOM, W - RIGHT)
   if stack > 0 then
-    local room = label_room(b, spec.unit)
+    local room = label_room(b, spec)
     local left, right = scale_ends(width, room, width - room)
     sx = linear(lo, hi, left, right)
   end
@@ -412,7 +422,7 @@ function DRAW.dumbbell(spec, rows)
   if spec.ref then
     local spans = {}
     for i = 1, #rows do
-      local fx, tx, w = sx(a[i]), sx(b[i]), utf8.len(M.fmt(b[i], spec.unit)) * 7.5
+      local fx, tx, w = sx(a[i]), sx(b[i]), utf8.len(vfmt(spec, b[i])) * 7.5
       spans[i] = tx >= fx and { tx + 10, tx + 10 + w } or { tx - 10 - w, tx - 10 }
     end
     local names = {}
@@ -423,11 +433,11 @@ function DRAW.dumbbell(spec, rows)
     local y = top + (i - 1) * band
     local cy = y + stack + BAND / 2
     local fx, tx = sx(a[i]), sx(b[i])
-    out[#out + 1] = mark(M.fmt(a[i], spec.unit) .. " → " .. M.fmt(b[i], spec.unit), row[spec.label],
+    out[#out + 1] = mark(vfmt(spec, a[i]) .. " → " .. vfmt(spec, b[i]), row[spec.label],
       row_hit(y, width, band) .. row_label(row[spec.label], cy, nil, y)
       .. line("link", fx, cy, tx, cy, PAINT.muted) .. dot("c1s", fx, cy) .. dot("c1", tx, cy)
-      .. (tx >= fx and text("val", tx + 10, cy + 4.5, "start", M.fmt(b[i], spec.unit))
-        or text("val", tx - 10, cy + 4.5, "end", M.fmt(b[i], spec.unit))), i)
+      .. (tx >= fx and text("val", tx + 10, cy + 4.5, "start", vfmt(spec, b[i]))
+        or text("val", tx - 10, cy + 4.5, "end", vfmt(spec, b[i]))), i)
   end
   return out, bottom + 28, { spec["from-name"] or spec.from, spec["to-name"] or spec.to }, nil
 end
@@ -467,8 +477,8 @@ function DRAW.step(spec, rows)
     local x1 = i < #px and (x + px[i + 1]) / 2 or x + (x - px[i - 1]) / 2
     local body = hit(x0, top, x1 - x0, bottom - top)
       .. dot("c1", x, sy(ys[i])) .. text("tick", x, bottom + 18, "middle", short)
-    if i == #rows then body = body .. text("val", x, sy(ys[i]) - 12, "middle", M.fmt(ys[i], spec.unit)) end
-    out[#out + 1] = mark(M.fmt(ys[i], spec.unit), row[spec.label] .. " tokens", body, i)
+    if i == #rows then body = body .. text("val", x, sy(ys[i]) - 12, "middle", vfmt(spec, ys[i])) end
+    out[#out + 1] = mark(vfmt(spec, ys[i]), row[spec.label] .. " tokens", body, i)
   end
   return out, bottom + 30, {}, nil
 end
@@ -503,7 +513,7 @@ function DRAW.strip(spec, rows)
         if k ~= j and other < xs[j] then x0 = math.max(x0, (other + xs[j]) / 2) end
         if k ~= j and other > xs[j] then x1 = math.min(x1, (other + xs[j]) / 2) end
       end
-      panel[#panel + 1] = mark(M.fmt(v, spec.unit), row[spec.label] .. " · " .. who,
+      panel[#panel + 1] = mark(vfmt(spec, v), row[spec.label] .. " · " .. who,
         hit(x0, cy - 12, x1 - x0, 24) .. dot(color, xs[j], cy), i)
     end
     out[#out + 1] = '<g class="panel">' .. table.concat(panel) .. "</g>"
@@ -547,16 +557,16 @@ function DRAW.interval(spec, rows)
     if labels[2] then category = category .. text("cat", 0, top + (i - 1) * band - 32, "start", labels[2]) end
     -- Confidence level belongs in the accessible name; tip numbers follow
     -- the source cells in column order without an extra numeric confidence label.
-    local tip = M.fmt(means[i], spec.unit, true) .. "; " .. M.fmt(lows[i], spec.unit, true) .. " to " .. M.fmt(highs[i], spec.unit, true)
+    local tip = vfmt(spec, means[i], true) .. "; " .. vfmt(spec, lows[i], true) .. " to " .. vfmt(spec, highs[i], true)
     out[#out + 1] = mark(tip, row[spec.label] .. " (mean and " .. (spec["interval-label"] or "interval") .. ")",
       row_hit(top + (i - 1) * band, width, i == #rows and 80 or band) .. category
       .. line("interval-range c1", lx, cy, hx, cy, PAINT.c1)
       .. line("interval-cap c1", lx, cy - 7, lx, cy + 7, PAINT.c1)
       .. line("interval-cap c1", hx, cy - 7, hx, cy + 7, PAINT.c1)
       .. dot("c1", mx, cy)
-      .. text("val", lx, cy - 14, "middle", M.fmt(lows[i], spec.unit, true))
-      .. text("val", hx, cy - 14, "middle", M.fmt(highs[i], spec.unit, true))
-      .. text("val", mx, cy + 24, "middle", M.fmt(means[i], spec.unit, true)), i)
+      .. text("val", lx, cy - 14, "middle", vfmt(spec, lows[i], true))
+      .. text("val", hx, cy - 14, "middle", vfmt(spec, highs[i], true))
+      .. text("val", mx, cy + 24, "middle", vfmt(spec, means[i], true)), i)
   end
   return out, bottom + 34, {}, nil
 end
@@ -581,7 +591,7 @@ local function summary(spec, rows)
       if key and row[key] then
         local nums, shown = M.parse_numbers(row[key]), {}
         for n, v in ipairs(nums) do
-          if mode == "all" or n == 1 then shown[#shown + 1] = M.fmt(v, spec.unit) end
+          if mode == "all" or n == 1 then shown[#shown + 1] = vfmt(spec, v) end
         end
         cells[#cells + 1] = table.concat(shown, ", ")
       end
@@ -602,6 +612,10 @@ function M.render(spec, rows)
     if #rows == 0 then fail(spec, "needs at least one row") end
   elseif #rows < 2 then fail(spec, "needs at least two rows") end
   local width = spec.kind == "interval" and 320 or (tonumber(spec["plot-width"]) or W)
+  local places = spec.decimals and tonumber(spec.decimals)
+  if spec.decimals and not (places and places % 1 == 0 and places >= 0 and places <= 6) then
+    fail(spec, "decimals must be a whole number from 0 to 6")
+  end
   if spec["plot-width"] and (spec.kind ~= "bars" or not tonumber(spec["plot-width"]) or width < 320 or width > W or width % 1 ~= 0) then
     fail(spec, "plot-width requires bars and an integer width from 320 to 640")
   end

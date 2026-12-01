@@ -15,7 +15,7 @@ Every figure on the page is copied from `Exios66/telematics-risk` at
 `check_numbers.py` recomputes each one from those files and looks for it on the page.
 
 ```
-python3 -I check_numbers.py <dir with the three files> projects/telematics-risk.qmd
+python3 -I .10x/reviews/telematics-risk-page/check_numbers.py <dir with the three files> projects/telematics-risk.qmd
 ```
 
 Result: `71 checks, 0 mismatches` (`number-check.txt`). Thirteen of the checks cover framing,

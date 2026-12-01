@@ -1,11 +1,13 @@
 """Check the figures and framing of the Telematics Risk Model page against its source run.
 
-Usage: python3 -I check_numbers.py DATA_DIR projects/telematics-risk.qmd
+Usage, from the repository root:
+    python3 -I .10x/reviews/telematics-risk-page/check_numbers.py DATA_DIR \\
+        projects/telematics-risk.qmd
 
 DATA_DIR holds three files from Exios66/telematics-risk at commit 249a2c4:
 results.json (reports/results.json), tiers_test.csv (reports/tables/tiers_test.csv) and
-real.json (reports/figures/data/real_data_check.json). The projects index and the README are
-read from the same checkout as the page. Exit status 1 if any check fails.
+real.json (reports/figures/data/real_data_check.json). The projects index, the README and the
+built page in docs/ are read from the same checkout as the page. Exit status 1 if any check fails.
 """
 import csv
 import datetime
@@ -133,8 +135,13 @@ CHART_ROWS = {
     "gbm_curated": "LightGBM, GLM's features",
     "gbm": "LightGBM, all telematics fields",
 }
+BUILT = (ROOT / "docs" / "projects" / "telematics-risk.html").read_text(encoding="utf-8")
 for key, label in CHART_ROWS.items():
     equal(f"chart {key}", [f3(fm[key]["gini"])], table_cells(label, -1))
+    # The drawn chart, not only its source table: each mark's accessible name, in both the wide
+    # and the phone drawing, keeps three decimals (the built page curls the apostrophe).
+    name = f'aria-label="{label.replace(chr(39), chr(8217))}: {f3(fm[key]["gini"])}"'
+    checks.append((f"drawn {key}", BUILT.count(name) == 2, f"twice in docs/: {name}"))
 
 expect("GLM lift in prose",
        f"{signed(glm_lift['delta_gini'])} Gini within the GLM (95% interval "
