@@ -1,0 +1,618 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-204-projects",
+ "created": "2026-12-01T23:42:16.381Z",
+ "commit": "84e967ae2ba613a1adf7e48aa72dae7412558e2c",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1045",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-204-projects",
+  "--compare",
+  "6e24973",
+  "--expect-fail-before",
+  "--pages",
+  "projects/index.html",
+  "--widths",
+  "375,1280",
+  "--themes",
+  "light,dark",
+  "--engines",
+  "chromium",
+  "--expect",
+  "js:(() => { const h = document.getElementById('side-projects-interests'); const s = h && h.parentElement.querySelector('.cards-side'); const cs = s ? [...s.children] : []; const wide = innerWidth >= 640; return !!h && parseFloat(getComputedStyle(h).borderTopWidth) >= 1 && cs.length === 3 && cs.every(c => c.querySelector('.card-cover') && (!wide || c.querySelector('.card-cover').getBoundingClientRect().width <= 200)) && [...document.querySelectorAll('.project-jump a')].some(a => a.textContent.trim() === 'Side projects' && a.hash === '#side-projects-interests') && document.querySelectorAll('.cards-wide > .card').length === 11; })() all == true",
+  "--expect",
+  "errors sum == 0",
+  "--expect",
+  "overflow sum == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/index.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/6e2497341b9b968a1bd08a581b98edb5b8a8a41c/docs",
+   "url": null,
+   "rev": "6e2497341b9b968a1bd08a581b98edb5b8a8a41c",
+   "documents": {
+    "/resume/projects/index.html": "97877dd2dd5f4ffd929f77bd6974f1d5cbcc9fd40d2567e9c398e1c9d2b581ff",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=be5c231284": "be5c2312841c35df4b38a0dc809a2eb4c26bbbdfbc802e7b52cc9b9b0f80e0e2",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/assets/js/site.js?v=02c8e78a8d": "02c8e78a8d6e9d31d9ed7de21f1aaf94cb2d9501df47b95e525ae83a2332abfd"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/index.html": "d64b22100df4c8d9a35f25038d54e326c352230e189cc08174eac8544c17962e",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=8f2b169479": "8f2b169479670a01042c1d950e86487a7018c8e6f625d4604527ad205e4cd1bd",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/assets/js/site.js?v=02c8e78a8d": "02c8e78a8d6e9d31d9ed7de21f1aaf94cb2d9501df47b95e525ae83a2332abfd"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:34699/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const h = document.getElementById('side-projects-interests'); const s = h && h.parentElement.querySelector('.cards-side'); const cs = s ? [...s.children] : []; const wide = innerWidth >= 640; return !!h && parseFloat(getComputedStyle(h).borderTopWidth) >= 1 && cs.length === 3 && cs.every(c => c.querySelector('.card-cover') && (!wide || c.querySelector('.card-cover').getBoundingClientRect().width <= 200)) && [...document.querySelectorAll('.project-jump a')].some(a => a.textContent.trim() === 'Side projects' && a.hash === '#side-projects-interests') && document.querySelectorAll('.cards-wide > .card').length === 11; })()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const h = document.getElementById('side-projects-interests'); const s = h && h.parentElement.querySelector('.cards-side'); const cs = s ? [...s.children] : []; const wide = innerWidth >= 640; return !!h && parseFloat(getComputedStyle(h).borderTopWidth) >= 1 && cs.length === 3 && cs.every(c => c.querySelector('.card-cover') && (!wide || c.querySelector('.card-cover').getBoundingClientRect().width <= 200)) && [...document.querySelectorAll('.project-jump a')].some(a => a.textContent.trim() === 'Side projects' && a.hash === '#side-projects-interests') && document.querySelectorAll('.cards-wide > .card').length === 11; })() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:34699/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const h = document.getElementById('side-projects-interests'); const s = h && h.parentElement.querySelector('.cards-side'); const cs = s ? [...s.children] : []; const wide = innerWidth >= 640; return !!h && parseFloat(getComputedStyle(h).borderTopWidth) >= 1 && cs.length === 3 && cs.every(c => c.querySelector('.card-cover') && (!wide || c.querySelector('.card-cover').getBoundingClientRect().width <= 200)) && [...document.querySelectorAll('.project-jump a')].some(a => a.textContent.trim() === 'Side projects' && a.hash === '#side-projects-interests') && document.querySelectorAll('.cards-wide > .card').length === 11; })()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const h = document.getElementById('side-projects-interests'); const s = h && h.parentElement.querySelector('.cards-side'); const cs = s ? [...s.children] : []; const wide = innerWidth >= 640; return !!h && parseFloat(getComputedStyle(h).borderTopWidth) >= 1 && cs.length === 3 && cs.every(c => c.querySelector('.card-cover') && (!wide || c.querySelector('.card-cover').getBoundingClientRect().width <= 200)) && [...document.querySelectorAll('.project-jump a')].some(a => a.textContent.trim() === 'Side projects' && a.hash === '#side-projects-interests') && document.querySelectorAll('.cards-wide > .card').length === 11; })() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:34699/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const h = document.getElementById('side-projects-interests'); const s = h && h.parentElement.querySelector('.cards-side'); const cs = s ? [...s.children] : []; const wide = innerWidth >= 640; return !!h && parseFloat(getComputedStyle(h).borderTopWidth) >= 1 && cs.length === 3 && cs.every(c => c.querySelector('.card-cover') && (!wide || c.querySelector('.card-cover').getBoundingClientRect().width <= 200)) && [...document.querySelectorAll('.project-jump a')].some(a => a.textContent.trim() === 'Side projects' && a.hash === '#side-projects-interests') && document.querySelectorAll('.cards-wide > .card').length === 11; })()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const h = document.getElementById('side-projects-interests'); const s = h && h.parentElement.querySelector('.cards-side'); const cs = s ? [...s.children] : []; const wide = innerWidth >= 640; return !!h && parseFloat(getComputedStyle(h).borderTopWidth) >= 1 && cs.length === 3 && cs.every(c => c.querySelector('.card-cover') && (!wide || c.querySelector('.card-cover').getBoundingClientRect().width <= 200)) && [...document.querySelectorAll('.project-jump a')].some(a => a.textContent.trim() === 'Side projects' && a.hash === '#side-projects-interests') && document.querySelectorAll('.cards-wide > .card').length === 11; })() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:34699/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const h = document.getElementById('side-projects-interests'); const s = h && h.parentElement.querySelector('.cards-side'); const cs = s ? [...s.children] : []; const wide = innerWidth >= 640; return !!h && parseFloat(getComputedStyle(h).borderTopWidth) >= 1 && cs.length === 3 && cs.every(c => c.querySelector('.card-cover') && (!wide || c.querySelector('.card-cover').getBoundingClientRect().width <= 200)) && [...document.querySelectorAll('.project-jump a')].some(a => a.textContent.trim() === 'Side projects' && a.hash === '#side-projects-interests') && document.querySelectorAll('.cards-wide > .card').length === 11; })()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const h = document.getElementById('side-projects-interests'); const s = h && h.parentElement.querySelector('.cards-side'); const cs = s ? [...s.children] : []; const wide = innerWidth >= 640; return !!h && parseFloat(getComputedStyle(h).borderTopWidth) >= 1 && cs.length === 3 && cs.every(c => c.querySelector('.card-cover') && (!wide || c.querySelector('.card-cover').getBoundingClientRect().width <= 200)) && [...document.querySelectorAll('.project-jump a')].some(a => a.textContent.trim() === 'Side projects' && a.hash === '#side-projects-interests') && document.querySelectorAll('.cards-wide > .card').length === 11; })() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:44011/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const h = document.getElementById('side-projects-interests'); const s = h && h.parentElement.querySelector('.cards-side'); const cs = s ? [...s.children] : []; const wide = innerWidth >= 640; return !!h && parseFloat(getComputedStyle(h).borderTopWidth) >= 1 && cs.length === 3 && cs.every(c => c.querySelector('.card-cover') && (!wide || c.querySelector('.card-cover').getBoundingClientRect().width <= 200)) && [...document.querySelectorAll('.project-jump a')].some(a => a.textContent.trim() === 'Side projects' && a.hash === '#side-projects-interests') && document.querySelectorAll('.cards-wide > .card').length === 11; })()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const h = document.getElementById('side-projects-interests'); const s = h && h.parentElement.querySelector('.cards-side'); const cs = s ? [...s.children] : []; const wide = innerWidth >= 640; return !!h && parseFloat(getComputedStyle(h).borderTopWidth) >= 1 && cs.length === 3 && cs.every(c => c.querySelector('.card-cover') && (!wide || c.querySelector('.card-cover').getBoundingClientRect().width <= 200)) && [...document.querySelectorAll('.project-jump a')].some(a => a.textContent.trim() === 'Side projects' && a.hash === '#side-projects-interests') && document.querySelectorAll('.cards-wide > .card').length === 11; })() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:44011/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const h = document.getElementById('side-projects-interests'); const s = h && h.parentElement.querySelector('.cards-side'); const cs = s ? [...s.children] : []; const wide = innerWidth >= 640; return !!h && parseFloat(getComputedStyle(h).borderTopWidth) >= 1 && cs.length === 3 && cs.every(c => c.querySelector('.card-cover') && (!wide || c.querySelector('.card-cover').getBoundingClientRect().width <= 200)) && [...document.querySelectorAll('.project-jump a')].some(a => a.textContent.trim() === 'Side projects' && a.hash === '#side-projects-interests') && document.querySelectorAll('.cards-wide > .card').length === 11; })()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const h = document.getElementById('side-projects-interests'); const s = h && h.parentElement.querySelector('.cards-side'); const cs = s ? [...s.children] : []; const wide = innerWidth >= 640; return !!h && parseFloat(getComputedStyle(h).borderTopWidth) >= 1 && cs.length === 3 && cs.every(c => c.querySelector('.card-cover') && (!wide || c.querySelector('.card-cover').getBoundingClientRect().width <= 200)) && [...document.querySelectorAll('.project-jump a')].some(a => a.textContent.trim() === 'Side projects' && a.hash === '#side-projects-interests') && document.querySelectorAll('.cards-wide > .card').length === 11; })() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:44011/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const h = document.getElementById('side-projects-interests'); const s = h && h.parentElement.querySelector('.cards-side'); const cs = s ? [...s.children] : []; const wide = innerWidth >= 640; return !!h && parseFloat(getComputedStyle(h).borderTopWidth) >= 1 && cs.length === 3 && cs.every(c => c.querySelector('.card-cover') && (!wide || c.querySelector('.card-cover').getBoundingClientRect().width <= 200)) && [...document.querySelectorAll('.project-jump a')].some(a => a.textContent.trim() === 'Side projects' && a.hash === '#side-projects-interests') && document.querySelectorAll('.cards-wide > .card').length === 11; })()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const h = document.getElementById('side-projects-interests'); const s = h && h.parentElement.querySelector('.cards-side'); const cs = s ? [...s.children] : []; const wide = innerWidth >= 640; return !!h && parseFloat(getComputedStyle(h).borderTopWidth) >= 1 && cs.length === 3 && cs.every(c => c.querySelector('.card-cover') && (!wide || c.querySelector('.card-cover').getBoundingClientRect().width <= 200)) && [...document.querySelectorAll('.project-jump a')].some(a => a.textContent.trim() === 'Side projects' && a.hash === '#side-projects-interests') && document.querySelectorAll('.cards-wide > .card').length === 11; })() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:44011/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => { const h = document.getElementById('side-projects-interests'); const s = h && h.parentElement.querySelector('.cards-side'); const cs = s ? [...s.children] : []; const wide = innerWidth >= 640; return !!h && parseFloat(getComputedStyle(h).borderTopWidth) >= 1 && cs.length === 3 && cs.every(c => c.querySelector('.card-cover') && (!wide || c.querySelector('.card-cover').getBoundingClientRect().width <= 200)) && [...document.querySelectorAll('.project-jump a')].some(a => a.textContent.trim() === 'Side projects' && a.hash === '#side-projects-interests') && document.querySelectorAll('.cards-wide > .card').length === 11; })()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => { const h = document.getElementById('side-projects-interests'); const s = h && h.parentElement.querySelector('.cards-side'); const cs = s ? [...s.children] : []; const wide = innerWidth >= 640; return !!h && parseFloat(getComputedStyle(h).borderTopWidth) >= 1 && cs.length === 3 && cs.every(c => c.querySelector('.card-cover') && (!wide || c.querySelector('.card-cover').getBoundingClientRect().width <= 200)) && [...document.querySelectorAll('.project-jump a')].some(a => a.textContent.trim() === 'Side projects' && a.hash === '#side-projects-interests') && document.querySelectorAll('.cards-wide > .card').length === 11; })() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow sum == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 4,
+  "expectations": 12,
+  "failed": 0,
+  "before_failed": 4,
+  "before_crashed": 0,
+  "ok": true
+ }
+}
