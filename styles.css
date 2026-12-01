@@ -589,6 +589,8 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
 .page td[align="center"], .page th[align="center"] { text-align: center; }
 .page tbody tr:last-child td { border-bottom: 0; }
 .page td code { overflow-wrap: anywhere; }
+/* A many-column table that fits in English can outgrow the column once translated; it then scrolls in place. */
+.page .table-scroll { overflow-x: auto; }
 /* scripts/filters/tables.lua splits long code at <wbr> break points. The pieces join into one
    chip, so a path does not read as separate words. */
 .page :is(td, th) wbr + code { padding-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }

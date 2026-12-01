@@ -1,6 +1,5 @@
-confusion.svg <- source repo: mailroom-ml/reports/charts/<run>/confusion.svg
-doc_type_recall.svg <- source repo: mailroom-ml/reports/charts/<run>/doc_type_recall.svg
-head_ece.svg <- source repo: mailroom-ml/reports/charts/<run>/head_ece.svg
 selective_risk.svg <- source repo: mailroom-ml/reports/charts/<run>/selective_risk.svg
-accuracy_by_windows.svg <- source repo: mailroom-ml/reports/charts/<run>/accuracy_by_windows.svg
-subclass_collapse.svg <- source repo: mailroom-ml/reports/charts/<run>/subclass_collapse.svg
+
+The confusion matrix is a table, and the recall, per-head calibration, accuracy-by-length and
+subclass charts are themed charts drawn by scripts/filters/charts.lua from tables in the page source.
+Their values are the ones the saved Arm B images printed (confusion rows 60/47/85/114/17 = 323).

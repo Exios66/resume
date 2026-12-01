@@ -162,32 +162,74 @@ Training cost on Modal was estimated at about $6.0 for three epochs and $7.79 fo
 
 ## Figures
 
-All six figures come from the earlier 3-epoch Arm B run. Its document-type accuracy matches the final run, but its calibration and fast-path numbers do not.
+All six figures come from the earlier 3-epoch Arm B run. Its document-type accuracy matches the final run, but its calibration and fast-path numbers do not. The coverage chart is a saved image; on narrow screens, scroll it sideways to read its labels.
 
-On narrow screens, scroll each chart sideways to read its labels.
+Which type each test-split document was routed to, from the earlier 3-epoch Arm B run. Rows are the true type and columns the predicted type; the bold cell is the correct one.
 
-::: {.chart-scroll tabindex="0" role="region" aria-label="Confusion matrix; scroll sideways to see the full chart"}
-![Which type each test-split document was routed to, from the earlier 3-epoch Arm B run.](figures/confusion.svg){.fig fig-alt="Confusion matrix for the 323 test-split documents. Insurance claims and merger agreements are all correct. Contracts 88% correct, mostly misrouted to corporate record. Corporate records 89% correct. Correspondence 95% correct." width="100%"}
+::: {.table-scroll}
+| True type (documents) | Contract | Corporate | Correspondence | Insurance | Merger | Correct |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Contract (60) | **53** | 5 | 1 | 0 | 1 | 88% |
+| Corporate record (47) | 0 | **42** | 5 | 0 | 0 | 89% |
+| Correspondence (85) | 3 | 1 | **81** | 0 | 0 | 95% |
+| Insurance claim (114) | 0 | 0 | 0 | **114** | 0 | 100% |
+| Merger agreement (17) | 0 | 0 | 0 | 0 | **17** | 100% |
 :::
 
-::: {.chart-scroll tabindex="0" role="region" aria-label="Recall by document type; scroll sideways to see the full chart"}
-![Recall per document type for Run 3, Arm A and Arm B, from the earlier 3-epoch Arm B run and its predecessors.](figures/doc_type_recall.svg){.fig fig-alt="Grouped bars of recall per document type for three runs. Contract recall is 0.83, 0.68 and 0.88; corporate record 0.57, 0.81 and 0.89; correspondence 0.95, 0.88 and 0.95; insurance claim and merger agreement near 1.0 throughout." width="100%"}
+::: {.chart kind="dumbbell" title="Recall by document type, Arm A to Arm B (both 27 September)" label="Document type" from="Arm A" to="Arm B" from-name="Arm A, 1 epoch" to-name="Arm B, 3 epochs" min="0.6" max="1" summary="Recall per document type moved from Arm A to Arm B: contract 0.68 to 0.88, corporate record 0.81 to 0.89, correspondence 0.88 to 0.95, insurance claim 0.95 to 1.00, merger agreement 1.00 to 1.00. The earlier Run 3 is in the table. Full values in the table below."}
+| Document type | Run 3 (21 September) | Arm A | Arm B |
+| --- | ---: | ---: | ---: |
+| Contract | 0.83 | 0.68 | 0.88 |
+| Corporate record | 0.57 | 0.81 | 0.89 |
+| Correspondence | 0.95 | 0.88 | 0.95 |
+| Insurance claim | 1.00 | 0.95 | 1.00 |
+| Merger agreement | 1.00 | 1.00 | 1.00 |
 :::
 
-::: {.chart-scroll tabindex="0" role="region" aria-label="Calibration error by head; scroll sideways to see the full chart"}
-![Calibration error for each head, from the earlier 3-epoch Arm B run.](figures/head_ece.svg){.fig fig-alt="Bar chart of expected calibration error per head with a line at 0.05. Document type 0.020, contract 0.033, corporate record 0.071, insurance claim 0.003, merger agreement 0.108 and correspondence 0.138; correspondence, corporate record and merger agreement sit above the line." width="100%"}
+::: {.chart kind="bars" title="Calibration error for each classifier head, Arm B (lower is better)" label="Head" value="ECE" min="0" max="0.15" ref="0.05" ref-label="0.05 limit" summary="Expected calibration error per head in the Arm B run: document type 0.020, contract 0.033, corporate record 0.071, correspondence 0.138, insurance claim 0.003, merger agreement 0.108. Corporate record, correspondence and merger agreement are above the 0.05 exclusion threshold. Full values in the table below."}
+| Head | ECE |
+| --- | ---: |
+| Document type | 0.020 |
+| Contract | 0.033 |
+| Corporate record | 0.071 |
+| Correspondence | 0.138 |
+| Insurance claim | 0.003 |
+| Merger agreement | 0.108 |
 :::
 
 ::: {.chart-scroll tabindex="0" role="region" aria-label="Accuracy and coverage by confidence; scroll sideways to see the full chart"}
 ![Accuracy of accepted windows against share accepted as the confidence cutoff changes, from the earlier 3-epoch Arm B run. Arm B's sweep picked 0.90; the final run's gate is 0.97.](figures/selective_risk.svg){.fig fig-alt="Line chart from the earlier Arm B run over confidence thresholds from 0.60 to 0.99 showing accuracy of accepted windows rising and coverage falling, with a Wilson lower bound. Arm B's pick at 0.90 accepts 87% of windows at 99.4% accuracy. The final M9b run's gate is 0.97." width="100%"}
 :::
 
-::: {.chart-scroll tabindex="0" role="region" aria-label="Accuracy by window count; scroll sideways to see the full chart"}
-![Document-type accuracy by number of 8k-token windows, from the earlier 3-epoch Arm B run.](figures/accuracy_by_windows.svg){.fig fig-alt="Bar chart of document-type accuracy by window count: 94.9% for single-window documents (274), 92.0% for 2 to 3 windows (25), 100% for 4 to 8 (9) and 100% for 9 or more (15)." width="100%"}
+::: {.chart kind="bars" title="Document-type accuracy by document length, Arm B, with 95% intervals" label="Length" value="Accuracy" lower="95% lower" upper="95% upper" unit="%" min="0" max="100" interval-label="Wilson interval" summary="Arm B document-type accuracy by number of 8,192-token windows: 1 window 94.9% of 274 (95% interval 91.6 to 96.9); 2 to 3 windows 92.0% of 25 (75.0 to 97.8); 4 to 8 windows 100% of 9 (70.1 to 100); 9 or more windows 100% of 15 (79.6 to 100). Full values in the table below."}
+| Length | Correct | Accuracy | 95% lower | 95% upper |
+| --- | ---: | ---: | ---: | ---: |
+| 1 window | 260 of 274 | 94.9% | 91.6% | 96.9% |
+| 2 to 3 windows | 23 of 25 | 92.0% | 75.0% | 97.8% |
+| 4 to 8 windows | 9 of 9 | 100.0% | 70.1% | 100.0% |
+| 9 or more windows | 15 of 15 | 100.0% | 79.6% | 100.0% |
 :::
 
-::: {.chart-scroll tabindex="0" role="region" aria-label="Subclass accuracy and collapse; scroll sideways to see the full chart"}
-![Subclass accuracy and the collapse signal for each head, from the earlier 3-epoch Arm B run.](figures/subclass_collapse.svg){.fig fig-alt="Bar chart per document type with subclass accuracy and the share of predictions on one subclass, plus a 0.75 gate line. Contract subclass accuracy is 0.04 and corporate record 0.45; insurance claim is 0.99." width="100%"}
+::: {.chart kind="bars" title="Subclass accuracy on correctly typed documents, Arm B" label="Document type" value="Subclass accuracy" min="0" max="1" summary="Arm B subclass accuracy on correctly typed documents: contract 0.04, corporate record 0.45, correspondence 0.44, insurance claim 0.99, merger agreement 0.53. Full values in the table below."}
+| Document type | Subclass accuracy |
+| --- | ---: |
+| Contract | 0.04 |
+| Corporate record | 0.45 |
+| Correspondence | 0.44 |
+| Insurance claim | 0.99 |
+| Merger agreement | 0.53 |
+:::
+
+A head collapses when it puts far more of its predictions on one subclass than the data hold. Each line runs from the true share of the commonest subclass to the share of predictions on the single most-predicted subclass; past the 0.75 gate counts as collapse.
+
+::: {.chart kind="dumbbell" title="Collapse signal: true share of the commonest subclass to predicted share, Arm B" label="Document type" from="True share" to="Predicted share" from-name="True share" to-name="Predicted share" min="0" max="1" ref="0.75" ref-label="collapse gate 0.75" summary="Arm B collapse signal per head, true share to predicted share: contract 0.13 to 0.57, corporate record 0.21 to 0.38, correspondence 0.47 to 0.79, insurance claim 0.30 to 0.30, merger agreement 0.47 to 0.94. Correspondence and merger agreement pass the 0.75 gate. Full values in the table below."}
+| Document type | True share | Predicted share |
+| --- | ---: | ---: |
+| Contract | 0.13 | 0.57 |
+| Corporate record | 0.21 | 0.38 |
+| Correspondence | 0.47 | 0.79 |
+| Insurance claim | 0.30 | 0.30 |
+| Merger agreement | 0.47 | 0.94 |
 :::
 
 ## Reproducibility

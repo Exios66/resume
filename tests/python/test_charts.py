@@ -15,8 +15,8 @@ DOCS = ROOT / "docs"
 PAGES = {
     "projects/natd.html": 2,
     "projects/natd/report.html": 2,
-    "projects/mailroom-ml.html": 1,
-    "projects/mailroom-ml/report.html": 1,
+    "projects/mailroom-ml.html": 3,
+    "projects/mailroom-ml/report.html": 6,
     "projects/mailroom-corpus-eda.html": 2,
     "projects/mailroom-corpus-eda/report.html": 3,
     "projects/rvl-cdip-classifier.html": 4,

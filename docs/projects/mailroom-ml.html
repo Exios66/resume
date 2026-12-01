@@ -88,7 +88,7 @@ ul.task-list li input[type="checkbox"] {
 </script>
 
 
-<link rel="stylesheet" href="../styles.css?v=a3c1c5f858">
+<link rel="stylesheet" href="../styles.css?v=d00cabee5e">
 <meta property="og:title" content="Mailroom-ML — Jack J. Burleson">
 <meta property="og:description" content="A ModernBERT document classifier with calibrated confidence, a routing gate that decides which documents can skip an LLM, and a leak audit that caught a label leak in my own training data.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/mailroom-ml.png">
@@ -360,18 +360,149 @@ ul.task-list li input[type="checkbox"] {
 <p>The M9b subclass heads were the weak part. Insurance claims reached F1 of 1.000, but that class is highly templated (114 test documents), so I would not read it as general skill. Merger-agreement F1 was 0.000 because the model put all 17 test merger agreements into one rare subclass. Contract subclass F1 was 0.162 against a 0.20 floor, leaving one acceptance gate failing. A decode-time adjustment did not fix it; the best setting reached 0.170. M9c later passed the release gates, but that does not make every subclass reliable.</p>
 <p>The figures are from an earlier 3-epoch run called Arm B, whose document-type accuracy is also 0.9505. “Arm A” and “Arm B” are the project’s names for two comparison runs: Arm A was a one-epoch smoke run and Arm B a three-epoch run with a heavier document-type loss weight. “M9b” is the four-epoch run in the historical table, not the later M9c release.</p>
 <p>These saved Arm B charts illustrate the earlier error analysis, not the current M9c checkpoint. Their original chart directories are not present in the current source tree, so the manifest records historical provenance rather than a currently reproducible upstream chart path.</p>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img src="mailroom-ml/figures/confusion.svg" class="fig" loading="lazy" decoding="async" alt="Confusion matrix of document type for the 323 test-split documents. Insurance claims and merger agreements are classified 100% correctly. Contracts are 88% correct with most errors going to corporate records. Corporate records are 89% correct. Correspondence is 95% correct." width="760" height="596"></p>
-<figcaption>Which type each test-split document was routed to, from the earlier 3-epoch Arm B run.</figcaption>
-</figure>
+<p>Which type each test-split document was routed to, from the earlier 3-epoch Arm B run. Rows are the true type and columns the predicted type; the bold cell is the correct one.</p>
+<div class="table-scroll">
+<table class="caption-top stack" role="table">
+<colgroup>
+<col style="width: 11%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">True type (documents)</th>
+<th style="text-align: right;" role="columnheader">Contract</th>
+<th style="text-align: right;" role="columnheader">Corporate</th>
+<th style="text-align: right;" role="columnheader">Correspondence</th>
+<th style="text-align: right;" role="columnheader">Insurance</th>
+<th style="text-align: right;" role="columnheader">Merger</th>
+<th style="text-align: right;" role="columnheader">Correct</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="True type (documents)">Contract (60)</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Contract"><strong>53</strong></td>
+<td class="num" style="text-align: right;" role="cell" data-label="Corporate">5</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Correspondence">1</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Insurance">0</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Merger">1</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Correct">88%</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="True type (documents)">Corporate record (47)</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Contract">0</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Corporate"><strong>42</strong></td>
+<td class="num" style="text-align: right;" role="cell" data-label="Correspondence">5</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Insurance">0</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Merger">0</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Correct">89%</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="True type (documents)">Correspondence (85)</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Contract">3</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Corporate">1</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Correspondence"><strong>81</strong></td>
+<td class="num" style="text-align: right;" role="cell" data-label="Insurance">0</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Merger">0</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Correct">95%</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="True type (documents)">Insurance claim (114)</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Contract">0</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Corporate">0</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Correspondence">0</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Insurance"><strong>114</strong></td>
+<td class="num" style="text-align: right;" role="cell" data-label="Merger">0</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Correct">100%</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="True type (documents)">Merger agreement (17)</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Contract">0</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Corporate">0</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Correspondence">0</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Insurance">0</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Merger"><strong>17</strong></td>
+<td class="num" style="text-align: right;" role="cell" data-label="Correct">100%</td>
+</tr>
+</tbody>
+</table>
 </div>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img src="mailroom-ml/figures/subclass_collapse.svg" class="fig" loading="lazy" decoding="async" alt="Grouped bar chart for five document types. Blue bars show subclass accuracy; orange bars show the share of predictions landing on one subclass; grey bars show the most common true subclass's share, with a dashed collapse gate at 0.75. Contract has 0.04 accuracy and 0.57 collapse share; corporate record 0.45 and 0.38; correspondence 0.44 and 0.79; insurance claim 0.99 and 0.30; merger agreement 0.53 and 0.94. The orange bar for correspondence and merger agreement crosses the gate." width="760" height="376"></p>
-<figcaption>Subclass accuracy against how much each head collapses onto a single answer, from the earlier 3-epoch Arm B run.</figcaption>
-</figure>
-</div>
+<figure class="chart chart-bars"><figcaption class="chart-title" id="chart-evidence-2-title" tabindex="-1">Subclass accuracy on correctly typed documents, Arm B</figcaption><div class="chart-body" tabindex="0" role="group" aria-label="Subclass accuracy on correctly typed documents, Arm B, scrollable"><svg translate="no" viewbox="0 0 640 238" width="640" height="238" role="group" aria-label="Arm B subclass accuracy on correctly typed documents: contract 0.04, corporate record 0.45, correspondence 0.44, insurance claim 0.99, merger agreement 0.53. Full values in the table below."><line class="grid" x1="176" y1="10" x2="176" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="176" y="228" text-anchor="middle">0</text><line class="grid" x1="257.6" y1="10" x2="257.6" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="257.6" y="228" text-anchor="middle">0.2</text><line class="grid" x1="339.2" y1="10" x2="339.2" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="339.2" y="228" text-anchor="middle">0.4</text><line class="grid" x1="420.8" y1="10" x2="420.8" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="420.8" y="228" text-anchor="middle">0.6</text><line class="grid" x1="502.4" y1="10" x2="502.4" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="502.4" y="228" text-anchor="middle">0.8</text><line class="grid" x1="584" y1="10" x2="584" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="584" y="228" text-anchor="middle">1</text><g class="mark" tabindex="0" role="img" aria-label="Contract: 0.04" data-tip-value="0.04" data-tip-label="Contract" data-source-row="1"><rect class="hit" x="-5" y="10" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="164" y="34.5" text-anchor="end">Contract</text><path class="bar c1" d="M176 20 H188.3 Q192.3 20 192.3 24 V36 Q192.3 40 188.3 40 H176 Z" fill="#008b9a" stroke="none"></path><text class="val" x="198.3" y="34.5" text-anchor="start">0.04</text></g><g class="mark" tabindex="0" role="img" aria-label="Corporate record: 0.45" data-tip-value="0.45" data-tip-label="Corporate record" data-source-row="2"><rect class="hit" x="-5" y="50" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="164" y="74.5" text-anchor="end">Corporate record</text><path class="bar c1" d="M176 60 H355.6 Q359.6 60 359.6 64 V76 Q359.6 80 355.6 80 H176 Z" fill="#008b9a" stroke="none"></path><text class="val" x="365.6" y="74.5" text-anchor="start">0.45</text></g><g class="mark" tabindex="0" role="img" aria-label="Correspondence: 0.44" data-tip-value="0.44" data-tip-label="Correspondence" data-source-row="3"><rect class="hit" x="-5" y="90" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="164" y="114.5" text-anchor="end">Correspondence</text><path class="bar c1" d="M176 100 H351.5 Q355.5 100 355.5 104 V116 Q355.5 120 351.5 120 H176 Z" fill="#008b9a" stroke="none"></path><text class="val" x="361.5" y="114.5" text-anchor="start">0.44</text></g><g class="mark" tabindex="0" role="img" aria-label="Insurance claim: 0.99" data-tip-value="0.99" data-tip-label="Insurance claim" data-source-row="4"><rect class="hit" x="-5" y="130" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="164" y="154.5" text-anchor="end">Insurance claim</text><path class="bar c1" d="M176 140 H575.9 Q579.9 140 579.9 144 V156 Q579.9 160 575.9 160 H176 Z" fill="#008b9a" stroke="none"></path><text class="val" x="585.9" y="154.5" text-anchor="start">0.99</text></g><g class="mark" tabindex="0" role="img" aria-label="Merger agreement: 0.53" data-tip-value="0.53" data-tip-label="Merger agreement" data-source-row="5"><rect class="hit" x="-5" y="170" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="164" y="194.5" text-anchor="end">Merger agreement</text><path class="bar c1" d="M176 180 H388.2 Q392.2 180 392.2 184 V196 Q392.2 200 388.2 200 H176 Z" fill="#008b9a" stroke="none"></path><text class="val" x="398.2" y="194.5" text-anchor="start">0.53</text></g></svg></div><template class="chart-narrow"><svg translate="no" class="chart-narrow" viewbox="0 0 256 328" width="256" height="328" role="group" aria-label="Arm B subclass accuracy on correctly typed documents: contract 0.04, corporate record 0.45, correspondence 0.44, insurance claim 0.99, merger agreement 0.53. Full values in the table below."><line class="grid" x1="14" y1="10" x2="14" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="14" y="318" text-anchor="middle">0</text><line class="grid" x1="54" y1="10" x2="54" y2="300" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="93" y1="10" x2="93" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="93" y="318" text-anchor="middle">0.4</text><line class="grid" x1="133" y1="10" x2="133" y2="300" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="172" y1="10" x2="172" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="172" y="318" text-anchor="middle">0.8</text><line class="grid" x1="212" y1="10" x2="212" y2="300" fill="none" stroke="#e2e8eb"></line><g class="mark" tabindex="0" role="img" aria-label="Contract: 0.04" data-tip-value="0.04" data-tip-label="Contract" data-source-row="1"><rect class="hit" x="-5" y="10" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="23" text-anchor="start">Contract</text><path class="bar c1" d="M14 38 H18 Q22 38 22 42 V54 Q22 58 18 58 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="28" y="53" text-anchor="start">0.04</text></g><g class="mark" tabindex="0" role="img" aria-label="Corporate record: 0.45" data-tip-value="0.45" data-tip-label="Corporate record" data-source-row="2"><rect class="hit" x="-5" y="68" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="81" text-anchor="start">Corporate record</text><path class="bar c1" d="M14 96 H99 Q103 96 103 100 V112 Q103 116 99 116 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="109" y="111" text-anchor="start">0.45</text></g><g class="mark" tabindex="0" role="img" aria-label="Correspondence: 0.44" data-tip-value="0.44" data-tip-label="Correspondence" data-source-row="3"><rect class="hit" x="-5" y="126" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="139" text-anchor="start">Correspondence</text><path class="bar c1" d="M14 154 H97 Q101 154 101 158 V170 Q101 174 97 174 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="107" y="169" text-anchor="start">0.44</text></g><g class="mark" tabindex="0" role="img" aria-label="Insurance claim: 0.99" data-tip-value="0.99" data-tip-label="Insurance claim" data-source-row="4"><rect class="hit" x="-5" y="184" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="197" text-anchor="start">Insurance claim</text><path class="bar c1" d="M14 212 H206 Q210 212 210 216 V228 Q210 232 206 232 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="216" y="227" text-anchor="start">0.99</text></g><g class="mark" tabindex="0" role="img" aria-label="Merger agreement: 0.53" data-tip-value="0.53" data-tip-label="Merger agreement" data-source-row="5"><rect class="hit" x="-5" y="242" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="255" text-anchor="start">Merger agreement</text><path class="bar c1" d="M14 270 H115 Q119 270 119 274 V286 Q119 290 115 290 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="125" y="285" text-anchor="start">0.53</text></g></svg></template><p class="chart-tools"><a href="#chart-evidence-2-data" aria-label="View exact values for Subclass accuracy on correctly typed documents, Arm B">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
+<table id="chart-evidence-2-data" class="chart-source caption-top" tabindex="-1" aria-labelledby="chart-evidence-2-title">
+<thead>
+<tr class="header">
+<th>Document type</th>
+<th style="text-align: right;">Subclass accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Contract</td>
+<td style="text-align: right;">0.04</td>
+</tr>
+<tr class="even">
+<td>Corporate record</td>
+<td style="text-align: right;">0.45</td>
+</tr>
+<tr class="odd">
+<td>Correspondence</td>
+<td style="text-align: right;">0.44</td>
+</tr>
+<tr class="even">
+<td>Insurance claim</td>
+<td style="text-align: right;">0.99</td>
+</tr>
+<tr class="odd">
+<td>Merger agreement</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+</tbody>
+</table>
+<p class="chart-return"><a href="#chart-evidence-2-title" aria-label="Return to chart: Subclass accuracy on correctly typed documents, Arm B">Return to chart</a></p>
+<p>A head collapses when it puts far more of its predictions on one subclass than the data hold. Each line runs from the true share of the commonest subclass to the share of predictions on the single most-predicted subclass; past the 0.75 gate counts as collapse.</p>
+<figure class="chart chart-dumbbell"><figcaption class="chart-title" id="chart-evidence-3-title" tabindex="-1">Collapse signal: true share of the commonest subclass to predicted share, Arm B</figcaption><ul class="chart-legend"><li><span class="key c1s"></span>True share</li><li><span class="key c1"></span>Predicted share</li></ul><div class="chart-body" tabindex="0" role="group" aria-label="Collapse signal: true share of the commonest subclass to predicted share, Arm B, scrollable"><svg translate="no" viewbox="0 0 640 254" width="640" height="254" role="group" aria-label="Arm B collapse signal per head, true share to predicted share: contract 0.13 to 0.57, corporate record 0.21 to 0.38, correspondence 0.47 to 0.79, insurance claim 0.30 to 0.30, merger agreement 0.47 to 0.94. Correspondence and merger agreement pass the 0.75 gate. Full values in the table below."><line class="grid" x1="254" y1="26" x2="254" y2="226" fill="none" stroke="#e2e8eb"></line><text class="tick" x="254" y="244" text-anchor="middle">0</text><line class="grid" x1="320" y1="26" x2="320" y2="226" fill="none" stroke="#e2e8eb"></line><text class="tick" x="320" y="244" text-anchor="middle">0.2</text><line class="grid" x1="386" y1="26" x2="386" y2="226" fill="none" stroke="#e2e8eb"></line><text class="tick" x="386" y="244" text-anchor="middle">0.4</text><line class="grid" x1="452" y1="26" x2="452" y2="226" fill="none" stroke="#e2e8eb"></line><text class="tick" x="452" y="244" text-anchor="middle">0.6</text><line class="grid" x1="518" y1="26" x2="518" y2="226" fill="none" stroke="#e2e8eb"></line><text class="tick" x="518" y="244" text-anchor="middle">0.8</text><line class="grid" x1="584" y1="26" x2="584" y2="226" fill="none" stroke="#e2e8eb"></line><text class="tick" x="584" y="244" text-anchor="middle">1</text><line class="ref" x1="501.5" y1="20" x2="501.5" y2="226" fill="none" stroke="#5b6970"></line><text class="ref-label" x="501.5" y="14" text-anchor="end">collapse gate 0.75</text><g class="mark" tabindex="0" role="img" aria-label="Contract: 0.13 → 0.57" data-tip-value="0.13 → 0.57" data-tip-label="Contract" data-source-row="1"><rect class="hit" x="-5" y="26" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="50.5" text-anchor="end">Contract</text><line class="link" x1="296.9" y1="46" x2="442.1" y2="46" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="296.9" cy="46" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="442.1" cy="46" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="452.1" y="50.5" text-anchor="start">0.57</text></g><g class="mark" tabindex="0" role="img" aria-label="Corporate record: 0.21 → 0.38" data-tip-value="0.21 → 0.38" data-tip-label="Corporate record" data-source-row="2"><rect class="hit" x="-5" y="66" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="90.5" text-anchor="end">Corporate record</text><line class="link" x1="323.3" y1="86" x2="379.4" y2="86" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="323.3" cy="86" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="379.4" cy="86" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="389.4" y="90.5" text-anchor="start">0.38</text></g><g class="mark" tabindex="0" role="img" aria-label="Correspondence: 0.47 → 0.79" data-tip-value="0.47 → 0.79" data-tip-label="Correspondence" data-source-row="3"><rect class="hit" x="-5" y="106" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="130.5" text-anchor="end">Correspondence</text><line class="link" x1="409.1" y1="126" x2="514.7" y2="126" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="409.1" cy="126" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="514.7" cy="126" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="524.7" y="130.5" text-anchor="start">0.79</text></g><g class="mark" tabindex="0" role="img" aria-label="Insurance claim: 0.3 → 0.3" data-tip-value="0.3 → 0.3" data-tip-label="Insurance claim" data-source-row="4"><rect class="hit" x="-5" y="146" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="170.5" text-anchor="end">Insurance claim</text><line class="link" x1="353" y1="166" x2="353" y2="166" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="353" cy="166" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="353" cy="166" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="363" y="170.5" text-anchor="start">0.3</text></g><g class="mark" tabindex="0" role="img" aria-label="Merger agreement: 0.47 → 0.94" data-tip-value="0.47 → 0.94" data-tip-label="Merger agreement" data-source-row="5"><rect class="hit" x="-5" y="186" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="210.5" text-anchor="end">Merger agreement</text><line class="link" x1="409.1" y1="206" x2="564.2" y2="206" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="409.1" cy="206" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="564.2" cy="206" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="574.2" y="210.5" text-anchor="start">0.94</text></g></svg></div><template class="chart-narrow"><svg translate="no" class="chart-narrow" viewbox="0 0 256 344" width="256" height="344" role="group" aria-label="Arm B collapse signal per head, true share to predicted share: contract 0.13 to 0.57, corporate record 0.21 to 0.38, correspondence 0.47 to 0.79, insurance claim 0.30 to 0.30, merger agreement 0.47 to 0.94. Correspondence and merger agreement pass the 0.75 gate. Full values in the table below."><line class="grid" x1="44" y1="26" x2="44" y2="316" fill="none" stroke="#e2e8eb"></line><text class="tick" x="44" y="334" text-anchor="middle">0</text><line class="grid" x1="78" y1="26" x2="78" y2="316" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="111" y1="26" x2="111" y2="316" fill="none" stroke="#e2e8eb"></line><text class="tick" x="111" y="334" text-anchor="middle">0.4</text><line class="grid" x1="145" y1="26" x2="145" y2="316" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="178" y1="26" x2="178" y2="316" fill="none" stroke="#e2e8eb"></line><text class="tick" x="178" y="334" text-anchor="middle">0.8</text><line class="grid" x1="212" y1="26" x2="212" y2="316" fill="none" stroke="#e2e8eb"></line><line class="ref" x1="170" y1="20" x2="170" y2="52" fill="none" stroke="#5b6970"></line><line class="ref" x1="170" y1="76" x2="170" y2="316" fill="none" stroke="#5b6970"></line><text class="ref-label" x="170" y="14" text-anchor="end">collapse gate 0.75</text><g class="mark" tabindex="0" role="img" aria-label="Contract: 0.13 → 0.57" data-tip-value="0.13 → 0.57" data-tip-label="Contract" data-source-row="1"><rect class="hit" x="-5" y="26" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="39" text-anchor="start">Contract</text><line class="link" x1="66" y1="64" x2="140" y2="64" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="66" cy="64" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="140" cy="64" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="150" y="69" text-anchor="start">0.57</text></g><g class="mark" tabindex="0" role="img" aria-label="Corporate record: 0.21 → 0.38" data-tip-value="0.21 → 0.38" data-tip-label="Corporate record" data-source-row="2"><rect class="hit" x="-5" y="84" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="97" text-anchor="start">Corporate record</text><line class="link" x1="79" y1="122" x2="108" y2="122" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="79" cy="122" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="108" cy="122" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="118" y="127" text-anchor="start">0.38</text></g><g class="mark" tabindex="0" role="img" aria-label="Correspondence: 0.47 → 0.79" data-tip-value="0.47 → 0.79" data-tip-label="Correspondence" data-source-row="3"><rect class="hit" x="-5" y="142" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="155" text-anchor="start">Correspondence</text><line class="link" x1="123" y1="180" x2="177" y2="180" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="123" cy="180" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="177" cy="180" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="187" y="185" text-anchor="start">0.79</text></g><g class="mark" tabindex="0" role="img" aria-label="Insurance claim: 0.3 → 0.3" data-tip-value="0.3 → 0.3" data-tip-label="Insurance claim" data-source-row="4"><rect class="hit" x="-5" y="200" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="213" text-anchor="start">Insurance claim</text><line class="link" x1="94" y1="238" x2="94" y2="238" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="94" cy="238" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="94" cy="238" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="104" y="243" text-anchor="start">0.3</text></g><g class="mark" tabindex="0" role="img" aria-label="Merger agreement: 0.47 → 0.94" data-tip-value="0.47 → 0.94" data-tip-label="Merger agreement" data-source-row="5"><rect class="hit" x="-5" y="258" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="271" text-anchor="start">Merger agreement</text><line class="link" x1="123" y1="296" x2="202" y2="296" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="123" cy="296" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="202" cy="296" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="212" y="301" text-anchor="start">0.94</text></g></svg></template><p class="chart-tools"><a href="#chart-evidence-3-data" aria-label="View exact values for Collapse signal: true share of the commonest subclass to predicted share, Arm B">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
+<table id="chart-evidence-3-data" class="chart-source caption-top" tabindex="-1" aria-labelledby="chart-evidence-3-title">
+<thead>
+<tr class="header">
+<th>Document type</th>
+<th style="text-align: right;">True share</th>
+<th style="text-align: right;">Predicted share</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Contract</td>
+<td style="text-align: right;">0.13</td>
+<td style="text-align: right;">0.57</td>
+</tr>
+<tr class="even">
+<td>Corporate record</td>
+<td style="text-align: right;">0.21</td>
+<td style="text-align: right;">0.38</td>
+</tr>
+<tr class="odd">
+<td>Correspondence</td>
+<td style="text-align: right;">0.47</td>
+<td style="text-align: right;">0.79</td>
+</tr>
+<tr class="even">
+<td>Insurance claim</td>
+<td style="text-align: right;">0.30</td>
+<td style="text-align: right;">0.30</td>
+</tr>
+<tr class="odd">
+<td>Merger agreement</td>
+<td style="text-align: right;">0.47</td>
+<td style="text-align: right;">0.94</td>
+</tr>
+</tbody>
+</table>
+<p class="chart-return"><a href="#chart-evidence-3-title" aria-label="Return to chart: Collapse signal: true share of the commonest subclass to predicted share, Arm B">Return to chart</a></p>
 <p>The full numbers, the calibration plots and the iteration history are in the <a href="../projects/mailroom-ml/report.html">technical report</a>.</p>
 <h2 id="what-i-learned">What I learned</h2>
 <ul>

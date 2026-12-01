@@ -385,7 +385,8 @@ def test_mobile_report_charts_are_scrollable_by_keyboard(site):
     try:
         page.goto(base + "projects/mailroom-ml/report.html")
         charts = page.locator(".chart-scroll")
-        expect(charts).to_have_count(6)
+        # Five Arm B figures are themed charts now; the coverage chart is still a saved image.
+        expect(charts).to_have_count(1)
         for chart in charts.all():
             assert chart.get_attribute("aria-label")
             assert chart.evaluate("el => el.scrollWidth > el.clientWidth")
@@ -421,7 +422,8 @@ def test_mobile_report_charts_in_other_engines(site, playwright, engine):
     try:
         page.goto(base + "projects/mailroom-ml/report.html")
         charts = page.locator(".chart-scroll")
-        expect(charts).to_have_count(6)
+        # Five Arm B figures are themed charts now; the coverage chart is still a saved image.
+        expect(charts).to_have_count(1)
         for chart in charts.all():
             image = chart.locator("img")
             image.scroll_into_view_if_needed()
