@@ -506,6 +506,11 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
 /* A qualifier before a value ("≈") is set smaller and closed up, like a unit, so the value keeps one line in a tile. */
 .stat-value .approx { font-size: .72em; margin-inline-end: .08em; }
 .stat-label { display: block; font-size: .84rem; line-height: 1.4; color: var(--muted); }
+/* Home: who to hire and for what, said once, under the lede. */
+.hero .availability { display: block; max-width: 56ch; margin: 20px 0 0; font-weight: 600; color: var(--ink); text-wrap: balance; }
+/* Home: four published results, each linked to the case study it comes from. */
+.home .results { margin: 48px 0 0; }
+.home .results .stat-label a { white-space: nowrap; }
 
 /* Figures (Quarto: div.quarto-figure > figure.figure > p > img.fig.figure-img + figcaption) */
 .page figure { margin: 22px 0; padding: 0; break-inside: avoid; }

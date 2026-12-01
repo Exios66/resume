@@ -14,8 +14,9 @@ description: "Portfolio of Jack J. Burleson: document-intelligence pipelines, tr
 I build AI systems that know when they are unsure, from the dataset to the deployed service: document pipelines that route each document to the cheapest step that can handle it, transformers calibrated so their confidence means something, and evaluations that hold up when someone checks.
 :::
 
+[Open to full-time machine learning, data science and AI safety roles starting January 2027. Based in Madison, WI; open to relocation and remote.]{.availability}
+
 ::: {.contact}
-[Madison, WI · Open to relocation]{.chip}
 [linkedin.com/in/jackjburleson](https://www.linkedin.com/in/jackjburleson){.chip}
 [github.com/Exios66](https://github.com/Exios66){.chip}
 :::
@@ -24,6 +25,21 @@ I build AI systems that know when they are unsure, from the dataset to the deplo
 [View projects](projects/index.qmd){.btn .primary}
 [Résumé](resume.qmd){.btn}
 [Email me](mailto:jackjburleson@proton.me){.btn}
+:::
+:::
+
+::: {.stats .results}
+::: {.stat}
+[96.0%]{.stat-value} [document-type accuracy on 323 held-out documents, [Mailroom-ML](projects/mailroom-ml.qmd)]{.stat-label}
+:::
+::: {.stat}
+[0.019]{.stat-value} [calibration error for that model; 0 means its confidence matches its accuracy]{.stat-label}
+:::
+::: {.stat}
+[82.6%]{.stat-value} [accuracy on 1,120 scans in 16 types from one vision-model prompt, [RVL-CDIP](projects/rvl-cdip-classifier.qmd)]{.stat-label}
+:::
+::: {.stat}
+[+13.3]{.stat-value} [exam points between chatbots told to help and told to deceive (95% CI 6.3 to 20.3), [NATD](projects/natd.qmd)]{.stat-label}
 :::
 :::
 
@@ -55,11 +71,11 @@ A ModernBERT classifier that calibrates its own confidence, answers the easy doc
 Explore and steer all 8,192 neurons of TinyStories-8M in the browser, with random-direction controls and replayable findings. Larger Qwen studies are recorded offline.
 :::
 
-::: {.card cover="wave-laboratory"}
-### [Wave Laboratory](projects/wave-laboratory.qmd)
-[Side project · simulation & graphics]{.kicker}
+::: {.card cover="psychometric-digital-twin"}
+### [Psychometric Digital Twin](projects/psychometric-digital-twin.qmd)
+[Behavioral ML research · UW–Madison]{.kicker}
 
-A real-time 3D ocean in the browser, built on spectral wave physics. Set a sea state and watch a container ship pitch and roll through it, with wave gauges and seakeeping statistics alongside.
+Can an LLM told who a survey respondent is predict that person's communication-apprehension scores? Seven classical models against LLM personas on 241 respondents, with error checked by group. The personas did not beat simple baselines.
 :::
 :::
 

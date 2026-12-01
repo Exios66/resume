@@ -409,6 +409,9 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
 .stat-value { display: block; font: 600 clamp(1.55rem, 1.2rem + 1.2vw, 2rem)/1.1 var(--serif);  font-optical-sizing: auto; color: var(--accent); font-variant-numeric: tabular-nums; }
 .stat-value .approx { font-size: .72em; margin-inline-end: .08em; }
 .stat-label { display: block; font-size: .84rem; line-height: 1.4; color: var(--muted); }
+.hero .availability { display: block; max-width: 56ch; margin: 20px 0 0; font-weight: 600; color: var(--ink); text-wrap: balance; }
+.home .results { margin: 48px 0 0; }
+.home .results .stat-label a { white-space: nowrap; }
 .page figure { margin: 22px 0; padding: 0; break-inside: avoid; }
 .page figure > p, .page .quarto-figure > p { margin: 0; }
 .page .quarto-figure { margin: 22px 0; }
