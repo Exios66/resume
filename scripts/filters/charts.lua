@@ -546,6 +546,27 @@ function DRAW.strip(spec, rows)
   return out, 8 + #rows * PANEL, { to_name, from_name }, nil
 end
 
+--- Label an interval's two bounds above their caps. A short interval would stack the two
+-- centred labels on top of each other, so they then sit side by side about its middle.
+-- @param lx number Lower cap x. @param hx number Upper cap x. @param y number Baseline.
+-- @param low string Lower label. @param high string Upper label.
+-- @return string SVG text for both labels.
+local NARROW_GLYPH = { [" "] = 3.5, ["."] = 3.5, [","] = 3.5, ["%"] = 10, ["+"] = 8, ["−"] = 8 }
+local function label_width(s)
+  local w = 0
+  for _, c in utf8.codes(s) do w = w + (NARROW_GLYPH[utf8.char(c)] or 7) end
+  return w
+end
+
+local function bound_labels(lx, hx, y, low, high)
+  local half = (label_width(low) + label_width(high)) / 2
+  if hx - lx >= half + 4 then
+    return text("val", lx, y, "middle", low) .. text("val", hx, y, "middle", high)
+  end
+  local mid = (lx + hx) / 2
+  return text("val", mid - 3, y, "end", low) .. text("val", mid + 3, y, "start", high)
+end
+
 --- Draw signed estimates and intervals from the same source-table row.
 -- Bounds must contain the estimate; the axis must contain every bound and zero.
 function DRAW.interval(spec, rows)
@@ -606,8 +627,7 @@ function DRAW.interval(spec, rows)
       .. line("interval-cap c1", lx, cy - 7, lx, cy + 7, PAINT.c1)
       .. line("interval-cap c1", hx, cy - 7, hx, cy + 7, PAINT.c1)
       .. dot("c1", mx, cy)
-      .. text("val", lx, cy - 14, "middle", M.fmt(lows[i], spec.unit, true))
-      .. text("val", hx, cy - 14, "middle", M.fmt(highs[i], spec.unit, true))
+      .. bound_labels(lx, hx, cy - 14, M.fmt(lows[i], spec.unit, true), M.fmt(highs[i], spec.unit, true))
       .. text("val", mx, cy + 24, "middle", M.fmt(means[i], spec.unit, true)), i)
   end
   return out, bottom + 34, {}, nil
