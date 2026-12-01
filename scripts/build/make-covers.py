@@ -5,7 +5,7 @@ Run from the repository root: python3 scripts/build/make-covers.py
 Each motif pictures a project's subject. None of them plots data. They draw with shared classes
 (cv-*) that styles.css colours from the theme, so they carry no colours and no ids.
 
-House style, so the fourteen read as one set:
+House style, so the fifteen read as one set:
 - canvas 320 x 120, content inside a 20 px margin (the two full-bleed scenes excepted);
 - one stroke weight; pages have radius 4, pills radius 7, nodes are a 9 px ring with a 3.5 px core;
 - cards, pages and pills cast a soft offset shade; each motif has one focal element with a glow,
@@ -472,12 +472,26 @@ def degen_llms():
     return out
 
 
+def telematics_risk():
+    # a monitored drive: the road it took, the harsh brakes the device logged, and the five price tiers
+    road = [(10, 100), (56, 90), (100, 58), (146, 40), (196, 58)]
+    out = path("cv-accent", smooth([(x, y + 6) for x, y in road])) + path("cv-accent", smooth([(x, y - 6) for x, y in road]))
+    out += path("cv-line cv-dash", smooth(road))
+    for x, y in ((70, 82), (118, 48)):
+        out += path("cv-fill", f"M{n(x - 5)} {n(y - 12)} l5 -8 l5 8 Z")
+    out += glow(146, 40, 26) + circle("cv-under", 146, 40, 8) + circle("cv-accent cv-pop", 146, 40, 8)
+    out += circle("cv-fill cv-pop", 146, 40, 3)
+    for k in range(5):
+        h = 18 + k * 14
+        out += shaded(216 + k * 19, 100 - h, 13, h, 3, "cv-page")
+    return out
+
 MOTIFS = {
     "wave-laboratory": wave_laboratory, "neuron-atlas": neuron_atlas, "digital-mailroom": digital_mailroom,
     "mailroom-ml": mailroom_ml, "mailroom-reloaded": mailroom_reloaded, "rvl-cdip-classifier": rvl_cdip_classifier,
     "mailroom-corpus-eda": mailroom_corpus_eda, "aeroglobe": aeroglobe, "mapreduce-reloaded": mapreduce_reloaded,
     "psychometric-digital-twin": psychometric_digital_twin, "natd": natd, "llm-personas": llm_personas,
-    "langtons-ant": langtons_ant, "degen-llms": degen_llms,
+    "langtons-ant": langtons_ant, "degen-llms": degen_llms, "telematics-risk": telematics_risk,
 }
 
 if __name__ == "__main__":
