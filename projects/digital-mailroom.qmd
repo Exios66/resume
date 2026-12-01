@@ -134,7 +134,7 @@ non-transferable license to use the Software during the Term.
 
 Measured results from the capstone are not public while the project is running (expected completion December 2026), so I am not publishing numbers here. The classifier work that feeds it is public and fully reported:
 
-- [Mailroom-ML](mailroom-ml.qmd): the ModernBERT classifier, its calibration and its routing gate. The full numbers are in its [technical report](mailroom-ml/report.qmd).
+- [Mailroom-ML](mailroom-ml.qmd): the ModernBERT classifier, its calibration and its routing gate. The case study has the current M9c results; its [technical report](mailroom-ml/report.qmd) has the earlier runs in full.
 - [Mailroom Reloaded](mailroom-reloaded.qmd): a related pipeline that uses that classifier as its first stage.
 - [RVL-CDIP classifier study](rvl-cdip-classifier.qmd): a prompt-and-model study on a 16-class public document benchmark, with cost projections.
 

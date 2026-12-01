@@ -288,6 +288,8 @@ for line in open(sys.argv[1]):
     cp "$EVID"/*.attest.jsonl "$SNAP/evidence/" 2>/dev/null || true
     # Verify records for logged runs (small JSON) travel with the evidence; ad hoc records stay local.
     ls "$EVID"/verify/run-*.json >/dev/null 2>&1 && { mkdir -p "$SNAP/evidence/verify"; cp "$EVID"/verify/run-*.json "$SNAP/evidence/verify/"; }
+    # The committed records cite the committed copies (identical bytes), so a reader of a fresh clone can follow them.
+    sed -i "s#$EVID/verify/run-#$SNAP/evidence/verify/run-#g" "$SNAP"/evidence/*.md 2>/dev/null || true
     ls -R "$SNAP" ;;
   restore)
     for pair in autoresearch.md:session-notes.md autoresearch.ideas.md:ideas-backlog.md autoresearch.jsonl:session-log.jsonl autoresearch.probes.jsonl:probe-log.jsonl; do

@@ -561,14 +561,17 @@ function DRAW.interval(spec, rows)
   if requested_lo > lo or requested_hi < hi then fail(spec, "interval axis must include zero and all bounds") end
   if spec.max and requested_hi == requested_lo then fail(spec, "interval axis needs a positive span") end
   local ticks = M.nice_ticks(requested_lo, requested_hi, 4)
-  -- Nice ticks may expand inferred ends, but authored bounds define the axis.
-  if spec.min then ticks[1] = requested_lo end
+  -- Nice ticks may expand inferred ends, but authored bounds define the axis. An authored end close to
+  -- its neighbouring nice tick replaces that tick, so the two labels cannot collide (zero keeps its line).
+  local step = #ticks > 1 and ticks[2] - ticks[1] or 0
+  if spec.min then
+    ticks[1] = requested_lo
+    if #ticks > 2 and ticks[2] - requested_lo < step * 0.6 then table.remove(ticks, 2) end
+  end
   if spec.max then
     while #ticks > 1 and ticks[#ticks] > requested_hi + 1e-9 do ticks[#ticks] = nil end
     if ticks[#ticks] < requested_hi - 1e-9 then
-      -- An authored end close to the last nice tick replaces it, so the two labels cannot collide.
-      local step = #ticks > 1 and ticks[2] - ticks[1] or 0
-      if #ticks > 1 and requested_hi - ticks[#ticks] < step * 0.6 and ticks[#ticks] ~= 0 then ticks[#ticks] = nil end
+      if #ticks > 1 and requested_hi - ticks[#ticks] < step * 0.6 then ticks[#ticks] = nil end
       ticks[#ticks + 1] = requested_hi
     end
   end

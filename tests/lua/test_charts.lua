@@ -359,6 +359,23 @@ do
   assert(not svg:find(">20<", 1, true) and svg:find(">25<", 1, true), "authored end 25 replaces the nearby 20 tick")
 end
 
+-- The rule holds at both ends and for a zero tick: no two tick labels sit closer than 40 units.
+local function tick_xs(svg)
+  local xs = {}
+  for x in svg:gmatch('<text class="tick" x="([%-%d%.]+)"') do xs[#xs + 1] = tonumber(x) end
+  table.sort(xs)
+  return xs
+end
+for _, case in ipairs({
+  { min = "-0.001", max = "0.401", row = { "Near zero", "0.2", "0", "0.4" } },
+  { min = "-10", max = "0.5", row = { "Below zero", "-5", "-8", "-1" } } }) do
+  local svg = CHARTS.render({ kind = "interval", label = "Comparison", value = "Mean", lower = "Low", upper = "High",
+    min = case.min, max = case.max }, rows_of({ "Comparison", "Mean", "Low", "High" }, { case.row }))
+  local xs = tick_xs(svg)
+  assert(#xs >= 2, "an interval axis keeps both authored ends")
+  for i = 2, #xs do assert(xs[i] - xs[i - 1] >= 40, "tick labels too close for min " .. case.min .. ", max " .. case.max) end
+end
+
 -- The zero line breaks around a later row's label that would reach it, and stays whole otherwise.
 do
   local long = rows_of({ "Comparison", "Mean", "Low", "High" }, {

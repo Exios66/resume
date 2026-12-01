@@ -1060,6 +1060,7 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
 .chart-interval .ref { stroke-dasharray: 4 4; }
 @media (forced-colors: active) {
   .chart .interval-range.c1, .chart .interval-cap.c1, .chart .whisker { stroke: CanvasText; }
+  .chart:has(.whisker) svg .bar:is(.c1, .c2) { fill: Canvas; stroke: CanvasText; stroke-width: 1.5px; }
 }
 @media (min-width: 361px) {
   .page figure.chart-interval .scroll-hint { display: none; }
