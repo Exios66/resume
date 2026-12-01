@@ -233,12 +233,12 @@ local sprite_html = Pandoc({ blocks = {} }).blocks[2].text
 local used = {}
 for _, name in ipairs({ "book-open", "file-text", "code", "play", "arrow-left", "arrow-right",
                         "arrow-up-right", "download", "map-pin", "sun", "moon", "layers", "brain",
-                        "scale", "waves", "database", "clock", "globe", "github", "linkedin", "mail" }) do
+                        "scale", "waves", "database", "gauge", "clock", "globe", "github", "linkedin", "mail" }) do
   contains(sprite_html, '<symbol id="i-' .. name .. '"')
   used[name] = true
 end
 local _, symbols = sprite_html:gsub("<symbol ", "")
-assert(symbols == 21, "Unexpected icon count: " .. symbols)
+assert(symbols == 22, "Unexpected icon count: " .. symbols)
 
 -- The new database symbol must render a shape, not just resolve to an empty id.
 local database_symbol = sprite_html:match('(<symbol id="i%-database".-</symbol>)')
@@ -323,7 +323,7 @@ local group = decorate_header({ tag = "Header", classes = { "group-title" },
 assert(uses(group.content, "layers"))
 for text, icon in pairs({ ["Behavioral machine learning"] = "brain", ["LLM agent design"] = "scale",
                           ["Side projects & interests"] = "waves", ["Data engineering & visualization"] = "database",
-                          ["Cognitive neuroscience"] = "brain" }) do
+                          ["Cognitive neuroscience"] = "brain", ["Insurance pricing"] = "gauge" }) do
   local h = decorate_header({ tag = "Header", classes = { "group-title" }, content = { str(text) } })
   assert(uses(h.content, icon), text)
 end

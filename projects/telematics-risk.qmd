@@ -66,15 +66,16 @@ The first is a modelling question. The second is a pricing and product question,
 | LightGBM, the GLM's 11 telematics features | 0.191 | 0.695 [0.67, 0.72] | 0.97 | 0.867 |
 | LightGBM, all telematics fields | **0.173** | **0.742 [0.72, 0.77]** | 0.99 | **0.892** |
 
-Gini here is the exposure-weighted claim-frequency Gini; A/E is actual-to-expected claims. The chart compares models on the same bootstrap resamples, so each interval is for the difference itself.
+Gini here is the exposure-weighted claim-frequency Gini; A/E is actual-to-expected claims. Compared on the same bootstrap resamples, telematics adds +0.28 Gini within the GLM (95% interval +0.24 to +0.31), and the boosted model with every telematics field adds +0.46 over the traditional GLM (+0.42 to +0.50).
 
-::: {.chart kind="interval" title="Claim-frequency Gini lift: estimate and 95% paired-bootstrap interval" label="Comparison" value="Gini lift" lower="95% lower" upper="95% upper" min="0" max="0.5" interval-label="95% paired-bootstrap interval"}
-| Comparison | Gini lift | 95% lower | 95% upper |
-| --- | ---: | ---: | ---: |
-| Traditional GLM to telematics GLM | +0.28 | +0.24 | +0.31 |
-| Traditional GLM to LightGBM | +0.46 | +0.42 | +0.50 |
-| Telematics GLM to LightGBM | +0.18 | +0.15 | +0.21 |
-| Telematics GLM to GLM + interactions | +0.007 | +0.001 | +0.012 |
+::: {.chart kind="bars" title="Claim-frequency Gini on 15,000 test drivers, by model" label="Model" value="Gini" min="0" max="0.8"}
+| Model | Gini |
+| --- | ---: |
+| GLM, traditional factors | 0.28 |
+| GLM, traditional + telematics | 0.56 |
+| GLM + top 3 interactions | 0.57 |
+| LightGBM, GLM's features | 0.69 |
+| LightGBM, all telematics fields | 0.74 |
 :::
 
 The filable GLM captures 60% of the total lift. Of the boosted model's further +0.18, +0.13 is flexibility on the GLM's own features and +0.05 comes from raw device fields the GLM leaves out. Its top three interactions add only +0.007 to the GLM. Mileage dominates, followed by the share of days driven and credit score. The share of driving done on Thursdays ranks fifth, which has no behavioural explanation and is exactly the kind of feature to keep out of a filed plan.
