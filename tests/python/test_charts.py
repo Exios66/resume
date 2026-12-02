@@ -15,7 +15,7 @@ DOCS = ROOT / "docs"
 PAGES = {
     "projects/natd.html": 1,
     "projects/natd/report.html": 1,
-    "projects/mailroom-ml/report.html": 3,
+    "projects/mailroom-ml/report.html": 4,
     "projects/mailroom-corpus-eda.html": 2,
     "projects/mailroom-corpus-eda/report.html": 3,
     "projects/rvl-cdip-classifier.html": 2,
@@ -50,8 +50,8 @@ def chart_and_table(html):
         table = TABLE.match(rest)
         yield match.group(0), table.group(0) if table else None
 
-LIGHT = {"--chart-1": "#008b9a", "--chart-2": "#4f5fc4", "--chart-1-soft": "#6cb2bb"}
-DARK = {"--chart-1": "#2aa3b0", "--chart-2": "#7c86f0", "--chart-1-soft": "#1f6f78"}
+LIGHT = {"--chart-1": "#008b9a", "--chart-2": "#4f5fc4", "--chart-3": "#c25e14", "--chart-1-soft": "#6cb2bb"}
+DARK = {"--chart-1": "#2aa3b0", "--chart-2": "#7c86f0", "--chart-3": "#e0782f", "--chart-1-soft": "#1f6f78"}
 
 
 def block(css, opener):

@@ -429,6 +429,39 @@ do
   end
 end
 
+-- Three series: rows that share a category are one group. The category is named once per group
+-- (wide and phone), each series keeps its colour in order, and a fourth series is refused.
+do
+  local spec = { kind = "bars", title = "Recall", label = "Type", value = "Recall", series = "Run",
+    unit = "%", min = "0", max = "100" }
+  local rows = {}
+  for _, t in ipairs({ "Contract", "Corporate record" }) do
+    for k, run in ipairs({ "Run 3", "Arm A", "Arm B" }) do
+      rows[#rows + 1] = { Type = t, Run = run, Recall = tostring(60 + 10 * k) .. "%" }
+    end
+  end
+  local before = #PHONE
+  local wide = CHARTS.render(spec, rows)
+  local phone = PHONE[before + 1].svg
+  for _, svg in ipairs({ wide, phone }) do
+    assert_eq(count(svg, '<text class="cat"'), 2, "one category label per group")
+    assert_eq(count(svg, 'class="bar c1"'), 2, "first series in chart-1")
+    assert_eq(count(svg, 'class="bar c2"'), 2, "second series in chart-2")
+    assert_eq(count(svg, 'class="bar c3"'), 2, "third series in chart-3")
+  end
+  assert(wide:find('<span class="key c3"></span>Arm B', 1, true), "legend names the third series")
+  assert(wide:find('aria-label="Contract · Arm B: 90%"', 1, true), "a grouped mark names its category and series")
+  -- Bars in a group sit SLOT apart; the next group starts lower by the gap.
+  local ys = {}
+  for y in wide:gmatch('<path class="bar c%d" d="M[%d%.]+ ([%d%.]+)') do ys[#ys + 1] = tonumber(y) end
+  assert_eq(#ys, 6, "six bars")
+  assert_eq(ys[2] - ys[1], 28, "bars inside a group are one slot apart")
+  assert(ys[4] - ys[3] > 28, "a new group starts below a gap")
+  rows[#rows + 1] = { Type = "Contract", Run = "Final", Recall = "95%" }
+  local ok, err = pcall(CHARTS.render, spec, rows)
+  assert(not ok and err:find("at most three series", 1, true), "a fourth series is refused")
+end
+
 -- A long reference label beside a line near the left edge stays inside the drawing on phones
 -- and on the wide layout, where it still ends at the line when there is room.
 do
