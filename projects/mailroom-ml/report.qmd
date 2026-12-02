@@ -160,11 +160,7 @@ Training cost on Modal was estimated at about $6.0 for three epochs and $7.79 fo
 
 ## Figures
 
-Figures from the earlier 3-epoch Arm B run: recall by document type, calibration error for each head, accuracy by document length, and subclass accuracy and collapse are charts in the [appendix](appendix.qmd#arm-b-figures). That run's document-type accuracy matches the final run; its calibration and fast-path numbers do not. The other two figures below are still exported images until they are redrawn as charts; on narrow screens, scroll each one sideways to read its labels.
-
-::: {.chart-scroll tabindex="0" role="region" aria-label="Confusion matrix; scroll sideways to see the full chart"}
-![Which type each test-split document was routed to, from the earlier 3-epoch Arm B run.](figures/confusion.svg){.fig fig-alt="Confusion matrix for the 323 test-split documents. Insurance claims and merger agreements are all correct. Contracts 88% correct, mostly misrouted to corporate record. Corporate records 89% correct. Correspondence 95% correct." width="100%"}
-:::
+Figures from the earlier 3-epoch Arm B run: the confusion matrix, recall by document type, calibration error for each head, accuracy by document length, and subclass accuracy and collapse are charts in the [appendix](appendix.qmd#arm-b-figures). That run's document-type accuracy matches the final run; its calibration and fast-path numbers do not. The remaining figure below is still an exported image until it is redrawn as a chart; on narrow screens, scroll it sideways to read its labels.
 
 ::: {.chart-scroll tabindex="0" role="region" aria-label="Accuracy and coverage by confidence; scroll sideways to see the full chart"}
 ![Accuracy of accepted windows against share accepted as the confidence cutoff changes, from the earlier 3-epoch Arm B run.](figures/selective_risk.svg){.fig fig-alt="Line chart over confidence thresholds from 0.60 to 0.90 showing accuracy of accepted windows rising and coverage falling, with a Wilson lower bound. The pick at 0.90 accepts 87% of windows at 99.4% accuracy." width="100%"}

@@ -462,6 +462,44 @@ do
   assert(not ok and err:find("at most three series", 1, true), "a fourth series is refused")
 end
 
+-- Heatmap: a count matrix with row shares, the diagonal outlined, empty cells not focusable,
+-- fill capped at half strength, a phone drawing inside 256 units, and bad specs refused.
+do
+  local cols = "Contract|Corporate record|Merger agreement"
+  local spec = { kind = "heatmap", title = "Confusion", label = "True type", columns = cols,
+    short = "Contract|Corp. record|Merger" }
+  local rows = {
+    { ["True type"] = "Contract", Contract = "53", ["Corporate record"] = "5", ["Merger agreement"] = "2" },
+    { ["True type"] = "Corporate record", Contract = "0", ["Corporate record"] = "42", ["Merger agreement"] = "5" },
+    { ["True type"] = "Merger agreement", Contract = "0", ["Corporate record"] = "0", ["Merger agreement"] = "17" },
+  }
+  local before = #PHONE
+  local wide = CHARTS.render(spec, rows)
+  assert(#PHONE == before + 1, "heatmap ships a phone drawing")
+  local phone = PHONE[#PHONE].svg
+  for _, svg in ipairs({ wide, phone }) do
+    assert_eq(count(svg, '<rect class="cell'), 9, "one cell per count")
+    assert_eq(count(svg, '<rect class="cell diag"'), 3, "diagonal cells outlined")
+    assert_eq(count(svg, 'class="mark"'), 6, "empty cells are not marks")
+    assert_eq(count(svg, '<text class="cell-n zero"'), 3, "empty cells still print 0")
+    assert(svg:find('data-tip-value="5" data-tip-label="Contract → Corporate record, 8% of the row"', 1, true),
+      "a cell names its row, its column and its share of the row")
+    assert(svg:find('>88%</text>', 1, true), "a cell prints its row share")
+    for o in svg:gmatch('fill%-opacity="([%d%.]+)"') do assert(tonumber(o) <= 0.5, "fill at most half strength") end
+  end
+  assert(wide:find('>Corporate record</text>', 1, true) or wide:find('>Corporate</text>', 1, true), "wide headers use full names")
+  assert(phone:find('>Corp.</text>', 1, true), "phone headers use the short names")
+  for x in phone:gmatch('<text class="[^"]*" x="([%d%.%-]+)"') do
+    assert(tonumber(x) >= 0 and tonumber(x) <= 256, "phone heatmap text inside the drawing")
+  end
+  local ok, err = pcall(CHARTS.render, { kind = "heatmap", label = "True type", columns = "Contract" }, rows)
+  assert(not ok and err:find("at least two count columns", 1, true), "one column is refused")
+  ok, err = pcall(CHARTS.render, { kind = "heatmap", label = "True type", columns = cols, short = "A|B" }, rows)
+  assert(not ok and err:find("short must name every column", 1, true), "a short list must cover every column")
+  ok, err = pcall(CHARTS.render, { kind = "heatmap", label = "True type", columns = cols .. "|Missing" }, rows)
+  assert(not ok and err:find("column 'Missing' not found", 1, true), "a missing column is refused")
+end
+
 -- A long reference label beside a line near the left edge stays inside the drawing on phones
 -- and on the wide layout, where it still ends at the line when there is room.
 do

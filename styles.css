@@ -1144,6 +1144,13 @@ a.chip:focus-visible {
 .chart .line.c1 { fill: none; stroke: var(--chart-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .chart .dot { stroke: var(--paper); stroke-width: 2; }
 .chart .dot.c1s { fill: var(--paper); stroke: var(--chart-1); }
+/* Heatmap cells: one hue, deepened by fill-opacity (at most .5, so ink text keeps its contrast);
+   the diagonal is outlined so correct cells never depend on colour. */
+.chart-heatmap .cell { fill: var(--chart-1); }
+.chart-heatmap .cell.diag { stroke: var(--chart-1); stroke-width: 2; }
+.chart text.cell-n { fill: var(--ink); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart text.cell-n.zero { fill: var(--muted); font-weight: 400; }
+.chart text.cell-p { fill: var(--ink); font-size: 12px; font-variant-numeric: tabular-nums; }
 .chart .mark { outline: none; }
 .chart .mark .hit { fill: transparent; }
 .chart .mark:is(:hover, :focus-visible) .hit { fill: color-mix(in srgb, var(--accent) 8%, transparent); }
@@ -1215,6 +1222,9 @@ a.chip:focus-visible {
   .chart-legend .key.c1s { border-color: CanvasText; }
   .chart-legend .key.c2 { box-sizing: border-box; background: Canvas; border: 2px solid CanvasText; }
   .chart-legend .key.c3 { box-sizing: border-box; background: Canvas; border: 2px dashed CanvasText; }
+  .chart-heatmap svg .cell { fill: Canvas; fill-opacity: 1; }
+  .chart-heatmap svg .cell.diag { stroke: CanvasText; stroke-width: 3; }
+  .chart svg :is(text.cell-n, text.cell-p) { fill: CanvasText; }
   .chart svg .line.c1 { stroke: CanvasText; }
 }
 @media print {

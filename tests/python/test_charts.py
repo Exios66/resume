@@ -16,7 +16,7 @@ PAGES = {
     "projects/natd.html": 1,
     "projects/natd/report.html": 1,
     "projects/mailroom-ml/report.html": 1,
-    "projects/mailroom-ml/appendix.html": 4,
+    "projects/mailroom-ml/appendix.html": 5,
     "projects/mailroom-corpus-eda.html": 2,
     "projects/mailroom-corpus-eda/report.html": 3,
     "projects/rvl-cdip-classifier.html": 2,

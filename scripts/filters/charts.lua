@@ -600,8 +600,82 @@ function DRAW.interval(spec, rows)
   return out, bottom + 34, {}, nil
 end
 
+local function split_list(s)
+  local out = {}
+  for part in (s or ""):gmatch("[^|]+") do out[#out + 1] = (part:gsub("^%s+", ""):gsub("%s+$", "")) end
+  return out
+end
+
+--- Draw a matrix of counts: one row per table row (spec.label), one column per name in
+-- spec.columns ("A|B|…"), optionally with shorter phone headers in spec.short. Each cell prints
+-- its count and its share of the row. Fill deepens with that share in one hue, capped at half
+-- strength so ink text keeps its contrast in both themes; cells whose row and column share a
+-- name (the diagonal of a confusion matrix) are outlined, so they never depend on colour.
+-- Empty cells print 0 and are not focus stops. Raises an error for a missing or non-numeric
+-- column, fewer than two columns, or a short list of the wrong length.
+function DRAW.heatmap(spec, rows)
+  column(spec, rows, spec.label)
+  local cols, short = split_list(spec.columns), split_list(spec.short)
+  if #cols < 2 then fail(spec, 'heatmap needs columns="A|B|…" naming at least two count columns') end
+  if #short > 0 and #short ~= #cols then fail(spec, "short must name every column") end
+  local counts = {}
+  for c, name in ipairs(cols) do column(spec, rows, name); counts[c] = values(spec, rows, name) end
+  local narrow = NARROW.stack > 0
+  local width = narrow and NARROW_W or W
+  local gutter = narrow and 0 or 150
+  local cw = (width - gutter - (narrow and 0 or 8)) / #cols
+  local ch = narrow and 40 or 52
+  local head = narrow and 58 or 62
+  local out = { text("axis-note", gutter + (width - gutter) / 2, 14, "middle", spec["column-title"] or "Predicted") }
+  if not narrow then out[#out + 1] = text("axis-note", gutter - 12, head - 10, "end", spec["row-title"] or spec.label) end
+  for c, name in ipairs(cols) do
+    local lines = M.wrap_label((narrow and short[c]) or name, narrow and 9 or 14)
+    for k, l in ipairs(lines) do
+      out[#out + 1] = text("tick", gutter + (c - 0.5) * cw, head - 10 - (#lines - k) * 14, "middle", l)
+    end
+  end
+  local y = head
+  for r, row in ipairs(rows) do
+    local name, total = row[spec.label], 0
+    for c = 1, #cols do total = total + counts[c][r] end
+    out[#out + 1] = row_label(name, y + NARROW.stack + ch / 2, gutter, y)
+    local cy = y + NARROW.stack + ch / 2
+    for c = 1, #cols do
+      local n, x = counts[c][r], gutter + (c - 1) * cw
+      local share = total > 0 and n / total or 0
+      local diag = name == cols[c]
+      local cell = string.format('<rect class="cell%s" x="%s" y="%s" width="%s" height="%s" rx="3" fill="%s" fill-opacity="%s"%s/>',
+        diag and " diag" or "", num(x + 1), num(y + NARROW.stack + 1), num(cw - 2), num(ch - 2), PAINT.c1,
+        n == 0 and "0" or string.format("%.2f", 0.06 + 0.44 * share),
+        diag and (' stroke="' .. PAINT.c1 .. '" stroke-width="2"') or ' stroke="none"')
+      local count = M.fmt(n)
+      if n == 0 then
+        out[#out + 1] = cell .. text("cell-n zero", x + cw / 2, cy + 5, "middle", count)
+      else
+        local pct = string.format("%.0f%%", share * 100)
+        out[#out + 1] = mark(count, name .. " → " .. cols[c] .. ", " .. pct .. " of the row",
+          hit(x + 1, y + NARROW.stack + 1, cw - 2, ch - 2) .. cell
+          .. text("cell-n", x + cw / 2, cy - (narrow and 1 or 3), "middle", count)
+          .. text("cell-p", x + cw / 2, cy + (narrow and 13 or 15), "middle", pct), r)
+      end
+    end
+    y = y + NARROW.stack + ch
+  end
+  return out, y + 8, {}, nil
+end
+
 local function summary(spec, rows)
   if spec.summary then return spec.summary end
+  if spec.kind == "heatmap" then
+    local cols, parts = split_list(spec.columns), {}
+    for _, row in ipairs(rows) do
+      local cells = {}
+      for c, name in ipairs(cols) do cells[c] = row[name] end
+      parts[#parts + 1] = row[spec.label] .. " " .. table.concat(cells, ", ")
+    end
+    return (spec.title or "Chart") .. ": rows are " .. spec.label .. ", columns " .. table.concat(cols, ", ")
+      .. ". " .. table.concat(parts, "; ") .. ". Full values in the table below."
+  end
   if spec.kind == "interval" then
     local parts = {}
     for _, row in ipairs(rows) do

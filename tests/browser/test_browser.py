@@ -397,7 +397,7 @@ def test_search_before_index_load_and_after_failure(site):
 
 # Exported figures still shown as images in sideways-scrolling wrappers on the Mailroom-ML report.
 # Each one rebuilt as a native chart (#124) leaves this list; native charts fit a phone instead.
-MAILROOM_EXPORTED_FIGURES = 2
+MAILROOM_EXPORTED_FIGURES = 1
 
 
 def test_mobile_report_charts_are_scrollable_by_keyboard(site):

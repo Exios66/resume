@@ -105,6 +105,18 @@ Several subclass cells hold only a handful of documents, which limits what the s
 
 These charts come from the earlier 3-epoch Arm B run, `m9a-local-20260927-014429`, not from M9c: they are drawn from its evaluation file in the [source repository](https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/reports/json/eval_m9a-local-20260927-014429.json). Its document-type accuracy matches the final run in the [technical report](report.qmd); its calibration and fast-path numbers do not.
 
+::: {.chart kind="heatmap" title="Which type each test-split document was routed to, earlier 3-epoch Arm B run (323 documents)" label="True type" columns="Contract|Corporate record|Correspondence|Insurance claim|Merger agreement" short="Contract|Corp. record|Corresp.|Claim|Merger" column-title="Predicted type"}
+| True type | Contract | Corporate record | Correspondence | Insurance claim | Merger agreement |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Contract | 53 | 5 | 1 | 0 | 1 |
+| Corporate record | 0 | 42 | 5 | 0 | 0 |
+| Correspondence | 3 | 1 | 81 | 0 | 0 |
+| Insurance claim | 0 | 0 | 0 | 114 | 0 |
+| Merger agreement | 0 | 0 | 0 | 0 | 17 |
+:::
+
+Shading is each cell's share of its row; outlined cells are correct. Five contracts went to corporate record and five corporate records to correspondence; insurance claims and merger agreements were all routed correctly.
+
 ::: {.chart kind="bars" title="Recall by document type for Run 3, Arm A and Arm B (test split, 323 documents)" label="Type" value="Recall" series="Run" unit="%" decimals="1" min="0" max="100"}
 | Type | Run | Correct | Documents | Recall |
 | --- | --- | ---: | ---: | ---: |
