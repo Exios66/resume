@@ -1,6 +1,6 @@
 ---
 pagetitle: "Mailroom-ML: appendix — Jack J. Burleson"
-description: "Supporting tables for the Mailroom-ML M9c release: evaluation protocol, release gates, per-head results, cohorts and selective-risk checks."
+description: "Supporting tables for the Mailroom-ML M9c release: evaluation protocol, release gates, per-head results, cohorts and selective-risk checks, plus charts from the earlier Arm B run."
 image: https://exios66.github.io/resume/assets/og/mailroom-ml.png
 image-alt: "Mailroom-ML project motif"
 ---
@@ -14,9 +14,9 @@ image-alt: "Mailroom-ML project motif"
 
 # Mailroom-ML: appendix {.page-title}
 
-[M9c supporting tables · evaluation protocol, gates, per-head results]{.kicker}
+[M9c supporting tables · evaluation protocol, gates, per-head results · Arm B figures]{.kicker}
 
-These tables support the [Mailroom-ML case study](../mailroom-ml.qmd). Every number below comes from the held-out test report for run `m9c-20261014-113614`, or from the trainer configuration recorded in it. They are copied, not re-run here.
+These tables support the [Mailroom-ML case study](../mailroom-ml.qmd). Every number below, except the Arm B figures near the end, comes from the held-out test report for run `m9c-20261014-113614`, or from the trainer configuration recorded in it. They are copied, not re-run here.
 
 ## Evaluation protocol
 
@@ -100,6 +100,54 @@ The global selective-risk sweep reports its error budget as met at a 0.94 thresh
 | Merger agreement | 17 |
 
 Several subclass cells hold only a handful of documents, which limits what the subclass numbers can show.
+
+## Figures from the Arm B run {#arm-b-figures}
+
+These charts come from the earlier 3-epoch Arm B run, `m9a-local-20260927-014429`, not from M9c: they are drawn from its evaluation file in the [source repository](https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/reports/json/eval_m9a-local-20260927-014429.json). Its document-type accuracy matches the final run in the [technical report](report.qmd); its calibration and fast-path numbers do not.
+
+::: {.chart kind="bars" title="Recall by document type for Run 3, Arm A and Arm B (test split, 323 documents)" label="Type" value="Recall" series="Run" unit="%" decimals="1" min="0" max="100"}
+| Type | Run | Correct | Documents | Recall |
+| --- | --- | ---: | ---: | ---: |
+| Contract | Run 3 | 50 | 60 | 83.3% |
+| Contract | Arm A | 41 | 60 | 68.3% |
+| Contract | Arm B | 53 | 60 | 88.3% |
+| Corporate record | Run 3 | 27 | 47 | 57.4% |
+| Corporate record | Arm A | 38 | 47 | 80.9% |
+| Corporate record | Arm B | 42 | 47 | 89.4% |
+| Correspondence | Run 3 | 81 | 85 | 95.3% |
+| Correspondence | Arm A | 75 | 85 | 88.2% |
+| Correspondence | Arm B | 81 | 85 | 95.3% |
+| Insurance claim | Run 3 | 114 | 114 | 100.0% |
+| Insurance claim | Arm A | 108 | 114 | 94.7% |
+| Insurance claim | Arm B | 114 | 114 | 100.0% |
+| Merger agreement | Run 3 | 17 | 17 | 100.0% |
+| Merger agreement | Arm A | 17 | 17 | 100.0% |
+| Merger agreement | Arm B | 17 | 17 | 100.0% |
+:::
+
+::: {.chart kind="bars" title="Calibration error for each head, earlier 3-epoch Arm B run (expected calibration error, lower is better)" label="Head" value="ECE" min="0" max="0.15" decimals="4" ref="0.05" ref-label="exclusion threshold 0.05"}
+| Head | ECE |
+| --- | ---: |
+| Document type | 0.0200 |
+| Contract | 0.0327 |
+| Corporate record | 0.0710 |
+| Correspondence | 0.1384 |
+| Insurance claim | 0.0025 |
+| Merger agreement | 0.1083 |
+:::
+
+Correspondence, merger agreement and corporate record sit above the 0.05 line. Across all 541 windows, the Arm B run's window ECE is 0.0259.
+
+::: {.chart kind="bars" title="Document-type accuracy by number of 8,192-token windows, earlier 3-epoch Arm B run (test split)" label="Length" value="Accuracy" unit="%" decimals="1" min="0" max="100"}
+| Length | Documents | Correct | Accuracy |
+| --- | ---: | ---: | ---: |
+| 1 window | 274 | 260 | 94.9% |
+| 2–3 windows | 25 | 23 | 92.0% |
+| 4–8 windows | 9 | 9 | 100.0% |
+| 9+ windows | 15 | 15 | 100.0% |
+:::
+
+The two longest groups hold only 24 documents between them, so their 100% says little.
 
 ## Sources
 

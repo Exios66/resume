@@ -12,7 +12,7 @@ PAGE_TYPES = {
     "projects index": (24305, 26000),
     "case study": (19711, 20000),
     "technical report": (19143, 22000),
-    "appendix": (11006, 13000),
+    "appendix": (12980, 24000),
     "other page": (11714, 15000),
 }
 SHARED = {

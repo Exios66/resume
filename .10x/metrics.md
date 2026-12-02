@@ -96,7 +96,7 @@ them. `tests/python/test_page_budget.py` and `kpi.py` both import `scripts/hillc
 | Projects index | `projects/index.html` | 24,305 | 26,000 | 7% | yellow (≥90%) |
 | Case study | `projects/mapreduce-reloaded.html` | 19,711 | 20,000 | 1% | red (≥95%) |
 | Technical report | `projects/natd/report.html` | 19,143 | 22,000 | 13% | ok |
-| Appendix | `projects/langtons-ant/appendix.html` | 11,006 | 13,000 | 15% | ok |
+| Appendix | `projects/mailroom-ml/appendix.html` | 12,980 | 24,000 | 46% | ok |
 | Other page | `resume.html` | 11,714 | 15,000 | 22% | ok |
 | Shared stylesheet | `styles.css` | 18,673 | 20,000 | 7% | yellow |
 | Shared script | `assets/js/site.js` | 7,946 | 9,000 | 12% | ok |
@@ -105,7 +105,10 @@ The case-study budget was raised from 19,000 to 19,500 on 19 November 2026 becau
 script lands on every page and MapReduce was already within 20 bytes of the old ceiling. Phone-width chart
 drawings (25 November 2026) put that page at 19,711, so the budget is 20,000. The second drawing is the phone
 chart itself, not decorative CSS. Raising a budget is a deliberate decision that belongs in the pull request,
-with the reason and the new measurement. Do not trim meaningful content only to pass the gate. Prefer cutting
+with the reason and the new measurement. The appendix budget was raised from 13,000 to 24,000 on 2 December 2026
+(owner decision, #124): the six Mailroom-ML figures become native charts, which would have put the technical report
+past its 22,000 budget, so they move to the Mailroom-ML appendix as each is redrawn (12,980 with three of the six charts; the report
+fell from 20,282 to 15,431 while it still shows the other three exported figures). Do not trim meaningful content only to pass the gate. Prefer cutting
 decorative CSS/JS before raising budgets again.
 
 ## Judged indicators (a person or a reviewing agent scores these; a script cannot)

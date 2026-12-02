@@ -160,61 +160,15 @@ Training cost on Modal was estimated at about $6.0 for three epochs and $7.79 fo
 
 ## Figures
 
-All six figures come from the earlier 3-epoch Arm B run. Its document-type accuracy matches the final run, but its calibration and fast-path numbers do not.
-
-On narrow screens, scroll each chart sideways to read its labels.
+Figures from the earlier 3-epoch Arm B run: recall by document type, calibration error for each head and accuracy by document length are charts in the [appendix](appendix.qmd#arm-b-figures). That run's document-type accuracy matches the final run; its calibration and fast-path numbers do not. The other three figures below are still exported images until they are redrawn as charts; on narrow screens, scroll each one sideways to read its labels.
 
 ::: {.chart-scroll tabindex="0" role="region" aria-label="Confusion matrix; scroll sideways to see the full chart"}
 ![Which type each test-split document was routed to, from the earlier 3-epoch Arm B run.](figures/confusion.svg){.fig fig-alt="Confusion matrix for the 323 test-split documents. Insurance claims and merger agreements are all correct. Contracts 88% correct, mostly misrouted to corporate record. Corporate records 89% correct. Correspondence 95% correct." width="100%"}
 :::
 
-::: {.chart kind="bars" title="Recall by document type for Run 3, Arm A and Arm B (test split, 323 documents)" label="Type" value="Recall" series="Run" unit="%" decimals="1" min="0" max="100"}
-| Type | Run | Correct | Documents | Recall |
-| --- | --- | ---: | ---: | ---: |
-| Contract | Run 3 | 50 | 60 | 83.3% |
-| Contract | Arm A | 41 | 60 | 68.3% |
-| Contract | Arm B | 53 | 60 | 88.3% |
-| Corporate record | Run 3 | 27 | 47 | 57.4% |
-| Corporate record | Arm A | 38 | 47 | 80.9% |
-| Corporate record | Arm B | 42 | 47 | 89.4% |
-| Correspondence | Run 3 | 81 | 85 | 95.3% |
-| Correspondence | Arm A | 75 | 85 | 88.2% |
-| Correspondence | Arm B | 81 | 85 | 95.3% |
-| Insurance claim | Run 3 | 114 | 114 | 100.0% |
-| Insurance claim | Arm A | 108 | 114 | 94.7% |
-| Insurance claim | Arm B | 114 | 114 | 100.0% |
-| Merger agreement | Run 3 | 17 | 17 | 100.0% |
-| Merger agreement | Arm A | 17 | 17 | 100.0% |
-| Merger agreement | Arm B | 17 | 17 | 100.0% |
-:::
-
-::: {.chart kind="bars" title="Calibration error for each head, earlier 3-epoch Arm B run (expected calibration error, lower is better)" label="Head" value="ECE" min="0" max="0.15" decimals="4" ref="0.05" ref-label="exclusion threshold 0.05"}
-| Head | ECE |
-| --- | ---: |
-| Document type | 0.0200 |
-| Contract | 0.0327 |
-| Corporate record | 0.0710 |
-| Correspondence | 0.1384 |
-| Insurance claim | 0.0025 |
-| Merger agreement | 0.1083 |
-:::
-
-Correspondence, merger agreement and corporate record sit above the 0.05 line. Across all 541 windows, the Arm B run's window ECE is 0.0259.
-
 ::: {.chart-scroll tabindex="0" role="region" aria-label="Accuracy and coverage by confidence; scroll sideways to see the full chart"}
 ![Accuracy of accepted windows against share accepted as the confidence cutoff changes, from the earlier 3-epoch Arm B run.](figures/selective_risk.svg){.fig fig-alt="Line chart over confidence thresholds from 0.60 to 0.90 showing accuracy of accepted windows rising and coverage falling, with a Wilson lower bound. The pick at 0.90 accepts 87% of windows at 99.4% accuracy." width="100%"}
 :::
-
-::: {.chart kind="bars" title="Document-type accuracy by number of 8,192-token windows, earlier 3-epoch Arm B run (test split)" label="Length" value="Accuracy" unit="%" decimals="1" min="0" max="100"}
-| Length | Documents | Correct | Accuracy |
-| --- | ---: | ---: | ---: |
-| 1 window | 274 | 260 | 94.9% |
-| 2–3 windows | 25 | 23 | 92.0% |
-| 4–8 windows | 9 | 9 | 100.0% |
-| 9+ windows | 15 | 15 | 100.0% |
-:::
-
-The two longest groups hold only 24 documents between them, so their 100% says little.
 
 ::: {.chart-scroll tabindex="0" role="region" aria-label="Subclass accuracy and collapse; scroll sideways to see the full chart"}
 ![Subclass accuracy and the collapse signal for each head, from the earlier 3-epoch Arm B run.](figures/subclass_collapse.svg){.fig fig-alt="Bar chart per document type with subclass accuracy and the share of predictions on one subclass, plus a 0.75 gate line. Contract subclass accuracy is 0.04 and corporate record 0.45; insurance claim is 0.99." width="100%"}
