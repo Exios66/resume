@@ -147,7 +147,7 @@ ul.task-list li input[type="checkbox"] {
 <p><span class="stat-value">Public data only</span> <span class="stat-label">the dataset was built from public sources; no partner data is involved</span></p>
 </div>
 <div class="stat">
-<p><span class="stat-value">Dec 2026</span> <span class="stat-label">expected completion; results are not public yet</span></p>
+<p><span class="stat-value">$0.83</span> <span class="stat-label">billed to sort 1,000 documents with the production sorter model, against $5.02 for Haiku 5.5</span></p>
 </div>
 </div>
 <h2 id="the-problem">The problem</h2>
@@ -219,8 +219,61 @@ into as of [DATE] by and between Example Software Corp.
 1. Grant of License. Licensor grants Licensee a non-exclusive,
 non-transferable license to use the Software during the Term.</code></pre>
 </div>
+<h2 id="what-sorting-costs">What sorting costs</h2>
+<p>The first step of the pipeline sorts each document into one of five classes, and a document the sorter is unsure about goes to a person. In the project’s <a href="https://github.com/Exios66/local-mailroom-sandbox">sandbox⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> I ran four sorters over the same 1,000 labelled documents. For each I recorded the bill, the accuracy, and how many documents it sent to a person at its confidence cutoffs. Two are LLM sorters running the pipeline’s own sorting prompt: Haiku 5.5, and qwen3.7-flash, the model the staging pipeline uses. Two are decision models answering a fixed question set: jev-1.14 and Luna.</p>
+<figure class="chart chart-bars"><figcaption class="chart-title" id="chart-evidence-1-title" tabindex="-1">Billed cost to sort 1,000 documents (US dollars)</figcaption><div class="chart-body" tabindex="0" role="group" aria-label="Billed cost to sort 1,000 documents (US dollars), scrollable"><svg translate="no" viewbox="0 0 640 198" width="640" height="198" role="group" aria-label="Billed cost for the same 1,000 documents: Haiku 5.5 $5.02, Luna $1.25, qwen3.7-flash $0.83, jev-1.14 $0.52 at list price. Accuracy, review and misroutes are in the table below."><line class="grid" x1="190" y1="10" x2="190" y2="170" fill="none" stroke="#e2e8eb"></line><text class="tick" x="190" y="188" text-anchor="middle">0</text><line class="grid" x1="321.3" y1="10" x2="321.3" y2="170" fill="none" stroke="#e2e8eb"></line><text class="tick" x="321.3" y="188" text-anchor="middle">2</text><line class="grid" x1="452.7" y1="10" x2="452.7" y2="170" fill="none" stroke="#e2e8eb"></line><text class="tick" x="452.7" y="188" text-anchor="middle">4</text><line class="grid" x1="584" y1="10" x2="584" y2="170" fill="none" stroke="#e2e8eb"></line><text class="tick" x="584" y="188" text-anchor="middle">6</text><g class="mark" tabindex="0" role="img" aria-label="Haiku 5.5 (LLM sorter): 5.02" data-tip-value="5.02" data-tip-label="Haiku 5.5 (LLM sorter)" data-source-row="1"><rect class="hit" x="-5" y="10" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="34.5" text-anchor="end">Haiku 5.5 (LLM sorter)</text><path class="bar c1" d="M190 20 H515.6 Q519.6 20 519.6 24 V36 Q519.6 40 515.6 40 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="525.6" y="34.5" text-anchor="start">5.02</text></g><g class="mark" tabindex="0" role="img" aria-label="Luna (decision model): 1.25" data-tip-value="1.25" data-tip-label="Luna (decision model)" data-source-row="2"><rect class="hit" x="-5" y="50" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="74.5" text-anchor="end">Luna (decision model)</text><path class="bar c1" d="M190 60 H268.1 Q272.1 60 272.1 64 V76 Q272.1 80 268.1 80 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="278.1" y="74.5" text-anchor="start">1.25</text></g><g class="mark" tabindex="0" role="img" aria-label="qwen3.7-flash (LLM sorter): 0.83" data-tip-value="0.83" data-tip-label="qwen3.7-flash (LLM sorter)" data-source-row="3"><rect class="hit" x="-5" y="90" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="114.5" text-anchor="end">qwen3.7-flash (LLM sorter)</text><path class="bar c1" d="M190 100 H240.5 Q244.5 100 244.5 104 V116 Q244.5 120 240.5 120 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="250.5" y="114.5" text-anchor="start">0.83</text></g><g class="mark" tabindex="0" role="img" aria-label="jev-1.14 (decision model), list price: 0.52" data-tip-value="0.52" data-tip-label="jev-1.14 (decision model), list price" data-source-row="4"><rect class="hit" x="-5" y="130" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="147" text-anchor="end">jev-1.14 (decision model),</text><text class="cat" x="178" y="162" text-anchor="end">list price</text><path class="bar c1" d="M190 140 H220.1 Q224.1 140 224.1 144 V156 Q224.1 160 220.1 160 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="230.1" y="154.5" text-anchor="start">0.52</text></g></svg></div><template class="chart-narrow"><svg translate="no" class="chart-narrow" viewbox="0 0 256 270" width="256" height="270" role="group" aria-label="Billed cost for the same 1,000 documents: Haiku 5.5 $5.02, Luna $1.25, qwen3.7-flash $0.83, jev-1.14 $0.52 at list price. Accuracy, review and misroutes are in the table below."><line class="grid" x1="14" y1="10" x2="14" y2="242" fill="none" stroke="#e2e8eb"></line><text class="tick" x="14" y="260" text-anchor="middle">0</text><line class="grid" x1="80" y1="10" x2="80" y2="242" fill="none" stroke="#e2e8eb"></line><text class="tick" x="80" y="260" text-anchor="middle">2</text><line class="grid" x1="146" y1="10" x2="146" y2="242" fill="none" stroke="#e2e8eb"></line><text class="tick" x="146" y="260" text-anchor="middle">4</text><line class="grid" x1="212" y1="10" x2="212" y2="242" fill="none" stroke="#e2e8eb"></line><text class="tick" x="212" y="260" text-anchor="middle">6</text><g class="mark" tabindex="0" role="img" aria-label="Haiku 5.5 (LLM sorter): 5.02" data-tip-value="5.02" data-tip-label="Haiku 5.5 (LLM sorter)" data-source-row="1"><rect class="hit" x="-5" y="10" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="23" text-anchor="start">Haiku 5.5 (LLM sorter)</text><path class="bar c1" d="M14 38 H176 Q180 38 180 42 V54 Q180 58 176 58 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="186" y="53" text-anchor="start">5.02</text></g><g class="mark" tabindex="0" role="img" aria-label="Luna (decision model): 1.25" data-tip-value="1.25" data-tip-label="Luna (decision model)" data-source-row="2"><rect class="hit" x="-5" y="68" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="81" text-anchor="start">Luna (decision model)</text><path class="bar c1" d="M14 96 H51 Q55 96 55 100 V112 Q55 116 51 116 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="61" y="111" text-anchor="start">1.25</text></g><g class="mark" tabindex="0" role="img" aria-label="qwen3.7-flash (LLM sorter): 0.83" data-tip-value="0.83" data-tip-label="qwen3.7-flash (LLM sorter)" data-source-row="3"><rect class="hit" x="-5" y="126" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="139" text-anchor="start">qwen3.7-flash (LLM sorter)</text><path class="bar c1" d="M14 154 H37 Q41 154 41 158 V170 Q41 174 37 174 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="47" y="169" text-anchor="start">0.83</text></g><g class="mark" tabindex="0" role="img" aria-label="jev-1.14 (decision model), list price: 0.52" data-tip-value="0.52" data-tip-label="jev-1.14 (decision model), list price" data-source-row="4"><rect class="hit" x="-5" y="184" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="197" text-anchor="start">jev-1.14 (decision model), list…</text><path class="bar c1" d="M14 212 H27 Q31 212 31 216 V228 Q31 232 27 232 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="37" y="227" text-anchor="start">0.52</text></g></svg></template><p class="chart-tools"><a href="#chart-evidence-1-data" aria-label="View exact values for Billed cost to sort 1,000 documents (US dollars)">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
+<table id="chart-evidence-1-data" class="chart-source caption-top stack" tabindex="-1" aria-labelledby="chart-evidence-1-title" role="table">
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Sorter</th>
+<th style="text-align: right;" role="columnheader">Billed per 1,000 documents ($)</th>
+<th style="text-align: right;" role="columnheader">Class accuracy</th>
+<th style="text-align: right;" role="columnheader">Sent to a person</th>
+<th style="text-align: right;" role="columnheader">Misroutes</th>
+<th style="text-align: right;" role="columnheader">Estimated review hours</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Sorter">Haiku 5.5 (LLM sorter)</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Billed per 1,000 documents ($)">5.02</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Class accuracy">98.3%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Sent to a person">593</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Misroutes">0</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Estimated review hours">151.1</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Sorter">Luna (decision model)</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Billed per 1,000 documents ($)">1.25</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Class accuracy">99.8%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Sent to a person">65</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Misroutes">1</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Estimated review hours">20.3</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Sorter">qwen3.7-flash (LLM sorter)</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Billed per 1,000 documents ($)">0.83</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Class accuracy">99.8%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Sent to a person">7</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Misroutes">2</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Estimated review hours">3.9</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Sorter">jev-1.14 (decision model), list price</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Billed per 1,000 documents ($)">0.52</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Class accuracy">98.7%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Sent to a person">26</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Misroutes">2</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Estimated review hours">6.4</td>
+</tr>
+</tbody>
+</table>
+<p class="chart-return"><a href="#chart-evidence-1-title" aria-label="Return to chart: Billed cost to sort 1,000 documents (US dollars)">Return to chart</a></p>
+<p>The production model costs a sixth of Haiku’s bill and is more accurate on the same documents: 99.8% against 98.3% class accuracy, a gain of 1.5 points (95% interval 0.7 to 2.3). At the pipeline’s confidence cutoffs it sent 7 documents to a person, where Haiku sent 593. The cheaper model is not free of risk. It let 2 wrong classes through without review, where Haiku let none, and its confidence separates right answers from wrong ones less well (AUROC 0.76 against 0.97). The cutoffs were also set for qwen3.7-flash, not Haiku, so part of Haiku’s 59% review rate is a cutoff that was never fitted to it.</p>
+<p>The two decision models sit between them. Luna was billed $1.25 and matched qwen3.7-flash’s class accuracy. jev-1.14 was the cheapest at $0.52, but that is its list price, because the provider did not report a billed cost. It also refused one 616,016-character contract that was longer than its context window.</p>
+<p>Numbers come from the comparison report at <a href="https://github.com/Exios66/local-mailroom-sandbox/blob/b878486f58d1b3581505b7a9f73b969e9736ffde/reports/campaigns/rb1/rb1-cmp1000-sorter-vs-decision/analysis/rb1-cmp1000-full-all-arms.comparison.md"><code translate="no">b878486</code>⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, filed on 2 December 2026 in <a href="https://github.com/Exios66/local-mailroom-sandbox/pull/596">pull request #596⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, which was still open. Review hours use assumed minutes per review from the sandbox’s cost file, not timed reviews. 483 of the 1,000 documents had been read during earlier prompt work, which the report breaks out separately.</p>
 <h2 id="results-and-links">Results and links</h2>
-<p>Measured results from the capstone are not public while the project is running (expected completion December 2026), so I am not publishing numbers here. The classifier work that feeds it is public and fully reported:</p>
+<p>The capstone’s own results stay private until it finishes (expected December 2026). The sorter comparison above and the classifier work that feeds the pipeline are public:</p>
 <ul>
 <li><a href="../projects/mailroom-ml.html"><span translate="no">Mailroom-ML</span></a>: the ModernBERT classifier, its calibration and its routing gate. The full numbers are in its <a href="../projects/mailroom-ml/report.html">technical report</a>.</li>
 <li><a href="../projects/mailroom-reloaded.html"><span translate="no">Mailroom Reloaded</span></a>: a related pipeline that uses that classifier as its first stage.</li>

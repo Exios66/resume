@@ -34,7 +34,7 @@ One LangGraph pipeline for document routing, prompt experiments, deterministic s
 [Public data only]{.stat-value} [the dataset was built from public sources; no partner data is involved]{.stat-label}
 :::
 ::: {.stat}
-[Dec 2026]{.stat-value} [expected completion; results are not public yet]{.stat-label}
+[$0.83]{.stat-value} [billed to sort 1,000 documents with the production sorter model, against $5.02 for Haiku 5.5]{.stat-label}
 :::
 :::
 
@@ -130,9 +130,28 @@ non-transferable license to use the Software during the Term.
 ```
 :::
 
+## What sorting costs
+
+The first step of the pipeline sorts each document into one of five classes, and a document the sorter is unsure about goes to a person. In the project's [sandbox](https://github.com/Exios66/local-mailroom-sandbox) I ran four sorters over the same 1,000 labelled documents. For each I recorded the bill, the accuracy, and how many documents it sent to a person at its confidence cutoffs. Two are LLM sorters running the pipeline's own sorting prompt: Haiku 5.5, and qwen3.7-flash, the model the staging pipeline uses. Two are decision models answering a fixed question set: jev-1.14 and Luna.
+
+::: {.chart kind="bars" title="Billed cost to sort 1,000 documents (US dollars)" label="Sorter" value="Billed per 1,000 documents ($)" min="0" max="6" summary="Billed cost for the same 1,000 documents: Haiku 5.5 $5.02, Luna $1.25, qwen3.7-flash $0.83, jev-1.14 $0.52 at list price. Accuracy, review and misroutes are in the table below."}
+| Sorter | Billed per 1,000 documents ($) | Class accuracy | Sent to a person | Misroutes | Estimated review hours |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Haiku 5.5 (LLM sorter) | 5.02 | 98.3% | 593 | 0 | 151.1 |
+| Luna (decision model) | 1.25 | 99.8% | 65 | 1 | 20.3 |
+| qwen3.7-flash (LLM sorter) | 0.83 | 99.8% | 7 | 2 | 3.9 |
+| jev-1.14 (decision model), list price | 0.52 | 98.7% | 26 | 2 | 6.4 |
+:::
+
+The production model costs a sixth of Haiku's bill and is more accurate on the same documents: 99.8% against 98.3% class accuracy, a gain of 1.5 points (95% interval 0.7 to 2.3). At the pipeline's confidence cutoffs it sent 7 documents to a person, where Haiku sent 593. The cheaper model is not free of risk. It let 2 wrong classes through without review, where Haiku let none, and its confidence separates right answers from wrong ones less well (AUROC 0.76 against 0.97). The cutoffs were also set for qwen3.7-flash, not Haiku, so part of Haiku's 59% review rate is a cutoff that was never fitted to it.
+
+The two decision models sit between them. Luna was billed $1.25 and matched qwen3.7-flash's class accuracy. jev-1.14 was the cheapest at $0.52, but that is its list price, because the provider did not report a billed cost. It also refused one 616,016-character contract that was longer than its context window.
+
+Numbers come from the comparison report at [`b878486`](https://github.com/Exios66/local-mailroom-sandbox/blob/b878486f58d1b3581505b7a9f73b969e9736ffde/reports/campaigns/rb1/rb1-cmp1000-sorter-vs-decision/analysis/rb1-cmp1000-full-all-arms.comparison.md), filed on 2 December 2026 in [pull request #596](https://github.com/Exios66/local-mailroom-sandbox/pull/596), which was still open. Review hours use assumed minutes per review from the sandbox's cost file, not timed reviews. 483 of the 1,000 documents had been read during earlier prompt work, which the report breaks out separately.
+
 ## Results and links
 
-Measured results from the capstone are not public while the project is running (expected completion December 2026), so I am not publishing numbers here. The classifier work that feeds it is public and fully reported:
+The capstone's own results stay private until it finishes (expected December 2026). The sorter comparison above and the classifier work that feeds the pipeline are public:
 
 - [Mailroom-ML](mailroom-ml.qmd): the ModernBERT classifier, its calibration and its routing gate. The full numbers are in its [technical report](mailroom-ml/report.qmd).
 - [Mailroom Reloaded](mailroom-reloaded.qmd): a related pipeline that uses that classifier as its first stage.
