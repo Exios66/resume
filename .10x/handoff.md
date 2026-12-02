@@ -1,5 +1,9 @@
 # Handoff
 
+## Next: Mailroom-ML native charts (2026-12-02)
+
+Owner approved the design: six Mailroom-ML report figures become native charts; new `heatmap` and `line` kinds (ADR-002). Waiting for owner review of the spec before implementation. Then follow the task order in `.10x/decisions/engineering-manager/mailroom-ml-native-charts.md`, one hill-climb experiment per chart. Exact data: clone `LLM-Mailroom-Services/mailroom-ml` (public, read-only) and use `reports/json/eval_m9a-local-20260927-014429.json` at `01c2272`. No pink; owner before/after sheet before merge.
+
 Read `AGENTS.md`, `.github/BUILDING.md`, `scripts/hillclimb/README.md`, this file, `.10x/status.md`, and the live issue before editing. Run `bash scripts/setup-agent.sh` once per worktree and source `.autoresearch-tools/env.sh` in every render/audit shell. Doctor must end with `All tools present.`
 
 ## Current state (2026-11-28)
