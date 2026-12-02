@@ -84,13 +84,19 @@ Concentration: Neuroscience. **GPA: 3.93**
 
 ::: {.entry}
 ::: {.entry-head}
-[**Meijer Distribution — Logistics Coordinator** [Pleasant Prairie, WI]{.sub}]{.head-main} [Jul 2020 – Aug 2025]{.date}
+[**Meijer Distribution — Logistics Coordinator** [Pleasant Prairie, WI]{.sub}]{.head-main} [Jul 2023 – Aug 2025]{.date}
 :::
 
 - Optimized loading procedures and workflows, cutting required loading hours per truck by 23% year over year.
-- Promoted from Retail Loader to Logistics Coordinator for reliable quality assurance and process documentation.
+- Promoted from Retail Loader for reliable quality assurance and process documentation.
 - Owned quality-assurance data for 64 daily deliveries across a Midwest regional network, holding error rates below 1% through root-cause investigation and process refinement.
 - Partnered with warehouse and transportation teams to resolve logistics exceptions before shipment.
+:::
+
+::: {.entry}
+::: {.entry-head}
+[**Meijer Distribution — Retail Loader** [Pleasant Prairie, WI]{.sub}]{.head-main} [Jul 2020 – Jul 2023]{.date}
+:::
 :::
 
 ## Projects {.print-new-page}

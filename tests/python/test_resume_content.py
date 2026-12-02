@@ -112,7 +112,8 @@ class ResumeContentTests(unittest.TestCase):
         expected = (
             ("UW–Madison Recreation & Wellbeing — Building Services", "Jun 2026 – Present"),
             ("UW–Parkside — Undergrad Researcher, Cognitive Neuroscience Lab", "Jun 2024 – Aug 2025"),
-            ("Meijer Distribution — Logistics Coordinator", "Jul 2020 – Aug 2025"),
+            ("Meijer Distribution — Logistics Coordinator", "Jul 2023 – Aug 2025"),
+            ("Meijer Distribution — Retail Loader", "Jul 2020 – Jul 2023"),
         )
         self.assertEqual(len(entries), len(expected))
         for entry, (role, date) in zip(entries, expected):
@@ -122,17 +123,18 @@ class ResumeContentTests(unittest.TestCase):
                 self.assertEqual(self.parser.text(self.one(children, tag="strong")), role)
                 self.assertEqual(self.parser.text(self.one(children, class_name="date")), date)
         self.assertIn("Dr. Melissa Gregg", self.parser.text(entries[1]))
-        meijer = self.parser.text(entries[-1])
-        self.assertIn("64 daily deliveries", meijer)
-        self.assertIn("below 1% through root-cause investigation", meijer)
-        self.assertIn("loading hours per truck by 23% year over year", meijer)
-        self.assertNotIn("trailers", meijer)
+        coordinator, loader = self.parser.text(entries[-2]), self.parser.text(entries[-1])
+        self.assertIn("64 daily deliveries", coordinator)
+        self.assertIn("below 1% through root-cause investigation", coordinator)
+        self.assertIn("loading hours per truck by 23% year over year", coordinator)
+        for meijer in (coordinator, loader):
+            self.assertNotIn("trailers", meijer)
 
     def test_dates_sit_outside_the_title_box_so_they_stay_on_the_first_line(self):
         heads = [attrs for tag, attrs, _ in self.parser.elements
                  if "entry-head" in checks.classes(attrs)
                  and any("date" in checks.classes(a) for _, a in self.parser.children(attrs))]
-        self.assertEqual(len(heads), 5)
+        self.assertEqual(len(heads), 6)
         for head in heads:
             children = self.parser.children(head)
             main = self.one(children, class_name="head-main")
@@ -213,7 +215,7 @@ class ResumeContentTests(unittest.TestCase):
         page = self.one([(tag, attrs) for tag, attrs, _ in self.parser.elements], class_name="page")
         text = normalize(self.parser.text(page))
         for stale in (r"\b(?:10|ten|7|seven) Python packages\b", r"\b99\.4%",
-                      r"\bJan 2026 – Present\b", r"\bJul 2020 – Dec 2025\b", r"Avis Budget Group"):
+                      r"\bJan 2026 – Present\b", r"\bJul 2020 – Dec 2025\b", r"\bJul 2020 – Aug 2025\b", r"Avis Budget Group"):
             with self.subTest(stale=stale):
                 self.assertNotRegex(text, stale)
         self.assertFalse([attrs for tag, attrs, _ in self.parser.elements

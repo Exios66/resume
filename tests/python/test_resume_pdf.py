@@ -65,7 +65,8 @@ class ResumePdfLayout(unittest.TestCase):
         first = self.pages[0]
         for text in ("GPA: 3.85", "GPA: 3.93", "300 lab hours", "neuroethics, and pre-law",
                      "Building Services", "Undergrad Researcher", "Meijer Distribution",
-                     "64 daily deliveries", "resolve logistics exceptions before shipment"):
+                     "64 daily deliveries", "resolve logistics exceptions before shipment",
+                     "Retail Loader", "loading hours per truck by 23%"):
             with self.subTest(text=text):
                 self.assertIn(squash(text), first)
                 self.assertNotIn(squash(text), self.pages[1])

@@ -32,7 +32,7 @@ MapReduce sits in the **red** case-study weight band (19,711 / 20,000) after the
 
 Per-project Open Graph cards shipped in hill-climb run 73 (`e128dee`): `projects_without_own_social_card=0`. Owner contact-sheet signoff is **L3**; do not invent display titles (#121).
 
-Résumé employment was not edited. The résumé regression forbids returning `Jan 2026 – Present` and `Avis Budget Group`. #71 stays open until the owner chooses the wording and the regression is updated with it.
+Résumé employment, 2026-12-02: the owner split Meijer into Retail Loader (Jul 2020 – Jul 2023) and Logistics Coordinator (Jul 2023 – Aug 2025). The regression still forbids `Jan 2026 – Present` and `Avis Budget Group`; #71 stays open until the owner decides on the Wisconsin Union and Avis/Budget roles.
 
 `.github/BUILDING.md` no longer claims invisible HTML TODOs in the sources; those comments are gone and open gaps stay on the issues.
 
