@@ -10,9 +10,7 @@ Built
 Deviations from plan
 - Spec said "no new colours": three-series charts needed a validated third colour (chart-3).
 - Owner moved the charts to the appendix for page weight; appendix budget 13,000 -> 24,000 (`.10x/metrics.md`).
-- Case study keeps `confusion.svg` and `subclass_collapse.svg` (it shows them); not in scope.
+- Run 202 (owner request): the case study shows the same native confusion matrix and subclass collapse; the exported SVGs are deleted.
 
 Tech debt / follow-ups
 - Line-chart tooltip sits above the plot and briefly covers the title/legend while a stop is focused.
-- Case study still shows two exported figures (white plate in dark, no values for assistive tech).
-- Case study text says the Arm B chart directories are not in the source tree; at 01c2272 `reports/charts/m9a-local-20260927-014429/` exists.
