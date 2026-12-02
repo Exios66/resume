@@ -489,8 +489,8 @@ def prune_sprite_pages():
 PROTECTED_NAMES = (
     "Jack J. Burleson", "AeroGlobe", "Digital-Mailroom", "MORNINGSTAR", "Mailroom Reloaded",
     "Mailroom-Corpus-EDA", "Mailroom-ML", "MapReduce-Reloaded", "Neuron Atlas",
-    "Psychometric Digital Twin", "RVL-CDIP-Classifier", "RVL-CDIP", "The Mandalay Bay",
-    "Mandalay Bay", "Telematics Risk Model", "Wave Laboratory",
+    "Psychometric Digital Twin", "RVL-CDIP-Classifier", "RVL-CDIP", "Telematics Risk Model", "The Mandalay Bay",
+    "Mandalay Bay", "Wave Laboratory",
 )
 NAME = re.compile(r"(?<![\w-])(" + "|".join(re.escape(n) for n in sorted(PROTECTED_NAMES, key=len, reverse=True)) + r")(?![\w-])")
 # Text inside these is not prose, or is already kept as written.
