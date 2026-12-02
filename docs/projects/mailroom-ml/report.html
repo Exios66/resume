@@ -122,7 +122,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </script>
 
 
-<link rel="stylesheet" href="../../styles.css?v=be19410b10">
+<link rel="stylesheet" href="../../styles.css?v=4ecf0e699a">
 <meta property="og:title" content="Mailroom-ML: technical report — Jack J. Burleson">
 <meta property="og:description" content="Historical technical report through Mailroom-ML M9b: system and data, iteration history, test-split results, calibration, routing, reproduction steps and limits. See the case study for M9c.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/mailroom-ml.png">
@@ -464,15 +464,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 id="cost">Cost</h3>
 <p>Training cost on Modal was estimated at about $6.0 for three epochs and $7.79 for four. A scoring pass over the 323 test documents on an L4 cost about $0.04.</p>
 <h2 id="figures">Figures</h2>
-<p>Figures from the earlier 3-epoch Arm B run: the confusion matrix, recall by document type, calibration error for each head, accuracy by document length, and subclass accuracy and collapse are charts in the <a href="../../projects/mailroom-ml/appendix.html#arm-b-figures">appendix</a>. That run’s document-type accuracy matches the final run; its calibration and fast-path numbers do not. The remaining figure below is still an exported image until it is redrawn as a chart; on narrow screens, scroll it sideways to read its labels.</p>
-<div class="chart-scroll" tabindex="0" role="region" aria-label="Accuracy and coverage by confidence; scroll sideways to see the full chart">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img src="figures/selective_risk.svg" class="fig" loading="lazy" decoding="async" alt="Line chart over confidence thresholds from 0.60 to 0.90 showing accuracy of accepted windows rising and coverage falling, with a Wilson lower bound. The pick at 0.90 accepts 87% of windows at 99.4% accuracy." width="760" height="340"></p>
-<figcaption>Accuracy of accepted windows against share accepted as the confidence cutoff changes, from the earlier 3-epoch Arm B run.</figcaption>
-</figure>
-</div>
-</div>
+<p>Six charts from the earlier 3-epoch Arm B run are in the <a href="../../projects/mailroom-ml/appendix.html#arm-b-figures">appendix</a>: the confusion matrix, recall by document type, calibration error for each head, accuracy against coverage as the confidence threshold rises, accuracy by document length, and subclass accuracy and collapse. That run’s document-type accuracy matches the final run; its calibration and fast-path numbers do not.</p>
 <h2 id="reproducibility">Reproducibility</h2>
 <p>The project uses <code translate="no">uv</code> with a lockfile, and the pins live in <code translate="no">pyproject.toml</code> and <code translate="no">uv.lock</code>. The core test suite needs neither torch, onnxruntime nor Modal.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre translate="no" class="sourceCode sh code-with-copy"><code translate="no" class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/LLM-Mailroom-Services/mailroom-ml.git</span>
@@ -516,7 +508,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
 </footer>
-<script src="../../assets/js/site.js?v=2418c550bf" defer=""></script>
+<script src="../../assets/js/site.js?v=8c2c31e42d" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>

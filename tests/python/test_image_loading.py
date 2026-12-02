@@ -20,8 +20,9 @@ def test_every_content_image_has_intrinsic_dimensions_and_loading_policy():
             assert checks.attr(attrs, 'loading') == ('eager' if lead else 'lazy'), (page, attrs)
             assert checks.attr(attrs, 'decoding') == 'async', page
     # A floor that proves the walk found the site's images. Static chart images are being
-    # replaced by native charts (57 content images after the corpus EDA figures went).
-    assert seen >= 50
+    # replaced by native charts (57 content images after the corpus EDA figures went; 49 after the
+    # six Mailroom-ML report figures went, #124).
+    assert seen >= 45
 
 
 def test_a_first_image_below_the_fold_stays_lazy():

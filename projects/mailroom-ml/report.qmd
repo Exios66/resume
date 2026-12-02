@@ -160,11 +160,7 @@ Training cost on Modal was estimated at about $6.0 for three epochs and $7.79 fo
 
 ## Figures
 
-Figures from the earlier 3-epoch Arm B run: the confusion matrix, recall by document type, calibration error for each head, accuracy by document length, and subclass accuracy and collapse are charts in the [appendix](appendix.qmd#arm-b-figures). That run's document-type accuracy matches the final run; its calibration and fast-path numbers do not. The remaining figure below is still an exported image until it is redrawn as a chart; on narrow screens, scroll it sideways to read its labels.
-
-::: {.chart-scroll tabindex="0" role="region" aria-label="Accuracy and coverage by confidence; scroll sideways to see the full chart"}
-![Accuracy of accepted windows against share accepted as the confidence cutoff changes, from the earlier 3-epoch Arm B run.](figures/selective_risk.svg){.fig fig-alt="Line chart over confidence thresholds from 0.60 to 0.90 showing accuracy of accepted windows rising and coverage falling, with a Wilson lower bound. The pick at 0.90 accepts 87% of windows at 99.4% accuracy." width="100%"}
-:::
+Six charts from the earlier 3-epoch Arm B run are in the [appendix](appendix.qmd#arm-b-figures): the confusion matrix, recall by document type, calibration error for each head, accuracy against coverage as the confidence threshold rises, accuracy by document length, and subclass accuracy and collapse. That run's document-type accuracy matches the final run; its calibration and fast-path numbers do not.
 
 ## Reproducibility
 

@@ -3,11 +3,11 @@ Values come from LLM-Mailroom-Services/mailroom-ml at 01c2272, run m9a-local-202
 reports/json/eval_m9a-local-20260927-014429.json (Run 3: eval_run3_20260921.json; Arm A: eval_m9a-local-gpu1-armA-1ep-20260927-025236.json)
   Confusion matrix <- per_stratum_confusion (the report no longer shows confusion.svg)
   Calibration error for each head <- head_ece (replaced head_ece.svg)
+  Accuracy, Wilson lower bound and coverage by confidence threshold <- selective_risk.rows, 40 thresholds 0.60-0.99, recommended_threshold 0.90 (replaced selective_risk.svg)
   Document-type accuracy by window count <- per_doc n_windows and dt_correct, buckets 1, 2-3, 4-8, 9+ (replaced accuracy_by_windows.svg)
   Recall by document type, three runs <- per_stratum_confusion diagonal over row total, each run (replaced doc_type_recall.svg)
   Subclass accuracy and collapse <- per_doc rows with dt_correct: sc_correct, top pred_subclass, top gt_subclass counts (the report no longer shows subclass_collapse.svg)
 
-Exported figures still shown as images:
+Exported figures still shown as images (case study only):
 confusion.svg <- source repo: mailroom-ml/reports/charts/<run>/confusion.svg (case study only)
-selective_risk.svg <- source repo: mailroom-ml/reports/charts/<run>/selective_risk.svg
 subclass_collapse.svg <- source repo: mailroom-ml/reports/charts/<run>/subclass_collapse.svg (case study only)

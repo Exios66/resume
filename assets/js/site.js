@@ -5,13 +5,6 @@
   "use strict";
   var doc = document;
   var root = doc.documentElement;
-  doc.querySelectorAll('.chart-scroll').forEach(function (chart) {
-    chart.addEventListener('keydown', function (event) {
-      if (chart.scrollWidth <= chart.clientWidth || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
-      event.preventDefault();
-      chart.scrollLeft += event.key === 'ArrowRight' ? 40 : -40;
-    });
-  });
   // Cards: a soft light follows the pointer. Decorative, fine pointers only.
   try {
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {

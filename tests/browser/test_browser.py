@@ -395,64 +395,59 @@ def test_search_before_index_load_and_after_failure(site):
         page.close()
 
 
-# Exported figures still shown as images in sideways-scrolling wrappers on the Mailroom-ML report.
-# Each one rebuilt as a native chart (#124) leaves this list; native charts fit a phone instead.
-MAILROOM_EXPORTED_FIGURES = 1
+# The Arm B figures on the Mailroom-ML appendix are native charts (#124): at phone width each one
+# swaps in its phone drawing, fits without sideways scrolling and takes keyboard focus on its marks.
+MAILROOM_CHARTS = "projects/mailroom-ml/appendix.html"
 
 
-def test_mobile_report_charts_are_scrollable_by_keyboard(site):
+def check_phone_charts(page):
+    charts = page.locator("#arm-b-figures ~ figure.chart")
+    expect(charts).to_have_count(6)
+    for chart in charts.all():
+        chart.scroll_into_view_if_needed()
+        expect(chart.locator("svg.chart-narrow")).to_have_count(1)
+        body = chart.locator(".chart-body")
+        assert body.evaluate("el => el.scrollWidth <= el.clientWidth + 1"), chart.locator("figcaption").inner_text()
+        mark = chart.locator("svg.chart-narrow .mark").first
+        mark.focus()
+        expect(mark).to_be_focused()
+
+
+def test_mobile_appendix_charts_fit_and_take_keyboard_focus(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
     try:
-        page.goto(base + "projects/mailroom-ml/report.html")
-        charts = page.locator(".chart-scroll")
-        expect(charts).to_have_count(MAILROOM_EXPORTED_FIGURES)
-        for chart in charts.all():
-            assert chart.get_attribute("aria-label")
-            assert chart.evaluate("el => el.scrollWidth > el.clientWidth")
-            expect(chart.locator("img")).to_have_css("width", "700px")
-            chart.focus()
-            expect(chart).to_be_focused()
-            page.keyboard.press("ArrowRight")
-            page.wait_for_function("el => el.scrollLeft > 0", arg=chart.element_handle())
+        page.goto(base + MAILROOM_CHARTS)
+        check_phone_charts(page)
     finally:
         page.close()
 
 
-def test_report_charts_fit_print_from_mobile(site):
+def test_appendix_charts_fit_print_from_mobile(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 375, "height": 812})
     try:
-        page.goto(base + "projects/mailroom-ml/report.html")
+        page.goto(base + MAILROOM_CHARTS)
         page.emulate_media(media="print")
-        for chart in page.locator(".chart-scroll").all():
-            assert chart.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
-            expect(chart).to_have_css("overflow-x", "visible")
+        bodies = page.locator("#arm-b-figures ~ figure.chart .chart-body")
+        expect(bodies).to_have_count(6)
+        for body in bodies.all():
+            assert body.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+            expect(body).to_have_css("overflow-x", "visible")
     finally:
         page.close()
 
 
 @pytest.mark.parametrize("engine", ["firefox", "webkit"])
-def test_mobile_report_charts_in_other_engines(site, playwright, engine):
+def test_mobile_appendix_charts_in_other_engines(site, playwright, engine):
     _, base = site
     browser = getattr(playwright, engine).launch()
     page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
-        page.goto(base + "projects/mailroom-ml/report.html")
-        charts = page.locator(".chart-scroll")
-        expect(charts).to_have_count(MAILROOM_EXPORTED_FIGURES)
-        for chart in charts.all():
-            image = chart.locator("img")
-            image.scroll_into_view_if_needed()
-            page.wait_for_function("img => img.complete && img.naturalWidth > 0",
-                                   arg=image.element_handle())
-            assert image.evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
-            assert chart.evaluate("el => el.scrollWidth > el.clientWidth")
-            chart.focus()
-            page.keyboard.press("ArrowRight")
-            page.wait_for_function("el => el.scrollLeft > 0", arg=chart.element_handle())
+        page.goto(base + MAILROOM_CHARTS)
+        check_phone_charts(page)
         assert not errors
     finally:
         browser.close()
@@ -1327,7 +1322,7 @@ def test_dark_theme_plate_is_for_transparent_figures_only(site):
     try:
         page.goto(base + "projects/neuron-atlas.html")
         expect(page.locator('img.fig[src$=".jpg"]').first).to_have_css("padding", "0px")
-        page.goto(base + "projects/mailroom-ml/report.html")
+        page.goto(base + "projects/rvl-cdip-classifier/report.html")
         plated = page.locator('img.fig:not([src$=".jpg"])').first
         expect(plated).to_have_css("padding", "10px")
         expect(plated).to_have_css("background-color", "rgb(255, 255, 255)")

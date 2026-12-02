@@ -150,6 +150,53 @@ Shading is each cell's share of its row; outlined cells are correct. Five contra
 
 Correspondence, merger agreement and corporate record sit above the 0.05 line. Across all 541 windows, the Arm B run's window ECE is 0.0259.
 
+::: {.chart kind="line" title="Raising the confidence threshold trades coverage for accuracy, earlier 3-epoch Arm B run (541 test windows)" label="Threshold" columns="Accuracy|Wilson lower bound|Coverage" dashed="Wilson lower bound" min="0" max="1" decimals="4" ref="0.90" ref-label="chosen 0.90" marks-every="5" x-title="Confidence threshold" x-name="threshold"}
+| Threshold | Accuracy | Wilson lower bound | Coverage | Accepted windows |
+| ---: | ---: | ---: | ---: | ---: |
+| 0.60 | 0.9679 | 0.9492 | 0.9797 | 530 |
+| 0.61 | 0.9679 | 0.9492 | 0.9797 | 530 |
+| 0.62 | 0.9698 | 0.9514 | 0.9778 | 529 |
+| 0.63 | 0.9697 | 0.9513 | 0.9760 | 528 |
+| 0.64 | 0.9715 | 0.9535 | 0.9723 | 526 |
+| 0.65 | 0.9715 | 0.9535 | 0.9723 | 526 |
+| 0.66 | 0.9715 | 0.9535 | 0.9723 | 526 |
+| 0.67 | 0.9733 | 0.9557 | 0.9704 | 525 |
+| 0.68 | 0.9733 | 0.9557 | 0.9704 | 525 |
+| 0.69 | 0.9750 | 0.9578 | 0.9630 | 521 |
+| 0.70 | 0.9750 | 0.9577 | 0.9612 | 520 |
+| 0.71 | 0.9750 | 0.9577 | 0.9612 | 520 |
+| 0.72 | 0.9750 | 0.9577 | 0.9612 | 520 |
+| 0.73 | 0.9768 | 0.9599 | 0.9575 | 518 |
+| 0.74 | 0.9768 | 0.9599 | 0.9575 | 518 |
+| 0.75 | 0.9768 | 0.9599 | 0.9575 | 518 |
+| 0.76 | 0.9768 | 0.9599 | 0.9575 | 518 |
+| 0.77 | 0.9787 | 0.9622 | 0.9538 | 516 |
+| 0.78 | 0.9786 | 0.9621 | 0.9501 | 514 |
+| 0.79 | 0.9786 | 0.9621 | 0.9501 | 514 |
+| 0.80 | 0.9786 | 0.9621 | 0.9501 | 514 |
+| 0.81 | 0.9785 | 0.9619 | 0.9464 | 512 |
+| 0.82 | 0.9804 | 0.9642 | 0.9409 | 509 |
+| 0.83 | 0.9822 | 0.9665 | 0.9335 | 505 |
+| 0.84 | 0.9880 | 0.9741 | 0.9261 | 501 |
+| 0.85 | 0.9919 | 0.9794 | 0.9150 | 495 |
+| 0.86 | 0.9918 | 0.9792 | 0.9057 | 490 |
+| 0.87 | 0.9918 | 0.9791 | 0.9002 | 487 |
+| 0.88 | 0.9918 | 0.9790 | 0.8965 | 485 |
+| 0.89 | 0.9938 | 0.9818 | 0.8891 | 481 |
+| 0.90 | 0.9936 | 0.9814 | 0.8688 | 470 |
+| 0.91 | 0.9933 | 0.9806 | 0.8318 | 450 |
+| 0.92 | 0.9930 | 0.9796 | 0.7911 | 428 |
+| 0.93 | 0.9951 | 0.9825 | 0.7616 | 412 |
+| 0.94 | 0.9949 | 0.9817 | 0.7283 | 394 |
+| 0.95 | 0.9947 | 0.9810 | 0.7024 | 380 |
+| 0.96 | 0.9942 | 0.9789 | 0.6322 | 342 |
+| 0.97 | 0.9967 | 0.9813 | 0.5527 | 299 |
+| 0.98 | 0.9963 | 0.9792 | 0.4954 | 268 |
+| 0.99 | 0.9951 | 0.9728 | 0.3771 | 204 |
+:::
+
+At the chosen 0.90 threshold, 470 of the 541 windows (86.9%) are accepted at 99.36% accuracy, with a Wilson lower bound of 98.14%. This sweep ran over the test-split windows themselves, so the coverage is optimistic.
+
 ::: {.chart kind="bars" title="Document-type accuracy by number of 8,192-token windows, earlier 3-epoch Arm B run (test split)" label="Length" value="Accuracy" unit="%" decimals="1" min="0" max="100"}
 | Length | Documents | Correct | Accuracy |
 | --- | ---: | ---: | ---: |

@@ -500,6 +500,44 @@ do
   assert(not ok and err:find("column 'Missing' not found", 1, true), "a missing column is refused")
 end
 
+-- Line: one path per series over an increasing x, a dashed bound in its estimate's colour, a ref
+-- marker, focus stops every n rows plus the ref and last rows, phone drawing inside 256 units.
+do
+  local spec = { kind = "line", title = "Sweep", label = "Threshold", columns = "Accuracy|Lower bound|Coverage",
+    dashed = "Lower bound", min = "0", max = "1", decimals = "4", ref = "0.9", ["ref-label"] = "chosen 0.90",
+    ["marks-every"] = "5", ["x-title"] = "Confidence threshold", ["x-name"] = "threshold" }
+  local rows = {}
+  for i = 0, 39 do
+    local x = 0.6 + i / 100
+    rows[#rows + 1] = { Threshold = string.format("%.2f", x), Accuracy = string.format("%.4f", 0.96 + i / 1000),
+      ["Lower bound"] = string.format("%.4f", 0.94 + i / 1000), Coverage = string.format("%.4f", 0.98 - i / 70) }
+  end
+  local before = #PHONE
+  local wide = CHARTS.render(spec, rows)
+  local phone = PHONE[before + 1].svg
+  for _, svg in ipairs({ wide, phone }) do
+    assert_eq(count(svg, '<path class="line '), 3, "one path per series")
+    assert(svg:find('<path class="line c1 dashed"', 1, true), "the bound is dashed in the estimate's colour")
+    assert(svg:find('<path class="line c2"', 1, true), "the next solid series takes chart-2")
+    -- stops at rows 1, 6, …, 36 (every 5th), 31 is x=0.90 (already a stop), and 40 (last)
+    assert_eq(count(svg, 'class="mark"'), 9, "focus stops every 5 rows plus the last")
+    assert(svg:find('data-tip-label="0.90 threshold"', 1, true), "the ref row is a stop")
+    assert(svg:find('data-tip-value="Accuracy 0.9900, Lower bound 0.9700, Coverage 0.5514"', 1, true), "a stop reads every series")
+    assert_eq(count(svg, '<line class="ref"'), 1, "one reference rule")
+  end
+  assert(wide:find('<span class="key c1 dashed"></span>Lower bound', 1, true), "legend key is dashed for the bound")
+  for x in phone:gmatch('<text class="[^"]*" x="([%d%.%-]+)"') do
+    assert(tonumber(x) >= 0 and tonumber(x) <= 256, "phone line text inside the drawing")
+  end
+  local bad = { table.unpack(rows) }
+  bad[3] = { Threshold = "0.60", Accuracy = "1", ["Lower bound"] = "1", Coverage = "1" }
+  local ok, err = pcall(CHARTS.render, spec, bad)
+  assert(not ok and err:find("x values must increase", 1, true), "x must increase")
+  ok, err = pcall(CHARTS.render, { kind = "line", label = "Threshold", columns = "A|B|C|D" },
+    { { Threshold = "1", A = "1", B = "1", C = "1", D = "1" }, { Threshold = "2", A = "1", B = "1", C = "1", D = "1" } })
+  assert(not ok and err:find("at most three solid series", 1, true), "a fourth solid series is refused")
+end
+
 -- A long reference label beside a line near the left edge stays inside the drawing on phones
 -- and on the wide layout, where it still ends at the line when there is room.
 do

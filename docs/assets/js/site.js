@@ -2,13 +2,6 @@
   "use strict";
   var doc = document;
   var root = doc.documentElement;
-  doc.querySelectorAll('.chart-scroll').forEach(function (chart) {
-    chart.addEventListener('keydown', function (event) {
-      if (chart.scrollWidth <= chart.clientWidth || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
-      event.preventDefault();
-      chart.scrollLeft += event.key === 'ArrowRight' ? 40 : -40;
-    });
-  });
   try {
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       doc.addEventListener("pointermove", function (event) {

@@ -784,9 +784,6 @@ div.code-copy-outer-scaffold div.sourceCode pre { padding-right: 76px; }
   .page table:not(.stack)[data-scrolls] :is(th, td):first-child {
     box-shadow: 10px 0 10px -8px color-mix(in srgb, var(--ink) 40%, transparent);
   }
-  .chart-scroll { overflow-x: auto; }
-  .chart-scroll img.fig { min-width: 700px; }
-  .chart-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .page figure.diagram { padding: 10px 8px 8px; overflow-x: auto; }
   .timeline ul { padding-left: 18px; }
   .timeline li::before { left: -23px; }
@@ -794,8 +791,6 @@ div.code-copy-outer-scaffold div.sourceCode pre { padding-right: 76px; }
 
 /* Project pages: print */
 @media print {
-  .chart-scroll { overflow: visible; }
-  .chart-scroll img.fig { min-width: 0; }
   .icon { display: none !important; }
   .project-nav, .project-pager, .search-suggest { display: none; }
   .stats { grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -849,7 +844,7 @@ div.code-copy-outer-scaffold div.sourceCode pre { padding-right: 76px; }
   .explore a.explore-card:focus-visible,
   pre:focus-visible, .page table:focus-visible, div.sourceCode:focus-visible,
   figure.diagram:focus-visible,
-  .chart-scroll:focus-visible, .chart-body:focus-visible {
+  .chart-body:focus-visible {
     animation: focus-ring-ease var(--motion-fast) var(--motion-ease);
   }
 
@@ -1142,6 +1137,19 @@ a.chip:focus-visible {
 .chart :is(.bar, .dot).c2 { fill: var(--chart-2); }
 .chart :is(.bar, .dot).c3 { fill: var(--chart-3); }
 .chart .line.c1 { fill: none; stroke: var(--chart-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .line.c2 { fill: none; stroke: var(--chart-2); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .line.c3 { fill: none; stroke: var(--chart-3); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .line.dashed { stroke-dasharray: 5 4; stroke-linecap: butt; }
+/* Line charts: a reading's guide and points appear only for the focused, hovered or linked x. */
+.chart-line .mark :is(.guide, .pt) { opacity: 0; }
+.chart-line .mark:is(:hover, :focus-visible, .is-linked) :is(.guide, .pt) { opacity: 1; }
+.chart .guide { stroke: var(--muted); stroke-width: 1; }
+.chart .pt.c1 { fill: var(--chart-1); stroke: var(--paper); }
+.chart .pt.c2 { fill: var(--chart-2); stroke: var(--paper); }
+.chart .pt.c3 { fill: var(--chart-3); stroke: var(--paper); }
+.chart .pt.c1s { fill: var(--paper); stroke: var(--chart-1); }
+.chart-line .chart-legend .key { height: 4px; border-radius: 2px; }
+.chart-line .chart-legend .key.c1.dashed { background: repeating-linear-gradient(90deg, var(--chart-1) 0 4px, transparent 4px 7px); }
 .chart .dot { stroke: var(--paper); stroke-width: 2; }
 .chart .dot.c1s { fill: var(--paper); stroke: var(--chart-1); }
 /* Heatmap cells: one hue, deepened by fill-opacity (at most .5, so ink text keeps its contrast);
@@ -1223,6 +1231,10 @@ a.chip:focus-visible {
   .chart-legend .key.c2 { box-sizing: border-box; background: Canvas; border: 2px solid CanvasText; }
   .chart-legend .key.c3 { box-sizing: border-box; background: Canvas; border: 2px dashed CanvasText; }
   .chart-heatmap svg .cell { fill: Canvas; fill-opacity: 1; }
+  .chart svg .line:is(.c2, .c3) { stroke: CanvasText; }
+  .chart svg .pt { fill: Canvas; stroke: CanvasText; }
+  .chart-line .chart-legend .key { background: CanvasText; }
+  .chart-line .chart-legend .key.c1.dashed { background: repeating-linear-gradient(90deg, CanvasText 0 4px, Canvas 4px 7px); }
   .chart-heatmap svg .cell.diag { stroke: CanvasText; stroke-width: 3; }
   .chart svg :is(text.cell-n, text.cell-p) { fill: CanvasText; }
   .chart svg .line.c1 { stroke: CanvasText; }

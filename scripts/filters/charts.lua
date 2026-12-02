@@ -664,8 +664,125 @@ function DRAW.heatmap(spec, rows)
   return out, y + 8, {}, nil
 end
 
+--- The series of a line chart, in column order. Solid series take c1, c2 and c3 in turn (at most
+-- three); a column named in spec.dashed ("A|B") is drawn dashed in the colour of the series before
+-- it, so a bound sits in the colour of the estimate it bounds.
+local function line_series(spec)
+  local dashed, out, solid = {}, {}, 0
+  for _, d in ipairs(split_list(spec.dashed)) do dashed[d] = true end
+  for _, name in ipairs(split_list(spec.columns)) do
+    if dashed[name] and #out > 0 then
+      local base = out[#out].color
+      out[#out + 1] = { name = name, color = base, cls = base .. " dashed", point = base == "c1" and "c1s" or base }
+    else
+      solid = solid + 1
+      if solid > 3 then fail(spec, "at most three solid series") end
+      local c = ({ "c1", "c2", "c3" })[solid]
+      out[#out + 1] = { name = name, color = c, cls = c, point = c }
+    end
+  end
+  return out
+end
+
+--- Draw one line per series over an ordered numeric x (the spec.label column), on one value axis
+-- (spec.min/max, unit, decimals). spec.ref marks an x value with a rule and label. Focus stops
+-- sit every spec["marks-every"] rows, at the ref row and at the last row; each owns the x span to
+-- the midpoints with its neighbours and reads out every series at its x. Raises an error for
+-- missing columns, x values that do not increase, or more than three solid series.
+function DRAW.line(spec, rows)
+  column(spec, rows, spec.label)
+  local series = line_series(spec)
+  if #series == 0 then fail(spec, 'line needs columns="A|B|…" naming its series') end
+  local xs = values(spec, rows, spec.label)
+  for i = 2, #xs do if xs[i] <= xs[i - 1] then fail(spec, "line x values must increase") end end
+  local ys, lo, hi = {}, math.huge, -math.huge
+  for s, ser in ipairs(series) do
+    column(spec, rows, ser.name)
+    ys[s] = values(spec, rows, ser.name)
+    for _, v in ipairs(ys[s]) do lo, hi = math.min(lo, v), math.max(hi, v) end
+  end
+  lo, hi = tonumber(spec.min) or lo, tonumber(spec.max) or hi
+  local ticks = M.nice_ticks(lo, hi, 5)
+  if spec.min then ticks[1] = lo end
+  if spec.max then
+    while #ticks > 1 and ticks[#ticks] > hi + 1e-9 do ticks[#ticks] = nil end
+    if ticks[#ticks] < hi - 1e-9 then ticks[#ticks + 1] = hi end
+  end
+  lo, hi = ticks[1], ticks[#ticks]
+  local narrow = NARROW.stack > 0
+  local width = narrow and NARROW_W or W
+  local left, right, top, bottom = narrow and 30 or 48, width - (narrow and 10 or 24), 30, narrow and 200 or 260
+  local sx = linear(xs[1], xs[#xs], left, right)
+  local sy = linear(lo, hi, bottom, top)
+  local out = {}
+  if spec["y-title"] then out[#out + 1] = text("axis-note", 0, 14, "start", spec["y-title"]) end
+  local every = (narrow and #ticks > 4) and 2 or 1
+  for i, t in ipairs(ticks) do
+    out[#out + 1] = line("grid", left, sy(t), right, sy(t), PAINT.grid)
+    if (i - 1) % every == 0 then out[#out + 1] = text("tick", left - 8, sy(t) + 4.5, "end", M.fmt(t, spec.unit)) end
+  end
+  local places = tonumber(spec["x-decimals"]) or 2
+  for _, t in ipairs(M.nice_ticks(xs[1], xs[#xs], narrow and 4 or 8)) do
+    if t >= xs[1] - 1e-9 and t <= xs[#xs] + 1e-9 then
+      out[#out + 1] = text("tick", sx(t), bottom + 18, "middle", string.format("%." .. places .. "f", t))
+    end
+  end
+  if spec["x-title"] then out[#out + 1] = text("axis-note", (left + right) / 2, bottom + 38, "middle", spec["x-title"]) end
+  local ref = tonumber(spec.ref)
+  if ref then
+    local rx = sx(ref)
+    local label = spec["ref-label"] or string.format("%." .. places .. "f", ref)
+    out[#out + 1] = line("ref", rx, top - 6, rx, bottom, PAINT.muted)
+    if rx - utf8.len(label) * 7 >= 0 then
+      out[#out + 1] = text("ref-label", rx, top - 12, "end", label)
+    else
+      out[#out + 1] = text("ref-label", math.min(rx + 4, width - utf8.len(label) * 7), top - 12, "start", label)
+    end
+  end
+  for s, ser in ipairs(series) do
+    local d = {}
+    for i = 1, #xs do d[i] = (i == 1 and "M" or "L") .. num(sx(xs[i])) .. " " .. num(sy(ys[s][i])) end
+    out[#out + 1] = string.format('<path class="line %s" d="%s" fill="none" stroke="%s" stroke-width="2"%s/>',
+      ser.cls, table.concat(d, " "), PAINT[ser.color], ser.cls:find("dashed") and ' stroke-dasharray="5 4"' or "")
+  end
+  local stops, step = {}, tonumber(spec["marks-every"]) or 1
+  for i = 1, #xs do
+    if (i - 1) % step == 0 or i == #xs or (ref and math.abs(xs[i] - ref) < 1e-9) then stops[#stops + 1] = i end
+  end
+  for k, i in ipairs(stops) do
+    local x = sx(xs[i])
+    local x0 = k > 1 and (sx(xs[stops[k - 1]]) + x) / 2 or left - 6
+    local x1 = k < #stops and (x + sx(xs[stops[k + 1]])) / 2 or right + 6
+    local body, parts = hit(x0, top, x1 - x0, bottom - top) .. line("guide", x, top, x, bottom, PAINT.muted), {}
+    for s, ser in ipairs(series) do
+      body = body .. string.format('<circle class="pt %s" cx="%s" cy="%s" r="4" fill="%s" stroke="%s" stroke-width="2"/>',
+        ser.point, num(x), num(sy(ys[s][i])), ser.point == "c1s" and PAINT.paper or PAINT[ser.color], ser.point == "c1s" and PAINT.c1 or PAINT.paper)
+      parts[s] = ser.name .. " " .. vfmt(spec, ys[s][i])
+    end
+    out[#out + 1] = mark(table.concat(parts, ", "), rows[i][spec.label] .. " " .. (spec["x-name"] or spec.label:lower()), body, i)
+  end
+  local legend = {}
+  for s, ser in ipairs(series) do legend[s] = ser.name end
+  return out, bottom + (spec["x-title"] and 48 or 30), legend, nil
+end
+
 local function summary(spec, rows)
   if spec.summary then return spec.summary end
+  if spec.kind == "line" then
+    local series, picks = line_series(spec), { 1, #rows }
+    local ref = tonumber(spec.ref)
+    for i, row in ipairs(rows) do
+      local x = M.parse_numbers(row[spec.label])[1]
+      if ref and x and math.abs(x - ref) < 1e-9 then table.insert(picks, 2, i) end
+    end
+    local parts = {}
+    for _, i in ipairs(picks) do
+      local cells = {}
+      for s, ser in ipairs(series) do cells[s] = ser.name .. " " .. rows[i][ser.name] end
+      parts[#parts + 1] = "at " .. rows[i][spec.label] .. ", " .. table.concat(cells, ", ")
+    end
+    return (spec.title or "Chart") .. ": " .. #rows .. " points; " .. table.concat(parts, "; ") .. ". Full values in the table below."
+  end
   if spec.kind == "heatmap" then
     local cols, parts = split_list(spec.columns), {}
     for _, row in ipairs(rows) do
@@ -737,6 +854,10 @@ function M.render(spec, rows)
   end
   local keys = { "c1", "c2", "c3" }
   if spec.kind == "dumbbell" then keys = { "c1s", "c1" } end
+  if spec.kind == "line" then
+    keys = {}
+    for s, ser in ipairs(line_series(spec)) do keys[s] = ser.cls end
+  end
   local legend_html = ""
   if #legend >= 2 then
     local items = {}
