@@ -18,6 +18,6 @@ node --test tests/node/theme.test.cjs tests/node/icons.test.cjs
 
 echo "Python and browser tests (Chromium, Firefox and WebKit)"
 # Honor PLAYWRIGHT_BROWSERS_PATH when set; otherwise use the cache setup verified.
-RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q -x tests
+RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q -x -n auto tests
 
 echo "All checks passed."
