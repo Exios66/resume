@@ -464,7 +464,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 id="cost">Cost</h3>
 <p>Training cost on Modal was estimated at about $6.0 for three epochs and $7.79 for four. A scoring pass over the 323 test documents on an L4 cost about $0.04.</p>
 <h2 id="figures">Figures</h2>
-<p>Figures from the earlier 3-epoch Arm B run: recall by document type, calibration error for each head and accuracy by document length are charts in the <a href="../../projects/mailroom-ml/appendix.html#arm-b-figures">appendix</a>. That run’s document-type accuracy matches the final run; its calibration and fast-path numbers do not. The other three figures below are still exported images until they are redrawn as charts; on narrow screens, scroll each one sideways to read its labels.</p>
+<p>Figures from the earlier 3-epoch Arm B run: recall by document type, calibration error for each head, accuracy by document length, and subclass accuracy and collapse are charts in the <a href="../../projects/mailroom-ml/appendix.html#arm-b-figures">appendix</a>. That run’s document-type accuracy matches the final run; its calibration and fast-path numbers do not. The other two figures below are still exported images until they are redrawn as charts; on narrow screens, scroll each one sideways to read its labels.</p>
 <div class="chart-scroll" tabindex="0" role="region" aria-label="Confusion matrix; scroll sideways to see the full chart">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -478,14 +478,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <figure>
 <p><img src="figures/selective_risk.svg" class="fig" loading="lazy" decoding="async" alt="Line chart over confidence thresholds from 0.60 to 0.90 showing accuracy of accepted windows rising and coverage falling, with a Wilson lower bound. The pick at 0.90 accepts 87% of windows at 99.4% accuracy." width="760" height="340"></p>
 <figcaption>Accuracy of accepted windows against share accepted as the confidence cutoff changes, from the earlier 3-epoch Arm B run.</figcaption>
-</figure>
-</div>
-</div>
-<div class="chart-scroll" tabindex="0" role="region" aria-label="Subclass accuracy and collapse; scroll sideways to see the full chart">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img src="figures/subclass_collapse.svg" class="fig" loading="lazy" decoding="async" alt="Bar chart per document type with subclass accuracy and the share of predictions on one subclass, plus a 0.75 gate line. Contract subclass accuracy is 0.04 and corporate record 0.45; insurance claim is 0.99." width="760" height="376"></p>
-<figcaption>Subclass accuracy and the collapse signal for each head, from the earlier 3-epoch Arm B run.</figcaption>
 </figure>
 </div>
 </div>

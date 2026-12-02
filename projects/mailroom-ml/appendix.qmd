@@ -149,6 +149,28 @@ Correspondence, merger agreement and corporate record sit above the 0.05 line. A
 
 The two longest groups hold only 24 documents between them, so their 100% says little.
 
+::: {.chart kind="bars" title="Subclass accuracy and collapse for each head, earlier 3-epoch Arm B run (documents whose type was right)" label="Head" value="Share" series="Measure" unit="%" decimals="1" min="0" max="100" ref="75" ref-label="collapse gate 75%"}
+| Head | Measure | Documents | Of | Share |
+| --- | --- | ---: | ---: | ---: |
+| Contract | Subclass accuracy | 2 | 53 | 3.8% |
+| Contract | Most predicted subclass | 30 | 53 | 56.6% |
+| Contract | Most common true subclass | 7 | 53 | 13.2% |
+| Corporate record | Subclass accuracy | 19 | 42 | 45.2% |
+| Corporate record | Most predicted subclass | 16 | 42 | 38.1% |
+| Corporate record | Most common true subclass | 9 | 42 | 21.4% |
+| Correspondence | Subclass accuracy | 36 | 81 | 44.4% |
+| Correspondence | Most predicted subclass | 64 | 81 | 79.0% |
+| Correspondence | Most common true subclass | 38 | 81 | 46.9% |
+| Insurance claim | Subclass accuracy | 113 | 114 | 99.1% |
+| Insurance claim | Most predicted subclass | 34 | 114 | 29.8% |
+| Insurance claim | Most common true subclass | 34 | 114 | 29.8% |
+| Merger agreement | Subclass accuracy | 9 | 17 | 52.9% |
+| Merger agreement | Most predicted subclass | 16 | 17 | 94.1% |
+| Merger agreement | Most common true subclass | 8 | 17 | 47.1% |
+:::
+
+A head collapses when its most predicted subclass takes more than 75% of its answers, far above that subclass's true share: correspondence (79.0% against 46.9%) and merger agreement (94.1% against 47.1%). Contract is wrong a different way, spread over many subclasses with 3.8% accuracy.
+
 ## Sources
 
 - [Held-out test report](https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/reports/TEST-EVAL/TEST-EVAL-REPORT-m9c-20261014-113614.md)
