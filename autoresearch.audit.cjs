@@ -1,6 +1,8 @@
 // Polish audit for the rendered site in docs/. Prints METRIC lines; lower polish_defects is better.
-// Usage: node autoresearch.audit.cjs   (AXE_PATH, SHOT_DIR and AUDIT_LIST are optional env vars)
+// Usage: node autoresearch.audit.cjs   (AXE_PATH, SHOT_DIR, AUDIT_LIST, AUDIT_WORKERS and AUDIT_DOCS are optional env vars)
 // AUDIT_LIST=<file> writes one line per scored finding (width, theme, page, kind, where); scores are unchanged.
+// AUDIT_WORKERS=<n> sets how many pages are audited at once (default 9); AUDIT_DOCS=<dir> audits another
+// built site instead of docs/ (for example a copy with injected defects). Neither changes what is scored.
 // Every check measures something a visitor sees or a keyboard or screen-reader user meets.
 // Weights favour defects that block reading or access over cosmetic ones.
 const { chromium } = require('playwright');
@@ -9,8 +11,12 @@ const http = require('http');
 const path = require('path');
 
 const ROOT = __dirname;
-const DOCS = path.join(ROOT, 'docs');
+const DOCS = path.resolve(process.env.AUDIT_DOCS || path.join(ROOT, 'docs'));
 const AXE = fs.readFileSync(process.env.AXE_PATH || require.resolve('axe-core/axe.min.js'), 'utf8');
+// axe-core is served beside the site (outside /resume/) so each browser context caches it and its
+// compiled code once, instead of every page receiving and compiling half a megabyte of inline script.
+const AXE_URL_PATH = '/__audit__/axe.min.js';
+const WORKERS = Math.max(1, parseInt(process.env.AUDIT_WORKERS, 10) || 9);
 const SHOT_DIR = process.env.SHOT_DIR || '';
 const LIST = process.env.AUDIT_LIST || '';
 const listed = [];
@@ -34,11 +40,19 @@ function serve() {
     // link absolutely to the site path (404.html must) load as they do in production.
     let url;
     try { url = decodeURIComponent(req.url.split('?')[0].split('#')[0]); } catch { res.writeHead(400); return res.end(); }
+    if (url === AXE_URL_PATH) {
+      res.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'max-age=86400' });
+      return res.end(AXE);
+    }
     let file = url.startsWith('/resume/') ? path.join(DOCS, url.slice('/resume/'.length)) : '';
     if (!file || (file !== DOCS && !file.startsWith(DOCS + path.sep))) { res.writeHead(404); return res.end(); }
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
     if (!fs.existsSync(file)) { res.writeHead(404); return res.end('not found'); }
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
+    // docs/ does not change during an audit, so let each context's HTTP cache keep the shared
+    // stylesheets, scripts, fonts and images. Pages themselves and error responses stay uncached.
+    const headers = { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' };
+    if (path.extname(file) !== '.html') headers['Cache-Control'] = 'max-age=86400';
+    res.writeHead(200, headers);
     fs.createReadStream(file).pipe(res);
   });
   return new Promise(r => server.listen(0, '127.0.0.1', () => r(server)));
@@ -336,6 +350,126 @@ function lints() {
   return found;
 }
 
+// One audit tab. Events count only for the visit that is being scored: a request belongs to the
+// visit during which it was issued, so a load the previous page left running cannot be blamed on
+// the next one. Between visits the tab rests on about:blank with nothing being scored.
+async function openTab(ctx) {
+  const page = await ctx.newPage();
+  const tab = { page, visit: null };
+  const owner = new WeakMap();
+  const of = r => owner.has(r) ? owner.get(r) : tab.visit;
+  page.on('request', r => owner.set(r, tab.visit));
+  page.on('pageerror', e => { if (tab.visit) tab.visit.errs.add('pageerror ' + e.message); });
+  page.on('console', m => { if (tab.visit && m.type() === 'error') tab.visit.errs.add('console ' + m.text()); });
+  page.on('requestfailed', r => { const v = of(r); if (v && v === tab.visit) v.errs.add('failed ' + r.url()); });
+  page.on('response', r => { const v = of(r); if (v && v === tab.visit && r.status() >= 400 && !v.p.startsWith('404')) v.errs.add(r.status() + ' ' + r.url()); });
+  return tab;
+}
+
+// Audit page p for combination c in a tab. Scores and findings are returned as an ordered list of
+// operations, which the caller replays in page order so that output never depends on scheduling.
+async function auditPage(tab, base, c, p) {
+  const ops = [];
+  const add = (bucket, key, pts) => ops.push(['add', bucket, key, pts]);
+  const note = (c, p, kind, items) => ops.push(['note', c, p, kind, items]);
+  const { page } = tab;
+  const errs = new Set();
+  tab.visit = { p, errs };
+  await page.goto(base + p, { waitUntil: 'load' });
+  await page.waitForTimeout(150);
+  if (p === 'search.html' && !c.layoutOnly) {
+    const discovery = await inspectSearch(page);
+    add('structure', 'search results missing destination types', discovery.labels.length);
+    add('structure', 'search type filtering', discovery.filters.length);
+    note(c, p, 'search destination type', discovery.labels);
+    note(c, p, 'search type filtering', discovery.filters);
+  }
+  if (!c.layoutOnly) {
+    await page.addScriptTag({ url: new URL(AXE_URL_PATH, base).href });
+    const violations = await page.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag',
+      values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } })).violations
+      .map(v => ({ id: v.id, impact: v.impact, n: v.nodes.length })));
+    for (const v of violations) { const pts = v.n * (IMPACT[v.impact] || 1); add('axe', 'axe:' + v.id, pts); note(c, p, 'axe', [v.id + ' x' + v.n]);
+      ops.push(['axeId', v.id, v.n]); }
+  }
+  const r = await page.evaluate(inspect, !!c.mobile);
+  if (r.pageOverflow) { add('layout', 'page overflow', 20); note(c, p, 'page overflow', ['']); }
+  if (c.mobile) {
+    add('layout', 'crushed table cells', 2 * r.crushed);
+    add('layout', 'tables wider than screen', r.tableOverflow);
+    note(c, p, 'crushed cell', r.where.crushed); note(c, p, 'wide table', r.where.tables);
+    if (!c.layoutOnly) { add('layout', 'tap targets < 24px', r.tap.length); add('layout', 'text < 12px', r.tiny.length);
+      note(c, p, 'small tap target', r.tap); note(c, p, 'text < 12px', r.tiny); }
+  }
+  if (!c.layoutOnly) {
+    add('layout', 'stacked table caption below reading width', r.narrowCaptions.length);
+    note(c, p, 'narrow table caption', r.narrowCaptions);
+    add('structure', 'numbered research citation navigation', r.citations.length);
+    note(c, p, 'research citation navigation', r.citations);
+    add('layout', 'report contents column alignment', r.tocAlignment.length);
+    add('layout', 'report contents touch targets < 44px', r.tocTargets.length);
+    note(c, p, 'contents column offset', r.tocAlignment);
+    note(c, p, 'contents touch targets', r.tocTargets);
+  }
+  if (!c.layoutOnly) { add('layout', 'SVG figures with text < 12px', r.smallSvg.length);
+    note(c, p, 'small SVG text', r.smallSvg);
+    add('layout', 'invisible focusable controls', 5 * r.invisibleFocusable.length);
+    note(c, p, 'invisible focusable', r.invisibleFocusable); }
+  if (c.w === 1280 && c.theme === 'light') {
+    add('structure', 'heading level skips', 2 * r.headingSkips);
+    if (r.h1 !== 1) { add('structure', 'pages without exactly one h1', 2); note(c, p, 'h1 count', [String(r.h1)]); }
+    if (r.headingSkips) note(c, p, 'heading skip', [String(r.headingSkips)]);
+  }
+  if (c.theme === 'light' && !c.layoutOnly) {
+    add('type', 'separator starts a line', 2 * r.sepStart);
+    add('type', 'separator ends a line', r.sepEnd);
+    add('type', 'heading ends with a one-word line', r.headingWidows);
+    note(c, p, 'separator starts line', r.where.sepStart); note(c, p, 'separator ends line', r.where.sepEnd);
+    note(c, p, 'heading widow', r.where.widows);
+  }
+  if (!c.layoutOnly && p === 'projects/mapreduce-reloaded.html') {
+    const gaps = await page.evaluate(inspectMapReduceEvidence);
+    add('structure', 'MapReduce evidence coverage', gaps.length);
+    note(c, p, 'MapReduce evidence coverage', gaps);
+  }
+  if (!c.layoutOnly) {
+    const evidence = await page.evaluate(inspectChartEvidence);
+    add('structure', 'chart source and return navigation', evidence.navigation.length);
+    add('structure', 'chart focus linked to full source row', evidence.linking.length);
+    note(c, p, 'chart evidence navigation', evidence.navigation);
+    note(c, p, 'chart linked reading', evidence.linking);
+  }
+  // Paper has no use for screen navigation. Inspect CSS print media once per
+  // built page, while ensuring that its primary reading title survives.
+  if (c.w === 1280 && c.theme === 'light') {
+    await page.emulateMedia({ media: 'print' });
+    const printed = await page.evaluate(() => {
+      const visible = el => { const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+        return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden'; };
+      const selectors = ['.site-header', '.site-footer', '.project-nav', '.page-toc',
+        '.project-pager', '.site-search', '.search-suggest', '#search-status', '#search-results'];
+      return { controls: selectors.flatMap(sel => [...document.querySelectorAll(sel)].filter(visible).map(() => sel)),
+        titleHidden: ![...document.querySelectorAll('main h1, main [role="heading"][aria-level="1"]')].some(visible) };
+    });
+    add('layout', 'screen navigation visible in print', printed.controls.length);
+    note(c, p, 'print navigation', printed.controls);
+    if (printed.titleHidden) { add('structure', 'primary title hidden in print', 1); note(c, p, 'print title', ['main h1 hidden']); }
+    await page.emulateMedia({ media: 'screen' });
+  }
+  add('errors', 'broken images', 10 * r.brokenImages);
+  add('errors', 'console or network errors', 10 * errs.size);
+  if (r.brokenImages) note(c, p, 'broken image', [String(r.brokenImages)]); note(c, p, 'error', [...errs]);
+  if (SHOT_DIR && !c.layoutOnly && c.theme === 'light') {
+    fs.mkdirSync(SHOT_DIR, { recursive: true });
+    await page.screenshot({ path: path.join(SHOT_DIR, `${p.replace(/\//g, '__').replace('.html', '')}_${c.w}.png`), fullPage: true });
+  }
+  // Stop scoring, then return the tab to the state of a new one: no media emulation and no document.
+  tab.visit = null;
+  if (c.w === 1280 && c.theme === 'light') await page.emulateMedia({ media: null });
+  await page.goto('about:blank');
+  return ops;
+}
+
 (async () => {
   const t0 = Date.now();
   const server = await serve();
@@ -348,107 +482,35 @@ function lints() {
   const totals = { axe: 0, layout: 0, errors: 0, structure: 0, type: 0, axeIds: {}, details: {} };
   const add = (bucket, key, pts) => { totals[bucket] += pts; totals.details[key] = (totals.details[key] || 0) + pts; };
   const note = (c, p, kind, items) => { if (LIST) for (const i of items) listed.push([c.w, c.theme, p, kind, i].join('\t')); };
-  await Promise.all(combos.map(async c => {
-    const ctx = await browser.newContext({ viewport: { width: c.w, height: 900 }, colorScheme: c.theme, reducedMotion: 'reduce' });
-    for (const p of PAGES) {
-      const page = await ctx.newPage();
-      const errs = new Set();
-      page.on('pageerror', e => errs.add('pageerror ' + e.message));
-      page.on('console', m => { if (m.type() === 'error') errs.add('console ' + m.text()); });
-      page.on('requestfailed', r => errs.add('failed ' + r.url()));
-      page.on('response', r => { if (r.status() >= 400 && !p.startsWith('404')) errs.add(r.status() + ' ' + r.url()); });
-      await page.goto(base + p, { waitUntil: 'load' });
-      await page.waitForTimeout(150);
-      if (p === 'search.html' && !c.layoutOnly) {
-        const discovery = await inspectSearch(page);
-        add('structure', 'search results missing destination types', discovery.labels.length);
-        add('structure', 'search type filtering', discovery.filters.length);
-        note(c, p, 'search destination type', discovery.labels);
-        note(c, p, 'search type filtering', discovery.filters);
+  // Each combination keeps its own browser context (viewport, colour scheme, reduced motion), so no
+  // theme or viewport state crosses between them. A pool of WORKERS tabs takes (combination, page)
+  // jobs in order; a worker reuses its tab while it stays in one context and opens a new tab when
+  // it moves to the next.
+  const contexts = await Promise.all(combos.map(c =>
+    browser.newContext({ viewport: { width: c.w, height: 900 }, colorScheme: c.theme, reducedMotion: 'reduce' })));
+  const jobs = combos.flatMap((c, ci) => PAGES.map((p, pi) => ({ ci, pi })));
+  const results = combos.map(() => []);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(WORKERS, jobs.length) }, async () => {
+    let tab = null, tabContext = -1;
+    while (next < jobs.length) {
+      const { ci, pi } = jobs[next++];
+      if (tabContext !== ci) {
+        if (tab) await tab.page.close();
+        tab = await openTab(contexts[ci]); tabContext = ci;
       }
-      if (!c.layoutOnly) {
-        await page.addScriptTag({ content: AXE });
-        const violations = await page.evaluate(async () => (await axe.run(document, { runOnly: { type: 'tag',
-          values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } })).violations
-          .map(v => ({ id: v.id, impact: v.impact, n: v.nodes.length })));
-        for (const v of violations) { const pts = v.n * (IMPACT[v.impact] || 1); add('axe', 'axe:' + v.id, pts); note(c, p, 'axe', [v.id + ' x' + v.n]);
-          totals.axeIds[v.id] = (totals.axeIds[v.id] || 0) + v.n; }
-      }
-      const r = await page.evaluate(inspect, !!c.mobile);
-      if (r.pageOverflow) { add('layout', 'page overflow', 20); note(c, p, 'page overflow', ['']); }
-      if (c.mobile) {
-        add('layout', 'crushed table cells', 2 * r.crushed);
-        add('layout', 'tables wider than screen', r.tableOverflow);
-        note(c, p, 'crushed cell', r.where.crushed); note(c, p, 'wide table', r.where.tables);
-        if (!c.layoutOnly) { add('layout', 'tap targets < 24px', r.tap.length); add('layout', 'text < 12px', r.tiny.length);
-          note(c, p, 'small tap target', r.tap); note(c, p, 'text < 12px', r.tiny); }
-      }
-      if (!c.layoutOnly) {
-        add('layout', 'stacked table caption below reading width', r.narrowCaptions.length);
-        note(c, p, 'narrow table caption', r.narrowCaptions);
-        add('structure', 'numbered research citation navigation', r.citations.length);
-        note(c, p, 'research citation navigation', r.citations);
-        add('layout', 'report contents column alignment', r.tocAlignment.length);
-        add('layout', 'report contents touch targets < 44px', r.tocTargets.length);
-        note(c, p, 'contents column offset', r.tocAlignment);
-        note(c, p, 'contents touch targets', r.tocTargets);
-      }
-      if (!c.layoutOnly) { add('layout', 'SVG figures with text < 12px', r.smallSvg.length);
-        note(c, p, 'small SVG text', r.smallSvg);
-        add('layout', 'invisible focusable controls', 5 * r.invisibleFocusable.length);
-        note(c, p, 'invisible focusable', r.invisibleFocusable); }
-      if (c.w === 1280 && c.theme === 'light') {
-        add('structure', 'heading level skips', 2 * r.headingSkips);
-        if (r.h1 !== 1) { add('structure', 'pages without exactly one h1', 2); note(c, p, 'h1 count', [String(r.h1)]); }
-        if (r.headingSkips) note(c, p, 'heading skip', [String(r.headingSkips)]);
-      }
-      if (c.theme === 'light' && !c.layoutOnly) {
-        add('type', 'separator starts a line', 2 * r.sepStart);
-        add('type', 'separator ends a line', r.sepEnd);
-        add('type', 'heading ends with a one-word line', r.headingWidows);
-        note(c, p, 'separator starts line', r.where.sepStart); note(c, p, 'separator ends line', r.where.sepEnd);
-        note(c, p, 'heading widow', r.where.widows);
-      }
-      if (!c.layoutOnly && p === 'projects/mapreduce-reloaded.html') {
-        const gaps = await page.evaluate(inspectMapReduceEvidence);
-        add('structure', 'MapReduce evidence coverage', gaps.length);
-        note(c, p, 'MapReduce evidence coverage', gaps);
-      }
-      if (!c.layoutOnly) {
-        const evidence = await page.evaluate(inspectChartEvidence);
-        add('structure', 'chart source and return navigation', evidence.navigation.length);
-        add('structure', 'chart focus linked to full source row', evidence.linking.length);
-        note(c, p, 'chart evidence navigation', evidence.navigation);
-        note(c, p, 'chart linked reading', evidence.linking);
-      }
-      // Paper has no use for screen navigation. Inspect CSS print media once per
-      // built page, while ensuring that its primary reading title survives.
-      if (c.w === 1280 && c.theme === 'light') {
-        await page.emulateMedia({ media: 'print' });
-        const printed = await page.evaluate(() => {
-          const visible = el => { const r = el.getBoundingClientRect(), s = getComputedStyle(el);
-            return r.width > 0 && r.height > 0 && s.display !== 'none' && s.visibility !== 'hidden'; };
-          const selectors = ['.site-header', '.site-footer', '.project-nav', '.page-toc',
-            '.project-pager', '.site-search', '.search-suggest', '#search-status', '#search-results'];
-          return { controls: selectors.flatMap(sel => [...document.querySelectorAll(sel)].filter(visible).map(() => sel)),
-            titleHidden: ![...document.querySelectorAll('main h1, main [role="heading"][aria-level="1"]')].some(visible) };
-        });
-        add('layout', 'screen navigation visible in print', printed.controls.length);
-        note(c, p, 'print navigation', printed.controls);
-        if (printed.titleHidden) { add('structure', 'primary title hidden in print', 1); note(c, p, 'print title', ['main h1 hidden']); }
-        await page.emulateMedia({ media: 'screen' });
-      }
-      add('errors', 'broken images', 10 * r.brokenImages);
-      add('errors', 'console or network errors', 10 * errs.size);
-      if (r.brokenImages) note(c, p, 'broken image', [String(r.brokenImages)]); note(c, p, 'error', [...errs]);
-      if (SHOT_DIR && !c.layoutOnly && c.theme === 'light') {
-        fs.mkdirSync(SHOT_DIR, { recursive: true });
-        await page.screenshot({ path: path.join(SHOT_DIR, `${p.replace(/\//g, '__').replace('.html', '')}_${c.w}.png`), fullPage: true });
-      }
-      await page.close();
+      results[ci][pi] = await auditPage(tab, base, combos[ci], PAGES[pi]);
     }
-    await ctx.close();
+    if (tab) await tab.page.close();
   }));
+  await Promise.all(contexts.map(ctx => ctx.close()));
+  // Replay in combination and page order: totals, detail keys and the findings list come out the
+  // same whatever order the workers finished in.
+  for (const pages of results) for (const ops of pages) for (const op of ops) {
+    if (op[0] === 'add') add(op[1], op[2], op[3]);
+    else if (op[0] === 'note') note(op[1], op[2], op[3], op[4]);
+    else totals.axeIds[op[1]] = (totals.axeIds[op[1]] || 0) + op[2];
+  }
   await browser.close();
   server.close();
   const lintFound = lints();
