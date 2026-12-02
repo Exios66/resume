@@ -1,11 +1,11 @@
 Native charts in report.qmd ("Figures"), drawn by scripts/filters/charts.lua from tables on the page.
 Values come from LLM-Mailroom-Services/mailroom-ml at 01c2272, run m9a-local-20260927-014429 (Arm B):
-reports/json/eval_m9a-local-20260927-014429.json (Run 3: eval_run3_20260921.json; Arm A: eval_m9a-local-gpu1-armA-1ep-20260927-025236.json)
+reports/json/eval_m9a-local-20260927-014429.json
   Calibration error for each head <- head_ece (replaced head_ece.svg)
   Document-type accuracy by window count <- per_doc n_windows and dt_correct, buckets 1, 2-3, 4-8, 9+ (replaced accuracy_by_windows.svg)
-  Recall by document type, three runs <- per_stratum_confusion diagonal over row total, each run (replaced doc_type_recall.svg)
 
 Exported figures still shown as images:
 confusion.svg <- source repo: mailroom-ml/reports/charts/<run>/confusion.svg
+doc_type_recall.svg <- source repo: mailroom-ml/reports/charts/<run>/doc_type_recall.svg
 selective_risk.svg <- source repo: mailroom-ml/reports/charts/<run>/selective_risk.svg
 subclass_collapse.svg <- source repo: mailroom-ml/reports/charts/<run>/subclass_collapse.svg

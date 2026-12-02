@@ -21,7 +21,6 @@
   --glow: rgba(14, 111, 122, .26);
   --chart-1: #008b9a;
   --chart-2: #4f5fc4;
-  --chart-3: #c25e14;
   --chart-1-soft: #6cb2bb;
   color-scheme: light;
   --shadow: 0 1px 2px rgba(16, 37, 42, .05), 0 18px 40px -18px rgba(16, 37, 42, .22);
@@ -55,7 +54,6 @@
     --glow: rgba(92, 198, 208, .3);
     --chart-1: #2aa3b0;
     --chart-2: #7c86f0;
-    --chart-3: #e0782f;
     --chart-1-soft: #1f6f78;
     color-scheme: dark;
     --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 22px 44px -20px rgba(0, 0, 0, .6);
@@ -76,7 +74,6 @@
     --glow: rgba(92, 198, 208, .3);
     --chart-1: #2aa3b0;
     --chart-2: #7c86f0;
-    --chart-3: #e0782f;
     --chart-1-soft: #1f6f78;
     color-scheme: dark;
     --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 22px 44px -20px rgba(0, 0, 0, .6);
@@ -451,7 +448,7 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
     --bg: #fff; --paper: #fff; --ink: #111; --muted: #444; --rule: #ccc;
     --accent: #0e6f7a; --accent-soft: #fff; --accent-ink: #fff; --shadow: none;
     --accent-2: #0e6f7a; --glow: transparent; --pop: #0e6f7a;
-    --chart-1: #008b9a; --chart-2: #4f5fc4; --chart-3: #c25e14; --chart-1-soft: #6cb2bb;
+    --chart-1: #008b9a; --chart-2: #4f5fc4; --chart-1-soft: #6cb2bb;
     color-scheme: light;
   }
   body { background: #fff; color: #111; font-size: 9.6pt; line-height: 1.33; }
@@ -1119,7 +1116,6 @@ a.chip:focus-visible {
 .page .chart-legend li { display: inline-flex; align-items: center; gap: .45em; margin: 0; }
 .chart-legend .key { width: 12px; height: 12px; flex: none; border-radius: 3px; background: var(--chart-1); }
 .chart-legend .key.c2 { background: var(--chart-2); }
-.chart-legend .key.c3 { background: var(--chart-3); }
 .chart-legend .key.c1s { box-sizing: border-box; background: transparent; border: 2px solid var(--chart-1); }
 .chart-dumbbell .chart-legend .key { border-radius: 50%; }
 /* Inline room (offset by the margin, so the drawing stays put) for row bands that reach past the
@@ -1140,7 +1136,6 @@ a.chip:focus-visible {
 .chart .link { stroke: var(--muted); stroke-width: 2; stroke-linecap: round; }
 .chart :is(.bar, .dot).c1 { fill: var(--chart-1); }
 .chart :is(.bar, .dot).c2 { fill: var(--chart-2); }
-.chart :is(.bar, .dot).c3 { fill: var(--chart-3); }
 .chart .line.c1 { fill: none; stroke: var(--chart-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .chart .dot { stroke: var(--paper); stroke-width: 2; }
 .chart .dot.c1s { fill: var(--paper); stroke: var(--chart-1); }
@@ -1208,13 +1203,10 @@ a.chip:focus-visible {
   .chart svg .dot.c1s { fill: Canvas; stroke: CanvasText; }
   /* A second series is drawn in outline, so solid and outlined marks keep the two series apart. */
   .chart svg :is(.bar, .dot).c2 { fill: Canvas; stroke: CanvasText; stroke-width: 1.5px; }
-  /* A third series is outlined with a dashed stroke, apart from both of the others. */
-  .chart svg :is(.bar, .dot).c3 { fill: Canvas; stroke: CanvasText; stroke-width: 1.5px; stroke-dasharray: 3 2; }
   /* Legend keys are backgrounds, which forced colours drop unless they name a system colour. */
   .chart-legend .key.c1 { background: CanvasText; }
   .chart-legend .key.c1s { border-color: CanvasText; }
   .chart-legend .key.c2 { box-sizing: border-box; background: Canvas; border: 2px solid CanvasText; }
-  .chart-legend .key.c3 { box-sizing: border-box; background: Canvas; border: 2px dashed CanvasText; }
   .chart svg .line.c1 { stroke: CanvasText; }
 }
 @media print {
