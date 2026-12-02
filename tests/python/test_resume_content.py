@@ -125,6 +125,7 @@ class ResumeContentTests(unittest.TestCase):
         meijer = self.parser.text(entries[-1])
         self.assertIn("64 daily deliveries", meijer)
         self.assertIn("below 1% through root-cause investigation", meijer)
+        self.assertIn("loading hours per truck by 23% year over year", meijer)
         self.assertNotIn("trailers", meijer)
 
     def test_dates_sit_outside_the_title_box_so_they_stay_on_the_first_line(self):
