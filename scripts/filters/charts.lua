@@ -119,13 +119,15 @@ end
 
 -- Light-theme paint written onto every shape, so a chart still reads if styles.css
 -- fails to load. The stylesheet's classes override these for both themes.
-local PAINT = { c1 = "#008b9a", c2 = "#4f5fc4", c1s = "#6cb2bb", grid = "#e2e8eb", muted = "#5b6970", paper = "#ffffff" }
+local PAINT = { c1 = "#008b9a", c2 = "#4f5fc4", c3 = "#c25e14", c1s = "#6cb2bb", grid = "#e2e8eb", muted = "#5b6970", paper = "#ffffff" }
 
 local W = 640          -- viewBox width
 local GUTTER = 190     -- left column for row labels
 local RIGHT = 56       -- room for value labels after the plot
 local BAND = 40        -- row height (also the hit-area height)
 local BAR = 20         -- bar thickness (dataviz cap is 24)
+local SLOT = 28        -- row height of a bar inside a series group (8px between the group's bars)
+local GROUP_GAP = 14   -- extra space above each series group after the first
 local R = 5            -- dot radius (8px minimum diameter)
 local LABEL_ROOM = 64  -- plot inset that keeps a value label left of the data clear of row labels
 local RING = 5         -- a full-width row band reaches this far past each side of the drawing, so its
@@ -289,8 +291,8 @@ local function series_colors(spec, rows)
     local s = row[spec.series]
     if not colors[s] then
       order[#order + 1] = s
-      if #order > 2 then fail(spec, "at most two series") end
-      colors[s] = #order == 1 and "c1" or "c2"
+      if #order > 3 then fail(spec, "at most three series") end
+      colors[s] = ({ "c1", "c2", "c3" })[#order]
     end
   end
   return function(row) return colors[row[spec.series]] end, order
@@ -321,16 +323,18 @@ local DRAW = {}
 -- breaks wherever it would run through that name (labels[i]). The label ends at the line; when
 -- that would run it past the left edge of a drawing `width` units wide, it moves right as far as
 -- it must and no further, so a long label next to a line near the left edge is never clipped.
-local function ref_line(out, spec, sx, top, bottom, band, stack, spans, labels, width)
+local function ref_line(out, spec, sx, top, bottom, band, stack, spans, labels, width, geo)
   local rx = sx(tonumber(spec.ref))
   local gaps = {}
   for i, span in ipairs(spans) do
-    local y = top + (i - 1) * band
-    if stack > 0 and labels then
+    -- geo[i] (bars) gives each row's top, label line and bar slot; other kinds use even rows.
+    local g = geo and geo[i] or { y = top + (i - 1) * band, stack = stack, slot = BAND }
+    local y = g.y
+    if g.stack > 0 and labels then
       local shown = math.min(utf8.len(labels[i]), 37)
       if rx <= shown * 7.5 + 3 then gaps[#gaps + 1] = { y + 1, y + 18 } end
     end
-    if rx >= span[1] - 3 and rx <= span[2] + 3 then gaps[#gaps + 1] = { y + stack + 8, y + stack + BAND - 8 } end
+    if rx >= span[1] - 3 and rx <= span[2] + 3 then gaps[#gaps + 1] = { y + g.stack + 4, y + g.stack + g.slot - 4 } end
   end
   local y0 = top - 6
   for _, gap in ipairs(gaps) do
@@ -367,7 +371,21 @@ function DRAW.bars(spec, rows)
   end
   local lo, hi, ticks = domain(spec, vals, true)
   local top = spec.ref and 26 or 10
-  local bottom = top + #rows * band
+  -- Consecutive rows that share a label are one category's series bars: the label is drawn
+  -- once, the bars sit in SLOT-high rows, and GROUP_GAP separates the groups. A chart whose
+  -- labels never repeat keeps one BAND-high row per bar.
+  local grouped = false
+  if spec.series then
+    for i = 2, #rows do if rows[i][spec.label] == rows[i - 1][spec.label] then grouped = true end end
+  end
+  local geo, y = {}, top
+  for i, row in ipairs(rows) do
+    local first = not grouped or i == 1 or row[spec.label] ~= rows[i - 1][spec.label]
+    if grouped and first and i > 1 then y = y + GROUP_GAP end
+    geo[i] = { y = y, stack = first and stack or 0, slot = grouped and SLOT or BAND, first = first }
+    y = y + geo[i].stack + geo[i].slot
+  end
+  local bottom = y
   -- Short category names should not spend 190px on an empty label gutter.
   -- Keep the wider default for long labels; give short ones room without pushing
   -- the zero line and every positive bar off the initial phone viewport.
@@ -393,19 +411,22 @@ function DRAW.bars(spec, rows)
     end
     local names = {}
     for i, row in ipairs(rows) do names[i] = row[spec.label] end
-    ref_line(out, spec, sx, top, bottom, band, stack, spans, names, width)
+    ref_line(out, spec, sx, top, bottom, band, stack, spans, names, width, geo)
   end
   for i, row in ipairs(rows) do
-    local y = top + (i - 1) * band
-    local by = y + stack
+    local g = geo[i]
+    local y, slot = g.y, g.slot
+    local by = y + g.stack
     local v, color = vals[i], color_of(row)
     local label = row[spec.label] .. (spec.series and (" · " .. row[spec.series]) or "")
     local value_text = vfmt(spec, v, signed)
     local vx = sx(v)
-    local tip = v >= 0 and text("val", vx + 6, by + BAND / 2 + 4.5, "start", value_text)
-      or text("val", vx - 6, by + BAND / 2 + 4.5, "end", value_text)
-    out[#out + 1] = mark(value_text, label, row_hit(y, width, band) .. row_label(row[spec.label], by + BAND / 2, gutter, y)
-      .. bar_path(color, sx(math.max(lo, 0)), vx, by + (BAND - BAR) / 2) .. tip, i)
+    local tip = v >= 0 and text("val", vx + 6, by + slot / 2 + 4.5, "start", value_text)
+      or text("val", vx - 6, by + slot / 2 + 4.5, "end", value_text)
+    -- A group's label sits beside its first bar on wide charts and on its own line on phones.
+    local name = g.first and row_label(row[spec.label], by + slot / 2, gutter, y) or ""
+    out[#out + 1] = mark(value_text, label, row_hit(y, width, g.stack + slot) .. name
+      .. bar_path(color, sx(math.max(lo, 0)), vx, by + (slot - BAR) / 2) .. tip, i)
   end
   return out, bottom + 28, legend, function(i) return i end
 end
@@ -640,7 +661,7 @@ function M.render(spec, rows)
     narrow_svg = string.format('<template class="chart-narrow"><svg class="chart-narrow" viewBox="0 0 %d %s" width="%d" height="%s" role="group" aria-label="%s">%s</svg>',
       NARROW_W, num(narrow_height), NARROW_W, num(narrow_height), esc(summary(spec, rows)), table.concat(narrow_body)) .. "</template>"
   end
-  local keys = { "c1", "c2" }
+  local keys = { "c1", "c2", "c3" }
   if spec.kind == "dumbbell" then keys = { "c1s", "c1" } end
   local legend_html = ""
   if #legend >= 2 then

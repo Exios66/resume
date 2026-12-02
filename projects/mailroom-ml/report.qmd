@@ -168,8 +168,24 @@ On narrow screens, scroll each chart sideways to read its labels.
 ![Which type each test-split document was routed to, from the earlier 3-epoch Arm B run.](figures/confusion.svg){.fig fig-alt="Confusion matrix for the 323 test-split documents. Insurance claims and merger agreements are all correct. Contracts 88% correct, mostly misrouted to corporate record. Corporate records 89% correct. Correspondence 95% correct." width="100%"}
 :::
 
-::: {.chart-scroll tabindex="0" role="region" aria-label="Recall by document type; scroll sideways to see the full chart"}
-![Recall per document type for Run 3, Arm A and Arm B, from the earlier 3-epoch Arm B run and its predecessors.](figures/doc_type_recall.svg){.fig fig-alt="Grouped bars of recall per document type for three runs. Contract recall is 0.83, 0.68 and 0.88; corporate record 0.57, 0.81 and 0.89; correspondence 0.95, 0.88 and 0.95; insurance claim and merger agreement near 1.0 throughout." width="100%"}
+::: {.chart kind="bars" title="Recall by document type for Run 3, Arm A and Arm B (test split, 323 documents)" label="Type" value="Recall" series="Run" unit="%" decimals="1" min="0" max="100"}
+| Type | Run | Correct | Documents | Recall |
+| --- | --- | ---: | ---: | ---: |
+| Contract | Run 3 | 50 | 60 | 83.3% |
+| Contract | Arm A | 41 | 60 | 68.3% |
+| Contract | Arm B | 53 | 60 | 88.3% |
+| Corporate record | Run 3 | 27 | 47 | 57.4% |
+| Corporate record | Arm A | 38 | 47 | 80.9% |
+| Corporate record | Arm B | 42 | 47 | 89.4% |
+| Correspondence | Run 3 | 81 | 85 | 95.3% |
+| Correspondence | Arm A | 75 | 85 | 88.2% |
+| Correspondence | Arm B | 81 | 85 | 95.3% |
+| Insurance claim | Run 3 | 114 | 114 | 100.0% |
+| Insurance claim | Arm A | 108 | 114 | 94.7% |
+| Insurance claim | Arm B | 114 | 114 | 100.0% |
+| Merger agreement | Run 3 | 17 | 17 | 100.0% |
+| Merger agreement | Arm A | 17 | 17 | 100.0% |
+| Merger agreement | Arm B | 17 | 17 | 100.0% |
 :::
 
 ::: {.chart kind="bars" title="Calibration error for each head, earlier 3-epoch Arm B run (expected calibration error, lower is better)" label="Head" value="ECE" min="0" max="0.15" decimals="4" ref="0.05" ref-label="exclusion threshold 0.05"}
