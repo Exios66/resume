@@ -318,8 +318,10 @@ local DRAW = {}
 -- that leave a gap at any row whose value label it would cross (the label's halo is too
 -- thin to hide a line). spans[i] is the {left, right} extent of row i's value label. In the
 -- phone layout each row's name sits on its own line from the left edge, so the line also
--- breaks wherever it would run through that name (labels[i]).
-local function ref_line(out, spec, sx, top, bottom, band, stack, spans, labels)
+-- breaks wherever it would run through that name (labels[i]). The label ends at the line; when
+-- that would run it past the left edge of a drawing `width` units wide, it moves right as far as
+-- it must and no further, so a long label next to a line near the left edge is never clipped.
+local function ref_line(out, spec, sx, top, bottom, band, stack, spans, labels, width)
   local rx = sx(tonumber(spec.ref))
   local gaps = {}
   for i, span in ipairs(spans) do
@@ -336,7 +338,13 @@ local function ref_line(out, spec, sx, top, bottom, band, stack, spans, labels)
     y0 = math.max(y0, gap[2])
   end
   out[#out + 1] = line("ref", rx, y0, rx, bottom, PAINT.muted)
-  out[#out + 1] = text("ref-label", rx, top - 12, "end", spec["ref-label"] or vfmt(spec, tonumber(spec.ref)))
+  local label = spec["ref-label"] or vfmt(spec, tonumber(spec.ref))
+  local room = utf8.len(label) * 7
+  if rx - room >= 0 then
+    out[#out + 1] = text("ref-label", rx, top - 12, "end", label)
+  else
+    out[#out + 1] = text("ref-label", math.max(0, math.min(rx + 4, (width or W) - room)), top - 12, "start", label)
+  end
 end
 
 --- Draw horizontal bars and their labels from the selected table columns.
@@ -385,7 +393,7 @@ function DRAW.bars(spec, rows)
     end
     local names = {}
     for i, row in ipairs(rows) do names[i] = row[spec.label] end
-    ref_line(out, spec, sx, top, bottom, band, stack, spans, names)
+    ref_line(out, spec, sx, top, bottom, band, stack, spans, names, width)
   end
   for i, row in ipairs(rows) do
     local y = top + (i - 1) * band
@@ -427,7 +435,7 @@ function DRAW.dumbbell(spec, rows)
     end
     local names = {}
     for i, row in ipairs(rows) do names[i] = row[spec.label] end
-    ref_line(out, spec, sx, top, bottom, band, stack, spans, names)
+    ref_line(out, spec, sx, top, bottom, band, stack, spans, names, width)
   end
   for i, row in ipairs(rows) do
     local y = top + (i - 1) * band

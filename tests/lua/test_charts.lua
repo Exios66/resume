@@ -429,4 +429,28 @@ do
   end
 end
 
+-- A long reference label beside a line near the left edge stays inside the drawing on phones
+-- and on the wide layout, where it still ends at the line when there is room.
+do
+  local spec = { kind = "bars", title = "ECE", label = "Head", value = "ECE", min = "0", max = "0.15",
+    decimals = "3", ref = "0.05", ["ref-label"] = "exclusion threshold 0.05" }
+  local rows = { { Head = "Document type", ECE = "0.0200" }, { Head = "Correspondence", ECE = "0.1384" } }
+  local before = #PHONE
+  local wide = CHARTS.render(spec, rows)
+  assert(#PHONE == before + 1, "ECE bars ship a phone drawing")
+  local phone = PHONE[#PHONE].svg
+  local function label_box(svg)
+    local x, anchor = svg:match('<text class="ref%-label" x="([%d%.%-]+)" y="[%d%.%-]+" text%-anchor="(%a+)">exclusion threshold 0.05</text>')
+    x = tonumber(x)
+    assert(x, "reference label drawn")
+    local w = utf8.len("exclusion threshold 0.05") * 7
+    if anchor == "end" then return x - w, x, anchor end
+    return x, x + w, anchor
+  end
+  local l, r = label_box(phone)
+  assert(l >= 0 and r <= 256, "phone reference label inside the 256-unit drawing: " .. l .. ".." .. r)
+  local wl, _, wanchor = label_box(wide)
+  assert(wanchor == "end" and wl >= 0, "wide reference label still ends at its line")
+end
+
 print("chart unit tests passed")

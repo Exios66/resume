@@ -395,13 +395,18 @@ def test_search_before_index_load_and_after_failure(site):
         page.close()
 
 
+# Exported figures still shown as images in sideways-scrolling wrappers on the Mailroom-ML report.
+# Each one rebuilt as a native chart (#124) leaves this list; native charts fit a phone instead.
+MAILROOM_EXPORTED_FIGURES = 5
+
+
 def test_mobile_report_charts_are_scrollable_by_keyboard(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
     try:
         page.goto(base + "projects/mailroom-ml/report.html")
         charts = page.locator(".chart-scroll")
-        expect(charts).to_have_count(6)
+        expect(charts).to_have_count(MAILROOM_EXPORTED_FIGURES)
         for chart in charts.all():
             assert chart.get_attribute("aria-label")
             assert chart.evaluate("el => el.scrollWidth > el.clientWidth")
@@ -437,7 +442,7 @@ def test_mobile_report_charts_in_other_engines(site, playwright, engine):
     try:
         page.goto(base + "projects/mailroom-ml/report.html")
         charts = page.locator(".chart-scroll")
-        expect(charts).to_have_count(6)
+        expect(charts).to_have_count(MAILROOM_EXPORTED_FIGURES)
         for chart in charts.all():
             image = chart.locator("img")
             image.scroll_into_view_if_needed()

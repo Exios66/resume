@@ -172,9 +172,18 @@ On narrow screens, scroll each chart sideways to read its labels.
 ![Recall per document type for Run 3, Arm A and Arm B, from the earlier 3-epoch Arm B run and its predecessors.](figures/doc_type_recall.svg){.fig fig-alt="Grouped bars of recall per document type for three runs. Contract recall is 0.83, 0.68 and 0.88; corporate record 0.57, 0.81 and 0.89; correspondence 0.95, 0.88 and 0.95; insurance claim and merger agreement near 1.0 throughout." width="100%"}
 :::
 
-::: {.chart-scroll tabindex="0" role="region" aria-label="Calibration error by head; scroll sideways to see the full chart"}
-![Calibration error for each head, from the earlier 3-epoch Arm B run.](figures/head_ece.svg){.fig fig-alt="Bar chart of expected calibration error per head with a line at 0.05. Document type 0.020, contract 0.033, corporate record 0.071, insurance claim 0.003, merger agreement 0.108 and correspondence 0.138; correspondence, corporate record and merger agreement sit above the line." width="100%"}
+::: {.chart kind="bars" title="Calibration error for each head, earlier 3-epoch Arm B run (expected calibration error, lower is better)" label="Head" value="ECE" min="0" max="0.15" decimals="4" ref="0.05" ref-label="exclusion threshold 0.05"}
+| Head | ECE |
+| --- | ---: |
+| Document type | 0.0200 |
+| Contract | 0.0327 |
+| Corporate record | 0.0710 |
+| Correspondence | 0.1384 |
+| Insurance claim | 0.0025 |
+| Merger agreement | 0.1083 |
 :::
+
+Correspondence, merger agreement and corporate record sit above the 0.05 line. Across all 541 windows, the Arm B run's window ECE is 0.0259.
 
 ::: {.chart-scroll tabindex="0" role="region" aria-label="Accuracy and coverage by confidence; scroll sideways to see the full chart"}
 ![Accuracy of accepted windows against share accepted as the confidence cutoff changes, from the earlier 3-epoch Arm B run.](figures/selective_risk.svg){.fig fig-alt="Line chart over confidence thresholds from 0.60 to 0.90 showing accuracy of accepted windows rising and coverage falling, with a Wilson lower bound. The pick at 0.90 accepts 87% of windows at 99.4% accuracy." width="100%"}
