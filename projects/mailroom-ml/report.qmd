@@ -189,9 +189,16 @@ Correspondence, merger agreement and corporate record sit above the 0.05 line. A
 ![Accuracy of accepted windows against share accepted as the confidence cutoff changes, from the earlier 3-epoch Arm B run.](figures/selective_risk.svg){.fig fig-alt="Line chart over confidence thresholds from 0.60 to 0.90 showing accuracy of accepted windows rising and coverage falling, with a Wilson lower bound. The pick at 0.90 accepts 87% of windows at 99.4% accuracy." width="100%"}
 :::
 
-::: {.chart-scroll tabindex="0" role="region" aria-label="Accuracy by window count; scroll sideways to see the full chart"}
-![Document-type accuracy by number of 8k-token windows, from the earlier 3-epoch Arm B run.](figures/accuracy_by_windows.svg){.fig fig-alt="Bar chart of document-type accuracy by window count: 94.9% for single-window documents (274), 92.0% for 2 to 3 windows (25), 100% for 4 to 8 (9) and 100% for 9 or more (15)." width="100%"}
+::: {.chart kind="bars" title="Document-type accuracy by number of 8,192-token windows, earlier 3-epoch Arm B run (test split)" label="Length" value="Accuracy" unit="%" decimals="1" min="0" max="100"}
+| Length | Documents | Correct | Accuracy |
+| --- | ---: | ---: | ---: |
+| 1 window | 274 | 260 | 94.9% |
+| 2–3 windows | 25 | 23 | 92.0% |
+| 4–8 windows | 9 | 9 | 100.0% |
+| 9+ windows | 15 | 15 | 100.0% |
 :::
+
+The two longest groups hold only 24 documents between them, so their 100% says little.
 
 ::: {.chart-scroll tabindex="0" role="region" aria-label="Subclass accuracy and collapse; scroll sideways to see the full chart"}
 ![Subclass accuracy and the collapse signal for each head, from the earlier 3-epoch Arm B run.](figures/subclass_collapse.svg){.fig fig-alt="Bar chart per document type with subclass accuracy and the share of predictions on one subclass, plus a 0.75 gate line. Contract subclass accuracy is 0.04 and corporate record 0.45; insurance claim is 0.99." width="100%"}
