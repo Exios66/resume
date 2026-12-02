@@ -1,0 +1,312 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-204-hover",
+ "created": "2026-12-01T03:09:25.157Z",
+ "commit": "6a0837e9f2a3bef315d868ea9986fcf8e6ce6794",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1045",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-204-hover",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "projects/telematics-risk.html",
+  "--widths",
+  "1280",
+  "--steps",
+  "/tmp/claude-0/-home-user-resume/783badc9-de3a-5e7d-b663-030e689e636a/scratchpad/hover.json",
+  "--expect",
+  "js:getComputedStyle(document.querySelector(\".caveat a\")).textDecorationColor===\"rgb(254, 1, 177)\"?1:0 min >= 1"
+ ],
+ "options": {
+  "pages": [
+   "projects/telematics-risk.html"
+  ],
+  "widths": [
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": [
+   {
+    "action": "hover",
+    "selector": ".caveat a"
+   },
+   {
+    "action": "wait",
+    "ms": 400
+   }
+  ]
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/46a61ccb281ac55fe8f9c0ba8b8d255ab1eb2627/docs",
+   "url": null,
+   "rev": "46a61ccb281ac55fe8f9c0ba8b8d255ab1eb2627",
+   "documents": {
+    "/resume/projects/telematics-risk.html": "fda8293c93b4e514799c0cdff883e869c6d25db439777632e428208908ba6ca5",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=3326e14e60": "3326e14e6013522fcf1561a23736f497638263d6844cbaa2a1b36075b35b01a8",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/telematics-risk.html": "511554abfc07fcba88592f3b8f06fe71473ed11e64bf452c9aef31b94b85efd6",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=8672dc42fa": "8672dc42fa8c7303f429fb690fe4bfbc38da91d91efbae3295d759d95a3251ba",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:41833/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:getComputedStyle(document.querySelector(\".caveat a\")).textDecorationColor===\"rgb(254, 1, 177)\"?1:0": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:getComputedStyle(document.querySelector(\".caveat a\")).textDecorationColor===\"rgb(254, 1, 177)\"?1:0 min >= 1",
+     "actual": 0,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:41833/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:getComputedStyle(document.querySelector(\".caveat a\")).textDecorationColor===\"rgb(254, 1, 177)\"?1:0": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:getComputedStyle(document.querySelector(\".caveat a\")).textDecorationColor===\"rgb(254, 1, 177)\"?1:0 min >= 1",
+     "actual": 0,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:40867/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:getComputedStyle(document.querySelector(\".caveat a\")).textDecorationColor===\"rgb(254, 1, 177)\"?1:0": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:getComputedStyle(document.querySelector(\".caveat a\")).textDecorationColor===\"rgb(254, 1, 177)\"?1:0 min >= 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:40867/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:getComputedStyle(document.querySelector(\".caveat a\")).textDecorationColor===\"rgb(254, 1, 177)\"?1:0": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:getComputedStyle(document.querySelector(\".caveat a\")).textDecorationColor===\"rgb(254, 1, 177)\"?1:0 min >= 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 2,
+  "expectations": 2,
+  "failed": 0,
+  "before_failed": 2,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

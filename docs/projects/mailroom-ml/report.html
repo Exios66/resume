@@ -122,7 +122,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </script>
 
 
-<link rel="stylesheet" href="../../styles.css?v=70b94ac336">
+<link rel="stylesheet" href="../../styles.css?v=3e6e013ff8">
 <meta property="og:title" content="Mailroom-ML: technical report — Jack J. Burleson">
 <meta property="og:description" content="Historical technical report through Mailroom-ML M9b: system and data, iteration history, test-split results, calibration, routing, reproduction steps and limits. See the case study for M9c.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/mailroom-ml.png">
@@ -308,13 +308,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <h3 id="run-comparison-test-split">Run comparison, test split</h3>
 <table class="caption-top stack" role="table">
-<colgroup>
-<col style="width: 15%">
-<col style="width: 21%">
-<col style="width: 21%">
-<col style="width: 21%">
-<col style="width: 21%">
-</colgroup>
 <thead>
 <tr class="header" role="row">
 <th role="columnheader">Run</th>
@@ -493,8 +486,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="chart-scroll" tabindex="0" role="region" aria-label="Accuracy and coverage by confidence; scroll sideways to see the full chart">
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><img src="figures/selective_risk.svg" class="fig" loading="lazy" decoding="async" alt="Line chart over confidence thresholds from 0.60 to 0.90 showing accuracy of accepted windows rising and coverage falling, with a Wilson lower bound. The pick at 0.90 accepts 87% of windows at 99.4% accuracy." width="760" height="340"></p>
-<figcaption>Accuracy of accepted windows against share accepted as the confidence cutoff changes, from the earlier 3-epoch Arm B run.</figcaption>
+<p><img src="figures/selective_risk.svg" class="fig" loading="lazy" decoding="async" alt="Line chart from the earlier Arm B run over confidence thresholds from 0.60 to 0.99 showing accuracy of accepted windows rising and coverage falling, with a Wilson lower bound. Arm B's pick at 0.90 accepts 87% of windows at 99.4% accuracy. The final M9b run's gate is 0.97." width="760" height="340"></p>
+<figcaption>Accuracy of accepted windows against share accepted as the confidence cutoff changes, from the earlier 3-epoch Arm B run. Arm B’s sweep picked 0.90; the final run’s gate is 0.97.</figcaption>
 </figure>
 </div>
 </div>

@@ -177,7 +177,7 @@ On narrow screens, scroll each chart sideways to read its labels.
 :::
 
 ::: {.chart-scroll tabindex="0" role="region" aria-label="Accuracy and coverage by confidence; scroll sideways to see the full chart"}
-![Accuracy of accepted windows against share accepted as the confidence cutoff changes, from the earlier 3-epoch Arm B run.](figures/selective_risk.svg){.fig fig-alt="Line chart over confidence thresholds from 0.60 to 0.90 showing accuracy of accepted windows rising and coverage falling, with a Wilson lower bound. The pick at 0.90 accepts 87% of windows at 99.4% accuracy." width="100%"}
+![Accuracy of accepted windows against share accepted as the confidence cutoff changes, from the earlier 3-epoch Arm B run. Arm B's sweep picked 0.90; the final run's gate is 0.97.](figures/selective_risk.svg){.fig fig-alt="Line chart from the earlier Arm B run over confidence thresholds from 0.60 to 0.99 showing accuracy of accepted windows rising and coverage falling, with a Wilson lower bound. Arm B's pick at 0.90 accepts 87% of windows at 99.4% accuracy. The final M9b run's gate is 0.97." width="100%"}
 :::
 
 ::: {.chart-scroll tabindex="0" role="region" aria-label="Accuracy by window count; scroll sideways to see the full chart"}

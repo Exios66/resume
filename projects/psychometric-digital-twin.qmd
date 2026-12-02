@@ -17,7 +17,7 @@ image-alt: "Psychometric Digital Twin project motif"
 
 [Behavioral ML research · UW–Madison]{.kicker}
 
-[PSYCH 755 · Summer 2026]{.tag}
+[Version 1.0.0]{.tag .status} [PSYCH 755 · Summer 2026]{.tag}
 
 Final project for PSYCH 755 at UW–Madison, taught by Dr. Adam Ross Nelson (Summer 2026).
 
@@ -63,13 +63,43 @@ I ran open-weight models on a GPU with vLLM: Llama 3.1 8B Instruct, Llama 3.2 3B
 
 The classical floor is low but not far below a constant guess. Ridge reaches 4.49 points of group error at the transit tier. The pooled LLM errors run from 5.02 (DeepSeek, second prompt version) to 6.02 (Llama 3.3 70B). By my own calculation from the cohort table, always predicting the cohort mean gives 4.93, so the LLM personas did not beat that.
 
-![Mean error by tier for a random forest and for the best LLM persona run (DeepSeek version 2), averaged across both subscales.](psychometric-digital-twin/figures/mae-rf-vs-llm.jpg){.fig fig-alt="Grouped bar chart of mean absolute error in score points, averaged across both subscales, for four tiers: demos, employment, geo and transit. The random forest falls from about 5.5 at demos to about 4.5 at transit. The LLM persona agent stays near 5.0 to 5.5 across all four tiers and is higher than the forest at every tier except demos." width="100%"}
+Group-score error at each tier for the random forest and the best persona run, DeepSeek version 2. The line is the 4.93-point error of always guessing the cohort mean. Pooled across tiers DeepSeek's 5.02 does not beat it; at the location tier alone it comes in just under, at 4.89.
+
+::: {.chart kind="bars" title="Group-score error by tier, random forest and DeepSeek version 2 (points, lower is better)" label="Tier and agent" value="Group-score MAE (points)" series="Agent" unit="pts" min="0" max="7" ref="4.93" ref-label="guess the mean: 4.93" summary="Group-score mean absolute error by tier. Random forest: demographics 5.72, employment 5.59, location 5.05, transit 4.68 points. DeepSeek version 2: 5.05, 5.15, 4.89 and 4.97. Always guessing the cohort mean gives 4.93. Full values in the table below."}
+| Tier and agent | Agent | Group-score MAE (points) |
+| --- | --- | ---: |
+| Demographics, forest | Random forest | 5.72 |
+| Demographics, DeepSeek v2 | DeepSeek v2 | 5.05 |
+| Employment, forest | Random forest | 5.59 |
+| Employment, DeepSeek v2 | DeepSeek v2 | 5.15 |
+| Location, forest | Random forest | 5.05 |
+| Location, DeepSeek v2 | DeepSeek v2 | 4.89 |
+| Transit, forest | Random forest | 4.68 |
+| Transit, DeepSeek v2 | DeepSeek v2 | 4.97 |
+:::
 
 More context helped the classical models and did not help the LLM. The random forest improved at each added tier. DeepSeek's error stayed flat and got slightly worse at the employment step. At the transit tier the forest separated low from high apprehension with an AUC of 0.72 on the group score. DeepSeek scored 0.53, close to chance, and never predicted the high band for group CA.
 
 The feature results explain part of it. In the forest, ride-share days (Q28) was the strongest feature by far. In a surrogate model fit to the LLM's outputs, latitude and age came first.
 
-![What drives predictions at the transit tier: a random forest predicting true scores, and a surrogate fit to the LLM's outputs.](psychometric-digital-twin/figures/shap-ml-vs-llm.jpg){.fig fig-alt="Horizontal paired bars of mean absolute SHAP value for ten features. For the random forest predicting true scores, Q28 ride-share days is by far the longest bar at about 1.9, followed by employment status. For the LLM output surrogate, bars are much shorter, with latitude, age and longitude the longest at about 0.2 to 0.3." width="100%"}
+What drives predictions at the transit tier: a forest predicting the true group scores, and a surrogate forest fit to DeepSeek's outputs.
+
+::: {.chart kind="bars" title="Mean absolute SHAP value at the transit tier, six largest features of the forest" label="Feature and model" value="Mean absolute SHAP (points)" series="Model" min="0" summary="Mean absolute SHAP values for group communication apprehension at the transit tier. Forest predicting true scores: ride-share days 1.93, employment 0.83, public-transit days 0.58, latitude 0.57, longitude 0.54, age 0.53. Surrogate fit to DeepSeek's outputs: 0.19, 0.13, 0.15, 0.27, 0.21 and 0.21. Full values in the table below."}
+| Feature and model | Model | Mean absolute SHAP (points) |
+| --- | --- | ---: |
+| Ride-share days (Q28), forest | Forest on true scores | 1.93 |
+| Ride-share days (Q28), surrogate | Surrogate of DeepSeek's outputs | 0.19 |
+| Employment status, forest | Forest on true scores | 0.83 |
+| Employment status, surrogate | Surrogate of DeepSeek's outputs | 0.13 |
+| Public-transit days (Q26), forest | Forest on true scores | 0.58 |
+| Public-transit days (Q26), surrogate | Surrogate of DeepSeek's outputs | 0.15 |
+| Latitude, forest | Forest on true scores | 0.57 |
+| Latitude, surrogate | Surrogate of DeepSeek's outputs | 0.27 |
+| Longitude, forest | Forest on true scores | 0.54 |
+| Longitude, surrogate | Surrogate of DeepSeek's outputs | 0.21 |
+| Age, forest | Forest on true scores | 0.53 |
+| Age, surrogate | Surrogate of DeepSeek's outputs | 0.21 |
+:::
 
 On bias, the clearest pattern was employment. DeepSeek's group error was about 4.4 points for full-time respondents and about 5.5 to 6.2 for part-time and other. It under-predicted part-time and other respondents by roughly 1.7 to 3.6 points on average. Those groups did score higher on the scale, so the model missed a real difference rather than inventing one. Sex and student-status gaps were small. Group sizes are small too, so I treat all of this as descriptive.
 

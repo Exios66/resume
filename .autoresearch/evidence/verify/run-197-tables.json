@@ -1,0 +1,686 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-197-tables",
+ "created": "2026-12-01T01:29:45.962Z",
+ "commit": "95f6fd17dbc942beb65312216293c6985a9adcc9",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1045",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-197-tables",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "projects/telematics-risk.html",
+  "--widths",
+  "1024,1280",
+  "--expect",
+  "lines:#chart-evidence-1-data tbody td:first-child max <= 2",
+  "--expect",
+  "overflow max <= 0",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/telematics-risk.html"
+  ],
+  "widths": [
+   1024,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/e54ad24f3e8002589691f67307ec668883b075da/docs",
+   "url": null,
+   "rev": "e54ad24f3e8002589691f67307ec668883b075da",
+   "documents": {
+    "/resume/projects/telematics-risk.html": "235c587de117b1fbefffd8791152dc28c3fad37d6295d4703c45530dace91ee6",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=a3c1c5f858": "a3c1c5f858875f616045179677490b8e0d5d2ba3a15d68bdba1e161874564de9",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/telematics-risk.html": "1e0b784c7b5ffed4c2306f10de82e200e082226d2510054302074b234dd586f5",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=a3c1c5f858": "a3c1c5f858875f616045179677490b8e0d5d2ba3a15d68bdba1e161874564de9",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1024",
+   "theme": "light",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:45581/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1024,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:#chart-evidence-1-data tbody td:first-child": {
+     "values": [
+      3,
+      4,
+      3,
+      5,
+      4
+     ],
+     "items": [
+      "td \"GLM, traditional factors\"",
+      "td \"GLM, traditional + telematics\"",
+      "td \"GLM + top 3 GBM interactions\"",
+      "td \"LightGBM, the GLM’s 11 telematic\"",
+      "td \"LightGBM, all telematics fields\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:#chart-evidence-1-data tbody td:first-child max <= 2",
+     "actual": 5,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1024",
+   "theme": "dark",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:45581/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1024,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:#chart-evidence-1-data tbody td:first-child": {
+     "values": [
+      3,
+      4,
+      3,
+      5,
+      4
+     ],
+     "items": [
+      "td \"GLM, traditional factors\"",
+      "td \"GLM, traditional + telematics\"",
+      "td \"GLM + top 3 GBM interactions\"",
+      "td \"LightGBM, the GLM’s 11 telematic\"",
+      "td \"LightGBM, all telematics fields\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:#chart-evidence-1-data tbody td:first-child max <= 2",
+     "actual": 5,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:45581/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:#chart-evidence-1-data tbody td:first-child": {
+     "values": [
+      3,
+      4,
+      3,
+      5,
+      4
+     ],
+     "items": [
+      "td \"GLM, traditional factors\"",
+      "td \"GLM, traditional + telematics\"",
+      "td \"GLM + top 3 GBM interactions\"",
+      "td \"LightGBM, the GLM’s 11 telematic\"",
+      "td \"LightGBM, all telematics fields\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:#chart-evidence-1-data tbody td:first-child max <= 2",
+     "actual": 5,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:45581/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:#chart-evidence-1-data tbody td:first-child": {
+     "values": [
+      3,
+      4,
+      3,
+      5,
+      4
+     ],
+     "items": [
+      "td \"GLM, traditional factors\"",
+      "td \"GLM, traditional + telematics\"",
+      "td \"GLM + top 3 GBM interactions\"",
+      "td \"LightGBM, the GLM’s 11 telematic\"",
+      "td \"LightGBM, all telematics fields\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:#chart-evidence-1-data tbody td:first-child max <= 2",
+     "actual": 5,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1024",
+   "theme": "light",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:35249/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1024,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:#chart-evidence-1-data tbody td:first-child": {
+     "values": [
+      1,
+      1,
+      1,
+      2,
+      1
+     ],
+     "items": [
+      "td \"GLM, traditional factors\"",
+      "td \"GLM, traditional + telematics\"",
+      "td \"GLM + top 3 GBM interactions\"",
+      "td \"LightGBM, the GLM’s 11 telematic\"",
+      "td \"LightGBM, all telematics fields\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:#chart-evidence-1-data tbody td:first-child max <= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1024",
+   "theme": "dark",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:35249/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1024,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:#chart-evidence-1-data tbody td:first-child": {
+     "values": [
+      1,
+      1,
+      1,
+      2,
+      1
+     ],
+     "items": [
+      "td \"GLM, traditional factors\"",
+      "td \"GLM, traditional + telematics\"",
+      "td \"GLM + top 3 GBM interactions\"",
+      "td \"LightGBM, the GLM’s 11 telematic\"",
+      "td \"LightGBM, all telematics fields\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:#chart-evidence-1-data tbody td:first-child max <= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:35249/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:#chart-evidence-1-data tbody td:first-child": {
+     "values": [
+      1,
+      1,
+      1,
+      2,
+      1
+     ],
+     "items": [
+      "td \"GLM, traditional factors\"",
+      "td \"GLM, traditional + telematics\"",
+      "td \"GLM + top 3 GBM interactions\"",
+      "td \"LightGBM, the GLM’s 11 telematic\"",
+      "td \"LightGBM, all telematics fields\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:#chart-evidence-1-data tbody td:first-child max <= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:35249/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "lines:#chart-evidence-1-data tbody td:first-child": {
+     "values": [
+      1,
+      1,
+      1,
+      2,
+      1
+     ],
+     "items": [
+      "td \"GLM, traditional factors\"",
+      "td \"GLM, traditional + telematics\"",
+      "td \"GLM + top 3 GBM interactions\"",
+      "td \"LightGBM, the GLM’s 11 telematic\"",
+      "td \"LightGBM, all telematics fields\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "lines:#chart-evidence-1-data tbody td:first-child max <= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 4,
+  "expectations": 12,
+  "failed": 0,
+  "before_failed": 4,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

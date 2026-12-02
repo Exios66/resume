@@ -16,7 +16,12 @@ For experience work, read `.10x/metrics.md` too and run `.venv/bin/python script
 after rendering. Quality levels (L0–L4) and keep rules for a flat `experience_gaps` live there and
 **govern** equal-score craft keeps; this skill’s decision rules defer to that file when they conflict.
 Start an experience segment with `hc.sh segment "<name>" --metric experience_gaps --gate polish_defects=0`
-(tooling shipped under #126). Its "How to raise each metric" section names the source of each gap and
+(tooling shipped under #126).
+From 1 December 2026 the scored metric is `excellence_gaps` (`scripts/hillclimb/excellence.cjs`, run by
+`autoresearch.sh`): a stricter bar of AAA contrast, 44 px targets, 14 px phone text, a 45–80 character measure,
+short sentences, a 150 KB first load, LCP ≤ 2.5 s on a throttled phone, search-snippet lengths and clean Firefox and
+WebKit runs. Start such a segment with `hc.sh segment "<name>" --metric excellence_gaps --gate polish_defects=0
+--gate experience_gaps=5`; bars, baseline and milestones (E1 ≤ 120 … E4 = 0) are in `.10x/metrics.md`. Its "How to raise each metric" section names the source of each gap and
 the change that closes it.
 
 `AGENTS.md` applies throughout: `docs/` is generated (render, never hand-edit), run the real-browser
@@ -28,6 +33,7 @@ suite, review screenshots for visual changes, and report exact commands, results
 |---|---|---|
 | `autoresearch.sh` | Benchmark: Quarto render, then the audit. Prints `METRIC` lines. | Only by starting a new segment |
 | `autoresearch.audit.cjs` | The audit (axe-core, layout, structure, typography, errors, lints) | Only by starting a new segment |
+| `scripts/hillclimb/excellence.cjs` | The excellence bar: stricter browser-measured standards scored as `excellence_gaps` | Only by starting a new segment |
 | `autoresearch.checks.sh` | Correctness gate: Lua, Node, Python and Chromium; targeted Firefox/WebKit cases | No |
 | `scripts/hillclimb/hc.sh` | Helper for every step below | Fix bugs only |
 | `scripts/hillclimb/ledger.py` | Append-only run log, status, segments | Fix bugs only |

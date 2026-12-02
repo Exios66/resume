@@ -49,7 +49,7 @@ One question runs through five projects: how do you read and sort legal, insuran
 
 The capstone design: five Python packages and one LangGraph pipeline for document routing, prompt experiments, deterministic scoring, and deployment, trained and tested on a dataset I assembled from public sources.
 
-[LangGraph]{.tag} [Docker]{.tag} [Dataset design]{.tag}
+[Version 0.10.0]{.tag .status} [LangGraph]{.tag} [Docker]{.tag} [Dataset design]{.tag}
 :::
 
 ::: {.card cover="mailroom-ml"}
@@ -67,7 +67,7 @@ A ModernBERT classifier that handles the easy documents quickly. It calibrates i
 
 The mailroom as one service you can deploy. A deterministic driver runs CrewAI agents in a fixed order, escalates hard cases by fixed rules, and records every decision in an audit log.
 
-[CrewAI Flows]{.tag} [FastAPI]{.tag} [OpenTelemetry]{.tag}
+[Version 0.4.2]{.tag .status} [CrewAI Flows]{.tag} [FastAPI]{.tag} [OpenTelemetry]{.tag}
 :::
 
 ::: {.card cover="rvl-cdip-classifier"}
@@ -76,7 +76,7 @@ The mailroom as one service you can deploy. A deterministic driver runs CrewAI a
 
 A study of zero-shot document classification with vision LLMs. It covers 29 tracked prompt versions, accuracy checked on larger slices than the tuning set, cost per page, and Monte Carlo analysis of ensembles and routing.
 
-[OpenRouter]{.tag} [Evaluation]{.tag} [Error analysis]{.tag}
+[Version 1.0.1]{.tag .status} [OpenRouter]{.tag} [Evaluation]{.tag} [Error analysis]{.tag}
 :::
 :::
 
@@ -124,7 +124,7 @@ A browser globe that replays flights from a static data pipeline, with no always
 
 A from-scratch rebuild of Google's 2004 MapReduce, with a Go cluster and a Python reference. Every feature in the paper has its own test, and S3 storage, compression, LATE speculation, an eight-experiment VM evaluation and the final report are built. Python workers are planned.
 
-[Core complete]{.tag .status} [Go]{.tag} [Python]{.tag} [gRPC]{.tag} [Docker Compose]{.tag} [Fault tolerance]{.tag}
+[Core complete]{.tag .status} [Version 0.5.0]{.tag .status} [Go]{.tag} [Python]{.tag} [gRPC]{.tag} [Docker Compose]{.tag} [Fault tolerance]{.tag}
 :::
 :::
 
@@ -137,7 +137,7 @@ A from-scratch rebuild of Google's 2004 MapReduce, with a Go cluster and a Pytho
 
 Can an LLM, told who a survey respondent is in the second person, predict that person's own communication-apprehension scores? Seven classical models against LLM personas on 241 respondents, with error checked by demographic group. The personas did not beat simple baselines.
 
-[scikit-learn]{.tag} [XGBoost]{.tag} [SHAP]{.tag} [vLLM]{.tag}
+[Version 1.0.0]{.tag .status} [scikit-learn]{.tag} [XGBoost]{.tag} [SHAP]{.tag} [vLLM]{.tag}
 :::
 :::
 
@@ -150,7 +150,7 @@ Can an LLM, told who a survey respondent is in the second person, predict that p
 
 Nine participants each talked to two chatbots told either to help or to deceive. Exam scores rose after the helpful personas and fell after the deceitful ones, and almost nobody flagged the deceit.
 
-[Truth-Default Theory]{.tag} [Chatbot personas]{.tag} [Pilot study]{.tag}
+[Version 0.1.9]{.tag .status} [Truth-Default Theory]{.tag} [Chatbot personas]{.tag} [Pilot study]{.tag}
 :::
 :::
 
@@ -163,7 +163,7 @@ Nine participants each talked to two chatbots told either to help or to deceive.
 
 A courtroom of LLM personas that argue, vote, and issue a written ruling on engineering decisions, plus a tamper-evident log library the runner does not call yet. One model plays every seat, and it has not yet been tested against a single-prompt baseline.
 
-[Prompt design]{.tag} [Python]{.tag} [Hash chains]{.tag}
+[Version 0.0.4]{.tag .status} [Prompt design]{.tag} [Python]{.tag} [Hash chains]{.tag}
 :::
 :::
 
@@ -176,7 +176,7 @@ A courtroom of LLM personas that argue, vote, and issue a written ruling on engi
 
 A real-time 3D ocean you can experiment with. Spectral wave models, rogue waves, and ships that move in all six directions run in a Web Worker and render with WebGL 2.
 
-[TypeScript]{.tag} [Three.js]{.tag} [Physics]{.tag} [Accessibility]{.tag}
+[Version 0.2.0]{.tag .status} [TypeScript]{.tag} [Three.js]{.tag} [Physics]{.tag} [Accessibility]{.tag}
 :::
 
 ::: {.card cover="langtons-ant"}

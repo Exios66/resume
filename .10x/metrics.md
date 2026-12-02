@@ -14,6 +14,81 @@ Use this file to choose a goal, measure it, and know when to stop. It adds to th
 
 `polish_defects` has been **0** for many segments. Equal-score `5 → 5` keeps no longer prove Track 1 progress; they are craft work under the levels below. Do not treat a flat `experience_gaps` chart as failure, and do not invent titles or motifs to force the number down.
 
+## Standards remeasured (1 December 2026): the excellence bar
+
+`polish_defects` (0) and `experience_gaps` (5, owner-blocked) no longer separate a good change from a neutral one:
+both are saturated. On 1 December 2026 the built site (`8120d41`, 44 pages) was measured against stricter bars,
+in real browsers, to find how far it is from a distinguished portfolio rather than a compliant one. Those bars are
+now a scored KPI, `excellence_gaps`, printed by `scripts/hillclimb/excellence.cjs` (run by `autoresearch.sh`).
+
+### What was raised
+
+| Standard | Old bar (still a gate) | New bar (scored) | Why |
+| --- | --- | --- | --- |
+| Text contrast | WCAG AA, 4.5:1 (axe, Chromium) | **WCAG AAA, 7:1** (4.5:1 for large text), light and dark, 375 and 1280 px | Readers on phones outdoors and readers with low vision; axe leaves AAA "incomplete", so the script computes it |
+| Phone targets | 24 px (WCAG 2.2 AA) | **44 × 44 px** (WCAG 2.5.5 AAA) outside running text | Thumb-sized controls; chart marks count their 44 px source-table row |
+| Phone text size | 12 px | **14 px** for visible HTML text at 375 px (monospace 13 px; superscript and subscript marks exempt) | The 13.4 px small step (nav, kickers, tags, captions) is below comfortable phone reading |
+| Line length | 30–90 characters (probe, unscored) | **45–80 characters** per line for prose over 160 characters at 1280 px | The classic readable measure; the 720 px column gives 82–90 |
+| Sentences | none | **≤ 35 words** in prose | A hiring reader skims; long sentences hide the result |
+| First load | per-page HTML gzip budgets (13–26 KB) | **≤ 150 KB** transferred on a phone, cold cache, gzip as GitHub Pages serves it | Fonts alone are 161–182 KB today |
+| Speed | none | **LCP ≤ 2.5 s** on a throttled phone (150 ms RTT, 1.6 Mbps, 4× CPU: Lighthouse's mobile profile) | Core Web Vitals "good" on a slow connection, not on a workstation |
+| Search snippets | none | **title ≤ 60, description 50–160 characters** | Longer ones are cut off in search results and link previews |
+| Other engines | Chromium audit; targeted Firefox/WebKit cases | **0 axe A/AA and best-practice violations and no sideways scroll in Firefox and WebKit** at 375 px, every page | Holds the 0 measured today as a guard |
+
+### Baseline (1 December 2026, `8120d41`)
+
+Each part counts pages that miss its bar (0–44), so no part swamps another; `*_items` beside it counts the elements,
+so progress inside a part shows before a page clears.
+
+| Part | Pages | Items | What drives it |
+| --- | ---: | ---: | --- |
+| `contrast_pages` | 44 | 4,706 | Muted `#536569` (6.1:1) and accent `#0e6f7a` (5.9:1) on white and on the tint `#e3f0f0`; dark tags `#5cc6d0` on `#123a40` (5.0:1); all pass AA |
+| `small_text_pages` | 44 | 3,031 | The .84rem (13.4 px) small step: nav links, kickers, tags, dates, stat labels, captions, chart tools |
+| `heavy_pages` | 44 | 44 | Fonts 161–182 KB (Newsreader 90 KB with its opsz axis, Inter 400/600/700, JetBrains Mono on code pages); median first load 218 KB, max 681 KB (Neuron Atlas lead image, 464 KB) |
+| `measure_pages` | 31 | 108 | 720 px column at 17 px: 82–90 characters per line |
+| `snippet_pages` | 25 | 28 | Case-study descriptions of 162–283 characters (they double as the on-page summary since run 191); home title 76 |
+| `sentence_pages` | 22 | 59 | 36–50-word sentences in case studies and appendices |
+| `target_pages` | 3 | 24 | Footnote back-links 32 px (MapReduce, NATD report); résumé contact chips 28 px tall |
+| `slow_pages` | 1 | 1 | Neuron Atlas: LCP 3.9 s, the 464 KB lead JPEG (next slowest 2.1 s) |
+| `engine_pages` | 0 | 0 | Guard |
+| **`excellence_gaps`** | **214** | | |
+
+Correction (segment 26, after run 202): the first cut held monospace and footnote superscripts to 14 px too. Code
+set at 0.88em in JetBrains Mono reads as large as 14 px Inter, and a footnote mark is not reading text, so the bar is
+13 px for monospace and exempts `sup`/`sub`. Re-baselined in segment 26.
+
+Speed context (same run): median first load 218 KB, median LCP 1.0–1.3 s (noisy between runs; the page counts
+above 2.5 s and 1.8 s were stable across three runs). One full measurement takes about 2.5 minutes.
+
+### Goals
+
+| Milestone | `excellence_gaps` | What it takes (expected levers) |
+| --- | ---: | --- |
+| **E0** baseline | 214 | — |
+| *run 203* | *170* | *AAA colour tokens kept in run 202 (contrast 44 → 0)* |
+| *now (run 206)* | *126* | *14 px small step kept in run 205 (small text 44 → 0)* |
+| **E1** | ≤ 120 | AAA colour tokens (muted, accent, dark tag) and a 14 px small step: two token changes, each checked at every page |
+| **E2** | ≤ 60 | Fonts under 100 KB (subset or instance Newsreader, drop unused Inter weights), Neuron Atlas lead image sized for phones, short meta descriptions separate from the on-page summary |
+| **E3** | ≤ 20 | Reading measure ≤ 80 (column or size), long sentences split page by page (author's words kept), 44 px footnote and chip targets |
+| **E4** | **0** | Every page meets every bar above, in all three engines |
+
+Stretch beyond E4 (not scored yet; promote at a segment boundary once E3 holds): LCP ≤ 1.8 s on the same profile,
+first load ≤ 100 KB, SVG chart text at AAA, a reading-level ceiling for ledes, and the judged L3 items below.
+
+Rules for this KPI:
+- Raising a bar again, or adding a part, happens only at a segment boundary in its own commit with a fresh baseline
+  here; never in the change that improves it, never to rescue a run.
+- Do not reach a bar by shrinking or hiding content: no deleting sentences or captions to pass a count, no
+  lowering text size elsewhere, no removing a control. A long sentence is split or tightened with its meaning kept;
+  a description is shortened by writing a separate, accurate meta description.
+- Colour changes keep the brand hue (teal accent, slate ink) and must keep AA everywhere it already holds, including
+  forced colours and print. Since run 204 the palette has two teals on purpose: `--accent` (`#0b575f` light,
+  `#7cd1d9` dark) for all small text, and `--brand`, the owner's original teal (`#0e6f7a` / `#5cc6d0`), for rules,
+  borders, icons and large figures (AAA large text needs 4.5:1, which it meets). Fuchsia `--pop` (`#fe01b1`) marks
+  decoration only: bullets, the iteration-history timeline nodes on six technical reports, hovered-link underlines,
+  card arrows, the reading bar, the logo. Keep the original teal
+  and fuchsia visible; the owner asked for both.
+
 ## Quality levels (grade the loop here)
 
 Each level assumes every lower level still holds. Agents pick the **lowest incomplete** level as the grading bar for a session.
@@ -26,7 +101,7 @@ Each level assumes every lower level still holds. Agents pick the **lowest incom
 | **L3** | Owner closure | Titles, motif specificity, OG contact sheet signed off | Owner wording / confirmation only | #118, #120 signoff, #121 titles done |
 | **L4** | Roadmap complete | `experience_gaps=0` + all judged indicators at target + three-engine scope recorded | Issue #117 acceptance | Close #126 / #117 with evidence |
 
-**Current grade (20 Nov 2026, design branch):** **L1 held; working in L2.** Measured Track 1 is complete except owner-gated titles. Further hill-climb keeps must improve a judged indicator, close a residual #122–#125 task, or harden a regression—not chase a number that cannot move.
+**Current grade (1 Dec 2026):** **L1 held; working on the excellence bar (E0 → E1) alongside L2 craft.** Measured Track 1 is complete except owner-gated titles. Experiments are now scored on `excellence_gaps` (above), gated by `polish_defects=0` and `experience_gaps ≤ 5`. A judged L2 keep is still allowed at an equal `excellence_gaps`, but no keep may raise it.
 
 ### What “good enough” means at L2
 
@@ -41,6 +116,7 @@ Each level assumes every lower level still holds. Agents pick the **lowest incom
 . .autoresearch-tools/env.sh
 bash autoresearch.sh                      # renders docs/, prints METRIC polish_defects=...
 .venv/bin/python scripts/hillclimb/kpi.py # prints METRIC experience_gaps=... and its parts
+node scripts/hillclimb/excellence.cjs     # prints METRIC excellence_gaps=... and its parts (about 2.5 minutes)
 bash autoresearch.checks.sh               # correctness gate: must end with "All checks passed."
 ```
 
@@ -126,7 +202,8 @@ Do not tick #122 complete until its unchecked tasks and the motion matrix test l
 ## Rules for the loop
 
 1. One small change per experiment. Measure before and after with the commands above.
-2. Keep a change only if all gates hold, **`experience_gaps` does not rise** (L2 inherits L1: once the floor is ≤ 5, a keep may not push it above 5), **and** one of: `experience_gaps` falls; a judged indicator improves with evidence at an equal score; a residual roadmap task closes with evidence; or a clear regression risk is removed (guard/hardening) without making the look worse.
+2. In an excellence segment (from 1 December 2026): keep a change only if the gates hold (`polish_defects=0`, `experience_gaps ≤ 5`, checks pass), **`excellence_gaps` does not rise and no part's `*_items` rises** (one exception: owner-requested new content may add items to a part its page already fails because of a site-wide cause, such as new paragraphs at the current column width; say so in the ASI), and either `excellence_gaps` falls, or a part's `*_items` falls at an equal `excellence_gaps` (progress inside a part), or the change is a judged L2 keep under rule 3. In an `experience_gaps` segment the rule below still applies.
+2a. Keep a change only if all gates hold, **`experience_gaps` does not rise** (L2 inherits L1: once the floor is ≤ 5, a keep may not push it above 5), **and** one of: `experience_gaps` falls; a judged indicator improves with evidence at an equal score; a residual roadmap task closes with evidence; or a clear regression risk is removed (guard/hardening) without making the look worse.
 3. At L1 complete / L2 active, a flat `experience_gaps` is expected. Log design keeps as judged changes with screenshots (design-spec rule 8). The ledger may still show metric 5; that is not a reason to discard a good craft keep. **This file governs** equal-score judged keeps; `.claude/skills/portfolio-hillclimb/SKILL.md` defers here when the two conflict.
 4. Do not game a metric: no hidden images to satisfy a count, no fake sizes, no title changes without the owner's wording.
 5. Report `experience_gaps` after each render. Since the experience-scored tooling landed (#126), `autoresearch.sh` also prints the KPI metrics and the ledger can score `experience_gaps` directly: start such a segment with `hc.sh segment "<name>" --metric experience_gaps --gate polish_defects=0`. Never edit the audit, the checks or `kpi.py` to rescue a result.
@@ -236,6 +313,8 @@ While `experience_gaps` is stuck at 5, keep using that segment for the polish ga
 **level L2/L3 criteria**, not by expecting the ledger best to beat run 73’s metric of 5.
 
 ## Success points
+
+- **Excellence bar:** E1 (`excellence_gaps` ≤ 120), E2 (≤ 60), E3 (≤ 20), E4 (0). Baseline 214 on 1 December 2026.
 
 - **L1 / Track 1 measured complete:** `experience_gaps` ≤ 5 (only the title decision left) and both lead screenshots in place. **Met** (run 73 + #148).
 - **L2 / craft bar:** residual #122 motion items and aesthetic hardening land with evidence; weight stays out of red where possible. **In progress** (design stack runs 74–86).

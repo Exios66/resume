@@ -445,3 +445,59 @@ Learnings:
   element's height by its line-height instead.
 - Under forced colours, CSS backgrounds (legend keys) vanish unless they name a system colour, while SVG fills set
   by a more specific author rule survive; give each series a system-colour solid/outline encoding and match its key.
+
+### Segment 24, runs 195–200 (Telematics Risk Model and merged PRs 176–178)
+
+Branch `claude/laughing-gates-qnqal9` from main `38b5fab`. Merged the open PRs with merge commits: #178 (Telematics
+Risk Model case study), #176 (Mailroom-ML selective-risk relabel) and #177 (runs 192–194, owner job-search list; that
+branch is still active). The case study pinned telematics-risk `a4a4503`; the repository has since made LightGBM
+deterministic and fixed the per-doubling ratio, so the page now uses `bb0f641` (curated-feature GBM 0.698, lift split
++0.14/+0.04, GLM 60% of the lift, Thursday fifth in SHAP, fleet harsh braking −2 (−13, +8) and acceleration 0 (−3, +1)
+per doubling, A/E 0.98 by sex without either factor, 41 tests and ruff re-run here on Python 3.13). Segment scored on
+`experience_gaps` with the `polish_defects=0` gate; baseline 5 / 0 at 44 pages, gate 423 passed / 2,127 subtests.
+
+| Run | Area | Result |
+|---|---|---|
+| 195 | baseline | keep: merged PRs, Telematics numbers at bb0f641, .gitignore |
+| 196 | consistency | keep: Insurance pricing group heading gets the balance icon; test that every group heading has one icon |
+| 197 | readability | keep: separators differing only by alignment colons (`---` vs `---:`) count as even splits; 35 of 248 table views shorter, 1 taller (Psych Twin SHAP header at 375, +22px); Telematics model column 4 lines -> 1-2 |
+| 198 | alignment | discard: side-by-side interval labels with a flat 8.5-unit character width also moved NATD's roomy helpful row |
+| 199 | alignment | keep: same idea with per-character widths; only the Telematics harsh-acceleration row changes ("−+1%" -> "−3% +1%") |
+| 200 | content | keep: bar, interval and step labels repeat the source cell's decimals (0.560, 17.90 s, 2.0×); one browser test pinned 17.9 s |
+
+Not done on purpose: page weight (RVL report at 99% of budget). The weight is #177's new charts, still in progress on
+that branch, so trimming here would collide with it.
+
+Learnings:
+- Pandoc counts an alignment colon as a dash, so `|---|---:|` gives 3:4 widths; an "even split" test must allow it.
+- Chart label width: Inter bold digits are about 7 units, `%` 10, signs 8, space and point 3.5 in the 320-unit
+  interval drawing; a flat per-character width overestimates labels with spaces and points.
+- `hc.sh shot --at` needs a selector that exists on the page (a chart's `-title` id, not the `-data` table id when the
+  table sits in the chart block).
+
+### Segments 25–26: the excellence bar (runs 201–203)
+
+Standards remeasured on 1 December 2026: `excellence.cjs` scores stricter bars (see `.10x/metrics.md`). Baseline 214
+(run 201). Run 202 kept: AAA colour tokens, 214 → 170, contrast_items 4706 → 0. Segment 26: the phone-text bar
+corrected for monospace (13 px) and sup/sub (exempt) in its own commit; baseline 170 (run 203).
+
+Learnings:
+- axe-core leaves `color-contrast-enhanced` incomplete on this site (182 of 182 nodes), so AAA needs its own
+  computation: composite text colour and ancestor opacity over the nearest solid backgrounds.
+- Throttled LCP medians move 20% between runs; page counts over 2.5 s and 1.8 s did not, so score counts, not medians.
+- A local server without gzip overstated first-load sizes by half; serve gzip as GitHub Pages does.
+- Run 204 (owner request): the original teal returns as `--brand` on non-text structure and large figures, fuchsia on
+  bullets and hover underlines; AAA text untouched. A prose-link rule's `text-decoration` shorthand resets the
+  underline colour, so a hover colour needs the same selector plus `:hover`.
+- Correction to run 204: the fuchsia timeline nodes do show. `.timeline` is the "Iteration history" list on six
+  technical reports (Mandalay Bay, MORNINGSTAR, Mailroom-ML, RVL-CDIP-Classifier, Wave Laboratory, Mailroom
+  Reloaded). The run-204 record's "not used on any page" came from a search of top-level pages only. Reviewed after
+  the fact at 375/1280 light/dark (`.autoresearch/screenshots/run-204-followup-timeline-*.png`): fuchsia nodes on the
+  original-teal line, legible in both themes. `tests/python/test_brand_colours.py` now pins the two-teal palette, the
+  fuchsia marks and the report timelines.
+- Run 205: one 14 px small step and a 13 px code floor; the phone nav needed 4 px link padding at <=390 px and 2 px
+  at <=340 px to keep five 14 px links on one row (measure rows at 320/344/360/375/390, not only 375).
+- Run 206 (owner request): newest release tags shown on nine projects; `check_versions.py` in the checks. A release
+  is a three-part semver tag; manifest versions without a tag (AeroGlobe 1.0.0, Mailroom-ML 0.1.0) are not releases.
+- Run 207: Digital-Mailroom sorter cost comparison (sandbox PR 596). Then main (PR 180) merged in; main's Telematics
+  page supersedes this branch's (telematics-risk 249a2c4 is newer than bb0f641). Merged build re-measured: 126.

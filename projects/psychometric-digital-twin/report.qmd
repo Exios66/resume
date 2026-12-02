@@ -117,7 +117,20 @@ Group-score MAE by tier, with the best classical value and the persona runs. The
 | Llama 3.3 70B Instruct, v1 | 6.05 | 6.07 | 6.07 | 6.08 |
 :::
 
-![Mean error by tier for the random forest and for DeepSeek version 2, averaging both subscales.](figures/mae-rf-vs-llm.jpg){.fig fig-alt="Grouped bar chart of mean absolute error by tier. The random forest falls from about 5.5 at demos to about 4.5 at transit. The LLM persona agent stays between about 5.0 and 5.5 and is higher than the forest at employment, geo and transit." width="100%"}
+The same two agents averaged across both subscales. This view differs from the group-score table above: averaged, DeepSeek is also behind the forest at the geo (location) tier.
+
+::: {.chart kind="bars" title="Error by tier averaged across both subscales, random forest and DeepSeek version 2 (points, lower is better)" label="Tier and agent" value="Averaged MAE (points)" series="Agent" unit="pts" min="0" max="7" summary="Mean absolute error averaged across the group and interpersonal subscales. Random forest: demographics 5.47, employment 5.35, location 4.75, transit 4.48 points. DeepSeek version 2: 5.08, 5.47, 5.05 and 5.03. Full values in the table below."}
+| Tier and agent | Agent | Averaged MAE (points) |
+| --- | --- | ---: |
+| Demographics, forest | Random forest | 5.47 |
+| Demographics, DeepSeek v2 | DeepSeek v2 | 5.08 |
+| Employment, forest | Random forest | 5.35 |
+| Employment, DeepSeek v2 | DeepSeek v2 | 5.47 |
+| Location, forest | Random forest | 4.75 |
+| Location, DeepSeek v2 | DeepSeek v2 | 5.05 |
+| Transit, forest | Random forest | 4.48 |
+| Transit, DeepSeek v2 | DeepSeek v2 | 5.03 |
+:::
 
 The random forest improved at each step in the averaged view, from 5.47 at demos to 4.48 at transit. DeepSeek version 2 went 5.08, 5.47, 5.05 and 5.03, so employment was its worst tier. DeepSeek version 2 beats the random forest at demos, but not the best classical model. The open-text tier had mixed effects. It gave Llama 3.2 3B Instruct its best group MAE (5.29) and DeepSeek version 1 its best interpersonal MAE (5.42), while Llama 3.1's interpersonal error at that tier (6.92) stayed above its demos value.
 
@@ -151,7 +164,22 @@ Low-versus-high AUC for the same two agents across the four tiers, drawn from th
 
 In a forest predicting true group CA at the transit tier, mean absolute SHAP values were highest for ride-share days (Q28, 1.93), then employment (0.83), public-transit days (0.58), latitude (0.57), longitude (0.54) and age (0.53). I also fit a surrogate forest to DeepSeek's outputs (R-squared 0.74). Its top features were latitude (0.27), age (0.21), longitude (0.21) and Q28 (0.19), with magnitudes about seven times smaller. The persona leaned on place and age, while the real signal was in ride-share use and employment. Permutation importance on the full cohort agrees that Q28 comes first (1.518), but ranks age second.
 
-![Mean SHAP values at the transit tier for a forest predicting true scores and for a surrogate fit to DeepSeek's outputs.](figures/shap-ml-vs-llm.jpg){.fig fig-alt="Paired horizontal bars of mean absolute SHAP value for ten features. For the forest predicting true scores, Q28 is longest at about 1.9, then employment status at about 0.8. For the surrogate of the LLM's outputs, all bars are short, with latitude, age and longitude longest at about 0.2 to 0.3." width="100%"}
+::: {.chart kind="bars" title="Mean absolute SHAP value at the transit tier, six largest features of the forest" label="Feature and model" value="Mean absolute SHAP (points)" series="Model" min="0" summary="Mean absolute SHAP values for group communication apprehension at the transit tier. Forest predicting true scores: ride-share days 1.93, employment 0.83, public-transit days 0.58, latitude 0.57, longitude 0.54, age 0.53. Surrogate fit to DeepSeek's outputs: 0.19, 0.13, 0.15, 0.27, 0.21 and 0.21. Full values in the table below."}
+| Feature and model | Model | Mean absolute SHAP (points) |
+| --- | --- | ---: |
+| Ride-share days (Q28), forest | Forest on true scores | 1.93 |
+| Ride-share days (Q28), surrogate | Surrogate of DeepSeek's outputs | 0.19 |
+| Employment status, forest | Forest on true scores | 0.83 |
+| Employment status, surrogate | Surrogate of DeepSeek's outputs | 0.13 |
+| Public-transit days (Q26), forest | Forest on true scores | 0.58 |
+| Public-transit days (Q26), surrogate | Surrogate of DeepSeek's outputs | 0.15 |
+| Latitude, forest | Forest on true scores | 0.57 |
+| Latitude, surrogate | Surrogate of DeepSeek's outputs | 0.27 |
+| Longitude, forest | Forest on true scores | 0.54 |
+| Longitude, surrogate | Surrogate of DeepSeek's outputs | 0.21 |
+| Age, forest | Forest on true scores | 0.53 |
+| Age, surrogate | Surrogate of DeepSeek's outputs | 0.21 |
+:::
 
 Factor analysis of the scored PRCA items supports treating the group and interpersonal subscales as related but separable, so I report them separately. The repository describes this in words and gives no loadings table, so I report none.
 

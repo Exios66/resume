@@ -103,7 +103,7 @@ class MapReduceReloadedTests(unittest.TestCase):
         self.assertNotIn("Core complete", parser.text(kickers[0]), "The kicker names the topic; status is a tag")
         statuses = [attrs for element, attrs, _ in parser.elements
                     if element == "span" and {"tag", "status"} <= set(checks.classes(attrs))]
-        self.assertEqual([parser.text(s) for s in statuses], ["Core complete"])
+        self.assertEqual([parser.text(s) for s in statuses], ["Core complete", "Version 0.5.0"])
         caveat = self.one(parser, "div", **{"class": "caveat"})
         self.assertIn("The core is complete", parser.text(caveat))
         self.assertIn("Python workers", parser.text(caveat))

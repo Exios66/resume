@@ -153,3 +153,21 @@ Tag open items with `#area/<name>` so `hc.sh next` counts them (areas: weight fo
 - [x] Near-duplicate sizes 14.72 (.card p) and 14.88 (.degree) moved to the 14.4 step in run 184. The 16.8px résumé entry titles stay: at 17px they wrap. #area/type
 - [x] Forced-colours sweep (30 Nov, after run 180): all 42 pages, light and dark emulation. Remaining non-system SVG colours are the theme's own tokens; every essential text/stroke is >= 5.9:1 against Canvas. Only the accent box fill is 1.2:1, bounded by its 5.9:1 outline. No further change. #area/colour
 - [x] type_sprawl 3 (23px, 32px, 54.5px at 1280) judged 30 Nov, run 186 cycle: the 11 sizes are the scale plus em-relative children: the "≈" prefix in an RVL stat (.72em of 32px) and code inside report h3s (.88em of 20.8px). Pinning them to scale steps would shrink or enlarge them against their parent for no reader benefit. #waive/type_sprawl=3
+
+## After segment 24
+- #area/layout Interval charts draw at a fixed 320-unit width, so at 1280 the right third of the frame is empty
+  (Telematics, NATD). Consider a wider desktop drawing like bars' narrow/wide pair.
+- #area/weight RVL report 99% and Psych Twin report 98% of the technical-report budget after #177's charts; coordinate
+  with that branch before trimming chart markup.
+- #area/content Résumé and home do not list Telematics Risk Model; owner call (résumé entries are owner-curated, #71).
+- #area/readability Psych Twin SHAP table header "Mean absolute SHAP (points)" wraps to 4 lines at 375 after run 197.
+
+## Excellence bar (segment 25, baseline 214; see .10x/metrics.md)
+- #area/colour AAA contrast: light muted #536569 (6.1:1) and accent #0e6f7a (5.9:1) on white/tint; dark tag #5cc6d0 on #123a40 (5.0:1). Darken within the hue. contrast_pages 44.
+- #area/type 14 px phone text: the .84rem small step (13.4 px) to .875rem; check the nav still fits one row at 375/320. small_text_pages 44.
+- #area/weight Fonts 161-182 KB: subset/instance Newsreader (90 KB, opsz axis), check whether Inter 700 is used, JetBrains Mono only where code shows. heavy_pages 44.
+- #area/weight Neuron Atlas lead JPEG 464 KB: responsive sizes for phones (slow_pages 1, first load 681 KB).
+- #area/readability Measure 82-90 cpl at 1280: column or size so long prose sits at 45-80. measure_pages 31.
+- #area/content Meta descriptions 162-283 chars double as the on-page summary (run 191): add a short description field for the meta tag. snippet_pages 25.
+- #area/content 59 sentences over 35 words on 22 pages: split or tighten, meaning kept.
+- #area/touch Footnote back-links 32 px (MapReduce, NATD report); résumé contact chips 28 px tall. target_pages 3.
