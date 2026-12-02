@@ -1,0 +1,596 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-200-confusion",
+ "created": "2026-12-02T10:41:51.707Z",
+ "commit": "dee531442ea0daefb4de6df583e48dda765b2340",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1098",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-200-confusion",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "projects/mailroom-ml/appendix.html",
+  "--widths",
+  "375,1280",
+  "--expect",
+  "count:figure.chart-heatmap .cell.diag min >= 5",
+  "--expect",
+  "count:figure.chart-heatmap .mark min >= 11"
+ ],
+ "options": {
+  "pages": [
+   "projects/mailroom-ml/appendix.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/9b1e50f15420dcc52903e04c52375c8d8b6ca29d/docs",
+   "url": null,
+   "rev": "9b1e50f15420dcc52903e04c52375c8d8b6ca29d",
+   "documents": {
+    "/resume/projects/mailroom-ml/appendix.html": "ab2ae68d6b8daf547bbd7645da3fb8dbf4ed80584dcc121af38a206ef2d3c552",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=bd9afa9736": "bd9afa9736d2febdbf406507f5a4794a7655381ebb4495c8cd705d337d0ffaa0",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/mailroom-ml/appendix.html": "2aa37b7704c1eb80b8166b799818b8e9bd6154ac93ec30c238949531a55729c7",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=be19410b10": "be19410b106a82e1d9d7b7924bb789bcf4ba3bb6100e38136c26a0dd24d6967b",
+    "/resume/assets/js/site.js?v=2418c550bf": "2418c550bf3b6a1b93f0cd980bcb34ecc00806a285ce9d12887b3c9ebbe54b25"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-ml/appendix.html",
+   "url": "http://127.0.0.1:44205/resume/projects/mailroom-ml/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:figure.chart-heatmap .cell.diag": {
+     "values": [
+      0
+     ]
+    },
+    "count:figure.chart-heatmap .mark": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:figure.chart-heatmap .cell.diag min >= 5",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "count:figure.chart-heatmap .mark min >= 11",
+     "actual": 0,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mailroom-ml/appendix.html",
+   "url": "http://127.0.0.1:44205/resume/projects/mailroom-ml/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:figure.chart-heatmap .cell.diag": {
+     "values": [
+      0
+     ]
+    },
+    "count:figure.chart-heatmap .mark": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:figure.chart-heatmap .cell.diag min >= 5",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "count:figure.chart-heatmap .mark min >= 11",
+     "actual": 0,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-ml/appendix.html",
+   "url": "http://127.0.0.1:44205/resume/projects/mailroom-ml/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:figure.chart-heatmap .cell.diag": {
+     "values": [
+      0
+     ]
+    },
+    "count:figure.chart-heatmap .mark": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:figure.chart-heatmap .cell.diag min >= 5",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "count:figure.chart-heatmap .mark min >= 11",
+     "actual": 0,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/mailroom-ml/appendix.html",
+   "url": "http://127.0.0.1:44205/resume/projects/mailroom-ml/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:figure.chart-heatmap .cell.diag": {
+     "values": [
+      0
+     ]
+    },
+    "count:figure.chart-heatmap .mark": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:figure.chart-heatmap .cell.diag min >= 5",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "count:figure.chart-heatmap .mark min >= 11",
+     "actual": 0,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-ml/appendix.html",
+   "url": "http://127.0.0.1:42541/resume/projects/mailroom-ml/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:figure.chart-heatmap .cell.diag": {
+     "values": [
+      5
+     ]
+    },
+    "count:figure.chart-heatmap .mark": {
+     "values": [
+      11
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:figure.chart-heatmap .cell.diag min >= 5",
+     "actual": 5,
+     "pass": true
+    },
+    {
+     "expect": "count:figure.chart-heatmap .mark min >= 11",
+     "actual": 11,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mailroom-ml/appendix.html",
+   "url": "http://127.0.0.1:42541/resume/projects/mailroom-ml/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:figure.chart-heatmap .cell.diag": {
+     "values": [
+      5
+     ]
+    },
+    "count:figure.chart-heatmap .mark": {
+     "values": [
+      11
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:figure.chart-heatmap .cell.diag min >= 5",
+     "actual": 5,
+     "pass": true
+    },
+    {
+     "expect": "count:figure.chart-heatmap .mark min >= 11",
+     "actual": 11,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-ml/appendix.html",
+   "url": "http://127.0.0.1:42541/resume/projects/mailroom-ml/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:figure.chart-heatmap .cell.diag": {
+     "values": [
+      5
+     ]
+    },
+    "count:figure.chart-heatmap .mark": {
+     "values": [
+      11
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:figure.chart-heatmap .cell.diag min >= 5",
+     "actual": 5,
+     "pass": true
+    },
+    {
+     "expect": "count:figure.chart-heatmap .mark min >= 11",
+     "actual": 11,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/mailroom-ml/appendix.html",
+   "url": "http://127.0.0.1:42541/resume/projects/mailroom-ml/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:figure.chart-heatmap .cell.diag": {
+     "values": [
+      5
+     ]
+    },
+    "count:figure.chart-heatmap .mark": {
+     "values": [
+      11
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:figure.chart-heatmap .cell.diag min >= 5",
+     "actual": 5,
+     "pass": true
+    },
+    {
+     "expect": "count:figure.chart-heatmap .mark min >= 11",
+     "actual": 11,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 4,
+  "expectations": 8,
+  "failed": 0,
+  "before_failed": 8,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

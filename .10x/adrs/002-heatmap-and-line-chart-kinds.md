@@ -1,6 +1,6 @@
 # ADR-002: Heatmap and line as native chart kinds in the Lua chart filter
 
-**Status:** Proposed
+**Status:** Accepted (implemented 2026-12-02, runs 200-201)
 **Date:** 2026-12-02
 **Feature:** mailroom-ml-native-charts
 **Author:** 10x-Team (Architect + Staff Engineer)
