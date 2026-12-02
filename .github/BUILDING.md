@@ -11,7 +11,7 @@ Notes for working on the source of this portfolio. For the human side, see the [
 | Need | Version | Where it comes from |
 | --- | --- | --- |
 | git, curl, bash | any recent | the host |
-| Python | 3.10+ | the host; packages are pinned in `requirements-test.txt` (pytest, playwright, pypdf) |
+| Python | 3.10+ | the host; packages are pinned in `requirements-test.txt` (pytest, pytest-xdist, playwright, pypdf); the gate runs pytest with `-n auto`, so re-run `bash scripts/setup-agent.sh` in an older worktree to pick up xdist |
 | Node.js and npm | 18+ | the host; setup installs `playwright` at the Python client's version, and `hc.sh` installs `axe-core@4.10.2` into `.autoresearch-tools/` |
 | Quarto | 1.10.19 | setup downloads it when no matching copy is found |
 | Chromium, Firefox, WebKit | Playwright's revisions | setup downloads them into the Playwright cache |

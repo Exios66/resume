@@ -23,6 +23,7 @@ Run these after sourcing the environment. Add narrowly required regressions when
 | Site filter, navigation markup, JSON-LD | `"$QUARTO" pandoc lua tests/lua/test_site.lua` |
 | Chart renderer | `"$QUARTO" pandoc lua tests/lua/test_charts.lua` |
 | Theme bootstrapping and built icons | `node --test tests/node/theme.test.cjs tests/node/icons.test.cjs` |
+| Discovery probes (`probes.cjs`) against fixtures | `node --test tests/node/probes.test.cjs` |
 | Bootstrap, engine readiness, cache selection | `.venv/bin/python -m pytest -q tests/python/test_agent_setup.py` |
 | Rendered structured data or page budgets | `.venv/bin/python -m pytest -q tests/python/test_structured_data.py tests/python/test_page_budget.py` |
 | Search, typing, no-script shortcut semantics | `RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/browser/test_browser.py -k 'slash or no_script or unavailable_script'` |

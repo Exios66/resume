@@ -14,7 +14,7 @@ $LUA tests/lua/test_site.lua
 $LUA tests/lua/test_charts.lua
 
 echo "Node tests"
-node --test tests/node/theme.test.cjs tests/node/icons.test.cjs
+node --test tests/node/theme.test.cjs tests/node/icons.test.cjs tests/node/probes.test.cjs
 
 echo "Python and browser tests (Chromium, Firefox and WebKit)"
 # Honor PLAYWRIGHT_BROWSERS_PATH when set; otherwise use the cache setup verified.
