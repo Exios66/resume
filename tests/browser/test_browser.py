@@ -101,6 +101,19 @@ def test_every_page_layout_and_resources(site, width, theme):
         context.close()
 
 
+# Resolves once the page has not scrolled for five animation frames in a row. A smooth scroll
+# moves on every frame until it ends, so this waits it out however slowly frames arrive.
+SCROLL_AT_REST = """() => new Promise(resolve => {
+  let last = scrollY, still = 0;
+  const step = () => {
+    still = scrollY === last ? still + 1 : 0;
+    last = scrollY;
+    if (still >= 5) resolve(); else requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+})"""
+
+
 def test_project_navigation_theme_and_keyboard(site):
     browser, base = site
     context = browser.new_context(viewport={"width": 375, "height": 812})
@@ -124,6 +137,9 @@ def test_project_navigation_theme_and_keyboard(site):
             page.set_viewport_size({"width": width, "height": 900})
             page.goto(base + "projects/index.html#document-intelligence")
             page.evaluate("document.fonts.ready")
+            # Without reduced motion the jump to the anchor is a smooth scroll over a few hundred
+            # milliseconds; check where it comes to rest, not a frame in the middle of it.
+            page.evaluate(SCROLL_AT_REST)
             assert page.evaluate("""() => {
               const header = document.querySelector('.site-header');
               const target = document.getElementById('document-intelligence').getBoundingClientRect();
