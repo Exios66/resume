@@ -44,6 +44,38 @@ class Classify(unittest.TestCase):
         self.assertEqual(tally["weight"], [0, 1])
 
 
+class Recency(unittest.TestCase):
+    def test_outcomes_halve_every_half_life(self):
+        runs = [run(1, "discard", "x", area="focus")] + [run(n, "keep", "y", area="weight") for n in range(2, 32)]
+        tally = priorities.outcomes(runs, half_life=30)
+        self.assertAlmostEqual(tally["focus"][1], 0.5)  # 30 experiments later
+        self.assertAlmostEqual(tally["weight"][0], sum(0.5 ** (age / 30) for age in range(30)))
+        self.assertEqual(priorities.outcomes(runs, half_life=None)["focus"], [0, 1])
+
+    def test_recent_failures_cool_an_area_more_than_old_ones(self):
+        # Same plain counts; only the order differs.
+        old_fails = [run(n, "discard", "x", area="focus") for n in range(1, 6)] \
+            + [run(n, "keep", "x", area="focus") for n in range(6, 11)]
+        new_fails = list(reversed(old_fails))
+        recovered, slipping = priorities.outcomes(old_fails)["focus"], priorities.outcomes(new_fails)["focus"]
+        self.assertGreater(recovered[0], slipping[0])
+        self.assertLess(recovered[1], slipping[1])
+        self.assertEqual(priorities.outcomes(old_fails, None)["focus"], priorities.outcomes(new_fails, None)["focus"])
+
+    def test_untouched_area_gains_exploration_need(self):
+        runs = [run(1, "keep", "x", area="motion")] + [run(n, "keep", "y", area="weight") for n in range(2, 42)]
+        need = priorities.needs(None, [], {}, runs=runs)
+        self.assertAlmostEqual(need["motion"][0], priorities.EXPLORE)        # 40 experiments ago: all of it
+        self.assertEqual(need["weight"][0], 0)                               # tried in the newest run
+        self.assertAlmostEqual(need["focus"][0], priorities.EXPLORE)        # never tried in 41 experiments
+        self.assertIn("last tried 40 runs ago", need["motion"][1][0])
+        half = priorities.needs(None, [], {}, runs=runs[:1] + runs[-15:])["motion"][0]
+        self.assertAlmostEqual(half, priorities.EXPLORE * 15 / priorities.STALE_AFTER)
+
+    def test_no_ledger_means_no_exploration_need(self):
+        self.assertTrue(all(n == 0 for n, _ in priorities.needs(None, [], {}).values()))
+
+
 class Posterior(unittest.TestCase):
     def test_prior_follows_ledger_keep_rate(self):
         tally = {name: [0, 0] for name in priorities.AREAS}
@@ -79,6 +111,25 @@ class Posterior(unittest.TestCase):
         need = {name: (0.0, []) for name in priorities.AREAS}
         self.assertTrue(all(r["p_best"] == 0 for r in priorities.rank(tally, need, draws=100)))
 
+    def test_one_small_need_does_not_take_every_pick(self):
+        # Need is sampled from Gamma(need, 1): the larger need leads, but a smaller one still wins some draws.
+        tally = {name: [9, 1] for name in priorities.AREAS}
+        need = {name: (0.0, []) for name in priorities.AREAS}
+        need["touch"] = (2.6, [])
+        need["type"] = (0.7, [])
+        rows = {r["area"]: r for r in priorities.rank(tally, need, draws=4000, seed=3)}
+        self.assertGreater(rows["touch"]["p_best"], rows["type"]["p_best"])
+        self.assertGreater(rows["type"]["p_best"], 0.03)
+        self.assertLess(rows["touch"]["p_best"], 0.97)
+
+    def test_counts_are_reported_beside_the_weighted_posterior(self):
+        tally = {name: [0.5, 0.25] for name in priorities.AREAS}
+        counts = {name: [3, 1] for name in priorities.AREAS}
+        need = {name: (1.0, []) for name in priorities.AREAS}
+        row = priorities.rank(tally, need, draws=50, seed=1, counts=counts)[0]
+        self.assertEqual((row["keeps"], row["fails"]), (3, 1))
+        self.assertEqual((row["recent_keeps"], row["recent_fails"]), (0.5, 0.25))
+
     def test_ranking_is_reproducible_with_a_seed(self):
         tally = {name: [1, 1] for name in priorities.AREAS}
         need = {name: (1.0, []) for name in priorities.AREAS}
@@ -91,6 +142,20 @@ class Need(unittest.TestCase):
         grown = priorities.needs(None, [full(probe(measure=5)), full(probe(measure=10))], {})["readability"][0]
         self.assertGreater(steady, 0)
         self.assertGreater(grown, steady)
+
+    def test_a_probe_first_recorded_is_not_growth(self):
+        # A probe added in a later version has no earlier count; its first record must not read as a regression.
+        older, newer = full(probe(measure=10)), full(probe(measure=10, widow=200))
+        notes = priorities.needs(None, [older, newer], {})["readability"][1]
+        self.assertTrue(any(n.startswith("widow=200") for n in notes))
+        self.assertFalse(any("(grew)" in n for n in notes))
+
+    def test_new_probes_size_their_areas(self):
+        rows = [full(probe(widow=40, glue_break=3, heading_leading=5, dark_glare=20))]
+        need = priorities.needs(None, rows, {})
+        self.assertGreater(need["readability"][0], 0)
+        self.assertGreater(need["type"][0], 0)
+        self.assertGreater(need["colour"][0], 0)
 
     def test_waived_signal_adds_no_need_until_it_grows(self):
         waived = priorities.waivers("cover drawings are framed on purpose #waive/cover_empty=10")

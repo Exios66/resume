@@ -16,6 +16,16 @@
 //   svg_contrast     SVG text below 4.5:1 against the colour behind it (light and dark, 1280 px)
 //   type_sprawl      distinct font sizes used for visible text, site-wide (a type scale has about eight)
 //   colour_sprawl    distinct text colours, site-wide per theme
+//   widow            body paragraphs and list items (6+ words, 2+ lines, not centred) whose last line holds a single
+//                    word (375 and 1280 px light)
+//   glue_break       a link's inline icon (svg.icon) or closing punctuation (. , ; : ! ? ) ] ” ’) written with no space
+//                    before it that starts a new line, apart from the text it belongs to (375 and 1280 px light)
+//   heading_leading  headings (h1-h4) in main that wrap to two or more lines with a line pitch above 1.4 times their
+//                    font size: loose, body-text leading on display type (375 and 1280 px light)
+//   dark_glare       figures in main (img, top-level svg, video, canvas; 120 x 80 px or larger) of which more than half
+//                    the rendered pixels are bright (relative luminance over 0.5) in the dark theme (1280 px dark)
+//
+// Each probe's area for the ranking is in priorities.py (AREAS). Fixture tests: node --test tests/node/probes.test.cjs
 const { chromium } = require('playwright');
 const fs = require('fs');
 const http = require('http');
@@ -137,6 +147,86 @@ const PROBES_WIDE = `(() => {
   return out;
 })()`;
 
+// Line-breaking and leading probes: the same at both themes, so they run in light only (1280 and 375 px).
+const PROBES_TEXT = `(() => {
+  const P = window.__probe; const out = {};
+  const main = document.querySelector('main') || document.body;
+  const BREAK = /[\\s\\u200b]/; const TRIM = /[\\s\\u2060\\u200b]/; // a word joiner (U+2060) glues; it is not a space
+  const blockOf = n => { let e = n.nodeType === 1 ? n : n.parentElement; while (e && getComputedStyle(e).display.startsWith('inline')) e = e.parentElement; return e; };
+  const chip = (n, el) => { for (let e = n.parentElement; e && e !== el; e = e.parentElement) if (/^inline-(block|flex|grid)$/.test(getComputedStyle(e).display)) return true; return false; };
+  // widow: words are runs of text between spaces, joined across inline elements ("arXiv" + icon + "." is one word).
+  // A word inside an inline-block (a chip or tag) is skipped: chips wrap whole, by design.
+  const words = el => { const res = []; let open = false; const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) { const n = w.currentNode;
+      if (n.parentElement.closest('.sr-only, .visually-hidden') || chip(n, el)) { open = false; continue; }
+      if (BREAK.test(n.data[0] || ' ')) open = false;
+      const re = /[^\\s\\u200b]+/g; let m;
+      while ((m = re.exec(n.data))) { const r = document.createRange(); r.setStart(n, m.index); r.setEnd(n, m.index + m[0].length);
+        const rects = [...r.getClientRects()].filter(b => b.width > 0);
+        if (open && m.index === 0 && res.length) { res[res.length - 1].text += m[0]; res[res.length - 1].rects.push(...rects); }
+        else res.push({ text: m[0], rects }); open = true; }
+      if (n.data && BREAK.test(n.data[n.data.length - 1])) open = false; }
+    return res.filter(x => x.rects.length); };
+  out.widow = [...main.querySelectorAll('p, li')].filter(el => P.shown(el) && getComputedStyle(el).textAlign !== 'center'
+      && !el.closest('pre, table, svg, nav, .sr-only, .visually-hidden') && !(el.matches('li') && el.querySelector('p, ul, ol, div')))
+    .map(el => { const ws = words(el); if (ws.length < 6) return null;
+      const lastBox = ws[ws.length - 1].rects[ws[ws.length - 1].rects.length - 1]; const mid = (lastBox.top + lastBox.bottom) / 2;
+      if (mid < ws[0].rects[0].bottom) return null; // one line
+      // The lone word must start on the last line: a word split by a glue break is glue_break's finding, not a widow.
+      const onLast = ws.filter(x => x.rects.some(b => b.top <= mid && b.bottom >= mid));
+      if (onLast.length === 1 && onLast[0].rects[0].bottom < mid) return null;
+      return onLast.length === 1 ? P.name(el) + ' ends "' + onLast[0].text.replace(/\u2060/g, '').slice(-24) + '"' : null; })
+    .filter(Boolean);
+  // glue_break: leaves in reading order are non-blank text nodes and inline svg/img; a closing mark or icon that follows
+  // a leaf with no space between them must stay on that leaf's line.
+  const leaves = []; const tw = document.createTreeWalker(main, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, { acceptNode: n => {
+    if (n.nodeType === 1) { if (n.matches('pre, script, style, .sr-only, .visually-hidden, svg:not(.icon) *')) return NodeFilter.FILTER_REJECT;
+      return n.matches('svg, img') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP; }
+    return n.data.replace(/[\\s\\u2060\\u200b]/g, '') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP; } });
+  while (tw.nextNode()) leaves.push(tw.currentNode);
+  const edge = (n, end) => { if (n.nodeType === 1) { const r = n.getBoundingClientRect(); return r.width ? r : null; }
+    const d = n.data; let i = end ? d.length : 0;
+    if (end) while (i > 0 && TRIM.test(d[i - 1])) i--; else while (i < d.length && TRIM.test(d[i])) i++;
+    const r = document.createRange(); r.setStart(n, end ? Math.max(0, i - 1) : i); r.setEnd(n, end ? i : Math.min(d.length, i + 1));
+    const rs = [...r.getClientRects()].filter(b => b.width > 0); return rs.length ? rs[end ? rs.length - 1 : 0] : null; };
+  out.glue_break = [];
+  for (let i = 1; i < leaves.length; i++) { const cur = leaves[i], prev = leaves[i - 1];
+    const icon = cur.nodeType === 1 && cur.matches('svg.icon'); const mark = cur.nodeType === 3 && !cur.parentElement.closest('code, kbd, samp') && /^[.,;:!?)\\]\\u201d\\u2019]/.test(cur.data);
+    if (!icon && !mark) continue;
+    if (prev.nodeType === 3 && BREAK.test(prev.data[prev.data.length - 1])) continue; // a real space: the break is the author's
+    if (blockOf(cur) !== blockOf(prev) || !P.shown(blockOf(cur))) continue;
+    const a = edge(prev, true), b = edge(cur, false); if (!a || !b) continue;
+    if (b.top >= a.bottom - 2) out.glue_break.push(P.name(blockOf(cur)) + (icon ? ' icon' : ' "' + cur.data[0] + '"') + ' after "'
+      + (prev.nodeType === 3 ? prev.data.replace(/[\\s\\u2060]+$/, '').slice(-16) : prev.tagName.toLowerCase()) + '"'); }
+  // heading_leading: line pitch from the computed line-height ("normal" is about 1.2 and never loose).
+  out.heading_leading = [...main.querySelectorAll('h1, h2, h3, h4')].filter(h => P.shown(h)).filter(h => {
+      const s = getComputedStyle(h); const lh = parseFloat(s.lineHeight); return lh && lh / parseFloat(s.fontSize) > 1.4 && P.lines(h) >= 2; })
+    .map(h => { const s = getComputedStyle(h); return P.name(h) + ' ' + parseFloat(s.fontSize) + '/' + parseFloat(s.lineHeight) + 'px'; });
+  return out;
+})()`;
+
+// dark_glare: screenshot each figure as drawn (plates, padding and all) and count bright pixels in the page.
+async function darkGlare(page) {
+  const handles = await page.$$('main img, main svg, main video, main canvas');
+  const out = [];
+  for (const h of handles) {
+    const info = await h.evaluate(el => { if (el.parentElement && el.parentElement.closest('svg')) return null;
+      const r = el.getBoundingClientRect(); if (!window.__probe.shown(el) || r.width < 120 || r.height < 80) return null;
+      return window.__probe.name(el).replace(/ "[^"]*"$/, '') + ' ' + ((el.currentSrc || el.getAttribute('src') || '').split('/').pop() || '') + ' '
+        + Math.round(r.width) + 'x' + Math.round(r.height); });
+    if (!info) continue;
+    await h.evaluate(async el => { el.scrollIntoView({ block: 'center' }); if (el.decode) await el.decode().catch(() => {}); });
+    let png; try { png = await h.screenshot({ animations: 'disabled', timeout: 5000 }); } catch { continue; }
+    const share = await page.evaluate(async b64 => { const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data; let bright = 0;
+      for (let i = 0; i < d.length; i += 4) if (window.__probe.lum({ r: d[i], g: d[i + 1], b: d[i + 2] }) > 0.5) bright++;
+      return bright / (d.length / 4); }, png.toString('base64'));
+    if (share > 0.5) out.push(`${info} ${Math.round(share * 100)}% bright`);
+  }
+  return out;
+}
+
 const PROBES_PHONE = `(() => {
   const P = window.__probe; const out = {};
   out.centered_prose = [...document.querySelectorAll('main p, main li, .hero p, .lead')].filter(el => P.shown(el)
@@ -189,7 +279,7 @@ async function focusUnseen(p) {
   });
 }
 
-(async () => {
+async function main() {
   const server = serve();
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}/resume/`;
@@ -215,11 +305,16 @@ async function focusUnseen(p) {
           if (!resp || !resp.ok()) { errors.push(`${rel} HTTP ${resp ? resp.status() : 'none'}`); continue; }
           await page.evaluate(() => document.fonts.ready);
           await page.waitForTimeout(150);
+          if (scheme === 'light') {
+            const t = await page.evaluate(PROBES_TEXT);
+            for (const k of ['widow', 'glue_break', 'heading_leading']) add(k, `${rel} ${width}`, t[k]);
+          }
           if (width === 1280) {
             const r = await page.evaluate(PROBES_WIDE);
             for (const k of ['centered_prose', 'measure', 'row_misalign', 'cover_empty', 'svg_contrast']) add(k, `${rel} ${width} ${scheme}`, r[k]);
             r.__colours.forEach(c => colours[scheme].add(c));
             if (scheme === 'light') { r.__sizes.forEach(s => sizes.add(s)); add('focus_unseen', rel, await focusUnseen(page)); }
+            else add('dark_glare', `${rel} ${width}`, await darkGlare(page));
           } else {
             const r = await page.evaluate(PROBES_PHONE);
             add('centered_prose', `${rel} 375`, r.centered_prose); add('tap_near_miss', rel, r.tap_near_miss);
@@ -243,20 +338,26 @@ async function focusUnseen(p) {
   found.colour_sprawl = [...colours.light].slice(10).map(c => 'light ' + c).concat([...colours.dark].slice(10).map(c => 'dark ' + c));
   const probes = {};
   for (const k of ['focus_unseen', 'tap_near_miss', 'layout_shift', 'motion_reduced', 'centered_prose', 'measure',
-    'row_misalign', 'cover_empty', 'svg_contrast', 'type_sprawl', 'colour_sprawl']) {
+    'row_misalign', 'cover_empty', 'svg_contrast', 'type_sprawl', 'colour_sprawl', 'widow', 'glue_break', 'heading_leading',
+    'dark_glare']) {
     // Count every occurrence: two identical Copy buttons on one page are two controls to fix.
     const items = found[k] || [];
     probes[k] = { count: items.length, examples: [...new Set(items)].slice(0, 5) };
   }
   let commit = ''; try { commit = require('child_process').execSync('git rev-parse --short=7 HEAD', { cwd: ROOT }).toString().trim(); } catch { /* not a repo */ }
   // version 2: occurrences, not distinct descriptions, are counted; controls inside paragraphs are no longer skipped.
+  // version 3: adds widow, glue_break, heading_leading and dark_glare (earlier probes unchanged).
   // full and inventory let the ranker compare only whole-site runs over the same pages.
   const inventory = require('crypto').createHash('sha1').update([...list].sort().join('\n')).digest('hex').slice(0, 12);
-  const record = { type: 'probe', version: 2, commit, timestamp: Math.floor(Date.now() / 1000), pages: list.length,
+  const record = { type: 'probe', version: 3, commit, timestamp: Math.floor(Date.now() / 1000), pages: list.length,
     full: !opt.pages, inventory, probes, errors };
   for (const [k, v] of Object.entries(probes)) console.log(`PROBE ${k}=${v.count}${v.examples.length ? '  e.g. ' + v.examples[0] : ''}`);
   if (errors.length) console.log('ERRORS', errors.length, errors.slice(0, 3).join('; '));
   if (opt.out) fs.writeFileSync(opt.out, JSON.stringify(record, null, 2));
   if (opt.append) fs.appendFileSync(opt.append, JSON.stringify(record) + '\n');
   process.exitCode = errors.length ? 1 : 0;
-})();
+}
+
+// Required by the fixture tests (tests/node/probes.test.cjs) for the in-page probe code; run directly, it probes docs/.
+module.exports = { HELPERS, PROBES_TEXT, darkGlare };
+if (require.main === module) main();

@@ -190,19 +190,28 @@ unscored tools let new weak points in:
    that changes nothing visible, phone controls between 24 and 44 px, layout shift, motion under reduced motion,
    centred prose over three lines, paragraphs of more than 160 characters that run over 90 or under 30 characters per line, card rows whose titles or
    descriptions start at different heights, cover drawings that fill under 55% of their panel, SVG text contrast,
-   and type and colour sprawl. Each run appends one record to `autoresearch.probes.jsonl`, marked `full` (no
+   type and colour sprawl, and (probe version 3) body paragraphs and list items whose last line is one word
+   (`widow`), a link icon or closing punctuation that wraps to a line apart from its word (`glue_break`), wrapped
+   h1–h4 headings with a line pitch over 1.4× their size (`heading_leading`), and figures more than half bright in
+   the dark theme (`dark_glare`). Fixture tests for the version 3 probes: `node --test tests/node/probes.test.cjs`.
+   Each run appends one record to `autoresearch.probes.jsonl`, marked `full` (no
    `--pages`), with its page `inventory` and probe `version`; a record with capture `errors` is kept for diagnosis
    but never ranked. Records from before inventories were kept are never compared for growth or promotion;
    history restarts with the first full-site capture that has one.
 2. **The prioritizer** (`hc.sh next`, `scripts/hillclimb/priorities.py`) keeps a Beta posterior of "an experiment
    here is kept" for each area (weight, focus, touch, alignment, readability, type, colour, motion, audit,
-   experience, content), with an empirical-Bayes prior from every ledger run that classifies into an area. It sizes each area's need from the
+   experience, content), with an empirical-Bayes prior from every ledger run that classifies into an area. Outcomes
+   are recency-weighted: a run counts half as much 30 experiments later, so a run of recent failures cools an area
+   even after a hundred old keeps. It sizes each area's need from the
    newest full, error-free probe record (log-scaled; a signal that grew since the last record over the same pages
-   and probe version counts 1.5×), page weight against the
-   budgets above, polish findings, open experience gaps that are not owner-blocked, and open backlog items tagged
-   `#area/<name>` in `autoresearch.ideas.md` (judged findings from screenshot reviews). Thompson sampling gives
-   each area's chance of being the best next bet, `P(best)`. Areas that keep failing cool off; areas that were
-   never tried keep a wide posterior and win their share of near-ties.
+   and probe version counts 1.5×; a probe the previous record did not run is never growth), page weight against the
+   budgets above, polish findings, open experience gaps that are not owner-blocked, open backlog items tagged
+   `#area/<name>` in `autoresearch.ideas.md` (judged findings from screenshot reviews), and an exploration need of
+   up to 0.5 for an area no run has touched in the last 30 experiments. Thompson sampling draws a keep rate from
+   each posterior and a need from Gamma(need, 1) and gives each area's chance of being the best next bet,
+   `P(best)`: one small probe count leads but no longer takes every pick. Areas that keep failing cool off; areas
+   that were never tried keep a wide posterior and win their share of near-ties. Probe areas: `widow` and
+   `glue_break` size readability, `heading_leading` type, `dark_glare` colour.
 
 Log each run with `"area": "<name>"` in its ASI so the posterior learns from it; untagged runs are classified by
 keywords. A person (or a reviewing agent with screenshots) can judge a probe signal acceptable with
@@ -222,6 +231,13 @@ Baseline on 2026-11-28 (`e5c0424`, 43 pages): `measure=304` (the reading column 
 (single-card rows on the projects index), `row_misalign=4`, `centered_prose=3` (the home hero), `type_sprawl=9`
 (17 distinct sizes), and 0 for layout shift, reduced-motion animation, SVG contrast and colour sprawl.
 First ranking: readability 70%, weight 29% (CSS 96%, case study 99.5% of budget), touch 1%.
+
+Probe version 3 baseline on 2026-12-02 (`520b187`, 44 pages): `widow=271` (157 paragraphs, 114 list items; body
+`p`/`li` have no `text-wrap: pretty`, which a trial injection cut to about a dozen), `glue_break=13` (external-link
+icons wrapping below their link text, one lone full stop on Langton's Ant), `heading_leading=15` (prose `h3`
+inherits the body's 1.6 leading; `h2` is 1.18), `dark_glare=26` (matplotlib SVG charts deliberately seated on a white
+plate in dark mode, plus light-background JPEG charts and a light-theme app screenshot). Ranking with recency-weighted
+outcomes and Gamma-sampled need: readability 76%, colour 11%, type 5%, touch 5%, alignment 3% (before: touch 100%).
 
 ## Making the loop score experience (#126)
 

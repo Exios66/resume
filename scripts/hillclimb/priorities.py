@@ -8,15 +8,20 @@ It combines three kinds of evidence into a posterior per improvement area:
 1. Outcomes. Every logged run is classified into an area (its ASI ``area`` key, else keywords in its
    description). Keeps and failures update a Beta posterior of "an experiment here gets kept", with an
    empirical-Bayes prior from the whole ledger, so areas that keep failing cool off and new areas start
-   at the site-wide rate instead of zero.
+   at the site-wide rate instead of zero. Outcomes are recency-weighted: a run counts half as much
+   ``HALF_LIFE`` experiments later, so recent results decide and the first hundred runs fade.
 2. Need. The latest discovery probes (``probes.cjs``, appended to ``autoresearch.probes.jsonl``), the
    latest benchmark metrics (polish findings, experience gaps, page-weight pressure against
    ``page_budgets.py``) and judged backlog items tagged ``#area/<name>`` give each area a size.
    A signal that grew since the previous probe record counts extra: a regression or a newly exposed
-   weak point is surprising evidence and should be looked at soon.
-3. Uncertainty. Thompson sampling draws a keep-rate from each posterior and multiplies it by the need,
-   many times over; ``P(best)`` is how often each area wins. Little-tried areas keep a wide posterior,
-   so they still win sometimes; that is how the loop keeps exploring new weak points.
+   weak point is surprising evidence and should be looked at soon. An area no run has touched for a
+   while gains a small exploration need (up to ``EXPLORE`` after ``STALE_AFTER`` experiments): the probes
+   do not see everything, and the site changes under areas nobody is looking at.
+3. Uncertainty. Thompson sampling draws a keep-rate from each posterior and a need from
+   Gamma(need, 1), and multiplies them, many times over; ``P(best)`` is how often each area wins.
+   Need is an estimate, not a certainty, so one small probe count cannot take every pick when other
+   areas have evidence too. Little-tried areas keep a wide posterior, so they still win sometimes; that
+   is how the loop keeps exploring new weak points.
 
 It also proposes segment changes, without making them:
 - *promote*: a probe signal seen in three or more probe records that experiments have already moved
@@ -62,14 +67,16 @@ AREAS = {
     "alignment": {"probes": ["row_misalign", "cover_empty"],
                   "keywords": ["align", "card", "cover", "row", "grid", "gap", "spacing", "pill", "tile"],
                   "value": 0.9, "summary": "grid rows, card rhythm and cover panels"},
-    "readability": {"probes": ["measure", "centered_prose"],
+    "readability": {"probes": ["measure", "centered_prose", "widow", "glue_break"],
                     "keywords": ["measure", "line length", "centred", "centered", "hero", "prose", "paragraph",
                                  "widow", "wrap", "reading"],
-                    "value": 1.0, "summary": "line length and text alignment"},
-    "type": {"probes": ["type_sprawl"], "keywords": ["font", "typograph", "heading", "kicker", "type scale", "size"],
-             "value": 0.7, "summary": "type scale consistency"},
-    "colour": {"probes": ["svg_contrast", "colour_sprawl"], "keywords": ["contrast", "colour", "color", "dark", "theme"],
-               "value": 1.1, "summary": "contrast and palette consistency"},
+                    "value": 1.0, "summary": "line length, line breaks and text alignment"},
+    "type": {"probes": ["type_sprawl", "heading_leading"],
+             "keywords": ["font", "typograph", "heading", "kicker", "type scale", "size", "leading"],
+             "value": 0.7, "summary": "type scale and leading"},
+    "colour": {"probes": ["svg_contrast", "colour_sprawl", "dark_glare"],
+               "keywords": ["contrast", "colour", "color", "dark", "theme", "glare"],
+               "value": 1.1, "summary": "contrast, palette and dark-theme figures"},
     "motion": {"probes": ["motion_reduced", "layout_shift"],
                "keywords": ["motion", "animation", "transition", "reduced", "shift", "cls", "drift"],
                "value": 1.1, "summary": "motion preferences and layout stability"},
@@ -79,6 +86,9 @@ AREAS = {
                    "value": 1.0, "summary": "experience KPI gaps that are not owner-blocked"},
 }
 FAIL = {"discard", "crash", "checks_failed"}
+HALF_LIFE = 30    # experiments after which a run's outcome counts half
+EXPLORE = 0.5     # the most exploration need an untouched area gains
+STALE_AFTER = 30  # experiments without a run in an area before it gains all of EXPLORE
 OWNER_BLOCKED = {"repo_style_titles"}  # .10x/metrics.md: only the owner can close these
 EXPERIENCE_GAPS = ("cards_without_cover", "projects_without_own_social_card", "projects_without_structured_data",
                    "images_without_size", "later_images_not_lazy", "charts_without_title", "figures_without_alt",
@@ -128,20 +138,39 @@ def classify(run):
     return None
 
 
-def outcomes(runs):
-    """(keeps, failures) per area; baselines are not experiments and do not count."""
+def experiments(runs):
+    """Logged runs that were experiments, oldest first; baselines are not experiments."""
+    return [r for r in runs if "run" in r and r.get("description", "").strip().lower() != "baseline"]
+
+
+def outcomes(runs, half_life=HALF_LIFE):
+    """(keeps, failures) per area, each run weighted 0.5 ** (later experiments / half_life).
+
+    The newest experiment counts 1; one ``half_life`` experiments older counts 0.5. ``half_life=None`` gives
+    plain counts (shown as kept/tried, and used by the retire rule).
+    """
     tally = {name: [0, 0] for name in AREAS}
-    for run in runs:
-        if "run" not in run or run.get("description", "").strip().lower() == "baseline":
-            continue
+    for age, run in enumerate(reversed(experiments(runs))):
         area = classify(run)
         if area is None:
             continue
+        weight = 1 if half_life is None else 0.5 ** (age / half_life)
         if run.get("status") == "keep":
-            tally[area][0] += 1
+            tally[area][0] += weight
         elif run.get("status") in FAIL:
-            tally[area][1] += 1
+            tally[area][1] += weight
     return tally
+
+
+def unexamined(runs):
+    """Experiments logged since each area's last run (every experiment, when the area was never tried)."""
+    done = experiments(runs)
+    since = {name: len(done) for name in AREAS}
+    for age, run in enumerate(reversed(done)):
+        area = classify(run)
+        if area is not None and since[area] == len(done):
+            since[area] = age
+    return since
 
 
 def prior(tally, strength=2.0):
@@ -227,8 +256,13 @@ def waivers(ideas_text):
     return {k: int(v) for k, v in re.findall(r"#waive/([a-z_]+)=(\d+)", ideas_text)}
 
 
-def needs(latest_run, probe_rows, judged_counts, waived=None):
-    """Need per area (log-scaled so one huge count cannot drown every other area) plus its evidence."""
+def needs(latest_run, probe_rows, judged_counts, waived=None, runs=()):
+    """Need per area (log-scaled so one huge count cannot drown every other area) plus its evidence.
+
+    ``runs`` (the ledger) adds the exploration need, EXPLORE * min(1, experiments since the area's last run /
+    STALE_AFTER), after the area's value weight. With no ledger nothing is stale, so there is none.
+    """
+    since = unexamined(runs) if runs else {}
     latest = probe_rows[-1]["probes"] if probe_rows else {}
     # Growth only counts against an earlier record of the same pages and probe version.
     key = basis(probe_rows[-1]) if probe_rows else None
@@ -245,7 +279,8 @@ def needs(latest_run, probe_rows, judged_counts, waived=None):
             if waived and key in waived and count <= waived[key]:
                 notes.append(f"{key}={count} (waived up to {waived[key]})")
                 continue
-            grown = previous and count > previous.get(key, {}).get("count", 0)
+            # A probe the previous record did not run has no earlier count: its first count is not growth.
+            grown = key in previous and count > previous[key].get("count", 0)
             need += math.log1p(count) * (1.5 if grown else 1.0)
             example = (latest[key].get("examples") or [""])[0]
             notes.append(f"{key}={count}{' (grew)' if grown else ''}" + (f": {example}" if example else ""))
@@ -264,12 +299,20 @@ def needs(latest_run, probe_rows, judged_counts, waived=None):
         if judged_counts.get(name):
             need += judged_counts[name]
             notes.append(f"judged backlog items={judged_counts[name]}")
-        out[name] = (need * area["value"], notes)
+        explore = EXPLORE * min(1.0, since[name] / STALE_AFTER) if since.get(name) else 0.0
+        if explore:
+            notes.append(f"last tried {since[name]} runs ago (+{explore:.2f})")
+        out[name] = (need * area["value"] + explore, notes)
     return out
 
 
-def rank(tally, need, draws=4000, seed=0):
-    """Thompson sampling: how often each area has the highest sampled keep-rate x need."""
+def rank(tally, need, draws=4000, seed=0, counts=None):
+    """Thompson sampling: how often each area has the highest sampled keep-rate x sampled need.
+
+    The keep-rate is drawn from the Beta posterior of ``tally`` (recency-weighted outcomes), the need from
+    Gamma(need, 1): its mean is the measured need, and its spread lets an area with less need win some draws.
+    ``counts`` are the plain kept/tried counts to report (default: ``tally``).
+    """
     if draws < 1:
         raise ValueError("draws must be at least 1")
     rng = random.Random(seed)
@@ -277,12 +320,15 @@ def rank(tally, need, draws=4000, seed=0):
     names = [n for n in AREAS if need[n][0] > 0]
     wins = {n: 0 for n in names}
     for _ in range(draws if names else 0):
-        best = max(names, key=lambda n: rng.betavariate(a0 + tally[n][0], b0 + tally[n][1]) * need[n][0])
+        best = max(names, key=lambda n: rng.betavariate(a0 + tally[n][0], b0 + tally[n][1])
+                   * rng.gammavariate(need[n][0], 1.0))
         wins[best] += 1
+    counts = counts or tally
     rows = []
     for n in AREAS:
         k, f = tally[n]
-        rows.append({"area": n, "keeps": k, "fails": f, "keep_rate": (a0 + k) / (a0 + b0 + k + f),
+        rows.append({"area": n, "keeps": counts[n][0], "fails": counts[n][1], "recent_keeps": round(k, 2),
+                     "recent_fails": round(f, 2), "keep_rate": (a0 + k) / (a0 + b0 + k + f),
                      "need": round(need[n][0], 2), "p_best": wins.get(n, 0) / draws,
                      "evidence": need[n][1], "summary": AREAS[n]["summary"]})
     rows.sort(key=lambda r: (-r["p_best"], -r["need"]))
@@ -336,15 +382,16 @@ def main(argv=None):
     ledger_rows = read_jsonl(LEDGER)
     runs = [r for r in ledger_rows if "run" in r]
     probe_rows = comparable([r for r in read_jsonl(PROBES) if r.get("type") == "probe"])
-    tally = outcomes(runs)
+    tally, counts = outcomes(runs), outcomes(runs, half_life=None)
     ideas = IDEAS.read_text(encoding="utf-8") if IDEAS.exists() else ""
-    need = needs(current_run(ledger_rows), probe_rows, judged(ideas), waivers(ideas))
-    rows = rank(tally, need, args.draws, args.seed)
-    promote, retire = proposals(tally, probe_rows, runs)
+    need = needs(current_run(ledger_rows), probe_rows, judged(ideas), waivers(ideas), runs)
+    rows = rank(tally, need, args.draws, args.seed, counts)
+    promote, retire = proposals(counts, probe_rows, runs)
     if args.json:
         print(json.dumps({"areas": rows, "promote": promote, "retire": retire}, indent=2))
         return 0
-    print(f"{len(runs)} logged runs, {len(probe_rows)} probe records")
+    print(f"{len(runs)} logged runs (outcomes halve in weight every {HALF_LIFE} experiments), "
+          f"{len(probe_rows)} probe records")
     print(f"{'area':12} {'P(best)':>8} {'need':>6} {'keep':>5} {'kept/tried':>10}  evidence")
     for r in rows:
         tried = r["keeps"] + r["fails"]
