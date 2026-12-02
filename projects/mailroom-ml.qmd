@@ -98,13 +98,39 @@ The M9b subclass heads were the weak part. Insurance claims reached F1 of 1.000,
 
 The figures are from an earlier 3-epoch run called Arm B, whose document-type accuracy is also 0.9505. "Arm A" and "Arm B" are the project's names for two comparison runs: Arm A was a one-epoch smoke run and Arm B a three-epoch run with a heavier document-type loss weight. "M9b" is the four-epoch run in the historical table, not the later M9c release.
 
-These saved Arm B charts illustrate the earlier error analysis, not the current M9c checkpoint. Their original chart directories are not present in the current source tree, so the manifest records historical provenance rather than a currently reproducible upstream chart path.
+These Arm B charts illustrate the earlier error analysis, not the current M9c checkpoint. Their values come from that run's evaluation file in the [source repository](https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/reports/json/eval_m9a-local-20260927-014429.json).
 
-![Which type each test-split document was routed to, from the earlier 3-epoch Arm B run.](mailroom-ml/figures/confusion.svg){.fig fig-alt="Confusion matrix of document type for the 323 test-split documents. Insurance claims and merger agreements are classified 100% correctly. Contracts are 88% correct with most errors going to corporate records. Corporate records are 89% correct. Correspondence is 95% correct." width="100%"}
+::: {.chart kind="heatmap" title="Which type each test-split document was routed to, earlier 3-epoch Arm B run (323 documents)" label="True type" columns="Contract|Corporate record|Correspondence|Insurance claim|Merger agreement" short="Contract|Corp. record|Corresp.|Claim|Merger" column-title="Predicted type"}
+| True type | Contract | Corporate record | Correspondence | Insurance claim | Merger agreement |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Contract | 53 | 5 | 1 | 0 | 1 |
+| Corporate record | 0 | 42 | 5 | 0 | 0 |
+| Correspondence | 3 | 1 | 81 | 0 | 0 |
+| Insurance claim | 0 | 0 | 0 | 114 | 0 |
+| Merger agreement | 0 | 0 | 0 | 0 | 17 |
+:::
 
-![Subclass accuracy against how much each head collapses onto a single answer, from the earlier 3-epoch Arm B run.](mailroom-ml/figures/subclass_collapse.svg){.fig fig-alt="Grouped bar chart for five document types. Grey bars show subclass accuracy; orange bars show the share of predictions landing on one subclass, with a dashed collapse gate at 0.75. Contract has 0.04 accuracy and 0.57 collapse share; corporate record 0.45 and 0.38; correspondence 0.44 and 0.79; insurance claim 0.99 and 0.30; merger agreement 0.53 and 0.94. The orange bar for correspondence and merger agreement crosses the gate." width="100%"}
+::: {.chart kind="bars" title="Subclass accuracy and collapse for each head, earlier 3-epoch Arm B run (documents whose type was right)" label="Head" value="Share" series="Measure" unit="%" decimals="1" min="0" max="100" ref="75" ref-label="collapse gate 75%"}
+| Head | Measure | Documents | Of | Share |
+| --- | --- | ---: | ---: | ---: |
+| Contract | Subclass accuracy | 2 | 53 | 3.8% |
+| Contract | Most predicted subclass | 30 | 53 | 56.6% |
+| Contract | Most common true subclass | 7 | 53 | 13.2% |
+| Corporate record | Subclass accuracy | 19 | 42 | 45.2% |
+| Corporate record | Most predicted subclass | 16 | 42 | 38.1% |
+| Corporate record | Most common true subclass | 9 | 42 | 21.4% |
+| Correspondence | Subclass accuracy | 36 | 81 | 44.4% |
+| Correspondence | Most predicted subclass | 64 | 81 | 79.0% |
+| Correspondence | Most common true subclass | 38 | 81 | 46.9% |
+| Insurance claim | Subclass accuracy | 113 | 114 | 99.1% |
+| Insurance claim | Most predicted subclass | 34 | 114 | 29.8% |
+| Insurance claim | Most common true subclass | 34 | 114 | 29.8% |
+| Merger agreement | Subclass accuracy | 9 | 17 | 52.9% |
+| Merger agreement | Most predicted subclass | 16 | 17 | 94.1% |
+| Merger agreement | Most common true subclass | 8 | 17 | 47.1% |
+:::
 
-The full numbers, the calibration plots and the iteration history are in the [technical report](mailroom-ml/report.qmd).
+The full numbers and the iteration history are in the [technical report](mailroom-ml/report.qmd), and all six Arm B charts, including calibration and the confidence sweep, are in the [appendix](mailroom-ml/appendix.qmd#arm-b-figures).
 
 ## What I learned
 

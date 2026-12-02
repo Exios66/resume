@@ -14,10 +14,10 @@ APPENDIX = "projects/mailroom-ml/appendix.html"
 REPORT = "projects/mailroom-ml/report.html"
 
 
-def tables():
+def tables(path=APPENDIX):
     """Each chart's caption and its source table as rows of cell text, in page order."""
     out = []
-    for figure, table in chart_and_table(page(APPENDIX)):
+    for figure, table in chart_and_table(page(path)):
         caption = " ".join(strip_tags(re.search(r"<figcaption[^>]*>(.*?)</figcaption>", figure, re.S).group(1)).split())
         body = re.sub(r"<thead>.*?</thead>", "", table, flags=re.S)
         rows = [[" ".join(strip_tags(c).split()) for c in re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)]
@@ -112,6 +112,15 @@ def test_subclass_collapse_counts():
         assert got[(head, "Most common true subclass")] == (top_true, of)
     for head, measure, n, of, share in rows:
         assert share == f"{100 * int(n) / int(of):.1f}%", (head, measure)
+
+
+def test_case_study_charts_repeat_the_appendix_values():
+    study = tables("projects/mailroom-ml.html")
+    appendix = dict(tables())
+    assert [caption.split(",")[0] for caption, _ in study] == [
+        "Which type each test-split document was routed to", "Subclass accuracy and collapse for each head"]
+    for caption, rows in study:
+        assert rows == appendix[caption], caption
 
 
 def test_report_points_to_the_charts_and_shows_no_exported_figures():

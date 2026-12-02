@@ -285,7 +285,7 @@ class PortfolioRegressionTests(unittest.TestCase):
     REPORT_SLUGS = ("mailroom-ml", "mailroom-reloaded", "rvl-cdip-classifier", "wave-laboratory",
                     "degen-llms", "llm-personas", "psychometric-digital-twin", "mailroom-corpus-eda", "natd")
     # Projects that ship static figure files. mailroom-corpus-eda's figures became native charts.
-    FIGURE_SLUGS = ("mailroom-ml", "mailroom-reloaded", "rvl-cdip-classifier", "wave-laboratory",
+    FIGURE_SLUGS = ("mailroom-reloaded", "rvl-cdip-classifier", "wave-laboratory",
                     "degen-llms", "psychometric-digital-twin", "aeroglobe")
     STUDY_SLUGS = ("digital-mailroom", "aeroglobe", "langtons-ant", "mapreduce-reloaded", *REPORT_SLUGS)
 
