@@ -499,3 +499,5 @@ Learnings:
   at <=340 px to keep five 14 px links on one row (measure rows at 320/344/360/375/390, not only 375).
 - Run 206 (owner request): newest release tags shown on nine projects; `check_versions.py` in the checks. A release
   is a three-part semver tag; manifest versions without a tag (AeroGlobe 1.0.0, Mailroom-ML 0.1.0) are not releases.
+- Run 207: Digital-Mailroom sorter cost comparison (sandbox PR 596). Then main (PR 180) merged in; main's Telematics
+  page supersedes this branch's (telematics-risk 249a2c4 is newer than bb0f641). Merged build re-measured: 126.
