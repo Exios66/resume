@@ -8,6 +8,7 @@ project:
     - "!.venv/**"
     - "!.autoresearch-tools/**"
     - "!.autoresearch/**"
+    - "!.claude/**"
   resources:
     - assets/**
     - "!node_modules/**"
@@ -15,6 +16,7 @@ project:
     - "!.autoresearch-tools/**"
     - "!.autoresearch/**"
     - "!**/node_modules/**"
+    - "!.claude/**"
   post-render: scripts/build/post-render.py
 
 website:
