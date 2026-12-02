@@ -254,7 +254,11 @@ function inspectChartEvidence() {
     for (const mark of [marks[0], marks[marks.length - 1]].filter(Boolean)) {
       mark.focus({preventScroll: true});
       const name = mark.getAttribute('data-tip-label') || '';
-      const row = rows.find(r => name.startsWith(normalized(r.cells[0].textContent)));
+      // The mark's own source row (site.js links by this index), which its name must start with.
+      // Looking the row up by name alone picks the wrong row when a first cell repeats, as in
+      // grouped series bars where each category starts several rows.
+      const candidate = rows[Number(mark.getAttribute('data-source-row')) - 1];
+      const row = candidate && name.startsWith(normalized(candidate.cells[0].textContent)) ? candidate : null;
       const cells = row ? [...row.cells].map(c => normalized(c.textContent)) : [];
       linked = linked && !!row && getComputedStyle(row).outlineStyle !== 'none'
         && parseFloat(getComputedStyle(row).outlineWidth) >= 2

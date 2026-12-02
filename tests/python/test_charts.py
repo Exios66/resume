@@ -91,7 +91,7 @@ class ChartPageTests(unittest.TestCase):
 
     def test_tip_values_match_table_cells(self):
         """Each mark's values come from its own row, in column order (from before to)."""
-        mark = re.compile(r'data-tip-value="([^"]*)" data-tip-label="([^"]*)"')
+        mark = re.compile(r'data-tip-value="([^"]*)" data-tip-label="([^"]*)" data-source-row="(\d+)"')
         for path in PAGES:
             for figure, table in chart_and_table(page(path)):
                 body = re.sub(r"<thead>.*?</thead>", "", table, flags=re.S)
@@ -101,12 +101,17 @@ class ChartPageTests(unittest.TestCase):
                     rows.append((cells[0], numbers(" ".join(cells))))
                 tips = mark.findall(figure)
                 self.assertTrue(tips, path)
-                for tip, label in tips:
+                for tip, label, source in tips:
                     label = label.replace("&amp;", "&")
                     with self.subTest(path=path, label=label, tip=tip):
-                        owners = [nums for first, nums in rows if label == first or label.startswith(first + " ")]
-                        self.assertEqual(len(owners), 1, "mark must name exactly one table row")
-                        row_nums, at = owners[0], 0
+                        # The mark's own source row (site.js links by this index); its label must
+                        # start with that row's first cell, which grouped series rows may repeat.
+                        index = int(source) - 1
+                        self.assertLess(index, len(rows), "mark points past its table")
+                        first, row_nums = rows[index]
+                        self.assertTrue(label == first or label.startswith(first + " "),
+                                        "mark must name its own table row")
+                        at = 0
                         for value in numbers(tip):
                             while at < len(row_nums) and abs(row_nums[at] - value) > 1e-9:
                                 at += 1
