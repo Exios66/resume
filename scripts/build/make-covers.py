@@ -128,7 +128,9 @@ def wave_laboratory():
         + path("cv-accent", "M-27.5 -33 V-38 M34 -13.5 V-23 M34 -23 L24 -10")
         + path("cv-cut", "M-32 -20.5 H-24 M-37 -3 H37")
     )
-    out += group(f"translate({sx} {n(swell(sx) + 1.5)}) rotate({n(math.degrees(math.atan(slope)) * 0.35)})", ship)
+    # The inner cv-ship group is what styles.css rocks on hover; the outer one places the ship.
+    out += group(f"translate({sx} {n(swell(sx) + 1.5)}) rotate({n(math.degrees(math.atan(slope)) * 0.35)})",
+                 f'<g class="cv-ship">{ship}</g>')
     out += band(swell, "cv-accent", 16)
     out += path("cv-cut", "M70 62.5 q5 -3 10 -1 M150 60 q6 -3.5 12 -0.5")
     out += band(surf(80, [(4.5, 96, 2.4), (1.4, 37, 0.3)]), "cv-line", 12)
