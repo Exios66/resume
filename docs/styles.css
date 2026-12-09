@@ -33,6 +33,7 @@
   --motion-drift: 24s;
   --motion-ambient: 16s;
   --motion-theme: 280ms;
+  --motion-count: 900ms;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -413,6 +414,8 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
 }
 .stat p { display: contents; }
 .stat-value { display: block; font: 600 clamp(1.55rem, 1.2rem + 1.2vw, 2rem)/1.1 var(--serif);  font-optical-sizing: auto; color: var(--brand); font-variant-numeric: tabular-nums; }
+.stat-value.is-counting { position: relative; }
+.stat-value .sv-real { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .stat-value .approx { color: var(--accent); font-size: .72em; margin-inline-end: .08em; }
 .stat-label { display: block; font-size: .875rem; line-height: 1.4; color: var(--muted); }
 .page figure { margin: 22px 0; padding: 0; break-inside: avoid; }
