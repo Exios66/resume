@@ -2,6 +2,10 @@
 
 Read `AGENTS.md`, `.github/BUILDING.md`, `scripts/hillclimb/README.md`, this file, `.10x/status.md`, and the live issue before editing. Run `bash scripts/setup-agent.sh` once per worktree and source `.autoresearch-tools/env.sh` in every render/audit shell. Doctor must end with `All tools present.`
 
+## Current state (2026-12-09)
+
+Branch `claude/sharp-johnson-cao1xk`, segment 26, runs 208–211 (motion). Every #122 code task now has a browser assertion; the issue stays open for the owner's approval of the Wave Laboratory ride (then the other motifs) and the hero drift, which the current home page no longer has. Weight is the constraint for anything in the page HTML: the RVL and Psych Twin reports are at 99.6% of 22,000 gz, which is why the Back-navigation title morph and speculation rules wait. The ranked motion and polish backlog is the last section of `autoresearch.ideas.md` (snapshot in `.autoresearch/`). For transition evidence, freeze view-transition animations at one shared time (`document.getAnimations()` on `::view-transition-*`), not per-animation percentages.
+
 ## Current state (2026-12-01, night)
 
 Segment 26 at `excellence_gaps=126` (run 206). E1 (≤ 120) needs six more pages: the three 44 px target pages (footnote back-links on MapReduce and the NATD report, résumé contact chips) and short meta descriptions (25 pages) are the nearest. The checks now need GitHub for `check_versions.py`; when a project publishes a new release tag the gate fails until its `[Version X.Y.Z]{.tag .status}` is updated on the case study and the projects card.
