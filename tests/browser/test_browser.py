@@ -1548,3 +1548,72 @@ def test_translation_sweep_reports_labels_cut_off_by_hidden_overflow(site):
         assert "in a 80px box" in found[0] and "cut off by div (100px)" in found[1] and "cut off by div (90px)" in found[2], found
     finally:
         page.close()
+
+
+MOTION_PAGES = ["index.html", "projects/index.html", "projects/rvl-cdip-classifier.html",
+                "projects/wave-laboratory.html", "projects/mailroom-ml/report.html"]
+MOTION_STATE = """() => ({
+  running: [...new Set(document.getAnimations().filter(a => a.playState === 'running')
+    .map(a => a.animationName || a.transitionProperty))],
+  counting: document.querySelectorAll('.is-counting, .sv-real').length,
+  stats: [...document.querySelectorAll('.stat-value')].map(v => v.textContent),
+  faded: [...document.querySelectorAll('.page, .rv, figure.chart .mark :is(.bar, .dot, .link), .gate :is(rect, path)')]
+    .filter(el => getComputedStyle(el).opacity !== '1').length,
+  title: (el => el ? getComputedStyle(el).viewTransitionName : 'none')(document.querySelector('h1.page-title')),
+})"""
+
+
+def exercise_motion(page, base, path, print_media=False):
+    """Load a page and pull every motion trigger the site has: theme toggle, card hover, scrolling."""
+    page.goto(base + path)
+    page.wait_for_timeout(250)
+    if print_media:
+        page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    else:
+        page.locator(".theme-toggle").click()
+    card = page.locator("#wave-laboratory h3 a, .card h3 a").first
+    if card.count():
+        card.hover()
+    for top in ("document.body.scrollHeight / 2", "document.body.scrollHeight"):
+        page.evaluate(f"window.scrollTo({{ top: {top}, behavior: 'instant' }})")
+        page.wait_for_timeout(200)
+    page.wait_for_timeout(100)
+    return page.evaluate(MOTION_STATE)
+
+
+@pytest.mark.parametrize("condition", ["reduced-motion", "forced-colours", "print"])
+@pytest.mark.parametrize("path", MOTION_PAGES)
+def test_motion_is_off_under_reduced_motion_print_and_forced_colours(site, condition, path):
+    """Track 2's matrix: stat count-up, page transitions, the cover ride, chart draw-in, card reveals,
+    the reading bar and the theme cross-fade all stand still, and every value and mark shows in full."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    try:
+        page.emulate_media(reduced_motion="reduce" if condition == "reduced-motion" else "no-preference",
+                           forced_colors="active" if condition == "forced-colours" else "none",
+                           media="print" if condition == "print" else "screen")
+        state = exercise_motion(page, base, path, print_media=condition == "print")
+        assert state["running"] == [], state
+        assert state["counting"] == 0 and state["faded"] == 0, state
+        assert all(re.search(r"\d", value) or value == "Public data only" for value in state["stats"]), state
+        if condition != "print":  # a printout never navigates, so the title name is moot there
+            assert state["title"] == "none", state
+    finally:
+        page.close()
+
+
+def test_motion_matrix_control_sees_motion_when_allowed(site):
+    """The same triggers do start motion without those preferences, so the matrix above cannot pass vacuously."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="no-preference")
+    try:
+        page.goto(base + "projects/rvl-cdip-classifier.html")
+        assert page.evaluate("document.querySelectorAll('.stat-value .sv-real').length") >= 1
+        assert page.evaluate("getComputedStyle(document.querySelector('h1.page-title')).viewTransitionName") == "page-title"
+        page.goto(base + "projects/index.html")
+        page.locator("#wave-laboratory").scroll_into_view_if_needed()
+        page.locator("#wave-laboratory h3 a").hover()
+        page.wait_for_timeout(200)
+        assert page.evaluate("document.querySelector('#wave-laboratory .cv-ship').getAnimations().length") == 1
+    finally:
+        page.close()
