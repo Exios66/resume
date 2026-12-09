@@ -621,6 +621,23 @@
     window.addEventListener("beforeprint", function () { items.forEach(finish); });
   })();
 
+  // Page transitions: every page title carries the shared name (styles.css). Before
+  // leaving, this page drops its own; if a card here links to the next page, the
+  // card's heading takes the name and moves into that page's title. No view
+  // transition (unsupported, reduced motion or forced colours) means no work.
+  window.addEventListener("pageswap", function (e) {
+    var vt = e.viewTransition, to, card = null;
+    if (!vt || !e.activation || !e.activation.entry) return;
+    Array.prototype.forEach.call(doc.querySelectorAll(".card h3, h1.page-title"), function (el) { el.style.viewTransitionName = ""; });
+    var title = doc.querySelector("h1.page-title");
+    if (title) title.style.viewTransitionName = "none";
+    try { to = new URL(e.activation.entry.url).pathname; } catch (x) { return; }
+    Array.prototype.some.call(doc.querySelectorAll(".card h3 a[href]"), function (a) {
+      return new URL(a.href).pathname === to && (card = a.closest("h3"));
+    });
+    if (card) card.style.viewTransitionName = "page-title";
+  });
+
   // Charts: draw marks in once when the figure enters the viewport. Without
   // IntersectionObserver (or with reduced motion, already returned above) the
   // marks stay fully visible — the CSS only hides them under html.js-motion.
