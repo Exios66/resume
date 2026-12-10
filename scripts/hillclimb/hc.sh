@@ -65,7 +65,7 @@ head_short() { git rev-parse --short=7 HEAD; }
 
 # Session links and tool footers must never reach commits, PRs or issues.
 no_links() {
-  if printf '%s' "$*" | grep -qiE 'claude\.ai/code|session_[0-9a-z]{6,}|Claude-Session:|Co-Authored-By: *Claude|Generated with \[?Claude'; then
+  if printf '%s' "$*" | grep -qiE 'claude\.ai/code|session_[0-9a-z]{6,}|Claude-Session:|Co-Authored-By:|Generated with \[?Claude'; then
     echo "REFUSED: text contains a session link, co-author trailer or tool footer. Remove it."; exit 1
   fi
 }
