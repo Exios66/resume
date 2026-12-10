@@ -1,0 +1,20 @@
+<script>
+  // Back from a case study or essay: its card's heading takes the shared title name before this page first
+  // draws, so the title moves back into the card it came from (styles.css, "Page transitions"). Only pages
+  // with cards include this. Without a view transition nothing changes; with no matching card in view the old
+  // title simply fades.
+  addEventListener("pagereveal", function (e) {
+    var vt = e.viewTransition, from, card = null;
+    try { from = new URL(navigation.activation.from.url).pathname; } catch (x) { return; }
+    if (!vt || navigation.activation.navigationType !== "traverse") return;
+    // The page left behind kept its title named, so this page's own title steps aside either way.
+    var title = document.querySelector("h1.page-title");
+    if (title) title.style.viewTransitionName = "none";
+    document.querySelectorAll(".card h3 a[href]").forEach(function (a) {
+      if (!card && new URL(a.href).pathname === from) card = a.closest("h3");
+    });
+    var box = card && card.getBoundingClientRect();
+    if (box && box.bottom > 0 && box.top < innerHeight) card.style.viewTransitionName = "page-title";
+    vt.finished.finally(function () { if (card) card.style.viewTransitionName = ""; if (title) title.style.viewTransitionName = ""; });
+  });
+</script>

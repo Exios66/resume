@@ -1738,6 +1738,53 @@ def test_page_still_appears_when_site_js_never_runs(site):
         page.close()
 
 
+BACK_MORPH_PROBE = """
+addEventListener('pagereveal', e => {
+  if (!e.viewTransition) return;
+  const type = navigation.activation && navigation.activation.navigationType;
+  const at = { scrollY, cards: [...document.querySelectorAll('.card h3')].map(h => Math.round(h.getBoundingClientRect().top)) };
+  e.viewTransition.ready.then(() => {
+    window.__morph = {
+      type, at, readyScrollY: scrollY,
+      named: [...document.querySelectorAll('.card h3, h1.page-title')]
+        .filter(el => getComputedStyle(el).viewTransitionName === 'page-title').map(el => el.textContent.trim()),
+      groups: [...new Set(document.getAnimations().map(a => a.effect && a.effect.pseudoElement).filter(Boolean))],
+    };
+  });
+});
+"""
+
+
+@pytest.mark.parametrize("start, card, title, height, morphs", [
+    ("projects/index.html", "#neuron-atlas h3 a", "Neuron Atlas", 900, True),
+    ("index.html", ".card h3 a", None, 1400, True),
+    # A card far down the list: Projects has its scroll restored before the transition starts, so it still morphs.
+    ("projects/index.html", "#wave-laboratory h3 a", "Wave Laboratory", 900, True),
+])
+def test_back_morph_returns_the_title_to_its_card(site, start, card, title, height, morphs):
+    """Back from a case study, its title moves into the card it was opened from, and the names are cleared after."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": height}, reduced_motion="no-preference")
+    page.add_init_script(BACK_MORPH_PROBE)
+    try:
+        page.goto(base + start)
+        link = page.locator(card).first
+        title = title or link.inner_text().strip()
+        link.click()
+        expect(page.get_by_role("heading", level=1)).to_have_text(title)
+        page.wait_for_timeout(800)
+        page.go_back()
+        page.wait_for_function("window.__morph", timeout=5000)
+        morph = page.evaluate("window.__morph")
+        assert morph["type"] == "traverse"
+        assert morph["named"] == ([title] if morphs else []), morph
+        assert ("::view-transition-new(page-title)" in morph["groups"]) == morphs, morph
+        assert "::view-transition-old(page-title)" in morph["groups"], morph
+        page.wait_for_function("![...document.querySelectorAll('.card h3, h1.page-title')].some(el => el.style.viewTransitionName)")
+    finally:
+        page.close()
+
+
 def test_motion_matrix_control_sees_motion_when_allowed(site):
     """The same triggers do start motion without those preferences, so the matrix above cannot pass vacuously."""
     browser, base = site

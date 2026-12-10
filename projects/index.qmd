@@ -1,6 +1,8 @@
 ---
 pagetitle: "Projects — Jack J. Burleson"
 description: "Selected work in mechanistic interpretability, document intelligence, insurance pricing, data engineering, distributed systems, behavioral machine learning, LLM agent design, and simulation, with case studies and selected technical reports."
+include-in-header:
+  - ../partials/layout/back-morph.html
 ---
 
 ::: {.page}

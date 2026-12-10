@@ -618,9 +618,10 @@
     var vt = e.viewTransition, to, card = null;
     if (!vt || !e.activation || !e.activation.entry) return;
     Array.prototype.forEach.call(doc.querySelectorAll(".card h3, h1.page-title"), function (el) { el.style.viewTransitionName = ""; });
-    var title = doc.querySelector("h1.page-title");
-    if (title) title.style.viewTransitionName = "none";
     try { to = new URL(e.activation.entry.url).pathname; } catch (x) { return; }
+    var title = doc.querySelector("h1.page-title");
+    var back = e.activation.navigationType === "traverse" && /\/((projects|writing)\/)?(index\.html)?$/.test(to);
+    if (title && !back) title.style.viewTransitionName = "none";
     Array.prototype.some.call(doc.querySelectorAll(".card h3 a[href]"), function (a) {
       return new URL(a.href).pathname === to && (card = a.closest("h3"));
     });
