@@ -1,7 +1,7 @@
 <!--
 A reviewer should be able to check every claim in this PR from what you link here, without rerunning your work.
 Replace each _italic_ prompt. Delete rows that do not apply, but keep every section: write "None" when it is empty.
-Do not include session links, Claude-Session or Co-Authored-By trailers, or "Generated with" footers (AGENTS.md).
+Do not include session links or Claude-Session/Co-Authored-By trailers, and do not add a "Generated with" footer yourself (AGENTS.md).
 -->
 
 ## Summary
