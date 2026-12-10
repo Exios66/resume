@@ -1,0 +1,1840 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-216-reveal-runs",
+ "created": "2026-12-10T17:04:18.666Z",
+ "commit": "99a732a00198640707d3710147bb860a752faa35",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1478",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-216-reveal-runs",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--motion",
+  "--pages",
+  "projects/rvl-cdip-classifier.html",
+  "--engines",
+  "chromium,firefox,webkit",
+  "--steps",
+  "/tmp/claude-0/s/748971434146/scratchpad/reveal-still.json",
+  "--expect",
+  "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+  "--expect",
+  "js:document.documentElement.classList.contains('theme-switching') all == false",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/rvl-cdip-classifier.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium",
+   "firefox",
+   "webkit"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": false,
+  "steps": [
+   {
+    "action": "wait",
+    "ms": 400
+   },
+   {
+    "action": "click",
+    "selector": ".theme-toggle"
+   },
+   {
+    "action": "wait",
+    "ms": 60
+   }
+  ]
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/53ed58fb7c3f7d29e470b3f8f3dd00ca5e13cc1e/docs",
+   "url": null,
+   "rev": "53ed58fb7c3f7d29e470b3f8f3dd00ca5e13cc1e",
+   "documents": {
+    "/resume/projects/rvl-cdip-classifier.html": "3782461ff4a1454a1e0182344dfcbe861db977db80e7d26c0780888ab5fdb661",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=3e3156c9f5": "3e3156c9f54438b9d7344f1a1fd88600f74c883e5f9cee8057f10e3a12442b00",
+    "/resume/assets/js/site.js?v=420c1c887b": "420c1c887b5ced6221d5edaae5322138175ca06b3b19c1dc2d21d04c29c958c5"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/rvl-cdip-classifier.html": "bb2fbd0e6462932a144c566d5fd07d43c058e868eda259ddfbe50180d31b44e5",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=db34d52818": "db34d52818d9f8c8cef4fbdb0d01952a516eaf228d90fc254408320b176336fc",
+    "/resume/assets/js/site.js?v=d3522060fb": "d3522060fbdcbe4642c94d72630aeae258eb91658c1015df9c4cb5ffe2147521"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:44341/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      true
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:44341/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      true
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:44341/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      true
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:44341/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      true
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:44341/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      true
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:44341/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      true
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:44341/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      true
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:44341/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      true
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:44341/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      true
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:44341/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      true
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:44341/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      true
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:44341/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      true
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:34849/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:34849/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:34849/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:34849/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:34849/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:34849/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:34849/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:34849/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:34849/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:34849/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:34849/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:34849/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.documentElement.classList.contains('theme-switching')": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.getAnimations().some(a=>a.animationName==='theme-reveal'&&a.playState==='running') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-switching') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 12,
+  "expectations": 36,
+  "failed": 0,
+  "before_failed": 24,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

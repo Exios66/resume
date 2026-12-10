@@ -1,0 +1,2057 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-215-toggle-home",
+ "created": "2026-12-10T16:49:08.579Z",
+ "commit": "53ed58fb7c3f7d29e470b3f8f3dd00ca5e13cc1e",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1478",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-215-toggle-home",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "index.html",
+  "--engines",
+  "chromium,firefox,webkit",
+  "--steps",
+  "/tmp/claude-0/s/748971434146/scratchpad/toggle-steps.json",
+  "--expect",
+  "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+  "--expect",
+  "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+  "--expect",
+  "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "index.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium",
+   "firefox",
+   "webkit"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": [
+   {
+    "action": "wait",
+    "ms": 300
+   },
+   {
+    "action": "click",
+    "selector": ".theme-toggle"
+   },
+   {
+    "action": "wait",
+    "ms": 400
+   }
+  ]
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/8772e2906878d9df416e443f04637d15b6dc34e6/docs",
+   "url": null,
+   "rev": "8772e2906878d9df416e443f04637d15b6dc34e6",
+   "documents": {
+    "/resume/index.html": "7c1f6b533afb0e37af25ea76ea78b8ff955031103d4fad10ea20d9c533a13f3f",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=3e3156c9f5": "3e3156c9f54438b9d7344f1a1fd88600f74c883e5f9cee8057f10e3a12442b00",
+    "/resume/assets/js/site.js?v=ba79aa3f10": "ba79aa3f10b0f90f853195f69e396f9dea3b65ac4d6a76094b1300e1f29d8363"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/index.html": "be6b514ec44bd6120132ddc57fc15baae2253db9763fa4fe3f5e43087465b711",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=3e3156c9f5": "3e3156c9f54438b9d7344f1a1fd88600f74c883e5f9cee8057f10e3a12442b00",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/assets/js/site.js?v=420c1c887b": "420c1c887b5ced6221d5edaae5322138175ca06b3b19c1dc2d21d04c29c958c5"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:33985/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      1
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:33985/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      1
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:33985/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      1
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:33985/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      1
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:33985/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      1
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:33985/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      1
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:33985/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      1
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:33985/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      1
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:33985/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      1
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:33985/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      1
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:33985/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      1
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:33985/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      1
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:35397/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:35397/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:35397/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:35397/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:35397/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:35397/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:35397/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:35397/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:35397/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:35397/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:35397/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:35397/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')": {
+     "values": [
+      true
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.scripts].filter(s=>!s.src&&s.textContent.includes('theme-toggle')).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.documentElement.getAttribute('data-theme')!==(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 12,
+  "expectations": 48,
+  "failed": 0,
+  "before_failed": 12,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

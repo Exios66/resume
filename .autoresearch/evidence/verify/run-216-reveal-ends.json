@@ -1,0 +1,2466 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-216-reveal-ends",
+ "created": "2026-12-10T17:05:09.905Z",
+ "commit": "99a732a00198640707d3710147bb860a752faa35",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1478",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-216-reveal-ends",
+  "--motion",
+  "--pages",
+  "index.html,projects/rvl-cdip-classifier/report.html",
+  "--engines",
+  "chromium,firefox,webkit",
+  "--steps",
+  "/tmp/claude-0/s/748971434146/scratchpad/reveal-end.json",
+  "--expect",
+  "js:document.documentElement.classList.contains('theme-reveal') all == false",
+  "--expect",
+  "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+  "--expect",
+  "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+  "--expect",
+  "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+  "--expect",
+  "errors count == 0",
+  "--expect",
+  "overflow max <= 0"
+ ],
+ "options": {
+  "pages": [
+   "index.html",
+   "projects/rvl-cdip-classifier/report.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium",
+   "firefox",
+   "webkit"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": false,
+  "steps": [
+   {
+    "action": "wait",
+    "ms": 400
+   },
+   {
+    "action": "click",
+    "selector": ".theme-toggle"
+   },
+   {
+    "action": "wait",
+    "ms": 1200
+   }
+  ]
+ },
+ "sources": [
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/index.html": "97a3f53d618ed0a8e6d491de1df2806bbde46d9ec3691824d2a999d50728bc46",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=db34d52818": "db34d52818d9f8c8cef4fbdb0d01952a516eaf228d90fc254408320b176336fc",
+    "/resume/assets/js/site.js?v=d3522060fb": "d3522060fbdcbe4642c94d72630aeae258eb91658c1015df9c4cb5ffe2147521",
+    "/resume/projects/rvl-cdip-classifier/report.html": "208834830bdfdbaada46143138f05fa24e2e2b8f5d1f9ef82109b273ab15f28a",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:40605/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:40605/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:40605/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:40605/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:40605/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:40605/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:40605/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:40605/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:40605/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:40605/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:40605/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:40605/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:40605/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:40605/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:40605/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:40605/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:40605/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:40605/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:40605/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:40605/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:40605/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:40605/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:40605/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:40605/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.documentElement.classList.contains('theme-reveal')": {
+     "values": [
+      false
+     ]
+    },
+    "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark')": {
+     "values": [
+      true
+     ]
+    },
+    "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title')": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.documentElement.classList.contains('theme-reveal') all == false",
+     "actual": [
+      false
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:document.getAnimations().filter(a=>a.playState==='running'&&a.animationName==='theme-reveal').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:document.querySelector('.theme-toggle').getAttribute('aria-label').includes(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:getComputedStyle(document.querySelector('h1.page-title')||document.body).viewTransitionName!=='none'||!document.querySelector('h1.page-title') all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 24,
+  "expectations": 144,
+  "failed": 0,
+  "ok": true
+ }
+}
