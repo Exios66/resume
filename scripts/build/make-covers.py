@@ -236,7 +236,7 @@ def mailroom_reloaded():
         if i < 3:
             out += path("cv-accent", f"M{x + 9} 45 H{xs[i + 1] - 9}")
     out += path("cv-accent", f"M{xs[3] + 9} 45 H244") + pill(246, 33, 50, 24, 0.9, "cv-dot")
-    out += path("cv-accent cv-dash cv-pop", f"M{xs[2]} 36 V18 H250") + circle("cv-under", 261, 18, 8) + circle("cv-accent cv-pop", 261, 18, 8) + path("cv-accent cv-pop", "M261 14 v5 M261 22 v.4")
+    out += path("cv-accent cv-dash cv-pop", f"M{xs[2]} 36 V18 H250") + life("wobble", circle("cv-under", 261, 18, 8) + circle("cv-accent cv-pop", 261, 18, 8) + path("cv-accent cv-pop", "M261 14 v5 M261 22 v.4"))
     out += glow(xs[2], 45, 24) + "".join(node(x, 45) for x in xs)
     out += shaded(80, 82, 152, 26, 5)
     for i, x in enumerate(xs):
@@ -250,7 +250,7 @@ def rvl_cdip_classifier():
     scan = shaded(-28, -38, 56, 76, 3) + path("cv-line", "M-20 -27 h16 M-20 -21 h11")
     scan += "".join(path("cv-line", f"M-20 {y} h{w}") for y, w in ((-9, 40), (-2, 40), (5, 40), (12, 26)))
     scan += path("cv-accent", "M2 27 q4 -7 8 -1 t7 -2 t5 1")
-    out = group("translate(60 60) rotate(-5)", scan)
+    out = group("translate(60 60) rotate(-5)", life("tilt", scan))
     out += glow(150, 60, 30) + path("cv-accent", "M98 60 H124 M176 60 H200")
     out += path("cv-page", "M126 60 Q150 36 174 60 Q150 84 126 60 Z") + path("cv-accent", "M126 60 Q150 36 174 60 Q150 84 126 60 Z")
     out += circle("cv-accent", 150, 60, 10) + circle("cv-dot", 150, 60, 5)
@@ -414,10 +414,12 @@ def llm_personas():
     out += glow(cx, 78, 30)
     for i, (x, y) in enumerate(seats):
         out += circle("cv-page", x, y, 10) + circle("cv-dot" if i in (0, 2, 3) else "cv-dotsoft", x, y, 4)
-    out += path("cv-accent", f"M{cx} 62 V102 M{cx - 15} 102 H{cx + 15} M{cx - 25} 72 L{cx + 25} 64") + circle("cv-dot", cx, 62, 2.6)
+    out += path("cv-accent", f"M{cx} 62 V102 M{cx - 15} 102 H{cx + 15}")
+    beam = path("cv-accent", f"M{cx - 25} 72 L{cx + 25} 64") + circle("cv-dot", cx, 62, 2.6)
     for dx, y in ((-25, 72), (25, 64)):
-        out += path("cv-accent", f"M{cx + dx - 9} {y + 15} L{cx + dx} {y} L{cx + dx + 9} {y + 15}")
-        out += path("cv-fill", f"M{cx + dx - 11} {y + 15} a11 6.5 0 0 0 22 0 Z")
+        beam += path("cv-accent", f"M{cx + dx - 9} {y + 15} L{cx + dx} {y} L{cx + dx + 9} {y + 15}")
+        beam += path("cv-fill", f"M{cx + dx - 11} {y + 15} a11 6.5 0 0 0 22 0 Z")
+    out += life("tip", beam)
     out += path("cv-accent", "M204 60 H230")
     out += shaded(234, 20, 54, 80, 4)
     out += path("cv-line", "M243 32 h36 M243 41 h36 M243 50 h36 M243 59 h22 M243 86 h16")
@@ -476,8 +478,8 @@ def degen_llms():
         out += ellipse("cv-page", cx, top, 17, 6) + ellipse("cv-soft", cx, top, 17, 6) + ellipse("cv-accent", cx, top, 9.5, 3.2)
     out += group("rotate(-10 246 60)", shaded(224, 24, 46, 66, 6))
     pip = "M0 -11 L7.5 0 L0 11 L-7.5 0 Z"
-    out += group("rotate(7 266 62)", shaded(244, 26, 46, 66, 6) + group("translate(267 59)", path("cv-fill cv-pop", pip))
-                 + group("translate(252 36) scale(.36)", path("cv-fill", pip)) + group("translate(282 82) scale(.36)", path("cv-fill", pip)))
+    out += group("rotate(7 266 62)", life("wobble", shaded(244, 26, 46, 66, 6) + group("translate(267 59)", path("cv-fill cv-pop", pip))
+                 + group("translate(252 36) scale(.36)", path("cv-fill", pip)) + group("translate(282 82) scale(.36)", path("cv-fill", pip))))
     return out
 
 
@@ -514,7 +516,7 @@ def telematics_risk():
     for i, h in enumerate(steps):
         x = 210 + i * 19
         if i == focal:
-            out += rect("cv-shade", x + 3, foot - h + 3, 15, h, 4) + rect("cv-fill cv-pop", x, foot - h, 15, h, 4)
+            out += life("grow", rect("cv-shade", x + 3, foot - h + 3, 15, h, 4) + rect("cv-fill cv-pop", x, foot - h, 15, h, 4))
         else:
             out += shaded(x, foot - h, 15, h, 4)
     out += path("cv-line cv-dash", f"M202 {base} H304")

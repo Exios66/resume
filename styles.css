@@ -1397,6 +1397,8 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   .card-cover .cv-life { transform-box: fill-box; transform-origin: 50% 50%; }
   .card-cover .cv-ride { transform-origin: 50% 85%; }
+  .card-cover .cv-tip { transform-origin: 50% 7.6%; } /* the scale's pivot */
+  .card-cover .cv-grow { transform-origin: 50% 100%; }
   .card:is(:hover, :focus-within) .card-cover .cv-life {
     animation-duration: 2.8s; animation-timing-function: ease-in-out; animation-iteration-count: 2;
   }
@@ -1405,6 +1407,10 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
   .card:is(:hover, :focus-within) .card-cover .cv-nudge { animation-name: cv-nudge; }
   .card:is(:hover, :focus-within) .card-cover .cv-bob { animation-name: cv-bob; }
   .card:is(:hover, :focus-within) .card-cover .cv-flare { animation-name: cv-flare; }
+  .card:is(:hover, :focus-within) .card-cover .cv-wobble { animation-name: cv-wobble; }
+  .card:is(:hover, :focus-within) .card-cover .cv-tilt { animation-name: cv-tilt; }
+  .card:is(:hover, :focus-within) .card-cover .cv-tip { animation-name: cv-tip; }
+  .card:is(:hover, :focus-within) .card-cover .cv-grow { animation-name: cv-grow; }
   @keyframes cv-ride {
     30% { transform: translateY(-1.5px) rotate(-3deg); }
     70% { transform: translateY(.75px) rotate(2deg); }
@@ -1413,6 +1419,10 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
   @keyframes cv-nudge { 45% { transform: translateX(4px); } }
   @keyframes cv-bob { 45% { transform: translateY(-2.5px); } }
   @keyframes cv-flare { 45% { transform: scaleY(1.4); } }
+  @keyframes cv-wobble { 30% { transform: rotate(-6deg); } 70% { transform: rotate(5deg); } }
+  @keyframes cv-tilt { 45% { transform: rotate(5deg); } }
+  @keyframes cv-tip { 30% { transform: rotate(-4deg); } 70% { transform: rotate(3deg); } }
+  @keyframes cv-grow { 45% { transform: scaleY(1.12); } }
 }
 @media (forced-colors: active) {
   .card-cover, .card-cover .cv-pop { color: CanvasText; background: none; }
