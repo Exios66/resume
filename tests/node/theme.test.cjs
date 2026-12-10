@@ -25,6 +25,7 @@ const controls = controlsBlock();
 
 function element() {
   const attributes = new Map();
+  const styles = new Map();
   const listeners = new Map();
   const classes = new Set();
   return {
@@ -34,6 +35,8 @@ function element() {
       remove: (name) => classes.delete(name),
       contains: (name) => classes.has(name),
     },
+    style: { setProperty: (name, value) => styles.set(name, value), getPropertyValue: (name) => styles.get(name) ?? '' },
+    getBoundingClientRect: () => ({ left: 1000, top: 20, width: 40, height: 40 }),
     getAttribute: (name) => attributes.get(name) ?? null,
     setAttribute: (name, value) => attributes.set(name, value),
     addEventListener(name, callback) {
@@ -48,7 +51,8 @@ function element() {
 }
 
 function environment({ saved = null, dark = false, storageFails = false,
-                       togglePresent = true, printPresent = true, reduced = false } = {}) {
+                       togglePresent = true, printPresent = true, reduced = false,
+                       transitions = false, forced = false } = {}) {
   const root = element();
   const toggle = element();
   const sun = { hidden: true };
@@ -72,9 +76,20 @@ function environment({ saved = null, dark = false, storageFails = false,
     timers.clear();
     for (const [, callback] of pending) callback();
   }
+  // A stand-in for document.startViewTransition: it records the update callback and lets a test run it
+  // and then settle the transition, as the browser would after the snapshot.
+  const started = [];
+  function startViewTransition(update) {
+    let settle;
+    const finished = new Promise((resolve) => { settle = resolve; });
+    const transition = { update, finished, run() { update(); settle(); } };
+    started.push(transition);
+    return transition;
+  }
   const context = vm.createContext({
     document: {
       documentElement: root,
+      ...(transitions ? { startViewTransition } : {}),
       querySelector(selector) {
         if (selector === '.theme-toggle') return togglePresent ? toggle : null;
         if (selector === '.print-btn') return printPresent ? print : null;
@@ -95,18 +110,21 @@ function environment({ saved = null, dark = false, storageFails = false,
     window: {
       matchMedia(query) {
         if (query === '(prefers-reduced-motion: reduce)') return { matches: reduced };
+        if (query === '(forced-colors: active)') return { matches: forced };
         assert.equal(query, '(prefers-color-scheme: dark)');
         return { matches: dark };
       },
       setTimeout,
       clearTimeout,
+      innerWidth: 1280,
+      innerHeight: 900,
       print() { printCalls += 1; },
     },
   });
   // Inline scripts may call timers without a window qualifier.
   context.setTimeout = setTimeout;
   context.clearTimeout = clearTimeout;
-  return { root, toggle, print, writes, context, printCalls: () => printCalls, flushTimers,
+  return { root, toggle, print, writes, context, started, printCalls: () => printCalls, flushTimers,
     pendingTimers: () => timers.size };
 }
 
@@ -259,3 +277,54 @@ test('a failing media query does not stop the saved theme or the toggle', () => 
   vm.runInContext(controls, ui.context);
   assertTheme(ui, 'dark');
 });
+
+test('with view transitions, a click reveals the new theme as a circle from the toggle', async () => {
+  const ui = environment({ saved: 'light', transitions: true });
+  vm.runInContext(bootstrap, ui.context);
+  vm.runInContext(controls, ui.context);
+  ui.toggle.click();
+  assert.equal(ui.started.length, 1);
+  assert.equal(ui.root.classList.contains('theme-reveal'), true);
+  assert.equal(ui.root.classList.contains('theme-switching'), false);
+  // Centre of the 40px toggle at (1000, 20); the far corner is the bottom-left one.
+  assert.equal(ui.root.style.getPropertyValue('--reveal-x'), '1020px');
+  assert.equal(ui.root.style.getPropertyValue('--reveal-y'), '40px');
+  assert.equal(ui.root.style.getPropertyValue('--reveal-r'), `${Math.ceil(Math.hypot(1020, 860))}px`);
+  // The theme changes inside the transition's update, not before the old snapshot.
+  assertTheme(ui, 'light');
+  ui.started[0].run();
+  assertTheme(ui, 'dark');
+  assert.deepEqual(ui.writes, [['theme', 'dark']]);
+  await ui.started[0].finished;
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(ui.root.classList.contains('theme-reveal'), false);
+});
+
+test('two quick clicks during a reveal switch twice and keep the reveal class until the last ends', async () => {
+  const ui = environment({ saved: 'light', transitions: true });
+  vm.runInContext(bootstrap, ui.context);
+  vm.runInContext(controls, ui.context);
+  ui.toggle.click();
+  ui.toggle.click();
+  assert.equal(ui.started.length, 2);
+  ui.started[0].run();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(ui.root.classList.contains('theme-reveal'), true);
+  ui.started[1].run();
+  await new Promise((resolve) => setImmediate(resolve));
+  assertTheme(ui, 'light');
+  assert.equal(ui.root.classList.contains('theme-reveal'), false);
+});
+
+for (const [name, options] of [['reduced motion', { reduced: true }], ['forced colours', { forced: true }]]) {
+  test(`no reveal under ${name}, even where view transitions exist`, () => {
+    const ui = environment({ saved: 'light', transitions: true, ...options });
+    vm.runInContext(bootstrap, ui.context);
+    vm.runInContext(controls, ui.context);
+    ui.toggle.click();
+    assert.equal(ui.started.length, 0);
+    assert.equal(ui.root.classList.contains('theme-reveal'), false);
+    assert.equal(ui.root.classList.contains('theme-switching'), false);
+    assertTheme(ui, 'dark');
+  });
+}

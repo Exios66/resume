@@ -24,16 +24,44 @@
   }
   var toggle = document.querySelector(".theme-toggle");
   var themeCleanup = null;
+  var reveals = 0;
   if (toggle) {
     // Its list item is rendered hidden so there is no dead control (or stray bullet) without JavaScript; shown once it can work.
     if (toggle.parentNode) toggle.parentNode.hidden = false;
     toggle.hidden = false;
     label(toggle);
     toggle.addEventListener("click", function () {
-      var next = current() === "dark" ? "light" : "dark";
+      /** Switch to the other theme. Read at call time, so two quick clicks switch twice even while a reveal waits. */
+      function flip() {
+        var next = current() === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        label(toggle);
+      }
       var reduce = false;
       try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-      if (!reduce) {
+      if (reduce) return flip();
+      // Where same-document view transitions exist, the new theme grows as a circle from the toggle
+      // (styles.css, "Theme reveal"); elsewhere surfaces cross-fade. Neither runs under forced colours.
+      var forced = false;
+      if (document.startViewTransition) {
+        try { forced = window.matchMedia("(forced-colors: active)").matches; } catch (e) {}
+        if (!forced) {
+          var box = toggle.getBoundingClientRect();
+          var x = box.left + box.width / 2, y = box.top + box.height / 2;
+          var far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+          root.style.setProperty("--reveal-x", Math.round(x) + "px");
+          root.style.setProperty("--reveal-y", Math.round(y) + "px");
+          root.style.setProperty("--reveal-r", Math.ceil(far) + "px");
+          root.classList.add("theme-reveal");
+          reveals += 1;
+          // A second click skips the first reveal; the class stays until the last one ends.
+          var ended = function () { reveals -= 1; if (!reveals) root.classList.remove("theme-reveal"); };
+          document.startViewTransition(flip).finished.then(ended, ended);
+          return;
+        }
+      }
+      if (!forced) {
         root.classList.add("theme-switching");
         // Cancel any prior cleanup so a rapid second click keeps the full cross-fade.
         if (themeCleanup !== null) window.clearTimeout(themeCleanup);
@@ -42,9 +70,7 @@
           root.classList.remove("theme-switching");
         }, 320);
       }
-      root.setAttribute("data-theme", next);
-      try { localStorage.setItem("theme", next); } catch (e) {}
-      label(toggle);
+      flip();
     });
   }
   var print = document.querySelector(".print-btn");

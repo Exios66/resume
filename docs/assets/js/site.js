@@ -15,15 +15,39 @@
   }
   var toggle = document.querySelector(".theme-toggle");
   var themeCleanup = null;
+  var reveals = 0;
   if (toggle) {
     if (toggle.parentNode) toggle.parentNode.hidden = false;
     toggle.hidden = false;
     label(toggle);
     toggle.addEventListener("click", function () {
-      var next = current() === "dark" ? "light" : "dark";
+      function flip() {
+        var next = current() === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        label(toggle);
+      }
       var reduce = false;
       try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
-      if (!reduce) {
+      if (reduce) return flip();
+      var forced = false;
+      if (document.startViewTransition) {
+        try { forced = window.matchMedia("(forced-colors: active)").matches; } catch (e) {}
+        if (!forced) {
+          var box = toggle.getBoundingClientRect();
+          var x = box.left + box.width / 2, y = box.top + box.height / 2;
+          var far = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+          root.style.setProperty("--reveal-x", Math.round(x) + "px");
+          root.style.setProperty("--reveal-y", Math.round(y) + "px");
+          root.style.setProperty("--reveal-r", Math.ceil(far) + "px");
+          root.classList.add("theme-reveal");
+          reveals += 1;
+          var ended = function () { reveals -= 1; if (!reveals) root.classList.remove("theme-reveal"); };
+          document.startViewTransition(flip).finished.then(ended, ended);
+          return;
+        }
+      }
+      if (!forced) {
         root.classList.add("theme-switching");
         if (themeCleanup !== null) window.clearTimeout(themeCleanup);
         themeCleanup = window.setTimeout(function () {
@@ -31,9 +55,7 @@
           root.classList.remove("theme-switching");
         }, 320);
       }
-      root.setAttribute("data-theme", next);
-      try { localStorage.setItem("theme", next); } catch (e) {}
-      label(toggle);
+      flip();
     });
   }
   var print = document.querySelector(".print-btn");

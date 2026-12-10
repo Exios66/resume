@@ -939,6 +939,19 @@ div.code-copy-outer-scaffold div.sourceCode pre { padding-right: 76px; }
   ::view-transition-old(page-title), ::view-transition-new(page-title) { height: 100%; object-fit: contain; object-position: left top; }
 }
 
+/* Theme reveal: where same-document view transitions exist, the new theme grows as a circle from the toggle
+   (site.js sets its centre and the radius that reaches the far corner). The page reveals as one picture, so the
+   header and title drop their own transition names meanwhile. The cross-fade above is the fallback. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html.theme-reveal .site-header, html.theme-reveal h1.page-title { view-transition-name: none; }
+  html.theme-reveal::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+  html.theme-reveal::view-transition-new(root) { mix-blend-mode: normal; animation: theme-reveal var(--motion-slow) var(--motion-ease) both; }
+  @keyframes theme-reveal {
+    from { clip-path: circle(0 at var(--reveal-x) var(--reveal-y)); }
+    to { clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y)); }
+  }
+}
+
 @media print {
   .read-progress { display: none !important; }
   html.js-motion .rv { opacity: 1 !important; transform: none !important; transition: none !important; }

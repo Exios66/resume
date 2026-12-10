@@ -1747,8 +1747,9 @@ def test_motion_matrix_control_sees_motion_when_allowed(site):
         assert page.evaluate("document.querySelectorAll('.stat-value .sv-real').length") >= 1
         assert page.evaluate("getComputedStyle(document.querySelector('h1.page-title')).viewTransitionName") == "page-title"
         page.locator(".theme-toggle").click()
-        page.wait_for_timeout(30)
-        assert "background-color" in page.evaluate(RUNNING)
+        # Chromium has same-document view transitions, so the theme reveal runs instead of the cross-fade.
+        page.wait_for_function(f"({RUNNING})().includes('theme-reveal')", timeout=2000)
+        page.wait_for_function("!document.documentElement.classList.contains('theme-reveal')", timeout=3000)
         assert page.evaluate("getComputedStyle(document.documentElement).scrollBehavior") == "smooth"
         page.goto(base + "projects/index.html")
         page.locator("#wave-laboratory").scroll_into_view_if_needed()
