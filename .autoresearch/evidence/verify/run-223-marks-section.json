@@ -1,0 +1,2265 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-223-marks-section",
+ "created": "2026-12-10T19:32:30.721Z",
+ "commit": "618371a452ab33d3cfc987141489e435e4473eb0",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1478",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-223-marks-section",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "projects/natd/report.html,projects/rvl-cdip-classifier/appendix.html,projects/psychometric-digital-twin/report.html",
+  "--widths",
+  "1280",
+  "--engines",
+  "chromium,firefox,webkit",
+  "--steps",
+  "/tmp/claude-0/s/748971434146/scratchpad/steps-mark.json",
+  "--measure",
+  "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()",
+  "--expect",
+  "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+  "--expect",
+  "errors count == 0",
+  "--expect-fail-before"
+ ],
+ "options": {
+  "pages": [
+   "projects/natd/report.html",
+   "projects/rvl-cdip-classifier/appendix.html",
+   "projects/psychometric-digital-twin/report.html"
+  ],
+  "widths": [
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium",
+   "firefox",
+   "webkit"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": [
+   {
+    "action": "scroll",
+    "selector": ".page > h2:nth-of-type(3)"
+   },
+   {
+    "action": "wait",
+    "ms": 300
+   }
+  ]
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/b1e0efa0052edb6756c3f561b5e61db7a1fee449/docs",
+   "url": null,
+   "rev": "b1e0efa0052edb6756c3f561b5e61db7a1fee449",
+   "documents": {
+    "/resume/projects/natd/report.html": "b47199bde722862d140f5b3895c712b7f8441635f96153c4f7dc87f979967bcc",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=c031ace467": "c031ace46757e20ddfd7bbfa46284d3994f899de6936ebfb43382d35643312ea",
+    "/resume/assets/js/site.js?v=9477342f9a": "9477342f9a616a7c15259d921b677e622e56116cc0c9fee69d5e9db4a81f68e8",
+    "/resume/projects/rvl-cdip-classifier/appendix.html": "6a81bef0ace738a41e01314eacf7fcb8d882800a33640030582db99477825a0a",
+    "/resume/projects/psychometric-digital-twin/report.html": "b7151b25b9ff6d48a67efeb95c308423dc0c532507d42559e781e9d7f1c21b46",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/natd/report.html": "d08628118c5337ded82eb0e58c39760870155afcd0ab42c7d979c286d92d4895",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=0a8e128225": "0a8e12822570a160a286a51e1238505c35cfa5f8005f87ca83f5f790f88b9014",
+    "/resume/assets/js/site.js?v=b2dc75a81e": "b2dc75a81ee9db30d34ccabe992c6cd21bde5343bb2fa0e8c2534aaaeb191143",
+    "/resume/projects/rvl-cdip-classifier/appendix.html": "20cd1e8717d8732ef34bfa9f4f0d9c712c55959e5147d2870cdf56500e7bed48",
+    "/resume/projects/psychometric-digital-twin/report.html": "060b072617750eda42a2b4524b3b1e4c8463bd9efecd4ca942c171bf5fc1663f",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:37957/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/appendix.html",
+   "url": "http://127.0.0.1:37957/resume/projects/rvl-cdip-classifier/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/psychometric-digital-twin/report.html",
+   "url": "http://127.0.0.1:37957/resume/projects/psychometric-digital-twin/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:37957/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier/appendix.html",
+   "url": "http://127.0.0.1:37957/resume/projects/rvl-cdip-classifier/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/psychometric-digital-twin/report.html",
+   "url": "http://127.0.0.1:37957/resume/projects/psychometric-digital-twin/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:37957/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/appendix.html",
+   "url": "http://127.0.0.1:37957/resume/projects/rvl-cdip-classifier/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/psychometric-digital-twin/report.html",
+   "url": "http://127.0.0.1:37957/resume/projects/psychometric-digital-twin/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:37957/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier/appendix.html",
+   "url": "http://127.0.0.1:37957/resume/projects/rvl-cdip-classifier/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/psychometric-digital-twin/report.html",
+   "url": "http://127.0.0.1:37957/resume/projects/psychometric-digital-twin/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:37957/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/appendix.html",
+   "url": "http://127.0.0.1:37957/resume/projects/rvl-cdip-classifier/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/psychometric-digital-twin/report.html",
+   "url": "http://127.0.0.1:37957/resume/projects/psychometric-digital-twin/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:37957/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier/appendix.html",
+   "url": "http://127.0.0.1:37957/resume/projects/rvl-cdip-classifier/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/psychometric-digital-twin/report.html",
+   "url": "http://127.0.0.1:37957/resume/projects/psychometric-digital-twin/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:35489/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/appendix.html",
+   "url": "http://127.0.0.1:35489/resume/projects/rvl-cdip-classifier/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/psychometric-digital-twin/report.html",
+   "url": "http://127.0.0.1:35489/resume/projects/psychometric-digital-twin/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:35489/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier/appendix.html",
+   "url": "http://127.0.0.1:35489/resume/projects/rvl-cdip-classifier/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/psychometric-digital-twin/report.html",
+   "url": "http://127.0.0.1:35489/resume/projects/psychometric-digital-twin/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:35489/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/appendix.html",
+   "url": "http://127.0.0.1:35489/resume/projects/rvl-cdip-classifier/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/psychometric-digital-twin/report.html",
+   "url": "http://127.0.0.1:35489/resume/projects/psychometric-digital-twin/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:35489/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier/appendix.html",
+   "url": "http://127.0.0.1:35489/resume/projects/rvl-cdip-classifier/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/psychometric-digital-twin/report.html",
+   "url": "http://127.0.0.1:35489/resume/projects/psychometric-digital-twin/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:35489/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/appendix.html",
+   "url": "http://127.0.0.1:35489/resume/projects/rvl-cdip-classifier/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/psychometric-digital-twin/report.html",
+   "url": "http://127.0.0.1:35489/resume/projects/psychometric-digital-twin/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:35489/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier/appendix.html",
+   "url": "http://127.0.0.1:35489/resume/projects/rvl-cdip-classifier/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/psychometric-digital-twin/report.html",
+   "url": "http://127.0.0.1:35489/resume/projects/psychometric-digital-twin/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})()": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(function(){var a=document.querySelector('.page-toc a[aria-current=location]'), h=document.querySelectorAll('.page > h2')[2]; return !!a && document.querySelectorAll('.page-toc a[aria-current]').length===1 && a.getAttribute('href')==='#'+h.id;})() all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 18,
+  "expectations": 36,
+  "failed": 0,
+  "before_failed": 18,
+  "before_crashed": 0,
+  "ok": true
+ }
+}
