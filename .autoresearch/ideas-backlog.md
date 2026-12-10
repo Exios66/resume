@@ -196,3 +196,12 @@ to every page's HTML needs a weight trade first; shared CSS (13.9 / 20 KB) and s
   longer on the page); either remove them or bring back a hero motif with drift. Owner call.
 - Not applicable today: animated <details> (interpolate-size, ::details-content) and @starting-style popovers;
   the site has no details, dialog or popover elements.
+
+## After runs 215-220 (10 Dec 2026)
+- [x] Theme toggle and print button moved into site.js (run 215): every page 770-870 B gz lighter; reports now 21,074 / 22,000.
+- [x] Theme toggle circular reveal (run 216), feathered 48px edge (run 217, owner asked), choice saved at the click (run 219, fixes a run 216 race that run 218's gate caught).
+- [x] Footnote back-links 44px tap boxes, layout unchanged (run 220; target_pages 3 -> 1).
+- #area/touch Résumé contact chips 28px tall: last target_pages item; owner design call (asked 10 Dec).
+- #area/readability NATD report notes 14-15 wrap their back arrow onto its own line at 1280 (pre-existing; the 40em notes cap).
+- #area/motion Return morph (case study -> card on Back) is no longer blocked on report weight (926 B gz headroom after run 215; it needs ~440 B per page).
+- #area/weight Scroll-driven reveals judged low value for now: same look, and no bytes saved while the observer fallback stays.
