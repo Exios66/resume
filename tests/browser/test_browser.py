@@ -1560,25 +1560,42 @@ MOTION_STATE = """() => ({
   faded: [...document.querySelectorAll('.page, .rv, figure.chart .mark :is(.bar, .dot, .link), .gate :is(rect, path)')]
     .filter(el => getComputedStyle(el).opacity !== '1').length,
   title: (el => el ? getComputedStyle(el).viewTransitionName : 'none')(document.querySelector('h1.page-title')),
+  scroll: getComputedStyle(document.documentElement).scrollBehavior,
 })"""
+RUNNING = """() => [...new Set(document.getAnimations().filter(a => a.playState === 'running')
+  .map(a => a.animationName || a.transitionProperty))]"""
+SOURCE_STATS = """async () => {
+  const html = await (await fetch(location.href)).text();
+  return [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.stat-value')].map(v => v.textContent);
+}"""
 
 
 def exercise_motion(page, base, path, print_media=False):
-    """Load a page and pull every motion trigger the site has: theme toggle, card hover, scrolling."""
+    """Load a page and pull every motion trigger the site has: theme toggle, card hover, scrolling.
+    Running animations are sampled just after each trigger, while a short fade would still be running."""
     page.goto(base + path)
     page.wait_for_timeout(250)
+    running = set()
     if print_media:
         page.evaluate("dispatchEvent(new Event('beforeprint'))")
     else:
         page.locator(".theme-toggle").click()
+        page.wait_for_timeout(30)
+        running.update(page.evaluate(RUNNING))
     card = page.locator("#wave-laboratory h3 a, .card h3 a").first
     if card.count():
         card.hover()
+        page.wait_for_timeout(30)
+        running.update(page.evaluate(RUNNING))
     for top in ("document.body.scrollHeight / 2", "document.body.scrollHeight"):
         page.evaluate(f"window.scrollTo({{ top: {top}, behavior: 'instant' }})")
         page.wait_for_timeout(200)
+        running.update(page.evaluate(RUNNING))
     page.wait_for_timeout(100)
-    return page.evaluate(MOTION_STATE)
+    state = page.evaluate(MOTION_STATE)
+    state["running"] = sorted(running.union(state["running"]))
+    state["source_stats"] = page.evaluate(SOURCE_STATS)
+    return state
 
 
 @pytest.mark.parametrize("condition", ["reduced-motion", "forced-colours", "print"])
@@ -1595,21 +1612,25 @@ def test_motion_is_off_under_reduced_motion_print_and_forced_colours(site, condi
         state = exercise_motion(page, base, path, print_media=condition == "print")
         assert state["running"] == [], state
         assert state["counting"] == 0 and state["faded"] == 0, state
-        assert all(re.search(r"\d", value) or value == "Public data only" for value in state["stats"]), state
-        if condition != "print":  # a printout never navigates, so the title name is moot there
+        assert state["stats"] == state["source_stats"], state  # every stat shows the value in the HTML
+        if condition != "print":  # a printout never navigates or scrolls, so these are moot there
             assert state["title"] == "none", state
+            assert state["scroll"] == "auto", state
     finally:
         page.close()
 
 
-HOVER_MOVES = [  # (page, what to hover, what moves, pseudo-element)
-    ("index.html", ".theme-toggle", ".theme-toggle", None),
-    ("index.html", ".btn", ".btn", None),
-    ("index.html", "a.chip", "a.chip", None),
-    ("index.html", ".explore a.explore-card", ".explore a.explore-card strong", "::after"),
-    ("index.html", ".card h3 a", ".card", None),
-    ("index.html", ".more", ".more .icon-go", None),
-    ("projects/index.html", "#aeroglobe h3 a", "#aeroglobe .card-cover svg", None),
+HOVER_MOVES = [  # (page, hover or keyboard focus, trigger, what moves, pseudo-element)
+    ("index.html", "hover", ".theme-toggle", ".theme-toggle", None),
+    ("index.html", "hover", ".btn", ".btn", None),
+    ("index.html", "hover", "a.chip", "a.chip", None),
+    ("index.html", "focus", "a.chip", "a.chip", None),
+    ("index.html", "hover", ".explore a.explore-card", ".explore a.explore-card strong", "::after"),
+    ("index.html", "focus", ".explore a.explore-card", ".explore a.explore-card strong", "::after"),
+    ("index.html", "hover", ".card h3 a", ".card", None),
+    ("index.html", "hover", ".more", ".more .icon-go", None),
+    ("projects/index.html", "hover", "#aeroglobe h3 a", "#aeroglobe .card-cover svg", None),
+    ("projects/index.html", "focus", "#aeroglobe h3 a", "#aeroglobe .card-cover svg", None),
 ]
 
 
@@ -1623,16 +1644,26 @@ def test_hover_and_focus_states_do_not_move_under_reduced_motion_or_forced_colou
         page.emulate_media(reduced_motion="reduce" if condition == "reduced-motion" else "no-preference",
                            forced_colors="active" if condition == "forced-colours" else "none")
         moved = {}
-        for path, trigger, target, pseudo in HOVER_MOVES:
+        for path, how, trigger, target, pseudo in HOVER_MOVES:
             if page.url != base + path:
                 page.goto(base + path)
-            hover = page.locator(trigger).first
-            hover.scroll_into_view_if_needed()
+            control = page.locator(trigger).first
+            control.scroll_into_view_if_needed()
+            # let a scroll reveal finish first: site.js drops .rv about a second after the card comes in
+            control.evaluate("el => new Promise(done => { const t0 = performance.now(); (function wait() {"
+                             " if (!el.closest('.rv') || performance.now() - t0 > 3000) done();"
+                             " else setTimeout(wait, 50); })(); })")
             page.mouse.move(0, 0)
-            hover.hover()
+            if how == "hover":
+                control.hover()
+            else:  # a key press first, so the browser treats the focus as keyboard focus (:focus-visible)
+                page.keyboard.press("Shift")
+                control.focus()
+                assert control.evaluate("el => el.matches(':focus-visible')"), (how, trigger)
             page.wait_for_timeout(450)
-            moved[f"{path} {target}{pseudo or ''}"] = page.locator(target).first.evaluate(
+            moved[f"{path} {how} {target}{pseudo or ''}"] = page.locator(target).first.evaluate(
                 "(el, pseudo) => getComputedStyle(el, pseudo).transform", pseudo)
+            control.evaluate("el => el.blur()")
         if condition == "allowed":
             assert all(value != "none" for value in moved.values()), [k for k, v in moved.items() if v == "none"]
         else:
@@ -1715,6 +1746,10 @@ def test_motion_matrix_control_sees_motion_when_allowed(site):
         page.goto(base + "projects/rvl-cdip-classifier.html")
         assert page.evaluate("document.querySelectorAll('.stat-value .sv-real').length") >= 1
         assert page.evaluate("getComputedStyle(document.querySelector('h1.page-title')).viewTransitionName") == "page-title"
+        page.locator(".theme-toggle").click()
+        page.wait_for_timeout(30)
+        assert "background-color" in page.evaluate(RUNNING)
+        assert page.evaluate("getComputedStyle(document.documentElement).scrollBehavior") == "smooth"
         page.goto(base + "projects/index.html")
         page.locator("#wave-laboratory").scroll_into_view_if_needed()
         page.locator("#wave-laboratory h3 a").hover()

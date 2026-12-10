@@ -77,10 +77,10 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
   html { scroll-behavior: auto; }
 }
-@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+@media (prefers-reduced-motion: reduce), (forced-colors: active), print {
   *, *::before, *::after {
     transition: none !important;
     animation: none !important;
@@ -728,6 +728,8 @@ div.code-copy-outer-scaffold div.sourceCode pre { padding-right: 76px; }
     .read-progress { transform: scaleX(0); animation: read-grow linear both; animation-timeline: scroll(root); }
     @keyframes read-grow { to { transform: scaleX(1); } }
   }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   html.theme-switching,
   html.theme-switching body,
   html.theme-switching .page,
@@ -1157,7 +1159,7 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
   @keyframes cv-tip { 30% { transform: rotate(-4deg); } 70% { transform: rotate(3deg); } }
   @keyframes cv-grow { 45% { transform: scaleY(1.12); } }
 }
-@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+@media (prefers-reduced-motion: reduce), (forced-colors: active), print {
   .card:hover, .btn:hover, .theme-toggle:hover, a.chip:is(:hover, :focus-visible), .more:hover .icon-go,
   .card:is(:hover, :focus-within) :is(.icon-go, .card-cover svg),
   .explore a.explore-card:is(:hover, :focus-visible) strong::after { transform: none; }
