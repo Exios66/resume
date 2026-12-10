@@ -168,7 +168,7 @@ class ThemeToggleTests(unittest.TestCase):
             html = page.read_text(encoding="utf-8")
             self.assertRegex(html, r'<li hidden(?:="")?><button type="button" class="theme-toggle" aria-label="Switch theme">',
                              page.name)
-        script = (ROOT / "partials/layout/scripts.html").read_text(encoding="utf-8")
+        script = (ROOT / "assets/js/site.js").read_text(encoding="utf-8")
         self.assertIn("toggle.parentNode.hidden = false;", script)
         self.assertIn("toggle.hidden = false;", script)
         self.assertIn("<li hidden>", (ROOT / "scripts/filters/site.lua").read_text(encoding="utf-8"))

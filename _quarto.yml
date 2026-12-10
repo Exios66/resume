@@ -55,5 +55,3 @@ format:
       - partials/layout/head.html
     include-before-body:
       - partials/layout/skip-link.html
-    include-after-body:
-      - partials/layout/scripts.html

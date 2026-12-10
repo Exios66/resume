@@ -1,6 +1,58 @@
 /* Site enhancements: header hairline, reading progress on technical reports and a
    fade-in for project cards. Everything here is optional; the pages are complete
    without it. Decorative motion respects the reduced-motion preference. */
+// theme-controls:start (tests/node/theme.test.cjs runs this block on its own)
+// Theme toggle: shown only once this script runs; switches to the opposite of what is currently shown and remembers the choice.
+// Print button: opens the browser print dialog.
+(function () {
+  var root = document.documentElement;
+  /** Return a nonempty data-theme value, or the system's dark/light preference. */
+  function current() {
+    var set = root.getAttribute("data-theme");
+    if (set) return set;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+  /** Set the button's accessible label and icon to offer the opposite theme. */
+  function label(btn) {
+    var dark = current() === "dark";
+    btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    btn.setAttribute("data-mode", dark ? "dark" : "light");
+    // The hidden attribute, not CSS, picks the icon, so only one shows even without styles.css.
+    var sun = btn.querySelector && btn.querySelector(".i-sun");
+    var moon = btn.querySelector && btn.querySelector(".i-moon");
+    if (sun && moon) { sun.hidden = !dark; moon.hidden = dark; }
+  }
+  var toggle = document.querySelector(".theme-toggle");
+  var themeCleanup = null;
+  if (toggle) {
+    // Its list item is rendered hidden so there is no dead control (or stray bullet) without JavaScript; shown once it can work.
+    if (toggle.parentNode) toggle.parentNode.hidden = false;
+    toggle.hidden = false;
+    label(toggle);
+    toggle.addEventListener("click", function () {
+      var next = current() === "dark" ? "light" : "dark";
+      var reduce = false;
+      try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+      if (!reduce) {
+        root.classList.add("theme-switching");
+        // Cancel any prior cleanup so a rapid second click keeps the full cross-fade.
+        if (themeCleanup !== null) window.clearTimeout(themeCleanup);
+        themeCleanup = window.setTimeout(function () {
+          themeCleanup = null;
+          root.classList.remove("theme-switching");
+        }, 320);
+      }
+      root.setAttribute("data-theme", next);
+      try { localStorage.setItem("theme", next); } catch (e) {}
+      label(toggle);
+    });
+  }
+  var print = document.querySelector(".print-btn");
+  if (print) {
+    print.addEventListener("click", function (e) { e.preventDefault(); window.print(); });
+  }
+})();
+// theme-controls:end
 (function () {
   "use strict";
   var doc = document;

@@ -1,5 +1,5 @@
 // Run from the repository root: node --test tests/node/theme.test.cjs
-// Execute the real inline scripts in isolated contexts with a minimal DOM.
+// Execute the real head script and site.js theme block in isolated contexts with a minimal DOM.
 const assert = require('node:assert/strict');
 const { readFileSync } = require('node:fs');
 const path = require('node:path');
@@ -14,7 +14,14 @@ function script(name) {
 }
 
 const bootstrap = script('head.html');
-const controls = script('scripts.html');
+// The theme toggle and print button live in site.js between two marker lines; run that block alone.
+function controlsBlock() {
+  const js = readFileSync(path.join(__dirname, '..', '..', 'assets', 'js', 'site.js'), 'utf8');
+  const match = js.match(/\/\/ theme-controls:start[^\n]*\n([\s\S]*?)\/\/ theme-controls:end/);
+  assert.ok(match, 'Missing theme-controls block in site.js');
+  return match[1];
+}
+const controls = controlsBlock();
 
 function element() {
   const attributes = new Map();
