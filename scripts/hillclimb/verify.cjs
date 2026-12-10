@@ -238,8 +238,9 @@ function views(o, engine) {
 }
 
 async function scrollTo(page, selector) {
-  await page.locator(selector).first().evaluate(el => el.scrollIntoView({ block: 'start' }));
-  await page.evaluate(() => window.scrollBy(0, -90)); // clear the sticky header
+  // Instant, so the site's smooth scrolling (on with --motion) cannot let the second call cancel the first.
+  await page.locator(selector).first().evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await page.evaluate(() => window.scrollBy({ top: -90, behavior: 'instant' })); // clear the sticky header
 }
 
 async function runSteps(page, steps, shot) {

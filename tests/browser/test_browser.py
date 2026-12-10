@@ -1548,3 +1548,212 @@ def test_translation_sweep_reports_labels_cut_off_by_hidden_overflow(site):
         assert "in a 80px box" in found[0] and "cut off by div (100px)" in found[1] and "cut off by div (90px)" in found[2], found
     finally:
         page.close()
+
+
+MOTION_PAGES = ["index.html", "projects/index.html", "projects/rvl-cdip-classifier.html",
+                "projects/wave-laboratory.html", "projects/mailroom-ml/report.html"]
+MOTION_STATE = """() => ({
+  running: [...new Set(document.getAnimations().filter(a => a.playState === 'running')
+    .map(a => a.animationName || a.transitionProperty))],
+  counting: document.querySelectorAll('.is-counting, .sv-real').length,
+  stats: [...document.querySelectorAll('.stat-value')].map(v => v.textContent),
+  faded: [...document.querySelectorAll('.page, .rv, figure.chart .mark :is(.bar, .dot, .link), .gate :is(rect, path)')]
+    .filter(el => getComputedStyle(el).opacity !== '1').length,
+  title: (el => el ? getComputedStyle(el).viewTransitionName : 'none')(document.querySelector('h1.page-title')),
+  scroll: getComputedStyle(document.documentElement).scrollBehavior,
+})"""
+RUNNING = """() => [...new Set(document.getAnimations().filter(a => a.playState === 'running')
+  .map(a => a.animationName || a.transitionProperty))]"""
+SOURCE_STATS = """async () => {
+  const html = await (await fetch(location.href)).text();
+  return [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll('.stat-value')].map(v => v.textContent);
+}"""
+
+
+def exercise_motion(page, base, path, print_media=False):
+    """Load a page and pull every motion trigger the site has: theme toggle, card hover, scrolling.
+    Running animations are sampled just after each trigger, while a short fade would still be running."""
+    page.goto(base + path)
+    page.wait_for_timeout(250)
+    running = set()
+    if print_media:
+        page.evaluate("dispatchEvent(new Event('beforeprint'))")
+    else:
+        page.locator(".theme-toggle").click()
+        page.wait_for_timeout(30)
+        running.update(page.evaluate(RUNNING))
+    card = page.locator("#wave-laboratory h3 a, .card h3 a").first
+    if card.count():
+        card.hover()
+        page.wait_for_timeout(30)
+        running.update(page.evaluate(RUNNING))
+    for top in ("document.body.scrollHeight / 2", "document.body.scrollHeight"):
+        page.evaluate(f"window.scrollTo({{ top: {top}, behavior: 'instant' }})")
+        page.wait_for_timeout(200)
+        running.update(page.evaluate(RUNNING))
+    page.wait_for_timeout(100)
+    state = page.evaluate(MOTION_STATE)
+    state["running"] = sorted(running.union(state["running"]))
+    state["source_stats"] = page.evaluate(SOURCE_STATS)
+    return state
+
+
+@pytest.mark.parametrize("condition", ["reduced-motion", "forced-colours", "print"])
+@pytest.mark.parametrize("path", MOTION_PAGES)
+def test_motion_is_off_under_reduced_motion_print_and_forced_colours(site, condition, path):
+    """Track 2's matrix: stat count-up, page transitions, the cover ride, chart draw-in, card reveals,
+    the reading bar and the theme cross-fade all stand still, and every value and mark shows in full."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    try:
+        page.emulate_media(reduced_motion="reduce" if condition == "reduced-motion" else "no-preference",
+                           forced_colors="active" if condition == "forced-colours" else "none",
+                           media="print" if condition == "print" else "screen")
+        state = exercise_motion(page, base, path, print_media=condition == "print")
+        assert state["running"] == [], state
+        assert state["counting"] == 0 and state["faded"] == 0, state
+        assert state["stats"] == state["source_stats"], state  # every stat shows the value in the HTML
+        if condition != "print":  # a printout never navigates or scrolls, so these are moot there
+            assert state["title"] == "none", state
+            assert state["scroll"] == "auto", state
+    finally:
+        page.close()
+
+
+HOVER_MOVES = [  # (page, hover or keyboard focus, trigger, what moves, pseudo-element)
+    ("index.html", "hover", ".theme-toggle", ".theme-toggle", None),
+    ("index.html", "hover", ".btn", ".btn", None),
+    ("index.html", "hover", "a.chip", "a.chip", None),
+    ("index.html", "focus", "a.chip", "a.chip", None),
+    ("index.html", "hover", ".explore a.explore-card", ".explore a.explore-card strong", "::after"),
+    ("index.html", "focus", ".explore a.explore-card", ".explore a.explore-card strong", "::after"),
+    ("index.html", "hover", ".card h3 a", ".card", None),
+    ("index.html", "hover", ".more", ".more .icon-go", None),
+    ("projects/index.html", "hover", "#aeroglobe h3 a", "#aeroglobe .card-cover svg", None),
+    ("projects/index.html", "focus", "#aeroglobe h3 a", "#aeroglobe .card-cover svg", None),
+]
+
+
+@pytest.mark.parametrize("condition", ["reduced-motion", "forced-colours", "allowed"])
+def test_hover_and_focus_states_do_not_move_under_reduced_motion_or_forced_colours(site, condition):
+    """Hover keeps its colour and shadow, but nothing lifts, turns, slides or zooms for a reader who asked
+    for less motion or uses forced colours. With neither, every listed target does move (the control)."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    try:
+        page.emulate_media(reduced_motion="reduce" if condition == "reduced-motion" else "no-preference",
+                           forced_colors="active" if condition == "forced-colours" else "none")
+        moved = {}
+        for path, how, trigger, target, pseudo in HOVER_MOVES:
+            if page.url != base + path:
+                page.goto(base + path)
+            control = page.locator(trigger).first
+            control.scroll_into_view_if_needed()
+            # let a scroll reveal finish first: site.js drops .rv about a second after the card comes in
+            control.evaluate("el => new Promise(done => { const t0 = performance.now(); (function wait() {"
+                             " if (!el.closest('.rv') || performance.now() - t0 > 3000) done();"
+                             " else setTimeout(wait, 50); })(); })")
+            page.mouse.move(0, 0)
+            if how == "hover":
+                control.hover()
+            else:  # a key press first, so the browser treats the focus as keyboard focus (:focus-visible)
+                page.keyboard.press("Shift")
+                control.focus()
+                assert control.evaluate("el => el.matches(':focus-visible')"), (how, trigger)
+            page.wait_for_timeout(450)
+            moved[f"{path} {how} {target}{pseudo or ''}"] = page.locator(target).first.evaluate(
+                "(el, pseudo) => getComputedStyle(el, pseudo).transform", pseudo)
+            control.evaluate("el => el.blur()")
+        if condition == "allowed":
+            assert all(value != "none" for value in moved.values()), [k for k, v in moved.items() if v == "none"]
+        else:
+            assert all(value == "none" for value in moved.values()), {k: v for k, v in moved.items() if v != "none"}
+    finally:
+        page.close()
+
+
+def test_stat_count_up_never_leaves_a_zero_on_screen(site):
+    """A stat that is only partly in view still counts to its real value; it never sits at 0."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
+    try:
+        page.goto(base + "projects/wave-laboratory.html")
+        page.wait_for_timeout(300)
+        real = page.evaluate("""() => {
+          const el = document.querySelector('.stat-value.is-counting');
+          el.id = 'probe';
+          const box = el.getBoundingClientRect();
+          window.scrollTo({ top: scrollY + box.top - innerHeight + box.height * 0.3, behavior: 'instant' });
+          return el.querySelector('.sv-real').textContent;
+        }""")
+        page.wait_for_timeout(1500)
+        state = page.evaluate("""() => {
+          const el = document.getElementById('probe'), box = el.getBoundingClientRect();
+          return { text: el.textContent, counting: el.classList.contains('is-counting'),
+                   inView: (Math.min(box.bottom, innerHeight) - Math.max(box.top, 0)) / box.height };
+        }""")
+        assert 0.1 < state["inView"] < 0.6, state
+        assert state == {**state, "text": real, "counting": False}, (real, state)
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("turned_on", ["reduced-motion", "forced-colours"])
+def test_stat_count_up_stops_when_motion_preferences_change_after_load(site, turned_on):
+    """Stats below the fold wait to count; turning on reduced motion or forced colours later shows
+    every real value at once, and scrolling to them starts no count."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
+    try:
+        page.goto(base + "projects/wave-laboratory.html")
+        page.wait_for_timeout(300)
+        real = page.evaluate("[...document.querySelectorAll('.stat-value .sv-real')].map(e => e.textContent)")
+        assert real, "the page should have stats waiting to count"
+        page.emulate_media(reduced_motion="reduce" if turned_on == "reduced-motion" else "no-preference",
+                           forced_colors="active" if turned_on == "forced-colours" else "none")
+        page.wait_for_timeout(100)
+        page.evaluate("window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })")
+        page.wait_for_timeout(150)
+        state = page.evaluate("""() => ({
+          counting: document.querySelectorAll('.is-counting, .sv-real').length,
+          values: [...document.querySelectorAll('.stat-value')].map(e => e.textContent) })""")
+        assert state["counting"] == 0, state
+        assert all(value in state["values"] for value in real), (real, state)
+    finally:
+        page.close()
+
+
+def test_page_still_appears_when_site_js_never_runs(site):
+    """The head hides .page until site.js plays the enter; if site.js is blocked or fails to load,
+    the stylesheet's fallback still reveals the page."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="no-preference")
+    try:
+        page.route("**/site.js*", lambda route: route.abort())
+        page.goto(base + "index.html")
+        assert page.evaluate("document.documentElement.classList.contains('page-pending')")
+        page.wait_for_timeout(3500)
+        assert page.evaluate("getComputedStyle(document.querySelector('.page')).opacity") == "1"
+    finally:
+        page.close()
+
+
+def test_motion_matrix_control_sees_motion_when_allowed(site):
+    """The same triggers do start motion without those preferences, so the matrix above cannot pass vacuously."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="no-preference")
+    try:
+        page.goto(base + "projects/rvl-cdip-classifier.html")
+        assert page.evaluate("document.querySelectorAll('.stat-value .sv-real').length") >= 1
+        assert page.evaluate("getComputedStyle(document.querySelector('h1.page-title')).viewTransitionName") == "page-title"
+        page.locator(".theme-toggle").click()
+        page.wait_for_timeout(30)
+        assert "background-color" in page.evaluate(RUNNING)
+        assert page.evaluate("getComputedStyle(document.documentElement).scrollBehavior") == "smooth"
+        page.goto(base + "projects/index.html")
+        page.locator("#wave-laboratory").scroll_into_view_if_needed()
+        page.locator("#wave-laboratory h3 a").hover()
+        page.wait_for_timeout(200)
+        assert page.evaluate("document.querySelector('#wave-laboratory .cv-ride').getAnimations().length") == 1
+    finally:
+        page.close()

@@ -105,6 +105,8 @@ What these do not prove: an emulated device profile (`--devices`) is not the dev
 
 ## Reviews, shipping and handoff
 
+Open pull requests with `.github/pull_request_template.md` filled in: each shipped claim with its proof and evidence path, captures at 375 and 1280 px in both themes for visual changes, the commands and results on the head commit, and what was not checked.
+
 Fetch all review-thread pages and general review comments, including CodeAnt nitpick summaries. Record each valid fix, verified stale finding or justified rejection. Resolve only fixed, verified, pushed threads; post dispositions for non-thread summaries. Read check output when a review is cancelled, and distinguish cancelled/skipped reviews from completed analysis.
 
 Before an authorized stacked merge, record expected head SHAs and validate ancestry. Merge each approved layer with `gh pr merge <number> --merge --match-head-commit <sha>` after its checks and reviews are ready. Retarget the next layer to main after its parent lands, confirm the current diff/head and mergeability, then continue. Do not delete branches while they are still PR bases. Do not bypass a failed required check. Finish with a main-branch render/check when integration warrants it and verify that generated output matches the committed site.

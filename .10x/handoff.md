@@ -2,6 +2,10 @@
 
 Read `AGENTS.md`, `.github/BUILDING.md`, `scripts/hillclimb/README.md`, this file, `.10x/status.md`, and the live issue before editing. Run `bash scripts/setup-agent.sh` once per worktree and source `.autoresearch-tools/env.sh` in every render/audit shell. Doctor must end with `All tools present.`
 
+## Current state (2026-12-10)
+
+Branch `claude/sharp-johnson-cao1xk`, segment 26, runs 208–214 (motion). Every #122 code task now has a browser assertion, and the owner approved the Wave Laboratory ride, so runs 212–214 gave all 15 covers motif life: `life(kind, body)` in `scripts/build/make-covers.py` wraps one focal element in `<g class="cv-life cv-<kind>">`, and `styles.css` ("Motif life") gives nine kinds their keyframes. Add a cover's motion by choosing a kind there; never hand-edit the SVGs (`test_covers_match_their_generator`). Card ids differ from slugs for natd, llm-personas, degen-llms and telematics-risk. The issue stays open for the hero drift, which the current home page no longer has (owner call). Weight is the constraint for anything in the page HTML: the RVL and Psych Twin reports are at 99.6% of 22,000 gz, which is why the Back-navigation title morph and speculation rules wait. The ranked motion and polish backlog is the last section of `autoresearch.ideas.md` (snapshot in `.autoresearch/`). For transition evidence, freeze view-transition animations at one shared time (`document.getAnimations()` on `::view-transition-*`), not per-animation percentages.
+
 ## Current state (2026-12-01, night)
 
 Segment 26 at `excellence_gaps=126` (run 206). E1 (≤ 120) needs six more pages: the three 44 px target pages (footnote back-links on MapReduce and the NATD report, résumé contact chips) and short meta descriptions (25 pages) are the nearest. The checks now need GitHub for `check_versions.py`; when a project publishes a new release tag the gate fails until its `[Version X.Y.Z]{.tag .status}` is updated on the case study and the projects card.
@@ -28,7 +32,7 @@ Branch `claude/magical-babbage-0xtnx7`, runs 90–96 (segments 18–19), pushed,
 
 Shipped since the 20 November note: craft keeps for wrapped headings, timeline nodes and the phone degree break (#165); phone-width chart drawings, the two-row phone header, full-size screenshot links and Wave Laboratory subscripts (#144). Social cards from run 73 are on main. Explore is four home tiles. Motion tokens, hero drift, chart draw-in and the theme cross-fade are on main.
 
-Still open, with the acceptance that is not done: #118 motif signoff, #120 owner contact sheet, #121 owner titles and the remaining layout tasks, #122 page transitions / motif life / stat count-up / motion matrix, #123 single-row header, active section mark, category chips, no-JS filter and motif pager, #124's remaining chart kinds, #125's content issues plus forced-colour and device checks, and #126 until `experience_gaps` is 0. Also #33, #71, #76 (entries listed, attribution wording not), #84, #106, #112, #143, #153 and #166. Do not invent titles, employment or the RVL-CDIP cost sentence.
+Still open, with the acceptance that is not done: #118 motif signoff, #120 owner contact sheet, #121 owner titles and the remaining layout tasks, #122 hero drift (owner call) and merging runs 208–214, #123 single-row header, active section mark, category chips, no-JS filter and motif pager, #124's remaining chart kinds, #125's content issues plus forced-colour and device checks, and #126 until `experience_gaps` is 0. Also #33, #71, #76 (entries listed, attribution wording not), #84, #106, #112, #143, #153 and #166. Do not invent titles, employment or the RVL-CDIP cost sentence.
 
 The 12 November paragraph below that calls #144 an open PR, and the remaining-work line that says #120 still needs cards, are out of date. #144 is merged. The cards exist. The owner contact sheet does not.
 

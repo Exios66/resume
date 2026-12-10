@@ -192,7 +192,7 @@ These are the **L2 / L3 scoreboard** while `experience_gaps` sits at 5.
 | --- | --- | --- | --- |
 | Motifs that pass the specificity test | 8 of 14, not yet owner-confirmed | 14 of 14, owner confirmed | Test in #118: cover the title; the drawing must fit only its project |
 | Case studies of visual projects that lead with a real screenshot | **2 of 2** (#148) | 2 of 2 | #119; real captures only — **measured done** |
-| Motion scale + hero drift + chart draw-in + theme cross-fade | Shipped on design stack (runs 74–86); matrix test incomplete | Spec items + browser proof | #122; still open: page transitions, per-motif life, stat count-up, full reduced-motion/print/forced-colours test |
+| Motion scale + chart draw-in + theme cross-fade + page transitions + stat count-up + motif life (15 of 15) + matrix test | Runs 74–86, 208–214 | Spec items + browser proof | #122; open: the hero drift is no longer on the page (its tokens are unused), owner call |
 | Aesthetic hardening (spacing, phone chrome, print leftovers) | Runs 80–86 kept with evidence | No obvious slips at 375/1280 light+dark | Judged; screenshots required |
 | Browsers checked | Chromium suite; targeted Firefox/WebKit chart and video cases | Chromium, Firefox, WebKit with scope recorded | #125; real devices remain unverified |
 
@@ -238,10 +238,13 @@ repository-style display titles (#121). Chart-title and figure-alt guards are at
 
 ### 4. Track 2 residual (#122) — L2
 
-Still open relative to the issue checklist: cross-page view transitions, per-motif hover life (one motif first for
-approval), stat count-up with final number in HTML, and a browser test that the motion matrix is off under reduced
-motion, print and forced colours. Shipped pieces (tokens, hero drift, chart draw-in, theme cross-fade, nav/card
-polish) count toward L2 craft but do not close #122 alone.
+Runs 208–211 (9 December 2026) shipped the remaining code tasks: stat count-up (final value in the HTML, real
+value in a clipped span while counting), cross-document view transitions (out-then-in fade, steady sticky
+header, a card title that moves into its case-study heading), one motif ride (Wave Laboratory ship, for owner
+approval) and `test_motion_is_off_under_reduced_motion_print_and_forced_colours` with a control. The matrix test
+found forced colours still ran transitions; run 211 turned them off. The owner approved the ride; runs 212–214
+(10 December) gave all 15 covers motif life with per-card browser proof. Still open: the hero drift named in the
+issue is not on the current home page (owner call).
 
 ## Metrics worth adding next
 
@@ -252,7 +255,7 @@ flattens to `5 → 5`.
 
 | Candidate | Why | How to count |
 | --- | --- | --- |
-| `motion_matrix_gaps` | Track 2 “done when” is still manual | Count of #122 checklist items without a passing browser assertion (reduced motion / print / forced colours) |
+| `motion_matrix_gaps` | Track 2 “done when” is now a browser test (run 211); a count is only needed if new motion lands | Count of #122 checklist items without a passing browser assertion (reduced motion / print / forced colours) |
 | `layout_shift` | `images_without_size` is a proxy; this measures the effect (probed now; 0 at 375 px on 2026-11-28) | Playwright `PerformanceObserver('layout-shift')` on the five heaviest pages at 375 px; report the worst page |
 | `largest_paint_ms` | Real speed, not only bytes | Playwright LCP on the home and projects index pages, median of 3 runs; report it, do not gate on it, because CI timing is noisy |
 | `wip_pages_without_status` | Portfolio expansion adds WIP tracks; stale claims confuse visitors | Project pages whose front matter or body marks WIP but lack a visible status callout the audit already expects |

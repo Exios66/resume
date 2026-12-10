@@ -33,6 +33,7 @@
   --motion-drift: 24s;
   --motion-ambient: 16s;
   --motion-theme: 280ms;
+  --motion-count: 900ms;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -76,8 +77,10 @@
 }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
   html { scroll-behavior: auto; }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active), print {
   *, *::before, *::after {
     transition: none !important;
     animation: none !important;
@@ -413,6 +416,8 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
 }
 .stat p { display: contents; }
 .stat-value { display: block; font: 600 clamp(1.55rem, 1.2rem + 1.2vw, 2rem)/1.1 var(--serif);  font-optical-sizing: auto; color: var(--brand); font-variant-numeric: tabular-nums; }
+.stat-value.is-counting { position: relative; }
+.stat-value .sv-real { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .stat-value .approx { color: var(--accent); font-size: .72em; margin-inline-end: .08em; }
 .stat-label { display: block; font-size: .875rem; line-height: 1.4; color: var(--muted); }
 .page figure { margin: 22px 0; padding: 0; break-inside: avoid; }
@@ -673,7 +678,9 @@ div.code-copy-outer-scaffold div.sourceCode pre { padding-right: 76px; }
   html.js-motion.page-pending .page:not(.is-entered) {
     opacity: 0;
     transform: translateY(6px);
+    animation: page-fallback var(--motion-med) var(--motion-ease) 2.5s forwards;
   }
+  @keyframes page-fallback { to { opacity: 1; transform: none; } }
   html.js-motion .page.is-entered {
     opacity: 1;
     transform: none;
@@ -721,6 +728,8 @@ div.code-copy-outer-scaffold div.sourceCode pre { padding-right: 76px; }
     .read-progress { transform: scaleX(0); animation: read-grow linear both; animation-timeline: scroll(root); }
     @keyframes read-grow { to { transform: scaleX(1); } }
   }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   html.theme-switching,
   html.theme-switching body,
   html.theme-switching .page,
@@ -737,6 +746,17 @@ div.code-copy-outer-scaffold div.sourceCode pre { padding-right: 76px; }
       border-color var(--motion-theme) ease,
       box-shadow var(--motion-theme) ease !important;
   }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @view-transition { navigation: auto; }
+  @media (min-width: 721px) { .site-header { view-transition-name: site-header; } }
+  h1.page-title { view-transition-name: page-title; }
+  ::view-transition-old(root) { animation: vt-out var(--motion-fast) var(--motion-ease) both; }
+  ::view-transition-new(root) { animation: vt-in var(--motion-med) var(--motion-ease) 60ms both; }
+  @keyframes vt-out { to { opacity: 0; } }
+  @keyframes vt-in { from { opacity: 0; transform: translateY(6px); } }
+  ::view-transition-group(page-title) { animation-duration: var(--motion-slow); animation-timing-function: var(--motion-ease); }
+  ::view-transition-old(page-title), ::view-transition-new(page-title) { height: 100%; object-fit: contain; object-position: left top; }
 }
 @media print {
   .read-progress { display: none !important; }
@@ -1108,6 +1128,41 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
     transition: transform var(--motion-slow) var(--motion-ease);
   }
   .card:is(:hover, :focus-within) .card-cover svg { transform: scale(1.03); }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .card-cover .cv-life { transform-box: fill-box; transform-origin: 50% 50%; }
+  .card-cover .cv-ride { transform-origin: 50% 85%; }
+  .card-cover .cv-tip { transform-origin: 50% 7.6%; }
+  .card-cover .cv-grow { transform-origin: 50% 100%; }
+  .card:is(:hover, :focus-within) .card-cover .cv-life {
+    animation-duration: 2.8s; animation-timing-function: ease-in-out; animation-iteration-count: 2;
+  }
+  .card:is(:hover, :focus-within) .card-cover .cv-ride { animation-name: cv-ride; }
+  .card:is(:hover, :focus-within) .card-cover .cv-pulse { animation-name: cv-pulse; }
+  .card:is(:hover, :focus-within) .card-cover .cv-nudge { animation-name: cv-nudge; }
+  .card:is(:hover, :focus-within) .card-cover .cv-bob { animation-name: cv-bob; }
+  .card:is(:hover, :focus-within) .card-cover .cv-flare { animation-name: cv-flare; }
+  .card:is(:hover, :focus-within) .card-cover .cv-wobble { animation-name: cv-wobble; }
+  .card:is(:hover, :focus-within) .card-cover .cv-tilt { animation-name: cv-tilt; }
+  .card:is(:hover, :focus-within) .card-cover .cv-tip { animation-name: cv-tip; }
+  .card:is(:hover, :focus-within) .card-cover .cv-grow { animation-name: cv-grow; }
+  @keyframes cv-ride {
+    30% { transform: translateY(-1.5px) rotate(-3deg); }
+    70% { transform: translateY(.75px) rotate(2deg); }
+  }
+  @keyframes cv-pulse { 45% { transform: scale(1.22); } }
+  @keyframes cv-nudge { 45% { transform: translateX(4px); } }
+  @keyframes cv-bob { 45% { transform: translateY(-2.5px); } }
+  @keyframes cv-flare { 45% { transform: scaleY(1.4); } }
+  @keyframes cv-wobble { 30% { transform: rotate(-6deg); } 70% { transform: rotate(5deg); } }
+  @keyframes cv-tilt { 45% { transform: rotate(5deg); } }
+  @keyframes cv-tip { 30% { transform: rotate(-4deg); } 70% { transform: rotate(3deg); } }
+  @keyframes cv-grow { 45% { transform: scaleY(1.12); } }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active), print {
+  .card:hover, .btn:hover, .theme-toggle:hover, a.chip:is(:hover, :focus-visible), .more:hover .icon-go,
+  .card:is(:hover, :focus-within) :is(.icon-go, .card-cover svg),
+  .explore a.explore-card:is(:hover, :focus-visible) strong::after { transform: none; }
 }
 @media (forced-colors: active) {
   .card-cover, .card-cover .cv-pop { color: CanvasText; background: none; }

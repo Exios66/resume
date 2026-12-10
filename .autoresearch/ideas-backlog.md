@@ -171,3 +171,28 @@ Tag open items with `#area/<name>` so `hc.sh next` counts them (areas: weight fo
 - #area/content Meta descriptions 162-283 chars double as the on-page summary (run 191): add a short description field for the meta tag. snippet_pages 25.
 - #area/content 59 sentences over 35 words on 22 pages: split or tighten, meaning kept.
 - #area/touch Footnote back-links 32 px (MapReduce, NATD report); résumé contact chips 28 px tall. target_pages 3.
+
+## Motion and polish backlog (9 Dec 2026, after runs 208-211; #122 code tasks done, ship motif awaits owner)
+Ranked by value for weight. Pages are tight: technical reports sit at 21,917 / 22,000 gz, so anything added
+to every page's HTML needs a weight trade first; shared CSS (13.9 / 20 KB) and site.js (7.3 / 9 KB) have room.
+- [x] #area/motion Motif life on all 15 covers (owner approved the ride; runs 212-214, 10 Dec): one focal element
+  each, nine kinds (pulse, bob, nudge, wobble, ride, flare, tilt, tip, grow) via make-covers.py life().
+- #area/motion Theme toggle as a same-document view transition: a circular reveal from the toggle
+  (document.startViewTransition + clip-path on ::view-transition-new(root)); Chrome, Safari 18+, Firefox 144+;
+  falls back to the current 280 ms cross-fade. site.js only, no per-page bytes.
+- #area/weight Scroll-driven reveals: replace the IntersectionObserver card fade and chart draw-in with
+  animation-timeline: view() where supported (@supports), keeping the observer as fallback; Interop 2026 focus
+  area, so Firefox/Safari parity should land this year. Could later drop JS bytes.
+- #area/motion Return morph (case study -> its card on Back): needs a pagereveal listener in the head
+  (~440 B gz per page); first take of run 209 pushed two reports over budget. Revisit after a report weight trim.
+- #area/weight Speculation rules (prefetch, eagerness moderate) for same-site links: makes navigations, and so
+  the view transitions, near-instant in Chromium. Inline JSON costs bytes on every page and GitHub Pages cannot
+  send the Speculation-Rules header; same weight trade as above. Safari/Firefox only prototyping prefetch.
+- #area/navigation On-this-page list marks the current section (#123): scroll-driven or observer-based
+  aria-current on the TOC link; pairs with the existing reading bar.
+- #area/readability text-wrap: pretty on body prose (only the lede has it) to avoid one-word last lines in
+  paragraphs; check measure and translated pages.
+- #area/motion Dead tokens: --motion-drift and --motion-ambient are unused (the hero constellation drift is no
+  longer on the page); either remove them or bring back a hero motif with drift. Owner call.
+- Not applicable today: animated <details> (interpolate-size, ::details-content) and @starting-style popovers;
+  the site has no details, dialog or popover elements.
