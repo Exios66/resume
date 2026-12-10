@@ -376,6 +376,31 @@
     onScroll(function () { header.classList.toggle("is-scrolled", scrollTop() > 8); });
   }
 
+  // On this page: mark the section being read with aria-current="location". It is the last section whose
+  // heading has passed a line a third of the way down the window, or the last one once the page ends. The
+  // wide-screen rail keeps the list in view; elsewhere the mark is still right when the reader scrolls back.
+  (function () {
+    var marks = [];
+    Array.prototype.forEach.call(doc.querySelectorAll('.page-toc a[href^="#"]'), function (link) {
+      var target = doc.getElementById(decodeURIComponent(link.getAttribute("href").slice(1)));
+      if (target) marks.push({ link: link, target: target });
+    });
+    if (!marks.length) return;
+    var current = null;
+    onScroll(function () {
+      var line = window.innerHeight / 3, next = null;
+      var end = scrollTop() + window.innerHeight >= root.scrollHeight - 2;
+      for (var i = 0; i < marks.length; i++) {
+        if (end || marks[i].target.getBoundingClientRect().top <= line) next = marks[i].link;
+        else break;
+      }
+      if (next === current) return;
+      if (current) current.removeAttribute("aria-current");
+      if (next) next.setAttribute("aria-current", "location");
+      current = next;
+    });
+  })();
+
   // Wide tables and long code blocks scroll on small screens. Make each one that
   // actually overflows reachable by keyboard (arrow keys then scroll it), and drop the
   // extra tab stop again when it fits. Tables keep their table role and caption name.

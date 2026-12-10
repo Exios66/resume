@@ -325,6 +325,27 @@
     onScroll(function () { header.classList.toggle("is-scrolled", scrollTop() > 8); });
   }
   (function () {
+    var marks = [];
+    Array.prototype.forEach.call(doc.querySelectorAll('.page-toc a[href^="#"]'), function (link) {
+      var target = doc.getElementById(decodeURIComponent(link.getAttribute("href").slice(1)));
+      if (target) marks.push({ link: link, target: target });
+    });
+    if (!marks.length) return;
+    var current = null;
+    onScroll(function () {
+      var line = window.innerHeight / 3, next = null;
+      var end = scrollTop() + window.innerHeight >= root.scrollHeight - 2;
+      for (var i = 0; i < marks.length; i++) {
+        if (end || marks[i].target.getBoundingClientRect().top <= line) next = marks[i].link;
+        else break;
+      }
+      if (next === current) return;
+      if (current) current.removeAttribute("aria-current");
+      if (next) next.setAttribute("aria-current", "location");
+      current = next;
+    });
+  })();
+  (function () {
     var boxes = doc.querySelectorAll(".page table, .page div.sourceCode, .page pre:not(.sourceCode)");
     if (!boxes.length) return;
     var codes = [].filter.call(boxes, function (box) { return box.tagName !== "TABLE"; });

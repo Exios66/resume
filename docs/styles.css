@@ -541,6 +541,16 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
   .page-toc ul { grid-template-columns: minmax(0, 1fr); gap: 0; padding-left: 0; list-style: none; }
   .page .page-toc ul li a { padding: 6px 8px; font-size: .875rem; line-height: 1.35; color: var(--muted); text-decoration: none; }
   .page .page-toc ul li a:is(:hover, :focus-visible) { color: var(--accent); }
+  .page .page-toc ul li a { position: relative; }
+  .page .page-toc ul li a[aria-current] { color: var(--ink); font-weight: 600; }
+  .page .page-toc ul li a::before {
+    content: ""; position: absolute; left: -15px; top: 8px; bottom: 8px; width: 3px; border-radius: 2px;
+    background: linear-gradient(var(--brand), var(--pop)); opacity: 0; transition: opacity var(--motion-fast) var(--motion-ease);
+  }
+  .page .page-toc ul li a[aria-current]::before { opacity: 1; }
+}
+@media (min-width: 1280px) and (forced-colors: active) {
+  .page .page-toc ul li a::before { forced-color-adjust: none; background: Highlight; }
 }
 .project-pager { display: flex; gap: 12px; justify-content: space-between; margin: 24px 0 4px; padding-top: 14px; border-top: 1px solid var(--rule); }
 .project-pager p { display: contents; }
