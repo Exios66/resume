@@ -192,7 +192,7 @@ These are the **L2 / L3 scoreboard** while `experience_gaps` sits at 5.
 | --- | --- | --- | --- |
 | Motifs that pass the specificity test | 8 of 14, not yet owner-confirmed | 14 of 14, owner confirmed | Test in #118: cover the title; the drawing must fit only its project |
 | Case studies of visual projects that lead with a real screenshot | **2 of 2** (#148) | 2 of 2 | #119; real captures only — **measured done** |
-| Motion scale + chart draw-in + theme cross-fade + page transitions + stat count-up + motif life (15 of 15) + matrix test | Runs 74–86, 208–214 (merged in #181) | Spec items + browser proof | #122; open: the hero drift is no longer on the page (its tokens are unused), owner call |
+| Motion scale + chart draw-in + theme cross-fade + page transitions + stat count-up + motif life (15 of 15) + matrix test | Runs 74–86; 208–214 (the latter merged in #181) | Spec items + browser proof | #122; open: the hero drift is no longer on the page (its tokens are unused), owner call |
 | Aesthetic hardening (spacing, phone chrome, print leftovers) | Runs 80–86 kept with evidence | No obvious slips at 375/1280 light+dark | Judged; screenshots required |
 | Browsers checked | Chromium suite; targeted Firefox/WebKit chart and video cases | Chromium, Firefox, WebKit with scope recorded | #125; real devices remain unverified |
 
