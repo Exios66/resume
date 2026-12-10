@@ -175,9 +175,8 @@ Tag open items with `#area/<name>` so `hc.sh next` counts them (areas: weight fo
 ## Motion and polish backlog (9 Dec 2026, after runs 208-211; #122 code tasks done, ship motif awaits owner)
 Ranked by value for weight. Pages are tight: technical reports sit at 21,917 / 22,000 gz, so anything added
 to every page's HTML needs a weight trade first; shared CSS (13.9 / 20 KB) and site.js (7.3 / 9 KB) have room.
-- #area/motion Motif life for the other 14 covers once the owner approves the Wave Laboratory ride (one focal
-  element each, two slow cycles on hover/focus, generator-made group in scripts/build/make-covers.py): Langton's
-  ant takes a step, Neuron Atlas target pulses, mailroom envelopes slide one slot, Telematics gauge needle settles.
+- [x] #area/motion Motif life on all 15 covers (owner approved the ride; runs 212-214, 10 Dec): one focal element
+  each, nine kinds (pulse, bob, nudge, wobble, ride, flare, tilt, tip, grow) via make-covers.py life().
 - #area/motion Theme toggle as a same-document view transition: a circular reveal from the toggle
   (document.startViewTransition + clip-path on ::view-transition-new(root)); Chrome, Safari 18+, Firefox 144+;
   falls back to the current 280 ms cross-fade. site.js only, no per-page bytes.

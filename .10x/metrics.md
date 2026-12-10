@@ -192,7 +192,7 @@ These are the **L2 / L3 scoreboard** while `experience_gaps` sits at 5.
 | --- | --- | --- | --- |
 | Motifs that pass the specificity test | 8 of 14, not yet owner-confirmed | 14 of 14, owner confirmed | Test in #118: cover the title; the drawing must fit only its project |
 | Case studies of visual projects that lead with a real screenshot | **2 of 2** (#148) | 2 of 2 | #119; real captures only — **measured done** |
-| Motion scale + chart draw-in + theme cross-fade + page transitions + stat count-up + motif life (one) + matrix test | Runs 74–86, 208–211 | Spec items + browser proof | #122; open: owner approval of the Wave Laboratory ride before other motifs; the hero drift is no longer on the page (its tokens are unused) |
+| Motion scale + chart draw-in + theme cross-fade + page transitions + stat count-up + motif life (15 of 15) + matrix test | Runs 74–86, 208–214 | Spec items + browser proof | #122; open: the hero drift is no longer on the page (its tokens are unused), owner call |
 | Aesthetic hardening (spacing, phone chrome, print leftovers) | Runs 80–86 kept with evidence | No obvious slips at 375/1280 light+dark | Judged; screenshots required |
 | Browsers checked | Chromium suite; targeted Firefox/WebKit chart and video cases | Chromium, Firefox, WebKit with scope recorded | #125; real devices remain unverified |
 
@@ -242,8 +242,9 @@ Runs 208–211 (9 December 2026) shipped the remaining code tasks: stat count-up
 value in a clipped span while counting), cross-document view transitions (out-then-in fade, steady sticky
 header, a card title that moves into its case-study heading), one motif ride (Wave Laboratory ship, for owner
 approval) and `test_motion_is_off_under_reduced_motion_print_and_forced_colours` with a control. The matrix test
-found forced colours still ran transitions; run 211 turned them off. Still open: owner approval of the ride, then
-the other 14 motifs; the hero drift named in the issue is not on the current home page.
+found forced colours still ran transitions; run 211 turned them off. The owner approved the ride; runs 212–214
+(10 December) gave all 15 covers motif life with per-card browser proof. Still open: the hero drift named in the
+issue is not on the current home page (owner call).
 
 ## Metrics worth adding next
 
