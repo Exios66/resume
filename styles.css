@@ -1402,11 +1402,17 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
   }
   .card:is(:hover, :focus-within) .card-cover .cv-ride { animation-name: cv-ride; }
   .card:is(:hover, :focus-within) .card-cover .cv-pulse { animation-name: cv-pulse; }
+  .card:is(:hover, :focus-within) .card-cover .cv-nudge { animation-name: cv-nudge; }
+  .card:is(:hover, :focus-within) .card-cover .cv-bob { animation-name: cv-bob; }
+  .card:is(:hover, :focus-within) .card-cover .cv-flare { animation-name: cv-flare; }
   @keyframes cv-ride {
     30% { transform: translateY(-1.5px) rotate(-3deg); }
     70% { transform: translateY(.75px) rotate(2deg); }
   }
   @keyframes cv-pulse { 45% { transform: scale(1.22); } }
+  @keyframes cv-nudge { 45% { transform: translateX(4px); } }
+  @keyframes cv-bob { 45% { transform: translateY(-2.5px); } }
+  @keyframes cv-flare { 45% { transform: scaleY(1.4); } }
 }
 @media (forced-colors: active) {
   .card-cover, .card-cover .cv-pop { color: CanvasText; background: none; }

@@ -210,8 +210,8 @@ def mailroom_ml():
     tx = wx + 52
     out += path("cv-accent", f"M{n(wx + 45)} 36 H{n(tx - 1)}")
     tag = f"M{n(tx)} 36 L{n(tx + 8)} 27 H{n(tx + 38)} V45 H{n(tx + 8)} Z"
-    out += path("cv-shade", f"M{n(tx + 3)} 39 L{n(tx + 11)} 30 H{n(tx + 41)} V48 H{n(tx + 11)} Z") + path("cv-page", tag)
-    out += circle("cv-dot", tx + 9, 36, 2) + path("cv-line", f"M{n(tx + 16)} 36 h15")
+    out += life("bob", path("cv-shade", f"M{n(tx + 3)} 39 L{n(tx + 11)} 30 H{n(tx + 41)} V48 H{n(tx + 11)} Z") + path("cv-page", tag)
+                + circle("cv-dot", tx + 9, 36, 2) + path("cv-line", f"M{n(tx + 16)} 36 h15"))
     # fallback: a dashed route to the LLM, which answers in words
     bx, by, bw, bh = wx - 2, 70, tx + 38 - (wx - 2), 26
     out += branch(jx + 8, 60, bx - 2, by + 11, "cv-accent cv-dash")
@@ -330,7 +330,7 @@ def aeroglobe():
     ang = math.degrees(math.atan2(2 * (1 - t) * (qy - y0) + 2 * t * (y1 - qy), 2 * (1 - t) * (qx - x0) + 2 * t * (x1 - qx)))
     plane = ("M10 0 Q8 -1.7 4 -1.7 L1 -1.7 L-3 -9 L-5.6 -9 L-3.6 -1.7 L-8 -1.5 L-10 -4.6 L-11.6 -4.6 L-10.9 0 "
              "L-11.6 4.6 L-10 4.6 L-8 1.5 L-3.6 1.7 L-5.6 9 L-3 9 L1 1.7 L4 1.7 Q8 1.7 10 0 Z")
-    out += group(f"translate({n(px)} {n(py)}) rotate({n(ang)})", path("cv-fill cv-pop", plane))
+    out += group(f"translate({n(px)} {n(py)}) rotate({n(ang)})", life("nudge", path("cv-fill cv-pop", plane)))
     return out
 
 
@@ -368,7 +368,7 @@ def psychometric_digital_twin():
         out = (circle("cv-shade", x + 3, 43, 13) + path("cv-shade", f"M{x - 21} 103 V87 A24 22 0 0 1 {x + 27} 87 V103 Z")) if shade else ""
         return out + circle(cls, x, 40, 13) + path(cls, body)
 
-    out = person(52, "cv-page", True) + person(268, "cv-accent cv-dash", False)
+    out = person(52, "cv-page", True) + life("bob", person(268, "cv-accent cv-dash", False))
     rows = ((24, 0.30, 0.52), (42, 0.62, 0.50), (60, 0.45, 0.70), (78, 0.78, 0.60), (96, 0.22, 0.40))
     x0, x1 = 102, 218
     out += glow(160, 60, 44)
@@ -400,7 +400,9 @@ def natd():
             burst = math.exp(-(((x - 152) / 148 - 0.59) ** 2) / 0.006) if k == 1 else 0
             v = 3 * math.sin(x / 6 + phase) + 1.8 * math.sin(x / 2.6 + phase * 2) + burst * 10 * math.sin(x / 2.1)
             pts.append((x, y + v))
-        out += path("cv-accent cv-pop" if k == 1 else "cv-line", smooth(pts)) + circle("cv-dot cv-pop" if k == 1 else "cv-dotsoft", 144, y, 2.6)
+        trace = path("cv-accent cv-pop" if k == 1 else "cv-line", smooth(pts))
+        out += life("flare", trace) if k == 1 else trace
+        out += circle("cv-dot cv-pop" if k == 1 else "cv-dotsoft", 144, y, 2.6)
     return out
 
 
@@ -453,7 +455,7 @@ def langtons_ant():
             prev = cx
     out += path("cv-fill", "".join(d))
     heading = math.degrees(math.atan2(dy, dx))
-    out += circle("cv-under", ax, ay, 7) + circle("cv-accent cv-pop", ax, ay, 7) + group(f"translate({n(ax)} {n(ay)}) rotate({n(heading)})", path("cv-fill cv-pop", "M4 0 L-2.5 -3.2 L-1 0 L-2.5 3.2 Z"))
+    out += circle("cv-under", ax, ay, 7) + circle("cv-accent cv-pop", ax, ay, 7) + group(f"translate({n(ax)} {n(ay)}) rotate({n(heading)})", life("nudge", path("cv-fill cv-pop", "M4 0 L-2.5 -3.2 L-1 0 L-2.5 3.2 Z")))
     return out
 
 
