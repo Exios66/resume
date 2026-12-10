@@ -940,15 +940,26 @@ div.code-copy-outer-scaffold div.sourceCode pre { padding-right: 76px; }
 }
 
 /* Theme reveal: where same-document view transitions exist, the new theme grows as a circle from the toggle
-   (site.js sets its centre and the radius that reaches the far corner). The page reveals as one picture, so the
+   (site.js sets its centre and the radius that reaches the far corner). Its edge fades over --reveal-soft, so the
+   boundary is a soft band rather than a line through whatever it crosses: a radial mask grows with its size and
+   offset interpolated together, which keeps the centre on the toggle. The page reveals as one picture, so the
    header and title drop their own transition names meanwhile. The cross-fade above is the fallback. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html.theme-reveal { --reveal-soft: 48px; --reveal-d: calc(2 * (var(--reveal-r) + var(--reveal-soft))); }
   html.theme-reveal .site-header, html.theme-reveal h1.page-title { view-transition-name: none; }
   html.theme-reveal::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
-  html.theme-reveal::view-transition-new(root) { mix-blend-mode: normal; animation: theme-reveal var(--motion-slow) var(--motion-ease) both; }
+  html.theme-reveal::view-transition-new(root) {
+    mix-blend-mode: normal;
+    mask-image: radial-gradient(closest-side, #000 calc(100% - var(--reveal-soft)), transparent);
+    mask-repeat: no-repeat;
+    animation: theme-reveal var(--motion-slow) var(--motion-ease) both;
+  }
   @keyframes theme-reveal {
-    from { clip-path: circle(0 at var(--reveal-x) var(--reveal-y)); }
-    to { clip-path: circle(var(--reveal-r) at var(--reveal-x) var(--reveal-y)); }
+    from { mask-size: 0 0; mask-position: var(--reveal-x) var(--reveal-y); }
+    to {
+      mask-size: var(--reveal-d) var(--reveal-d);
+      mask-position: calc(var(--reveal-x) - var(--reveal-d) / 2) calc(var(--reveal-y) - var(--reveal-d) / 2);
+    }
   }
 }
 
