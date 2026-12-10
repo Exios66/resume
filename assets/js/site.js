@@ -556,6 +556,7 @@
   // counts. Screen readers and find-in-page keep the real value in a clipped span;
   // the moving digits are aria-hidden and the original text returns at the end.
   // Skipped on a deep link, reload or back/forward, where the value was in view.
+  // The count starts as soon as any of the value shows, so a 0 never stays on screen.
   (function () {
     if (!("IntersectionObserver" in window) || !window.requestAnimationFrame || location.hash) return;
     try {
@@ -616,7 +617,7 @@
           requestAnimationFrame(step);
         });
       });
-    }, { threshold: 0.6 });
+    }, { threshold: 0 });
     items.forEach(function (item) { observer.observe(item.el); });
     window.addEventListener("beforeprint", function () { items.forEach(finish); });
   })();

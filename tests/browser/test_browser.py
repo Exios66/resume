@@ -1602,6 +1602,71 @@ def test_motion_is_off_under_reduced_motion_print_and_forced_colours(site, condi
         page.close()
 
 
+HOVER_MOVES = [  # (page, what to hover, what moves, pseudo-element)
+    ("index.html", ".theme-toggle", ".theme-toggle", None),
+    ("index.html", ".btn", ".btn", None),
+    ("index.html", "a.chip", "a.chip", None),
+    ("index.html", ".explore a.explore-card", ".explore a.explore-card strong", "::after"),
+    ("index.html", ".card h3 a", ".card", None),
+    ("index.html", ".more", ".more .icon-go", None),
+    ("projects/index.html", "#aeroglobe h3 a", "#aeroglobe .card-cover svg", None),
+]
+
+
+@pytest.mark.parametrize("condition", ["reduced-motion", "forced-colours", "allowed"])
+def test_hover_and_focus_states_do_not_move_under_reduced_motion_or_forced_colours(site, condition):
+    """Hover keeps its colour and shadow, but nothing lifts, turns, slides or zooms for a reader who asked
+    for less motion or uses forced colours. With neither, every listed target does move (the control)."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    try:
+        page.emulate_media(reduced_motion="reduce" if condition == "reduced-motion" else "no-preference",
+                           forced_colors="active" if condition == "forced-colours" else "none")
+        moved = {}
+        for path, trigger, target, pseudo in HOVER_MOVES:
+            if page.url != base + path:
+                page.goto(base + path)
+            hover = page.locator(trigger).first
+            hover.scroll_into_view_if_needed()
+            page.mouse.move(0, 0)
+            hover.hover()
+            page.wait_for_timeout(450)
+            moved[f"{path} {target}{pseudo or ''}"] = page.locator(target).first.evaluate(
+                "(el, pseudo) => getComputedStyle(el, pseudo).transform", pseudo)
+        if condition == "allowed":
+            assert all(value != "none" for value in moved.values()), [k for k, v in moved.items() if v == "none"]
+        else:
+            assert all(value == "none" for value in moved.values()), {k: v for k, v in moved.items() if v != "none"}
+    finally:
+        page.close()
+
+
+def test_stat_count_up_never_leaves_a_zero_on_screen(site):
+    """A stat that is only partly in view still counts to its real value; it never sits at 0."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
+    try:
+        page.goto(base + "projects/wave-laboratory.html")
+        page.wait_for_timeout(300)
+        real = page.evaluate("""() => {
+          const el = document.querySelector('.stat-value.is-counting');
+          el.id = 'probe';
+          const box = el.getBoundingClientRect();
+          window.scrollTo({ top: scrollY + box.top - innerHeight + box.height * 0.3, behavior: 'instant' });
+          return el.querySelector('.sv-real').textContent;
+        }""")
+        page.wait_for_timeout(1500)
+        state = page.evaluate("""() => {
+          const el = document.getElementById('probe'), box = el.getBoundingClientRect();
+          return { text: el.textContent, counting: el.classList.contains('is-counting'),
+                   inView: (Math.min(box.bottom, innerHeight) - Math.max(box.top, 0)) / box.height };
+        }""")
+        assert 0.1 < state["inView"] < 0.6, state
+        assert state == {**state, "text": real, "counting": False}, (real, state)
+    finally:
+        page.close()
+
+
 def test_motion_matrix_control_sees_motion_when_allowed(site):
     """The same triggers do start motion without those preferences, so the matrix above cannot pass vacuously."""
     browser, base = site

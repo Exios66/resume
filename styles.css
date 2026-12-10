@@ -1424,6 +1424,13 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
   @keyframes cv-tip { 30% { transform: rotate(-4deg); } 70% { transform: rotate(3deg); } }
   @keyframes cv-grow { 45% { transform: scaleY(1.12); } }
 }
+/* Hover and focus keep their colour and shadow, but nothing lifts, turns, slides or zooms for a reader who
+   asked for less motion or uses forced colours. After every rule it overrides, so equal specificity wins. */
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .card:hover, .btn:hover, .theme-toggle:hover, a.chip:is(:hover, :focus-visible), .more:hover .icon-go,
+  .card:is(:hover, :focus-within) :is(.icon-go, .card-cover svg),
+  .explore a.explore-card:is(:hover, :focus-visible) strong::after { transform: none; }
+}
 @media (forced-colors: active) {
   .card-cover, .card-cover .cv-pop { color: CanvasText; background: none; }
 }

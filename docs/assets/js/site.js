@@ -539,7 +539,7 @@
           requestAnimationFrame(step);
         });
       });
-    }, { threshold: 0.6 });
+    }, { threshold: 0 });
     items.forEach(function (item) { observer.observe(item.el); });
     window.addEventListener("beforeprint", function () { items.forEach(finish); });
   })();
