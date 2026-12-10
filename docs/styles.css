@@ -678,7 +678,9 @@ div.code-copy-outer-scaffold div.sourceCode pre { padding-right: 76px; }
   html.js-motion.page-pending .page:not(.is-entered) {
     opacity: 0;
     transform: translateY(6px);
+    animation: page-fallback var(--motion-med) var(--motion-ease) 2.5s forwards;
   }
+  @keyframes page-fallback { to { opacity: 1; transform: none; } }
   html.js-motion .page.is-entered {
     opacity: 1;
     transform: none;

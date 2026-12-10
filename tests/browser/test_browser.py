@@ -1667,6 +1667,46 @@ def test_stat_count_up_never_leaves_a_zero_on_screen(site):
         page.close()
 
 
+@pytest.mark.parametrize("turned_on", ["reduced-motion", "forced-colours"])
+def test_stat_count_up_stops_when_motion_preferences_change_after_load(site, turned_on):
+    """Stats below the fold wait to count; turning on reduced motion or forced colours later shows
+    every real value at once, and scrolling to them starts no count."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
+    try:
+        page.goto(base + "projects/wave-laboratory.html")
+        page.wait_for_timeout(300)
+        real = page.evaluate("[...document.querySelectorAll('.stat-value .sv-real')].map(e => e.textContent)")
+        assert real, "the page should have stats waiting to count"
+        page.emulate_media(reduced_motion="reduce" if turned_on == "reduced-motion" else "no-preference",
+                           forced_colors="active" if turned_on == "forced-colours" else "none")
+        page.wait_for_timeout(100)
+        page.evaluate("window.scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })")
+        page.wait_for_timeout(150)
+        state = page.evaluate("""() => ({
+          counting: document.querySelectorAll('.is-counting, .sv-real').length,
+          values: [...document.querySelectorAll('.stat-value')].map(e => e.textContent) })""")
+        assert state["counting"] == 0, state
+        assert all(value in state["values"] for value in real), (real, state)
+    finally:
+        page.close()
+
+
+def test_page_still_appears_when_site_js_never_runs(site):
+    """The head hides .page until site.js plays the enter; if site.js is blocked or fails to load,
+    the stylesheet's fallback still reveals the page."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="no-preference")
+    try:
+        page.route("**/site.js*", lambda route: route.abort())
+        page.goto(base + "index.html")
+        assert page.evaluate("document.documentElement.classList.contains('page-pending')")
+        page.wait_for_timeout(3500)
+        assert page.evaluate("getComputedStyle(document.querySelector('.page')).opacity") == "1"
+    finally:
+        page.close()
+
+
 def test_motion_matrix_control_sees_motion_when_allowed(site):
     """The same triggers do start motion without those preferences, so the matrix above cannot pass vacuously."""
     browser, base = site

@@ -521,12 +521,16 @@
       item.el.textContent = item.text;
       item.el.classList.remove("is-counting");
     };
+    var still = window.matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
+    var stop = function () { if (still.matches) items.forEach(finish); };
+    if (still.addEventListener) still.addEventListener("change", stop);
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
         observer.unobserve(entry.target);
         items.forEach(function (item) {
           if (item.el !== entry.target) return;
+          if (still.matches) return finish(item);
           var start = null;
           var step = function (now) {
             if (item.done) return;
