@@ -660,6 +660,22 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
 .page-toc a { display: flex; align-items: center; min-height: 44px; padding: 6px 8px; border-radius: 6px; }
 .page-toc a:hover, .page-toc a:focus-visible { background: var(--accent-soft); }
 @media (max-width: 720px) { .page-toc ul { grid-template-columns: minmax(0, 1fr); } }
+/* Wide screens: the list leaves the column for a rail in the right margin and stays in view while reading.
+   Floated with a negative margin as wide as itself plus the gap, it takes no room from the prose; it starts
+   where it sat in the text and sticks below the header until the page ends. */
+@media (min-width: 1280px) {
+  .page-toc {
+    float: right; clear: right; position: sticky; top: 96px; z-index: 1;
+    width: 200px; margin: 6px -236px 0 0; padding: 2px 0 2px 14px;
+    max-height: calc(100vh - 128px); overflow-y: auto; overscroll-behavior: contain;
+    border: 0; border-left: 1px solid var(--rule); border-radius: 0; background: none;
+  }
+  .page-toc .toc-label { margin-bottom: 4px; padding-left: 8px; font-size: .75rem; }
+  .page-toc ul { grid-template-columns: minmax(0, 1fr); gap: 0; padding-left: 0; list-style: none; }
+  /* The prose-link rule underlines .page li a (0,2,3); a list of section names reads cleaner without, so match it. */
+  .page .page-toc ul li a { padding: 6px 8px; font-size: .875rem; line-height: 1.35; color: var(--muted); text-decoration: none; }
+  .page .page-toc ul li a:is(:hover, :focus-visible) { color: var(--accent); }
+}
 
 /* Previous/next project pager */
 .project-pager { display: flex; gap: 12px; justify-content: space-between; margin: 24px 0 4px; padding-top: 14px; border-top: 1px solid var(--rule); }
