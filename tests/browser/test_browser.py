@@ -1614,6 +1614,6 @@ def test_motion_matrix_control_sees_motion_when_allowed(site):
         page.locator("#wave-laboratory").scroll_into_view_if_needed()
         page.locator("#wave-laboratory h3 a").hover()
         page.wait_for_timeout(200)
-        assert page.evaluate("document.querySelector('#wave-laboratory .cv-ship').getAnimations().length") == 1
+        assert page.evaluate("document.querySelector('#wave-laboratory .cv-ride').getAnimations().length") == 1
     finally:
         page.close()

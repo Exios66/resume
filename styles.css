@@ -1392,15 +1392,21 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
   }
   .card:is(:hover, :focus-within) .card-cover svg { transform: scale(1.03); }
 }
-/* Motif life (Track 2, one motif first for the owner's approval): the Wave Laboratory ship
-   rides its wave twice while the card is hovered or focused, then rests. */
+/* Motif life (Track 2): on card hover or focus each cover's focal element makes one small, slow movement
+   twice, then rests. scripts/build/make-covers.py wraps it in .cv-life plus its kind. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  .card-cover .cv-ship { transform-box: fill-box; transform-origin: 50% 85%; }
-  .card:is(:hover, :focus-within) .card-cover .cv-ship { animation: cv-ride 2.8s ease-in-out 2; }
+  .card-cover .cv-life { transform-box: fill-box; transform-origin: 50% 50%; }
+  .card-cover .cv-ride { transform-origin: 50% 85%; }
+  .card:is(:hover, :focus-within) .card-cover .cv-life {
+    animation-duration: 2.8s; animation-timing-function: ease-in-out; animation-iteration-count: 2;
+  }
+  .card:is(:hover, :focus-within) .card-cover .cv-ride { animation-name: cv-ride; }
+  .card:is(:hover, :focus-within) .card-cover .cv-pulse { animation-name: cv-pulse; }
   @keyframes cv-ride {
     30% { transform: translateY(-1.5px) rotate(-3deg); }
     70% { transform: translateY(.75px) rotate(2deg); }
   }
+  @keyframes cv-pulse { 45% { transform: scale(1.22); } }
 }
 @media (forced-colors: active) {
   .card-cover, .card-cover .cv-pop { color: CanvasText; background: none; }

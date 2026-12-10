@@ -53,6 +53,12 @@ def group(transform, body):
     return f'<g transform="{transform}">{body}</g>'
 
 
+def life(kind, body):
+    """Wrap a motif's focal element in a group that styles.css moves on card hover or focus ("Motif life").
+    The group has no transform of its own, so the drawing and the social cards are unchanged."""
+    return f'<g class="cv-life cv-{kind}">{body}</g>'
+
+
 def poly(pts, close=False):
     return "M" + " L".join(f"{n(x)} {n(y)}" for x, y in pts) + (" Z" if close else "")
 
@@ -128,9 +134,8 @@ def wave_laboratory():
         + path("cv-accent", "M-27.5 -33 V-38 M34 -13.5 V-23 M34 -23 L24 -10")
         + path("cv-cut", "M-32 -20.5 H-24 M-37 -3 H37")
     )
-    # The inner cv-ship group is what styles.css rocks on hover; the outer one places the ship.
-    out += group(f"translate({sx} {n(swell(sx) + 1.5)}) rotate({n(math.degrees(math.atan(slope)) * 0.35)})",
-                 f'<g class="cv-ship">{ship}</g>')
+    # The ship rides its wave on hover; the outer group places it.
+    out += group(f"translate({sx} {n(swell(sx) + 1.5)}) rotate({n(math.degrees(math.atan(slope)) * 0.35)})", life("ride", ship))
     out += band(swell, "cv-accent", 16)
     out += path("cv-cut", "M70 62.5 q5 -3 10 -1 M150 60 q6 -3.5 12 -0.5")
     out += band(surf(80, [(4.5, 96, 2.4), (1.4, 37, 0.3)]), "cv-line", 12)
@@ -160,7 +165,7 @@ def neuron_atlas():
     out += path("cv-line", " ".join(f"M{act[i][0]} {act[i][1]} L{act[j][0]} {act[j][1]}" for i, j in sorted(edges)))
     for i, (x, y) in enumerate(act):
         out += circle("cv-dot", x, y, 4.2 if i % 3 == 0 else 3)
-    return out + f'<g class="cv-pop">' + circle("cv-dot", fx, fy, 3.4) + circle("cv-accent", fx, fy, 9) + circle("cv-line", fx, fy, 14) + "</g>"
+    return out + life("pulse", f'<g class="cv-pop">' + circle("cv-dot", fx, fy, 3.4) + circle("cv-accent", fx, fy, 9) + circle("cv-line", fx, fy, 14) + "</g>")
 
 
 def digital_mailroom():
@@ -178,7 +183,7 @@ def digital_mailroom():
         out += circle("cv-page", x, y, r) + circle("cv-dot" if k == 0 else "cv-dotsoft", x, y, core)
         for c in range(k + 1):
             out += circle("cv-dotsoft", edge - 8 - c * 7, tread + 7, 2.2)
-    return out + circle("cv-dot cv-pop", 120, 60, 7.5)
+    return out + life("pulse", circle("cv-dot cv-pop", 120, 60, 7.5))
 
 
 def mailroom_ml():
@@ -295,7 +300,7 @@ def mailroom_corpus_eda():
         out += path("cv-line", f"M{cx - w} {y} A{w} 10 0 0 0 {cx + w} {y}")
     out += ellipse("cv-page", cx, top, w, 10) + ellipse("cv-soft", cx, top, w, 10)
     out += glow(274, 60, 26) + path("cv-accent", f"M{cx + w + 3} 60 H258")
-    out += circle("cv-fill cv-pop", 274, 60, 15) + path("cv-tick", "M266.5 60.5 l5 5 l9 -10.5")
+    out += life("pulse", circle("cv-fill cv-pop", 274, 60, 15) + path("cv-tick", "M266.5 60.5 l5 5 l9 -10.5"))
     return out
 
 
@@ -350,7 +355,7 @@ def mapreduce_reloaded():
             out += circle("cv-under", 102, y, 9) + circle("cv-line cv-dash", 102, y, 9) + path("cv-line", f"M98 {y - 4} l8 8 M106 {y - 4} l-8 8")
         else:
             out += node(102, y)
-    out += circle("cv-under", bx, by, 9) + circle("cv-accent cv-pop", bx, by, 9) + circle("cv-dot cv-pop", bx, by, 3.5)
+    out += life("pulse", circle("cv-under", bx, by, 9) + circle("cv-accent cv-pop", bx, by, 9) + circle("cv-dot cv-pop", bx, by, 3.5))
     out += "".join(circle("cv-page", 206, y2, 10) + circle("cv-dot", 206, y2, 4) for y2 in ys2)
     out += shaded(256, 43, 42, 34, 5) + path("cv-line", "M265 53.5 h24 M265 60 h24 M265 66.5 h15")
     return out
