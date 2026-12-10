@@ -1,0 +1,323 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-217-feather-shots",
+ "created": "2026-12-10T17:28:12.001Z",
+ "commit": "ab1e2cbcdee4a2837834bf3c51470589759d3c3a",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1478",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-217-feather-shots",
+  "--motion",
+  "--pages",
+  "index.html",
+  "--engines",
+  "chromium",
+  "--steps",
+  "/tmp/claude-0/s/748971434146/scratchpad/feather-shots.json",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "index.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": false,
+  "steps": [
+   {
+    "action": "wait",
+    "ms": 400
+   },
+   {
+    "action": "click",
+    "selector": ".theme-toggle"
+   },
+   {
+    "action": "wait",
+    "ms": 90
+   },
+   {
+    "action": "shot",
+    "name": "mid"
+   },
+   {
+    "action": "wait",
+    "ms": 900
+   },
+   {
+    "action": "shot",
+    "name": "end"
+   }
+  ]
+ },
+ "sources": [
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/index.html": "8d3057099b0f50fdaddeb7b2376bc455e683a9e5df9fa0b71a73c09fd63d4a6c",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=ae311aedbc": "ae311aedbcc205a0124213f8230f26dd1f298abd14059c3cb8085122c110fea6",
+    "/resume/assets/js/site.js?v=d3522060fb": "d3522060fbdcbe4642c94d72630aeae258eb91658c1015df9c4cb5ffe2147521"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:46261/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-217-feather-shots-after-chromium-index-375-light-01-mid.png",
+     "sha256": "67e77d4f1141f4c86515f1c647a8a5d15f51188d490690ea59b2220b13af34f9"
+    },
+    {
+     "file": ".hillclimb-shots/run-217-feather-shots-after-chromium-index-375-light-02-end.png",
+     "sha256": "2284474e45a852e032846e27969dbfa84d22993979263e78319f911a6278752f"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:46261/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-217-feather-shots-after-chromium-index-375-dark-01-mid.png",
+     "sha256": "4f31ddd0553550d8d766aaee126486dc2dcb5b675beff2e4c6fa29dcc0ef63aa"
+    },
+    {
+     "file": ".hillclimb-shots/run-217-feather-shots-after-chromium-index-375-dark-02-end.png",
+     "sha256": "ab2e3b880a3d856c6fc1ec5fb1fe506b6773681e04bce647ef0aab4501a7cdfb"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:46261/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-217-feather-shots-after-chromium-index-1280-light-01-mid.png",
+     "sha256": "71e9d74b76bce37a3e28f2870b5d2a9c716573fa6e565511ef184983b2ea69b1"
+    },
+    {
+     "file": ".hillclimb-shots/run-217-feather-shots-after-chromium-index-1280-light-02-end.png",
+     "sha256": "94c5b01befc1a1fec820a08755a3964b58bf3fe68cd0ff11541b45530d3858a1"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:46261/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-217-feather-shots-after-chromium-index-1280-dark-01-mid.png",
+     "sha256": "c611158f74ed94cdc36a68f10d552d8ca96910e4c316ce76a561b7d994bc3cae"
+    },
+    {
+     "file": ".hillclimb-shots/run-217-feather-shots-after-chromium-index-1280-dark-02-end.png",
+     "sha256": "cc6e7440b65c9eda271dfacd1fbf13b430b520ccb9734da18e35ea6fed6e72a9"
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "cases": 4,
+  "expectations": 4,
+  "failed": 0,
+  "ok": true
+ }
+}
