@@ -478,6 +478,10 @@ def test_recording_pause_survives_theme_switch(site):
         assert light.evaluate("el => el.paused")
         dark.evaluate("el => el.play()")
         page.wait_for_function("!document.querySelector('video.clip-dark').paused")
+        # The hover tilt on the toggle starts only once the theme reveal ends. Clicking while it still eases
+        # makes Playwright call the button unstable and retry with a different scroll, which can carry the
+        # recording out of view (so it rightly stays paused). Wait for the toggle to settle first.
+        page.wait_for_function("!document.querySelector('.theme-toggle').getAnimations().length")
         page.locator(".theme-toggle").click()
         page.wait_for_function("!document.querySelector('video.clip-light').paused")
     finally:
