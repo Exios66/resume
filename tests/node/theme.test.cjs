@@ -290,7 +290,9 @@ test('with view transitions, a click reveals the new theme as a circle from the 
   assert.equal(ui.root.style.getPropertyValue('--reveal-x'), '1020px');
   assert.equal(ui.root.style.getPropertyValue('--reveal-y'), '40px');
   assert.equal(ui.root.style.getPropertyValue('--reveal-r'), `${Math.ceil(Math.hypot(1020, 860))}px`);
-  // The theme changes inside the transition's update, not before the old snapshot.
+  // The choice is saved at the click, so a navigation before the update cannot lose it; the theme itself
+  // changes inside the transition's update, not before the old snapshot.
+  assert.deepEqual(ui.writes, [['theme', 'dark']]);
   assertTheme(ui, 'light');
   ui.started[0].run();
   assertTheme(ui, 'dark');
@@ -307,6 +309,7 @@ test('two quick clicks during a reveal switch twice and keep the reveal class un
   ui.toggle.click();
   ui.toggle.click();
   assert.equal(ui.started.length, 2);
+  assert.deepEqual(ui.writes, [['theme', 'dark'], ['theme', 'light']]);
   ui.started[0].run();
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(ui.root.classList.contains('theme-reveal'), true);

@@ -16,15 +16,17 @@
   var toggle = document.querySelector(".theme-toggle");
   var themeCleanup = null;
   var reveals = 0;
+  var wanted = null;
   if (toggle) {
     if (toggle.parentNode) toggle.parentNode.hidden = false;
     toggle.hidden = false;
     label(toggle);
     toggle.addEventListener("click", function () {
+      var next = (wanted || current()) === "dark" ? "light" : "dark";
+      wanted = next;
+      try { localStorage.setItem("theme", next); } catch (e) {}
       function flip() {
-        var next = current() === "dark" ? "light" : "dark";
         root.setAttribute("data-theme", next);
-        try { localStorage.setItem("theme", next); } catch (e) {}
         label(toggle);
       }
       var reduce = false;
