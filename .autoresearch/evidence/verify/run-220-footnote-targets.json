@@ -1,0 +1,7257 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-220-footnote-targets",
+ "created": "2026-12-10T18:08:36.325Z",
+ "commit": "456c791d8630629173e644f68f17900af7691987",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1478",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-220-footnote-targets",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "projects/mapreduce-reloaded.html,projects/natd/report.html",
+  "--engines",
+  "chromium,firefox,webkit",
+  "--expect",
+  "width:.footnotes .footnote-back min >= 44",
+  "--expect",
+  "height:.footnotes .footnote-back min >= 44",
+  "--measure",
+  "height:.footnotes > ol",
+  "--measure",
+  "lines:.footnotes li p",
+  "--expect",
+  "overflow max <= 0",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/mapreduce-reloaded.html",
+   "projects/natd/report.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium",
+   "firefox",
+   "webkit"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/426129fbdf7edf178b352507fb4ede7b50443d39/docs",
+   "url": null,
+   "rev": "426129fbdf7edf178b352507fb4ede7b50443d39",
+   "documents": {
+    "/resume/projects/mapreduce-reloaded.html": "bfb1a7c499b4af6f26886cbf7269e5718cdd56685c08540a2667d9b69abc9f7d",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=ae311aedbc": "ae311aedbcc205a0124213f8230f26dd1f298abd14059c3cb8085122c110fea6",
+    "/resume/assets/js/site.js?v=8026b4dbbe": "8026b4dbbeefbaa7b9e8023ee758ccf992fbe0fbd671707838190de245614666",
+    "/resume/projects/natd/report.html": "865741f72b905d65f55f11cb75cb0c6128f84ded43287fed58c32eae2dd33d7a"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/mapreduce-reloaded.html": "5593bff396ba0e0c2c287d6f0af5a00ea4d37d07380660e5951f9667e24c24d0",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=99480c72a1": "99480c72a10b7183ad426f304e602023e639828dceb60b2202f43f7b2b10cd5e",
+    "/resume/assets/js/site.js?v=8026b4dbbe": "8026b4dbbeefbaa7b9e8023ee758ccf992fbe0fbd671707838190de245614666",
+    "/resume/projects/natd/report.html": "4624f0f734d383105803ea5ebede94736d72c49c7917c46d6a5c4025197d2823"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43315/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      338.7
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      8,
+      2,
+      2
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "http://127.0.0.1:43315/resume/assets/media/mapreduce-status-light.mp4 (net::ERR_ABORTED)",
+      "http://127.0.0.1:43315/resume/assets/media/mapreduce-status-dark.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43315/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      3364.7
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      6,
+      6,
+      5,
+      7,
+      9,
+      5,
+      6,
+      7,
+      9,
+      9,
+      10,
+      10,
+      7,
+      6,
+      9,
+      8,
+      7
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43315/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      338.7
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      8,
+      2,
+      2
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "http://127.0.0.1:43315/resume/assets/media/mapreduce-status-light.mp4 (net::ERR_ABORTED)",
+      "http://127.0.0.1:43315/resume/assets/media/mapreduce-status-dark.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43315/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      3364.7
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      6,
+      6,
+      5,
+      7,
+      9,
+      5,
+      6,
+      7,
+      9,
+      9,
+      10,
+      10,
+      7,
+      6,
+      9,
+      8,
+      7
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43315/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      196.1
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      4,
+      1,
+      1
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "http://127.0.0.1:43315/resume/assets/media/mapreduce-status-light.mp4 (net::ERR_ABORTED)",
+      "http://127.0.0.1:43315/resume/assets/media/mapreduce-status-dark.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43315/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      2010.1
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      3,
+      3,
+      3,
+      4,
+      5,
+      3,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      4,
+      4,
+      5,
+      4,
+      4
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43315/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      196.1
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      4,
+      1,
+      1
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "http://127.0.0.1:43315/resume/assets/media/mapreduce-status-light.mp4 (net::ERR_ABORTED)",
+      "http://127.0.0.1:43315/resume/assets/media/mapreduce-status-dark.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43315/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      2010.1
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      3,
+      3,
+      3,
+      4,
+      5,
+      3,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      4,
+      4,
+      5,
+      4,
+      4
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43315/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      338.7
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      8,
+      2,
+      2
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43315/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      3293.7
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      6,
+      5,
+      5,
+      7,
+      9,
+      5,
+      5,
+      7,
+      9,
+      9,
+      10,
+      10,
+      7,
+      6,
+      9,
+      7,
+      7
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43315/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      338.7
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      8,
+      2,
+      2
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43315/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      3293.7
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      6,
+      5,
+      5,
+      7,
+      9,
+      5,
+      5,
+      7,
+      9,
+      9,
+      10,
+      10,
+      7,
+      6,
+      9,
+      7,
+      7
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43315/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      196.1
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      4,
+      1,
+      1
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43315/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      2010.3
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      3,
+      3,
+      3,
+      4,
+      5,
+      3,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      4,
+      4,
+      5,
+      4,
+      4
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43315/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      196.1
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      4,
+      1,
+      1
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43315/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      2010.3
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      3,
+      3,
+      3,
+      4,
+      5,
+      3,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      4,
+      4,
+      5,
+      4,
+      4
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43315/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      338.4
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      8,
+      2,
+      2
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43315/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      3361.3
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      6,
+      6,
+      5,
+      7,
+      9,
+      5,
+      6,
+      7,
+      9,
+      9,
+      10,
+      10,
+      7,
+      6,
+      9,
+      8,
+      7
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43315/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      338.4
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      8,
+      2,
+      2
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43315/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      3361.3
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      6,
+      6,
+      5,
+      7,
+      9,
+      5,
+      6,
+      7,
+      9,
+      9,
+      10,
+      10,
+      7,
+      6,
+      9,
+      8,
+      7
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43315/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      196
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      4,
+      1,
+      1
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43315/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      2008.4
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      3,
+      3,
+      3,
+      4,
+      5,
+      3,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      4,
+      4,
+      5,
+      4,
+      4
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43315/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      196
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      4,
+      1,
+      1
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43315/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      2008.4
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      3,
+      3,
+      3,
+      4,
+      5,
+      3,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      4,
+      4,
+      5,
+      4,
+      4
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43787/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      338.7
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      8,
+      2,
+      2
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "http://127.0.0.1:43787/resume/assets/media/mapreduce-status-light.mp4 (net::ERR_ABORTED)",
+      "http://127.0.0.1:43787/resume/assets/media/mapreduce-status-dark.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43787/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      3364.7
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      6,
+      6,
+      5,
+      7,
+      9,
+      5,
+      6,
+      7,
+      9,
+      9,
+      10,
+      10,
+      7,
+      6,
+      9,
+      8,
+      7
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43787/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      338.7
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      8,
+      2,
+      2
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "http://127.0.0.1:43787/resume/assets/media/mapreduce-status-light.mp4 (net::ERR_ABORTED)",
+      "http://127.0.0.1:43787/resume/assets/media/mapreduce-status-dark.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43787/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      3364.7
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      6,
+      6,
+      5,
+      7,
+      9,
+      5,
+      6,
+      7,
+      9,
+      9,
+      10,
+      10,
+      7,
+      6,
+      9,
+      8,
+      7
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43787/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      196.1
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      4,
+      1,
+      1
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "http://127.0.0.1:43787/resume/assets/media/mapreduce-status-light.mp4 (net::ERR_ABORTED)",
+      "http://127.0.0.1:43787/resume/assets/media/mapreduce-status-dark.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43787/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      2010.1
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      3,
+      3,
+      3,
+      4,
+      5,
+      3,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      4,
+      4,
+      5,
+      4,
+      4
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43787/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      196.1
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      4,
+      1,
+      1
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "http://127.0.0.1:43787/resume/assets/media/mapreduce-status-light.mp4 (net::ERR_ABORTED)",
+      "http://127.0.0.1:43787/resume/assets/media/mapreduce-status-dark.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43787/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      2010.1
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      3,
+      3,
+      3,
+      4,
+      5,
+      3,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      4,
+      4,
+      5,
+      4,
+      4
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43787/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      338.7
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      8,
+      2,
+      2
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43787/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      3293.7
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      6,
+      5,
+      5,
+      7,
+      9,
+      5,
+      5,
+      7,
+      9,
+      9,
+      10,
+      10,
+      7,
+      6,
+      9,
+      7,
+      7
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43787/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      338.7
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      8,
+      2,
+      2
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43787/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      3293.7
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      6,
+      5,
+      5,
+      7,
+      9,
+      5,
+      5,
+      7,
+      9,
+      9,
+      10,
+      10,
+      7,
+      6,
+      9,
+      7,
+      7
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43787/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      196.1
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      4,
+      1,
+      1
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43787/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      2010.3
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      3,
+      3,
+      3,
+      4,
+      5,
+      3,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      4,
+      4,
+      5,
+      4,
+      4
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43787/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      196.1
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      4,
+      1,
+      1
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43787/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      2010.3
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      3,
+      3,
+      3,
+      4,
+      5,
+      3,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      4,
+      4,
+      5,
+      4,
+      4
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43787/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      338.4
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      8,
+      2,
+      2
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43787/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      3361.3
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      6,
+      6,
+      5,
+      7,
+      9,
+      5,
+      6,
+      7,
+      9,
+      9,
+      10,
+      10,
+      7,
+      6,
+      9,
+      8,
+      7
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43787/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      338.4
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      8,
+      2,
+      2
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43787/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      3361.3
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      6,
+      6,
+      5,
+      7,
+      9,
+      5,
+      6,
+      7,
+      9,
+      9,
+      10,
+      10,
+      7,
+      6,
+      9,
+      8,
+      7
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43787/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      196
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      4,
+      1,
+      1
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43787/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      2008.4
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      3,
+      3,
+      3,
+      4,
+      5,
+      3,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      4,
+      4,
+      5,
+      4,
+      4
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:43787/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      196
+     ],
+     "items": [
+      "ol \"Source: E0–E7 in the benchmark n\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      4,
+      1,
+      1
+     ],
+     "items": [
+      "p \"Source: E0–E7 in the benchmark n\"",
+      "p \"Source: E2 in the benchmark note\"",
+      "p \"Source: E2 in the benchmark note\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43787/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes > ol": {
+     "values": [
+      2008.4
+     ],
+     "items": [
+      "ol \"Levine, T. R. (2014). Truth-defa\""
+     ]
+    },
+    "lines:.footnotes li p": {
+     "values": [
+      3,
+      3,
+      3,
+      4,
+      5,
+      3,
+      3,
+      4,
+      5,
+      5,
+      5,
+      5,
+      4,
+      4,
+      5,
+      4,
+      4
+     ],
+     "items": [
+      "p \"Levine, T. R. (2014). Truth-defa\"",
+      "p \"Bond, C. F., Jr., & DePaulo, B. \"",
+      "p \"Hartwig, M., & Bond, C. F., Jr. \"",
+      "p \"Serota, K. B., Levine, T. R., & \"",
+      "p \"Clare, D. D. (2019). Documenting\"",
+      "p \"Park, H. S., & Levine, T. R. (20\"",
+      "p \"Spitale, G., Biller-Andorno, N.,\"",
+      "p \"Jakesch, M., Hancock, J. T., & N\"",
+      "p \"Sharma, M., Tong, M., Korbak, T.\"",
+      "p \"Zhou, K., Hwang, J. D., Ren, X.,\"",
+      "p \"Kim, S. S. Y., Liao, Q. V., Vorv\"",
+      "p \"Zheng, M., Pei, J., Logeswaran, \"",
+      "p \"Fazio, L. K., Barber, S. J., Raj\"",
+      "p \"Ecker, U. K. H., Lewandowsky, S.\"",
+      "p \"Bastani, H., Bastani, O., Sungu,\"",
+      "p \"Kestin, G., Miller, K., Klales, \"",
+      "p \"Barnett, A. G., van der Pols, J.\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 24,
+  "expectations": 96,
+  "failed": 0,
+  "before_failed": 48,
+  "before_crashed": 0,
+  "ok": true
+ }
+}
