@@ -218,3 +218,7 @@ to every page's HTML needs a weight trade first; shared CSS (13.9 / 20 KB) and s
 - [x] Content after the merged portfolio PRs: psych755 1.0.1 (225), MORNINGSTAR tests/licence/merge (227-228), RVL CLI (230), corpus v9.3 pin (231).
 - #area/content Corpus report and appendix tables still describe v9.2; rebuilding them for v9.3 needs the v9.3 audit outputs.
 - #area/weight Technical reports at 96% of budget (21,102 / 22,000); the inline SVG charts are 5.5 KB gz of the heaviest one.
+- [x] Excellence: font split and variable Inter (236-237), lazy search index (238), responsive lead images (239), 680 px / 18 px measure (240), long sentences on 23 pages (241-248).
+- #area/sentence Résumé: two Psychometric Digital Twin bullets over 35 words; regenerate the two-page PDF in the same run.
+- #area/weight Heavy first loads left: mapreduce-reloaded 420 KB (poster images; lossless WebP alone does not cross 150 KB), langtons-ant 258 KB (video poster/preload), neuron-atlas 151 KB (1 KB over).
+- #area/measure Eight pages have paragraphs under 45 characters a line (narrow cards/columns); check each before changing layout.

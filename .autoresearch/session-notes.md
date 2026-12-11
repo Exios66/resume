@@ -514,3 +514,21 @@ Learnings:
 - Superseded verify records (wrong selector/scope, pre-amend or pre-rewrite hashes) live in
   `.hillclimb-evidence/verify/superseded/` and are named in each run's evidence notes.
 - The NATD notes back-arrow wrap (backlog) no longer reproduces: notes 14-15 end "[Verified] ↩" on one line.
+- Runs 232-235 (11 Dec 2026): see the ledger table; excellence_gaps fell to 97 before run 236.
+- Runs 236-240, weight and measure. 236: one variable Inter file (Fontsource 5.3.1, wght 400-700) replaced the
+  static 400/600/700 files; `.entry-head strong` 650 -> 700 (650 always rendered as 700). 237:
+  `scripts/build/split-font.py` splits each family into a `-latin-core` file (ASCII, invisible, punctuation and a
+  per-family site set) and an `-extra` file with exact unicode-ranges; `tests/python/test_fonts.py` checks every
+  range equals its file's cmap and the OG templates match (fonttools and brotli pinned). Font bytes 105-126 KB ->
+  66-82 KB per page. 238: search index loads on intent (focus, hover, touch, filter change, `?q=`), not on
+  arrival; the filter stays enabled until a load fails. 239: `make-image-sizes.py` makes 720/1080/1440 WebP copies;
+  post-render adds srcset/sizes to the two big lead images (Neuron Atlas LCP max 3316 -> 1592 ms). 240: 680 px
+  column with 18 px body text at >=721 px (paragraphs over 80 characters a line 109 -> 0); stat values nowrap only
+  at >=721 px (nowrap everywhere overflowed phones).
+- Runs 241-248, sentences. Split every sentence over 35 words (excellence counts words after removing code,
+  katex, sup and footnote refs) on 23 pages, keeping the author's facts and wording. A sentence that starts with a
+  code chip merges into the one before it once code is removed; lead with words instead (LLM Personas). Keep
+  phrases tests pin (e.g. "451 tests passed in 54 of 56 files"). The scratch measure lives in
+  `long-measure.txt`; `sentences.cjs` lists every long sentence in the build. excellence_gaps 32 -> 13.
+- Left for the résumé: two bullets (Psychometric Digital Twin) over 35 words. The PDF is generated from
+  `docs/resume.html` by `scripts/build/make-resume-pdf.py` and must stay two pages; regenerate it in the same run.
