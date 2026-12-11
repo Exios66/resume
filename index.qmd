@@ -13,7 +13,7 @@ include-in-header:
 [Machine Learning • Data Science • AI Engineering & Safety]{.role}
 
 ::: {.lede}
-I build AI systems that know when they are unsure, from the dataset to the deployed service: document pipelines that route each document to the cheapest step that can handle it, transformers calibrated so their confidence means something, and evaluations that hold up when someone checks.
+I build AI systems that know when they are unsure, from the dataset to the deployed service. That means document pipelines that route each document to the cheapest step that can handle it, transformers calibrated so their confidence means something, and evaluations that hold up when someone checks.
 :::
 
 ::: {.contact}
