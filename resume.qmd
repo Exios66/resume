@@ -1,6 +1,6 @@
 ---
 pagetitle: "Résumé — Jack J. Burleson"
-description: "Résumé of Jack J. Burleson: M.S. candidate in Psychology: Data Science in Human Behavior at UW–Madison with experience in LLM pipelines, transformer fine-tuning, and behavioral ML."
+description: "Résumé of Jack J. Burleson, M.S. candidate at UW–Madison: LLM pipelines, transformer fine-tuning and behavioral machine learning."
 ---
 
 ::: {.page .resume-page}

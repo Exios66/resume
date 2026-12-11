@@ -1,6 +1,6 @@
 ---
 pagetitle: "Research — Jack J. Burleson"
-description: "Cognitive neuroscience research on chatbot truth, deception, and cognitive workload, plus EEG analysis, presented at the 2025 Midwestern Psychological Association conference."
+description: "Research on chatbot truth, deception and cognitive workload, with EEG analysis, presented at the 2025 Midwestern Psychological Association conference."
 ---
 
 ::: {.page}

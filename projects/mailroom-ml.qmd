@@ -1,6 +1,6 @@
 ---
 pagetitle: "Mailroom-ML — Jack J. Burleson"
-description: "A ModernBERT document classifier with calibrated confidence, a routing gate that decides which documents can skip an LLM, and a leak audit that caught a label leak in my own training data."
+description: "A ModernBERT document classifier with calibrated confidence, a gate that decides which documents can skip an LLM, and an audit that caught a label leak."
 image: https://exios66.github.io/resume/assets/og/mailroom-ml.png
 image-alt: "Mailroom-ML project motif"
 ---

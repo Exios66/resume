@@ -1,6 +1,6 @@
 ---
 pagetitle: "Telematics Risk Model — Jack J. Burleson"
-description: "A usage-based insurance pricing study: telematics and gradient boosting lift claim-frequency Gini from 0.28 to 0.74, telematics alone delivers 60% of that inside an explainable GLM an insurer could file, and the tiers are credibility-weighted, capped and fairness-tested."
+description: "Usage-based insurance pricing: telematics and gradient boosting lift claim-frequency Gini from 0.28 to 0.74; an explainable GLM keeps 60% of that gain."
 image: https://exios66.github.io/resume/assets/og/telematics-risk.png
 image-alt: "Telematics Risk Model project motif"
 ---
