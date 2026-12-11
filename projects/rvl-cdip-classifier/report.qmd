@@ -187,7 +187,7 @@ pip install -r requirements.txt
 cp .env.example .env   # add OPENROUTER_API_KEY
 python scripts/datasets/create_balanced_dataset.py
 python scripts/openrouter/estimate_openrouter_cost.py
-python src/openrouter_classifier.py
+python src/openrouter_classifier.py path/to/page.png   # classify one page image
 ```
 
 Slices are rebuilt with fixed seeds (default 42, other slices 1738, 2303 and 9413), so the same source reproduces the same images. Prompt text is versioned in `src/prompts.py`, and each experiment's final report, confusion matrix and manifest are committed under `reports/`. The model runs through a hosted API, so results are point-in-time. A provider-side change could shift them.
