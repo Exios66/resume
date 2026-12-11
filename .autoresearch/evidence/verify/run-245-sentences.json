@@ -1,0 +1,438 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-245-sentences",
+ "created": "2026-12-11T22:43:59.612Z",
+ "commit": "9cf2b5e5a253bbd6667fd3ccbdd38b35d17d0816",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1523",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-245-sentences",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "projects/mailroom-ml/report.html,projects/mailroom-reloaded.html,projects/mailroom-reloaded/report.html",
+  "--widths",
+  "1280",
+  "--themes",
+  "light",
+  "--measure",
+  "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)",
+  "--expect",
+  "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/mailroom-ml/report.html",
+   "projects/mailroom-reloaded.html",
+   "projects/mailroom-reloaded/report.html"
+  ],
+  "widths": [
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/f3cef8727aa1ca86e67f930e99d77a57eabdd888/docs",
+   "url": null,
+   "rev": "f3cef8727aa1ca86e67f930e99d77a57eabdd888",
+   "documents": {
+    "/resume/projects/mailroom-ml/report.html": "65eb6c36f1ac629809b0e0cc4d08f3f080c9d7e4303e9b50eddfb620c131bbd0",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5",
+    "/resume/styles.css?v=ffbdd0deb3": "ffbdd0deb346befe28acec5e0a8cc40b183d19ac6399ede1cacb8cb58c7497cd",
+    "/resume/assets/js/site.js?v=c7fc45a27c": "c7fc45a27c6830643268b9851abb6eef88bf5ff087e5c64f18be61828f9eb7be",
+    "/resume/projects/mailroom-reloaded.html": "7794270e7f93abf295e741a69192735f91d89b2d09bc954fc07d242edc0d09c9",
+    "/resume/projects/mailroom-reloaded/report.html": "2649aba2390ad08c0859dc01d3da4e1022052163661f475db0b404e49a584083"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/mailroom-ml/report.html": "e921c866aa78bec610fe2a53f3d4bdacea42b77bd6357852d2d01c2b029a767c",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=ffbdd0deb3": "ffbdd0deb346befe28acec5e0a8cc40b183d19ac6399ede1cacb8cb58c7497cd",
+    "/resume/assets/js/site.js?v=c7fc45a27c": "c7fc45a27c6830643268b9851abb6eef88bf5ff087e5c64f18be61828f9eb7be",
+    "/resume/projects/mailroom-reloaded.html": "ff3e4681b66b1ede614fa658eed14d1b118ff49ccbb7784cb276117610901976",
+    "/resume/projects/mailroom-reloaded/report.html": "1ec4ab619c09368775b68474f3de93342b3db36562f146db5e876b4044d631e5"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:45001/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)": {
+     "values": [
+      3
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+     "actual": 3,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-reloaded.html",
+   "url": "http://127.0.0.1:45001/resume/projects/mailroom-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)": {
+     "values": [
+      3
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+     "actual": 3,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-reloaded/report.html",
+   "url": "http://127.0.0.1:45001/resume/projects/mailroom-reloaded/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:33639/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-reloaded.html",
+   "url": "http://127.0.0.1:33639/resume/projects/mailroom-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-reloaded/report.html",
+   "url": "http://127.0.0.1:33639/resume/projects/mailroom-reloaded/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 3,
+  "expectations": 6,
+  "failed": 0,
+  "before_failed": 3,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

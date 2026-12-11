@@ -1,0 +1,315 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-244-sentences",
+ "created": "2026-12-11T22:35:48.418Z",
+ "commit": "f3cef8727aa1ca86e67f930e99d77a57eabdd888",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1523",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-244-sentences",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "projects/natd.html,projects/natd/report.html",
+  "--widths",
+  "1280",
+  "--themes",
+  "light",
+  "--measure",
+  "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)",
+  "--expect",
+  "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/natd.html",
+   "projects/natd/report.html"
+  ],
+  "widths": [
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/027c52d1e31ef72709c12a83ac1ff985d5bdf7de/docs",
+   "url": null,
+   "rev": "027c52d1e31ef72709c12a83ac1ff985d5bdf7de",
+   "documents": {
+    "/resume/projects/natd.html": "3c82cc00832eb2dad204f36c5a6b02c8daa3882641a0dba25410439663a5477d",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=ffbdd0deb3": "ffbdd0deb346befe28acec5e0a8cc40b183d19ac6399ede1cacb8cb58c7497cd",
+    "/resume/assets/js/site.js?v=c7fc45a27c": "c7fc45a27c6830643268b9851abb6eef88bf5ff087e5c64f18be61828f9eb7be",
+    "/resume/projects/natd/report.html": "ce581906c29f7b6533ac38a18c6d671d79101b0a230b498002ba8884b927d418"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/natd.html": "a561d593f0e642615481cd91cd73119bff2c91c019df7f17ea8c75e0eb779b99",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=ffbdd0deb3": "ffbdd0deb346befe28acec5e0a8cc40b183d19ac6399ede1cacb8cb58c7497cd",
+    "/resume/assets/js/site.js?v=c7fc45a27c": "c7fc45a27c6830643268b9851abb6eef88bf5ff087e5c64f18be61828f9eb7be",
+    "/resume/projects/natd/report.html": "99cc4b931c06231602077c3fc8138ae173a2a3a2001531d95fc9b28f0c9dfecb"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:40503/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:40503/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)": {
+     "values": [
+      4
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+     "actual": 4,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:36989/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:36989/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 2,
+  "expectations": 4,
+  "failed": 0,
+  "before_failed": 2,
+  "before_crashed": 0,
+  "ok": true
+ }
+}
