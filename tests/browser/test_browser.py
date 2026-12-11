@@ -359,7 +359,7 @@ def test_search_before_index_load_and_after_failure(site):
     try:
         page.goto(base + "search.html")
         search = page.get_by_label("Search this site")
-        expect(page.get_by_label("Page type", exact=True)).to_be_disabled()
+        expect(page.get_by_label("Page type", exact=True)).to_be_enabled()
         search.fill("M9c")
         search.press("Enter")
         assert not errors
@@ -368,6 +368,8 @@ def test_search_before_index_load_and_after_failure(site):
         expect(page.get_by_label("Page type", exact=True)).to_be_enabled()
 
         page.goto(base + "search.html")
+        search.focus()
+        page.wait_for_function("typeof window.rejectIndex === 'function'")
         page.evaluate("window.rejectIndex()")
         expect(page.get_by_label("Page type", exact=True)).to_be_disabled()
         expect(page.locator("#search-status")).to_have_text("Search is unavailable right now.")
@@ -377,6 +379,36 @@ def test_search_before_index_load_and_after_failure(site):
         expect(page.locator("#search-status")).to_have_text("Search is unavailable right now.")
     finally:
         page.close()
+
+
+@pytest.mark.parametrize("engine", ["chromium", "firefox", "webkit"])
+def test_search_index_loads_when_a_visitor_means_to_search(site, playwright, engine):
+    """The index, most of the search page's weight, waits for a query, focus, a pointer or a touch."""
+    _, base = site
+    browser = getattr(playwright, engine).launch()
+    try:
+        for start, touch, act in (
+            ("search.html", False, lambda page: page.get_by_label("Search this site").focus()),
+            ("search.html", False, lambda page: page.locator("form.site-search").hover()),
+            ("search.html", True, lambda page: page.get_by_label("Search this site").tap()),
+            ("search.html", False, lambda page: page.get_by_label("Page type", exact=True).select_option("report")),
+            ("search.html?q=calibration", False, None),
+        ):
+            page = browser.new_page(has_touch=touch)
+            requests = []
+            page.on("request", lambda r: requests.append(r.url) if r.url.endswith("search-index.json") else None)
+            page.goto(base + start)
+            page.wait_for_load_state("networkidle")
+            # The filter is usable before the index arrives.
+            expect(page.get_by_label("Page type", exact=True)).to_be_enabled()
+            if act:
+                assert requests == [], (engine, start, "loaded before intent")
+                act(page)
+            page.wait_for_function("performance.getEntriesByType('resource').some(r => r.name.endsWith('search-index.json'))")
+            assert len(requests) == 1, (engine, start, requests)
+            page.close()
+    finally:
+        browser.close()
 
 
 def test_mobile_report_charts_are_scrollable_by_keyboard(site):

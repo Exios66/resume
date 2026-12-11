@@ -484,18 +484,28 @@
         history.replaceState(null, "", url.pathname + url.search + url.hash);
       } catch (e) { /* Search still works when URL updates are unavailable. */ }
     }
+    var loading = null;
+    function load() {
+      if (!loading) loading = fetch("search-index.json").then(function (response) {
+        if (!response.ok) throw new Error("no index");
+        return response.json();
+      }).then(function (data) {
+        pages = data;
+        render(input.value);
+      }).catch(function () {
+        typeControl.disabled = true;
+        status.textContent = "Search is unavailable right now.";
+      });
+    }
     readLocation();
-    fetch("search-index.json").then(function (response) {
-      if (!response.ok) throw new Error("no index");
-      return response.json();
-    }).then(function (data) {
-      pages = data;
-      typeControl.disabled = false;
-      render(input.value);
-    }).catch(function () { status.textContent = "Search is unavailable right now."; });
-    input.addEventListener("input", function () { writeLocation(); render(input.value); });
-    typeControl.addEventListener("change", function () { writeLocation(); render(input.value); });
-    window.addEventListener("popstate", function () { readLocation(); render(input.value); });
+    typeControl.disabled = false;
+    if (input.value || doc.activeElement === input) load();
+    ["focusin", "pointerover", "touchstart"].forEach(function (type) {
+      input.form.addEventListener(type, load, { passive: true });
+    });
+    input.addEventListener("input", function () { load(); writeLocation(); render(input.value); });
+    typeControl.addEventListener("change", function () { load(); writeLocation(); render(input.value); });
+    window.addEventListener("popstate", function () { readLocation(); if (input.value) load(); render(input.value); });
     input.addEventListener("keydown", function (event) {
       if (event.key === "Escape") { input.value = ""; writeLocation(); render(""); }
     });
