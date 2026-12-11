@@ -39,14 +39,14 @@ A usage-based insurance (UBI) pricing study. It asks which drivers are likely to
 Every number on this page comes from the pipeline's run of 1 December 2026 (seed 20261130, 1,000 bootstrap resamples), as recorded in [`reports/results.json` at 249a2c4](https://github.com/Exios66/telematics-risk/blob/249a2c439b7205ac563af47755ab0e373f3d2a12/reports/results.json) and the [source README at the same commit](https://github.com/Exios66/telematics-risk/blob/249a2c439b7205ac563af47755ab0e373f3d2a12/README.md). The test set is 15,000 drivers held out from both training and the choice of tier cuts.
 
 ::: {.caveat}
-**Synthetic data.** The main dataset of 100,000 policies was generated to emulate a real Canadian UBI program, and it is more predictable than real claims, so the absolute Gini values are optimistic. A check on real fleet data (354 Irish drivers, 62 claims) does not reproduce its main effects: the claim-rate ratio per doubling is 1.21 for mileage and 0.98 for harsh braking in the fleet, against 1.88 and 1.27 in the synthetic data. Read the magnitudes as illustrative; the method and the pricing logic are what carry over.
+**Synthetic data.** The main dataset of 100,000 policies was generated to emulate a real Canadian UBI program, and it is more predictable than real claims, so the absolute Gini values are optimistic. A check on real fleet data (354 Irish drivers, 62 claims) does not reproduce its main effects. In the fleet the claim-rate ratio per doubling is 1.21 for mileage and 0.98 for harsh braking, against 1.88 and 1.27 in the synthetic data. Read the magnitudes as illustrative; the method and the pricing logic are what carry over.
 :::
 
 ## The problem
 
 An insurer running a UBI program needs two answers for each enrolled driver. How likely are they to file a claim next year? And how far should their telematics data move their price, relative to the age, territory, credit and claims-history factors that already set it?
 
-The first is a modelling question. The second is a pricing and product question, and it has constraints a leaderboard doesn't: the plan must be explainable factor by factor, revenue-neutral, stable for small segments, and defensible on contested factors such as sex and credit score.
+The first is a modelling question. The second is a pricing and product question, and it has constraints a leaderboard doesn't. The plan must be explainable factor by factor, revenue-neutral, stable for small segments, and defensible on contested factors such as sex and credit score.
 
 ## Approach
 
@@ -92,12 +92,12 @@ The plan an insurer would file tiers on the GLM's own telematics score instead: 
 
 Every model is refit without sex and credit score. Dropping both costs the traditional GLM 0.049 Gini (17% of its segmentation), but the telematics GLM only 0.018 (3.3%) and the boosted model 0.010 (1.4%). Without either factor, the GLM's actual-to-expected claims stay near 1 by sex: 0.98 for women and 1.05 for men.
 
-That is not the whole story. 23% of drivers change tier under the boosted model, and the telematics fields alone predict sex with an AUC of 0.67. Only 5% change GLM tier, but that is structural, not a sign of a fairer model: the GLM tier depends only on its telematics terms, while the boosted model's tier is a ratio to a traditional plan that itself changes when the factors are removed.
+That is not the whole story. 23% of drivers change tier under the boosted model, and the telematics fields alone predict sex with an AUC of 0.67. Only 5% change GLM tier, but that is structural, not a sign of a fairer model. The GLM tier depends only on its telematics terms, while the boosted model's tier is a ratio to a traditional plan that itself changes when the factors are removed.
 
 ## What I built
 
 - **A reproducible pipeline** in Python: checksum-verified downloads, schema validation, a stratified 70/15/15 split, the GLMs (statsmodels), the boosted model (LightGBM), Gamma severity models, bootstrap inference, TreeSHAP and partial-dependence explanations, tiers, credibility and fairness refits. One command reruns everything in about 20 minutes on four cores.
-- **Generated reporting.** The [interactive report](https://exios66.github.io/telematics-risk/), a one-page memo and a model card are all written from the run's results, so no number is copied by hand except in the README, whose headline figures a test checks against the run.
+- **Generated reporting.** The [interactive report](https://exios66.github.io/telematics-risk/), a one-page memo and a model card are all written from the run's results. No number is copied by hand except in the README, whose headline figures a test checks against the run.
 - **A rate-a-driver panel** on the interactive report that moves a driver's mileage, timing and harsh-event inputs through the filed GLM in the browser and shows the tier and premium they land in.
 - **Tests and CI.** pytest on a generated fixture with the dataset's schema, Playwright browser tests for the panel, and CircleCI running lint and the unit tests on Python 3.11 and 3.13.
 
