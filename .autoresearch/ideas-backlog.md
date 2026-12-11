@@ -190,8 +190,7 @@ to every page's HTML needs a weight trade first; shared CSS (13.9 / 20 KB) and s
   send the Speculation-Rules header; same weight trade as above. Safari/Firefox only prototyping prefetch.
 - #area/navigation On-this-page list marks the current section (#123): scroll-driven or observer-based
   aria-current on the TOC link; pairs with the existing reading bar.
-- #area/readability text-wrap: pretty on body prose (only the lede has it) to avoid one-word last lines in
-  paragraphs; check measure and translated pages.
+- [x] #area/readability text-wrap: pretty on body prose: run 226 (lone last words 12 -> 0 at 1280, 8 -> 0 at 375).
 - #area/motion Dead tokens: --motion-drift and --motion-ambient are unused (the hero constellation drift is no
   longer on the page); either remove them or bring back a hero motif with drift. Owner call.
 - Not applicable today: animated <details> (interpolate-size, ::details-content) and @starting-style popovers;
@@ -202,7 +201,7 @@ to every page's HTML needs a weight trade first; shared CSS (13.9 / 20 KB) and s
 - [x] Theme toggle circular reveal (run 216), feathered 48px edge (run 217, owner asked), choice saved at the click (run 219, fixes a run 216 race that run 218's gate caught).
 - [x] Footnote back-links 44px tap boxes, layout unchanged (run 220; target_pages 3 -> 1).
 - [waived] #area/touch Résumé contact chips stay 28px tall: owner kept the compact look (10 Dec). Do not raise again.
-- #area/readability NATD report notes 14-15 wrap their back arrow onto its own line at 1280 (pre-existing; the 40em notes cap).
+- [x] #area/readability NATD report notes 14-15 back arrow: no longer reproduces (11 Dec; arrows sit beside the last word at 375-1280).
 - #area/motion Return morph (case study -> card on Back) is no longer blocked on report weight (926 B gz headroom after run 215; it needs ~440 B per page).
 - #area/weight Scroll-driven reveals judged low value for now: same look, and no bytes saved while the observer fallback stays.
 
@@ -213,3 +212,9 @@ to every page's HTML needs a weight trade first; shared CSS (13.9 / 20 KB) and s
   past the reveal, Playwright stability retry scrolled the recording out of view). Test waits for the toggle to settle.
 - #area/navigation "On this page" rail (#123): at >=1280 the inline TOC floats into the right margin, sticky,
   with the current section marked (aria-current=location). CSS float + sticky, ~0 bytes per page; marking in site.js.
+
+## After runs 224-231 (11 Dec 2026)
+- [x] Weight: clipboard.js only on pages with a copy button (run 229).
+- [x] Content after the merged portfolio PRs: psych755 1.0.1 (225), MORNINGSTAR tests/licence/merge (227-228), RVL CLI (230), corpus v9.3 pin (231).
+- #area/content Corpus report and appendix tables still describe v9.2; rebuilding them for v9.3 needs the v9.3 audit outputs.
+- #area/weight Technical reports at 96% of budget (21,102 / 22,000); the inline SVG charts are 5.5 KB gz of the heaviest one.

@@ -1,0 +1,2414 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-226-lone-last-words-375",
+ "created": "2026-12-11T17:23:02.167Z",
+ "commit": "f4f1566865e4944ab95db03fc9d2f57c20db5151",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1523",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-226-lone-last-words-375",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "index.html,about.html,resume.html,research.html,writing/index.html,projects/natd/report.html,projects/rvl-cdip-classifier/report.html,projects/mailroom-ml/report.html,projects/llm-personas.html,projects/wave-laboratory.html",
+  "--widths",
+  "375",
+  "--themes",
+  "light,dark",
+  "--measure",
+  "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ",
+  "--expect",
+  "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2"
+ ],
+ "options": {
+  "pages": [
+   "index.html",
+   "about.html",
+   "resume.html",
+   "research.html",
+   "writing/index.html",
+   "projects/natd/report.html",
+   "projects/rvl-cdip-classifier/report.html",
+   "projects/mailroom-ml/report.html",
+   "projects/llm-personas.html",
+   "projects/wave-laboratory.html"
+  ],
+  "widths": [
+   375
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/0a302c233febbe4ded002a2c2d907561d645b927/docs",
+   "url": null,
+   "rev": "0a302c233febbe4ded002a2c2d907561d645b927",
+   "documents": {
+    "/resume/index.html": "6ff0d7e8ab426452e1495d3e848bb535175f397c88f551efb6077831ed0760e8",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=0a8e128225": "0a8e12822570a160a286a51e1238505c35cfa5f8005f87ca83f5f790f88b9014",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/assets/js/site.js?v=b2dc75a81e": "b2dc75a81ee9db30d34ccabe992c6cd21bde5343bb2fa0e8c2534aaaeb191143",
+    "/resume/about.html": "3b9703d78f0899ab6ef4367c9118076dfb81131d81be16220f95e14eeb966f86",
+    "/resume/resume.html": "8bbe73aaee0022991280f220204675ea8b76b815099e76c892878fcacbeda0e8",
+    "/resume/research.html": "6ce24f21035a4f08a026c0773778ab38fdff8a11d7e1b3fe83076fb1bea0d3bd",
+    "/resume/writing/index.html": "3876f591c8815bb148d92f4f72078c9cdcfbadf32a654835a14426682f7cf359",
+    "/resume/projects/natd/report.html": "d08628118c5337ded82eb0e58c39760870155afcd0ab42c7d979c286d92d4895",
+    "/resume/projects/rvl-cdip-classifier/report.html": "e12664c748d37034630f59755ada70ad8e673710a413a2fcdd063c2278a27ce5",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5",
+    "/resume/projects/mailroom-ml/report.html": "a84dfca500d20457dcd33e54e3e0685a4058b7d5ae4ef5f35034c01a68639489",
+    "/resume/projects/llm-personas.html": "738b515b0a6d7c4c7e7f6873d4a8014757f8b527206eacb4f5eec75d233410d2",
+    "/resume/projects/wave-laboratory.html": "b07d4432f7feae6b7e0af38b719d5d43744af52dab26f01113aa09a8cddde556"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/index.html": "819525856e148e67de5450d7a2ce6685494894a6795bfca649e25a9cc5ebfcc6",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=d9fdb085c5": "d9fdb085c55c1c65d795ef4d50a320efb4d2d564268b065806a64580d11cea67",
+    "/resume/assets/js/site.js?v=b2dc75a81e": "b2dc75a81ee9db30d34ccabe992c6cd21bde5343bb2fa0e8c2534aaaeb191143",
+    "/resume/about.html": "f98541dfa83f9a2999c606be2246acdb08beaaff0958bc363f39ea3a41a4804a",
+    "/resume/resume.html": "627022244127f0a80a95cb3f949ab52c66763af15705f64fc3a468ef8fdcc829",
+    "/resume/research.html": "a210ecb57b791d2c9c4f684e57054a5403034ff27adbb993180bf926e4050958",
+    "/resume/writing/index.html": "2cef21b00a3292f235c2d001b7412b20e43cb175cc82ea2d1db994a123ab415d",
+    "/resume/projects/natd/report.html": "e4e8043a829690e59d53c7fa396c171428630f812e31d89e3a562c44cd78fc63",
+    "/resume/projects/rvl-cdip-classifier/report.html": "d77315776682f3e28776ed208c41c655ae070899b844bdcf799622ec62bf3074",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5",
+    "/resume/projects/mailroom-ml/report.html": "4764867405c76813a4d88016e840c9483759e9c878f289cb02bab7068095347c",
+    "/resume/projects/llm-personas.html": "c8a9b848a843a6a6cf03aafdb9a14bcc9f880c42a7d98c746f2fb2a14259de9d",
+    "/resume/projects/wave-laboratory.html": "9fd96f7c0c548f7c0c988660aee2f97319795dd3c4e76f28398fccc4813b3903"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34137/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "about.html",
+   "url": "http://127.0.0.1:34137/resume/about.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      1
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:34137/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:34137/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "writing/index.html",
+   "url": "http://127.0.0.1:34137/resume/writing/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:34137/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      11
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      11
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 11,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:34137/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      6
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      6
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 6,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:34137/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      3
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      3
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 3,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/llm-personas.html",
+   "url": "http://127.0.0.1:34137/resume/projects/llm-personas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      4
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      4
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 4,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:34137/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      2
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 2,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34137/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "about.html",
+   "url": "http://127.0.0.1:34137/resume/about.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      1
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:34137/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:34137/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "writing/index.html",
+   "url": "http://127.0.0.1:34137/resume/writing/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:34137/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      11
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      11
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 11,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:34137/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      6
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      6
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 6,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:34137/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      3
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      3
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 3,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/llm-personas.html",
+   "url": "http://127.0.0.1:34137/resume/projects/llm-personas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      4
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      4
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 4,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:34137/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      2
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 2,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:42511/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "about.html",
+   "url": "http://127.0.0.1:42511/resume/about.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:42511/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:42511/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "writing/index.html",
+   "url": "http://127.0.0.1:42511/resume/writing/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:42511/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      2
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 2,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:42511/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      1
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:42511/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/llm-personas.html",
+   "url": "http://127.0.0.1:42511/resume/projects/llm-personas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:42511/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:42511/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "about.html",
+   "url": "http://127.0.0.1:42511/resume/about.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:42511/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:42511/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "writing/index.html",
+   "url": "http://127.0.0.1:42511/resume/writing/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:42511/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      2
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 2,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:42511/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      1
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:42511/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/llm-personas.html",
+   "url": "http://127.0.0.1:42511/resume/projects/llm-personas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:42511/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })() ": {
+     "values": [
+      0
+     ]
+    },
+    "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(() => {   const ps = [...document.querySelectorAll('main p, #quarto-content p, article p')]     .filter(p => !p.closest('table, figure, nav, header, footer, .lede, .chart, svg, .card'))     .filter(p => p.offsetParent && getComputedStyle(p).display !== 'none');   let n = 0;   for (const p of new Set(ps)) {     const tw = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);     const words = [];     for (let t; (t = tw.nextNode());) {       const re = /\\S+/g; let m;       while ((m = re.exec(t.data))) {         const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length);         const rects = r.getClientRects(); if (!rects.length) continue;         words.push(Math.round(rects[rects.length - 1].top));       }     }     if (words.length < 6) continue;     const lines = [...new Set(words)];     if (lines.length < 2) continue;     const last = words[words.length - 1];     if (words.filter(t => Math.abs(t - last) <= 2).length === 1) n++;   }   return n; })()  max <= 2",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 20,
+  "expectations": 20,
+  "failed": 0,
+  "before_failed": 8,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

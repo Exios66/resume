@@ -1,0 +1,313 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-225-version",
+ "created": "2026-12-11T17:13:44.225Z",
+ "commit": "96f0084e2e2479b8556758edfd9c0351a127da09",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1523",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-225-version",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "projects/index.html,projects/psychometric-digital-twin.html",
+  "--widths",
+  "1280",
+  "--themes",
+  "light",
+  "--measure",
+  "js:(document.querySelector('section#psychometric-digital-twin .tag.status')||document.querySelector('.tag.status')).textContent.trim()",
+  "--expect",
+  "js:(document.querySelector('section#psychometric-digital-twin .tag.status')||document.querySelector('.tag.status')).textContent.trim() all == Version 1.0.1"
+ ],
+ "options": {
+  "pages": [
+   "projects/index.html",
+   "projects/psychometric-digital-twin.html"
+  ],
+  "widths": [
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/60af0bb6cf0df55fa2acde737ae76dfa875cc3f6/docs",
+   "url": null,
+   "rev": "60af0bb6cf0df55fa2acde737ae76dfa875cc3f6",
+   "documents": {
+    "/resume/projects/index.html": "acf9c0511e29257680356e529f233edb1f209c76244838e3416c76e7f1301b8a",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=0a8e128225": "0a8e12822570a160a286a51e1238505c35cfa5f8005f87ca83f5f790f88b9014",
+    "/resume/assets/js/site.js?v=b2dc75a81e": "b2dc75a81ee9db30d34ccabe992c6cd21bde5343bb2fa0e8c2534aaaeb191143",
+    "/resume/projects/psychometric-digital-twin.html": "a30c4cbd8e4e5469fe992af14fb1e0ef52a935559a7aa560faf0f01a74b2d477"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/index.html": "a5ec4cea63af75863a321c24a3734e46ed1d9a20225df135af524492867a547a",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=0a8e128225": "0a8e12822570a160a286a51e1238505c35cfa5f8005f87ca83f5f790f88b9014",
+    "/resume/assets/js/site.js?v=b2dc75a81e": "b2dc75a81ee9db30d34ccabe992c6cd21bde5343bb2fa0e8c2534aaaeb191143",
+    "/resume/projects/psychometric-digital-twin.html": "eb9bdd9e2809ff16dcb54350b09b61521ca0089bc9a2e8cff744ba4cfe64e455"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:43045/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(document.querySelector('section#psychometric-digital-twin .tag.status')||document.querySelector('.tag.status')).textContent.trim()": {
+     "values": [
+      "Version 1.0.0"
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(document.querySelector('section#psychometric-digital-twin .tag.status')||document.querySelector('.tag.status')).textContent.trim() all == Version 1.0.1",
+     "actual": [
+      "Version 1.0.0"
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/psychometric-digital-twin.html",
+   "url": "http://127.0.0.1:43045/resume/projects/psychometric-digital-twin.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(document.querySelector('section#psychometric-digital-twin .tag.status')||document.querySelector('.tag.status')).textContent.trim()": {
+     "values": [
+      "Version 1.0.0"
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(document.querySelector('section#psychometric-digital-twin .tag.status')||document.querySelector('.tag.status')).textContent.trim() all == Version 1.0.1",
+     "actual": [
+      "Version 1.0.0"
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:38061/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(document.querySelector('section#psychometric-digital-twin .tag.status')||document.querySelector('.tag.status')).textContent.trim()": {
+     "values": [
+      "Version 1.0.1"
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(document.querySelector('section#psychometric-digital-twin .tag.status')||document.querySelector('.tag.status')).textContent.trim() all == Version 1.0.1",
+     "actual": [
+      "Version 1.0.1"
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/psychometric-digital-twin.html",
+   "url": "http://127.0.0.1:38061/resume/projects/psychometric-digital-twin.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(document.querySelector('section#psychometric-digital-twin .tag.status')||document.querySelector('.tag.status')).textContent.trim()": {
+     "values": [
+      "Version 1.0.1"
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(document.querySelector('section#psychometric-digital-twin .tag.status')||document.querySelector('.tag.status')).textContent.trim() all == Version 1.0.1",
+     "actual": [
+      "Version 1.0.1"
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 2,
+  "expectations": 2,
+  "failed": 0,
+  "before_failed": 2,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

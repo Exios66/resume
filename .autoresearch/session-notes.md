@@ -501,3 +501,16 @@ Learnings:
   is a three-part semver tag; manifest versions without a tag (AeroGlobe 1.0.0, Mailroom-ML 0.1.0) are not releases.
 - Run 207: Digital-Mailroom sorter cost comparison (sandbox PR 596). Then main (PR 180) merged in; main's Telematics
   page supersedes this branch's (telematics-risk 249a2c4 is newer than bb0f641). Merged build re-measured: 126.
+- Runs 224-231 (11 Dec 2026). Run 224 (text-wrap: pretty on `p`) failed checks only on the psych755 version gate;
+  it is ledgered as `a322494`, which became `b326e9b8` when its commits were re-authored to the noreply committer
+  (tree identical; the revert names `b326e9b8`). Run 225 shows psych755 1.0.1 and records v1.0.1 in
+  `tests/python/test_versions.py`; it was amended after a push, so `0a302c23` merges the pushed pre-amend
+  `58c92dd0` (same tree). Run 226 re-applied run 224 unchanged. Runs 227/228/230/231: facts after the merged
+  portfolio PRs (MORNINGSTAR 107 tests at 07e0851, MIT licence and merged hardening; RVL CLI takes an image;
+  corpus repository pins v9.3 and v9.3.1 exists unpinned). Run 229: clipboard.js and Quarto's copy setup dropped
+  on the 33 pages with no copy button (~0.8 KB gz HTML and a 3.2 KB gz request each).
+- The repo's SessionStart hook `.claude/hooks/git-identity.sh` resets local user.email to the owner's address on
+  each session start; the Stop hook wants the noreply committer. Check `git config user.email` before committing.
+- Superseded verify records (wrong selector/scope, pre-amend or pre-rewrite hashes) live in
+  `.hillclimb-evidence/verify/superseded/` and are named in each run's evidence notes.
+- The NATD notes back-arrow wrap (backlog) no longer reproduces: notes 14-15 end "[Verified] ↩" on one line.

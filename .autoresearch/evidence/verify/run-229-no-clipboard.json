@@ -1,0 +1,865 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-229-no-clipboard",
+ "created": "2026-12-11T18:04:14.514Z",
+ "commit": "4291fa953d2610c724701f678bd6af563d899408",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1523",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-229-no-clipboard",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "index.html,about.html,resume.html,projects/index.html,projects/natd.html,projects/natd/report.html,writing/index.html",
+  "--widths",
+  "375",
+  "--themes",
+  "light",
+  "--measure",
+  "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0)",
+  "--expect",
+  "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0) all == 0"
+ ],
+ "options": {
+  "pages": [
+   "index.html",
+   "about.html",
+   "resume.html",
+   "projects/index.html",
+   "projects/natd.html",
+   "projects/natd/report.html",
+   "writing/index.html"
+  ],
+  "widths": [
+   375
+  ],
+  "devices": [],
+  "themes": [
+   "light"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/5b35c117cba0933acc60631cebeb6311db6409d7/docs",
+   "url": null,
+   "rev": "5b35c117cba0933acc60631cebeb6311db6409d7",
+   "documents": {
+    "/resume/index.html": "819525856e148e67de5450d7a2ce6685494894a6795bfca649e25a9cc5ebfcc6",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=d9fdb085c5": "d9fdb085c55c1c65d795ef4d50a320efb4d2d564268b065806a64580d11cea67",
+    "/resume/assets/js/site.js?v=b2dc75a81e": "b2dc75a81ee9db30d34ccabe992c6cd21bde5343bb2fa0e8c2534aaaeb191143",
+    "/resume/about.html": "f98541dfa83f9a2999c606be2246acdb08beaaff0958bc363f39ea3a41a4804a",
+    "/resume/resume.html": "627022244127f0a80a95cb3f949ab52c66763af15705f64fc3a468ef8fdcc829",
+    "/resume/projects/index.html": "b99dd404cec8e63f63f0f07df634b956229dda01793b9aa07adabd25c275b474",
+    "/resume/projects/natd.html": "bdfa01d45105b6879ded467eb1beb06066c0c4c5185f2666b10521dc9e5f93ce",
+    "/resume/projects/natd/report.html": "e4e8043a829690e59d53c7fa396c171428630f812e31d89e3a562c44cd78fc63",
+    "/resume/writing/index.html": "2cef21b00a3292f235c2d001b7412b20e43cb175cc82ea2d1db994a123ab415d"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/index.html": "651eb0b73860fe452843d2fb83b162fac20ece2f17a0223be8fe70c19aa73fbf",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=d9fdb085c5": "d9fdb085c55c1c65d795ef4d50a320efb4d2d564268b065806a64580d11cea67",
+    "/resume/assets/js/site.js?v=b2dc75a81e": "b2dc75a81ee9db30d34ccabe992c6cd21bde5343bb2fa0e8c2534aaaeb191143",
+    "/resume/about.html": "9decb2d70edbd6436bd6ae6a7d75426848e9e98499c61b993071aced7da68c43",
+    "/resume/resume.html": "e396004c20e4aae75d8b00a366ad246681d22e97dd197c322e124177bdca2313",
+    "/resume/projects/index.html": "7572b39570914e8ec66f3a96a08dbdf6dedbd0c3962fc91e4aa6ce6766cac38b",
+    "/resume/projects/natd.html": "2c10fd4c3445f8d1d9cbf67f9c743176380fdb5a3b4b87c818a4cd5d0b2a122c",
+    "/resume/projects/natd/report.html": "9113388c4e628ed5c8aaa80bac4d84800385af8270fab3e6617716b3a9b72d23",
+    "/resume/writing/index.html": "22aa6e57761aa0d43cfd6a7a571496dbbe8f18e1b50ad0cd3ad54da3447cb788"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:35847/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0)": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0) all == 0",
+     "actual": [
+      2
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "about.html",
+   "url": "http://127.0.0.1:35847/resume/about.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0)": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0) all == 0",
+     "actual": [
+      2
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:35847/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0)": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0) all == 0",
+     "actual": [
+      2
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:35847/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0)": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0) all == 0",
+     "actual": [
+      2
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:35847/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0)": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0) all == 0",
+     "actual": [
+      2
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:35847/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0)": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0) all == 0",
+     "actual": [
+      2
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "writing/index.html",
+   "url": "http://127.0.0.1:35847/resume/writing/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0)": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0) all == 0",
+     "actual": [
+      2
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:36871/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "about.html",
+   "url": "http://127.0.0.1:36871/resume/about.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:36871/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:36871/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:36871/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:36871/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "writing/index.html",
+   "url": "http://127.0.0.1:36871/resume/writing/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e=>e.name.includes('clipboard')).length+(document.getElementById('quarto-html-after-body')?1:0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 7,
+  "expectations": 7,
+  "failed": 0,
+  "before_failed": 7,
+  "before_crashed": 0,
+  "ok": true
+ }
+}
