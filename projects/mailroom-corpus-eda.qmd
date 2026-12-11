@@ -55,10 +55,10 @@ The design rule that shaped the most work is label separation. The main configur
 
 - **Sources, with licences tracked.** Contracts from CUAD and SEC EDGAR exhibits, merger agreements from MAUD, corporate records from EDGAR filings, correspondence from a deduplicated Enron corpus, and insurance claims from four sources, which are all recorded as synthetic. I left out three candidate insurance samples because they carry a non-commercial licence.
 - **Identity and provenance.** Each row has a stable document id, derived from its source and filename and not from its row position, plus content hashes. A rebuild changes none of them. Each label also records how it was produced: a verified join, a model, a person, a heuristic, source-native, or synthetic.
-- **Fixing correspondence intent.** Many email rows had no intent label. I hydrated them by an exact match on a hash of the normalised body against a larger Enron corpus and against AESLC, ran a constrained model pass on the rest, and recorded which path produced each label. All 1,000 rows now have one of eight intents.
+- **Fixing correspondence intent.** Many email rows had no intent label. I hydrated them by an exact match on a hash of the normalised body against a larger Enron corpus and against AESLC. A constrained model pass labelled the rest, and each label records which path produced it. All 1,000 rows now have one of eight intents.
 - **Hardened export.** The exporter keeps metadata types uniform and handles the Unicode line separators that break JSON Lines readers. A byte-verify script compares a local export against what is on the Hub.
 - **An audit pipeline.** Integrity, composition, 30 static figures, 18 interactive figures, 17 tables, and a summary report, all rerunnable.
-- **Tests.** 1,114 tests cover identity, the integrity audit, ground-truth quality rules, fixtures and the revision builders. Re-run on 26 November 2026, 1,046 passed, 67 skipped because a sibling repository, local data or an opt-in live check was not present, and 1 failed in the labeling review portal; the [technical report](mailroom-corpus-eda/report.qmd#tests) has the details.
+- **Tests.** 1,114 tests cover identity, the integrity audit, ground-truth quality rules, fixtures and the revision builders. Re-run on 26 November 2026, 1,046 passed and 67 skipped because a sibling repository, local data or an opt-in live check was not present. One failed in the labeling review portal; the [technical report](mailroom-corpus-eda/report.qmd#tests) has the details.
 
 ## Results
 

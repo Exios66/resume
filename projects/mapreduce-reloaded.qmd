@@ -95,7 +95,7 @@ The diagram shows the core task and shuffle path only. It does not attempt to dr
 
 The chaos test runs word count while, at random moments, workers die, new ones join, workers stall for 50–250 ms and the coordinator restarts from its log. A run passes only if the output files and the counters equal single-machine mode. Each run's choices come from a seed, so a failure can be replayed.
 
-Its first runs failed on seed 7. The output held an extra `_temporary` directory: a reduce attempt that had already lost, to a backup copy or because its worker was declared dead, kept running and recreated the directory after the job had cleaned it up. Now the job creates that directory when it starts, and attempts never do. An attempt that runs after the job has finished fails and leaves nothing behind.
+Its first runs failed on seed 7. The output held an extra `_temporary` directory. A reduce attempt that had already lost, to a backup copy or because its worker was declared dead, kept running. It recreated the directory after the job had cleaned it up. Now the job creates that directory when it starts, and attempts never do. An attempt that runs after the job has finished fails and leaves nothing behind.
 
 The original test runs in one process, so a "dead" worker behaves like a machine cut off from the network, not one that lost power. The repository now also has a seeded `make chaos` driver for container kills, pauses and coordinator crashes in Compose. Dropped-packet fault injection remains out of scope.
 
@@ -166,7 +166,7 @@ E2 sorted 1 GiB with one worker limited to 0.2 CPU. Each setting is the median o
 | Backups on | 11.36 | 5 |
 :::
 
-Lower is faster. Backups make the job 37% faster, but it stays slower than with no straggler (7.83 s): a backup starts only when the map phase is nearly done, and the slow worker holds its tasks until then.
+Lower is faster. Backups make the job 37% faster, but it stays slower than with no straggler (7.83 s). A backup starts only when the map phase is nearly done, and the slow worker holds its tasks until then.
 
 :::
 
@@ -194,7 +194,7 @@ The [final report](https://github.com/Exios66/MapReduce-Reloaded/blob/6d93f33318
 
 ## What is planned
 
-The course scope is built. Python workers and full Go↔Python interoperability, coordinator high availability, skew handling, Parquet input and the other modern extensions stay on the roadmap as stretch work, along with a 10 GB run of the paper's full §5 experiment set.
+The course scope is built. Python workers and full Go↔Python interoperability, coordinator high availability, skew handling, Parquet input and the other modern extensions stay on the roadmap as stretch work. So does a 10 GB run of the paper's full §5 experiment set.
 
 ## What I'm learning
 

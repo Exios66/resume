@@ -24,7 +24,7 @@ For the versioned corpus reference and source-license context, see [Cite the dat
 
 ## Summary
 
-Mailroom-Corpus-EDA is the audit and publishing repository for the mailroom dataset, a corpus of 3,302 legal and insurance documents in five classes and 55 strata. The repository downloads the published dataset, checks its structure and provenance, measures its composition, draws 30 static and 18 interactive figures, audits correspondence intent coverage, and holds the helpers that build and publish new revisions to the Hugging Face Hub. This report describes the Hub tag `v9.2`. The repository has since moved its loader to the label-only `v9.3`, Hub revision `ccd040f6`, as its README at [186f321](https://github.com/Exios66/Mailroom-Corpus-EDA/tree/186f321) shows (checked 11 December 2026). The row set is unchanged at 3,302, but the tables below were not rebuilt for `v9.3`. The Hub also has a later `v9.3.1` tag that restores email headers in correspondence text. The repository does not pin it, so this report does not describe it.
+Mailroom-Corpus-EDA is the audit and publishing repository for the mailroom dataset, a corpus of 3,302 legal and insurance documents in five classes and 55 strata. The repository downloads the published dataset, checks its structure and provenance, and measures its composition. It draws 30 static and 18 interactive figures, audits correspondence intent coverage, and holds the helpers that build and publish new revisions to the Hugging Face Hub. This report describes the Hub tag `v9.2`. The repository has since moved its loader to the label-only `v9.3`, Hub revision `ccd040f6`, as its README at [186f321](https://github.com/Exios66/Mailroom-Corpus-EDA/tree/186f321) shows (checked 11 December 2026). The row set is unchanged at 3,302, but the tables below were not rebuilt for `v9.3`. The Hub also has a later `v9.3.1` tag that restores email headers in correspondence text. The repository does not pin it, so this report does not describe it.
 
 It is an evaluation and ingress-simulation corpus for the mailroom projects. It is not a training set, and the report says where that matters.
 
@@ -183,7 +183,7 @@ After the v9.1 change moved the MAUD count to the ground-truth side, the integri
 
 ## Tests
 
-I re-ran the suite on `main` at `aed8481` on 26 November 2026, with the pinned requirements: 1,114 tests, of which 1,046 passed, 67 skipped and 1 failed. The skips need a sibling checkout of the scoring repository (37), the local dataset snapshot that `run_all.py --phases P0` downloads (15), revision stages built locally (11), the opt-in live Hub check `MAILROOM_LIVE_HUB=1` (3) or recorded run files kept out of the checkout (1). The failure is in the labeling review portal: its save check rejects the test's fixture because the fixture lists a verified model that the target did not run.
+I re-ran the suite on `main` at `aed8481` on 26 November 2026, with the pinned requirements: 1,114 tests, of which 1,046 passed, 67 skipped and 1 failed. Of the skips, 37 need a sibling checkout of the scoring repository and 15 need the local dataset snapshot that `run_all.py --phases P0` downloads. The rest need revision stages built locally (11), the opt-in live Hub check `MAILROOM_LIVE_HUB=1` (3) or recorded run files kept out of the checkout (1). The failure is in the labeling review portal: its save check rejects the test's fixture because the fixture lists a verified model that the target did not run.
 
 ## Limitations
 

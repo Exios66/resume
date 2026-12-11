@@ -187,7 +187,7 @@ ul.task-list li input[type="checkbox"] {
 </figure>
 <h2 id="what-chaos-testing-found">What chaos testing found</h2>
 <p>The chaos test runs word count while, at random moments, workers die, new ones join, workers stall for 50–250 ms and the coordinator restarts from its log. A run passes only if the output files and the counters equal single-machine mode. Each run’s choices come from a seed, so a failure can be replayed.</p>
-<p>Its first runs failed on seed 7. The output held an extra <code translate="no">_temporary</code> directory: a reduce attempt that had already lost, to a backup copy or because its worker was declared dead, kept running and recreated the directory after the job had cleaned it up. Now the job creates that directory when it starts, and attempts never do. An attempt that runs after the job has finished fails and leaves nothing behind.</p>
+<p>Its first runs failed on seed 7. The output held an extra <code translate="no">_temporary</code> directory. A reduce attempt that had already lost, to a backup copy or because its worker was declared dead, kept running. It recreated the directory after the job had cleaned it up. Now the job creates that directory when it starts, and attempts never do. An attempt that runs after the job has finished fails and leaves nothing behind.</p>
 <p>The original test runs in one process, so a “dead” worker behaves like a machine cut off from the network, not one that lost power. The repository now also has a seeded <code translate="no">make chaos</code> driver for container kills, pauses and coordinator crashes in Compose. Dropped-packet fault injection remains out of scope.</p>
 <h2 id="evaluation-at-small-scale">Evaluation at small scale</h2>
 <p>The <a href="https://github.com/Exios66/MapReduce-Reloaded/blob/6d93f33318a4d9195114ed59d7ad1343ce7d2c55/docs/evaluation.md">evaluation⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> compares the paper’s mechanisms, not its absolute throughput: four one-CPU workers share one 4-vCPU, 8 GB VM and one disk, versus roughly 1,800 machines in the paper. Every number is the median of five runs on 1 GiB inputs, with each experiment’s settings taking turns within every repeat so drift on the VM falls on all of them alike. The one exception is the no-straggler backup check, which reports a mean difference and its interval over ten paired runs.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
@@ -362,7 +362,7 @@ ul.task-list li input[type="checkbox"] {
 </tbody>
 </table>
 <p class="chart-return"><a href="#chart-evidence-4-title" aria-label="Return to chart: With a slow worker: job time (seconds)">Return to chart</a></p>
-<p>Lower is faster. Backups make the job 37% faster, but it stays slower than with no straggler (7.83 s): a backup starts only when the map phase is nearly done, and the slow worker holds its tasks until then.</p>
+<p>Lower is faster. Backups make the job 37% faster, but it stays slower than with no straggler (7.83 s). A backup starts only when the map phase is nearly done, and the slow worker holds its tasks until then.</p>
 </div>
 <div id="mr-backup-uncertainty" class="mr-experiment">
 <h3 id="backups-without-an-injected-straggler">Backups without an injected straggler</h3>
@@ -393,7 +393,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <p>The <a href="https://github.com/Exios66/MapReduce-Reloaded/blob/6d93f33318a4d9195114ed59d7ad1343ce7d2c55/docs/report.md">final report⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> links the raw results, design decisions and reproduction steps.</p>
 <h2 id="what-is-planned">What is planned</h2>
-<p>The course scope is built. Python workers and full Go↔︎Python interoperability, coordinator high availability, skew handling, Parquet input and the other modern extensions stay on the roadmap as stretch work, along with a 10 GB run of the paper’s full §5 experiment set.</p>
+<p>The course scope is built. Python workers and full Go↔︎Python interoperability, coordinator high availability, skew handling, Parquet input and the other modern extensions stay on the roadmap as stretch work. So does a 10 GB run of the paper’s full §5 experiment set.</p>
 <h2 id="what-im-learning">What I’m learning</h2>
 <ul>
 <li>Build the oracle first. Once a simple version defines the right answer, every harder version is a test against it, not a judgement call.</li>
