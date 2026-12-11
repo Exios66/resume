@@ -290,6 +290,20 @@ class PostRenderTests(unittest.TestCase):
         half = after + head + show + timer_open + timer_close + close
         self.assertEqual(trim(half), half)
 
+    def test_inline_scripts_lose_whole_line_comments_only(self):
+        strip = POST["strip_inline_script_comments"]
+        page = ('<script>\n  // Apply the saved theme.\n  try { var t = "a//b"; } catch (e) {}  // trailing\n\n</script>\n'
+                '<script type="application/ld+json">\n{"//": "kept"}\n</script>\n'
+                '<script src="x.js" defer=""></script>\n'
+                '<script id="quarto-html-after-body" type="application/javascript">\n    // button target\n    run();\n</script>\n'
+                '<script>\n  // a note\n  const s = `line\n  // inside a template literal\n`;\n</script>')
+        self.assertEqual(strip(page),
+                         '<script>\n  try { var t = "a//b"; } catch (e) {}  // trailing\n</script>\n'
+                         '<script type="application/ld+json">\n{"//": "kept"}\n</script>\n'
+                         '<script src="x.js" defer=""></script>\n'
+                         '<script id="quarto-html-after-body" type="application/javascript">\n    run();\n</script>\n'
+                         '<script>\n  // a note\n  const s = `line\n  // inside a template literal\n`;\n</script>')
+
     def test_sprite_keeps_only_the_icons_a_page_uses(self):
         prune = POST["prune_sprite"]
         page = ('<a><svg class="icon"><use href="#i-mail"></use></svg></a>'

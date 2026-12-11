@@ -528,13 +528,33 @@ def trim_copy_setup(text):
     return edit_after_body(text, edit)
 
 
+# A page's inline classic script: no src, and either no type or a JavaScript type (not JSON-LD).
+INLINE_SCRIPT = re.compile(
+    r'(<script(?![^>]*\bsrc=)(?:\s+(?:id="[^"]*"|type="(?:text|application)/javascript"))*>)(.*?)(</script>)', re.S)
+
+
+def strip_inline_script_comments(text):
+    """Drop whole-line comments and blank lines from a page's inline scripts.
+
+    The partials keep their comments for maintainers; every page carried them. Only whole-line
+    comments go (as in site.js), so a "//" inside a string is never touched. A script with a
+    template literal is left as written, since a line inside one is text, not code.
+    """
+    def edit(match):
+        body = match.group(2)
+        if "`" in body or not body.strip():
+            return match.group(0)
+        return match.group(1) + "\n" + strip_comments(body, "js") + match.group(3)
+    return INLINE_SCRIPT.sub(edit, text)
+
+
 def drop_unused_tooltip_pages():
     """Drop the tooltip, tabset, highlighting, annotation, link-restore and copy code a page does not use."""
     for page in DOCS.rglob("*.html"):
         text = page.read_text(encoding="utf-8")
         fixed = drop_unused_highlighting(drop_unused_tabs(drop_unused_tooltips(text)))
         fixed = drop_inert_link_restore(drop_unused_annotations(fixed))
-        fixed = trim_copy_setup(drop_unused_clipboard(fixed))
+        fixed = strip_inline_script_comments(trim_copy_setup(drop_unused_clipboard(fixed)))
         if fixed != text:
             page.write_text(fixed, encoding="utf-8")
 

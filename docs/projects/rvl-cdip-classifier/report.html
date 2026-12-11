@@ -79,18 +79,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <meta name="twitter:image-width" content="1200">
 <meta name="twitter:image-height" content="630">
 <script>
-  // Apply the saved theme before first paint so there is no light/dark flash.
   try {
     var t = localStorage.getItem("theme");
     if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
   } catch (e) {}
-  // Motion styles apply only when the visitor has not asked for reduced motion.
-  // page-pending hides .page until site.js runs the once-per-navigation enter
-  // (skipped for hash deep-links so the target is never blank).
   try {
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       document.documentElement.classList.add("js-motion");
-      // Arriving from another page of this site, a view transition (styles.css) does the enter instead.
       var from = window.CSSViewTransitionRule && window.navigation && navigation.activation && navigation.activation.from;
       if (!location.hash && !from) document.documentElement.classList.add("page-pending");
     }
@@ -660,18 +655,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
-        if (clz.startsWith('code-annotation-')) {                     
+        if (clz.startsWith('code-annotation-')) {
           return true;
         }
       }
       return false;
     }
     const onCopySuccess = function(e) {
-      // button target
       const button = e.trigger;
-      // don't keep focus
       button.blur();
-      // flash "checked"
       button.classList.add('code-copy-button-checked');
       var currentTitle = button.getAttribute("title");
       button.setAttribute("title", "Copied!");
@@ -679,7 +671,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         button.setAttribute("title", currentTitle);
         button.classList.remove('code-copy-button-checked');
       }, 1000);
-      // clear code selection
       e.clearSelection();
     }
     const getTextToCopy = function(trigger) {
@@ -697,7 +688,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     });
     clipboard.on('success', onCopySuccess);
   });
-  </script>
+</script>
 
 
 
