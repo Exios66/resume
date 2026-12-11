@@ -498,13 +498,43 @@ def drop_unused_clipboard(text):
     return EMPTY_AFTER_BODY.sub("", CLIPBOARD_ASSET.sub("", without_setup), count=1)
 
 
+# Inside the copy setup: a Bootstrap tooltip that flashes "Copied!", in two parts, and a second
+# ClipboardJS for the embedded-source modal. The site loads no Bootstrap and renders no such modal.
+COPY_TOOLTIP_SHOW = re.compile(
+    r"[ \t]*let tooltip;\n[ \t]*if \(window\.bootstrap\) \{\n.*?tooltip\.show\(\); *\n[ \t]*\}\n", re.S)
+COPY_TOOLTIP_HIDE = re.compile(
+    r'[ \t]*if \(tooltip\) \{\n.*?button\.removeAttribute\("data-bs-placement"\);\n[ \t]*\}\n', re.S)
+COPY_MODAL = re.compile(
+    r"[ \t]*if \(window\.document\.getElementById\('quarto-embedded-source-code-modal'\)\) \{\n.*?"
+    r"clipboardModal\.on\('success', onCopySuccess\);\n[ \t]*\}\n", re.S)
+
+
+def trim_copy_setup(text):
+    """Remove the copy setup's Bootstrap tooltip and embedded-source modal branches a page cannot reach.
+
+    The tooltip needs window.bootstrap, so it stays on a page that loads Bootstrap; the modal
+    branch stays on a page that renders the embedded-source modal. The button still copies and
+    still shows its checked state and "Copied!" title for a second.
+    """
+    def edit(body):
+        if "site_libs/bootstrap/" not in text:
+            shown, n_show = COPY_TOOLTIP_SHOW.subn("", body, count=1)
+            hidden, n_hide = COPY_TOOLTIP_HIDE.subn("", shown, count=1)
+            if n_show == n_hide == 1:
+                body = hidden
+        if 'id="quarto-embedded-source-code-modal"' not in text:
+            body = COPY_MODAL.sub("", body, count=1)
+        return body
+    return edit_after_body(text, edit)
+
+
 def drop_unused_tooltip_pages():
     """Drop the tooltip, tabset, highlighting, annotation, link-restore and copy code a page does not use."""
     for page in DOCS.rglob("*.html"):
         text = page.read_text(encoding="utf-8")
         fixed = drop_unused_highlighting(drop_unused_tabs(drop_unused_tooltips(text)))
         fixed = drop_inert_link_restore(drop_unused_annotations(fixed))
-        fixed = drop_unused_clipboard(fixed)
+        fixed = trim_copy_setup(drop_unused_clipboard(fixed))
         if fixed != text:
             page.write_text(fixed, encoding="utf-8")
 

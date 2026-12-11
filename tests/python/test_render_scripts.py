@@ -259,6 +259,37 @@ class PostRenderTests(unittest.TestCase):
         page = tag + elsewhere + after + close
         self.assertEqual(drop(page), page)
 
+    def test_copy_setup_loses_the_tooltip_and_modal_branches_it_cannot_reach(self):
+        trim = POST["trim_copy_setup"]
+        head = ("    const onCopySuccess = function(e) {\n      const button = e.trigger;\n"
+                "      button.classList.add('code-copy-button-checked');\n")
+        show = ("      let tooltip;\n      if (window.bootstrap) {\n"
+                '        button.setAttribute("data-bs-toggle", "tooltip");\n'
+                "        tooltip = new bootstrap.Tooltip(button, {});\n        tooltip.show();    \n      }\n")
+        timer_open = "      setTimeout(function() {\n"
+        hide = ("        if (tooltip) {\n          tooltip.hide();\n"
+                '          button.removeAttribute("data-bs-placement");\n        }\n')
+        timer_close = ("        button.classList.remove('code-copy-button-checked');\n      }, 1000);\n    }\n"
+                       "    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {});\n"
+                       "    clipboard.on('success', onCopySuccess);\n")
+        modal = ("    if (window.document.getElementById('quarto-embedded-source-code-modal')) {\n"
+                 "      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {});\n"
+                 "      clipboardModal.on('success', onCopySuccess);\n    }\n")
+        after = ('<script id="quarto-html-after-body" type="application/javascript">\n'
+                 '  window.document.addEventListener("DOMContentLoaded", function (event) {\n')
+        close = "  });\n  </script>"
+        full = after + head + show + timer_open + hide + timer_close + modal + close
+        self.assertEqual(trim(full), after + head + timer_open + timer_close + close)
+        # A page that loads Bootstrap keeps the tooltip; one with the modal keeps that branch.
+        boot = '<script src="../site_libs/bootstrap/bootstrap.min.js"></script>\n' + full
+        self.assertEqual(trim(boot), boot.replace(modal, ""))
+        with_modal = '<div id="quarto-embedded-source-code-modal"></div>\n' + full
+        self.assertEqual(trim(with_modal), '<div id="quarto-embedded-source-code-modal"></div>\n'
+                         + after + head + timer_open + timer_close + modal + close)
+        # Half a tooltip is never removed: without the hide branch, the show branch stays too.
+        half = after + head + show + timer_open + timer_close + close
+        self.assertEqual(trim(half), half)
+
     def test_sprite_keeps_only_the_icons_a_page_uses(self):
         prune = POST["prune_sprite"]
         page = ('<a><svg class="icon"><use href="#i-mail"></use></svg></a>'
