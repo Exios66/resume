@@ -222,3 +222,6 @@ to every page's HTML needs a weight trade first; shared CSS (13.9 / 20 KB) and s
 - #area/sentence Résumé: two Psychometric Digital Twin bullets over 35 words; regenerate the two-page PDF in the same run.
 - #area/weight Heavy first loads left: mapreduce-reloaded 420 KB (poster images; lossless WebP alone does not cross 150 KB), langtons-ant 258 KB (video poster/preload), neuron-atlas 151 KB (1 KB over).
 - #area/measure Eight pages have paragraphs under 45 characters a line (narrow cards/columns); check each before changing layout.
+- #area/weight Quarto's base CSS (quarto-html-*.min.css, 3.5 KB gz on every page) holds layout rules the pages use; absorbing the needed ones into styles.css could drop the request. Cross-cutting: test figures, code wrapping and visually-hidden first.
+- #area/weight Owner call: Langton's Ant autoplays a 96 KB clip on load (240 KB first load). Options: keep, or autoplay only on Save-Data/large screens.
+- #area/weight Owner call: Newsreader opsz pinned would save ~18 KB on every page at the cost of optical sizing on headings.

@@ -532,3 +532,20 @@ Learnings:
   `long-measure.txt`; `sentences.cjs` lists every long sentence in the build. excellence_gaps 32 -> 13.
 - Left for the résumé: two bullets (Psychometric Digital Twin) over 35 words. The PDF is generated from
   `docs/resume.html` by `scripts/build/make-resume-pdf.py` and must stay two pages; regenerate it in the same run.
+- Run 249 also fixed the résumé PDF generator: Chromium prints variable fonts as Type 3 glyph drawings
+  (135 KB, uneven spacing in Poppler). `make-resume-pdf.py` now cuts static Inter (400/600/700) and Newsreader
+  (400/600, opsz 32) instances, resets font-variation-settings for print, and the PDF is 47 KB with TrueType
+  subsets; `test_resume_pdf.py` pins "no Type 3". Pin every axis (Newsreader has opsz as well as wght).
+- Segment 27 (audit fix): the excellence measure bucketed line-box centres into 6 px bins, so padded code chips
+  and superscripts counted as extra lines; it now groups boxes within half a line height. 12 -> 5 with no site
+  change. The remaining measure item is the LLM Personas ruling source note at 81 cpl (15.75 px muted text,
+  card padding matches the other boxes): judged acceptable, not tuned.
+- Run 251: MapReduce themed clip. Posters are WebP at 1360 px (the 680 px column at 2x). The dark take carries
+  data-poster and preload="none"; site.js gives it both only when it is on show (theme attribute observer and
+  prefers-color-scheme listener). Light keeps its poster for no-JS pages. 421 KB -> under 150 KB. Playwright's
+  WebKit (Linux, GStreamer) still fetches the hidden MP4 despite preload=none; unknown for real Safari.
+- Run 252: Langton's Ant poster JPEG 42 KB -> WebP 24 KB (judged keep, page 258 -> 240 KB).
+- Left for the owner: Langton's Ant stays heavy because its 96 KB clip autoplays when in view on load (deferring
+  it only to pass the bar would be gaming); Neuron Atlas is 152 KB (2 KB over; the lead image is already the
+  720w WebP the phone needs, and pinning Newsreader's opsz would save 18 KB a page but drops optical sizing the
+  design uses). Contact chips stay 28 px (waived).
