@@ -170,7 +170,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">LLM agent design</span><span class="seg"> <span class="sep">·</span> prompt architecture</span></span></span></span></p>
 <nav class="page-toc" aria-label="On this page"><p class="toc-label">On this page</p><ul><li><a href="#summary">Summary</a></li><li><a href="#system-and-data">System and data</a></li><li><a href="#iteration-history">Iteration history</a></li><li><a href="#results">Results</a></li><li><a href="#reproducibility">Reproducibility</a></li><li><a href="#engineering-quality">Engineering quality</a></li><li><a href="#limitations-and-next-steps">Limitations and next steps</a></li></ul></nav>
 <h2 id="summary">Summary</h2>
-<p><span translate="no">MORNINGSTAR</span> is a deliberative persona framework in the repository LLM_Personas. It runs decisions about architecture, implementation and debugging as courtroom proceedings: a triage step, a cast with fixed roles, arguments, a rule-bound vote and a written ruling. It is mostly prompt and persona markdown, about 54,000 lines, plus a Python layer of about 5,700 lines. The version is 0.0.4. The package metadata says “Internal use”, and the repository has no licence file, so it is not open source in the usual sense.</p>
+<p><span translate="no">MORNINGSTAR</span> is a deliberative persona framework in the repository LLM_Personas. It runs decisions about architecture, implementation and debugging as courtroom proceedings: a triage step, a cast with fixed roles, arguments, a rule-bound vote and a written ruling. It is mostly prompt and persona markdown, about 54,000 lines, plus a Python layer of about 5,700 lines. The version is 0.0.4. Since 07e0851 the repository has an MIT licence, and the package metadata names the same licence.</p>
 <p>One point matters more than the rest. The runner makes one model call that plays every seat. It is not a multi-model system. There is also no evaluation: no baseline and no comparison with a single prompt. This report describes the design and the evidence that it runs, and it publishes no quality claim.</p>
 <h2 id="system-and-data">System and data</h2>
 <h3 id="the-cast-and-the-rules">The cast and the rules</h3>
@@ -390,7 +390,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <p>The counts differ because parametrised tests expand at collection. At b731f9b and at 07e0851, the <code translate="no">main</code> commit after the merge, I ran the whole suite once on Linux, so each pass rate is from one run, not CI. The files cover the judicial log, override proof, watchdog, consensus, prompt assembler, runner, transcript viewers, court reporter and the portfolio export.</p>
 <h3 id="hardening-pass-at-b731f9b">Hardening pass at b731f9b</h3>
-<p>Before publishing the export, the repository was audited for latent bugs on a branch that is not yet merged into <code translate="no">main</code>. Each fix has a regression test. The fixes relevant to this report:</p>
+<p>Before publishing the export, the repository was audited for latent bugs on a branch that was later merged into <code translate="no">main</code> as 228d0d7. Each fix has a regression test. The fixes relevant to this report:</p>
 <ul>
 <li>The OpenRouter model list had six missing commas, which merged eleven model IDs into six. All eleven are now separate.</li>
 <li>The two F0 definitions now agree.</li>
@@ -416,8 +416,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>No evaluation.</strong> There is no baseline and no comparison with a plain prompt.</li>
 <li><strong>Self-reported metrics.</strong> The dashboard is maintained by the system it measures.</li>
 <li><strong>Overdue review.</strong> The F4+ specialist pilot review was due 2026-05-18. At b731f9b, <code translate="no">state/current.md</code> says it has not been held and moves it to 2026-12-18.</li>
-<li><strong>Fixes not on <code translate="no">main</code> yet.</strong> The model-list commas, the F0 definitions and the other hardening fixes are on an unmerged branch. On <code translate="no">main</code> at c5e0164, <code translate="no">litigation/models.py</code> still joins neighbouring strings into invalid model IDs.</li>
-<li><strong>Licence.</strong> There is no open-source licence.</li>
 <li><strong>Executive layer not wired in.</strong> The runner does not write to the judicial log.</li>
 <li><strong>Prompt compliance is unchecked.</strong> The runner does not parse the transcript to confirm the vote matches the tally or that all five ruling parts are present.</li>
 </ul>

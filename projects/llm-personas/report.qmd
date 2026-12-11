@@ -18,7 +18,7 @@ image-alt: "MORNINGSTAR project motif"
 
 ## Summary
 
-MORNINGSTAR is a deliberative persona framework in the repository LLM_Personas. It runs decisions about architecture, implementation and debugging as courtroom proceedings: a triage step, a cast with fixed roles, arguments, a rule-bound vote and a written ruling. It is mostly prompt and persona markdown, about 54,000 lines, plus a Python layer of about 5,700 lines. The version is 0.0.4. The package metadata says "Internal use", and the repository has no licence file, so it is not open source in the usual sense.
+MORNINGSTAR is a deliberative persona framework in the repository LLM_Personas. It runs decisions about architecture, implementation and debugging as courtroom proceedings: a triage step, a cast with fixed roles, arguments, a rule-bound vote and a written ruling. It is mostly prompt and persona markdown, about 54,000 lines, plus a Python layer of about 5,700 lines. The version is 0.0.4. Since 07e0851 the repository has an MIT licence, and the package metadata names the same licence.
 
 One point matters more than the rest. The runner makes one model call that plays every seat. It is not a multi-model system. There is also no evaluation: no baseline and no comparison with a single prompt. This report describes the design and the evidence that it runs, and it publishes no quality claim.
 
@@ -127,7 +127,7 @@ The counts differ because parametrised tests expand at collection. At b731f9b an
 
 ### Hardening pass at b731f9b
 
-Before publishing the export, the repository was audited for latent bugs on a branch that is not yet merged into `main`. Each fix has a regression test. The fixes relevant to this report:
+Before publishing the export, the repository was audited for latent bugs on a branch that was later merged into `main` as 228d0d7. Each fix has a regression test. The fixes relevant to this report:
 
 - The OpenRouter model list had six missing commas, which merged eleven model IDs into six. All eleven are now separate.
 - The two F0 definitions now agree.
@@ -158,8 +158,6 @@ A run needs a provider: a local Ollama or LM Studio server, or an OpenRouter key
 - **No evaluation.** There is no baseline and no comparison with a plain prompt.
 - **Self-reported metrics.** The dashboard is maintained by the system it measures.
 - **Overdue review.** The F4+ specialist pilot review was due 2026-05-18. At b731f9b, `state/current.md` says it has not been held and moves it to 2026-12-18.
-- **Fixes not on `main` yet.** The model-list commas, the F0 definitions and the other hardening fixes are on an unmerged branch. On `main` at c5e0164, `litigation/models.py` still joins neighbouring strings into invalid model IDs.
-- **Licence.** There is no open-source licence.
 - **Executive layer not wired in.** The runner does not write to the judicial log.
 - **Prompt compliance is unchecked.** The runner does not parse the transcript to confirm the vote matches the tally or that all five ruling parts are present.
 
