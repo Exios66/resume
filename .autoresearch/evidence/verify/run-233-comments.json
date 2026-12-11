@@ -1,0 +1,1775 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-233-comments",
+ "created": "2026-12-11T19:59:14.342Z",
+ "commit": "5ef2f007b899a42d0dd352d7ca782c5c2f340b5d",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1523",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-233-comments",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "index.html,about.html,projects/index.html,projects/natd.html,projects/rvl-cdip-classifier/report.html,projects/aeroglobe/appendix.html,writing/index.html",
+  "--widths",
+  "375",
+  "--themes",
+  "light,dark",
+  "--measure",
+  "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)",
+  "--expect",
+  "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "index.html",
+   "about.html",
+   "projects/index.html",
+   "projects/natd.html",
+   "projects/rvl-cdip-classifier/report.html",
+   "projects/aeroglobe/appendix.html",
+   "writing/index.html"
+  ],
+  "widths": [
+   375
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/0a391a534cb028fb74a33bbaa8afae4dc6cb2a70/docs",
+   "url": null,
+   "rev": "0a391a534cb028fb74a33bbaa8afae4dc6cb2a70",
+   "documents": {
+    "/resume/index.html": "651eb0b73860fe452843d2fb83b162fac20ece2f17a0223be8fe70c19aa73fbf",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=d9fdb085c5": "d9fdb085c55c1c65d795ef4d50a320efb4d2d564268b065806a64580d11cea67",
+    "/resume/assets/js/site.js?v=b2dc75a81e": "b2dc75a81ee9db30d34ccabe992c6cd21bde5343bb2fa0e8c2534aaaeb191143",
+    "/resume/about.html": "9decb2d70edbd6436bd6ae6a7d75426848e9e98499c61b993071aced7da68c43",
+    "/resume/projects/index.html": "7572b39570914e8ec66f3a96a08dbdf6dedbd0c3962fc91e4aa6ce6766cac38b",
+    "/resume/projects/natd.html": "2c10fd4c3445f8d1d9cbf67f9c743176380fdb5a3b4b87c818a4cd5d0b2a122c",
+    "/resume/projects/rvl-cdip-classifier/report.html": "63b8454e96dd93101ff6c7747743cc8b61bedbb8ee9aecfbd0921f0c7b80075c",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/projects/aeroglobe/appendix.html": "95ef5ede6ac61ee13cde14ba064a4bfde38c7b140c9d6f95924e9429e5c98b13",
+    "/resume/writing/index.html": "22aa6e57761aa0d43cfd6a7a571496dbbe8f18e1b50ad0cd3ad54da3447cb788"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/index.html": "b76e8d9d997d91144a8d2db3a8eaa911530f4a99f0748458d3a2f783834224b6",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=d9fdb085c5": "d9fdb085c55c1c65d795ef4d50a320efb4d2d564268b065806a64580d11cea67",
+    "/resume/assets/js/site.js?v=b2dc75a81e": "b2dc75a81ee9db30d34ccabe992c6cd21bde5343bb2fa0e8c2534aaaeb191143",
+    "/resume/about.html": "d3c271c3268eb6131a1cf6022f95311b9d0fc0adbf6ab14e5da67f0afccdd2ca",
+    "/resume/projects/index.html": "9074dbe84b245009469aab363405cb54dda4c11ef8f6cf44e52507b1a59c3494",
+    "/resume/projects/natd.html": "5068d58a71e3c15c4084ad97417acd80b56164b6da2c003f29a6aeac176a08b9",
+    "/resume/projects/rvl-cdip-classifier/report.html": "48b2cadb8c1204d313f28c09f9ace723f265fb53333afba6db42a79429e6684e",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/projects/aeroglobe/appendix.html": "17496cecd04dd5b3615022489e60877f47630f92aa379863624598a8d21ca6e1",
+    "/resume/writing/index.html": "bf0da216aae93120c0725c6af0b307778c1173fb2790647b65e39b4fe743d226"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34359/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      10
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      10
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "about.html",
+   "url": "http://127.0.0.1:34359/resume/about.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      5
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      5
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:34359/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      10
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      10
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:34359/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      5
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      5
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:34359/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      9
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      9
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/aeroglobe/appendix.html",
+   "url": "http://127.0.0.1:34359/resume/projects/aeroglobe/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      9
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      9
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "writing/index.html",
+   "url": "http://127.0.0.1:34359/resume/writing/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      10
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      10
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:34359/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      10
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      10
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "about.html",
+   "url": "http://127.0.0.1:34359/resume/about.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      5
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      5
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:34359/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      10
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      10
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:34359/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      5
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      5
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:34359/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      9
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      9
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/aeroglobe/appendix.html",
+   "url": "http://127.0.0.1:34359/resume/projects/aeroglobe/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      9
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      9
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "writing/index.html",
+   "url": "http://127.0.0.1:34359/resume/writing/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      10
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      10
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:33727/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "about.html",
+   "url": "http://127.0.0.1:33727/resume/about.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:33727/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:33727/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:33727/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/aeroglobe/appendix.html",
+   "url": "http://127.0.0.1:33727/resume/projects/aeroglobe/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "writing/index.html",
+   "url": "http://127.0.0.1:33727/resume/writing/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:33727/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "about.html",
+   "url": "http://127.0.0.1:33727/resume/about.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:33727/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:33727/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:33727/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/aeroglobe/appendix.html",
+   "url": "http://127.0.0.1:33727/resume/projects/aeroglobe/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "writing/index.html",
+   "url": "http://127.0.0.1:33727/resume/writing/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('script:not([src]):not([type=\"application/ld+json\"])')].reduce((n,s)=>n+s.textContent.split('\\n').filter(l=>/^\\s*\\/\\//.test(l)).length,0) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 14,
+  "expectations": 28,
+  "failed": 0,
+  "before_failed": 14,
+  "before_crashed": 0,
+  "ok": true
+ }
+}
