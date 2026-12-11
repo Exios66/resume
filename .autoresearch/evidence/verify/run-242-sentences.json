@@ -1,0 +1,323 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-242-sentences",
+ "created": "2026-12-11T22:19:39.085Z",
+ "commit": "0b4ca6390ebc9026edc0ece861bf38284a44581f",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1523",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-242-sentences",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "projects/wave-laboratory.html,projects/wave-laboratory/report.html",
+  "--widths",
+  "1280",
+  "--themes",
+  "light",
+  "--measure",
+  "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)",
+  "--expect",
+  "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/wave-laboratory.html",
+   "projects/wave-laboratory/report.html"
+  ],
+  "widths": [
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/06b12dc12e54825b3339a49bf01ace366d12bf40/docs",
+   "url": null,
+   "rev": "06b12dc12e54825b3339a49bf01ace366d12bf40",
+   "documents": {
+    "/resume/projects/wave-laboratory.html": "4da195992a71ccd3d834bda68bb2082f5b65e6acc75909d30845dcb4c44905bd",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=ffbdd0deb3": "ffbdd0deb346befe28acec5e0a8cc40b183d19ac6399ede1cacb8cb58c7497cd",
+    "/resume/assets/js/site.js?v=c7fc45a27c": "c7fc45a27c6830643268b9851abb6eef88bf5ff087e5c64f18be61828f9eb7be",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5",
+    "/resume/projects/wave-laboratory/report.html": "3e404d0eb6acd7e3acf9158e854849311c22726fe54814f1aec6e910f59d7b3e",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/wave-laboratory.html": "7bc9815731489b79978fcd0956e3f13e5f1da8690ea66a4648b3baffb6a2d7ed",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=ffbdd0deb3": "ffbdd0deb346befe28acec5e0a8cc40b183d19ac6399ede1cacb8cb58c7497cd",
+    "/resume/assets/js/site.js?v=c7fc45a27c": "c7fc45a27c6830643268b9851abb6eef88bf5ff087e5c64f18be61828f9eb7be",
+    "/resume/projects/wave-laboratory/report.html": "8a9a7bb11419a8ea1b6109c323b07204652899ae4f86c6e98f9392a1ca206bb1",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:40391/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)": {
+     "values": [
+      5
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+     "actual": 5,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/wave-laboratory/report.html",
+   "url": "http://127.0.0.1:40391/resume/projects/wave-laboratory/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)": {
+     "values": [
+      3
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+     "actual": 3,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:32875/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/wave-laboratory/report.html",
+   "url": "http://127.0.0.1:32875/resume/projects/wave-laboratory/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 2,
+  "expectations": 4,
+  "failed": 0,
+  "before_failed": 2,
+  "before_crashed": 0,
+  "ok": true
+ }
+}
