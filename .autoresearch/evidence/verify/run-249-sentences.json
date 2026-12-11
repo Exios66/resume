@@ -1,0 +1,313 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-249-sentences",
+ "created": "2026-12-11T23:22:50.370Z",
+ "commit": "bc7c5c5cddda995eb098dd74f223e0d3db5aa99a",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1523",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-249-sentences",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "resume.html",
+  "--widths",
+  "375,1280",
+  "--themes",
+  "light",
+  "--measure",
+  "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)",
+  "--expect",
+  "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "resume.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/34a219c7b5bbd2375aa49fab2c97f580c0b52ee8/docs",
+   "url": null,
+   "rev": "34a219c7b5bbd2375aa49fab2c97f580c0b52ee8",
+   "documents": {
+    "/resume/resume.html": "3050a8fa8eaa20f343eb05dcd3e0ee6426d2289828a21b2eb0f62e3498cc7aea",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=ffbdd0deb3": "ffbdd0deb346befe28acec5e0a8cc40b183d19ac6399ede1cacb8cb58c7497cd",
+    "/resume/assets/js/site.js?v=c7fc45a27c": "c7fc45a27c6830643268b9851abb6eef88bf5ff087e5c64f18be61828f9eb7be"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/resume.html": "907974a1cd735c5f269907b54754d4949c43117787c0fdff5d27e91067101d8d",
+    "/resume/styles.css?v=ffbdd0deb3": "ffbdd0deb346befe28acec5e0a8cc40b183d19ac6399ede1cacb8cb58c7497cd",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/assets/js/site.js?v=c7fc45a27c": "c7fc45a27c6830643268b9851abb6eef88bf5ff087e5c64f18be61828f9eb7be"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:36611/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:36611/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+     "actual": 2,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:36621/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:36621/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('main p, main li')].filter(el=>el.getClientRects().length&&!el.querySelector('p, li')&&!el.closest('table, nav, figure, .card, .stats, .chart, .footnotes, #refs, .references, .csl-bib-body, pre, .project-nav')).map(el=>{const c=el.cloneNode(true);for(const x of c.querySelectorAll('code, pre, .katex, sup, .footnote-ref'))x.remove();return c.textContent.replace(/\\s+/g,' ').trim().split(/(?<=[.!?])\\s+(?=[\"“(A-Z0-9])/).filter(s=>s.split(' ').filter(Boolean).length>35).length}).reduce((a,b)=>a+b,0) sum == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 2,
+  "expectations": 4,
+  "failed": 0,
+  "before_failed": 2,
+  "before_crashed": 0,
+  "ok": true
+ }
+}
