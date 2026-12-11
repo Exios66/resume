@@ -380,9 +380,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td role="cell" data-label="Test functions by grep">85 <code translate="no">def test_</code> in 17 files</td>
 <td role="cell" data-label="Run">Full suite, Python 3.13 with pytest and PyYAML</td>
 </tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Commit">07e0851</td>
+<td role="cell" data-label="pytest">107 collected, 107 passed</td>
+<td role="cell" data-label="Test functions by grep">102 <code translate="no">def test_</code> in 17 files</td>
+<td role="cell" data-label="Run">Full suite, Python 3.13 with pytest and PyYAML</td>
+</tr>
 </tbody>
 </table>
-<p>The counts differ because parametrised tests expand at collection. At b731f9b I ran the whole suite once on Linux, so the pass rate is from one run, not CI. The files cover the judicial log, override proof, watchdog, consensus, prompt assembler, runner, transcript viewers, court reporter and the portfolio export.</p>
+<p>The counts differ because parametrised tests expand at collection. At b731f9b and at 07e0851, the <code translate="no">main</code> commit after the merge, I ran the whole suite once on Linux, so each pass rate is from one run, not CI. The files cover the judicial log, override proof, watchdog, consensus, prompt assembler, runner, transcript viewers, court reporter and the portfolio export.</p>
 <h3 id="hardening-pass-at-b731f9b">Hardening pass at b731f9b</h3>
 <p>Before publishing the export, the repository was audited for latent bugs on a branch that is not yet merged into <code translate="no">main</code>. Each fix has a regression test. The fixes relevant to this report:</p>
 <ul>

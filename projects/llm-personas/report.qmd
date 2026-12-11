@@ -121,8 +121,9 @@ The fourth split vote is the 6-0-1 ruling on open-weight model export controls, 
 | --- | --- | --- | --- |
 | c5e0164 | 62 collected | 59 `def test_` in 13 files | Collection only |
 | b731f9b | 90 collected, 90 passed | 85 `def test_` in 17 files | Full suite, Python 3.13 with pytest and PyYAML |
+| 07e0851 | 107 collected, 107 passed | 102 `def test_` in 17 files | Full suite, Python 3.13 with pytest and PyYAML |
 
-The counts differ because parametrised tests expand at collection. At b731f9b I ran the whole suite once on Linux, so the pass rate is from one run, not CI. The files cover the judicial log, override proof, watchdog, consensus, prompt assembler, runner, transcript viewers, court reporter and the portfolio export.
+The counts differ because parametrised tests expand at collection. At b731f9b and at 07e0851, the `main` commit after the merge, I ran the whole suite once on Linux, so each pass rate is from one run, not CI. The files cover the judicial log, override proof, watchdog, consensus, prompt assembler, runner, transcript viewers, court reporter and the portfolio export.
 
 ### Hardening pass at b731f9b
 

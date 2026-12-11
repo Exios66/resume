@@ -31,7 +31,7 @@ The repository is called LLM_Personas. MORNINGSTAR is the name of the court insi
 [27]{.stat-value} [expert domains (25 can also be seated as specialists; 2 are advisory only)]{.stat-label}
 :::
 ::: {.stat}
-[90]{.stat-value} [pytest tests for the Python layer, all passing when I ran them at commit b731f9b]{.stat-label}
+[107]{.stat-value} [pytest tests for the Python layer, all passing when I ran them at commit 07e0851]{.stat-label}
 :::
 :::
 
