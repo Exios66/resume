@@ -57,6 +57,18 @@ function contrast(a, b) {
 /** True when text of this size and weight needs only the large-text ratio. */
 function isLarge(px, weight) { return px >= 24 || (weight >= 700 && px >= 18.66); }
 
+/**
+ * Rendered lines from the vertical centres of a paragraph's line boxes. Boxes on one line (the text and any
+ * padded code chip or superscript) sit within half a line height of each other. Rounding centres into fixed
+ * 6 px buckets split such boxes across a bucket edge and counted lines a reader cannot see.
+ */
+function lineCount(centres, lineHeight) {
+  const ys = centres.slice().sort((a, b) => a - b);
+  let lines = 0, start = -Infinity;
+  for (const y of ys) if (y - start > lineHeight / 2) { lines++; start = y; }
+  return lines;
+}
+
 /** Characters per line outside the bar; lines counts the paragraph's rendered lines. */
 function offMeasure(chars, lines) {
   if (lines < 2 || chars < BAR.measureMin) return false;
@@ -87,7 +99,7 @@ function snippetIssues(html) {
   return out;
 }
 
-module.exports = { BAR, PARTS, luminance, contrast, isLarge, offMeasure, longSentences, snippetIssues };
+module.exports = { BAR, PARTS, luminance, contrast, isLarge, lineCount, offMeasure, longSentences, snippetIssues };
 
 function allPages() {
   const out = [];
@@ -188,7 +200,12 @@ function inspect({ bar, mobile, desktop }) {
       const text = el.textContent.replace(/\s+/g, ' ').trim();
       if (text.length >= bar.measureMin) {
         const range = document.createRange(); range.selectNodeContents(el);
-        const lines = new Set([...range.getClientRects()].filter(q => q.width > 1).map(q => Math.round((q.top + q.height / 2) / 6))).size;
+        // Same rule as lineCount() above (this function runs in the page, so it carries its own copy).
+        const style = getComputedStyle(el);
+        const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2;
+        const ys = [...range.getClientRects()].filter(q => q.width > 1).map(q => q.top + q.height / 2).sort((a, b) => a - b);
+        let lines = 0, start = -Infinity;
+        for (const y of ys) if (y - start > lineHeight / 2) { lines++; start = y; }
         const cpl = text.length / Math.max(1, lines);
         if (lines > 1 && (cpl < bar.measure[0] || cpl > bar.measure[1])) out.measure.push(`${sig(el)} ${Math.round(cpl)} cpl`);
       }

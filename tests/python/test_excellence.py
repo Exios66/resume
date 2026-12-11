@@ -42,6 +42,16 @@ def test_measure_bar_is_45_to_80_characters_for_long_paragraphs_only():
     assert call("x.offMeasure(159, 3)") is False      # under the 160-character floor
 
 
+def test_line_count_groups_boxes_on_one_line():
+    # Three lines of 29.7 px; a padded code chip on line one sits 1 px off the text and straddles the old
+    # 6 px bucket edge (14.9 -> 2, 15.9 -> 3), and a superscript on line two sits 5 px high.
+    assert call("x.lineCount([14.9, 15.9, 44.6, 39.6, 74.3], 29.7)") == 3
+    assert call("x.lineCount([10], 20)") == 1
+    assert call("x.lineCount([], 20)") == 0
+    # Lines a full line height apart stay separate.
+    assert call("x.lineCount([10, 30, 50, 70], 20)") == 4
+
+
 def test_long_sentences_split_on_sentence_ends_only():
     long = " ".join(["word"] * 36) + "."
     assert len(call(f"x.longSentences({json.dumps(long + ' Short one.')})")) == 1
