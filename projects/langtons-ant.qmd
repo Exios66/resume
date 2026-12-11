@@ -90,7 +90,7 @@ The same change in motion, from the repository's own demo recording:
 
 ```{=html}
 <figure class="clip">
-<video controls loop muted playsinline preload="metadata" data-autoplay width="800" height="450" poster="../assets/media/langtons-ant-highway.jpg" aria-label="Screen recording of the classic ant from step 6,236 to 13,302 in the dark theme. A gold cloud of cells grows irregularly on a navy canvas, then a straight diagonal road extends from it toward the top left, the top bar gains a highway badge reading 9,900, and the run pauses itself.">
+<video controls loop muted playsinline preload="metadata" data-autoplay width="800" height="450" poster="../assets/media/langtons-ant-highway.webp" aria-label="Screen recording of the classic ant from step 6,236 to 13,302 in the dark theme. A gold cloud of cells grows irregularly on a navy canvas, then a straight diagonal road extends from it toward the top left, the top bar gains a highway badge reading 9,900, and the run pauses itself.">
 <source src="../assets/media/langtons-ant-highway.mp4" type="video/mp4">
 </video>
 <figcaption>The classic ant from step 6,236 to 13,302, recorded from the live simulator for the repository's README. The cloud grows until the highway starts, the detector's badge appears with its estimate of 9,900, and the run pauses itself. Converted from the README's 3.4 MB GIF (<code>public/demo.gif</code> at commit 726a29a) to a 98 KB video.</figcaption>
