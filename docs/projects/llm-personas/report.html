@@ -293,7 +293,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <p>I found no call from <code translate="no">litigation/run.py</code> into this package. The executive layer is a library with tests, not yet a step in the runner.</p>
 <h3 id="web-interface">Web interface</h3>
-<p><code translate="no">index.html</code> is a live UI. It stores an OpenRouter key in the browser’s <code translate="no">localStorage</code>, which is convenient and exposes the key to anything running on that page. <code translate="no">backend/server.js</code> is an Express proxy that keeps the key in a server environment variable instead. The two are alternatives, and the trade-off is real.</p>
+<p><code translate="no">index.html</code> is a live UI. It stores an OpenRouter key in the browser’s <code translate="no">localStorage</code>, which is convenient and exposes the key to anything running on that page. The Express proxy in <code translate="no">backend/server.js</code> keeps the key in a server environment variable instead. The two are alternatives, and the trade-off is real.</p>
 <h2 id="iteration-history">Iteration history</h2>
 <p>The changelog runs from 2026-02-15 to 2026-07-25. The changelog and metrics file are my evidence; I did not use commit history, because the clone I read has a single commit.</p>
 <div class="timeline">
@@ -308,7 +308,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>There are no benchmark or quality results. The evidence is the record the system produced and the Python tests.</p>
 <h3 id="what-the-project-reports-about-itself">What the project reports about itself</h3>
 <p><code translate="no">state/metrics.md</code> says 13 deliberations, 12 decisions, 8 unanimous and 3 split, with 0 tie-breakers and 0 deadlocks. Its vote categories add up to 11 rather than 12, so the file is not consistent with itself.</p>
-<p>A later export, <a href="https://github.com/Exios66/LLM_Personas/blob/b731f9b/portfolio/data/morningstar.json"><code translate="no">portfolio/data/morningstar.json</code>⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> at b731f9b, recounts the record from the transcripts. <code translate="no">scripts/build_portfolio_data.py</code> joins each entry in the precedent index to the transcript with the same case number and keeps the vote table that reproduces the recorded tally. All 12 voted rulings pass that check. I ran the script’s <code translate="no">--check</code> mode at b731f9b, and it reported the committed export as current.</p>
+<p>A later export, <a href="https://github.com/Exios66/LLM_Personas/blob/b731f9b/portfolio/data/morningstar.json"><code translate="no">portfolio/data/morningstar.json</code>⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> at b731f9b, recounts the record from the transcripts. The build script, <code translate="no">scripts/build_portfolio_data.py</code>, joins each entry in the precedent index to the transcript with the same case number and keeps the vote table that reproduces the recorded tally. All 12 voted rulings pass that check. I ran the script’s <code translate="no">--check</code> mode at b731f9b, and it reported the committed export as current.</p>
 <table class="caption-top">
 <thead>
 <tr class="header">

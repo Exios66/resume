@@ -81,7 +81,7 @@ I found no call from `litigation/run.py` into this package. The executive layer 
 
 ### Web interface
 
-`index.html` is a live UI. It stores an OpenRouter key in the browser's `localStorage`, which is convenient and exposes the key to anything running on that page. `backend/server.js` is an Express proxy that keeps the key in a server environment variable instead. The two are alternatives, and the trade-off is real.
+`index.html` is a live UI. It stores an OpenRouter key in the browser's `localStorage`, which is convenient and exposes the key to anything running on that page. The Express proxy in `backend/server.js` keeps the key in a server environment variable instead. The two are alternatives, and the trade-off is real.
 
 ## Iteration history
 
@@ -102,7 +102,7 @@ There are no benchmark or quality results. The evidence is the record the system
 
 `state/metrics.md` says 13 deliberations, 12 decisions, 8 unanimous and 3 split, with 0 tie-breakers and 0 deadlocks. Its vote categories add up to 11 rather than 12, so the file is not consistent with itself.
 
-A later export, [`portfolio/data/morningstar.json`](https://github.com/Exios66/LLM_Personas/blob/b731f9b/portfolio/data/morningstar.json) at b731f9b, recounts the record from the transcripts. `scripts/build_portfolio_data.py` joins each entry in the precedent index to the transcript with the same case number and keeps the vote table that reproduces the recorded tally. All 12 voted rulings pass that check. I ran the script's `--check` mode at b731f9b, and it reported the committed export as current.
+A later export, [`portfolio/data/morningstar.json`](https://github.com/Exios66/LLM_Personas/blob/b731f9b/portfolio/data/morningstar.json) at b731f9b, recounts the record from the transcripts. The build script, `scripts/build_portfolio_data.py`, joins each entry in the precedent index to the transcript with the same case number and keeps the vote table that reproduces the recorded tally. All 12 voted rulings pass that check. I ran the script's `--check` mode at b731f9b, and it reported the committed export as current.
 
 | Measure | Metrics file | Export |
 | --- | ---: | ---: |
