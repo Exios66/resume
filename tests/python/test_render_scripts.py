@@ -304,6 +304,28 @@ class PostRenderTests(unittest.TestCase):
                          '<script id="quarto-html-after-body" type="application/javascript">\n    run();\n</script>\n'
                          '<script>\n  // a note\n  const s = `line\n  // inside a template literal\n`;\n</script>')
 
+    def test_figures_with_smaller_copies_get_a_srcset_and_keep_the_original(self):
+        sized = POST["add_image_sizes"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "lab" / "figures").mkdir(parents=True)
+            for name in ("shot.720w.webp", "shot.1080w.webp", "shot.jpg", "other.jpg"):
+                (root / "lab" / "figures" / name).write_bytes(b"x")
+            page = root / "lab.html"
+            linked = ('<a class="fig-zoom" href="lab/figures/shot.jpg" title="Open full size">'
+                      '<img src="lab/figures/shot.jpg" class="fig" loading="eager" width="1200" height="750"></a>')
+            out = sized(linked, page)
+            self.assertIn('href="lab/figures/shot.jpg"', out)
+            self.assertIn('<img src="lab/figures/shot.jpg" srcset="lab/figures/shot.720w.webp 720w, '
+                          'lab/figures/shot.1080w.webp 1080w, lab/figures/shot.jpg 1200w" sizes="', out)
+            self.assertEqual(sized(out, page), out)
+            for unchanged in ('<img src="lab/figures/other.jpg" class="fig" width="900">',
+                              '<img src="lab/figures/shot.jpg" class="cover" width="1200">',
+                              '<img src="https://example.org/shot.jpg" class="fig">'):
+                self.assertEqual(sized(unchanged, page), unchanged)
+            narrow = '<img src="lab/figures/shot.jpg" class="fig" width="1080">'
+            self.assertNotIn("shot.jpg 1080w", sized(narrow, page))
+
     def test_sprite_keeps_only_the_icons_a_page_uses(self):
         prune = POST["prune_sprite"]
         page = ('<a><svg class="icon"><use href="#i-mail"></use></svg></a>'

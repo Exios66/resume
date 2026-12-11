@@ -309,6 +309,45 @@ def link_raster_figures(text):
         lambda m: f'<a class="fig-zoom" href="{m.group(1)}" title="Open full size">{m.group(0)}</a>', text)
 
 
+SIZED_FIGURE = re.compile(r'<img\b(?=[^>]*\bclass="(?:[^"]*\s)?fig(?:\s[^"]*)?")(?![^>]*\bsrcset=)[^>]*\bsrc="([^"]+\.(?:jpe?g|png))"[^>]*>')
+SIZE_COPY = re.compile(r"\.(\d+)w\.webp$")
+# The text column: 20 px of padding a side up to a 720 px screen, 24 px up to 768 px, then 720 px.
+COLUMN_SIZES = "(max-width: 720px) calc(100vw - 40px), (max-width: 768px) calc(100vw - 48px), 720px"
+
+
+def add_image_sizes(text, page):
+    """Give a raster figure with smaller copies (scripts/build/make-image-sizes.py) a srcset.
+
+    src and the "Open full size" link keep the original, which also joins the srcset at
+    its own width (the img's width attribute), so wide screens still get every pixel.
+    """
+    def sized(match):
+        tag, src = match.group(0), match.group(1)
+        if "://" in src or src.startswith("/"):
+            return tag
+        original = page.parent / src
+        copies = sorted((int(SIZE_COPY.search(p.name).group(1)), p.name)
+                        for p in original.parent.glob(f"{original.stem}.*w.webp") if SIZE_COPY.search(p.name))
+        if not copies:
+            return tag
+        folder = src.rsplit("/", 1)[0] + "/" if "/" in src else ""
+        candidates = [f"{folder}{name} {width}w" for width, name in copies]
+        own = re.search(r'\bwidth="(\d+)"', tag)
+        if own and int(own.group(1)) > copies[-1][0]:
+            candidates.append(f"{src} {own.group(1)}w")
+        return tag.replace(f'src="{src}"', f'src="{src}" srcset="{", ".join(candidates)}" sizes="{COLUMN_SIZES}"', 1)
+    return SIZED_FIGURE.sub(sized, text)
+
+
+def add_image_size_pages():
+    """Apply add_image_sizes to every rendered page."""
+    for page in DOCS.rglob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        fixed = add_image_sizes(text, page)
+        if fixed != text:
+            page.write_text(fixed, encoding="utf-8")
+
+
 def link_raster_figure_pages():
     """Apply link_raster_figures to every rendered page."""
     for page in DOCS.rglob("*.html"):
@@ -679,6 +718,7 @@ def main():
     harden_diagram_pages()
     seat_footnote_pages()
     link_raster_figure_pages()
+    add_image_size_pages()
     prune_sprite_pages()
     drop_empty_highlight_pages()
     drop_unused_tooltip_pages()

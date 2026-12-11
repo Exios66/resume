@@ -10,6 +10,8 @@ project:
     - "!.autoresearch/**"
   resources:
     - assets/**
+    # Smaller copies of wide figures for their srcset (scripts/build/make-image-sizes.py).
+    - "projects/**/*w.webp"
     - "!node_modules/**"
     - "!.venv/**"
     - "!.autoresearch-tools/**"

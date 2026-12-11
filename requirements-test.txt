@@ -5,8 +5,10 @@
 #              pins the Node playwright package that setup installs for the audit
 #   pypdf      résumé PDF page-count and text checks
 #   fonttools  font split script and its unicode-range test (brotli reads and writes WOFF2)
+#   pillow     smaller WebP copies of wide figures (scripts/build/make-image-sizes.py)
 pytest==9.2.0
 playwright==1.64.1
 pypdf==7.0.0
 fonttools==4.69.1
 brotli==1.2.1
+pillow==13.0.0
