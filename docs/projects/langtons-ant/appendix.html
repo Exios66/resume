@@ -371,7 +371,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <h2 id="determinism-checks">Determinism checks</h2>
 <p>From a blank grid, 11,000 steps of the classic ant hash to the committed value <code translate="no">6219b3fb</code> (FNV-1a). The same test passes on the Linux re-run, so it does not depend on the machine.</p>
-<p>The colony tests check that a scenario and seed replay identically and that another seed differs, that ants forage and deliver food, that ants stay in bounds and out of walls in every scenario, and that rival colonies fight and raise soldiers. The colony simulation uses floating-point trigonometry, so these replays hold within one JavaScript engine, not across engines.</p>
+<p>The colony tests check that a scenario and seed replay identically and that another seed differs, and that ants forage and deliver food. They also check that ants stay in bounds and out of walls in every scenario, and that rival colonies fight and raise soldiers. The colony simulation uses floating-point trigonometry, so these replays hold within one JavaScript engine, not across engines.</p>
 <h2 id="reproduce">Reproduce</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre translate="no" class="sourceCode sh code-with-copy"><code translate="no" class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> ci</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> test            <span class="co"># 108 unit tests in 11 files</span></span>

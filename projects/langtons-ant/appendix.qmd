@@ -69,7 +69,7 @@ Each scenario builds the same map for every seed; the seed drives only the ants.
 
 From a blank grid, 11,000 steps of the classic ant hash to the committed value `6219b3fb` (FNV-1a). The same test passes on the Linux re-run, so it does not depend on the machine.
 
-The colony tests check that a scenario and seed replay identically and that another seed differs, that ants forage and deliver food, that ants stay in bounds and out of walls in every scenario, and that rival colonies fight and raise soldiers. The colony simulation uses floating-point trigonometry, so these replays hold within one JavaScript engine, not across engines.
+The colony tests check that a scenario and seed replay identically and that another seed differs, and that ants forage and deliver food. They also check that ants stay in bounds and out of walls in every scenario, and that rival colonies fight and raise soldiers. The colony simulation uses floating-point trigonometry, so these replays hold within one JavaScript engine, not across engines.
 
 ## Reproduce
 
