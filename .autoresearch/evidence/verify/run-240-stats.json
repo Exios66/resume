@@ -1,0 +1,981 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-240-stats",
+ "created": "2026-12-11T22:04:13.764Z",
+ "commit": "0cfd600b7388f07f93d7945b08bb6b673191ee57",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1523",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-240-stats",
+  "--pages",
+  "projects/rvl-cdip-classifier.html,projects/mailroom-ml.html,projects/neuron-atlas.html,projects/llm-personas.html",
+  "--widths",
+  "320,375,768,1280",
+  "--themes",
+  "light",
+  "--measure",
+  "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight))))",
+  "--measure",
+  "overflow",
+  "--expect",
+  "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight)))) max <= 1",
+  "--expect",
+  "overflow max == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/rvl-cdip-classifier.html",
+   "projects/mailroom-ml.html",
+   "projects/neuron-atlas.html",
+   "projects/llm-personas.html"
+  ],
+  "widths": [
+   320,
+   375,
+   768,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/rvl-cdip-classifier.html": "5a9e1f17b1835de845915bce59b2cc72b458d8356f6ee5f816e71513a7bf98d6",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=ffbdd0deb3": "ffbdd0deb346befe28acec5e0a8cc40b183d19ac6399ede1cacb8cb58c7497cd",
+    "/resume/assets/js/site.js?v=c7fc45a27c": "c7fc45a27c6830643268b9851abb6eef88bf5ff087e5c64f18be61828f9eb7be",
+    "/resume/projects/mailroom-ml.html": "c35a7a68d3e00a5297b972035c70f97aa547df32a8df1ac42297ffbed2bfbfda",
+    "/resume/projects/neuron-atlas.html": "5c1efddf1d60157eee9089bddfb4f4baf21c3c13d386f08b2cf030f03bddf5c0",
+    "/resume/projects/llm-personas.html": "5af6fe33763b8c2ddfd1dae106dbaa50416e5703c46cd3e3946ccf54181a3020"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:35609/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight))))": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight)))) max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:35609/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight))))": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight)))) max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:35609/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight))))": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight)))) max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/llm-personas.html",
+   "url": "http://127.0.0.1:35609/resume/projects/llm-personas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight))))": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight)))) max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:35609/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight))))": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight)))) max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:35609/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight))))": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight)))) max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:35609/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight))))": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight)))) max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/llm-personas.html",
+   "url": "http://127.0.0.1:35609/resume/projects/llm-personas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight))))": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight)))) max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "768",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:35609/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight))))": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight)))) max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "768",
+   "theme": "light",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:35609/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight))))": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight)))) max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "768",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:35609/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight))))": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight)))) max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "768",
+   "theme": "light",
+   "page": "projects/llm-personas.html",
+   "url": "http://127.0.0.1:35609/resume/projects/llm-personas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight))))": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight)))) max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:35609/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight))))": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight)))) max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:35609/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight))))": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight)))) max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:35609/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight))))": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight)))) max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/llm-personas.html",
+   "url": "http://127.0.0.1:35609/resume/projects/llm-personas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight))))": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:Math.max(0,...[...document.querySelectorAll('.stat-value')].map(v=>Math.round(v.getBoundingClientRect().height/parseFloat(getComputedStyle(v).lineHeight)))) max <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 16,
+  "expectations": 32,
+  "failed": 0,
+  "ok": true
+ }
+}
