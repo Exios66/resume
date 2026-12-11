@@ -121,8 +121,10 @@ def project_card_html(slug: str) -> str:
     return f"""<!doctype html>
 <meta charset="utf-8">
 <style>
-  @font-face {{ font-family: "Inter"; font-weight: 400 700; src: url("{(ROOT / 'assets/fonts/inter-latin-wght-normal.woff2').as_uri()}") format("woff2"); }}
-  @font-face {{ font-family: "Newsreader"; font-weight: 400 600; font-style: normal; src: url("{(ROOT / 'assets/fonts/newsreader-latin-opsz-normal.woff2').as_uri()}") format("woff2"); }}
+  @font-face {{ font-family: "Inter"; font-weight: 400 700; font-style: normal; src: url("{(ROOT / 'assets/fonts/inter-latin-core.woff2').as_uri()}") format("woff2"); unicode-range: U+0000, U+0020-007E, U+00A0, U+00A2, U+00A7, U+00A9, U+00B0, U+00B2-00B3, U+00B7, U+00D6-00D7, U+00E1, U+00E7, U+00E9, U+00F7, U+00FC, U+0131, U+2002, U+2009, U+200B, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2212, U+FEFF; }}
+  @font-face {{ font-family: "Inter"; font-weight: 400 700; font-style: normal; src: url("{(ROOT / 'assets/fonts/inter-latin-extra.woff2').as_uri()}") format("woff2"); unicode-range: U+00A1, U+00A3-00A6, U+00A8, U+00AA-00AC, U+00AE-00AF, U+00B1, U+00B4-00B6, U+00B8-00D5, U+00D8-00E0, U+00E2-00E6, U+00E8, U+00EA-00F6, U+00F8-00FB, U+00FD-00FF, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+201A, U+201E, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193; }}
+  @font-face {{ font-family: "Newsreader"; font-weight: 400 600; font-style: normal; src: url("{(ROOT / 'assets/fonts/newsreader-latin-core.woff2').as_uri()}") format("woff2"); unicode-range: U+0020-007E, U+00A0, U+00B7, U+00D7, U+00E9, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026, U+2212; }}
+  @font-face {{ font-family: "Newsreader"; font-weight: 400 600; font-style: normal; src: url("{(ROOT / 'assets/fonts/newsreader-latin-extra.woff2').as_uri()}") format("woff2"); unicode-range: U+00A1-00B6, U+00B8-00D6, U+00D8-00E8, U+00EA-00FF, U+0131, U+0152-0153, U+02BC, U+02C6, U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+201A, U+201E, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2215; }}
   * {{ box-sizing: border-box; margin: 0; }}
   body {{ width: 1200px; height: 630px; background: #0d1316; font-family: "Inter", sans-serif; color: #e6edef; }}
   .card {{
