@@ -1,0 +1,2896 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-234-snippets",
+ "created": "2026-12-11T20:14:06.293Z",
+ "commit": "b54202f9b4e6eb4673d0211cc83b536cddf0f7a4",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1523",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-234-snippets",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "index.html,projects/aeroglobe.html,projects/degen-llms.html,projects/digital-mailroom.html,projects/index.html,projects/langtons-ant.html,projects/llm-personas.html,projects/llm-personas/report.html,projects/mailroom-corpus-eda.html,projects/mailroom-corpus-eda/report.html,projects/mailroom-ml.html,projects/mailroom-ml/report.html,projects/mailroom-reloaded.html,projects/mailroom-reloaded/report.html,projects/natd.html,projects/natd/appendix.html,projects/natd/report.html,projects/neuron-atlas.html,projects/psychometric-digital-twin.html,projects/psychometric-digital-twin/report.html,projects/rvl-cdip-classifier.html,projects/telematics-risk.html,research.html,resume.html,writing/index.html",
+  "--widths",
+  "1280",
+  "--themes",
+  "light",
+  "--measure",
+  "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)",
+  "--expect",
+  "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true"
+ ],
+ "options": {
+  "pages": [
+   "index.html",
+   "projects/aeroglobe.html",
+   "projects/degen-llms.html",
+   "projects/digital-mailroom.html",
+   "projects/index.html",
+   "projects/langtons-ant.html",
+   "projects/llm-personas.html",
+   "projects/llm-personas/report.html",
+   "projects/mailroom-corpus-eda.html",
+   "projects/mailroom-corpus-eda/report.html",
+   "projects/mailroom-ml.html",
+   "projects/mailroom-ml/report.html",
+   "projects/mailroom-reloaded.html",
+   "projects/mailroom-reloaded/report.html",
+   "projects/natd.html",
+   "projects/natd/appendix.html",
+   "projects/natd/report.html",
+   "projects/neuron-atlas.html",
+   "projects/psychometric-digital-twin.html",
+   "projects/psychometric-digital-twin/report.html",
+   "projects/rvl-cdip-classifier.html",
+   "projects/telematics-risk.html",
+   "research.html",
+   "resume.html",
+   "writing/index.html"
+  ],
+  "widths": [
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/26c5e0e7e9759d870529d4ab987edfc8ffdc2df0/docs",
+   "url": null,
+   "rev": "26c5e0e7e9759d870529d4ab987edfc8ffdc2df0",
+   "documents": {
+    "/resume/index.html": "b76e8d9d997d91144a8d2db3a8eaa911530f4a99f0748458d3a2f783834224b6",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=d9fdb085c5": "d9fdb085c55c1c65d795ef4d50a320efb4d2d564268b065806a64580d11cea67",
+    "/resume/assets/js/site.js?v=b2dc75a81e": "b2dc75a81ee9db30d34ccabe992c6cd21bde5343bb2fa0e8c2534aaaeb191143",
+    "/resume/projects/aeroglobe.html": "b01b35b03f7e6ee189884afa84ad74a34d34fda2f5087524f1b01a73ff476876",
+    "/resume/projects/degen-llms.html": "da21ec3c9dcfd7f49534908205cbb1c144c9d3a03e80ba75006adb9f50c51eb3",
+    "/resume/projects/digital-mailroom.html": "0639dffacb5d91d27cd3a767732df58e5fcbb57c3b5002dab8203f9958c6719c",
+    "/resume/projects/index.html": "9074dbe84b245009469aab363405cb54dda4c11ef8f6cf44e52507b1a59c3494",
+    "/resume/projects/langtons-ant.html": "2d6b9bdc0c66327f34d2af41bc81d1f2814a4d3051fa7ab837dc5c1ae7969c5a",
+    "/resume/projects/llm-personas.html": "219065a81861385ca0555c44904fd9331b41052d9d0f48eb8f9c394159ce2a9b",
+    "/resume/projects/llm-personas/report.html": "5b2c4b6f9b35c8aa719506bc67fe58e4edf27e3f7b2f994ab6a4a6a7ebfa3579",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/projects/mailroom-corpus-eda.html": "87a3db3b93ad21e72e4eb787823b18f9ebf31c0c75c947db46a96f985fa31b1d",
+    "/resume/projects/mailroom-corpus-eda/report.html": "3001a26821f90d8af57d8d4430f4485839eb34370a43dbd0f11cf09ea1633445",
+    "/resume/projects/mailroom-ml.html": "c5085f99856ed703a1f5a5419bf76332fd1d92078d5af6ebcb3983026ad802ae",
+    "/resume/projects/mailroom-ml/report.html": "18437f38e745d394d3998c237c1b700ece783b557443d5cd1088be81f7ec2636",
+    "/resume/projects/mailroom-reloaded.html": "fb8e68c0379356c4a768333a703b20028486d0d3576c7efda24f803979252f4a",
+    "/resume/projects/mailroom-reloaded/report.html": "21059fcdb3d6dbc7a95bb3d6b81bf22cea8567fc5bb4c3f5a807721f44260eb5",
+    "/resume/projects/natd.html": "5068d58a71e3c15c4084ad97417acd80b56164b6da2c003f29a6aeac176a08b9",
+    "/resume/projects/natd/appendix.html": "8853cecf149c87b64d63b3ba12bd470782f2d5069ed4d9aeb7dd88963f70ad01",
+    "/resume/projects/natd/report.html": "6d11c43122924ee616560ac7cb6824279e1e8627cc3febda9fa60abf6f005a48",
+    "/resume/projects/neuron-atlas.html": "ddeb74c8058131cd1585919e304c96ce17f26b93494b1685e2ac01b61af538e4",
+    "/resume/projects/psychometric-digital-twin.html": "578e8452b16ef571be500f0108ce8606ffec3e1a961427a0e308efd7d0b90de6",
+    "/resume/projects/psychometric-digital-twin/report.html": "66f10dfede93f1fca568991110addee9d2aa7fd29dec5eddfa13ec9cb75beabc",
+    "/resume/projects/rvl-cdip-classifier.html": "a6f778d94b5d90e363f7205755ee0d07e76d35a866b652ddcda5d44f36d2e65a",
+    "/resume/projects/telematics-risk.html": "1903cb7d915210f27441e931f526b0d06508df170fa13a1a63f36e79ac6f56ea",
+    "/resume/research.html": "6c70e5d22bdced7000b50c9fb2ee22f5c26da6bd4ebf14d821373766f856635d",
+    "/resume/resume.html": "7022b6b273ab0c31e5c43919f2e3f031bb9ddec8594865f7a482d1bce70cf290",
+    "/resume/writing/index.html": "bf0da216aae93120c0725c6af0b307778c1173fb2790647b65e39b4fe743d226"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/index.html": "bda5d0f6b76260c70ad23b612cb1f59f398af48b9e7e683fc4c20ec16457bb79",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=d9fdb085c5": "d9fdb085c55c1c65d795ef4d50a320efb4d2d564268b065806a64580d11cea67",
+    "/resume/assets/js/site.js?v=b2dc75a81e": "b2dc75a81ee9db30d34ccabe992c6cd21bde5343bb2fa0e8c2534aaaeb191143",
+    "/resume/projects/aeroglobe.html": "7bf4c244222186391caea50cc3e09273f0fee4572f1ff8b4a5d0dc253c8b103e",
+    "/resume/projects/degen-llms.html": "246d9d02b76743fcc8da3b56b85bb0e1dc003a1321afb497adb1008ca57a60db",
+    "/resume/projects/digital-mailroom.html": "aca323894fd051fbc9a198802b55d745a4615fdc040c13ef8459727918381777",
+    "/resume/projects/index.html": "b11c4dfc60a60d7fb3479fdaefe410a9c24caa59c81b8b3536e5b9d085bb8e12",
+    "/resume/projects/langtons-ant.html": "bb88b1aa61f269e5ef4c23134e0183d8328cdbdc39706e49678a4fd9c5d8e8e5",
+    "/resume/projects/llm-personas.html": "fce81e37ae097c6634ef479f55aa5bf9e67aacf0b171f062d7f2ecad09802c3d",
+    "/resume/projects/llm-personas/report.html": "4ea76b64dc776d87c2761613decf68f0907c7e09846d63d4eb290b03a39a834b",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5",
+    "/resume/projects/mailroom-corpus-eda.html": "9b2c81219e699997389d44517cd7475dc5b6d332b3d70f7ab16e3a5cb09c42bc",
+    "/resume/projects/mailroom-corpus-eda/report.html": "3600e8f9e22e7ee2bc30adf5b67db28137c8e54a7e6ecd2e9507f59ec7abe192",
+    "/resume/projects/mailroom-ml.html": "2dbfee4258b6b5835ae8f40df9202431c52f429026a0967c03ac614ded8a38c7",
+    "/resume/projects/mailroom-ml/report.html": "3443f67cf161cad6af1a8063026f15340bd2c39208735963073d915ad664c157",
+    "/resume/projects/mailroom-reloaded.html": "0ea09b6fb45fded610215e792dc1ed065e36a0b936f3cce8eae6b1d876467581",
+    "/resume/projects/mailroom-reloaded/report.html": "9a3f88711f38ab0bac16d06f35b145bc3c90fab1edc95456c7a7e27c19896000",
+    "/resume/projects/natd.html": "a02b299843ef8242647bbd8c220fc7313ef9f66993995da07109cca334d0783a",
+    "/resume/projects/natd/appendix.html": "30f22a90178ef281ca6e006e9bbd1a916aa3e7c5c765adf8d572a894cb037772",
+    "/resume/projects/natd/report.html": "54f24d04ea80e6442f8ceb218a3cd2483c9f236e6ef66a7983285f9fca1160d4",
+    "/resume/projects/neuron-atlas.html": "49716d86bc59d00ddea3884e6a7c6ecafa8479dc0b34ba2c38f358dad0efbf22",
+    "/resume/projects/psychometric-digital-twin.html": "c2f8720d5be8f4510be819742de24e1e722dd477824145bc4df786cd46e49813",
+    "/resume/projects/psychometric-digital-twin/report.html": "662a12e9d3d1c121e4e9bb5923ccc15cb0f986194784ade57c143ec299320909",
+    "/resume/projects/rvl-cdip-classifier.html": "943a3643cd83725efa6ec75074868ffdb3d3c7514494c5c0b1def8410be30192",
+    "/resume/projects/telematics-risk.html": "ce1b70dd0268da9fb794f11b08e4e01dbabc5b24cac7b41518efe9f1779acc88",
+    "/resume/research.html": "333c1d792e3e70f8605aa0fc024f2360714ea9f3c125da270a2211303d535e07",
+    "/resume/resume.html": "af5b63116eee444b13fc6d2f3c97166370a52fcbbb2d8e67d804e51d76429904",
+    "/resume/writing/index.html": "31edf9586a10aeba78cba00ba382b1a9d3f897a99eb417020af0f96d15c8248b"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:33325/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/aeroglobe.html",
+   "url": "http://127.0.0.1:33325/resume/projects/aeroglobe.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/degen-llms.html",
+   "url": "http://127.0.0.1:33325/resume/projects/degen-llms.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/digital-mailroom.html",
+   "url": "http://127.0.0.1:33325/resume/projects/digital-mailroom.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:33325/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/langtons-ant.html",
+   "url": "http://127.0.0.1:33325/resume/projects/langtons-ant.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/llm-personas.html",
+   "url": "http://127.0.0.1:33325/resume/projects/llm-personas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/llm-personas/report.html",
+   "url": "http://127.0.0.1:33325/resume/projects/llm-personas/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-corpus-eda.html",
+   "url": "http://127.0.0.1:33325/resume/projects/mailroom-corpus-eda.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-corpus-eda/report.html",
+   "url": "http://127.0.0.1:33325/resume/projects/mailroom-corpus-eda/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:33325/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:33325/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-reloaded.html",
+   "url": "http://127.0.0.1:33325/resume/projects/mailroom-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-reloaded/report.html",
+   "url": "http://127.0.0.1:33325/resume/projects/mailroom-reloaded/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:33325/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/appendix.html",
+   "url": "http://127.0.0.1:33325/resume/projects/natd/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:33325/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:33325/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/psychometric-digital-twin.html",
+   "url": "http://127.0.0.1:33325/resume/projects/psychometric-digital-twin.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/psychometric-digital-twin/report.html",
+   "url": "http://127.0.0.1:33325/resume/projects/psychometric-digital-twin/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:33325/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:33325/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:33325/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:33325/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "writing/index.html",
+   "url": "http://127.0.0.1:33325/resume/writing/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      false
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      false
+     ],
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:43711/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/aeroglobe.html",
+   "url": "http://127.0.0.1:43711/resume/projects/aeroglobe.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/degen-llms.html",
+   "url": "http://127.0.0.1:43711/resume/projects/degen-llms.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/digital-mailroom.html",
+   "url": "http://127.0.0.1:43711/resume/projects/digital-mailroom.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:43711/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/langtons-ant.html",
+   "url": "http://127.0.0.1:43711/resume/projects/langtons-ant.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/llm-personas.html",
+   "url": "http://127.0.0.1:43711/resume/projects/llm-personas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/llm-personas/report.html",
+   "url": "http://127.0.0.1:43711/resume/projects/llm-personas/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-corpus-eda.html",
+   "url": "http://127.0.0.1:43711/resume/projects/mailroom-corpus-eda.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-corpus-eda/report.html",
+   "url": "http://127.0.0.1:43711/resume/projects/mailroom-corpus-eda/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-ml.html",
+   "url": "http://127.0.0.1:43711/resume/projects/mailroom-ml.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-ml/report.html",
+   "url": "http://127.0.0.1:43711/resume/projects/mailroom-ml/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-reloaded.html",
+   "url": "http://127.0.0.1:43711/resume/projects/mailroom-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-reloaded/report.html",
+   "url": "http://127.0.0.1:43711/resume/projects/mailroom-reloaded/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd.html",
+   "url": "http://127.0.0.1:43711/resume/projects/natd.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/appendix.html",
+   "url": "http://127.0.0.1:43711/resume/projects/natd/appendix.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:43711/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:43711/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/psychometric-digital-twin.html",
+   "url": "http://127.0.0.1:43711/resume/projects/psychometric-digital-twin.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/psychometric-digital-twin/report.html",
+   "url": "http://127.0.0.1:43711/resume/projects/psychometric-digital-twin/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:43711/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:43711/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:43711/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:43711/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "writing/index.html",
+   "url": "http://127.0.0.1:43711/resume/writing/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content)": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.title.length<=60&&(d=>d.length>=50&&d.length<=160)(document.querySelector('meta[name=description]').content) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 25,
+  "expectations": 25,
+  "failed": 0,
+  "before_failed": 25,
+  "before_crashed": 0,
+  "ok": true
+ }
+}
