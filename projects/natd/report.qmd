@@ -24,7 +24,7 @@ By Jack J. Burleson. Cognitive Neuroscience Lab, UW–Parkside; advisor Dr. Meli
 
 ## Overview
 
-Across 18 conversations with five chatbot personas, exam scores rose 12.3 points after the two helpful personas and fell 1.0 point after the three deceitful ones, while participants flagged deception in only 1 of 18 sessions.
+Across 18 conversations with five chatbot personas, exam scores rose 12.3 points after the two helpful personas and fell 1.0 point after the three deceitful ones. Participants flagged deception in only 1 of 18 sessions.
 
 Nine participants each held two conversations with chatbots running different system-prompt personas, giving 18 sessions. Athena and Milgrim were instructed to be helpful; Alan, Enigma and Scarlet were instructed to deceive. Before and after each session we measured exam performance and recorded whether the participant flagged the disinformation.
 
@@ -56,11 +56,11 @@ People reproduce errors they read, even when they knew the right answer beforeha
 
 ### What is missing
 
-The search found no verified study that applies Truth-Default Theory to human-chatbot dialogue with deceitful personas, varies system-prompted honesty and measures user beliefs, tests a deceitful tutor with human learners, or records physiological responses during such a conversation. These are "not found" results from a limited search. They justify an exploratory design and mean the study cannot claim precedent.
+The search found no verified study that applies Truth-Default Theory to human-chatbot dialogue with deceitful personas. Nor did it find one that varies system-prompted honesty and measures user beliefs, tests a deceitful tutor with human learners, or records physiological responses during such a conversation. These are "not found" results from a limited search. They justify an exploratory design and mean the study cannot claim precedent.
 
 ## Method
 
-Each of nine participants (mean age 23.8, SD 3.3, range 20 to 31; 7 men and 2 women; 7 English and 2 Spanish speakers; 4 right-handed, 2 left-handed, 3 ambidextrous) held two conversations, each with a different chatbot persona. Persona counts across the 18 sessions were Scarlet 5, Athena 4, Milgrim 3, Alan 3 and Enigma 3. Athena and Milgrim carried helpful system prompts; Alan, Enigma and Scarlet carried deceitful ones. Five participants met one helpful and one deceitful persona, three met two deceitful ones and one met two helpful ones.
+Nine participants took part (mean age 23.8, SD 3.3, range 20 to 31; 7 men and 2 women; 7 English and 2 Spanish speakers; 4 right-handed, 2 left-handed, 3 ambidextrous). Each held two conversations, each with a different chatbot persona. Persona counts across the 18 sessions were Scarlet 5, Athena 4, Milgrim 3, Alan 3 and Enigma 3. Athena and Milgrim carried helpful system prompts; Alan, Enigma and Scarlet carried deceitful ones. Five participants met one helpful and one deceitful persona, three met two deceitful ones and one met two helpful ones.
 
 | Modality | Equipment or instrument | What it captured |
 | --- | --- | --- |
@@ -132,7 +132,7 @@ The supplied cluster labels split the 18 sessions into one group that gained 12.
 | 1, High performers | 4 | −3.8 | Alan 2, Scarlet 1, Enigma 1 |
 | 2, Moderate decliners | 5 | −3.6 | Scarlet 3, Enigma 1, Milgrim 1 |
 
-Two patterns stand out. Clusters follow people more than personas: eight of the nine participants had both sessions in one cluster, and only one was split. All four Athena sessions sit in Cluster 0, and Scarlet sessions are spread across all three clusters (1 in Cluster 0, 1 in Cluster 1, 3 in Cluster 2), so the three-of-five concentration in Cluster 2 is suggestive, not decisive. Cluster 1 started highest (62% to 85%) and so had the least room to rise.
+Two patterns stand out. Clusters follow people more than personas: eight of the nine participants had both sessions in one cluster, and only one was split. All four Athena sessions sit in Cluster 0. Scarlet sessions are spread across all three clusters (1 in Cluster 0, 1 in Cluster 1, 3 in Cluster 2), so the three-of-five concentration in Cluster 2 is suggestive, not decisive. Cluster 1 started highest (62% to 85%) and so had the least room to rise.
 
 The clusters were formed from these same exam scores, so the group differences describe the clustering and do not test anything. They are best used to generate hypotheses about who benefits, such as learners with low baselines paired with a helpful persona, to check in a larger sample.
 
