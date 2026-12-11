@@ -311,8 +311,9 @@ def link_raster_figures(text):
 
 SIZED_FIGURE = re.compile(r'<img\b(?=[^>]*\bclass="(?:[^"]*\s)?fig(?:\s[^"]*)?")(?![^>]*\bsrcset=)[^>]*\bsrc="([^"]+\.(?:jpe?g|png))"[^>]*>')
 SIZE_COPY = re.compile(r"\.(\d+)w\.webp$")
-# The text column: 20 px of padding a side up to a 720 px screen, 24 px up to 768 px, then 720 px.
-COLUMN_SIZES = "(max-width: 720px) calc(100vw - 40px), (max-width: 768px) calc(100vw - 48px), 720px"
+# The text column (--measure in styles.css): 20 px of padding a side up to a 720 px screen,
+# 24 px up to 728 px, then 680 px.
+COLUMN_SIZES = "(max-width: 720px) calc(100vw - 40px), (max-width: 728px) calc(100vw - 48px), 680px"
 
 
 def add_image_sizes(text, page):

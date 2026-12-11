@@ -29,7 +29,7 @@
   color-scheme: light;
   --shadow: 0 1px 2px rgba(16, 37, 42, .05), 0 18px 40px -18px rgba(16, 37, 42, .22);
   --frame: 1120px;
-  --measure: 720px; /* about 88 characters of 17px body text per line */
+  --measure: 680px; /* 18px body text sets at most about 80 characters a line */
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -293,8 +293,8 @@ p { margin: 0 0 12px; text-wrap: pretty; }
   /* A page that carries its own id (about.html#about) must clear the sticky header too:
      the rule above only matches descendants, so without this the card top lands under it. */
   .page[id] { scroll-margin-top: 84px; }
-  /* Reading size: 15.5px held about 90 characters a line in the 752px column; 17px holds about 80. */
-  body { font-size: 17px; line-height: 1.65; }
+  /* Reading size: 17px in the 720px column set 82-90 characters a line; 18px in 680px sets at most about 80. */
+  body { font-size: 18px; line-height: 1.65; }
 }
 /* Tablets: the full nav needs about 860px, so below that it wrapped under the title and the sticky
    header grew to two rows. As on phones the title is the home link and Home is dropped; tighter
@@ -518,6 +518,9 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
 }
 .stat p { display: contents; }
 .stat-value { display: block; font: 600 clamp(1.55rem, 1.2rem + 1.2vw, 2rem)/1.1 var(--serif); /* the h2 step at every width */ font-optical-sizing: auto; color: var(--brand); font-variant-numeric: tabular-nums; }
+/* A four-up headline number never breaks: "≈$0.0004" is 140px in a 131px card at 1280px and fits in its 16px padding.
+   Phones keep wrapping: their two-up cards are narrower than some values. */
+@media (min-width: 721px) { .stat-value { white-space: nowrap; } }
 /* A qualifier before a value ("≈") is set smaller and closed up, like a unit, so the value keeps one line in a tile. */
 .stat-value.is-counting { position: relative; }
 .stat-value .sv-real { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

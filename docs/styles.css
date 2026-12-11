@@ -23,7 +23,7 @@
   color-scheme: light;
   --shadow: 0 1px 2px rgba(16, 37, 42, .05), 0 18px 40px -18px rgba(16, 37, 42, .22);
   --frame: 1120px;
-  --measure: 720px;
+  --measure: 680px;
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --serif: "Newsreader", Georgia, "Times New Roman", serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -248,7 +248,7 @@ p { margin: 0 0 12px; text-wrap: pretty; }
   .site-header + main .page { margin-top: 8px; }
   .page :is(h2, h3, h4, [id]) { scroll-margin-top: 84px; }
   .page[id] { scroll-margin-top: 84px; }
-  body { font-size: 17px; line-height: 1.65; }
+  body { font-size: 18px; line-height: 1.65; }
 }
 @media (min-width: 721px) and (max-width: 864px) {
   .site-nav { column-gap: 16px; }
@@ -417,6 +417,7 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
 }
 .stat p { display: contents; }
 .stat-value { display: block; font: 600 clamp(1.55rem, 1.2rem + 1.2vw, 2rem)/1.1 var(--serif);  font-optical-sizing: auto; color: var(--brand); font-variant-numeric: tabular-nums; }
+@media (min-width: 721px) { .stat-value { white-space: nowrap; } }
 .stat-value.is-counting { position: relative; }
 .stat-value .sv-real { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .stat-value .approx { color: var(--accent); font-size: .72em; margin-inline-end: .08em; }
