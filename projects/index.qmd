@@ -139,7 +139,7 @@ A from-scratch rebuild of Google's 2004 MapReduce, with a Go cluster and a Pytho
 
 Can an LLM, told who a survey respondent is in the second person, predict that person's own communication-apprehension scores? Seven classical models against LLM personas on 241 respondents, with error checked by demographic group. The personas did not beat simple baselines.
 
-[Version 1.0.0]{.tag .status} [scikit-learn]{.tag} [XGBoost]{.tag} [SHAP]{.tag} [vLLM]{.tag}
+[Version 1.0.1]{.tag .status} [scikit-learn]{.tag} [XGBoost]{.tag} [SHAP]{.tag} [vLLM]{.tag}
 :::
 :::
 

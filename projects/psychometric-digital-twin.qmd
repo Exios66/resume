@@ -17,7 +17,7 @@ image-alt: "Psychometric Digital Twin project motif"
 
 [Behavioral ML research · UW–Madison]{.kicker}
 
-[Version 1.0.0]{.tag .status} [PSYCH 755 · Summer 2026]{.tag}
+[Version 1.0.1]{.tag .status} [PSYCH 755 · Summer 2026]{.tag}
 
 Final project for PSYCH 755 at UW–Madison, taught by Dr. Adam Ross Nelson (Summer 2026).
 
