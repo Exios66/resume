@@ -26,7 +26,7 @@ Mailroom-ML trains a hierarchical ModernBERT-base classifier for legal and insur
 
 On the final run, scored on the 323-document test split (541 windows), document-type accuracy is 0.9505 and window ECE is 0.0152. Under the routing gate, 74.3% of documents take the fast path, meaning they are handled without an LLM call. The fast-path and coverage numbers are optimistic, because the sweep that supports the 0.97 routing cutoff and the decode sweep both ran on this same split (see Routing and selective risk). Three of four acceptance gates are met. Contract subclass F1 is 0.162 against a floor of 0.20, so the subclass heads are not ready to act without the LLM.
 
-Numbers on this page labelled "test split" come from those 323 documents. The split was kept out of training, out of checkpoint selection (done on validation) and out of calibration fitting. It is not untouched, though. I used it to compare runs, to run the selective-risk sweep that supports the 0.97 cutoff, and to run the decode sweep. The 0.97 value itself is a preset in the project's config, and the sweep recommended the same value. I name the project's runs as follows: Run 3 is an early two-epoch run, Arm A and Arm B are two comparison runs (a one-epoch smoke run and a three-epoch run), and M9b is the final four-epoch run. The six figures are from Arm B, not from the final run. Where the two differ I say so.
+Numbers on this page labelled "test split" come from those 323 documents. The split was kept out of training, out of checkpoint selection (done on validation) and out of calibration fitting. It is not untouched, though. I used it to compare runs, to run the selective-risk sweep that supports the 0.97 cutoff, and to run the decode sweep. The 0.97 value itself is a preset in the project's config, and the sweep recommended the same value. I name the project's runs as follows. Run 3 is an early two-epoch run, and Arm A and Arm B are two comparison runs (a one-epoch smoke run and a three-epoch run). M9b is the final four-epoch run. The six figures are from Arm B, not from the final run. Where the two differ I say so.
 
 ## System and data
 
@@ -93,7 +93,7 @@ The early lesson came before Run 3. An earlier build used the filename as a fall
 | Arm B | 3 | 0.9505 | 0.5831 | 0.0259 |
 | Final (M9b) | 4 | 0.9505 | 0.6287 | 0.0152 |
 
-On the 323 paired documents, the paired bootstrap gives a document-type difference of exactly 0.0000 between the final run and Arm B (all differences on this page are final minus Arm B), so the accuracy did not change. What changed is calibration and how many documents clear the gate. The fast-path rate rose by 0.44 (0.743 against 0.303), with a 95% interval of 0.38 to 0.50, which excludes zero. The comparison tool prints the opposite order, Arm B minus final, so its interval reads -0.50 to -0.38.
+On the 323 paired documents, the paired bootstrap gives a document-type difference of exactly 0.0000 between the final run and Arm B, so the accuracy did not change. All differences on this page are final minus Arm B. What changed is calibration and how many documents clear the gate. The fast-path rate rose by 0.44 (0.743 against 0.303), with a 95% interval of 0.38 to 0.50, which excludes zero. The comparison tool prints the opposite order, Arm B minus final, so its interval reads -0.50 to -0.38.
 
 ### Per-head macro-F1, test split
 
@@ -213,7 +213,7 @@ uv run python training/eval/eval_modernbert.py \
 uv run python training/eval/compare_runs.py --a <run_a.json> --b <run_b.json>
 ```
 
-Seeds and pins: every split and shuffle uses seed 42; the final run's recorded settings were 4 epochs, batch 4 with 8 gradient-accumulation steps, learning rate 2e-5, subclass head learning rate 1e-3, label smoothing 0.05, and maximum length 8,192. The paired bootstrap uses 2,000 resamples at seed 42. Data sources are pinned to revisions in `src/mailroom_ml/config.py`. Cloud training needs a Hugging Face token and a Modal account and is gated on an explicit budget flag.
+Seeds and pins: every split and shuffle uses seed 42. The final run's recorded settings were 4 epochs, batch 4 with 8 gradient-accumulation steps, learning rate 2e-5, subclass head learning rate 1e-3, label smoothing 0.05, and maximum length 8,192. The paired bootstrap uses 2,000 resamples at seed 42. Data sources are pinned to revisions in `src/mailroom_ml/config.py`. Cloud training needs a Hugging Face token and a Modal account and is gated on an explicit budget flag.
 
 ## Engineering quality
 

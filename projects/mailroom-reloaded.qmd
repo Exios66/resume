@@ -46,8 +46,8 @@ The pipeline is a CrewAI Flow, but a deterministic driver walks it, not CrewAI's
 
 When a gate is not satisfied, fixed rules pick the next step, and the two gates have different branches:
 
-- **Classify gate:** re-sort once, as a full pass, if the fast path and the sorter disagree about the class; retry a low-confidence sort, up to a configured limit; after the retries, park the document for human review.
-- **Extract gate:** send a middling-confidence result to verification, where a judge grades the extraction and an arbiter decides whether to accept, re-extract or escalate; retry a low-confidence extraction, up to the limit; after the retries, escalate to a boss agent that can reassign the class or send the document to human review. An extraction that is invalid or cut off by the length limit is retried, then parked for human review.
+- **Classify gate:** re-sort once, as a full pass, if the fast path and the sorter disagree about the class. Retry a low-confidence sort, up to a configured limit. After the retries, park the document for human review.
+- **Extract gate:** send a middling-confidence result to verification. There a judge grades the extraction and an arbiter decides whether to accept, re-extract or escalate. Retry a low-confidence extraction, up to the limit. After the retries, escalate to a boss agent that can reassign the class or send the document to human review. An extraction that is invalid or cut off by the length limit is retried, then parked for human review.
 
 The ModernBERT fast path runs first and fails open. If the package or model is missing, the input is oversized, or anything errors, the pipeline falls back to a full LLM sort instead of stopping.
 
@@ -62,7 +62,7 @@ The ModernBERT fast path runs first and fails open. If the package or model is m
 
 ## Results
 
-I have no accuracy or cost numbers to publish for this service yet. The harness exists and is tested, but I have not committed evaluation results, so I am not quoting any. What I can show is that the machinery runs end to end: the main-branch verification ran four seeded documents through the stack with a mock provider and all four archived, and eleven browser checks of the replay viewer passed.
+I have no accuracy or cost numbers to publish for this service yet. The harness exists and is tested, but I have not committed evaluation results, so I am not quoting any. What I can show is that the machinery runs end to end. The main-branch verification ran four seeded documents through the stack with a mock provider, and all four archived. Eleven browser checks of the replay viewer passed.
 
 ![The /tui replay viewer in the cyan theme, paused partway through a recorded demo run, with per-station document counts, a scrub bar and a metrics line.](mailroom-reloaded/figures/replay-viewer.jpg){.fig fig-alt="A dark terminal-style page with a large cyan MAILROOM banner and the status bar showing theme dark/cyan. The command replay run:7e57d0c0ffee --at 90 is running, paused at 01:30.0 of 02:15.0. Station rows are grouped under intake_sort, extraction, review, reporting and terminal, each with a dotted progress bar and a count. Sorter, specialist, judge and review are cyan, gate and archive are green, boss and failed are red, intake is grey, and a red marker sits on specialist. A scrub bar and a line reading docs 4 of 6, done 3, failed 1, tok 680, $0.0060, calls 4, first-pass 25% sit below, followed by a row of key hints." width="100%"}
 
