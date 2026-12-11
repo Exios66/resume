@@ -351,6 +351,31 @@
     });
   })();
 
+  // Themed recordings: a take hidden by the theme would still download its poster and video metadata, so the
+  // dark take carries its poster as data-poster with preload="none", and gets both here only once it is the
+  // take on show. The light take keeps its poster and preload in the markup, so a page without this script
+  // still shows one.
+  (function () {
+    var videos = doc.querySelectorAll("video[data-poster]");
+    if (!videos.length) return;
+    function show() {
+      Array.prototype.forEach.call(videos, function (video) {
+        if (video.getAttribute("poster") || getComputedStyle(video).display === "none") return;
+        video.setAttribute("poster", video.getAttribute("data-poster"));
+        if (video.preload === "none") video.preload = "metadata";
+      });
+    }
+    show();
+    if ("MutationObserver" in window) {
+      new MutationObserver(show).observe(doc.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    }
+    try {
+      var scheme = window.matchMedia("(prefers-color-scheme: dark)");
+      if (scheme.addEventListener) scheme.addEventListener("change", show);
+      else if (scheme.addListener) scheme.addListener(show);
+    } catch (e) {}
+  })();
+
   var frame = 0;
   var tasks = [];
   /** Run all registered scroll tasks once per animation frame. */

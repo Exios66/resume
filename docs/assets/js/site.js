@@ -304,6 +304,26 @@
       }
     });
   })();
+  (function () {
+    var videos = doc.querySelectorAll("video[data-poster]");
+    if (!videos.length) return;
+    function show() {
+      Array.prototype.forEach.call(videos, function (video) {
+        if (video.getAttribute("poster") || getComputedStyle(video).display === "none") return;
+        video.setAttribute("poster", video.getAttribute("data-poster"));
+        if (video.preload === "none") video.preload = "metadata";
+      });
+    }
+    show();
+    if ("MutationObserver" in window) {
+      new MutationObserver(show).observe(doc.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    }
+    try {
+      var scheme = window.matchMedia("(prefers-color-scheme: dark)");
+      if (scheme.addEventListener) scheme.addEventListener("change", show);
+      else if (scheme.addListener) scheme.addListener(show);
+    } catch (e) {}
+  })();
   var frame = 0;
   var tasks = [];
   function flush() {

@@ -471,9 +471,14 @@ def test_mobile_report_charts_in_other_engines(site, playwright, engine):
 
 @pytest.mark.parametrize("scheme,stored", [("light", None), ("dark", None), ("light", "dark"), ("dark", "light")])
 def test_recording_matches_the_site_theme(site, scheme, stored):
-    """Only the take that matches the effective theme is shown, plays, and has its own poster."""
+    """Only the take that matches the effective theme is shown, plays, and has its own poster.
+
+    A light page never downloads the dark take's poster or video: the dark take gets its poster and preload
+    from site.js once shown."""
     browser, base = site
     page = browser.new_page(viewport={"width": 1280, "height": 900}, color_scheme=scheme, reduced_motion="no-preference")
+    requested = []
+    page.on("request", lambda request: requested.append(request.url))
     try:
         if stored:
             page.add_init_script(f"try {{ localStorage.setItem('theme', '{stored}') }} catch (e) {{}}")
@@ -485,7 +490,10 @@ def test_recording_matches_the_site_theme(site, scheme, stored):
         shown, hidden = page.locator(f"video.clip-{want}"), page.locator(f"video.clip-{'dark' if want == 'light' else 'light'}")
         expect(shown).to_be_visible()
         expect(hidden).to_be_hidden()
-        assert shown.get_attribute("poster").endswith(f"mapreduce-status-{want}.png")
+        assert shown.get_attribute("poster").endswith(f"mapreduce-status-{want}.webp")
+        if want == "light":
+            assert hidden.get_attribute("poster") is None
+            assert not [url for url in requested if "mapreduce-status-dark" in url]
         shown.evaluate("el => el.scrollIntoView({block: 'center'})")
         page.wait_for_function(f"!document.querySelector('video.clip-{want}').paused")
         assert hidden.evaluate("el => el.paused")
