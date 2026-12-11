@@ -1,0 +1,3613 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-239-lead-image",
+ "created": "2026-12-11T21:37:52.297Z",
+ "commit": "406335a3a11d4efcd415ca5a21d7014daee95867",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1523",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-239-lead-image",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "projects/neuron-atlas.html,projects/wave-laboratory.html",
+  "--widths",
+  "375,1280",
+  "--themes",
+  "light,dark",
+  "--engines",
+  "chromium,firefox,webkit",
+  "--measure",
+  "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()",
+  "--measure",
+  "requests:steering-studio.jpg",
+  "--measure",
+  "requests:overview-light.jpg",
+  "--expect",
+  "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+  "--expect",
+  "requests:steering-studio.jpg count == 0",
+  "--expect",
+  "requests:overview-light.jpg count == 0",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/neuron-atlas.html",
+   "projects/wave-laboratory.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium",
+   "firefox",
+   "webkit"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/0ff92664b16b021af5fb3a02dd36bed498f7aba9/docs",
+   "url": null,
+   "rev": "0ff92664b16b021af5fb3a02dd36bed498f7aba9",
+   "documents": {
+    "/resume/projects/neuron-atlas.html": "fdd66ac551908da7f565ea1c2c835afee40745aaff4daedfeda847bc791bd972",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=2d4a83a49b": "2d4a83a49bf3666e3365db018d8fe7f943a7bfd422bb9dc678fc20eefd89ec6d",
+    "/resume/assets/js/site.js?v=c7fc45a27c": "c7fc45a27c6830643268b9851abb6eef88bf5ff087e5c64f18be61828f9eb7be",
+    "/resume/projects/wave-laboratory.html": "1b843c3faef7b38ee15435fd4594441c5817c428c070962f23881829366de618"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/neuron-atlas.html": "090d514182b94215cabc57b93ae77bacc1aa28799391bb16aea04e93f0523216",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=2d4a83a49b": "2d4a83a49bf3666e3365db018d8fe7f943a7bfd422bb9dc678fc20eefd89ec6d",
+    "/resume/assets/js/site.js?v=c7fc45a27c": "c7fc45a27c6830643268b9851abb6eef88bf5ff087e5c64f18be61828f9eb7be",
+    "/resume/projects/wave-laboratory.html": "702d9bc5b93ac17d5c4f523532b06125f0881ddedf396cf7f14ee7a046c58ee3"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:34409/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/neuron-atlas/figures/steering-studio.jpg"
+     ]
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:34409/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/wave-laboratory/figures/overview-light.jpg"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:34409/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/neuron-atlas/figures/steering-studio.jpg"
+     ]
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:34409/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/wave-laboratory/figures/overview-light.jpg"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:34409/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/neuron-atlas/figures/steering-studio.jpg"
+     ]
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:34409/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/wave-laboratory/figures/overview-light.jpg"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:34409/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/neuron-atlas/figures/steering-studio.jpg"
+     ]
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:34409/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/wave-laboratory/figures/overview-light.jpg"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:34409/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/neuron-atlas/figures/steering-studio.jpg"
+     ]
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:34409/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/wave-laboratory/figures/overview-light.jpg"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:34409/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/neuron-atlas/figures/steering-studio.jpg"
+     ]
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:34409/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/wave-laboratory/figures/overview-light.jpg"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:34409/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/neuron-atlas/figures/steering-studio.jpg"
+     ]
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:34409/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/wave-laboratory/figures/overview-light.jpg"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:34409/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/neuron-atlas/figures/steering-studio.jpg"
+     ]
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:34409/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/wave-laboratory/figures/overview-light.jpg"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:34409/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/neuron-atlas/figures/steering-studio.jpg"
+     ]
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:34409/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/wave-laboratory/figures/overview-light.jpg"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:34409/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/neuron-atlas/figures/steering-studio.jpg"
+     ]
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:34409/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/wave-laboratory/figures/overview-light.jpg"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:34409/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/neuron-atlas/figures/steering-studio.jpg"
+     ]
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:34409/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/wave-laboratory/figures/overview-light.jpg"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:34409/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/neuron-atlas/figures/steering-studio.jpg"
+     ]
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:34409/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": [
+      "http://127.0.0.1:34409/resume/projects/wave-laboratory/figures/overview-light.jpg"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:40699/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:40699/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:40699/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:40699/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:40699/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:40699/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:40699/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:40699/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:40699/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:40699/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:40699/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:40699/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:40699/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:40699/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:40699/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:40699/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:40699/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:40699/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:40699/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:40699/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:40699/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:40699/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:40699/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:40699/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:steering-studio.jpg": {
+     "values": []
+    },
+    "requests:overview-light.jpg": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const i=document.querySelector('main img.fig');return i&&i.currentSrc.endsWith('.webp')?1:0})() min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:steering-studio.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:overview-light.jpg count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 24,
+  "expectations": 96,
+  "failed": 0,
+  "before_failed": 48,
+  "before_crashed": 0,
+  "ok": true
+ }
+}
