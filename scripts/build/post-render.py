@@ -465,12 +465,46 @@ def drop_inert_link_restore(text):
     return edit_after_body(text, lambda body: EXTERNAL_LINK_RESTORE.sub("", body, count=1))
 
 
+CLIPBOARD_ASSET = re.compile(r'[ \t]*<script src="[^"]*site_libs/clipboard/clipboard\.min\.js"></script>\n?')
+
+
+# Quarto's copy-button setup in the after-body script: helpers, then ClipboardJS on the buttons and
+# on the embedded-source modal. It runs from isCodeAnnotation to the close of the modal branch.
+CLIPBOARD_SETUP = re.compile(
+    r"[ \t]*const isCodeAnnotation = \(el\) => \{\n.*?"
+    r"clipboardModal\.on\('success', onCopySuccess\);\n[ \t]*\}\n", re.S)
+
+# An after-body script whose DOMContentLoaded callback has nothing left in it.
+EMPTY_AFTER_BODY = re.compile(
+    r'[ \t]*<script id="quarto-html-after-body"[^>]*>\s*'
+    r'window\.document\.addEventListener\("DOMContentLoaded", function \(event\) \{\s*\}\);\s*</script>\n?')
+
+# A rendered copy button; the setup code only names the class inside quoted selectors.
+COPY_BUTTON = re.compile(r'<button\b[^>]*\bclass="[^"]*\bcode-copy-button\b')
+
+
+def drop_unused_clipboard(text):
+    """Remove clipboard.js and Quarto's copy-button setup from a page with no copy button.
+
+    Quarto loads both on every page once code-copy is on. Without a code block the setup binds
+    nothing. Any other mention of ClipboardJS left on the page keeps the library, and an
+    after-body script left with an empty callback goes too.
+    """
+    if COPY_BUTTON.search(text):
+        return text
+    without_setup = edit_after_body(text, lambda body: CLIPBOARD_SETUP.sub("", body, count=1))
+    if "ClipboardJS" in without_setup:
+        return text
+    return EMPTY_AFTER_BODY.sub("", CLIPBOARD_ASSET.sub("", without_setup), count=1)
+
+
 def drop_unused_tooltip_pages():
-    """Drop the tooltip, tabset, highlighting, annotation and link-restore code a page does not use."""
+    """Drop the tooltip, tabset, highlighting, annotation, link-restore and copy code a page does not use."""
     for page in DOCS.rglob("*.html"):
         text = page.read_text(encoding="utf-8")
         fixed = drop_unused_highlighting(drop_unused_tabs(drop_unused_tooltips(text)))
         fixed = drop_inert_link_restore(drop_unused_annotations(fixed))
+        fixed = drop_unused_clipboard(fixed)
         if fixed != text:
             page.write_text(fixed, encoding="utf-8")
 

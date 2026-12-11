@@ -225,6 +225,40 @@ class PostRenderTests(unittest.TestCase):
         code = tag + '<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code>npm ci</code></pre></div>'
         self.assertEqual(drop(code), code)
 
+    def test_clipboard_only_where_a_copy_button_exists(self):
+        drop = POST["drop_unused_clipboard"]
+        tag = '<script src="../site_libs/clipboard/clipboard.min.js"></script>\n'
+        setup = ("    const isCodeAnnotation = (el) => {\n      return false;\n    }\n"
+                 "    const onCopySuccess = function(e) {\n      e.clearSelection();\n    }\n"
+                 "    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {\n"
+                 "      text: getTextToCopy\n    });\n"
+                 "    clipboard.on('success', onCopySuccess);\n"
+                 "    if (window.document.getElementById('quarto-embedded-source-code-modal')) {\n"
+                 "      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {\n"
+                 "        text: getTextToCopy\n      });\n"
+                 "      clipboardModal.on('success', onCopySuccess);\n    }\n")
+        after = ('<script id="quarto-html-after-body" type="application/javascript">\n'
+                 '  window.document.addEventListener("DOMContentLoaded", function (event) {\n')
+        close = '  });\n  </script>\n'
+        prose = "<p>Prose only.</p>\n"
+        # A prose page loses the library and the whole after-body script, now empty.
+        self.assertEqual(drop(tag + prose + after + setup + close), prose)
+        # Other code in the after-body script stays; only the copy setup goes.
+        other = "    window.other = 1;\n"
+        self.assertEqual(drop(tag + prose + after + setup + other + close), prose + after + other + close)
+        # A rendered copy button keeps everything.
+        button = '<button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button>\n'
+        page = tag + button + after + setup + close
+        self.assertEqual(drop(page), page)
+        # Page code that uses ClipboardJS keeps the library.
+        own = "<script>new window.ClipboardJS('.mine');</script>\n"
+        page = tag + own + after + setup + close
+        self.assertEqual(drop(page), page)
+        # The same setup in some other script is left alone, and keeps the library.
+        elsewhere = "<script>\n" + setup + "</script>\n"
+        page = tag + elsewhere + after + close
+        self.assertEqual(drop(page), page)
+
     def test_sprite_keeps_only_the_icons_a_page_uses(self):
         prune = POST["prune_sprite"]
         page = ('<a><svg class="icon"><use href="#i-mail"></use></svg></a>'
