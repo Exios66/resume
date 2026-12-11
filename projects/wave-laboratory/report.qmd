@@ -76,7 +76,7 @@ The main thread runs the React UI, a Zustand store and the renderer. A Web Worke
 
 Only `src/render` imports Three.js. The renderer is the sole GPU dependency and is isolated behind `render/api.ts`.
 
-Performance budget at default settings: one CPU ocean snapshot (three cascades, six 128 by 128 FFTs each) takes about 15 ms in the worker at 20 Hz, and a vessel step takes under 1 ms per vessel at 120 Hz. The GPU FFT (four cascades at 256 by 256) takes a few milliseconds.
+Performance budget at default settings: one CPU ocean snapshot (three cascades, six 128 by 128 FFTs each) takes about 15 ms in the worker at 20 Hz. A vessel step takes under 1 ms per vessel at 120 Hz. The GPU FFT (four cascades at 256 by 256) takes a few milliseconds.
 
 ### The GPU and CPU cross-check
 
@@ -113,7 +113,7 @@ The longer statistical checks live in `*.validation.ts` files and run with `pnpm
 | `vessel/mooring.validation.ts` | A trawler in a 15 m/s wind settles at a chain pull of 3.9 kN against a 3.8 kN wind load; a cargo ship stays within its watch circle in a 2 m swell; the anchor drags in a 45 m/s gale |
 | `vessel/vessel.perf.validation.ts` | Performance check |
 
-The physics note also records that the simulated roll period of a flooded barge matches the closed-form value within 1 per cent, and that the elastic catenary was compared with a direct numerical integration of the governing equations for three stiffnesses.
+The physics note also records that the simulated roll period of a flooded barge matches the closed-form value within 1 per cent. It adds that the elastic catenary was compared with a direct numerical integration of the governing equations for three stiffnesses.
 
 ### Test counts
 
@@ -168,7 +168,7 @@ The live demo is the production build committed to `docs/` on `main` by `pnpm de
 
 - **Types and lint.** Strict TypeScript, ESLint with jsx-a11y and Prettier.
 - **Accessibility.** Axe-core runs with WCAG 2.0, 2.1 and 2.2 A and AA tags on the desktop app, in both themes and with a dialog open, and on phone viewports. The 3D view is keyboard operable, and everything it shows is also available as text. Colour tokens meet AA contrast in both themes.
-- **Phones.** Below 900 px the scene, inspector and dock share one cell; the browser tests check no horizontal overflow, touch editing and the More menu on a Pixel 7 and an iPhone 14 in both orientations. Touch targets are at least 44 px on touch devices, with one exemption: the camera and overlay controls drawn on top of the 3D view stay shorter (32 px in the stylesheet) so they do not cover the sea. Range sliders are 36 px.
+- **Phones.** Below 900 px the scene, inspector and dock share one cell; the browser tests check no horizontal overflow, touch editing and the More menu on a Pixel 7 and an iPhone 14 in both orientations. Touch targets are at least 44 px on touch devices, with one exemption. The camera and overlay controls drawn on top of the 3D view stay shorter (32 px in the stylesheet) so they do not cover the sea. Range sliders are 36 px.
 - **Contracts.** Plain TypeScript interfaces separate vessels, renderer and simulation.
 - **Robustness.** A lost WebGL context is rebuilt, and phones and software renderers use a coarser mesh.
 

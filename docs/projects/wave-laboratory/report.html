@@ -279,7 +279,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tbody>
 </table>
 <p>Only <code translate="no">src/render</code> imports Three.js. The renderer is the sole GPU dependency and is isolated behind <code translate="no">render/api.ts</code>.</p>
-<p>Performance budget at default settings: one CPU ocean snapshot (three cascades, six 128 by 128 FFTs each) takes about 15 ms in the worker at 20 Hz, and a vessel step takes under 1 ms per vessel at 120 Hz. The GPU FFT (four cascades at 256 by 256) takes a few milliseconds.</p>
+<p>Performance budget at default settings: one CPU ocean snapshot (three cascades, six 128 by 128 FFTs each) takes about 15 ms in the worker at 20 Hz. A vessel step takes under 1 ms per vessel at 120 Hz. The GPU FFT (four cascades at 256 by 256) takes a few milliseconds.</p>
 <h3 id="the-gpu-and-cpu-cross-check">The GPU and CPU cross-check</h3>
 <p>The GPU inverse-FFTs the same h₀ amplitudes the CPU uses. On each new sea the renderer reads one texel back, compares it with the CPU transform and calls <code translate="no">console.error</code> on a mismatch, which <code translate="no">e2e/app.spec.ts</code> fails on. Devices without 32-bit float render targets use half-float and skip the readback. The GPU draws only elevation and horizontal displacement; slope, Jacobian and foam are finite differences of the displaced surface, and pressure and orbital velocity stay on the CPU.</p>
 <h2 id="iteration-history">Iteration history</h2>
@@ -343,7 +343,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>The physics note also records that the simulated roll period of a flooded barge matches the closed-form value within 1 per cent, and that the elastic catenary was compared with a direct numerical integration of the governing equations for three stiffnesses.</p>
+<p>The physics note also records that the simulated roll period of a flooded barge matches the closed-form value within 1 per cent. It adds that the elastic catenary was compared with a direct numerical integration of the governing equations for three stiffnesses.</p>
 <h3 id="test-counts">Test counts</h3>
 <p>I ran the unit and validation suites (<code translate="no">pnpm test</code>) on <code translate="no">main</code> at <a href="https://github.com/Exios66/wave-laboratory/tree/3211918">3211918⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> on 26 November 2026: all 972 tests in 106 files passed. I did not run the browser suite, so its row is a count of definitions.</p>
 <table class="caption-top stack" role="table">
@@ -442,7 +442,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <ul>
 <li><strong>Types and lint.</strong> Strict TypeScript, ESLint with jsx-a11y and Prettier.</li>
 <li><strong>Accessibility.</strong> Axe-core runs with WCAG 2.0, 2.1 and 2.2 A and AA tags on the desktop app, in both themes and with a dialog open, and on phone viewports. The 3D view is keyboard operable, and everything it shows is also available as text. Colour tokens meet AA contrast in both themes.</li>
-<li><strong>Phones.</strong> Below 900 px the scene, inspector and dock share one cell; the browser tests check no horizontal overflow, touch editing and the More menu on a Pixel 7 and an iPhone 14 in both orientations. Touch targets are at least 44 px on touch devices, with one exemption: the camera and overlay controls drawn on top of the 3D view stay shorter (32 px in the stylesheet) so they do not cover the sea. Range sliders are 36 px.</li>
+<li><strong>Phones.</strong> Below 900 px the scene, inspector and dock share one cell; the browser tests check no horizontal overflow, touch editing and the More menu on a Pixel 7 and an iPhone 14 in both orientations. Touch targets are at least 44 px on touch devices, with one exemption. The camera and overlay controls drawn on top of the 3D view stay shorter (32 px in the stylesheet) so they do not cover the sea. Range sliders are 36 px.</li>
 <li><strong>Contracts.</strong> Plain TypeScript interfaces separate vessels, renderer and simulation.</li>
 <li><strong>Robustness.</strong> A lost WebGL context is rebuilt, and phones and software renderers use a coarser mesh.</li>
 </ul>
