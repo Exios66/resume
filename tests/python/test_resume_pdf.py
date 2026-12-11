@@ -36,6 +36,17 @@ class ResumePdfLayout(unittest.TestCase):
     def test_two_pages(self):
         self.assertEqual(len(self.pages), 2)
 
+    def test_text_is_set_in_embedded_fonts_not_glyph_drawings(self):
+        # Chromium prints a variable font as Type 3 glyph drawings: a larger
+        # file that some résumé parsers and screen readers handle badly.
+        # make-resume-pdf.py prints with static Inter instances instead.
+        kinds = set()
+        for page in self.reader.pages:
+            for font in page["/Resources"].get("/Font", {}).values():
+                kinds.add(str(font.get_object()["/Subtype"]))
+        self.assertTrue(kinds)
+        self.assertNotIn("/Type3", kinds)
+
     def test_page_one_is_summary_education_experience(self):
         first = self.pages[0]
         for heading in ("PROFESSIONALSUMMARY", "EDUCATION", "PROFESSIONALEXPERIENCE"):
