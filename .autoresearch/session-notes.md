@@ -545,7 +545,7 @@ Learnings:
   prefers-color-scheme listener). Light keeps its poster for no-JS pages. 421 KB -> under 150 KB. Playwright's
   WebKit (Linux, GStreamer) still fetches the hidden MP4 despite preload=none; unknown for real Safari.
 - Run 252: Langton's Ant poster JPEG 42 KB -> WebP 24 KB (judged keep, page 258 -> 240 KB).
-- Left for the owner: Langton's Ant stays heavy because its 96 KB clip autoplays when in view on load (deferring
-  it only to pass the bar would be gaming); Neuron Atlas is 152 KB (2 KB over; the lead image is already the
+- Owner decision (12 Dec): Langton's Ant keeps autoplaying its clip on load; its heavy_pages item is waived like
+  the contact chips. Still open: Neuron Atlas is 152 KB (2 KB over; the lead image is already the
   720w WebP the phone needs, and pinning Newsreader's opsz would save 18 KB a page but drops optical sizing the
   design uses). Contact chips stay 28 px (waived).
