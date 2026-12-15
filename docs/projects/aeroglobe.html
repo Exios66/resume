@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="A 3D flight-tracking globe in active development, with an early version live: React and CesiumJS over a static data pipeline, so playback needs no server.">
+
+<title>AeroGlobe — Jack J. Burleson</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+
+
+<link href="../assets/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<link href="../site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css" rel="stylesheet" append-hash="true" data-mode="light">
+<meta name="theme-color" content="#0e6f7a">
+<meta name="author" content="Jack J. Burleson">
+<link rel="preload" href="../assets/fonts/newsreader-core.woff2" as="font" type="font/woff2" crossorigin="">
+
+<link rel="preload" href="../assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin="">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image-width" content="1200">
+<meta name="twitter:image-height" content="630">
+<script>
+  // Apply the saved theme before first paint so there is no light/dark flash.
+  try {
+    var t = localStorage.getItem("theme");
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+  // Motion styles apply only when the visitor has not asked for reduced motion.
+  // page-pending hides .page until site.js runs the once-per-navigation enter
+  // (skipped for hash deep-links so the target is never blank).
+  try {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("js-motion");
+      // Arriving from another page of this site, a view transition (styles.css) does the enter instead.
+      var from = window.CSSViewTransitionRule && window.navigation && navigation.activation && navigation.activation.from;
+      if (!location.hash && !from) document.documentElement.classList.add("page-pending");
+    }
+  } catch (e) {}
+</script>
+<noscript>
+  <style>
+    html.page-pending .page { opacity: 1 !important; transform: none !important; }
+    .site-header { background: var(--paper) !important; }
+  </style>
+</noscript>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Jack J. Burleson",
+  "url": "https://exios66.github.io/resume/",
+  "jobTitle": "Machine Learning, Data Science, and AI Engineering & Safety",
+  "email": "mailto:jackjburleson@proton.me",
+  "address": { "@type": "PostalAddress", "addressLocality": "Madison", "addressRegion": "WI", "addressCountry": "US" },
+  "alumniOf": [
+    { "@type": "CollegeOrUniversity", "name": "University of Wisconsin–Madison" },
+    { "@type": "CollegeOrUniversity", "name": "University of Wisconsin–Parkside" }
+  ],
+  "knowsAbout": ["Machine learning", "Natural language processing", "LLM evaluation", "Computer vision", "Behavioral data science"],
+  "sameAs": [
+    "https://www.linkedin.com/in/jackjburleson",
+    "https://github.com/Exios66"
+  ]
+}
+</script>
+
+
+<link rel="stylesheet" href="../styles.css?v=ed48f49690">
+<meta property="og:title" content="AeroGlobe — Jack J. Burleson">
+<meta property="og:description" content="A 3D flight-tracking globe in active development, with an early version live: React and CesiumJS over a static data pipeline, so playback needs no server.">
+<meta property="og:image" content="https://exios66.github.io/resume/assets/og/aeroglobe.png">
+<meta property="og:site_name" content="Jack J. Burleson">
+<meta property="og:image:alt" content="Jack J. Burleson — Machine Learning · Data Science · AI Engineering &amp; Safety">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:title" content="AeroGlobe — Jack J. Burleson">
+<meta name="twitter:description" content="A 3D flight-tracking globe in active development, with an early version live: React and CesiumJS over a static data pipeline, so playback needs no server.">
+<meta name="twitter:image" content="https://exios66.github.io/resume/assets/og/aeroglobe.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="AeroGlobe project motif">
+<link rel="canonical" href="https://exios66.github.io/resume/projects/aeroglobe.html">
+</head>
+
+<body>
+
+<a class="skip-link" href="#main">Skip to main content</a>
+
+
+
+
+<header class="site-header">
+  <nav class="site-nav" aria-label="Main">
+    <a class="site-title" href="../index.html"><span translate="no">Jack J. Burleson</span></a>
+    <ul class="nav-list">
+      <li><a class="nav-link" href="../index.html">Home</a></li>
+      <li><a class="nav-link" href="../about.html">About</a></li>
+      <li><a class="nav-link" href="../projects/index.html" aria-current="page">Projects</a></li>
+      <li><a class="nav-link" href="../research.html">Research</a></li>
+      <li><a class="nav-link" href="../writing/index.html">Writing</a></li>
+      <li><a class="nav-link" href="../resume.html">Résumé</a></li>
+      <li><a class="nav-link" href="../search.html" data-search-shortcut="/">Search <kbd translate="no" class="key-hint" aria-hidden="true" hidden="">/</kbd></a></li>
+      <li hidden=""><button type="button" class="theme-toggle" aria-label="Switch theme"><span class="i-sun" hidden=""><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-sun"></use></svg></span><span class="i-moon"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg></span></button></li>
+    </ul>
+  </nav>
+</header>
+<main id="main"><header id="title-block-header" class="quarto-title-block"></header>
+<div class="page">
+<p><a href="../projects/index.html" class="back"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg>All projects</a></p>
+<div class="project-nav">
+<p><a href="../projects/aeroglobe.html" aria-current="page"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-book-open"></use></svg>Case study</a> <a href="../projects/aeroglobe/appendix.html"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-file-text"></use></svg>Appendix</a> <a href="https://github.com/Exios66/aeroglobe"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-code"></use></svg>Code</a> <a href="https://exios66.github.io/aeroglobe/"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-play"></use></svg>Live site</a></p>
+</div>
+<h1 class="page-title" id="aeroglobe"><span translate="no">AeroGlobe</span></h1>
+<p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Flight data</span><span class="seg"> <span class="sep">·</span> data pipeline &amp; 3D visualization</span></span></span></span></p>
+<p><span class="tag status">In active development</span></p>
+<p>A browser-based 3D globe for looking back at flights: where an aircraft went, and how a day of traffic moved. The flight data is processed ahead of time into plain files, so the site needs no server or database to play it back. An early version is live, and work continues.</p>
+<div class="actions">
+<p><a href="https://exios66.github.io/aeroglobe/" class="btn primary">Open the live site</a> <a href="https://github.com/Exios66/aeroglobe" class="btn">View the code</a></p>
+</div>
+<div class="caveat">
+<p><strong>Work in progress.</strong> The <a href="https://exios66.github.io/aeroglobe/">live site⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, last deployed on 8 November 2026, plays back flights recorded when the site was built, from a few observations by OpenSky, a public flight-tracking network, plus a labeled sample day. It is not a live feed, and no real historical day is published yet. Source: the <a href="https://github.com/Exios66/aeroglobe/blob/a011ff7b46c0/README.md">README at a011ff7⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>.</p>
+</div>
+<h2 id="at-a-glance">At a glance</h2>
+<div class="stats">
+<div class="stat">
+<p><span class="stat-value">451</span> <span class="stat-label">automated tests passing in 54 of 56 files, re-run on 26 November 2026; the other two files need a download that run could not fetch</span></p>
+</div>
+<div class="stat">
+<p><span class="stat-value">4</span> <span class="stat-label">stages in the data pipeline: clean the raw positions, split them into flights, cut them into hourly files, and index them</span></p>
+</div>
+<div class="stat">
+<p><span class="stat-value">8,091</span> <span class="stat-label">lines of TypeScript in the app, pipeline and server, not counting tests</span></p>
+</div>
+</div>
+<h2 id="the-problem">The problem</h2>
+<p>Most flight trackers show what is in the air now. I wanted to look at flights that have already happened: where an aircraft went, how a route looked over a day, and what a busy hour of global traffic looks like on a globe. That is a data problem before it is a graphics problem. Bulk historical flight logs are large, free and awkward, and a live API gives you only a short window.</p>
+<p>My first version was live-first, polling an API every 15 seconds. Auditing it showed that a historical view needs a different shape: process the data ahead of time, publish it as static files, and let the browser do the rest.</p>
+<h2 id="approach">Approach</h2>
+<figure class="diagram" role="img" aria-labelledby="aero-cap" tabindex="0"><svg translate="no" viewbox="0 0 800 264" aria-hidden="true" focusable="false"><defs><marker id="aero-ah" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="8" markerheight="8" orient="auto"><path d="M0 0L10 5L0 10z"></path></marker></defs><rect class="d-box" x="0" y="30" width="170" height="120" rx="8" fill="none" stroke="currentColor"></rect><text x="85.0" y="60" text-anchor="middle" font-weight="600">Flight data</text><text x="85.0" y="79" text-anchor="middle">OpenSky samples,</text><text x="85.0" y="96" text-anchor="middle">adsb.lol days or</text><text x="85.0" y="113" text-anchor="middle">generated fixtures</text><rect class="d-box" x="210" y="30" width="170" height="120" rx="8" fill="none" stroke="currentColor"></rect><text x="295.0" y="60" text-anchor="middle" font-weight="600">pipeline/</text><text x="295.0" y="79" text-anchor="middle">normalize</text><text x="295.0" y="96" text-anchor="middle">segment</text><text x="295.0" y="113" text-anchor="middle">chunk, catalog</text><rect class="d-box d-accent" x="420" y="30" width="170" height="120" rx="8" fill="none" stroke="currentColor"></rect><text x="505.0" y="60" text-anchor="middle" font-weight="600">Static data/</text><text x="505.0" y="79" text-anchor="middle">catalog.json</text><text x="505.0" y="96" text-anchor="middle">hourly track</text><text x="505.0" y="113" text-anchor="middle">chunks, indexes</text><rect class="d-box" x="620" y="30" width="180" height="120" rx="8" fill="none" stroke="currentColor"></rect><text x="710.0" y="60" text-anchor="middle" font-weight="600">Browser client</text><text x="710.0" y="79" text-anchor="middle">React, Zustand</text><text x="710.0" y="96" text-anchor="middle">CesiumJS globe</text><path class="d-arrow" d="M170 90.0H208" marker-end="url(#aero-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M380 90.0H418" marker-end="url(#aero-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M590 90.0H620" marker-end="url(#aero-ah)" fill="none" stroke="currentColor"></path><rect class="d-box" x="620" y="195" width="180" height="62" rx="8" stroke-dasharray="5 4" fill="none" stroke="currentColor"></rect><text x="710.0" y="222" text-anchor="middle" font-weight="600">Express proxy</text><text x="710.0" y="241" text-anchor="middle">local dev, live polling</text><path class="d-arrow" d="M710.0 195V152" marker-end="url(#aero-ah)" fill="none" stroke="currentColor"></path><text class="d-muted" x="0" y="225" font-size="13">The live site ships a short OpenSky</text><text class="d-muted" x="0" y="243" font-size="13">sample and a sample day</text></svg><figcaption id="aero-cap"><span class="scroll-hint" aria-hidden="true">Scroll sideways to see the whole diagram. </span><span translate="no">AeroGlobe</span> data flow as built so far: state vectors from short OpenSky samples, full adsb.lol days or generated fixtures pass through a Node pipeline that normalizes, segments into flights and chunks by hour, and writes a catalog and track files as static data; the React and CesiumJS client reads them, and a small Express proxy serves live polling in local development. The live site ships a short OpenSky sample recorded at build time and a labeled sample day; no real historical day is published yet.</figcaption></figure>
+<p>The client is React and TypeScript with CesiumJS for the globe. State lives in Zustand stores, and search and filtering work on a set derived from the flight store. A small Express server proxies the live feed for local development.</p>
+<p>The data side is a Node and TypeScript pipeline. It takes state vectors (timed reports of one aircraft’s position, altitude and speed), turns them into per-aircraft tracks, splits each track into flights, slices the tracks into hourly chunks and writes a catalog. The output is plain JSON that a static host can serve, so there is no database and no always-on API. The pipeline puts a size limit on each hourly chunk and throws an error when a chunk goes over it.</p>
+<h2 id="what-i-built">What I built</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a class="fig-zoom" href="aeroglobe/figures/globe-traffic.jpg" title="Open full size"><img src="aeroglobe/figures/globe-traffic.jpg" class="fig" loading="lazy" decoding="async" alt="A dark web app with the AeroGlobe header, a status chip reading 12,446 tracked, 21 days ago, OpenSky Snapshot, and buttons for Filters, Flights, Timeline, Time zones, Logbook, Light skin and GitHub. A globe centred on North America is covered in small blue and yellow aircraft dots, densest over the United States, under a search bar. On the right, an Air Traffic list shows callsigns such as ABF4 and NJE396A with altitude and speed, and reads 1 to 100 of 12,446." width="1440" height="900"><span class="zoom-hint">Tap to open full size</span></a></p>
+<figcaption>The live site on 29 November 2026, with the filter panel closed: aircraft from one OpenSky snapshot on the globe and the first 100 of 12,446 in the traffic list. The header says “live”, but the snapshot was recorded when the site was built, 21 days before this capture.</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>The globe client.</strong> A Cesium viewer with aircraft markers, search, filters for region, altitude, status and airline, a flight detail card, a flight list and a dark and light skin.</li>
+<li><strong>A static data pipeline.</strong> Normalization, flight segmentation, hourly chunking and a catalog, with a snapshot command that records a few OpenSky observations and a fixture command that writes a deterministic set of generated traces for offline work.</li>
+<li><strong>A historical source.</strong> An adapter for full days of adsb.lol flight data, which runs through the same pipeline and can publish to a separate data branch from my own machine. A global day needs about 10 GB of disk.</li>
+<li><strong>Playback and track replay.</strong> A day picker and a time slider with play and pause, driven by the globe’s clock, that moves every aircraft along its recorded positions. A <strong>Replay track</strong> control follows one selected aircraft, with an option to keep the camera on it. Up to 2,000 aircraft nearest the camera draw a short trail from their consecutive observations.</li>
+<li><strong>Reference data.</strong> Airport and airline tables built from public sources, with the source and licence of each recorded next to the file.</li>
+<li><strong>Route-pair search</strong> over the loaded day’s index, plus callsign, registration, aircraft type and airline prefix.</li>
+<li><strong>An aircraft history panel</strong> that seeks the clock to one airframe’s indexed leg.</li>
+<li><strong>UTC and airport-local times</strong> on the flight card, left blank when a zone is unknown.</li>
+<li><strong>A time-zone overlay</strong> with a hover chip and marks where the selected route crosses a boundary.</li>
+<li><strong>A personal logbook</strong> kept in the browser (IndexedDB), with JSON and CSV export. Nothing in that log leaves the browser.</li>
+<li><strong>Readable crowds.</strong> Aircraft icons change with how many are on screen: dots at global range, then darts, then plane shapes up close.</li>
+<li><strong>Tests and checks.</strong> Continuous integration runs lint, the type-checker, the tests and the build on every pull request. Re-run on 26 November 2026, 451 tests passed in 54 of 56 files; the other two need a time-zone file downloaded from a GitHub release, which that run could not fetch.</li>
+</ul>
+<h2 id="what-is-planned">What is planned</h2>
+<p>Not built yet:</p>
+<ul>
+<li>a real historical day published on the live site (full-day playback is planned for that day; the live demo still uses the labeled sample);</li>
+<li>a faster playback engine that decodes data off the main thread and draws aircraft as one layer;</li>
+<li>inferred routes between airports, as distinct from searching flights already in the loaded index.</li>
+</ul>
+<h2 id="what-im-learning">What I’m learning</h2>
+<ul>
+<li>Choose where the work happens before choosing the framework. Moving the heavy work into a build step is what makes a historical view possible without running a server.</li>
+<li>Fixtures are worth building early. Because the pipeline can run on generated traces, every stage has a test that needs no network.</li>
+<li>An audit of my own first version was more useful than adding features to it.</li>
+</ul>
+<h2 id="stack">Stack</h2>
+<p><span class="tag">TypeScript</span> <span class="tag">React</span> <span class="tag">CesiumJS</span> <span class="tag">Zustand</span> <span class="tag">Vite</span> <span class="tag">Node</span> <span class="tag">Express</span> <span class="tag">Vitest</span></p>
+<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/mailroom-corpus-eda.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">Mailroom-Corpus-EDA</span></span></span></a><a class="pager-next" href="../projects/mapreduce-reloaded.html" rel="next"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">MapReduce-Reloaded</span></span></span></a></nav>
+</div>
+
+</main>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"AeroGlobe","description":"A 3D flight-tracking globe in active development, with an early version live: React and CesiumJS over a static data pipeline, so playback needs no server.","url":"https://exios66.github.io/resume/projects/aeroglobe.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/aeroglobe.png"}</script><footer class="site-footer">
+  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
+  <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
+</footer>
+<script src="../assets/js/site.js?v=60dcf006c6" defer=""></script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-play" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
+
+<script>
+  // Theme toggle: shown only once this script runs; switches to the opposite of what is currently shown and remembers the choice.
+  // Print button: opens the browser print dialog.
+  (function () {
+    var root = document.documentElement;
+    /** Return a nonempty data-theme value, or the system's dark/light preference. */
+    function current() {
+      var set = root.getAttribute("data-theme");
+      if (set) return set;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    /** Set the button's accessible label and icon to offer the opposite theme. */
+    function label(btn) {
+      var dark = current() === "dark";
+      btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+      btn.setAttribute("data-mode", dark ? "dark" : "light");
+      // The hidden attribute, not CSS, picks the icon, so only one shows even without styles.css.
+      var sun = btn.querySelector && btn.querySelector(".i-sun");
+      var moon = btn.querySelector && btn.querySelector(".i-moon");
+      if (sun && moon) { sun.hidden = !dark; moon.hidden = dark; }
+    }
+    var toggle = document.querySelector(".theme-toggle");
+    var themeCleanup = null;
+    if (toggle) {
+      // Its list item is rendered hidden so there is no dead control (or stray bullet) without JavaScript; shown once it can work.
+      if (toggle.parentNode) toggle.parentNode.hidden = false;
+      toggle.hidden = false;
+      label(toggle);
+      toggle.addEventListener("click", function () {
+        var next = current() === "dark" ? "light" : "dark";
+        var reduce = false;
+        try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+        if (!reduce) {
+          root.classList.add("theme-switching");
+          // Cancel any prior cleanup so a rapid second click keeps the full cross-fade.
+          if (themeCleanup !== null) window.clearTimeout(themeCleanup);
+          themeCleanup = window.setTimeout(function () {
+            themeCleanup = null;
+            root.classList.remove("theme-switching");
+          }, 320);
+        }
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        label(toggle);
+      });
+    }
+    var print = document.querySelector(".print-btn");
+    if (print) {
+      print.addEventListener("click", function (e) { e.preventDefault(); window.print(); });
+    }
+  })();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+  });
+  </script>
+
+
+
+
+</body></html>

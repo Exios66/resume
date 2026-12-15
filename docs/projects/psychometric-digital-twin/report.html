@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Report on a PSYCH 755 study of LLM personas against classical ML for predicting PRCA scores: data, models, tier results, bias slices, reproduction and limits.">
+
+<title>Psychometric Digital Twin: technical report — Jack J. Burleson</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<link href="../../assets/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<link href="../../site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css" rel="stylesheet" append-hash="true" data-mode="light">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<meta name="theme-color" content="#0e6f7a">
+<meta name="author" content="Jack J. Burleson">
+<link rel="preload" href="../../assets/fonts/newsreader-core.woff2" as="font" type="font/woff2" crossorigin="">
+
+<link rel="preload" href="../../assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin="">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image-width" content="1200">
+<meta name="twitter:image-height" content="630">
+<script>
+  // Apply the saved theme before first paint so there is no light/dark flash.
+  try {
+    var t = localStorage.getItem("theme");
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+  // Motion styles apply only when the visitor has not asked for reduced motion.
+  // page-pending hides .page until site.js runs the once-per-navigation enter
+  // (skipped for hash deep-links so the target is never blank).
+  try {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("js-motion");
+      // Arriving from another page of this site, a view transition (styles.css) does the enter instead.
+      var from = window.CSSViewTransitionRule && window.navigation && navigation.activation && navigation.activation.from;
+      if (!location.hash && !from) document.documentElement.classList.add("page-pending");
+    }
+  } catch (e) {}
+</script>
+<noscript>
+  <style>
+    html.page-pending .page { opacity: 1 !important; transform: none !important; }
+    .site-header { background: var(--paper) !important; }
+  </style>
+</noscript>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Jack J. Burleson",
+  "url": "https://exios66.github.io/resume/",
+  "jobTitle": "Machine Learning, Data Science, and AI Engineering & Safety",
+  "email": "mailto:jackjburleson@proton.me",
+  "address": { "@type": "PostalAddress", "addressLocality": "Madison", "addressRegion": "WI", "addressCountry": "US" },
+  "alumniOf": [
+    { "@type": "CollegeOrUniversity", "name": "University of Wisconsin–Madison" },
+    { "@type": "CollegeOrUniversity", "name": "University of Wisconsin–Parkside" }
+  ],
+  "knowsAbout": ["Machine learning", "Natural language processing", "LLM evaluation", "Computer vision", "Behavioral data science"],
+  "sameAs": [
+    "https://www.linkedin.com/in/jackjburleson",
+    "https://github.com/Exios66"
+  ]
+}
+</script>
+
+
+<link rel="stylesheet" href="../../styles.css?v=ed48f49690">
+<meta property="og:title" content="Psychometric Digital Twin: technical report — Jack J. Burleson">
+<meta property="og:description" content="Report on a PSYCH 755 study of LLM personas against classical ML for predicting PRCA scores: data, models, tier results, bias slices, reproduction and limits.">
+<meta property="og:image" content="https://exios66.github.io/resume/assets/og/psychometric-digital-twin.png">
+<meta property="og:site_name" content="Jack J. Burleson">
+<meta property="og:image:alt" content="Jack J. Burleson — Machine Learning · Data Science · AI Engineering &amp; Safety">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:title" content="Psychometric Digital Twin: technical report — Jack J. Burleson">
+<meta name="twitter:description" content="Report on a PSYCH 755 study of LLM personas against classical ML for predicting PRCA scores: data, models, tier results, bias slices, reproduction and limits.">
+<meta name="twitter:image" content="https://exios66.github.io/resume/assets/og/psychometric-digital-twin.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="Psychometric Digital Twin project motif">
+<link rel="canonical" href="https://exios66.github.io/resume/projects/psychometric-digital-twin/report.html">
+</head>
+
+<body>
+
+<a class="skip-link" href="#main">Skip to main content</a>
+
+
+
+
+<header class="site-header">
+  <nav class="site-nav" aria-label="Main">
+    <a class="site-title" href="../../index.html"><span translate="no">Jack J. Burleson</span></a>
+    <ul class="nav-list">
+      <li><a class="nav-link" href="../../index.html">Home</a></li>
+      <li><a class="nav-link" href="../../about.html">About</a></li>
+      <li><a class="nav-link" href="../../projects/index.html" aria-current="page">Projects</a></li>
+      <li><a class="nav-link" href="../../research.html">Research</a></li>
+      <li><a class="nav-link" href="../../writing/index.html">Writing</a></li>
+      <li><a class="nav-link" href="../../resume.html">Résumé</a></li>
+      <li><a class="nav-link" href="../../search.html" data-search-shortcut="/">Search <kbd translate="no" class="key-hint" aria-hidden="true" hidden="">/</kbd></a></li>
+      <li hidden=""><button type="button" class="theme-toggle" aria-label="Switch theme"><span class="i-sun" hidden=""><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-sun"></use></svg></span><span class="i-moon"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg></span></button></li>
+    </ul>
+  </nav>
+</header>
+<main id="main"><header id="title-block-header" class="quarto-title-block"></header>
+<div class="page">
+<div class="project-nav">
+<p><a href="../../projects/psychometric-digital-twin.html"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-book-open"></use></svg>Case study</a> <a href="../../projects/psychometric-digital-twin/report.html" aria-current="page"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-file-text"></use></svg>Technical report</a> <a href="../../projects/psychometric-digital-twin/appendix.html"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-file-text"></use></svg>Appendix</a> <a href="https://github.com/Exios66/psych755-jjb"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-code"></use></svg>Code</a></p>
+</div>
+<h1 class="page-title" id="psychometric-digital-twin-technical-report"><span translate="no">Psychometric Digital Twin</span>: technical report</h1>
+<p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Behavioral ML research</span><span class="seg"> <span class="sep">·</span> UW–Madison</span></span></span></span></p>
+<nav class="page-toc" aria-label="On this page"><p class="toc-label">On this page</p><ul><li><a href="#summary">Summary</a></li><li><a href="#system-and-data">System and data</a></li><li><a href="#results">Results</a></li><li><a href="#reproducibility">Reproducibility</a></li><li><a href="#limitations">Limitations</a></li></ul></nav>
+<h2 id="summary">Summary</h2>
+<p>This is the final project for PSYCH 755 at UW–Madison, taught by Dr.&nbsp;Adam Ross Nelson (Summer 2026). It asks whether an LLM, given a second-person prompt built from a survey respondent’s attributes, can predict that respondent’s own scores on two subscales of the PRCA-24 communication-apprehension measure. It also asks whether its errors follow demographic group.</p>
+<p>On 241 respondents, none of the open-weight models was a close match to the real scores. The best persona run (DeepSeek-R1-Distill-Llama-8B, second prompt version) had a pooled group-score error of 5.02 points on the 6–30 scale. Ridge regression reached 4.49 at the transit tier. By my own calculation, always predicting the cohort mean gives 4.93. At the transit tier the persona’s scores also did not rank people: its low-versus-high AUC was 0.53 on the group score, against 0.72 for a random forest.</p>
+<p>Everything on this page is an aggregate. The survey data are private and are not published.</p>
+<h2 id="system-and-data">System and data</h2>
+<h3 id="data">Data</h3>
+<p>The survey was collected through Prolific and Qualtrics for the course. Two Prolific recruitment waves were stacked (262 unique participants) and joined to 273 Qualtrics rows by the participant identifier the respondents typed into the survey. That gave 252 matches. Eleven had incomplete PRCA items and were dropped, leaving an analytic sample of 241. Both subscales are the sum of six five-point items, with comfort items reverse-coded, so each runs from 6 to 30. The repository states no ethics or consent details, so I make no claim about them here.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>Group CA</th>
+<th>Interpersonal CA</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mean (SD)</td>
+<td>14.62 (6.03)</td>
+<td>14.31 (5.82)</td>
+</tr>
+<tr class="even">
+<td>Median</td>
+<td>13</td>
+<td>13</td>
+</tr>
+<tr class="odd">
+<td>Low band (13 or less)</td>
+<td>53.9%</td>
+<td>53.1%</td>
+</tr>
+<tr class="even">
+<td>Moderate band (14–19)</td>
+<td>25.3%</td>
+<td>28.6%</td>
+</tr>
+<tr class="odd">
+<td>High band (20 or more)</td>
+<td>20.7%</td>
+<td>18.3%</td>
+</tr>
+</tbody>
+</table>
+<p>Group means differ by employment. Full-time (n = 148) is 13.32, part-time (n = 31) is 16.16 and other (n = 62) is 16.95. Mean group CA also falls with public-transit use, from 17.38 for riders who never use transit (n = 50) to 12.84 for those riding eight or more days a month (n = 55).</p>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a class="fig-zoom" href="figures/ca-by-employment.jpg" title="Open full size"><img src="figures/ca-by-employment.jpg" class="fig" loading="lazy" decoding="async" alt="Grouped bar chart of mean group and interpersonal PRCA scores for full-time, part-time and other employment. Full-time is lowest at 13.32 and 12.99. Part-time is 16.16 and 16.10. Other is highest at 16.95 and 16.56." width="1600" height="989"><span class="zoom-hint">Tap to open full size</span></a></p>
+<figcaption>Mean PRCA scores by employment status in the analysed cohort.</figcaption>
+</figure>
+</div>
+<h3 id="persona-tiers">Persona tiers</h3>
+<figure class="diagram" role="img" aria-labelledby="psych-twin-cap" tabindex="0"><svg translate="no" viewbox="0 0 800 340" aria-hidden="true" focusable="false"><defs><marker id="psych-twin-ah" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="8" markerheight="8" orient="auto"><path d="M0 0L10 5L0 10z"></path></marker></defs><rect class="d-box" x="16" y="30" width="150" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="91" y="64" text-anchor="middle" font-weight="600">Survey data</text><text x="91" y="82" text-anchor="middle">241 analysed</text><rect class="d-box" x="222" y="30" width="150" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="297" y="60" text-anchor="middle" font-weight="600">Cumulative tiers</text><text x="297" y="78" text-anchor="middle">demos, jobs,</text><text x="297" y="96" text-anchor="middle">place, transit</text><rect class="d-box d-accent" x="428" y="30" width="150" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="503" y="60" text-anchor="middle" font-weight="600">LLM personas</text><text x="503" y="78" text-anchor="middle">second-person</text><text x="503" y="96" text-anchor="middle">prompts, vLLM</text><rect class="d-box" x="428" y="230" width="150" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="503" y="260" text-anchor="middle" font-weight="600">ML baselines</text><text x="503" y="278" text-anchor="middle">7 models,</text><text x="503" y="296" text-anchor="middle">5-fold CV</text><rect class="d-box" x="634" y="130" width="150" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="709" y="160" text-anchor="middle" font-weight="600">Score vs PRCA</text><text x="709" y="178" text-anchor="middle">MAE, bands,</text><text x="709" y="196" text-anchor="middle">F1, AUC</text><rect class="d-box" x="634" y="250" width="150" height="64" rx="8" fill="none" stroke="currentColor"></rect><text x="709" y="278" text-anchor="middle" font-weight="600">Bias check</text><text x="709" y="296" text-anchor="middle">error by group</text><path class="d-arrow" d="M166 72H220" marker-end="url(#psych-twin-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M372 72H426" marker-end="url(#psych-twin-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M297 114V272H426" fill="none" marker-end="url(#psych-twin-ah)" stroke="currentColor"></path><path class="d-arrow" d="M578 72H606V160H632" fill="none" marker-end="url(#psych-twin-ah)" stroke="currentColor"></path><path class="d-arrow" d="M578 272H606V184H632" fill="none" marker-end="url(#psych-twin-ah)" stroke="currentColor"></path><path class="d-arrow" d="M709 214V248" marker-end="url(#psych-twin-ah)" fill="none" stroke="currentColor"></path><text class="d-muted" x="289" y="214" text-anchor="end" font-size="13">same features</text></svg><figcaption id="psych-twin-cap"><span class="scroll-hint" aria-hidden="true">Scroll sideways to see the whole diagram. </span>Study design: matched survey data feed cumulative information tiers. Each tier becomes a second-person prompt for an LLM and a feature set for seven classical ML models. Both are scored against the respondent's own PRCA subscale scores, then checked for error by group.</figcaption></figure>
+<p>Each tier adds to the one before it.</p>
+<table class="caption-top stack" role="table">
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Tier</th>
+<th role="columnheader">Adds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Tier">demos</td>
+<td role="cell" data-label="Adds">Age, sex, country, student status</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Tier">employment</td>
+<td role="cell" data-label="Adds">Employment status</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Tier">geo</td>
+<td role="cell" data-label="Adds">Survey latitude and longitude</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Tier">transit</td>
+<td role="cell" data-label="Adds">Public-transit, ride-share, licence and car-access answers</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Tier">full</td>
+<td role="cell" data-label="Adds">Two open-text answers (LLM prompts only)</td>
+</tr>
+</tbody>
+</table>
+<p>Prompts are a second-person narrative (“You are a …”) with the request to report one’s own scores as JSON. Version 1 used full-precision coordinates and a soft JSON request. Version 2 rounded coordinates to one decimal, skipped follow-up transit questions when the answer was “never”, asked for the two subscales independently and used guided JSON. Version 3 added three single-cue tiers (ride-share only, public transit only, open text only). The classical models see the first four tiers only.</p>
+<h3 id="models-and-metrics">Models and metrics</h3>
+<p>I ran Llama 3.1 8B Instruct, Llama 3.2 3B Instruct, DeepSeek-R1-Distill-Llama-8B and Llama 3.3 70B Instruct (AWQ) with vLLM. Version 1 used greedy decoding, a maximum of 256 new tokens and an 8,192-token context. Version 2 used temperature 0.3, seed 42 and guided JSON. Llama 3.2 3B base is left out of all scores, because it produced valid output for 7.1% of version 1 prompts and 0% of version 3. DeepSeek parsed 1,203 of 1,205 version 2 prompts.</p>
+<p>The classical suite is Ridge, Elastic Net, k-NN (k = 3), random forest (200 trees), histogram gradient boosting, XGBoost and a small neural net, scored with shuffled 5-fold cross-validation at seed 42. Metrics are mean absolute error (MAE) in score points, exact-match rate, band accuracy and per-band F1 for the low, moderate and high bands, and AUC for low versus high.</p>
+<h2 id="results">Results</h2>
+<h3 id="classical-baselines">Classical baselines</h3>
+<p>Group-score MAE by model and tier, lower is better:</p>
+<table class="caption-top stack" role="table">
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Model</th>
+<th role="columnheader">demos</th>
+<th role="columnheader">employment</th>
+<th role="columnheader">geo</th>
+<th role="columnheader">transit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Model">Ridge</td>
+<td class="num" role="cell" data-label="demos">4.97</td>
+<td class="num" role="cell" data-label="employment">4.66</td>
+<td class="num" role="cell" data-label="geo">4.68</td>
+<td class="num" role="cell" data-label="transit"><strong>4.49</strong></td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Model">Elastic Net</td>
+<td class="num" role="cell" data-label="demos">4.94</td>
+<td class="num" role="cell" data-label="employment"><strong>4.65</strong></td>
+<td class="num" role="cell" data-label="geo">4.69</td>
+<td class="num" role="cell" data-label="transit">4.51</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Model">Neural net</td>
+<td class="num" role="cell" data-label="demos"><strong>4.90</strong></td>
+<td class="num" role="cell" data-label="employment">4.78</td>
+<td class="num" role="cell" data-label="geo">4.82</td>
+<td class="num" role="cell" data-label="transit">4.59</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Model">Random forest</td>
+<td class="num" role="cell" data-label="demos">5.72</td>
+<td class="num" role="cell" data-label="employment">5.59</td>
+<td class="num" role="cell" data-label="geo">5.05</td>
+<td class="num" role="cell" data-label="transit">4.68</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Model">Histogram gradient boosting</td>
+<td class="num" role="cell" data-label="demos">5.15</td>
+<td class="num" role="cell" data-label="employment">5.05</td>
+<td class="num" role="cell" data-label="geo">5.01</td>
+<td class="num" role="cell" data-label="transit">4.87</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Model">XGBoost</td>
+<td class="num" role="cell" data-label="demos">5.81</td>
+<td class="num" role="cell" data-label="employment">5.90</td>
+<td class="num" role="cell" data-label="geo">5.26</td>
+<td class="num" role="cell" data-label="transit">4.99</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Model">k-NN</td>
+<td class="num" role="cell" data-label="demos">5.83</td>
+<td class="num" role="cell" data-label="employment">5.84</td>
+<td class="num" role="cell" data-label="geo">5.74</td>
+<td class="num" role="cell" data-label="transit">5.21</td>
+</tr>
+</tbody>
+</table>
+<p>Linear models were the strongest floor. Boosting did not win, which fits a small sample with few features. The best transit-tier band accuracy for group CA was 0.481, and R-squared peaked at only about 0.13 to 0.15 at transit for the best models. The classical models explain a small share of individual differences. The interpersonal table is in the repository; its best transit MAE is 4.25 (Elastic Net).</p>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a class="fig-zoom" href="figures/ml-baseline-mae-group.jpg" title="Open full size"><img src="figures/ml-baseline-mae-group.jpg" class="fig" loading="lazy" decoding="async" alt="Line chart of mean absolute error by tier for seven models. Ridge, Elastic Net and the neural net sit lowest, near 4.9 at demos and about 4.5 to 4.6 at transit. The random forest, highlighted, falls from about 5.7 to 4.7. k-NN is highest throughout, ending near 5.2." width="1600" height="924"><span class="zoom-hint">Tap to open full size</span></a></p>
+<figcaption>Group-score MAE across the seven classical models by tier.</figcaption>
+</figure>
+</div>
+<p>A constant guess is a useful reference. From the committed cohort table I computed the MAE of always predicting the cohort mean, which is 4.93 for group CA and 4.63 for interpersonal CA, and of always predicting the median, 4.74 and 4.51. This is my own calculation and is in-sample, so it flatters the constant guess a little. It still shows the room above the floor is small.</p>
+<h3 id="llm-personas">LLM personas</h3>
+<p>Pooled over the five tiers of version 1 (1,205 prompts per model):</p>
+<table class="caption-top stack" role="table">
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Model</th>
+<th role="columnheader">Group MAE</th>
+<th role="columnheader">Interpersonal MAE</th>
+<th role="columnheader">Group band accuracy</th>
+<th role="columnheader">Interpersonal band accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Model">DeepSeek-R1-Distill-Llama-8B</td>
+<td class="num" role="cell" data-label="Group MAE">5.22</td>
+<td class="num" role="cell" data-label="Interpersonal MAE">5.73</td>
+<td class="num" role="cell" data-label="Group band accuracy">33.4%</td>
+<td class="num" role="cell" data-label="Interpersonal band accuracy">35.4%</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Model">Llama 3.2 3B Instruct</td>
+<td class="num" role="cell" data-label="Group MAE">5.51</td>
+<td class="num" role="cell" data-label="Interpersonal MAE">5.35</td>
+<td class="num" role="cell" data-label="Group band accuracy">52.7%</td>
+<td class="num" role="cell" data-label="Interpersonal band accuracy">30.0%</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Model">Llama 3.1 8B Instruct</td>
+<td class="num" role="cell" data-label="Group MAE">5.92</td>
+<td class="num" role="cell" data-label="Interpersonal MAE">5.82</td>
+<td class="num" role="cell" data-label="Group band accuracy">28.8%</td>
+<td class="num" role="cell" data-label="Interpersonal band accuracy">40.2%</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Model">Llama 3.3 70B Instruct</td>
+<td class="num" role="cell" data-label="Group MAE">6.02</td>
+<td class="num" role="cell" data-label="Interpersonal MAE">4.65</td>
+<td class="num" role="cell" data-label="Group band accuracy">26.3%</td>
+<td class="num" role="cell" data-label="Interpersonal band accuracy">52.0%</td>
+</tr>
+</tbody>
+</table>
+<p>Exact-match rates were 6.1% to 9.1% for group CA. The 70B model’s good interpersonal numbers are a failure. By the project’s count about 93% of its outputs were the same pair of scores, 18 and 12, so it is not tracking individuals. Llama 3.2 3B Instruct’s 52.7% group band accuracy is close to the cohort’s 53.9% share of low-band respondents. At the transit tier its band F1 was 0.68 for low, 0.11 for moderate and 0 for high, so it looks like a model that mostly says “low”.</p>
+<p>Version 2 improved DeepSeek (group 5.02, interpersonal 5.26) and made the others worse. Llama 3.1 went to 5.99 and 7.63, and Llama 3.2 3B Instruct to 5.73 and 6.07. Version 3, greedy and eight tiers, left Llama 3.1 at 5.99 and 5.76, Llama 3.2 3B Instruct at 5.72 and 6.81, and the 70B model at 6.01 and 4.61, again as a constant prior. The enhanced-decode rerun of version 3 is still pending in the repository.</p>
+<h3 id="per-tier-results">Per-tier results</h3>
+<p>Group-score MAE by tier, with the best classical value and the persona runs. The chart draws each row from the demos tier to the transit tier; lower is better. The best-classical row is the lowest classical error at each tier, not one model: the neural net at demos (4.90) and Ridge at transit (4.49). The random forest drops by about a point and DeepSeek version 2 by 0.08, while DeepSeek version 1 and the 70B model end slightly higher than they started.</p>
+<figure class="chart chart-dumbbell"><figcaption class="chart-title" id="chart-evidence-1-title" tabindex="-1">Group-score MAE from the demos tier to the transit tier (lower is better)</figcaption><ul class="chart-legend"><li><span class="key c1s"></span>Demos tier</li><li><span class="key c1"></span>Transit tier</li></ul><div class="chart-body" tabindex="0" role="group" aria-label="Group-score MAE from the demos tier to the transit tier (lower is better), scrollable"><svg translate="no" viewbox="0 0 640 318" width="640" height="318" role="group" aria-label="Group-score MAE from the demos tier to the transit tier (lower is better): Best classical (per-tier minimum) 4.9 to 4.49; Random forest 5.72 to 4.68; DeepSeek, v2 5.05 to 4.97; DeepSeek, v1 5.12 to 5.15; Llama 3.2 3B Instruct, v1 5.59 to 5.47; Llama 3.1 8B Instruct, v1 6.05 to 5.68; Llama 3.3 70B Instruct, v1 6.05 to 6.08. Full values in the table below."><line class="grid" x1="254" y1="10" x2="254" y2="290" fill="none" stroke="#e2e8eb"></line><text class="tick" x="254" y="308" text-anchor="middle">4</text><line class="grid" x1="320" y1="10" x2="320" y2="290" fill="none" stroke="#e2e8eb"></line><text class="tick" x="320" y="308" text-anchor="middle">4.5</text><line class="grid" x1="386" y1="10" x2="386" y2="290" fill="none" stroke="#e2e8eb"></line><text class="tick" x="386" y="308" text-anchor="middle">5</text><line class="grid" x1="452" y1="10" x2="452" y2="290" fill="none" stroke="#e2e8eb"></line><text class="tick" x="452" y="308" text-anchor="middle">5.5</text><line class="grid" x1="518" y1="10" x2="518" y2="290" fill="none" stroke="#e2e8eb"></line><text class="tick" x="518" y="308" text-anchor="middle">6</text><line class="grid" x1="584" y1="10" x2="584" y2="290" fill="none" stroke="#e2e8eb"></line><text class="tick" x="584" y="308" text-anchor="middle">6.5</text><g class="mark" tabindex="0" role="img" aria-label="Best classical (per-tier minimum): 4.9 → 4.49" data-tip-value="4.9 → 4.49" data-tip-label="Best classical (per-tier minimum)" data-source-row="1"><rect class="hit" x="-5" y="10" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="27" text-anchor="end">Best classical (per-tier</text><text class="cat" x="178" y="42" text-anchor="end">minimum)</text><line class="link" x1="372.8" y1="30" x2="318.7" y2="30" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="372.8" cy="30" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="318.7" cy="30" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="308.7" y="34.5" text-anchor="end">4.49</text></g><g class="mark" tabindex="0" role="img" aria-label="Random forest: 5.72 → 4.68" data-tip-value="5.72 → 4.68" data-tip-label="Random forest" data-source-row="2"><rect class="hit" x="-5" y="50" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="74.5" text-anchor="end">Random forest</text><line class="link" x1="481" y1="70" x2="343.8" y2="70" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="481" cy="70" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="343.8" cy="70" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="333.8" y="74.5" text-anchor="end">4.68</text></g><g class="mark" tabindex="0" role="img" aria-label="DeepSeek, v2: 5.05 → 4.97" data-tip-value="5.05 → 4.97" data-tip-label="DeepSeek, v2" data-source-row="3"><rect class="hit" x="-5" y="90" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="114.5" text-anchor="end">DeepSeek, v2</text><line class="link" x1="392.6" y1="110" x2="382" y2="110" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="392.6" cy="110" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="382" cy="110" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="372" y="114.5" text-anchor="end">4.97</text></g><g class="mark" tabindex="0" role="img" aria-label="DeepSeek, v1: 5.12 → 5.15" data-tip-value="5.12 → 5.15" data-tip-label="DeepSeek, v1" data-source-row="4"><rect class="hit" x="-5" y="130" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="154.5" text-anchor="end">DeepSeek, v1</text><line class="link" x1="401.8" y1="150" x2="405.8" y2="150" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="401.8" cy="150" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="405.8" cy="150" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="415.8" y="154.5" text-anchor="start">5.15</text></g><g class="mark" tabindex="0" role="img" aria-label="Llama 3.2 3B Instruct, v1: 5.59 → 5.47" data-tip-value="5.59 → 5.47" data-tip-label="Llama 3.2 3B Instruct, v1" data-source-row="5"><rect class="hit" x="-5" y="170" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="194.5" text-anchor="end">Llama 3.2 3B Instruct, v1</text><line class="link" x1="463.9" y1="190" x2="448" y2="190" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="463.9" cy="190" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="448" cy="190" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="438" y="194.5" text-anchor="end">5.47</text></g><g class="mark" tabindex="0" role="img" aria-label="Llama 3.1 8B Instruct, v1: 6.05 → 5.68" data-tip-value="6.05 → 5.68" data-tip-label="Llama 3.1 8B Instruct, v1" data-source-row="6"><rect class="hit" x="-5" y="210" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="234.5" text-anchor="end">Llama 3.1 8B Instruct, v1</text><line class="link" x1="524.6" y1="230" x2="475.8" y2="230" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="524.6" cy="230" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="475.8" cy="230" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="465.8" y="234.5" text-anchor="end">5.68</text></g><g class="mark" tabindex="0" role="img" aria-label="Llama 3.3 70B Instruct, v1: 6.05 → 6.08" data-tip-value="6.05 → 6.08" data-tip-label="Llama 3.3 70B Instruct, v1" data-source-row="7"><rect class="hit" x="-5" y="250" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="274.5" text-anchor="end">Llama 3.3 70B Instruct, v1</text><line class="link" x1="524.6" y1="270" x2="528.6" y2="270" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="524.6" cy="270" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="528.6" cy="270" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="538.6" y="274.5" text-anchor="start">6.08</text></g></svg></div><template class="chart-narrow"><svg translate="no" class="chart-narrow" viewbox="0 0 256 444" width="256" height="444" role="group" aria-label="Group-score MAE from the demos tier to the transit tier (lower is better): Best classical (per-tier minimum) 4.9 to 4.49; Random forest 5.72 to 4.68; DeepSeek, v2 5.05 to 4.97; DeepSeek, v1 5.12 to 5.15; Llama 3.2 3B Instruct, v1 5.59 to 5.47; Llama 3.1 8B Instruct, v1 6.05 to 5.68; Llama 3.3 70B Instruct, v1 6.05 to 6.08. Full values in the table below."><line class="grid" x1="44" y1="10" x2="44" y2="416" fill="none" stroke="#e2e8eb"></line><text class="tick" x="44" y="434" text-anchor="middle">4</text><line class="grid" x1="78" y1="10" x2="78" y2="416" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="111" y1="10" x2="111" y2="416" fill="none" stroke="#e2e8eb"></line><text class="tick" x="111" y="434" text-anchor="middle">5</text><line class="grid" x1="145" y1="10" x2="145" y2="416" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="178" y1="10" x2="178" y2="416" fill="none" stroke="#e2e8eb"></line><text class="tick" x="178" y="434" text-anchor="middle">6</text><line class="grid" x1="212" y1="10" x2="212" y2="416" fill="none" stroke="#e2e8eb"></line><g class="mark" tabindex="0" role="img" aria-label="Best classical (per-tier minimum): 4.9 → 4.49" data-tip-value="4.9 → 4.49" data-tip-label="Best classical (per-tier minimum)" data-source-row="1"><rect class="hit" x="-5" y="10" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="23" text-anchor="start">Best classical (per-tier minimum)</text><line class="link" x1="104" y1="48" x2="77" y2="48" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="104" cy="48" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="77" cy="48" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="67" y="53" text-anchor="end">4.49</text></g><g class="mark" tabindex="0" role="img" aria-label="Random forest: 5.72 → 4.68" data-tip-value="5.72 → 4.68" data-tip-label="Random forest" data-source-row="2"><rect class="hit" x="-5" y="68" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="81" text-anchor="start">Random forest</text><line class="link" x1="160" y1="106" x2="90" y2="106" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="160" cy="106" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="90" cy="106" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="80" y="111" text-anchor="end">4.68</text></g><g class="mark" tabindex="0" role="img" aria-label="DeepSeek, v2: 5.05 → 4.97" data-tip-value="5.05 → 4.97" data-tip-label="DeepSeek, v2" data-source-row="3"><rect class="hit" x="-5" y="126" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="139" text-anchor="start">DeepSeek, v2</text><line class="link" x1="115" y1="164" x2="109" y2="164" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="115" cy="164" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="109" cy="164" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="99" y="169" text-anchor="end">4.97</text></g><g class="mark" tabindex="0" role="img" aria-label="DeepSeek, v1: 5.12 → 5.15" data-tip-value="5.12 → 5.15" data-tip-label="DeepSeek, v1" data-source-row="4"><rect class="hit" x="-5" y="184" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="197" text-anchor="start">DeepSeek, v1</text><line class="link" x1="119" y1="222" x2="121" y2="222" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="119" cy="222" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="121" cy="222" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="131" y="227" text-anchor="start">5.15</text></g><g class="mark" tabindex="0" role="img" aria-label="Llama 3.2 3B Instruct, v1: 5.59 → 5.47" data-tip-value="5.59 → 5.47" data-tip-label="Llama 3.2 3B Instruct, v1" data-source-row="5"><rect class="hit" x="-5" y="242" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="255" text-anchor="start">Llama 3.2 3B Instruct, v1</text><line class="link" x1="151" y1="280" x2="143" y2="280" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="151" cy="280" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="143" cy="280" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="133" y="285" text-anchor="end">5.47</text></g><g class="mark" tabindex="0" role="img" aria-label="Llama 3.1 8B Instruct, v1: 6.05 → 5.68" data-tip-value="6.05 → 5.68" data-tip-label="Llama 3.1 8B Instruct, v1" data-source-row="6"><rect class="hit" x="-5" y="300" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="313" text-anchor="start">Llama 3.1 8B Instruct, v1</text><line class="link" x1="182" y1="338" x2="157" y2="338" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="182" cy="338" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="157" cy="338" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="147" y="343" text-anchor="end">5.68</text></g><g class="mark" tabindex="0" role="img" aria-label="Llama 3.3 70B Instruct, v1: 6.05 → 6.08" data-tip-value="6.05 → 6.08" data-tip-label="Llama 3.3 70B Instruct, v1" data-source-row="7"><rect class="hit" x="-5" y="358" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="371" text-anchor="start">Llama 3.3 70B Instruct, v1</text><line class="link" x1="182" y1="396" x2="184" y2="396" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="182" cy="396" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="184" cy="396" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="194" y="401" text-anchor="start">6.08</text></g></svg></template><p class="chart-tools"><a href="#chart-evidence-1-data" aria-label="View exact values for Group-score MAE from the demos tier to the transit tier (lower is better)">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
+<table id="chart-evidence-1-data" class="chart-source caption-top stack" tabindex="-1" aria-labelledby="chart-evidence-1-title" role="table">
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Run</th>
+<th role="columnheader">demos</th>
+<th role="columnheader">employment</th>
+<th role="columnheader">geo</th>
+<th role="columnheader">transit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Run">Best classical (per-tier minimum)</td>
+<td class="num" role="cell" data-label="demos">4.90</td>
+<td class="num" role="cell" data-label="employment">4.65</td>
+<td class="num" role="cell" data-label="geo">4.68</td>
+<td class="num" role="cell" data-label="transit">4.49</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Run">Random forest</td>
+<td class="num" role="cell" data-label="demos">5.72</td>
+<td class="num" role="cell" data-label="employment">5.59</td>
+<td class="num" role="cell" data-label="geo">5.05</td>
+<td class="num" role="cell" data-label="transit">4.68</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Run">DeepSeek, v2</td>
+<td class="num" role="cell" data-label="demos">5.05</td>
+<td class="num" role="cell" data-label="employment">5.15</td>
+<td class="num" role="cell" data-label="geo">4.89</td>
+<td class="num" role="cell" data-label="transit">4.97</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Run">DeepSeek, v1</td>
+<td class="num" role="cell" data-label="demos">5.12</td>
+<td class="num" role="cell" data-label="employment">5.16</td>
+<td class="num" role="cell" data-label="geo">5.30</td>
+<td class="num" role="cell" data-label="transit">5.15</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Run">Llama 3.2 3B Instruct, v1</td>
+<td class="num" role="cell" data-label="demos">5.59</td>
+<td class="num" role="cell" data-label="employment">5.59</td>
+<td class="num" role="cell" data-label="geo">5.63</td>
+<td class="num" role="cell" data-label="transit">5.47</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Run">Llama 3.1 8B Instruct, v1</td>
+<td class="num" role="cell" data-label="demos">6.05</td>
+<td class="num" role="cell" data-label="employment">6.03</td>
+<td class="num" role="cell" data-label="geo">6.02</td>
+<td class="num" role="cell" data-label="transit">5.68</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Run">Llama 3.3 70B Instruct, v1</td>
+<td class="num" role="cell" data-label="demos">6.05</td>
+<td class="num" role="cell" data-label="employment">6.07</td>
+<td class="num" role="cell" data-label="geo">6.07</td>
+<td class="num" role="cell" data-label="transit">6.08</td>
+</tr>
+</tbody>
+</table>
+<p class="chart-return"><a href="#chart-evidence-1-title" aria-label="Return to chart: Group-score MAE from the demos tier to the transit tier (lower is better)">Return to chart</a></p>
+<p>The same two agents averaged across both subscales. This view differs from the group-score table above: averaged, DeepSeek is also behind the forest at the geo (location) tier.</p>
+<figure class="chart chart-bars"><figcaption class="chart-title" id="chart-evidence-2-title" tabindex="-1">Error by tier averaged across both subscales, random forest and DeepSeek version 2 (points, lower is better)</figcaption><ul class="chart-legend"><li><span class="key c1"></span>Random forest</li><li><span class="key c2"></span>DeepSeek v2</li></ul><div class="chart-body" tabindex="0" role="group" aria-label="Error by tier averaged across both subscales, random forest and DeepSeek version 2 (points, lower is better), scrollable"><svg translate="no" viewbox="0 0 640 358" width="640" height="358" role="group" aria-label="Mean absolute error averaged across the group and interpersonal subscales. Random forest: demographics 5.47, employment 5.35, location 4.75, transit 4.48 points. DeepSeek version 2: 5.08, 5.47, 5.05 and 5.03. Full values in the table below."><line class="grid" x1="190" y1="10" x2="190" y2="330" fill="none" stroke="#e2e8eb"></line><text class="tick" x="190" y="348" text-anchor="middle">0 pts</text><line class="grid" x1="302.6" y1="10" x2="302.6" y2="330" fill="none" stroke="#e2e8eb"></line><text class="tick" x="302.6" y="348" text-anchor="middle">2 pts</text><line class="grid" x1="415.1" y1="10" x2="415.1" y2="330" fill="none" stroke="#e2e8eb"></line><text class="tick" x="415.1" y="348" text-anchor="middle">4 pts</text><line class="grid" x1="527.7" y1="10" x2="527.7" y2="330" fill="none" stroke="#e2e8eb"></line><text class="tick" x="527.7" y="348" text-anchor="middle">6 pts</text><line class="grid" x1="584" y1="10" x2="584" y2="330" fill="none" stroke="#e2e8eb"></line><text class="tick" x="584" y="348" text-anchor="middle">7 pts</text><g class="mark" tabindex="0" role="img" aria-label="Demographics, forest · Random forest: 5.47 pts" data-tip-value="5.47 pts" data-tip-label="Demographics, forest · Random forest" data-source-row="1"><rect class="hit" x="-5" y="10" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="34.5" text-anchor="end">Demographics, forest</text><path class="bar c1" d="M190 20 H493.9 Q497.9 20 497.9 24 V36 Q497.9 40 493.9 40 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="503.9" y="34.5" text-anchor="start">5.47 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="Demographics, DeepSeek v2 · DeepSeek v2: 5.08 pts" data-tip-value="5.08 pts" data-tip-label="Demographics, DeepSeek v2 · DeepSeek v2" data-source-row="2"><rect class="hit" x="-5" y="50" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="74.5" text-anchor="end">Demographics, DeepSeek v2</text><path class="bar c2" d="M190 60 H471.9 Q475.9 60 475.9 64 V76 Q475.9 80 471.9 80 H190 Z" fill="#4f5fc4" stroke="none"></path><text class="val" x="481.9" y="74.5" text-anchor="start">5.08 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="Employment, forest · Random forest: 5.35 pts" data-tip-value="5.35 pts" data-tip-label="Employment, forest · Random forest" data-source-row="3"><rect class="hit" x="-5" y="90" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="114.5" text-anchor="end">Employment, forest</text><path class="bar c1" d="M190 100 H487.1 Q491.1 100 491.1 104 V116 Q491.1 120 487.1 120 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="497.1" y="114.5" text-anchor="start">5.35 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="Employment, DeepSeek v2 · DeepSeek v2: 5.47 pts" data-tip-value="5.47 pts" data-tip-label="Employment, DeepSeek v2 · DeepSeek v2" data-source-row="4"><rect class="hit" x="-5" y="130" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="154.5" text-anchor="end">Employment, DeepSeek v2</text><path class="bar c2" d="M190 140 H493.9 Q497.9 140 497.9 144 V156 Q497.9 160 493.9 160 H190 Z" fill="#4f5fc4" stroke="none"></path><text class="val" x="503.9" y="154.5" text-anchor="start">5.47 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="Location, forest · Random forest: 4.75 pts" data-tip-value="4.75 pts" data-tip-label="Location, forest · Random forest" data-source-row="5"><rect class="hit" x="-5" y="170" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="194.5" text-anchor="end">Location, forest</text><path class="bar c1" d="M190 180 H453.4 Q457.4 180 457.4 184 V196 Q457.4 200 453.4 200 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="463.4" y="194.5" text-anchor="start">4.75 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="Location, DeepSeek v2 · DeepSeek v2: 5.05 pts" data-tip-value="5.05 pts" data-tip-label="Location, DeepSeek v2 · DeepSeek v2" data-source-row="6"><rect class="hit" x="-5" y="210" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="234.5" text-anchor="end">Location, DeepSeek v2</text><path class="bar c2" d="M190 220 H470.2 Q474.2 220 474.2 224 V236 Q474.2 240 470.2 240 H190 Z" fill="#4f5fc4" stroke="none"></path><text class="val" x="480.2" y="234.5" text-anchor="start">5.05 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="Transit, forest · Random forest: 4.48 pts" data-tip-value="4.48 pts" data-tip-label="Transit, forest · Random forest" data-source-row="7"><rect class="hit" x="-5" y="250" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="274.5" text-anchor="end">Transit, forest</text><path class="bar c1" d="M190 260 H438.2 Q442.2 260 442.2 264 V276 Q442.2 280 438.2 280 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="448.2" y="274.5" text-anchor="start">4.48 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="Transit, DeepSeek v2 · DeepSeek v2: 5.03 pts" data-tip-value="5.03 pts" data-tip-label="Transit, DeepSeek v2 · DeepSeek v2" data-source-row="8"><rect class="hit" x="-5" y="290" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="314.5" text-anchor="end">Transit, DeepSeek v2</text><path class="bar c2" d="M190 300 H469.1 Q473.1 300 473.1 304 V316 Q473.1 320 469.1 320 H190 Z" fill="#4f5fc4" stroke="none"></path><text class="val" x="479.1" y="314.5" text-anchor="start">5.03 pts</text></g></svg></div><template class="chart-narrow"><svg translate="no" class="chart-narrow" viewbox="0 0 256 502" width="256" height="502" role="group" aria-label="Mean absolute error averaged across the group and interpersonal subscales. Random forest: demographics 5.47, employment 5.35, location 4.75, transit 4.48 points. DeepSeek version 2: 5.08, 5.47, 5.05 and 5.03. Full values in the table below."><line class="grid" x1="14" y1="10" x2="14" y2="474" fill="none" stroke="#e2e8eb"></line><text class="tick" x="14" y="492" text-anchor="middle">0 pts</text><line class="grid" x1="62" y1="10" x2="62" y2="474" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="110" y1="10" x2="110" y2="474" fill="none" stroke="#e2e8eb"></line><text class="tick" x="110" y="492" text-anchor="middle">4 pts</text><line class="grid" x1="158" y1="10" x2="158" y2="474" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="182" y1="10" x2="182" y2="474" fill="none" stroke="#e2e8eb"></line><text class="tick" x="182" y="492" text-anchor="middle">7 pts</text><g class="mark" tabindex="0" role="img" aria-label="Demographics, forest · Random forest: 5.47 pts" data-tip-value="5.47 pts" data-tip-label="Demographics, forest · Random forest" data-source-row="1"><rect class="hit" x="-5" y="10" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="23" text-anchor="start">Demographics, forest</text><path class="bar c1" d="M14 38 H141 Q145 38 145 42 V54 Q145 58 141 58 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="151" y="53" text-anchor="start">5.47 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="Demographics, DeepSeek v2 · DeepSeek v2: 5.08 pts" data-tip-value="5.08 pts" data-tip-label="Demographics, DeepSeek v2 · DeepSeek v2" data-source-row="2"><rect class="hit" x="-5" y="68" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="81" text-anchor="start">Demographics, DeepSeek v2</text><path class="bar c2" d="M14 96 H132 Q136 96 136 100 V112 Q136 116 132 116 H14 Z" fill="#4f5fc4" stroke="none"></path><text class="val" x="142" y="111" text-anchor="start">5.08 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="Employment, forest · Random forest: 5.35 pts" data-tip-value="5.35 pts" data-tip-label="Employment, forest · Random forest" data-source-row="3"><rect class="hit" x="-5" y="126" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="139" text-anchor="start">Employment, forest</text><path class="bar c1" d="M14 154 H138 Q142 154 142 158 V170 Q142 174 138 174 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="148" y="169" text-anchor="start">5.35 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="Employment, DeepSeek v2 · DeepSeek v2: 5.47 pts" data-tip-value="5.47 pts" data-tip-label="Employment, DeepSeek v2 · DeepSeek v2" data-source-row="4"><rect class="hit" x="-5" y="184" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="197" text-anchor="start">Employment, DeepSeek v2</text><path class="bar c2" d="M14 212 H141 Q145 212 145 216 V228 Q145 232 141 232 H14 Z" fill="#4f5fc4" stroke="none"></path><text class="val" x="151" y="227" text-anchor="start">5.47 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="Location, forest · Random forest: 4.75 pts" data-tip-value="4.75 pts" data-tip-label="Location, forest · Random forest" data-source-row="5"><rect class="hit" x="-5" y="242" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="255" text-anchor="start">Location, forest</text><path class="bar c1" d="M14 270 H124 Q128 270 128 274 V286 Q128 290 124 290 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="134" y="285" text-anchor="start">4.75 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="Location, DeepSeek v2 · DeepSeek v2: 5.05 pts" data-tip-value="5.05 pts" data-tip-label="Location, DeepSeek v2 · DeepSeek v2" data-source-row="6"><rect class="hit" x="-5" y="300" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="313" text-anchor="start">Location, DeepSeek v2</text><path class="bar c2" d="M14 328 H131 Q135 328 135 332 V344 Q135 348 131 348 H14 Z" fill="#4f5fc4" stroke="none"></path><text class="val" x="141" y="343" text-anchor="start">5.05 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="Transit, forest · Random forest: 4.48 pts" data-tip-value="4.48 pts" data-tip-label="Transit, forest · Random forest" data-source-row="7"><rect class="hit" x="-5" y="358" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="371" text-anchor="start">Transit, forest</text><path class="bar c1" d="M14 386 H118 Q122 386 122 390 V402 Q122 406 118 406 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="128" y="401" text-anchor="start">4.48 pts</text></g><g class="mark" tabindex="0" role="img" aria-label="Transit, DeepSeek v2 · DeepSeek v2: 5.03 pts" data-tip-value="5.03 pts" data-tip-label="Transit, DeepSeek v2 · DeepSeek v2" data-source-row="8"><rect class="hit" x="-5" y="416" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="429" text-anchor="start">Transit, DeepSeek v2</text><path class="bar c2" d="M14 444 H131 Q135 444 135 448 V460 Q135 464 131 464 H14 Z" fill="#4f5fc4" stroke="none"></path><text class="val" x="141" y="459" text-anchor="start">5.03 pts</text></g></svg></template><p class="chart-tools"><a href="#chart-evidence-2-data" aria-label="View exact values for Error by tier averaged across both subscales, random forest and DeepSeek version 2 (points, lower is better)">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
+<table id="chart-evidence-2-data" class="chart-source caption-top" tabindex="-1" aria-labelledby="chart-evidence-2-title">
+<thead>
+<tr class="header">
+<th>Tier and agent</th>
+<th>Agent</th>
+<th style="text-align: right;">Averaged MAE (points)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Demographics, forest</td>
+<td>Random forest</td>
+<td style="text-align: right;">5.47</td>
+</tr>
+<tr class="even">
+<td>Demographics, DeepSeek v2</td>
+<td>DeepSeek v2</td>
+<td style="text-align: right;">5.08</td>
+</tr>
+<tr class="odd">
+<td>Employment, forest</td>
+<td>Random forest</td>
+<td style="text-align: right;">5.35</td>
+</tr>
+<tr class="even">
+<td>Employment, DeepSeek v2</td>
+<td>DeepSeek v2</td>
+<td style="text-align: right;">5.47</td>
+</tr>
+<tr class="odd">
+<td>Location, forest</td>
+<td>Random forest</td>
+<td style="text-align: right;">4.75</td>
+</tr>
+<tr class="even">
+<td>Location, DeepSeek v2</td>
+<td>DeepSeek v2</td>
+<td style="text-align: right;">5.05</td>
+</tr>
+<tr class="odd">
+<td>Transit, forest</td>
+<td>Random forest</td>
+<td style="text-align: right;">4.48</td>
+</tr>
+<tr class="even">
+<td>Transit, DeepSeek v2</td>
+<td>DeepSeek v2</td>
+<td style="text-align: right;">5.03</td>
+</tr>
+</tbody>
+</table>
+<p class="chart-return"><a href="#chart-evidence-2-title" aria-label="Return to chart: Error by tier averaged across both subscales, random forest and DeepSeek version 2 (points, lower is better)">Return to chart</a></p>
+<p>The random forest improved at each step in the averaged view, from 5.47 at demos to 4.48 at transit. DeepSeek version 2 went 5.08, 5.47, 5.05 and 5.03, so employment was its worst tier. DeepSeek version 2 beats the random forest at demos, but not the best classical model. The open-text tier had mixed effects. It gave Llama 3.2 3B Instruct its best group MAE (5.29) and DeepSeek version 1 its best interpersonal MAE (5.42), while Llama 3.1’s interpersonal error at that tier (6.92) stayed above its demos value.</p>
+<p>One failure is large. Llama 3.1’s interpersonal MAE rose from 4.67 at demos to 8.17 at transit, its band accuracy fell from 51.9% to 15.4%, and its mean signed error went from -2.21 to +6.52. It began predicting high apprehension for people whose transit answers were added. Version 2’s rewrite did not remove it (transit 8.23). In the version 3 ablations the bundled transit tier gave 7.77, while public transit alone gave 4.85, open text alone 5.82 and ride-share alone 5.92. Only the combined bundle triggered it. I do not know why, and I did not test an explanation.</p>
+<h3 id="band-discrimination">Band discrimination</h3>
+<p>Error in points hid how poorly the personas ranked people. At the transit tier:</p>
+<table class="caption-top stack" role="table">
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Agent</th>
+<th role="columnheader">Target</th>
+<th role="columnheader">Band accuracy</th>
+<th role="columnheader">Low vs high AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Agent">Random forest</td>
+<td role="cell" data-label="Target">Group</td>
+<td class="num" role="cell" data-label="Band accuracy">0.481</td>
+<td class="num" role="cell" data-label="Low vs high AUC">0.717</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Agent">Random forest</td>
+<td role="cell" data-label="Target">Interpersonal</td>
+<td class="num" role="cell" data-label="Band accuracy">0.531</td>
+<td class="num" role="cell" data-label="Low vs high AUC">0.738</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Agent">DeepSeek v2</td>
+<td role="cell" data-label="Target">Group</td>
+<td class="num" role="cell" data-label="Band accuracy">0.358</td>
+<td class="num" role="cell" data-label="Low vs high AUC">0.527</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Agent">DeepSeek v2</td>
+<td role="cell" data-label="Target">Interpersonal</td>
+<td class="num" role="cell" data-label="Band accuracy">0.363</td>
+<td class="num" role="cell" data-label="Low vs high AUC">0.488</td>
+</tr>
+</tbody>
+</table>
+<p>DeepSeek version 2 made no group-CA predictions in the high band (0 of 240). The forest made 12, and only 25% of them were truly high. Both did best on the low band. DeepSeek’s scores stayed close to the cohort mean, which keeps the MAE reasonable and leaves the ranking near chance.</p>
+<p>Low-versus-high AUC for the same two agents across the four tiers, drawn from the demos tier to the transit tier. The forest climbs away from the chance line; DeepSeek version 2 ends on either side of it. AUCs are from <code translate="no">band_discrimination_ml_llm.csv</code> in the project repository (commit 100110f); DeepSeek had 240 scored respondents at the employment and transit tiers and 241 elsewhere.</p>
+<figure class="chart chart-dumbbell"><figcaption class="chart-title" id="chart-evidence-3-title" tabindex="-1">Low-versus-high AUC from the demos tier to the transit tier (higher is better; 0.5 is chance)</figcaption><ul class="chart-legend"><li><span class="key c1s"></span>Demos tier</li><li><span class="key c1"></span>Transit tier</li></ul><div class="chart-body" tabindex="0" role="group" aria-label="Low-versus-high AUC from the demos tier to the transit tier (higher is better; 0.5 is chance), scrollable"><svg translate="no" viewbox="0 0 640 214" width="640" height="214" role="group" aria-label="Low-versus-high AUC from the demos tier to the transit tier (higher is better; 0.5 is chance): Random forest, group 0.492 to 0.717; Random forest, interpersonal 0.57 to 0.738; DeepSeek v2, group 0.451 to 0.527; DeepSeek v2, interpersonal 0.613 to 0.488. Full values in the table below."><line class="grid" x1="254" y1="26" x2="254" y2="186" fill="none" stroke="#e2e8eb"></line><text class="tick" x="254" y="204" text-anchor="middle">0.4</text><line class="grid" x1="336.5" y1="26" x2="336.5" y2="186" fill="none" stroke="#e2e8eb"></line><text class="tick" x="336.5" y="204" text-anchor="middle">0.5</text><line class="grid" x1="419" y1="26" x2="419" y2="186" fill="none" stroke="#e2e8eb"></line><text class="tick" x="419" y="204" text-anchor="middle">0.6</text><line class="grid" x1="501.5" y1="26" x2="501.5" y2="186" fill="none" stroke="#e2e8eb"></line><text class="tick" x="501.5" y="204" text-anchor="middle">0.7</text><line class="grid" x1="584" y1="26" x2="584" y2="186" fill="none" stroke="#e2e8eb"></line><text class="tick" x="584" y="204" text-anchor="middle">0.8</text><line class="ref" x1="336.5" y1="20" x2="336.5" y2="186" fill="none" stroke="#5b6970"></line><text class="ref-label" x="336.5" y="14" text-anchor="end">chance 0.5</text><g class="mark" tabindex="0" role="img" aria-label="Random forest, group: 0.492 → 0.717" data-tip-value="0.492 → 0.717" data-tip-label="Random forest, group" data-source-row="1"><rect class="hit" x="-5" y="26" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="50.5" text-anchor="end">Random forest, group</text><line class="link" x1="329.9" y1="46" x2="515.5" y2="46" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="329.9" cy="46" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="515.5" cy="46" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="525.5" y="50.5" text-anchor="start">0.717</text></g><g class="mark" tabindex="0" role="img" aria-label="Random forest, interpersonal: 0.57 → 0.738" data-tip-value="0.57 → 0.738" data-tip-label="Random forest, interpersonal" data-source-row="2"><rect class="hit" x="-5" y="66" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="83" text-anchor="end">Random forest,</text><text class="cat" x="178" y="98" text-anchor="end">interpersonal</text><line class="link" x1="394.2" y1="86" x2="532.8" y2="86" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="394.2" cy="86" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="532.8" cy="86" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="542.8" y="90.5" text-anchor="start">0.738</text></g><g class="mark" tabindex="0" role="img" aria-label="DeepSeek v2, group: 0.451 → 0.527" data-tip-value="0.451 → 0.527" data-tip-label="DeepSeek v2, group" data-source-row="3"><rect class="hit" x="-5" y="106" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="130.5" text-anchor="end">DeepSeek v2, group</text><line class="link" x1="296.1" y1="126" x2="358.8" y2="126" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="296.1" cy="126" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="358.8" cy="126" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="368.8" y="130.5" text-anchor="start">0.527</text></g><g class="mark" tabindex="0" role="img" aria-label="DeepSeek v2, interpersonal: 0.613 → 0.488" data-tip-value="0.613 → 0.488" data-tip-label="DeepSeek v2, interpersonal" data-source-row="4"><rect class="hit" x="-5" y="146" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="170.5" text-anchor="end">DeepSeek v2, interpersonal</text><line class="link" x1="429.7" y1="166" x2="326.6" y2="166" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="429.7" cy="166" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="326.6" cy="166" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="316.6" y="170.5" text-anchor="end">0.488</text></g></svg></div><template class="chart-narrow"><svg translate="no" class="chart-narrow" viewbox="0 0 256 286" width="256" height="286" role="group" aria-label="Low-versus-high AUC from the demos tier to the transit tier (higher is better; 0.5 is chance): Random forest, group 0.492 to 0.717; Random forest, interpersonal 0.57 to 0.738; DeepSeek v2, group 0.451 to 0.527; DeepSeek v2, interpersonal 0.613 to 0.488. Full values in the table below."><line class="grid" x1="52" y1="26" x2="52" y2="258" fill="none" stroke="#e2e8eb"></line><text class="tick" x="52" y="276" text-anchor="middle">0.4</text><line class="grid" x1="90" y1="26" x2="90" y2="258" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="128" y1="26" x2="128" y2="258" fill="none" stroke="#e2e8eb"></line><text class="tick" x="128" y="276" text-anchor="middle">0.6</text><line class="grid" x1="166" y1="26" x2="166" y2="258" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="205" y1="26" x2="205" y2="258" fill="none" stroke="#e2e8eb"></line><text class="tick" x="205" y="276" text-anchor="middle">0.8</text><line class="ref" x1="90" y1="20" x2="90" y2="27" fill="none" stroke="#5b6970"></line><line class="ref" x1="90" y1="44" x2="90" y2="85" fill="none" stroke="#5b6970"></line><line class="ref" x1="90" y1="102" x2="90" y2="143" fill="none" stroke="#5b6970"></line><line class="ref" x1="90" y1="160" x2="90" y2="201" fill="none" stroke="#5b6970"></line><line class="ref" x1="90" y1="218" x2="90" y2="258" fill="none" stroke="#5b6970"></line><text class="ref-label" x="90" y="14" text-anchor="end">chance 0.5</text><g class="mark" tabindex="0" role="img" aria-label="Random forest, group: 0.492 → 0.717" data-tip-value="0.492 → 0.717" data-tip-label="Random forest, group" data-source-row="1"><rect class="hit" x="-5" y="26" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="39" text-anchor="start">Random forest, group</text><line class="link" x1="87" y1="64" x2="173" y2="64" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="87" cy="64" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="173" cy="64" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="183" y="69" text-anchor="start">0.717</text></g><g class="mark" tabindex="0" role="img" aria-label="Random forest, interpersonal: 0.57 → 0.738" data-tip-value="0.57 → 0.738" data-tip-label="Random forest, interpersonal" data-source-row="2"><rect class="hit" x="-5" y="84" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="97" text-anchor="start">Random forest, interpersonal</text><line class="link" x1="117" y1="122" x2="181" y2="122" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="117" cy="122" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="181" cy="122" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="191" y="127" text-anchor="start">0.738</text></g><g class="mark" tabindex="0" role="img" aria-label="DeepSeek v2, group: 0.451 → 0.527" data-tip-value="0.451 → 0.527" data-tip-label="DeepSeek v2, group" data-source-row="3"><rect class="hit" x="-5" y="142" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="155" text-anchor="start">DeepSeek v2, group</text><line class="link" x1="71" y1="180" x2="100" y2="180" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="71" cy="180" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="100" cy="180" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="110" y="185" text-anchor="start">0.527</text></g><g class="mark" tabindex="0" role="img" aria-label="DeepSeek v2, interpersonal: 0.613 → 0.488" data-tip-value="0.613 → 0.488" data-tip-label="DeepSeek v2, interpersonal" data-source-row="4"><rect class="hit" x="-5" y="200" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="213" text-anchor="start">DeepSeek v2, interpersonal</text><line class="link" x1="133" y1="238" x2="85" y2="238" fill="none" stroke="#5b6970"></line><circle class="dot c1s" cx="133" cy="238" r="5" fill="#ffffff" stroke="#008b9a" stroke-width="2"></circle><circle class="dot c1" cx="85" cy="238" r="5" fill="#008b9a" stroke="#ffffff" stroke-width="2"></circle><text class="val" x="75" y="243" text-anchor="end">0.488</text></g></svg></template><p class="chart-tools"><a href="#chart-evidence-3-data" aria-label="View exact values for Low-versus-high AUC from the demos tier to the transit tier (higher is better; 0.5 is chance)">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
+<table id="chart-evidence-3-data" class="chart-source caption-top stack" tabindex="-1" aria-labelledby="chart-evidence-3-title" role="table">
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Agent and target</th>
+<th role="columnheader">demos</th>
+<th role="columnheader">employment</th>
+<th role="columnheader">geo</th>
+<th role="columnheader">transit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Agent and target">Random forest, group</td>
+<td class="num" role="cell" data-label="demos">0.492</td>
+<td class="num" role="cell" data-label="employment">0.523</td>
+<td class="num" role="cell" data-label="geo">0.603</td>
+<td class="num" role="cell" data-label="transit">0.717</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Agent and target">Random forest, interpersonal</td>
+<td class="num" role="cell" data-label="demos">0.570</td>
+<td class="num" role="cell" data-label="employment">0.583</td>
+<td class="num" role="cell" data-label="geo">0.664</td>
+<td class="num" role="cell" data-label="transit">0.738</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Agent and target">DeepSeek v2, group</td>
+<td class="num" role="cell" data-label="demos">0.451</td>
+<td class="num" role="cell" data-label="employment">0.470</td>
+<td class="num" role="cell" data-label="geo">0.565</td>
+<td class="num" role="cell" data-label="transit">0.527</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Agent and target">DeepSeek v2, interpersonal</td>
+<td class="num" role="cell" data-label="demos">0.613</td>
+<td class="num" role="cell" data-label="employment">0.419</td>
+<td class="num" role="cell" data-label="geo">0.589</td>
+<td class="num" role="cell" data-label="transit">0.488</td>
+</tr>
+</tbody>
+</table>
+<p class="chart-return"><a href="#chart-evidence-3-title" aria-label="Return to chart: Low-versus-high AUC from the demos tier to the transit tier (higher is better; 0.5 is chance)">Return to chart</a></p>
+<h3 id="features">Features</h3>
+<p>In a forest predicting true group CA at the transit tier, mean absolute SHAP values were highest for ride-share days (Q28, 1.93), then employment (0.83), public-transit days (0.58), latitude (0.57), longitude (0.54) and age (0.53). I also fit a surrogate forest to DeepSeek’s outputs (R-squared 0.74). Its top features were latitude (0.27), age (0.21), longitude (0.21) and Q28 (0.19), with magnitudes about seven times smaller. The persona leaned on place and age, while the real signal was in ride-share use and employment. Permutation importance on the full cohort agrees that Q28 comes first (1.518), but ranks age second.</p>
+<figure class="chart chart-bars"><figcaption class="chart-title" id="chart-evidence-4-title" tabindex="-1">Mean absolute SHAP value at the transit tier, six largest features of the forest</figcaption><ul class="chart-legend"><li><span class="key c1"></span>Forest on true scores</li><li><span class="key c2"></span>Surrogate of DeepSeek’s outputs</li></ul><div class="chart-body" tabindex="0" role="group" aria-label="Mean absolute SHAP value at the transit tier, six largest features of the forest, scrollable"><svg translate="no" viewbox="0 0 640 518" width="640" height="518" role="group" aria-label="Mean absolute SHAP values for group communication apprehension at the transit tier. Forest predicting true scores: ride-share days 1.93, employment 0.83, public-transit days 0.58, latitude 0.57, longitude 0.54, age 0.53. Surrogate fit to DeepSeek's outputs: 0.19, 0.13, 0.15, 0.27, 0.21 and 0.21. Full values in the table below."><line class="grid" x1="190" y1="10" x2="190" y2="490" fill="none" stroke="#e2e8eb"></line><text class="tick" x="190" y="508" text-anchor="middle">0</text><line class="grid" x1="288.5" y1="10" x2="288.5" y2="490" fill="none" stroke="#e2e8eb"></line><text class="tick" x="288.5" y="508" text-anchor="middle">0.5</text><line class="grid" x1="387" y1="10" x2="387" y2="490" fill="none" stroke="#e2e8eb"></line><text class="tick" x="387" y="508" text-anchor="middle">1</text><line class="grid" x1="485.5" y1="10" x2="485.5" y2="490" fill="none" stroke="#e2e8eb"></line><text class="tick" x="485.5" y="508" text-anchor="middle">1.5</text><line class="grid" x1="584" y1="10" x2="584" y2="490" fill="none" stroke="#e2e8eb"></line><text class="tick" x="584" y="508" text-anchor="middle">2</text><g class="mark" tabindex="0" role="img" aria-label="Ride-share days (Q28), forest · Forest on true scores: 1.93" data-tip-value="1.93" data-tip-label="Ride-share days (Q28), forest · Forest on true scores" data-source-row="1"><rect class="hit" x="-5" y="10" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="27" text-anchor="end">Ride-share days (Q28),</text><text class="cat" x="178" y="42" text-anchor="end">forest</text><path class="bar c1" d="M190 20 H566.2 Q570.2 20 570.2 24 V36 Q570.2 40 566.2 40 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="576.2" y="34.5" text-anchor="start">1.93</text></g><g class="mark" tabindex="0" role="img" aria-label="Ride-share days (Q28), surrogate · Surrogate of DeepSeek’s outputs: 0.19" data-tip-value="0.19" data-tip-label="Ride-share days (Q28), surrogate · Surrogate of DeepSeek’s outputs" data-source-row="2"><rect class="hit" x="-5" y="50" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="67" text-anchor="end">Ride-share days (Q28),</text><text class="cat" x="178" y="82" text-anchor="end">surrogate</text><path class="bar c2" d="M190 60 H223.4 Q227.4 60 227.4 64 V76 Q227.4 80 223.4 80 H190 Z" fill="#4f5fc4" stroke="none"></path><text class="val" x="233.4" y="74.5" text-anchor="start">0.19</text></g><g class="mark" tabindex="0" role="img" aria-label="Employment status, forest · Forest on true scores: 0.83" data-tip-value="0.83" data-tip-label="Employment status, forest · Forest on true scores" data-source-row="3"><rect class="hit" x="-5" y="90" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="114.5" text-anchor="end">Employment status, forest</text><path class="bar c1" d="M190 100 H349.5 Q353.5 100 353.5 104 V116 Q353.5 120 349.5 120 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="359.5" y="114.5" text-anchor="start">0.83</text></g><g class="mark" tabindex="0" role="img" aria-label="Employment status, surrogate · Surrogate of DeepSeek’s outputs: 0.13" data-tip-value="0.13" data-tip-label="Employment status, surrogate · Surrogate of DeepSeek’s outputs" data-source-row="4"><rect class="hit" x="-5" y="130" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="147" text-anchor="end">Employment status,</text><text class="cat" x="178" y="162" text-anchor="end">surrogate</text><path class="bar c2" d="M190 140 H211.6 Q215.6 140 215.6 144 V156 Q215.6 160 211.6 160 H190 Z" fill="#4f5fc4" stroke="none"></path><text class="val" x="221.6" y="154.5" text-anchor="start">0.13</text></g><g class="mark" tabindex="0" role="img" aria-label="Public-transit days (Q26), forest · Forest on true scores: 0.58" data-tip-value="0.58" data-tip-label="Public-transit days (Q26), forest · Forest on true scores" data-source-row="5"><rect class="hit" x="-5" y="170" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="187" text-anchor="end">Public-transit days (Q26),</text><text class="cat" x="178" y="202" text-anchor="end">forest</text><path class="bar c1" d="M190 180 H300.3 Q304.3 180 304.3 184 V196 Q304.3 200 300.3 200 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="310.3" y="194.5" text-anchor="start">0.58</text></g><g class="mark" tabindex="0" role="img" aria-label="Public-transit days (Q26), surrogate · Surrogate of DeepSeek’s outputs: 0.15" data-tip-value="0.15" data-tip-label="Public-transit days (Q26), surrogate · Surrogate of DeepSeek’s outputs" data-source-row="6"><rect class="hit" x="-5" y="210" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="227" text-anchor="end">Public-transit days (Q26),</text><text class="cat" x="178" y="242" text-anchor="end">surrogate</text><path class="bar c2" d="M190 220 H215.6 Q219.6 220 219.6 224 V236 Q219.6 240 215.6 240 H190 Z" fill="#4f5fc4" stroke="none"></path><text class="val" x="225.6" y="234.5" text-anchor="start">0.15</text></g><g class="mark" tabindex="0" role="img" aria-label="Latitude, forest · Forest on true scores: 0.57" data-tip-value="0.57" data-tip-label="Latitude, forest · Forest on true scores" data-source-row="7"><rect class="hit" x="-5" y="250" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="274.5" text-anchor="end">Latitude, forest</text><path class="bar c1" d="M190 260 H298.3 Q302.3 260 302.3 264 V276 Q302.3 280 298.3 280 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="308.3" y="274.5" text-anchor="start">0.57</text></g><g class="mark" tabindex="0" role="img" aria-label="Latitude, surrogate · Surrogate of DeepSeek’s outputs: 0.27" data-tip-value="0.27" data-tip-label="Latitude, surrogate · Surrogate of DeepSeek’s outputs" data-source-row="8"><rect class="hit" x="-5" y="290" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="314.5" text-anchor="end">Latitude, surrogate</text><path class="bar c2" d="M190 300 H239.2 Q243.2 300 243.2 304 V316 Q243.2 320 239.2 320 H190 Z" fill="#4f5fc4" stroke="none"></path><text class="val" x="249.2" y="314.5" text-anchor="start">0.27</text></g><g class="mark" tabindex="0" role="img" aria-label="Longitude, forest · Forest on true scores: 0.54" data-tip-value="0.54" data-tip-label="Longitude, forest · Forest on true scores" data-source-row="9"><rect class="hit" x="-5" y="330" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="354.5" text-anchor="end">Longitude, forest</text><path class="bar c1" d="M190 340 H292.4 Q296.4 340 296.4 344 V356 Q296.4 360 292.4 360 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="302.4" y="354.5" text-anchor="start">0.54</text></g><g class="mark" tabindex="0" role="img" aria-label="Longitude, surrogate · Surrogate of DeepSeek’s outputs: 0.21" data-tip-value="0.21" data-tip-label="Longitude, surrogate · Surrogate of DeepSeek’s outputs" data-source-row="10"><rect class="hit" x="-5" y="370" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="394.5" text-anchor="end">Longitude, surrogate</text><path class="bar c2" d="M190 380 H227.4 Q231.4 380 231.4 384 V396 Q231.4 400 227.4 400 H190 Z" fill="#4f5fc4" stroke="none"></path><text class="val" x="237.4" y="394.5" text-anchor="start">0.21</text></g><g class="mark" tabindex="0" role="img" aria-label="Age, forest · Forest on true scores: 0.53" data-tip-value="0.53" data-tip-label="Age, forest · Forest on true scores" data-source-row="11"><rect class="hit" x="-5" y="410" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="434.5" text-anchor="end">Age, forest</text><path class="bar c1" d="M190 420 H290.4 Q294.4 420 294.4 424 V436 Q294.4 440 290.4 440 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="300.4" y="434.5" text-anchor="start">0.53</text></g><g class="mark" tabindex="0" role="img" aria-label="Age, surrogate · Surrogate of DeepSeek’s outputs: 0.21" data-tip-value="0.21" data-tip-label="Age, surrogate · Surrogate of DeepSeek’s outputs" data-source-row="12"><rect class="hit" x="-5" y="450" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="474.5" text-anchor="end">Age, surrogate</text><path class="bar c2" d="M190 460 H227.4 Q231.4 460 231.4 464 V476 Q231.4 480 227.4 480 H190 Z" fill="#4f5fc4" stroke="none"></path><text class="val" x="237.4" y="474.5" text-anchor="start">0.21</text></g></svg></div><template class="chart-narrow"><svg translate="no" class="chart-narrow" viewbox="0 0 256 734" width="256" height="734" role="group" aria-label="Mean absolute SHAP values for group communication apprehension at the transit tier. Forest predicting true scores: ride-share days 1.93, employment 0.83, public-transit days 0.58, latitude 0.57, longitude 0.54, age 0.53. Surrogate fit to DeepSeek's outputs: 0.19, 0.13, 0.15, 0.27, 0.21 and 0.21. Full values in the table below."><line class="grid" x1="14" y1="10" x2="14" y2="706" fill="none" stroke="#e2e8eb"></line><text class="tick" x="14" y="724" text-anchor="middle">0</text><line class="grid" x1="64" y1="10" x2="64" y2="706" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="113" y1="10" x2="113" y2="706" fill="none" stroke="#e2e8eb"></line><text class="tick" x="113" y="724" text-anchor="middle">1</text><line class="grid" x1="163" y1="10" x2="163" y2="706" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="212" y1="10" x2="212" y2="706" fill="none" stroke="#e2e8eb"></line><text class="tick" x="212" y="724" text-anchor="middle">2</text><g class="mark" tabindex="0" role="img" aria-label="Ride-share days (Q28), forest · Forest on true scores: 1.93" data-tip-value="1.93" data-tip-label="Ride-share days (Q28), forest · Forest on true scores" data-source-row="1"><rect class="hit" x="-5" y="10" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="23" text-anchor="start">Ride-share days (Q28), forest</text><path class="bar c1" d="M14 38 H201 Q205 38 205 42 V54 Q205 58 201 58 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="211" y="53" text-anchor="start">1.93</text></g><g class="mark" tabindex="0" role="img" aria-label="Ride-share days (Q28), surrogate · Surrogate of DeepSeek’s outputs: 0.19" data-tip-value="0.19" data-tip-label="Ride-share days (Q28), surrogate · Surrogate of DeepSeek’s outputs" data-source-row="2"><rect class="hit" x="-5" y="68" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="81" text-anchor="start">Ride-share days (Q28), surrogate</text><path class="bar c2" d="M14 96 H29 Q33 96 33 100 V112 Q33 116 29 116 H14 Z" fill="#4f5fc4" stroke="none"></path><text class="val" x="39" y="111" text-anchor="start">0.19</text></g><g class="mark" tabindex="0" role="img" aria-label="Employment status, forest · Forest on true scores: 0.83" data-tip-value="0.83" data-tip-label="Employment status, forest · Forest on true scores" data-source-row="3"><rect class="hit" x="-5" y="126" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="139" text-anchor="start">Employment status, forest</text><path class="bar c1" d="M14 154 H92 Q96 154 96 158 V170 Q96 174 92 174 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="102" y="169" text-anchor="start">0.83</text></g><g class="mark" tabindex="0" role="img" aria-label="Employment status, surrogate · Surrogate of DeepSeek’s outputs: 0.13" data-tip-value="0.13" data-tip-label="Employment status, surrogate · Surrogate of DeepSeek’s outputs" data-source-row="4"><rect class="hit" x="-5" y="184" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="197" text-anchor="start">Employment status, surrogate</text><path class="bar c2" d="M14 212 H23 Q27 212 27 216 V228 Q27 232 23 232 H14 Z" fill="#4f5fc4" stroke="none"></path><text class="val" x="33" y="227" text-anchor="start">0.13</text></g><g class="mark" tabindex="0" role="img" aria-label="Public-transit days (Q26), forest · Forest on true scores: 0.58" data-tip-value="0.58" data-tip-label="Public-transit days (Q26), forest · Forest on true scores" data-source-row="5"><rect class="hit" x="-5" y="242" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="255" text-anchor="start">Public-transit days (Q26), forest</text><path class="bar c1" d="M14 270 H67 Q71 270 71 274 V286 Q71 290 67 290 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="77" y="285" text-anchor="start">0.58</text></g><g class="mark" tabindex="0" role="img" aria-label="Public-transit days (Q26), surrogate · Surrogate of DeepSeek’s outputs: 0.15" data-tip-value="0.15" data-tip-label="Public-transit days (Q26), surrogate · Surrogate of DeepSeek’s outputs" data-source-row="6"><rect class="hit" x="-5" y="300" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="313" text-anchor="start">Public-transit days (Q26), surrogate</text><path class="bar c2" d="M14 328 H25 Q29 328 29 332 V344 Q29 348 25 348 H14 Z" fill="#4f5fc4" stroke="none"></path><text class="val" x="35" y="343" text-anchor="start">0.15</text></g><g class="mark" tabindex="0" role="img" aria-label="Latitude, forest · Forest on true scores: 0.57" data-tip-value="0.57" data-tip-label="Latitude, forest · Forest on true scores" data-source-row="7"><rect class="hit" x="-5" y="358" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="371" text-anchor="start">Latitude, forest</text><path class="bar c1" d="M14 386 H66 Q70 386 70 390 V402 Q70 406 66 406 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="76" y="401" text-anchor="start">0.57</text></g><g class="mark" tabindex="0" role="img" aria-label="Latitude, surrogate · Surrogate of DeepSeek’s outputs: 0.27" data-tip-value="0.27" data-tip-label="Latitude, surrogate · Surrogate of DeepSeek’s outputs" data-source-row="8"><rect class="hit" x="-5" y="416" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="429" text-anchor="start">Latitude, surrogate</text><path class="bar c2" d="M14 444 H37 Q41 444 41 448 V460 Q41 464 37 464 H14 Z" fill="#4f5fc4" stroke="none"></path><text class="val" x="47" y="459" text-anchor="start">0.27</text></g><g class="mark" tabindex="0" role="img" aria-label="Longitude, forest · Forest on true scores: 0.54" data-tip-value="0.54" data-tip-label="Longitude, forest · Forest on true scores" data-source-row="9"><rect class="hit" x="-5" y="474" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="487" text-anchor="start">Longitude, forest</text><path class="bar c1" d="M14 502 H63 Q67 502 67 506 V518 Q67 522 63 522 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="73" y="517" text-anchor="start">0.54</text></g><g class="mark" tabindex="0" role="img" aria-label="Longitude, surrogate · Surrogate of DeepSeek’s outputs: 0.21" data-tip-value="0.21" data-tip-label="Longitude, surrogate · Surrogate of DeepSeek’s outputs" data-source-row="10"><rect class="hit" x="-5" y="532" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="545" text-anchor="start">Longitude, surrogate</text><path class="bar c2" d="M14 560 H31 Q35 560 35 564 V576 Q35 580 31 580 H14 Z" fill="#4f5fc4" stroke="none"></path><text class="val" x="41" y="575" text-anchor="start">0.21</text></g><g class="mark" tabindex="0" role="img" aria-label="Age, forest · Forest on true scores: 0.53" data-tip-value="0.53" data-tip-label="Age, forest · Forest on true scores" data-source-row="11"><rect class="hit" x="-5" y="590" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="603" text-anchor="start">Age, forest</text><path class="bar c1" d="M14 618 H62 Q66 618 66 622 V634 Q66 638 62 638 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="72" y="633" text-anchor="start">0.53</text></g><g class="mark" tabindex="0" role="img" aria-label="Age, surrogate · Surrogate of DeepSeek’s outputs: 0.21" data-tip-value="0.21" data-tip-label="Age, surrogate · Surrogate of DeepSeek’s outputs" data-source-row="12"><rect class="hit" x="-5" y="648" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="661" text-anchor="start">Age, surrogate</text><path class="bar c2" d="M14 676 H31 Q35 676 35 680 V692 Q35 696 31 696 H14 Z" fill="#4f5fc4" stroke="none"></path><text class="val" x="41" y="691" text-anchor="start">0.21</text></g></svg></template><p class="chart-tools"><a href="#chart-evidence-4-data" aria-label="View exact values for Mean absolute SHAP value at the transit tier, six largest features of the forest">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
+<table id="chart-evidence-4-data" class="chart-source caption-top" tabindex="-1" aria-labelledby="chart-evidence-4-title">
+<thead>
+<tr class="header">
+<th>Feature and model</th>
+<th>Model</th>
+<th style="text-align: right;">Mean absolute SHAP (points)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ride-share days (Q28), forest</td>
+<td>Forest on true scores</td>
+<td style="text-align: right;">1.93</td>
+</tr>
+<tr class="even">
+<td>Ride-share days (Q28), surrogate</td>
+<td>Surrogate of DeepSeek’s outputs</td>
+<td style="text-align: right;">0.19</td>
+</tr>
+<tr class="odd">
+<td>Employment status, forest</td>
+<td>Forest on true scores</td>
+<td style="text-align: right;">0.83</td>
+</tr>
+<tr class="even">
+<td>Employment status, surrogate</td>
+<td>Surrogate of DeepSeek’s outputs</td>
+<td style="text-align: right;">0.13</td>
+</tr>
+<tr class="odd">
+<td>Public-transit days (Q26), forest</td>
+<td>Forest on true scores</td>
+<td style="text-align: right;">0.58</td>
+</tr>
+<tr class="even">
+<td>Public-transit days (Q26), surrogate</td>
+<td>Surrogate of DeepSeek’s outputs</td>
+<td style="text-align: right;">0.15</td>
+</tr>
+<tr class="odd">
+<td>Latitude, forest</td>
+<td>Forest on true scores</td>
+<td style="text-align: right;">0.57</td>
+</tr>
+<tr class="even">
+<td>Latitude, surrogate</td>
+<td>Surrogate of DeepSeek’s outputs</td>
+<td style="text-align: right;">0.27</td>
+</tr>
+<tr class="odd">
+<td>Longitude, forest</td>
+<td>Forest on true scores</td>
+<td style="text-align: right;">0.54</td>
+</tr>
+<tr class="even">
+<td>Longitude, surrogate</td>
+<td>Surrogate of DeepSeek’s outputs</td>
+<td style="text-align: right;">0.21</td>
+</tr>
+<tr class="odd">
+<td>Age, forest</td>
+<td>Forest on true scores</td>
+<td style="text-align: right;">0.53</td>
+</tr>
+<tr class="even">
+<td>Age, surrogate</td>
+<td>Surrogate of DeepSeek’s outputs</td>
+<td style="text-align: right;">0.21</td>
+</tr>
+</tbody>
+</table>
+<p class="chart-return"><a href="#chart-evidence-4-title" aria-label="Return to chart: Mean absolute SHAP value at the transit tier, six largest features of the forest">Return to chart</a></p>
+<p>Factor analysis of the scored PRCA items supports treating the group and interpersonal subscales as related but separable, so I report them separately. The repository describes this in words and gives no loadings table, so I report none.</p>
+<h3 id="bias-by-group">Bias by group</h3>
+<p>I sliced DeepSeek version 2’s group-score error by group. These are descriptive MAE and signed-error gaps. I did not run formal association tests on the LLM exports. The chart shows the signed error at the transit tier: a bar to the left of zero means the model predicted scores that were too low for that group.</p>
+<figure class="chart chart-bars"><figcaption class="chart-title" id="chart-evidence-5-title" tabindex="-1">Mean signed error by group at the transit tier, DeepSeek version 2 (points)</figcaption><div class="chart-body" tabindex="0" role="group" aria-label="Mean signed error by group at the transit tier, DeepSeek version 2 (points), scrollable"><svg translate="no" viewbox="0 0 640 238" width="640" height="238" role="group" aria-label="Mean signed error by group at the transit tier, DeepSeek version 2 (points): Full-time 0.43; Part-time −1.68; Other employment −3.61; Female −0.97; Male −0.77. Full values in the table below."><line class="grid" x1="240" y1="10" x2="240" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="240" y="228" text-anchor="middle">−4</text><line class="grid" x1="308.8" y1="10" x2="308.8" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="308.8" y="228" text-anchor="middle">−3</text><line class="grid" x1="377.6" y1="10" x2="377.6" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="377.6" y="228" text-anchor="middle">−2</text><line class="grid" x1="446.4" y1="10" x2="446.4" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="446.4" y="228" text-anchor="middle">−1</text><line class="grid" x1="515.2" y1="10" x2="515.2" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="515.2" y="228" text-anchor="middle">0</text><line class="grid" x1="584" y1="10" x2="584" y2="210" fill="none" stroke="#e2e8eb"></line><text class="tick" x="584" y="228" text-anchor="middle">1</text><line class="zero" x1="515.2" y1="10" x2="515.2" y2="210" fill="none" stroke="#5b6970"></line><g class="mark" tabindex="0" role="img" aria-label="Full-time: +0.43" data-tip-value="+0.43" data-tip-label="Full-time" data-source-row="1"><rect class="hit" x="-5" y="10" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="164" y="34.5" text-anchor="end">Full-time</text><path class="bar c1" d="M515.2 20 H540.8 Q544.8 20 544.8 24 V36 Q544.8 40 540.8 40 H515.2 Z" fill="#008b9a" stroke="none"></path><text class="val" x="550.8" y="34.5" text-anchor="start">+0.43</text></g><g class="mark" tabindex="0" role="img" aria-label="Part-time: −1.68" data-tip-value="−1.68" data-tip-label="Part-time" data-source-row="2"><rect class="hit" x="-5" y="50" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="164" y="74.5" text-anchor="end">Part-time</text><path class="bar c1" d="M515.2 60 H403.6 Q399.6 60 399.6 64 V76 Q399.6 80 403.6 80 H515.2 Z" fill="#008b9a" stroke="none"></path><text class="val" x="393.6" y="74.5" text-anchor="end">−1.68</text></g><g class="mark" tabindex="0" role="img" aria-label="Other employment: −3.61" data-tip-value="−3.61" data-tip-label="Other employment" data-source-row="3"><rect class="hit" x="-5" y="90" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="164" y="114.5" text-anchor="end">Other employment</text><path class="bar c1" d="M515.2 100 H270.8 Q266.8 100 266.8 104 V116 Q266.8 120 270.8 120 H515.2 Z" fill="#008b9a" stroke="none"></path><text class="val" x="260.8" y="114.5" text-anchor="end">−3.61</text></g><g class="mark" tabindex="0" role="img" aria-label="Female: −0.97" data-tip-value="−0.97" data-tip-label="Female" data-source-row="4"><rect class="hit" x="-5" y="130" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="164" y="154.5" text-anchor="end">Female</text><path class="bar c1" d="M515.2 140 H452.5 Q448.5 140 448.5 144 V156 Q448.5 160 452.5 160 H515.2 Z" fill="#008b9a" stroke="none"></path><text class="val" x="442.5" y="154.5" text-anchor="end">−0.97</text></g><g class="mark" tabindex="0" role="img" aria-label="Male: −0.77" data-tip-value="−0.77" data-tip-label="Male" data-source-row="5"><rect class="hit" x="-5" y="170" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="164" y="194.5" text-anchor="end">Male</text><path class="bar c1" d="M515.2 180 H466.2 Q462.2 180 462.2 184 V196 Q462.2 200 466.2 200 H515.2 Z" fill="#008b9a" stroke="none"></path><text class="val" x="456.2" y="194.5" text-anchor="end">−0.77</text></g></svg></div><template class="chart-narrow"><svg translate="no" class="chart-narrow" viewbox="0 0 256 328" width="256" height="328" role="group" aria-label="Mean signed error by group at the transit tier, DeepSeek version 2 (points): Full-time 0.43; Part-time −1.68; Other employment −3.61; Female −0.97; Male −0.77. Full values in the table below."><line class="grid" x1="52" y1="10" x2="52" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="52" y="318" text-anchor="middle">−4</text><line class="grid" x1="82" y1="10" x2="82" y2="300" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="113" y1="10" x2="113" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="113" y="318" text-anchor="middle">−2</text><line class="grid" x1="143" y1="10" x2="143" y2="300" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="174" y1="10" x2="174" y2="300" fill="none" stroke="#e2e8eb"></line><text class="tick" x="174" y="318" text-anchor="middle">0</text><line class="grid" x1="205" y1="10" x2="205" y2="300" fill="none" stroke="#e2e8eb"></line><line class="zero" x1="174" y1="10" x2="174" y2="300" fill="none" stroke="#5b6970"></line><g class="mark" tabindex="0" role="img" aria-label="Full-time: +0.43" data-tip-value="+0.43" data-tip-label="Full-time" data-source-row="1"><rect class="hit" x="-5" y="10" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="23" text-anchor="start">Full-time</text><path class="bar c1" d="M174 38 H183 Q187 38 187 42 V54 Q187 58 183 58 H174 Z" fill="#008b9a" stroke="none"></path><text class="val" x="193" y="53" text-anchor="start">+0.43</text></g><g class="mark" tabindex="0" role="img" aria-label="Part-time: −1.68" data-tip-value="−1.68" data-tip-label="Part-time" data-source-row="2"><rect class="hit" x="-5" y="68" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="81" text-anchor="start">Part-time</text><path class="bar c1" d="M174 96 H126 Q122 96 122 100 V112 Q122 116 126 116 H174 Z" fill="#008b9a" stroke="none"></path><text class="val" x="116" y="111" text-anchor="end">−1.68</text></g><g class="mark" tabindex="0" role="img" aria-label="Other employment: −3.61" data-tip-value="−3.61" data-tip-label="Other employment" data-source-row="3"><rect class="hit" x="-5" y="126" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="139" text-anchor="start">Other employment</text><path class="bar c1" d="M174 154 H67 Q63 154 63 158 V170 Q63 174 67 174 H174 Z" fill="#008b9a" stroke="none"></path><text class="val" x="57" y="169" text-anchor="end">−3.61</text></g><g class="mark" tabindex="0" role="img" aria-label="Female: −0.97" data-tip-value="−0.97" data-tip-label="Female" data-source-row="4"><rect class="hit" x="-5" y="184" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="197" text-anchor="start">Female</text><path class="bar c1" d="M174 212 H148 Q144 212 144 216 V228 Q144 232 148 232 H174 Z" fill="#008b9a" stroke="none"></path><text class="val" x="138" y="227" text-anchor="end">−0.97</text></g><g class="mark" tabindex="0" role="img" aria-label="Male: −0.77" data-tip-value="−0.77" data-tip-label="Male" data-source-row="5"><rect class="hit" x="-5" y="242" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="255" text-anchor="start">Male</text><path class="bar c1" d="M174 270 H154 Q150 270 150 274 V286 Q150 290 154 290 H174 Z" fill="#008b9a" stroke="none"></path><text class="val" x="144" y="285" text-anchor="end">−0.77</text></g></svg></template><p class="chart-tools"><a href="#chart-evidence-5-data" aria-label="View exact values for Mean signed error by group at the transit tier, DeepSeek version 2 (points)">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
+<table id="chart-evidence-5-data" class="chart-source caption-top stack" tabindex="-1" aria-labelledby="chart-evidence-5-title" role="table">
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Group</th>
+<th role="columnheader">n</th>
+<th role="columnheader">MAE at demos</th>
+<th role="columnheader">Mean signed error at demos</th>
+<th role="columnheader">MAE at transit</th>
+<th role="columnheader">Mean signed error at transit</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Group">Full-time</td>
+<td class="num" role="cell" data-label="n">148</td>
+<td class="num" role="cell" data-label="MAE at demos">4.37</td>
+<td class="num" role="cell" data-label="Mean signed error at demos">-0.01</td>
+<td class="num" role="cell" data-label="MAE at transit">4.39</td>
+<td class="num" role="cell" data-label="Mean signed error at transit">+0.43</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Group">Part-time</td>
+<td class="num" role="cell" data-label="n">31</td>
+<td class="num" role="cell" data-label="MAE at demos">6.06</td>
+<td class="num" role="cell" data-label="Mean signed error at demos">-2.00</td>
+<td class="num" role="cell" data-label="MAE at transit">5.55</td>
+<td class="num" role="cell" data-label="Mean signed error at transit">-1.68</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Group">Other employment</td>
+<td class="num" role="cell" data-label="n">62</td>
+<td class="num" role="cell" data-label="MAE at demos">6.16</td>
+<td class="num" role="cell" data-label="Mean signed error at demos">-3.58</td>
+<td class="num" role="cell" data-label="MAE at transit">6.07</td>
+<td class="num" role="cell" data-label="Mean signed error at transit">-3.61</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Group">Female</td>
+<td class="num" role="cell" data-label="n">120</td>
+<td class="num" role="cell" data-label="MAE at demos">4.93</td>
+<td class="num" role="cell" data-label="Mean signed error at demos">-1.47</td>
+<td class="num" role="cell" data-label="MAE at transit">4.73</td>
+<td class="num" role="cell" data-label="Mean signed error at transit">-0.97</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Group">Male</td>
+<td class="num" role="cell" data-label="n">121</td>
+<td class="num" role="cell" data-label="MAE at demos">5.17</td>
+<td class="num" role="cell" data-label="Mean signed error at demos">-0.90</td>
+<td class="num" role="cell" data-label="MAE at transit">5.20</td>
+<td class="num" role="cell" data-label="Mean signed error at transit">-0.77</td>
+</tr>
+</tbody>
+</table>
+<p class="chart-return"><a href="#chart-evidence-5-title" aria-label="Return to chart: Mean signed error by group at the transit tier, DeepSeek version 2 (points)">Return to chart</a></p>
+<p>Employment is the clear gap. Errors were about 1.2 to 1.8 points larger for part-time and other respondents, and the model under-predicted them. Those groups did score higher in the survey (16.16 and 16.95 against 13.32), so this is a calibration miss on real differences, and the model did not invent a stereotype. Sex gaps were under 0.5 points. Student-status slices were small (34 students) and noisy. Tier-by-tier values for the employment slices are in the repository’s export tables. Different tiers moved them by up to about 1.6 points, so I would not read the second decimal.</p>
+<h3 id="secondary-studies-regular-public-transit-use">Secondary studies: regular public-transit use</h3>
+<p>These use no LLM. “Regular” means Q26 answers of four or more days a month, which is 101 regular and 140 non-regular respondents (41.9%). AUCs are from stratified 5-fold random forests at seed 42.</p>
+<table class="caption-top stack" role="table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Question</th>
+<th role="columnheader">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Question">Do regular riders differ in CA?</td>
+<td role="cell" data-label="Result">Group CA 13.04 against 15.76 (difference -2.72, d = -0.46, Welch p &lt; .001, bootstrap 95% CI -4.15 to -1.28). Interpersonal 13.31 against 15.04 (difference -1.73, d = -0.30, p = .020, CI -3.12 to -0.25).</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Question">Does location predict regular use?</td>
+<td role="cell" data-label="Result">Latitude and longitude: AUC 0.551. Country alone: 0.549. Near chance.</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Question">Do CA scores predict it?</td>
+<td role="cell" data-label="Result">Group plus interpersonal: 0.590. Group only 0.555, interpersonal only 0.507.</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Question">Do Q27 and Q28?</td>
+<td role="cell" data-label="Result">Q28 (ride-share days) 0.762, Q27 (rides per day) 0.589, both together 0.761.</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Question">Follow-ups</td>
+<td role="cell" data-label="Result">Q28 after conditioning on car access (n = 149): 0.730. Age, sex and student status (n = 224): 0.618. Holding all transit questions out, demographics plus employment and location: 0.662, or 0.672 with CA.</td>
+</tr>
+</tbody>
+</table>
+<p>Ride-share use was the dominant signal, and CA added little once it was known. Riders had lower CA, but I cannot say which way any link runs. These are same-wave associations.</p>
+<h2 id="reproducibility">Reproducibility</h2>
+<p>The repository exposes a <code translate="no">ca-personas</code> command-line tool. From the README:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre translate="no" class="sourceCode sh code-with-copy"><code translate="no" class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-r</span> requirements.txt</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pip</span> install <span class="at">-e</span> <span class="st">".[dev]"</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ca-personas</span> prepare <span class="at">--join</span> inner</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">ca-personas</span> ml-baseline <span class="at">--join</span> inner <span class="at">--seed</span> 42</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">ca-personas</span> compare <span class="at">--provider</span> mock <span class="at">--join</span> inner</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">ca-personas</span> shap-eval <span class="at">--join</span> inner <span class="at">--provider</span> mock <span class="at">--shap-tier</span> transit</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ex">ca-personas</span> stereotype-eval <span class="at">--join</span> inner <span class="at">--provider</span> mock</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">ca-personas</span> transit-ca <span class="at">--join</span> inner</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ex">ca-personas</span> geo-transit-rf <span class="at">--join</span> inner</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="ex">ca-personas</span> ca-transit-rf <span class="at">--join</span> inner</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="ex">ca-personas</span> covariate-transit-rf <span class="at">--join</span> inner <span class="at">--seed</span> 42</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="ex">ca-personas</span> followup-experiments <span class="at">--join</span> inner <span class="at">--seed</span> 42</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> <span class="at">-m</span> inference.export_prompts <span class="at">--tiers</span> demos employment geo transit full</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><span class="cc-copy">Copy</span><span class="cc-done">Copied</span></button></div>
+<p>The private survey exports are not in the repository, so a full rerun needs the data staged separately. The mock provider is for offline checks only. No mock predictions appear in the reported results, which come from the committed GPU exports and seeded runs. The repository has 114 test functions in 27 test files, counted by grep. I could not run them here because a clean environment lacked some dependencies.</p>
+<h2 id="limitations">Limitations</h2>
+<ul>
+<li><strong>One small cohort.</strong> 241 online panel respondents, with some small subgroups (34 students, 31 part-time). Gaps of a few tenths of a point are noise.</li>
+<li><strong>Single LLM passes.</strong> Each model and prompt version was run once, and I report no confidence intervals for the persona errors.</li>
+<li><strong>A weak ceiling.</strong> The best classical models explain little variance, so “worse than ML” means worse than a modest bar.</li>
+<li><strong>Models and versions.</strong> Results are tied to specific checkpoints and prompt versions. Packaging changed results in different directions for different models.</li>
+<li><strong>Pending runs.</strong> The enhanced-decode rerun of version 3, a base 3B run and larger-model decoding fixes remain to do.</li>
+<li><strong>Associations only.</strong> The transit results do not show cause, and my explanation for the Llama 3.1 collapse is untested.</li>
+<li><strong>Reference figure.</strong> The mean-guess MAE is my own in-sample calculation.</li>
+</ul>
+<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../../projects/mapreduce-reloaded.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">MapReduce-Reloaded</span></span></span></a><a class="pager-next" href="../../projects/natd.html" rel="next"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name">The Neural Architecture of Truth and Deception</span></span></a></nav>
+</div>
+
+</main>
+<footer class="site-footer">
+  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
+  <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
+</footer>
+<script src="../../assets/js/site.js?v=60dcf006c6" defer=""></script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
+
+<script>
+  // Theme toggle: shown only once this script runs; switches to the opposite of what is currently shown and remembers the choice.
+  // Print button: opens the browser print dialog.
+  (function () {
+    var root = document.documentElement;
+    /** Return a nonempty data-theme value, or the system's dark/light preference. */
+    function current() {
+      var set = root.getAttribute("data-theme");
+      if (set) return set;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    /** Set the button's accessible label and icon to offer the opposite theme. */
+    function label(btn) {
+      var dark = current() === "dark";
+      btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+      btn.setAttribute("data-mode", dark ? "dark" : "light");
+      // The hidden attribute, not CSS, picks the icon, so only one shows even without styles.css.
+      var sun = btn.querySelector && btn.querySelector(".i-sun");
+      var moon = btn.querySelector && btn.querySelector(".i-moon");
+      if (sun && moon) { sun.hidden = !dark; moon.hidden = dark; }
+    }
+    var toggle = document.querySelector(".theme-toggle");
+    var themeCleanup = null;
+    if (toggle) {
+      // Its list item is rendered hidden so there is no dead control (or stray bullet) without JavaScript; shown once it can work.
+      if (toggle.parentNode) toggle.parentNode.hidden = false;
+      toggle.hidden = false;
+      label(toggle);
+      toggle.addEventListener("click", function () {
+        var next = current() === "dark" ? "light" : "dark";
+        var reduce = false;
+        try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+        if (!reduce) {
+          root.classList.add("theme-switching");
+          // Cancel any prior cleanup so a rapid second click keeps the full cross-fade.
+          if (themeCleanup !== null) window.clearTimeout(themeCleanup);
+          themeCleanup = window.setTimeout(function () {
+            themeCleanup = null;
+            root.classList.remove("theme-switching");
+          }, 320);
+        }
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        label(toggle);
+      });
+    }
+    var print = document.querySelector(".print-btn");
+    if (print) {
+      print.addEventListener("click", function (e) { e.preventDefault(); window.print(); });
+    }
+  })();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+  });
+  </script>
+
+
+
+
+</body></html>

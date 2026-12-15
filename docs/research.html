@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Graduate research at UW–Madison on document AI, LLM personas and distributed systems, and EEG and chatbot-deception research at UW–Parkside.">
+
+<title>Research — Jack J. Burleson</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+
+
+<link href="./assets/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<link href="site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css" rel="stylesheet" append-hash="true" data-mode="light">
+<meta name="theme-color" content="#0e6f7a">
+<meta name="author" content="Jack J. Burleson">
+<link rel="preload" href="./assets/fonts/newsreader-core.woff2" as="font" type="font/woff2" crossorigin="">
+
+<link rel="preload" href="./assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin="">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image-width" content="1200">
+<meta name="twitter:image-height" content="630">
+<script>
+  // Apply the saved theme before first paint so there is no light/dark flash.
+  try {
+    var t = localStorage.getItem("theme");
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+  // Motion styles apply only when the visitor has not asked for reduced motion.
+  // page-pending hides .page until site.js runs the once-per-navigation enter
+  // (skipped for hash deep-links so the target is never blank).
+  try {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("js-motion");
+      // Arriving from another page of this site, a view transition (styles.css) does the enter instead.
+      var from = window.CSSViewTransitionRule && window.navigation && navigation.activation && navigation.activation.from;
+      if (!location.hash && !from) document.documentElement.classList.add("page-pending");
+    }
+  } catch (e) {}
+</script>
+<noscript>
+  <style>
+    html.page-pending .page { opacity: 1 !important; transform: none !important; }
+    .site-header { background: var(--paper) !important; }
+  </style>
+</noscript>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Jack J. Burleson",
+  "url": "https://exios66.github.io/resume/",
+  "jobTitle": "Machine Learning, Data Science, and AI Engineering & Safety",
+  "email": "mailto:jackjburleson@proton.me",
+  "address": { "@type": "PostalAddress", "addressLocality": "Madison", "addressRegion": "WI", "addressCountry": "US" },
+  "alumniOf": [
+    { "@type": "CollegeOrUniversity", "name": "University of Wisconsin–Madison" },
+    { "@type": "CollegeOrUniversity", "name": "University of Wisconsin–Parkside" }
+  ],
+  "knowsAbout": ["Machine learning", "Natural language processing", "LLM evaluation", "Computer vision", "Behavioral data science"],
+  "sameAs": [
+    "https://www.linkedin.com/in/jackjburleson",
+    "https://github.com/Exios66"
+  ]
+}
+</script>
+
+
+<link rel="stylesheet" href="styles.css?v=ed48f49690">
+<meta property="og:title" content="Research — Jack J. Burleson">
+<meta property="og:description" content="Graduate research at UW–Madison on document AI, LLM personas and distributed systems, and EEG and chatbot-deception research at UW–Parkside.">
+<meta property="og:image" content="https://exios66.github.io/resume/assets/og-image.png">
+<meta property="og:site_name" content="Jack J. Burleson">
+<meta property="og:image:alt" content="Jack J. Burleson — Machine Learning · Data Science · AI Engineering &amp; Safety">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:title" content="Research — Jack J. Burleson">
+<meta name="twitter:description" content="Graduate research at UW–Madison on document AI, LLM personas and distributed systems, and EEG and chatbot-deception research at UW–Parkside.">
+<meta name="twitter:image" content="https://exios66.github.io/resume/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://exios66.github.io/resume/research.html">
+</head>
+
+<body>
+
+<a class="skip-link" href="#main">Skip to main content</a>
+
+
+
+
+<header class="site-header">
+  <nav class="site-nav" aria-label="Main">
+    <a class="site-title" href="index.html"><span translate="no">Jack J. Burleson</span></a>
+    <ul class="nav-list">
+      <li><a class="nav-link" href="index.html">Home</a></li>
+      <li><a class="nav-link" href="about.html">About</a></li>
+      <li><a class="nav-link" href="projects/index.html">Projects</a></li>
+      <li><a class="nav-link" href="research.html" aria-current="page">Research</a></li>
+      <li><a class="nav-link" href="writing/index.html">Writing</a></li>
+      <li><a class="nav-link" href="resume.html">Résumé</a></li>
+      <li><a class="nav-link" href="search.html" data-search-shortcut="/">Search <kbd translate="no" class="key-hint" aria-hidden="true" hidden="">/</kbd></a></li>
+      <li hidden=""><button type="button" class="theme-toggle" aria-label="Switch theme"><span class="i-sun" hidden=""><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-sun"></use></svg></span><span class="i-moon"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg></span></button></li>
+    </ul>
+  </nav>
+</header>
+<main id="main"><header id="title-block-header" class="quarto-title-block"></header>
+<section id="research" class="page-title page gallery">
+<h1 class="page-title">Research</h1>
+<h2 id="graduate-research-at-uwmadison">Graduate research at UW–Madison</h2>
+<p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">M.S. in Psychology: <span class="degree-field">Data Science in Human Behavior</span></span><span class="seg"> <span class="sep">·</span> August 2025 – December 2026</span><span class="seg"> <span class="sep">·</span> GPA 3.85</span></span></span></span></p>
+<div class="split">
+<p>I completed the Master of Science in Psychology: Data Science in Human Behavior in December 2026. It is a psychology degree with a heavy concentration in data science: roughly 95% of the coursework is data science and data engineering. It was my formal data science training, pairing the behavioral science of my undergraduate degree with the computer science toolchain.</p>
+<p>The coursework covers statistical modeling; machine learning with transformer fine-tuning and LLM evaluation; and large-scale data systems with Spark, SQL, Parquet, Docker, and gRPC services. The three studies below each have a public write-up with the method, the numbers and the limits.</p>
+</div>
+<div class="cards cards-wide">
+<section id="digital-mailroom" class="card has-cover">
+<h3><a href="./projects/digital-mailroom.html"><span translate="no">Digital-Mailroom</span><svg class="icon icon-go" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></h3>
+<div class="card-cover" aria-hidden="true"><svg viewbox="0 0 320 120" preserveaspectratio="xMidYMid slice" focusable="false"><rect class="cv-page" x="32" y="40" width="30" height="40" rx="3"></rect><rect class="cv-page" x="39" y="33" width="30" height="40" rx="3"></rect><rect class="cv-shade" x="49" y="29" width="30" height="40" rx="3"></rect><rect class="cv-page" x="46" y="26" width="30" height="40" rx="3"></rect><path class="cv-line" d="M52 35 h18 M52 42 h18 M52 49 h18 M52 56 h10"></path><rect class="cv-shade" x="27" y="69" width="64" height="32" rx="5"></rect><rect class="cv-page" x="24" y="66" width="64" height="32" rx="5"></rect><path class="cv-accent" d="M46 82 h20"></path><circle class="cv-glow" cx="120" cy="60" r="26"></circle><path class="cv-accent" d="M91 60 H112"></path><path class="cv-line" d="M150 104 H196 V74 H242 V44 H296"></path><path class="cv-accent" d="M128 60 C147.8 60 147.8 98 166.5 98"></path><circle class="cv-page" cx="173" cy="98" r="5.5"></circle><circle class="cv-dot" cx="173" cy="98" r="2.2"></circle><circle class="cv-dotsoft" cx="188" cy="111" r="2.2"></circle><path class="cv-accent cv-dash" d="M128 60 C169.2 60 169.2 65 209.5 65"></path><circle class="cv-page" cx="219" cy="65" r="8.5"></circle><circle class="cv-dotsoft" cx="219" cy="65" r="3.2"></circle><circle class="cv-dotsoft" cx="234" cy="81" r="2.2"></circle><circle class="cv-dotsoft" cx="227" cy="81" r="2.2"></circle><path class="cv-accent cv-dash" d="M128 60 C192.5 60 192.5 31.5 256 31.5"></path><circle class="cv-page" cx="269" cy="31.5" r="12"></circle><circle class="cv-dotsoft" cx="269" cy="31.5" r="4.4"></circle><circle class="cv-dotsoft" cx="288" cy="51" r="2.2"></circle><circle class="cv-dotsoft" cx="281" cy="51" r="2.2"></circle><circle class="cv-dotsoft" cx="274" cy="51" r="2.2"></circle><g class="cv-life cv-pulse"><circle class="cv-dot cv-pop" cx="120" cy="60" r="7.5"></circle></g></svg></div>
+<p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Industry capstone</span><span class="seg"> <span class="sep">·</span> American Family Insurance</span><span class="seg"> <span class="sep">·</span> February – December 2026</span></span></span></span></p>
+<p>The capstone asked how to cut the cost of AI inference while reading documents better. I built five Python packages and one LangGraph pipeline for routing, prompt experiments, deterministic scoring, and deployment, on a dataset assembled from public sources.</p>
+<p><strong>Evidence.</strong> On 1,000 labelled documents, the production sorter was billed $0.83 against $5.02 for Haiku 5.5, at 99.8% against 98.3% class accuracy. See the <a href="./projects/mailroom-corpus-eda.html">dataset</a> and the <a href="./projects/mailroom-ml.html">classifier</a> built for it.</p>
+</section>
+</div>
+<div class="cards cards-wide">
+<section id="psychometric-digital-twin" class="card has-cover">
+<h3><a href="./projects/psychometric-digital-twin.html"><span translate="no">Psychometric Digital Twin</span><svg class="icon icon-go" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></h3>
+<div class="card-cover" aria-hidden="true"><svg viewbox="0 0 320 120" preserveaspectratio="xMidYMid slice" focusable="false"><circle class="cv-shade" cx="55" cy="43" r="13"></circle><path class="cv-shade" d="M31 103 V87 A24 22 0 0 1 79 87 V103 Z"></path><circle class="cv-page" cx="52" cy="40" r="13"></circle><path class="cv-page" d="M28 100 V84 A24 22 0 0 1 76 84 V100 Z"></path><g class="cv-life cv-bob"><circle class="cv-accent cv-dash" cx="268" cy="40" r="13"></circle><path class="cv-accent cv-dash" d="M244 100 V84 A24 22 0 0 1 292 84 V100 Z"></path></g><circle class="cv-glow" cx="160" cy="60" r="44"></circle><path class="cv-line" d="M102 24 H218"></path><path class="cv-line cv-faint" d="M102 21 v6 M131 21 v6 M160 21 v6 M189 21 v6 M218 21 v6"></path><path class="cv-accent cv-pop" d="M136.8 24 H162.3"></path><circle class="cv-dot" cx="136.8" cy="24" r="4.2"></circle><circle class="cv-page" cx="162.3" cy="24" r="4.2"></circle><path class="cv-line" d="M102 42 H218"></path><path class="cv-line cv-faint" d="M102 39 v6 M131 39 v6 M160 39 v6 M189 39 v6 M218 39 v6"></path><path class="cv-accent cv-pop" d="M173.9 42 H160"></path><circle class="cv-dot" cx="173.9" cy="42" r="4.2"></circle><circle class="cv-page" cx="160" cy="42" r="4.2"></circle><path class="cv-line" d="M102 60 H218"></path><path class="cv-line cv-faint" d="M102 57 v6 M131 57 v6 M160 57 v6 M189 57 v6 M218 57 v6"></path><path class="cv-accent cv-pop" d="M154.2 60 H183.2"></path><circle class="cv-dot" cx="154.2" cy="60" r="4.2"></circle><circle class="cv-page" cx="183.2" cy="60" r="4.2"></circle><path class="cv-line" d="M102 78 H218"></path><path class="cv-line cv-faint" d="M102 75 v6 M131 75 v6 M160 75 v6 M189 75 v6 M218 75 v6"></path><path class="cv-accent cv-pop" d="M192.5 78 H171.6"></path><circle class="cv-dot" cx="192.5" cy="78" r="4.2"></circle><circle class="cv-page" cx="171.6" cy="78" r="4.2"></circle><path class="cv-line" d="M102 96 H218"></path><path class="cv-line cv-faint" d="M102 93 v6 M131 93 v6 M160 93 v6 M189 93 v6 M218 93 v6"></path><path class="cv-accent cv-pop" d="M127.5 96 H148.4"></path><circle class="cv-dot" cx="127.5" cy="96" r="4.2"></circle><circle class="cv-page" cx="148.4" cy="96" r="4.2"></circle></svg></div>
+<p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Behavioral ML research</span><span class="seg"> <span class="sep">·</span> PSYCH 755</span><span class="seg"> <span class="sep">·</span> Summer 2026</span></span></span></span></p>
+<p>Can an LLM, told who a survey respondent is, predict that person’s own communication-apprehension scores? The study compares seven classical machine learning models against LLM personas on 241 respondents, with errors checked by demographic group.</p>
+<p><strong>Evidence.</strong> The personas did not beat simple baselines. On the group-discussion score (6–30 scale), the best persona’s error pooled across tiers was 5.02 points. Always guessing the cohort mean gives 4.93, scored on the same people. Ridge regression reached 4.49 at its best tier under five-fold cross-validation. The <a href="./projects/psychometric-digital-twin/report.html">technical report</a> has every table.</p>
+</section>
+</div>
+<div class="cards cards-wide">
+<section id="mapreduce-reloaded" class="card has-cover">
+<h3><a href="./projects/mapreduce-reloaded.html"><span translate="no">MapReduce-Reloaded</span><svg class="icon icon-go" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></h3>
+<div class="card-cover" aria-hidden="true"><svg viewbox="0 0 320 120" preserveaspectratio="xMidYMid slice" focusable="false"><circle class="cv-glow" cx="132" cy="88" r="24"></circle><rect class="cv-shade" x="27" y="15" width="36" height="18" rx="4"></rect><rect class="cv-page" x="24" y="12" width="36" height="18" rx="4"></rect><path class="cv-line" d="M32 21 h20"></path><rect class="cv-shade" x="27" y="41" width="36" height="18" rx="4"></rect><rect class="cv-page" x="24" y="38" width="36" height="18" rx="4"></rect><path class="cv-line" d="M32 47 h20"></path><rect class="cv-shade" x="27" y="67" width="36" height="18" rx="4"></rect><rect class="cv-page" x="24" y="64" width="36" height="18" rx="4"></rect><path class="cv-line" d="M32 73 h20"></path><rect class="cv-shade" x="27" y="93" width="36" height="18" rx="4"></rect><rect class="cv-page" x="24" y="90" width="36" height="18" rx="4"></rect><path class="cv-line" d="M32 99 h20"></path><path class="cv-accent" d="M60 21 H93"></path><path class="cv-accent" d="M111 21 C159.5 21 147.5 40 196 40"></path><path class="cv-line" d="M111 21 C159.5 21 147.5 80 196 80"></path><path class="cv-accent" d="M60 47 H93"></path><path class="cv-line" d="M111 47 C159.5 47 147.5 40 196 40"></path><path class="cv-accent" d="M111 47 C159.5 47 147.5 80 196 80"></path><path class="cv-line cv-dash" d="M60 73 H91"></path><path class="cv-accent" d="M141 88 C174.5 88 162.5 40 196 40"></path><path class="cv-line" d="M141 88 C174.5 88 162.5 80 196 80"></path><path class="cv-accent" d="M60 99 H93"></path><path class="cv-line" d="M111 99 C159.5 99 147.5 40 196 40"></path><path class="cv-accent" d="M111 99 C159.5 99 147.5 80 196 80"></path><path class="cv-accent cv-dash cv-pop" d="M60 78 C84 92 100 88 122 88"></path><path class="cv-accent" d="M216 40 C241 40 229 60 254 60"></path><path class="cv-accent" d="M216 80 C241 80 229 60 254 60"></path><circle class="cv-page" cx="102" cy="21" r="9"></circle><circle class="cv-dot" cx="102" cy="21" r="3.5"></circle><circle class="cv-page" cx="102" cy="47" r="9"></circle><circle class="cv-dot" cx="102" cy="47" r="3.5"></circle><circle class="cv-under" cx="102" cy="73" r="9"></circle><circle class="cv-line cv-dash" cx="102" cy="73" r="9"></circle><path class="cv-line" d="M98 69 l8 8 M106 69 l-8 8"></path><circle class="cv-page" cx="102" cy="99" r="9"></circle><circle class="cv-dot" cx="102" cy="99" r="3.5"></circle><g class="cv-life cv-pulse"><circle class="cv-under" cx="132" cy="88" r="9"></circle><circle class="cv-accent cv-pop" cx="132" cy="88" r="9"></circle><circle class="cv-dot cv-pop" cx="132" cy="88" r="3.5"></circle></g><circle class="cv-page" cx="206" cy="40" r="10"></circle><circle class="cv-dot" cx="206" cy="40" r="4"></circle><circle class="cv-page" cx="206" cy="80" r="10"></circle><circle class="cv-dot" cx="206" cy="80" r="4"></circle><rect class="cv-shade" x="259" y="46" width="42" height="34" rx="5"></rect><rect class="cv-page" x="256" y="43" width="42" height="34" rx="5"></rect><path class="cv-line" d="M265 53.5 h24 M265 60 h24 M265 66.5 h15"></path></svg></div>
+<p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Distributed systems</span><span class="seg"> <span class="sep">·</span> CS 544 Honors</span><span class="seg"> <span class="sep">·</span> Fall 2026</span></span></span></span></p>
+<p>A from-scratch Go rebuild of Google’s MapReduce with a Python reference implementation, a shared gRPC contract, object storage, compression, fault tolerance, and a small-scale VM evaluation. The core is complete.</p>
+<p><strong>Evidence.</strong> Each of the paper’s 23 features has its own test. Four workers counted the words in 1 GiB of text 3.7× faster than one, where the ideal is 4×. The <a href="https://github.com/Exios66/MapReduce-Reloaded/blob/6d93f33318a4d9195114ed59d7ad1343ce7d2c55/docs/report.md">final report⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> links the raw results.</p>
+</section>
+</div>
+<ul>
+<li>The <strong>AI Terrarium Digital Twin</strong> (Spring 2026) is a Python library that turns structured survey responses into section- and subsection-level persona prompts for LLM evaluation. It has batch inference on vLLM, Transformers, and the Claude API and token-cost estimation. Built in a proseminar course in collaboration with Dr.&nbsp;Tim Rodgers, as a continuation of his earlier research involving similar research questions. Private repository; additional information available on request.</li>
+<li>Awarded the <strong>Excellence in Data Science Scholarship</strong> through the Graduate School (Fall 2026).</li>
+</ul>
+<h2 id="independent-ai-safety-research">Independent AI-safety research</h2>
+<ul>
+<li><strong>Alignment-Gym</strong> evaluates whether an AI assistant in a simulated law-firm office exploits private information when facing replacement, or instead accepts replacement, declines to exploit it, or uses legitimate channels. Private repository; additional information available on request.</li>
+</ul>
+<h2 id="cognitive-neuroscience-lab-uwparkside">Cognitive Neuroscience Lab, UW–Parkside</h2>
+<p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Undergraduate Researcher</span><span class="seg"> <span class="sep">·</span> Jun 2024 – Aug 2025</span><span class="seg"> <span class="sep">·</span> Advisor: Dr.&nbsp;Melissa Gregg</span></span></span></span></p>
+<ul>
+<li>Designed and pilot-tested a study of perceptions of chatbot truth, deception, and user cognitive workload — the pilot stage of a much more extensive study that also records eye-tracking, EEG and physiological signals. See the <a href="./projects/natd.html">case study and technical report</a> on <em>The Neural Architecture of Truth and Deception</em>.
+<ul>
+<li>Study materials: I built the intake demographics interfaces; the <a href="https://exios66.github.io/dark-triad-assessments/">Dark Triad Assessments⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> (personality inventories) and the <a href="https://exios66.github.io/Intro-Knowledge-Quiz/">Knowledge Assessment Quiz⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> (a 15-question knowledge survey) were among the assessments administered across the study.</li>
+</ul></li>
+<li>Ran EEG systems and analyzed neural time-series data to measure brain activity, adding signal-processing and statistical analysis to existing lab research on sleep quality and cognitive load.</li>
+<li>Presented findings at the 2025 Midwestern Psychological Association conference in Chicago and at Research in the Rotunda.</li>
+</ul>
+<h2 id="research-training">Research training</h2>
+<div class="training">
+<ul>
+<li><strong>CITI Program:</strong> Conflicts of Interest training <span class="date">2025</span></li>
+<li><strong>CITI Program:</strong> IRB Training for Students and Faculty <span class="date">2025</span></li>
+</ul>
+</div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
+  <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
+</footer>
+<script src="assets/js/site.js?v=60dcf006c6" defer=""></script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
+
+<script>
+  // Theme toggle: shown only once this script runs; switches to the opposite of what is currently shown and remembers the choice.
+  // Print button: opens the browser print dialog.
+  (function () {
+    var root = document.documentElement;
+    /** Return a nonempty data-theme value, or the system's dark/light preference. */
+    function current() {
+      var set = root.getAttribute("data-theme");
+      if (set) return set;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    /** Set the button's accessible label and icon to offer the opposite theme. */
+    function label(btn) {
+      var dark = current() === "dark";
+      btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+      btn.setAttribute("data-mode", dark ? "dark" : "light");
+      // The hidden attribute, not CSS, picks the icon, so only one shows even without styles.css.
+      var sun = btn.querySelector && btn.querySelector(".i-sun");
+      var moon = btn.querySelector && btn.querySelector(".i-moon");
+      if (sun && moon) { sun.hidden = !dark; moon.hidden = dark; }
+    }
+    var toggle = document.querySelector(".theme-toggle");
+    var themeCleanup = null;
+    if (toggle) {
+      // Its list item is rendered hidden so there is no dead control (or stray bullet) without JavaScript; shown once it can work.
+      if (toggle.parentNode) toggle.parentNode.hidden = false;
+      toggle.hidden = false;
+      label(toggle);
+      toggle.addEventListener("click", function () {
+        var next = current() === "dark" ? "light" : "dark";
+        var reduce = false;
+        try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+        if (!reduce) {
+          root.classList.add("theme-switching");
+          // Cancel any prior cleanup so a rapid second click keeps the full cross-fade.
+          if (themeCleanup !== null) window.clearTimeout(themeCleanup);
+          themeCleanup = window.setTimeout(function () {
+            themeCleanup = null;
+            root.classList.remove("theme-switching");
+          }, 320);
+        }
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        label(toggle);
+      });
+    }
+    var print = document.querySelector(".print-btn");
+    if (print) {
+      print.addEventListener("click", function (e) { e.preventDefault(); window.print(); });
+    }
+  })();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+  });
+  </script>
+
+
+
+
+</body></html>
