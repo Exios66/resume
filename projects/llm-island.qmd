@@ -1,0 +1,104 @@
+---
+pagetitle: "LLM Island — Jack J. Burleson"
+description: "A Python sandbox where LLM agents live in a simulated island town, built to study group dynamics such as cohesion and scapegoating. In active development."
+image: https://exios66.github.io/resume/assets/og/llm-island.png
+image-alt: "LLM Island project motif"
+resources:
+  - llm-island/figures/viewer-*w.webp
+---
+
+::: {.page}
+
+[← All projects](index.qmd){.back}
+
+::: {.project-nav}
+[Case study](llm-island.qmd){aria-current="page"} [Code](https://github.com/Exios66/llm-island)
+:::
+
+# LLM Island {.page-title}
+
+[Multi-agent simulation · group psychology sandbox]{.kicker}
+
+[In active development]{.tag .status} [Version 0.1.0]{.tag .status}
+
+A Python sandbox in which agents run by a large language model (LLM) live in a simulated island town. It is built to study what happens between agents, not inside one: whether a group holds together, who gets blamed when food runs short, how a rumour travels. The simulator, its measures and its tests are built. No experiment with a real model is published yet.
+
+![The viewer replaying the offline test run: six agents, two simulated days.](llm-island/figures/viewer.jpg){.fig fig-alt="A blocky 3D island town under a blue sky: stone and brick houses around a central square, trees, a sandy shore and open sea. Speech bubbles float above the square and a label reads food 100. A toolbar below holds Play, speed and quality controls, a tick scrubber at tick 5 of 16, and an agent picker." width="100%" srcset="llm-island/figures/viewer-720w.webp 720w, llm-island/figures/viewer-1080w.webp 1080w, llm-island/figures/viewer.jpg 1440w" sizes="(max-width: 720px) calc(100vw - 40px), 720px"}
+
+::: {.caveat}
+**Work in progress.** Every number on this page describes the software, not a finding. The picture above comes from the offline test run, which uses a scripted stand-in for a model (the mock model). Its output exercises the code and carries no psychological meaning. Source: the [README at e5d48fc](https://github.com/Exios66/llm-island/blob/e5d48fce62a4031516aec189257e0ce88eb8477f/README.md), checked on 15 December 2026.
+:::
+
+## At a glance
+
+::: {.stats}
+::: {.stat}
+[7]{.stat-value} [kinds of shock a town can be given: five to a group (scarcity, rumour, exclusion, leader change, betrayal) and two to individuals (job loss, mugging)]{.stat-label}
+:::
+::: {.stat}
+[10]{.stat-value} [questionnaires the agents answer, five about themselves and five about their groups, each stored as data with its source]{.stat-label}
+:::
+::: {.stat}
+[2,033]{.stat-value} [automated tests passed, with 1 skipped, when I ran them on 15 December 2026. The 59 browser tests of the viewer were not run]{.stat-label}
+:::
+::: {.stat}
+[Byte-identical]{.stat-value} [logs from two runs of the same settings on the mock model, which I checked by hashing both]{.stat-label}
+:::
+:::
+
+In short, this is a research instrument that is built and tested but not yet used. The next step is the first experiment with real models.
+
+## The question
+
+Most studies of LLM agents measure one agent at a time. Many of the interesting questions are about the group. Does a shock to some members spread to the rest? Who gets blamed when a shared resource runs short? Does a rumour travel along friendships? What happens to someone a club decides to shut out?
+
+LLM Island makes the group the unit of analysis. It is modelled on *Concordia Island*, a sandbox from Google DeepMind for evaluating the psychology of single agents ([Cross et al., arXiv:2612.16981](https://arxiv.org/abs/2612.16981)). It is a standalone package, not a copy of that code. It keeps the paper's core design and adds the structure a group study needs.
+
+## How it works
+
+- **A game master owns the world.** One program holds the state of the town. Time moves in two-hour steps (ticks), and an agent sees only what happens where it is.
+- **Each agent has a persona.** Personality traits are sampled so that the town covers the range evenly. A model then writes each agent's worldview and formative memories.
+- **Agents decide in one of three ways.** *Minimal* acts from the persona and recent events in one model call. *Rational* weighs its options first, in three calls. *ESA* (Enacted Self Agent) works through what it feels and how it sees itself before it acts, in four calls, and keeps a daily journal.
+- **Shocks change the situation, never the behaviour.** A shock cuts the garden's stock, plants a false claim, or has a club shut a member out. What the agents do next is up to them. Agents who could have been hit, but were not, are logged as the comparison group.
+- **Questionnaires are asked outside the world.** Agents answer on a schedule, and the answers are never written to their memory, so measuring does not change the town.
+
+## What I added for groups
+
+- **Social structure.** Households, workplaces and clubs, with leaders, meeting times and norms.
+- **A relationship graph.** Each pair has affinity, trust and familiarity. They change with the tone of each conversation, which a model rates, and the graph is saved daily.
+- **Shared resources.** A stock such as the town garden regrows, and members can vote a limit on what each person may take.
+- **Group measures.** Questionnaires on cohesion, belonging, trust in fellow members and perceived support, plus ratings of the people each agent knows best.
+- **Metrics from the logs.** Network measures for cohesion and polarization, how concentrated the blame is (a sign of scapegoating), how far a rumour reached, and whether one agent's mood follows another's.
+- **An auditor.** A model scores a finished run on 19 rubric dimensions and must quote the log for each score. A score with no valid quote is marked incomplete.
+- **A viewer.** One command turns a run into a single web page that replays the town in 3D, with no network access needed. It shows only what the run logged.
+
+## How it is tested
+
+A simulation that fails quietly would corrupt a study, so most of the testing looks for quiet failures.
+
+- **Chaos testing.** A stand-in model misbehaves on purpose, by a seeded roll of the dice: broken replies, hostile text, missing answers. Random whole simulations run against it, and a set of rules that protect a study's validity (invariants) is checked after each one.
+- **Failures become permanent tests.** A failing case is shrunk to its smallest form and saved. Four such cases are replayed on every run.
+- **Reproducible by construction.** The same settings and seed on the mock model give the same logs, byte for byte. No clock time is written to them.
+- **No network, no keys.** The whole suite runs offline, and the fast tier must finish in 60 seconds on two cores or it fails.
+
+I ran the suite at commit `e5d48fc` on 15 December 2026: 2,033 passed and 1 skipped in 85 seconds. I left out the 59 browser tests of the viewer, which need a pinned Node and Playwright that I did not install. I also ran the offline example twice and confirmed that both logs hash the same.
+
+## Status and limits
+
+- **No real-model results yet.** Ten example experiments ship as settings files. The real-model ones describe 20 agents over 10 or 12 days with three seeds, and none has a published run.
+- **Cost is the constraint.** A 20-agent, 12-day town of ESA agents is up to about 18,000 model calls per run. A dry-run mode prints the estimate before any money is spent.
+- **Synthetic psychology.** An agent's answers are role-play by a language model. They are not feelings and not evidence about people. The sandbox compares conditions, decision styles and models with each other, and suggests hypotheses.
+- **Paraphrased questionnaires.** The items are reworded in the style of published instruments. They are not the validated originals and carry no norms.
+- **Short horizons.** Runs last days, so anything that takes weeks, such as entrenched factions, is out of range.
+
+## What I learned
+
+- **Decide what a shock may touch.** Letting shocks change the situation but never script a reaction is what makes the reaction worth measuring.
+- **Measure outside the world.** If an agent remembers the questionnaire, the questionnaire becomes part of the experiment.
+- **Test the failure you would not notice.** A crash is easy to catch. A run that finishes with half its answers missing is the one that needs a rule.
+
+## Stack
+
+[Python]{.tag} [pydantic]{.tag} [NetworkX]{.tag} [pandas]{.tag} [Three.js]{.tag} [Chaos testing]{.tag} [pytest]{.tag}
+
+:::

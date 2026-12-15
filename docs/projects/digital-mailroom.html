@@ -89,7 +89,7 @@ ul.task-list li input[type="checkbox"] {
 </script>
 
 
-<link rel="stylesheet" href="../styles.css?v=ed48f49690">
+<link rel="stylesheet" href="../styles.css?v=8ad46dec24">
 <meta property="og:title" content="Digital-Mailroom — Jack J. Burleson">
 <meta property="og:description" content="Industry capstone: a LangGraph document-routing pipeline with prompt experiments, deterministic scoring and reproducible deployment on a dataset I assembled.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/digital-mailroom.png">
@@ -151,7 +151,7 @@ ul.task-list li input[type="checkbox"] {
 <p><span class="stat-value">$0.83</span> <span class="stat-label">billed to sort 1,000 documents with the production sorter model, against $5.02 for Haiku 5.5</span></p>
 </div>
 </div>
-<p>In short, the cheaper production model sorted 1,000 test documents for a sixth of the larger model’s bill and got more of them right. The capstone’s own results are not published here.</p>
+<p>In short, the cheaper production model sorted 1,000 test documents for a sixth of the larger model’s bill and got more of them right. That comparison is the first capstone result published here. Other experiments are still in development and testing.</p>
 <h2 id="the-problem">The problem</h2>
 <p>A mailroom takes in a stream of documents: contracts, merger agreements, corporate records, letters and emails, insurance claims. Someone, or something, has to read each one, decide what it is, pull out the key facts and send it to the right place. An LLM can do that, but running one on every page is expensive, and the cost grows with volume.</p>
 <p>The capstone with American Family Insurance asks how to cut the cost of AI inference while improving document processing. My part is the engineering behind that question: a pipeline that routes each document to the cheapest step that can handle it, and a way to measure whether the routing is any good.</p>
@@ -275,7 +275,7 @@ non-transferable license to use the Software during the Term.</code></pre>
 <p>The two decision models sit between them. Luna was billed $1.25 and matched qwen3.7-flash’s class accuracy. jev-1.14 was the cheapest at $0.52, but that is its list price, because the provider did not report a billed cost. It also refused one 616,016-character contract that was longer than its context window.</p>
 <p>Numbers come from the comparison report at <a href="https://github.com/Exios66/local-mailroom-sandbox/blob/b878486f58d1b3581505b7a9f73b969e9736ffde/reports/campaigns/rb1/rb1-cmp1000-sorter-vs-decision/analysis/rb1-cmp1000-full-all-arms.comparison.md"><code translate="no">b878486</code>⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, filed on 2 December 2026 in <a href="https://github.com/Exios66/local-mailroom-sandbox/pull/596">pull request #596⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, which was still open. Review hours use assumed minutes per review from the sandbox’s cost file, not timed reviews. 483 of the 1,000 documents had been read during earlier prompt work, which the report breaks out separately.</p>
 <h2 id="results-and-links">Results and links</h2>
-<p>The capstone ran from February to December 2026, and its own results are not published here. The sorter comparison above and the classifier work that feeds the pipeline are public:</p>
+<p>The capstone ran from February to December 2026. Its results are published here as each one is finished. The sorter comparison above is the first, and other experiments are still in development and testing. The classifier work that feeds the pipeline is public too:</p>
 <ul>
 <li><a href="../projects/mailroom-ml.html"><span translate="no">Mailroom-ML</span></a>: the ModernBERT classifier, its calibration and its routing gate. The full numbers are in its <a href="../projects/mailroom-ml/report.html">technical report</a>.</li>
 <li><a href="../projects/mailroom-reloaded.html"><span translate="no">Mailroom Reloaded</span></a>: a related pipeline that uses that classifier as its first stage.</li>

@@ -54,7 +54,7 @@ class ResumePdfLayout(unittest.TestCase):
 
     def test_no_tuning_slice_or_stale_figures(self):
         text = "".join(self.pages)
-        for stale in ("99.4%", "17+", "AVISBUDGETGROUP", "7PYTHONPACKAGES", "ALIGNMENT-GYM"):
+        for stale in ("99.4%", "17+", "7PYTHONPACKAGES", "ALIGNMENT-GYM"):
             self.assertNotIn(stale, text)
 
     def test_summary_precedes_education(self):
@@ -64,7 +64,7 @@ class ResumePdfLayout(unittest.TestCase):
     def test_page_one_contains_complete_education_and_experience(self):
         first = self.pages[0]
         for text in ("GPA: 3.85", "GPA: 3.93", "300 lab hours", "neuroethics, and pre-law",
-                     "Building Services", "Undergrad Researcher", "Meijer Distribution",
+                     "Building Services", "Driver & Logistics", "Undergrad Researcher", "Meijer Distribution",
                      "64 daily deliveries", "resolve logistics exceptions before shipment"):
             with self.subTest(text=text):
                 self.assertIn(squash(text), first)
@@ -101,6 +101,7 @@ class ResumePdfLayout(unittest.TestCase):
             "https://github.com/LLM-Mailroom-Services/Digital-Mailroom",
             "https://github.com/LLM-Mailroom-Services/mailroom-ml",
             "https://github.com/Exios66/RVL-CDIP-Classifier",
+            "https://github.com/Exios66/telematics-risk",
             "https://github.com/Exios66/psych755-jjb",
             "https://github.com/Exios66/LLM_Viz",
         )

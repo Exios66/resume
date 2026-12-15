@@ -28,6 +28,7 @@ local PROJECTS = {
   { slug = "natd", label = "The Neural Architecture of Truth and Deception" },
   { slug = "llm-personas", label = "MORNINGSTAR" },
   { slug = "claims-desk-mcp", label = "Claims Desk MCP" },
+  { slug = "llm-island", label = "LLM Island" },
   { slug = "wave-laboratory", label = "Wave Laboratory" },
   { slug = "langtons-ant", label = "Langton's Ant" },
   { slug = "degen-llms", label = "The Mandalay Bay" },

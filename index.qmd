@@ -57,6 +57,27 @@ A ModernBERT classifier that calibrates its own confidence, answers the easy doc
 Explore and steer all 8,192 neurons of TinyStories-8M in the browser, with random-direction controls and replayable findings. Larger Qwen studies are recorded offline.
 :::
 
+::: {.card cover="telematics-risk"}
+### [Telematics Risk Model](projects/telematics-risk.qmd)
+[Insurance pricing · GLMs & boosting]{.kicker}
+
+How far should driving data move a driver's price? It lifts Gini, a score for ranking drivers by claim risk, from 0.28 to 0.74, and 60% of that gain fits inside a model an insurer could file. Synthetic data.
+:::
+
+::: {.card cover="claims-desk-mcp"}
+### [Claims Desk MCP](projects/claims-desk-mcp.qmd)
+[Agent tooling · MCP server & evaluation]{.kicker}
+
+Role-based tools for a fictional insurer's claims desk, with writes a person must confirm. In a pre-registered 3,060-episode test, a model an eighth of the price matched the larger one within 8 points.
+:::
+
+::: {.card cover="crypto-signal-research"}
+### [Crypto Signal Research](projects/crypto-signal-research.qmd)
+[Quantitative finance · pre-registered study]{.kicker}
+
+Do the last few seconds of trading predict the next few? On 333 million Binance trades, yes. Is it worth trading? No: none of 60 pre-registered strategies beat the cost of trading.
+:::
+
 ::: {.card cover="wave-laboratory"}
 ### [Wave Laboratory](projects/wave-laboratory.qmd)
 [Side project · simulation & graphics]{.kicker}

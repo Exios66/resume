@@ -10,7 +10,7 @@ description: "Case studies and reports in interpretability, document AI, insuran
 ::: {.split}
 Most of this work comes back to one idea: a system is only as useful as its honesty about its own errors. It runs through document intelligence, insurance pricing, market microstructure, interpretability, data engineering, distributed systems, behavioral machine learning, LLM agent design and simulation. Each project has a short case study. Most also have a technical report with the experiment history, the metrics and the steps to reproduce the results, including the results that did not go my way.
 
-Every page was checked against its repository on **26 November 2026**. The exceptions are the Telematics Risk Model, added on 1 December 2026, and Crypto Signal Research and Claims Desk MCP, added on 15 December 2026. Each was checked on the day it was added. An outlined tag gives the status of a project that is not finished, such as In active development.
+Every page was checked against its repository on **26 November 2026**. The exceptions are the Telematics Risk Model, added on 1 December 2026, and Crypto Signal Research, Claims Desk MCP and LLM Island, added on 15 December 2026. Each was checked on the day it was added. An outlined tag gives the status of a project that is not finished, such as In active development.
 :::
 
 <nav class="project-jump" aria-label="Project categories">
@@ -190,6 +190,15 @@ A courtroom of LLM personas that argue, vote, and issue a written ruling on engi
 An MCP server for a fictional insurer's claims desk: role-based tools, writes a person must confirm, and an audit trail. In a pre-registered 3,060-episode test, GPT-6 Luna matched Claude Haiku 5.5 within 8 points (97.1% against 99.0%) at an eighth of the cost.
 
 [MCP]{.tag} [OAuth]{.tag} [Evaluation]{.tag} [OpenTelemetry]{.tag}
+:::
+
+::: {.card cover="llm-island"}
+### [LLM Island](llm-island.qmd)
+[Multi-agent simulation · group psychology sandbox]{.kicker}
+
+A sandbox where LLM agents live in a simulated island town, built to study what happens between them: cohesion, scapegoating, rumour and exclusion. The simulator, its measures and 2,033 passing tests are built. No real-model experiment is published yet.
+
+[In active development]{.tag .status} [Version 0.1.0]{.tag .status} [Python]{.tag} [Multi-agent simulation]{.tag} [Chaos testing]{.tag}
 :::
 :::
 

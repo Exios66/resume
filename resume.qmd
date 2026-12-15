@@ -74,6 +74,14 @@ Concentration: Neuroscience. **GPA: 3.93**
 
 ::: {.entry}
 ::: {.entry-head}
+[**Avis Budget Group — Driver & Logistics** [Madison, WI]{.sub}]{.head-main} [Jun 2026 – Present]{.date}
+:::
+
+- Move and stage rental vehicles across a Madison fleet of 500+, keeping inventory where demand needs it.
+:::
+
+::: {.entry}
+::: {.entry-head}
 [**UW–Parkside — Undergrad Researcher, Cognitive Neuroscience Lab** [Kenosha, WI]{.sub}]{.head-main} [Jun 2024 – Aug 2025]{.date}
 :::
 
@@ -119,6 +127,14 @@ Concentration: Neuroscience. **GPA: 3.93**
 
 - Developed a Python toolkit that converts TIFF/PDF pages to 300-DPI images, runs OCR, and classifies documents into 16 RVL-CDIP categories with OpenRouter vision models.
 - Tracked 29 prompt versions with confusion matrices, misclassification analyses, and cost projections to guide prompt and model selection.
+:::
+
+::: {.entry}
+::: {.entry-head}
+**[Telematics Risk Model](https://github.com/Exios66/telematics-risk)** [Usage-based insurance pricing · GLMs & gradient boosting]{.sub}
+:::
+
+- Built a claim-frequency pricing study on 100,000 synthetic policies: telematics features and LightGBM lift held-out Gini from 0.28 to 0.74, with 60% of the gain inside a fileable Poisson GLM. Price tiers are credibility-weighted, capped, revenue-neutral and fairness-tested.
 :::
 
 ::: {.entry}

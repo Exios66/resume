@@ -38,7 +38,7 @@ A system that reads incoming business documents, decides what each one is, pulls
 :::
 :::
 
-In short, the cheaper production model sorted 1,000 test documents for a sixth of the larger model's bill and got more of them right. The capstone's own results are not published here.
+In short, the cheaper production model sorted 1,000 test documents for a sixth of the larger model's bill and got more of them right. That comparison is the first capstone result published here. Other experiments are still in development and testing.
 
 ## The problem
 
@@ -153,7 +153,7 @@ Numbers come from the comparison report at [`b878486`](https://github.com/Exios6
 
 ## Results and links
 
-The capstone ran from February to December 2026, and its own results are not published here. The sorter comparison above and the classifier work that feeds the pipeline are public:
+The capstone ran from February to December 2026. Its results are published here as each one is finished. The sorter comparison above is the first, and other experiments are still in development and testing. The classifier work that feeds the pipeline is public too:
 
 - [Mailroom-ML](mailroom-ml.qmd): the ModernBERT classifier, its calibration and its routing gate. The full numbers are in its [technical report](mailroom-ml/report.qmd).
 - [Mailroom Reloaded](mailroom-reloaded.qmd): a related pipeline that uses that classifier as its first stage.

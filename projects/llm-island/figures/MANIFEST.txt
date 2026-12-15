@@ -1,0 +1,3 @@
+viewer.jpg <- screenshot of viz.html written by `llm-island viz` for the offline smoke run (configs/smoke_mock.yaml, seed 1, mock model, 6 agents, 2 days) of Exios66/llm-island at e5d48fce62a4031516aec189257e0ce88eb8477f; taken on 2026-12-15 in headless Chromium (SwiftShader) at 1440x810, tick 5 of 16, quality High, zoomed in. The run used the deterministic mock model, so the scene shows the viewer and carries no psychological meaning.
+viewer-1080w.webp <- resized from viewer.jpg on 2026-12-15 by scripts/build/make-srcset.py (Pillow, Lanczos, WebP quality 78, metadata dropped) for the srcset only.
+viewer-720w.webp <- resized the same way on 2026-12-15 with --quality 70.

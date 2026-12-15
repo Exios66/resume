@@ -16,7 +16,7 @@ image-alt: "Digital-Mailroom project motif"
 
 [Public corpus · partner boundary]{.kicker}
 
-Supporting notes for the [Digital-Mailroom case study](../digital-mailroom.qmd). The capstone publishes no measured results here; these tables describe the data boundary and where the public corpus comes from.
+Supporting notes for the [Digital-Mailroom case study](../digital-mailroom.qmd). Measured results are on the case study; these tables describe the data boundary and where the public corpus comes from.
 
 ## Public and non-public
 
@@ -49,6 +49,6 @@ The linked repository is the integration workspace: one lockfile and one virtual
 
 ## Status
 
-The capstone ran from February to December 2026. Its measured results are not published on this site, so this appendix carries no numbers from the partner-facing work.
+The capstone ran from February to December 2026. Finished results are published on the [case study](../digital-mailroom.qmd), and some experiments are still in development and testing. Every published number comes from the public corpus, never from the partner's documents.
 
 :::

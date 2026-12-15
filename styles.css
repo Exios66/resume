@@ -473,10 +473,10 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
     color-scheme: light;
   }
   body { background: #fff; color: #111; font-size: 9.6pt; line-height: 1.33; }
-  /* Résumé only: 9.2pt / 1.28 on the named "resume" page (.4in top and bottom margins) leaves page 1
-     ~68px of slack in Linux Chromium, which lays text out wider than macOS (at 9.6pt / 1.33 page 1
-     overflowed by 119px there). Reports keep the 9.6pt print size. */
-  .page.resume-page { page: resume; font-size: 9.2pt; line-height: 1.28; }
+  /* Résumé only: 9pt / 1.27 on the named "resume" page (.4in top and bottom margins) keeps page 1 to
+     one sheet with four jobs, with 10 to 25px of slack in Linux Chromium (at 9.2pt / 1.28 the fourth
+     job pushed the last entry to a third page). Reports keep the 9.6pt print size. */
+  .page.resume-page { page: resume; font-size: 9pt; line-height: 1.27; }
   .page { background: #fff; margin: 0; padding: 0; max-width: none; box-shadow: none; border: 0; border-radius: 0; }
   .skip-link, .site-header, .site-footer, .actions, .footer,
   .page-toc, .project-pager, .site-search, .search-suggest, .search-results, #search-status { display: none; }
