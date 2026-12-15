@@ -29,7 +29,7 @@ A Model Context Protocol (MCP) server that gives AI agents safe, audited access 
 [3,060]{.stat-value} [held-out test episodes: 102 cases, 3 runs each, 10 model and design arms, $1.76 billed]{.stat-label}
 :::
 ::: {.stat}
-[97.1%]{.stat-value} [task success for GPT-6 Luna against 99.0% for Claude Haiku 5.5: non-inferior within the pre-registered 8-point margin]{.stat-label}
+[97.1%]{.stat-value} [task success for GPT-6 Luna against 99.0% for Claude Haiku 5.5: non-inferior, meaning not more than 8 points worse, a margin fixed before the test]{.stat-label}
 :::
 ::: {.stat}
 [8.5×]{.stat-value} [cheaper per task than Haiku for Luna ($0.00012 against $0.00102), mostly from caching and fewer tokens]{.stat-label}

@@ -134,7 +134,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <h1 class="page-title" id="crypto-signal-research"><span translate="no">Crypto Signal Research</span></h1>
 <p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Quantitative finance</span><span class="seg"> <span class="sep">·</span> market microstructure</span></span></span></span></p>
-<p>A pre-registered study of whether the last few seconds of trading predict the next few seconds of Bitcoin and Ether prices, and whether that prediction is worth anything after trading costs. It is: the prediction holds on days the model never saw. It isn’t worth anything: the edge is a tenth of the cost of trading on it.</p>
+<p>A pre-registered study of whether the last few seconds of trading predict the next few seconds of Bitcoin and Ether prices, and whether that prediction is worth anything after trading costs. It is: the prediction holds on days the model never saw. It isn’t worth anything: the edge is a tenth of the cost of trading on it. Pre-registered means the hypotheses, the pass rule and the list of strategies were written down before the final test days were downloaded.</p>
 <h2 id="at-a-glance">At a glance</h2>
 <div class="stats">
 <div class="stat">
@@ -147,7 +147,7 @@ ul.task-list li input[type="checkbox"] {
 <p><span class="stat-value">0 of 60</span> <span class="stat-label">pre-registered trading variants profitable after costs on the 40 development days; 56 were profitable before them</span></p>
 </div>
 <div class="stat">
-<p><span class="stat-value">−46 bp</span> <span class="stat-label">a day, net, for the frozen best variant on the holdout: +33 bp a day before costs, 79 bp a day of costs</span></p>
+<p><span class="stat-value">−46 bp</span> <span class="stat-label">a day, net, for the frozen best variant on the holdout: +33 bp a day before costs, 79 bp a day of costs. A basis point (bp) is 0.01%</span></p>
 </div>
 </div>
 <p>Every number on this page is from the repository at commit <a href="https://github.com/Exios66/crypto-signal-research/tree/8fabc81a139045428a0791150f205711a30e7e9f">8fabc81⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, as written to <a href="https://github.com/Exios66/crypto-signal-research/blob/8fabc81a139045428a0791150f205711a30e7e9f/results/summary.md"><code translate="no">results/summary.md</code>⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> by <code translate="no">make all</code> and <code translate="no">make holdout</code>. Running <code translate="no">make all</code> rebuilds the development-day results from the raw exchange downloads. The <code translate="no">make holdout</code> step refuses to run unless the tag <code translate="no">prereg-v1</code> exists, and that tag is not on GitHub. In a fresh clone, run <code translate="no">git tag prereg-v1 a70eb34</code> (the frozen pre-registration commit) first. The guard then checks that the study window still matches the frozen config before it opens the holdout days. Its 92 tests, which cover leakage, purging, the metrics, the trade accounting and the deflated Sharpe ratio on synthetic data, passed when I re-ran them on 15 December 2026.</p>

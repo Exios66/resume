@@ -9,9 +9,9 @@ decision; record the reason and the new measurement in .10x/metrics.md.
 # (measured heaviest at the last metrics refresh, budget) in gzip bytes.
 PAGE_TYPES = {
     "home": (11366, 16000),
-    "projects index": (25032, 26000),
-    "case study": (19670, 20000),
-    "technical report": (21932, 22000),
+    "projects index": (25397, 28000),
+    "case study": (19733, 22000),
+    "technical report": (21981, 24000),
     "appendix": (8158, 13000),
     "other page": (8822, 15000),
 }

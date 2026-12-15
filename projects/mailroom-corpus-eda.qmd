@@ -17,7 +17,7 @@ image-alt: "Mailroom-Corpus-EDA project motif"
 
 [Data engineering · dataset build, audit & publishing]{.kicker}
 
-The mailroom projects all depend on one dataset. This repository is how I built it from public sources, cleaned it, checked it, and published it without letting the labels leak.
+My document-sorting (mailroom) projects all depend on one dataset of 3,302 business documents. This repository is how I built it from public sources, cleaned it, checked it and published it. The correct answers (labels) are stored apart from the text, so a model being tested cannot read them.
 
 ::: {.actions}
 [View the code](https://github.com/Exios66/Mailroom-Corpus-EDA){.btn .primary} [Dataset on Hugging Face](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset){.btn}
@@ -27,10 +27,10 @@ The mailroom projects all depend on one dataset. This repository is how I built 
 
 ::: {.stats}
 ::: {.stat}
-[3,302]{.stat-value} [documents in 5 classes and 55 strata, from CUAD, MAUD, SEC EDGAR, Enron email and four insurance sources]{.stat-label}
+[3,302]{.stat-value} [documents in 5 classes and 55 strata (a stratum is one subclass within a class, such as memo within correspondence), from CUAD, MAUD, SEC EDGAR, Enron email and four insurance sources]{.stat-label}
 :::
 ::: {.stat}
-[13,753 of 13,753]{.stat-value} [contract clause annotations whose character offsets match the document text exactly]{.stat-label}
+[13,753 of 13,753]{.stat-value} [contract clause annotations that point to exactly the right characters in the document text]{.stat-label}
 :::
 ::: {.stat}
 [7]{.stat-value} [pipeline phases, from download to a correspondence-intent audit, rerun with one command]{.stat-label}

@@ -17,7 +17,7 @@ image-alt: "Crypto Signal Research project motif"
 
 [Quantitative finance · market microstructure]{.kicker}
 
-A pre-registered study of whether the last few seconds of trading predict the next few seconds of Bitcoin and Ether prices, and whether that prediction is worth anything after trading costs. It is: the prediction holds on days the model never saw. It isn't worth anything: the edge is a tenth of the cost of trading on it.
+A pre-registered study of whether the last few seconds of trading predict the next few seconds of Bitcoin and Ether prices, and whether that prediction is worth anything after trading costs. It is: the prediction holds on days the model never saw. It isn't worth anything: the edge is a tenth of the cost of trading on it. Pre-registered means the hypotheses, the pass rule and the list of strategies were written down before the final test days were downloaded.
 
 ## At a glance
 
@@ -32,7 +32,7 @@ A pre-registered study of whether the last few seconds of trading predict the ne
 [0 of 60]{.stat-value} [pre-registered trading variants profitable after costs on the 40 development days; 56 were profitable before them]{.stat-label}
 :::
 ::: {.stat}
-[−46 bp]{.stat-value} [a day, net, for the frozen best variant on the holdout: +33 bp a day before costs, 79 bp a day of costs]{.stat-label}
+[−46 bp]{.stat-value} [a day, net, for the frozen best variant on the holdout: +33 bp a day before costs, 79 bp a day of costs. A basis point (bp) is 0.01%]{.stat-label}
 :::
 :::
 

@@ -19,7 +19,7 @@ image-alt: "Digital-Mailroom project motif"
 
 [Version 0.10.0]{.tag .status} [UW–Madison · Capstone · February 2026 – present]{.tag}
 
-One LangGraph pipeline for document routing, prompt experiments, deterministic scoring and reproducible deployment, built and tested on a dataset I assembled from public sources.
+A system that reads incoming business documents, decides what each one is, pulls out its key facts and sends it to the right place. It tries the cheapest step that can do each job before it pays for a large language model (LLM). It is my capstone project with American Family Insurance, built on LangGraph, a framework for multi-step LLM workflows, and tested on a dataset I assembled from public sources.
 
 ## At a glance
 
@@ -28,7 +28,7 @@ One LangGraph pipeline for document routing, prompt experiments, deterministic s
 [5]{.stat-value} [Python packages: entity extraction, classification, routing, scalable workflows]{.stat-label}
 :::
 ::: {.stat}
-[1]{.stat-value} [LangGraph pipeline joining routing, experiments, scoring, data and deployment]{.stat-label}
+[1]{.stat-value} [LangGraph pipeline joining document routing, prompt experiments, rule-based scoring, data and deployment]{.stat-label}
 :::
 ::: {.stat}
 [Public data only]{.stat-value} [the dataset was built from public sources; no partner data is involved]{.stat-label}
@@ -38,6 +38,8 @@ One LangGraph pipeline for document routing, prompt experiments, deterministic s
 :::
 :::
 
+In short, the cheaper production model sorted 1,000 test documents for a sixth of the larger model's bill and got more of them right. The capstone's own results stay private until it finishes.
+
 ## The problem
 
 A mailroom takes in a stream of documents: contracts, merger agreements, corporate records, letters and emails, insurance claims. Someone, or something, has to read each one, decide what it is, pull out the key facts and send it to the right place. An LLM can do that, but running one on every page is expensive, and the cost grows with volume.
@@ -46,7 +48,7 @@ The capstone with American Family Insurance asks how to cut the cost of AI infer
 
 ## Approach
 
-The design is one LangGraph pipeline that joins legal-document routing, prompt experiments, deterministic scoring, dataset management and deployment in a single graph. The idea behind the cost goal is to send each document to the cheapest step that can handle it, and to reserve an LLM call for documents where that matters.
+The design is one LangGraph pipeline that joins legal-document routing, prompt experiments, deterministic scoring, dataset management and deployment in a single graph. Deterministic scoring means answers are marked by fixed rules against known labels, so the same answer always gets the same score. The idea behind the cost goal is to send each document to the cheapest step that can handle it, and to reserve an LLM call for documents where that matters.
 
 {{< include ../partials/diagrams/_digital-mailroom.qmd >}}
 
@@ -132,7 +134,7 @@ non-transferable license to use the Software during the Term.
 
 ## What sorting costs
 
-The first step of the pipeline sorts each document into one of five classes, and a document the sorter is unsure about goes to a person. In the project's [sandbox](https://github.com/Exios66/local-mailroom-sandbox) I ran four sorters over the same 1,000 labelled documents. For each I recorded the bill, the accuracy, and how many documents it sent to a person at its confidence cutoffs. Two are LLM sorters running the pipeline's own sorting prompt: Haiku 5.5, and qwen3.7-flash, the model the staging pipeline uses. Two are decision models answering a fixed question set: jev-1.14 and Luna.
+The first step of the pipeline sorts each document into one of five classes, and a document the sorter is unsure about goes to a person. In the project's [sandbox](https://github.com/Exios66/local-mailroom-sandbox) I ran four sorters over the same 1,000 labelled documents. For each I recorded the bill, the accuracy, and how many documents it sent to a person at its confidence cutoffs. A misroute is a wrong class that passed without review. Two are LLM sorters running the pipeline's own sorting prompt: Haiku 5.5, and qwen3.7-flash, the model the staging pipeline uses. Two are decision models: jev-1.14 and Luna. A decision model answers a fixed set of questions with a choice or a probability and does not write free text.
 
 ::: {.chart kind="bars" title="Billed cost to sort 1,000 documents (US dollars)" label="Sorter" value="Billed per 1,000 documents ($)" min="0" max="6" summary="Billed cost for the same 1,000 documents: Haiku 5.5 $5.02, Luna $1.25, qwen3.7-flash $0.83, jev-1.14 $0.52 at list price. Accuracy, review and misroutes are in the table below."}
 | Sorter | Billed per 1,000 documents ($) | Class accuracy | Sent to a person | Misroutes | Estimated review hours |
@@ -143,7 +145,7 @@ The first step of the pipeline sorts each document into one of five classes, and
 | jev-1.14 (decision model), list price | 0.52 | 98.7% | 26 | 2 | 6.4 |
 :::
 
-The production model costs a sixth of Haiku's bill and is more accurate on the same documents: 99.8% against 98.3% class accuracy, a gain of 1.5 points (95% interval 0.7 to 2.3). At the pipeline's confidence cutoffs it sent 7 documents to a person, where Haiku sent 593. The cheaper model is not free of risk. It let 2 wrong classes through without review, where Haiku let none, and its confidence separates right answers from wrong ones less well (AUROC 0.76 against 0.97). The cutoffs were also set for qwen3.7-flash, not Haiku, so part of Haiku's 59% review rate is a cutoff that was never fitted to it.
+The production model costs a sixth of Haiku's bill and is more accurate on the same documents: 99.8% against 98.3% class accuracy, a gain of 1.5 points (95% interval 0.7 to 2.3). At the pipeline's confidence cutoffs it sent 7 documents to a person, where Haiku sent 593. The cheaper model is not free of risk. It let 2 wrong classes through without review, where Haiku let none, and its confidence separates right answers from wrong ones less well. Its AUROC is 0.76 against Haiku's 0.97, on a scale where 0.5 is a coin flip and 1 is perfect separation. The cutoffs were also set for qwen3.7-flash, not Haiku, so part of Haiku's 59% review rate is a cutoff that was never fitted to it.
 
 The two decision models sit between them. Luna was billed $1.25 and matched qwen3.7-flash's class accuracy. jev-1.14 was the cheapest at $0.52, but that is its list price, because the provider did not report a billed cost. It also refused one 616,016-character contract that was longer than its context window.
 

@@ -24,7 +24,7 @@ Every page was checked against its repository on **26 November 2026**. The excep
 ### [Neuron Atlas](neuron-atlas.qmd)
 [Interpretability · live browser model with steering controls]{.kicker}
 
-An interactive map of all 8,192 TinyStories neurons, with live steering and ablation, matched random controls, and replayable findings. Larger Qwen models are explored as offline recordings, not live browser inference.
+An interactive map of all 8,192 neurons in a small story-writing language model (TinyStories). You can turn a neuron up or off while the model writes, compare the effect with matched random controls, and replay each finding. Larger Qwen models are explored as offline recordings, not live browser inference.
 
 [TypeScript]{.tag} [Three.js]{.tag} [PyTorch]{.tag} [Interpretability]{.tag}
 :::
@@ -47,7 +47,7 @@ One question runs through five projects: how do you read and sort legal, insuran
 ### [Digital-Mailroom](digital-mailroom.qmd)
 [Document routing · capstone with American Family Insurance]{.kicker}
 
-The capstone design: five Python packages and one LangGraph pipeline for document routing, prompt experiments, deterministic scoring, and deployment, trained and tested on a dataset I assembled from public sources.
+The capstone design: a system that sorts incoming business documents and tries the cheapest step that can handle each one before paying for a large language model. It is five Python packages and one LangGraph pipeline for document routing, prompt experiments, deterministic scoring, and deployment, trained and tested on a dataset I assembled from public sources.
 
 [Version 0.10.0]{.tag .status} [LangGraph]{.tag} [Docker]{.tag} [Dataset design]{.tag}
 :::
@@ -56,7 +56,7 @@ The capstone design: five Python packages and one LangGraph pipeline for documen
 ### [Mailroom-ML](mailroom-ml.qmd)
 [Training, evaluation & calibration]{.kicker}
 
-A ModernBERT classifier that handles the easy documents quickly. It calibrates its own confidence, so it knows when to pass a document to an LLM.
+A ModernBERT text classifier that names a document's type and handles the easy documents quickly. Its confidence is calibrated to match how often it is right, so it knows when to pass a document to an LLM. The current release gets the type right on 95.98% of 323 test documents.
 
 [PyTorch]{.tag} [Calibration]{.tag} [ONNX]{.tag} [Modal]{.tag}
 :::
@@ -87,7 +87,7 @@ How far does a vision LLM get on scanned documents with only a prompt? 82.6% on 
 ### [Telematics Risk Model](telematics-risk.qmd)
 [Usage-based insurance · GLMs, boosting & credibility]{.kicker}
 
-How far should driving data move a driver's price? Telematics and gradient boosting lift claim-frequency Gini from 0.28 to 0.74, and telematics alone delivers 60% of that inside an explainable GLM an insurer could file. The tiers are credibility-weighted, capped, revenue-neutral and fairness-tested.
+How far should driving data (telematics) move a driver's price? Adding it, with a gradient-boosted model, lifts Gini, a 0-to-1 score for ranking drivers by claim risk, from 0.28 to 0.74. Telematics alone delivers 60% of that inside an explainable model (a GLM) an insurer could file with a regulator. The price tiers are credibility-weighted, capped, revenue-neutral and fairness-tested, on synthetic data.
 
 [GLMs]{.tag} [LightGBM]{.tag} [Credibility]{.tag} [Ratemaking]{.tag}
 :::
@@ -135,7 +135,7 @@ A browser globe that replays flights from a static data pipeline, with no always
 ### [MapReduce-Reloaded](mapreduce-reloaded.qmd)
 [Distributed systems · Go & Python]{.kicker}
 
-A from-scratch rebuild of Google's 2004 MapReduce, with a Go cluster and a Python reference. Every feature in the paper has its own test, and S3 storage, compression, LATE speculation, an eight-experiment VM evaluation and the final report are built. Python workers are planned.
+A from-scratch rebuild of Google's 2004 MapReduce, the system for running one job across many machines and surviving the ones that fail, with a Go cluster and a Python reference. Every feature in the paper has its own test, and S3 storage, compression, LATE speculation, an eight-experiment VM evaluation and the final report are built. Python workers are planned.
 
 [Core complete]{.tag .status} [Version 0.5.0]{.tag .status} [Go]{.tag} [Python]{.tag} [gRPC]{.tag} [Docker Compose]{.tag} [Fault tolerance]{.tag}
 :::
@@ -148,7 +148,7 @@ A from-scratch rebuild of Google's 2004 MapReduce, with a Go cluster and a Pytho
 ### [Psychometric Digital Twin](psychometric-digital-twin.qmd)
 [Behavioral ML research · UW–Madison]{.kicker}
 
-Can an LLM, told who a survey respondent is in the second person, predict that person's own communication-apprehension scores? Seven classical models against LLM personas on 241 respondents, with error checked by demographic group. The personas did not beat simple baselines.
+Can an LLM, told who a survey respondent is in the second person, predict that person's own scores on a questionnaire about communication anxiety? Seven classical models against LLM personas on 241 respondents, with error checked by demographic group. The personas did not beat simple baselines.
 
 [Version 1.0.1]{.tag .status} [scikit-learn]{.tag} [XGBoost]{.tag} [SHAP]{.tag} [vLLM]{.tag}
 :::
@@ -196,7 +196,7 @@ An MCP server for a fictional insurer's claims desk: role-based tools, writes a 
 ### [Wave Laboratory](wave-laboratory.qmd)
 [Simulation & graphics · runs in the browser]{.kicker}
 
-A real-time 3D ocean you can experiment with. Spectral wave models, rogue waves, and ships that move in all six directions run in a Web Worker and render with WebGL 2.
+A real-time 3D ocean you can experiment with in a browser. Published wave models, rogue waves, and ships that move in all six directions (such as heave, roll and pitch) run in a background thread and render with WebGL 2.
 
 [Version 0.2.0]{.tag .status} [TypeScript]{.tag} [Three.js]{.tag} [Physics]{.tag} [Accessibility]{.tag}
 :::
@@ -205,7 +205,7 @@ A real-time 3D ocean you can experiment with. Spectral wave models, rogue waves,
 ### [Langton's Ant](langtons-ant.qmd)
 [Simulation · runs in the browser]{.kicker}
 
-A simulator for Langton's ant and other turmites on an unbounded grid, with 20 published machines and a colony mode where ants forage and fight through fading pheromone trails.
+A simulator for Langton's ant, a two-rule program that ends up building an endless road, and other turmites on an unbounded grid, with 20 published machines and a colony mode where ants forage and fight through fading pheromone trails.
 
 [Version 0.1.0]{.tag .status} [TypeScript]{.tag} [Canvas2D]{.tag} [Cellular automata]{.tag} [Testing]{.tag}
 :::

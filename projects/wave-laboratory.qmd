@@ -27,19 +27,19 @@ resources:
 [Launch the lab](https://exios66.github.io/wave-laboratory/){.btn .primary}
 :::
 
-The lab needs a browser with WebGL 2. It runs on desktop and on phones.
+A 3D ocean in your browser that you can experiment with. You choose the wind and sea state, place ships, and measure how the waves and the ships move. The sea is built from the wave models oceanographers publish, and automated tests check the physics against known results. The lab needs a browser with WebGL 2, and it runs on desktop and on phones.
 
 ## At a glance
 
 ::: {.stats}
 ::: {.stat}
-[4]{.stat-value} [FFT cascades, from 1 km swells down to centimetre ripples]{.stat-label}
+[4]{.stat-value} [layers of wave detail computed at once (FFT cascades), from 1 km swells down to centimetre ripples]{.stat-label}
 :::
 ::: {.stat}
-[280]{.stat-value} [water columns, at most, sampled under a hull to integrate pressure]{.stat-label}
+[280]{.stat-value} [points under a hull, at most, where water pressure is sampled to work out how a ship floats and moves]{.stat-label}
 :::
 ::: {.stat}
-[972]{.stat-value} [tests passing on main on 26 November 2026: 932 unit and 40 physics validation]{.stat-label}
+[972]{.stat-value} [automated tests passing on 26 November 2026: 932 unit tests and 40 that check the physics against known results]{.stat-label}
 :::
 :::
 
@@ -55,13 +55,13 @@ I wanted a place to build a sea from those published recipes, drop ships into it
 
 {{< include ../partials/diagrams/_wave-lab.qmd >}}
 
-The sea is built from named, published models. The energy curve comes from JONSWAP, Pierson–Moskowitz or Bretschneider spectra, with a depth correction (TMA) for shallow water and Hasselmann's fetch-limited growth for seas built by wind. Waves are spread over directions, and the speed of each wave follows the dispersion relation, including water depth and surface tension. The surface is then synthesised with an inverse FFT on four grids of different sizes, with a "choppy" sideways displacement that sharpens crests.
+The sea is built from named, published models. The energy curve comes from JONSWAP, Pierson–Moskowitz or Bretschneider spectra, with a depth correction (TMA) for shallow water and Hasselmann's fetch-limited growth for seas built by wind. Waves are spread over directions, and the speed of each wave follows the dispersion relation, including water depth and surface tension. The surface is then synthesised with an inverse FFT, a fast way to add thousands of waves at once, on four grids of different sizes, with a "choppy" sideways displacement that sharpens crests.
 
 Ships float by pressure integration. For each moment, the simulation sums the water pressure over the part of the hull that is underwater (buoyancy plus the Froude–Krylov wave force), then adds added mass, damping, propulsion, rudder and wind. A freak wave can be placed on purpose using NewWave theory, which lines up many components so their crests meet at one point and time. The Draupner crest, 18.5 m in a sea with a significant height of 11.9 m, is the reference case.
 
 ## What I built
 
-- **Deterministic simulation.** The same experiment file always produces the same sea. Physics runs at a fixed time step in a Web Worker. The main thread keeps at most one request in flight, so a slow machine runs slower than real time rather than building a queue.
+- **Deterministic simulation.** The same experiment file always produces the same sea. Physics runs at a fixed time step in a Web Worker, a background thread that keeps the page responsive. The main thread keeps at most one request in flight, so a slow machine runs slower than real time rather than building a queue.
 - **What you see is what the ships feel.** The GPU draws the sea from the same amplitudes the CPU physics uses. On each new sea it compares one texel with the CPU result and logs an error if they disagree. The browser tests fail if that error appears.
 - **Instruments.** Wave gauges, ship motion recorders, power spectra by Welch's method, wave statistics, motion-sickness incidence and CSV export.
 - **Underwater view.** Light fades per colour with depth for the chosen Jerlov water type, and the surface seen from below shows Snell's window.
