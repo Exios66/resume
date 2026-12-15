@@ -1,7 +1,7 @@
-"""Cut the Newsreader web files the site loads from the full Newsreader file.
+"""Cut the Newsreader and Inter web files the site loads.
 
     python3 -m pip install fonttools brotli   # once, in any environment
-    python3 scripts/build/make-fonts.py
+    python3 scripts/build/make-fonts.py [--inter PATH]
 
 Source: assets/fonts/newsreader-latin-opsz-normal.woff2 (Latin, weight axis already cut to 400-600; the
 social-card renderer still uses it whole). Output, both with the optical-size axis limited to 20-72, the
@@ -14,8 +14,15 @@ sizes the site sets Newsreader at (the smallest is the 1.3rem site title and car
 
 It prints the two unicode-range values for styles.css. Re-run it, and paste the ranges, when the source
 file or the core list changes.
+
+With --inter PATH (inter-latin-wght-normal.woff2 from `npm pack @fontsource-variable/inter@5.3.2`, the
+release the static files came from) it also writes inter-latin-wght.woff2: the variable Inter with its
+weight axis limited to 400-700 and only the OpenType features the site uses (kerning, ligatures,
+contextual forms, marks, tabular figures). One 32 KB file replaces the 400, 600 and 700 statics (72 KB).
+The social-card renderer keeps inter-latin-600-normal.woff2.
 """
 
+import argparse
 import io
 from pathlib import Path
 
@@ -50,10 +57,13 @@ def ranges(codepoints):
     return ", ".join(f"U+{a:04X}" if a == b else f"U+{a:04X}-{b:04X}" for a, b in out)
 
 
-def cut(raw, codepoints, dest):
+INTER_FEATURES = ["kern", "liga", "calt", "ccmp", "locl", "mark", "mkmk", "tnum", "case", "rvrn"]
+
+
+def cut(raw, codepoints, dest, features=("*",)):
     font = TTFont(io.BytesIO(raw))
     options = subset.Options()
-    options.layout_features = ["*"]
+    options.layout_features = list(features)
     options.name_IDs = ["*"]
     options.notdef_outline = True
     options.flavor = "woff2"
@@ -65,12 +75,24 @@ def cut(raw, codepoints, dest):
     return dest.stat().st_size
 
 
-def main():
-    font = instancer.instantiateVariableFont(TTFont(SOURCE), {"opsz": OPSZ}, updateFontNames=False)
+def limited(path, limits):
+    font = instancer.instantiateVariableFont(TTFont(path), limits, updateFontNames=False)
     buf = io.BytesIO()
     font.flavor = None
     font.save(buf)
-    raw = buf.getvalue()
+    return buf.getvalue()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--inter", type=Path, help="inter-latin-wght-normal.woff2 from @fontsource-variable/inter")
+    args = parser.parse_args()
+    if args.inter:
+        raw = limited(args.inter, {"wght": (400, 700)})
+        codepoints = sorted(TTFont(io.BytesIO(raw)).getBestCmap())
+        size = cut(raw, codepoints, FONTS / "inter-latin-wght.woff2", INTER_FEATURES)
+        print(f"inter-latin-wght.woff2: {size} bytes, {len(codepoints)} characters")
+    raw = limited(SOURCE, {"opsz": OPSZ})
     have = set(TTFont(io.BytesIO(raw)).getBestCmap())
     core = [cp for cp in CORE if cp in have]
     ext = sorted(have - set(core))
