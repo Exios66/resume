@@ -172,6 +172,18 @@ Tag open items with `#area/<name>` so `hc.sh next` counts them (areas: weight fo
 - #area/content 59 sentences over 35 words on 22 pages: split or tighten, meaning kept.
 - #area/touch Footnote back-links 32 px (MapReduce, NATD report); résumé contact chips 28 px tall. target_pages 3.
 
+## After segment 27 (15 Dec 2026, excellence_gaps 6; the segment-25 list above is done)
+- #area/readability Bar fix at a segment boundary: measure_pages should not count text that belongs to a nested
+  list inside a measured li (MapReduce "Fault tolerance" reads 43 cpl only because of that). Own commit, new baseline.
+- #area/content Owner wording: titles over 60 characters on home (76), NATD (65), NATD report (83), Psychometric
+  report (62); the 40-word résumé bullet together with the PDF.
+- #area/weight Gzip budgets in the red band: projects index 25,032 / 26,000, case study 19,670 / 20,000, technical
+  report 21,932 / 22,000. Look for markup Quarto repeats per figure or chart before trimming content.
+- #area/weight Stretch bars for the next segment: first load ≤ 100 KB (Newsreader core 44 KB is the largest file;
+  an opsz-pinned heading cut would trade optical sizing), LCP ≤ 1.8 s.
+- #area/weight Wave Lab report and other pages with later screenshots: WebP srcset for any image a phone loads
+  early (make-srcset.py); recordings already lazy.
+
 ## Motion and polish backlog (9 Dec 2026, after runs 208-211; #122 code tasks done, ship motif awaits owner)
 Ranked by value for weight. Pages are tight: technical reports sit at 21,917 / 22,000 gz, so anything added
 to every page's HTML needs a weight trade first; shared CSS (13.9 / 20 KB) and site.js (7.3 / 9 KB) have room.

@@ -1,0 +1,343 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-216-chips",
+ "created": "2026-12-15T06:35:29.688Z",
+ "commit": "b572b301b4e37c02b1ae3390e39d5293f369873d",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1782",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-216-chips",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "resume.html",
+  "--widths",
+  "375",
+  "--themes",
+  "light,dark",
+  "--expect",
+  "height:.contact .chip min >= 44"
+ ],
+ "options": {
+  "pages": [
+   "resume.html"
+  ],
+  "widths": [
+   375
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/fe20c78985d6e5aa3ab7de2118a95e0eae3bad36/docs",
+   "url": null,
+   "rev": "fe20c78985d6e5aa3ab7de2118a95e0eae3bad36",
+   "documents": {
+    "/resume/resume.html": "6ad40d4bad5ae0a1476efe26bc699231d52f18f1d962f3f162eac31e1f5d37a7",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=3e3156c9f5": "3e3156c9f54438b9d7344f1a1fd88600f74c883e5f9cee8057f10e3a12442b00",
+    "/resume/assets/js/site.js?v=ba79aa3f10": "ba79aa3f10b0f90f853195f69e396f9dea3b65ac4d6a76094b1300e1f29d8363"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/resume.html": "0e72a7e55d98f7af2a6ede50a0f2af2eb8e0216d62f2a3c7e0480cb1563656dc",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=78d1907a9f": "78d1907a9f9e61e22ff15b0cee6c19097cebdc1dfaf9370a4a0eb2f6ee15be81",
+    "/resume/assets/js/site.js?v=ba79aa3f10": "ba79aa3f10b0f90f853195f69e396f9dea3b65ac4d6a76094b1300e1f29d8363"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:34665/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.contact .chip": {
+     "values": [
+      28.4,
+      28.4,
+      28.4,
+      28.4,
+      28.4
+     ],
+     "items": [
+      "span.chip \"Madison, WI · Open to relocation\"",
+      "a.chip \"jackjburleson@proton.me\"",
+      "a.chip \"linkedin.com/in/jackjburleson\"",
+      "a.chip \"github.com/Exios66\"",
+      "a.chip \"exios66.github.io/resume\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:.contact .chip min >= 44",
+     "actual": 28.4,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:34665/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.contact .chip": {
+     "values": [
+      28.4,
+      28.4,
+      28.4,
+      28.4,
+      28.4
+     ],
+     "items": [
+      "span.chip \"Madison, WI · Open to relocation\"",
+      "a.chip \"jackjburleson@proton.me\"",
+      "a.chip \"linkedin.com/in/jackjburleson\"",
+      "a.chip \"github.com/Exios66\"",
+      "a.chip \"exios66.github.io/resume\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:.contact .chip min >= 44",
+     "actual": 28.4,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:38463/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.contact .chip": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "span.chip \"Madison, WI · Open to relocation\"",
+      "a.chip \"jackjburleson@proton.me\"",
+      "a.chip \"linkedin.com/in/jackjburleson\"",
+      "a.chip \"github.com/Exios66\"",
+      "a.chip \"exios66.github.io/resume\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:.contact .chip min >= 44",
+     "actual": 44,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:38463/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.contact .chip": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "span.chip \"Madison, WI · Open to relocation\"",
+      "a.chip \"jackjburleson@proton.me\"",
+      "a.chip \"linkedin.com/in/jackjburleson\"",
+      "a.chip \"github.com/Exios66\"",
+      "a.chip \"exios66.github.io/resume\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:.contact .chip min >= 44",
+     "actual": 44,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 2,
+  "expectations": 2,
+  "failed": 0,
+  "before_failed": 2,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

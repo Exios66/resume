@@ -1,0 +1,1874 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-218-fonts",
+ "created": "2026-12-15T07:15:02.269Z",
+ "commit": "b8965d353558c1826a0b902f464f4d264453d7da",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1782",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-218-fonts",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "index.html,projects/index.html,projects/claims-desk-mcp.html,projects/rvl-cdip-classifier/report.html,resume.html,404.html",
+  "--widths",
+  "375,1280",
+  "--themes",
+  "light",
+  "--expect",
+  "requests:newsreader-latin-opsz count == 0",
+  "--expect",
+  "requests:newsreader-ext count == 0",
+  "--expect",
+  "requests:newsreader-core count >= 1",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "index.html",
+   "projects/index.html",
+   "projects/claims-desk-mcp.html",
+   "projects/rvl-cdip-classifier/report.html",
+   "resume.html",
+   "404.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/2d3aad33c92533e5748df6a3ff8dc0bacb7c41d3/docs",
+   "url": null,
+   "rev": "2d3aad33c92533e5748df6a3ff8dc0bacb7c41d3",
+   "documents": {
+    "/resume/index.html": "6d01a289a88013271759d4821c0a61c0eb5b077ba5a3fe7cee4e781bec4d2f32",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=085ddc237a": "085ddc237a2e012e9df3c03626ca0fcceabef7c2759bf09a0792c83a131e4efc",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/assets/js/site.js?v=ba79aa3f10": "ba79aa3f10b0f90f853195f69e396f9dea3b65ac4d6a76094b1300e1f29d8363",
+    "/resume/projects/index.html": "54a39f4e57bab2fd842c198fe782e199f0a095c7aa10ef74be53313bed9baabb",
+    "/resume/projects/claims-desk-mcp.html": "600412bf70fc70d5a83fbf2096b49c7d5ee536ee9d0cc8a064b13e5accc114f2",
+    "/resume/projects/rvl-cdip-classifier/report.html": "a5f35142b21b9927b3449696ac9dc68fc66f831a5985010630e62e3a445a45c0",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5",
+    "/resume/resume.html": "b47b1833bd3fb271e88f1d3b885091ef766d69499cd790a3f99863f2922250dc",
+    "/resume/404.html": "251ea61e0e4145a843905289612e2024e7a6ba5b3bf6ea5453c57f396617cb1e"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/index.html": "aef995b900e2ae2e65dd92bdefad98b672648c157fe105c4f45801430d2e7dcc",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=4c95d7811a": "4c95d7811a7468286058405428314aad1eb7c907e298c588bc8ae910bd494712",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/assets/js/site.js?v=ba79aa3f10": "ba79aa3f10b0f90f853195f69e396f9dea3b65ac4d6a76094b1300e1f29d8363",
+    "/resume/projects/index.html": "da0fa505a8b16efedc1370a26bbcedc9ba8cfd2e204d07476a24f73a2860c0f2",
+    "/resume/projects/claims-desk-mcp.html": "5805721baa584db57f3b87bdef4371c3415c76be639478fae586146cadf928e1",
+    "/resume/projects/rvl-cdip-classifier/report.html": "52fe2fc7c1c61b3284fc4a6107f6a03cbb7c8c786edf45c3ed2d4faf902b2f69",
+    "/resume/site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css": "4f1caad22eab038f629a888dbbaf4d66994efe2553d77902dce5f8caf7e19ff5",
+    "/resume/resume.html": "3295fd3160aa2c94caa585fd58db2f0189846cda73d1e137eaad8835dafccb13",
+    "/resume/404.html": "3439c948723504018cbf162aa97b191e33a7484953f85a4aec2d5a6f1752d883"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:38513/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": [
+      "http://127.0.0.1:38513/resume/assets/fonts/newsreader-latin-opsz-normal.woff2"
+     ]
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:38513/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": [
+      "http://127.0.0.1:38513/resume/assets/fonts/newsreader-latin-opsz-normal.woff2"
+     ]
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "http://127.0.0.1:38513/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": [
+      "http://127.0.0.1:38513/resume/assets/fonts/newsreader-latin-opsz-normal.woff2"
+     ]
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:38513/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": [
+      "http://127.0.0.1:38513/resume/assets/fonts/newsreader-latin-opsz-normal.woff2"
+     ]
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:38513/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": [
+      "http://127.0.0.1:38513/resume/assets/fonts/newsreader-latin-opsz-normal.woff2"
+     ]
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "404.html",
+   "url": "http://127.0.0.1:38513/resume/404.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": [
+      "http://127.0.0.1:38513/resume/assets/fonts/newsreader-latin-opsz-normal.woff2"
+     ]
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:38513/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": [
+      "http://127.0.0.1:38513/resume/assets/fonts/newsreader-latin-opsz-normal.woff2"
+     ]
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:38513/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": [
+      "http://127.0.0.1:38513/resume/assets/fonts/newsreader-latin-opsz-normal.woff2"
+     ]
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "http://127.0.0.1:38513/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": [
+      "http://127.0.0.1:38513/resume/assets/fonts/newsreader-latin-opsz-normal.woff2"
+     ]
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:38513/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": [
+      "http://127.0.0.1:38513/resume/assets/fonts/newsreader-latin-opsz-normal.woff2"
+     ]
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:38513/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": [
+      "http://127.0.0.1:38513/resume/assets/fonts/newsreader-latin-opsz-normal.woff2"
+     ]
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "404.html",
+   "url": "http://127.0.0.1:38513/resume/404.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": [
+      "http://127.0.0.1:38513/resume/assets/fonts/newsreader-latin-opsz-normal.woff2"
+     ]
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 1,
+     "pass": false
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 0,
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:42411/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": []
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": [
+      "http://127.0.0.1:42411/resume/assets/fonts/newsreader-core.woff2"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:42411/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": []
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": [
+      "http://127.0.0.1:42411/resume/assets/fonts/newsreader-core.woff2"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "http://127.0.0.1:42411/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": []
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": [
+      "http://127.0.0.1:42411/resume/assets/fonts/newsreader-core.woff2"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:42411/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": []
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": [
+      "http://127.0.0.1:42411/resume/assets/fonts/newsreader-core.woff2"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:42411/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": []
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": [
+      "http://127.0.0.1:42411/resume/assets/fonts/newsreader-core.woff2"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "404.html",
+   "url": "http://127.0.0.1:42411/resume/404.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": []
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": [
+      "http://127.0.0.1:42411/resume/assets/fonts/newsreader-core.woff2"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:42411/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": []
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": [
+      "http://127.0.0.1:42411/resume/assets/fonts/newsreader-core.woff2"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:42411/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": []
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": [
+      "http://127.0.0.1:42411/resume/assets/fonts/newsreader-core.woff2"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "http://127.0.0.1:42411/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": []
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": [
+      "http://127.0.0.1:42411/resume/assets/fonts/newsreader-core.woff2"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier/report.html",
+   "url": "http://127.0.0.1:42411/resume/projects/rvl-cdip-classifier/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": []
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": [
+      "http://127.0.0.1:42411/resume/assets/fonts/newsreader-core.woff2"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "resume.html",
+   "url": "http://127.0.0.1:42411/resume/resume.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": []
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": [
+      "http://127.0.0.1:42411/resume/assets/fonts/newsreader-core.woff2"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "404.html",
+   "url": "http://127.0.0.1:42411/resume/404.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "requests:newsreader-latin-opsz": {
+     "values": []
+    },
+    "requests:newsreader-ext": {
+     "values": []
+    },
+    "requests:newsreader-core": {
+     "values": [
+      "http://127.0.0.1:42411/resume/assets/fonts/newsreader-core.woff2"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "requests:newsreader-latin-opsz count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-ext count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "requests:newsreader-core count >= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 12,
+  "expectations": 48,
+  "failed": 0,
+  "before_failed": 24,
+  "before_crashed": 0,
+  "ok": true
+ }
+}
