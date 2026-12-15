@@ -1,6 +1,6 @@
 ---
 pagetitle: "RVL-CDIP-Classifier — Jack J. Burleson"
-description: "A prompt-only study sorting scanned pages into 16 RVL-CDIP classes with a vision model: 82.6% on 1,120 unseen check pages, 99.4% on the 160 it was tuned on."
+description: "A prompt-only vision-model study on 16 RVL-CDIP classes: 82.6% on 1,120 check pages (tuning overlap unchecked), 99.4% on the 160 it was tuned on."
 image: https://exios66.github.io/resume/assets/og/rvl-cdip-classifier.png
 image-alt: "RVL-CDIP-Classifier project motif"
 ---
@@ -25,7 +25,7 @@ A prompt-engineering study that sorts scanned documents into the 16 RVL-CDIP cat
 
 ::: {.stats}
 ::: {.stat}
-[82.6%]{.stat-value} [of 1,120 check pages sorted into the right class (925 right; 95% interval 80.3–84.7%). This slice played no part in writing the prompt's rules]{.stat-label}
+[82.6%]{.stat-value} [of 1,120 check pages sorted into the right class (925 right; 95% interval 80.3–84.7%). Its misses played no part in writing the prompt's rules; its overlap with the tuning pages was not checked]{.stat-label}
 :::
 ::: {.stat}
 [+17.0]{.stat-value} [points from the prompt alone, on the same 800 pages: the untuned prompt got 529 right (66.1%), the final one 665 (83.1%)]{.stat-label}
@@ -69,10 +69,10 @@ A **slice** is a fixed set of pages, chosen by a seeded random draw so that ever
 | Tuning, 160 pages | 10 | Files from RVL-CDIP's own test set (two classes have 9 and 11) | Yes. I read every miss and wrote rules for them, version after version. |
 | 320 pages | 20 | A Hugging Face copy of RVL-CDIP; the repository lists it as containing the tuning pages | Partly. Misses here under v10 and v11 informed later rules. |
 | 480 pages, 476 scored | 30 | The 160 tuning pages plus 320 pages from the same copy | Partly. One page in three is a tuning page. |
-| 800 pages | 50 | The copy's whole training split | No. |
-| 1,120 pages | 70 | A seeded draw from all 1,600 pages of the copy | No. This is the slice to quote. |
+| 800 pages | 50 | The copy's whole training split | No. Overlap with the tuning pages was not checked. |
+| 1,120 pages | 70 | A seeded draw from all 1,600 pages of the copy | No. Overlap with the tuning pages was not checked. This is the slice to quote. |
 
-The Hugging Face copy holds 100 pages per class, 50 of them in the training split that makes up the 800-page slice. A draw of 70 per class can take at most 50 from outside that split, so at least 20 per class, 320 pages in all, sit in both the 800- and 1,120-page slices. Their two scores are not independent. The copy stores only each image and its label, with no file names, so I could not match its pages to the tuning pages by name, and I did not compare them pixel by pixel. Treat the 1,120-page score as a check on pages that played no part in writing the rules, not as a sealed test set.
+The Hugging Face copy holds 100 pages per class, 50 of them in the training split that makes up the 800-page slice. A draw of 70 per class can take at most 50 from outside that split, so at least 20 per class, 320 pages in all, sit in both the 800- and 1,120-page slices. Their two scores are not independent. The copy stores only each image and its label, with no file names, so I could not match its pages to the tuning pages by name, and I did not compare them pixel by pixel. Since the repository lists this copy as containing the tuning pages, some could be in the 800- and 1,120-page slices. Treat the 1,120-page score as a check on a slice whose misses played no part in writing the rules, not as a sealed test set.
 
 Each accuracy comes with a **95% interval** (Wilson's method, which stays sensible near 100%). It is the range of true accuracies that could plausibly produce the observed count on that many pages. On 158 pages a single page moves accuracy by 0.6 points, so small differences there are within the noise.
 
@@ -95,11 +95,11 @@ Each bar below is one prompt version scored on the same tuning pages, with its 9
 | v11.8, last three misses | 157 of 158 | 99.4% | 96.5% | 99.9% |
 :::
 
-### On pages it was not tuned on
+### On slices it was not tuned on
 
 The headline comes from the check slices. The same v11.8 prompt scored **82.6% (925 of 1,120, interval 80.3–84.7%)** on the 1,120-page slice and 83.1% (665 of 800, interval 80.4–85.6%) on the 800-page slice. The two agree within half a point, and both sit about 16 points below the tuning score.
 
-Read the chart below from top to bottom as moving away from the pages the prompt was fitted to. The 160-page slice is all tuning pages and the 320- and 480-page slices are partly tuning pages; they score 87.2% and 89.1%. The 800- and 1,120-page slices played no part in writing rules, and they score 83.1% and 82.6%.
+Read the chart below from top to bottom as moving away from the pages the prompt was fitted to. The 160-page slice is all tuning pages and the 320- and 480-page slices are partly tuning pages; they score 87.2% and 89.1%. The misses on the 800- and 1,120-page slices played no part in writing rules, and they score 83.1% and 82.6%.
 
 How much did the prompt work buy? On the 800-page slice, the untuned v0 prompt got 529 pages right (66.1%, interval 62.8–69.3%) and v11.8 got 665 (83.1%), a gain of **17.0 points on the same pages**. Page by page, the per-image records show v11.8 right on 165 pages that v0 missed and wrong on 25 that v0 got right. Those records score v0 four pages lower than its run report, at 525. An exact McNemar test on that 165-to-25 split gives p < 10⁻²⁵, so the gain is not noise.
 
@@ -114,7 +114,7 @@ How much did the prompt work buy? On the 800-page slice, the untuned v0 prompt g
 :::
 
 ::: {.caveat}
-**Heads up.** Quote 82.6% on 1,120 pages, not 99.4%. The 99.4% is the score on the pages the rules were written for. The 82.6% is on pages that played no part in writing them, but it is not a sealed test. The slice shares at least 320 pages with the 800-page slice, and I could not check it against the tuning pages. All five slices are small, class-balanced samples, not the 40,000-page RVL-CDIP test set, so these numbers are not comparable with published results from trained models.
+**Heads up.** Quote 82.6% on 1,120 pages, not 99.4%. The 99.4% is the score on the pages the rules were written for. The 82.6% is on a slice whose misses played no part in writing them, but it is not a sealed test. The slice shares at least 320 pages with the 800-page slice, and I could not check it against the tuning pages. All five slices are small, class-balanced samples, not the 40,000-page RVL-CDIP test set, so these numbers are not comparable with published results from trained models.
 :::
 
 Where it fails is consistent. Budget (67.1%), letter (70.0%), presentation (70.0%) and scientific report (71.4%) are the weak classes on the 1,120 run, and the most common single error is letter predicted as memo (16 cases). In 72 of the misses, the correct class was the model's own runner-up.

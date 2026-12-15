@@ -1,9 +1,9 @@
 const { chromium } = require('playwright');
 (async () => {
-  const out = '/home/user/resume/.10x/reviews/rvl-slices-new-projects/shots/';
+  const out = require('path').join(__dirname, 'shots') + '/';
   const b = await chromium.launch();
   const targets = [
-    ['rvl', 'projects/rvl-cdip-classifier.html', ['#at-a-glance', '#how-it-was-tested', '#results', '#on-pages-it-was-not-tuned-on']],
+    ['rvl', 'projects/rvl-cdip-classifier.html', ['#at-a-glance', '#how-it-was-tested', '#results', '#on-slices-it-was-not-tuned-on']],
     ['crypto', 'projects/crypto-signal-research.html', ['#at-a-glance', '#results']],
     ['claims', 'projects/claims-desk-mcp.html', ['#at-a-glance', '#results']],
     ['index-quant', 'projects/index.html', ['#quantitative-finance', '#llm-agent-design']],

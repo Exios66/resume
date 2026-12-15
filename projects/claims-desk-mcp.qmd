@@ -1,6 +1,6 @@
 ---
 pagetitle: "Claims Desk MCP — Jack J. Burleson"
-description: "An MCP server for a fictional insurer's claims desk, with audited tools and confirmed writes. GPT-6 Luna was non-inferior to Haiku 5.5 at an eighth of the cost."
+description: "An MCP server for a fictional insurer's claims desk: audited tools, confirmed status changes. GPT-6 Luna was non-inferior to Haiku 5.5 at an eighth of the cost."
 image: https://exios66.github.io/resume/assets/og/claims-desk-mcp.png
 image-alt: "Claims Desk MCP project motif"
 ---
@@ -42,7 +42,7 @@ Every number on this page is from the repository at commit [2808c51](https://git
 
 A claims desk is a system of record. It holds policies, coverage limits, payments and decisions about real money. Giving an agent access to it raises three questions:
 
-1. **Safety.** Can each caller see and do only what their role allows, with every write confirmed by a person and every call audited?
+1. **Safety.** Can each caller see and do only what their role allows, with every status change confirmed by a person and every call audited?
 2. **Reliability.** Does the model pick the right tool, pass the right arguments, ask when a request is ambiguous, and refuse what it may not do?
 3. **Cost.** What is the cheapest model that clears the bar, and what design choices move accuracy most?
 

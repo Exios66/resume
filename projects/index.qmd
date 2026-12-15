@@ -74,7 +74,7 @@ The mailroom as one service you can deploy. A deterministic driver runs CrewAI a
 ### [RVL-CDIP-Classifier](rvl-cdip-classifier.qmd)
 [Vision LLMs & prompt engineering]{.kicker}
 
-How far does a vision LLM get on scanned documents with only a prompt? 82.6% on 1,120 pages that played no part in tuning, against 99.4% on the 160 it was tuned on. The prompt alone adds 17 points on the same 800 pages, at about $0.0004 a page.
+How far does a vision LLM get on scanned documents with only a prompt? 82.6% on a 1,120-page check slice not used for tuning (its overlap with the tuning pages is unchecked), against 99.4% on the 160 it was tuned on. The prompt alone adds 17 points on the same 800 pages, at about $0.0004 a page.
 
 [Version 1.0.1]{.tag .status} [OpenRouter]{.tag} [Evaluation]{.tag} [Error analysis]{.tag}
 :::
@@ -214,7 +214,7 @@ A simulator for Langton's ant and other turmites on an unbounded grid, with 20 p
 ### [The Mandalay Bay](degen-llms.qmd)
 [Game systems · CLI, browser & pixel RPG]{.kicker}
 
-A satirical casino resort simulator with one chip wallet shared by a Python command-line game, a browser terminal, and a Phaser overworld. Play chips only.
+A satirical casino resort simulator: a Python command-line game, a browser terminal, and a Phaser overworld that share one save format. Play chips only.
 
 [Python]{.tag} [JavaScript]{.tag} [Phaser]{.tag} [Testing]{.tag}
 :::

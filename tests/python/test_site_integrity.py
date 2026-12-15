@@ -219,3 +219,38 @@ class TranslationReadinessTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SourceClaimTests(unittest.TestCase):
+    """Claims corrected after review of PR #184 stay within what the source repositories show."""
+
+    def text(self, rel):
+        return html.unescape(re.sub(r"<[^>]+>", " ", (checks.DOCS / rel).read_text(encoding="utf-8")))
+
+    def test_rvl_check_slices_are_not_called_unseen_or_untouched_by_tuning(self):
+        # The Hugging Face copy is listed as containing the tuning pages, and overlap was never checked.
+        for rel in ("projects/rvl-cdip-classifier.html", "projects/index.html", "search-index.json"):
+            body = (checks.DOCS / rel).read_text(encoding="utf-8")
+            for claim in ("unseen check pages", "pages that played no part", "This slice played no part"):
+                self.assertNotIn(claim, body, rel)
+        self.assertIn("overlap with the tuning pages was not checked", self.text("projects/rvl-cdip-classifier.html"))
+
+    def test_rvl_case_study_and_report_state_the_same_scoring_rule(self):
+        report = self.text("projects/rvl-cdip-classifier/report.html")
+        self.assertNotIn("counted as a miss, so API failures lower the score", report)
+        self.assertIn("Accuracy divides by the rows that returned an answer", report)
+        self.assertIn("A page is scored only if the model returned a usable answer",
+                      self.text("projects/rvl-cdip-classifier.html"))
+
+    def test_claims_desk_confirms_status_changes_not_every_write(self):
+        # add_claim_note writes without a confirmation step at claims-desk-mcp 2808c51.
+        body = (checks.DOCS / "projects/claims-desk-mcp.html").read_text(encoding="utf-8")
+        for claim in ("confirmed writes", "every write confirmed"):
+            self.assertNotIn(claim, body)
+
+    def test_crypto_page_explains_the_missing_prereg_tag(self):
+        self.assertIn("git tag prereg-v1 a70eb34", self.text("projects/crypto-signal-research.html"))
+
+    def test_mandalay_bay_cli_shares_a_save_format_not_a_wallet(self):
+        for rel in ("projects/degen-llms.html", "projects/index.html"):
+            self.assertNotIn("one chip wallet shared by a Python", self.text(rel), rel)
