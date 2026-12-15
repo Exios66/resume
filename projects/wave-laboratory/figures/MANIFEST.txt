@@ -7,3 +7,4 @@ underwater-snells-window.jpg <- source repo: wave-laboratory/docs/screenshots/un
 overview-light.jpg <- new capture of the live app (vite preview build of wave-laboratory main, Playwright + SwiftShader, 1200x750)
 overview-dark.jpg <- new capture, same method
 rogue-wave.jpg <- new capture, same method
+overview-light-720w.webp, overview-light-1200w.webp <- encoded from overview-light.jpg on 2026-12-15 by scripts/build/make-srcset.py (Pillow, Lanczos, WebP quality 78, metadata dropped) for the lead image's srcset only; the img src keeps the original.

@@ -1,7 +1,7 @@
-"""Cut the Newsreader and Inter web files the site loads.
+"""Cut the Newsreader, Inter and JetBrains Mono web files the site loads.
 
     python3 -m pip install fonttools brotli   # once, in any environment
-    python3 scripts/build/make-fonts.py [--inter PATH]
+    python3 scripts/build/make-fonts.py [--inter PATH] [--mono] [--skip-newsreader]
 
 Source: assets/fonts/newsreader-latin-opsz-normal.woff2 (Latin, weight axis already cut to 400-600; the
 social-card renderer still uses it whole). Output, both with the optical-size axis limited to 20-72, the
@@ -20,6 +20,13 @@ release the static files came from) it also writes inter-latin-wght.woff2: the v
 weight axis limited to 400-700 and only the OpenType features the site uses (kerning, ligatures,
 contextual forms, marks, tabular figures). One 32 KB file replaces the 400, 600 and 700 statics (72 KB).
 The social-card renderer keeps inter-latin-600-normal.woff2.
+
+With --mono it cuts assets/fonts/jetbrains-mono-latin-400-normal.woff2 (@fontsource/jetbrains-mono, kept as
+the source and no longer loaded by pages) into jetbrains-mono-core.woff2 (the same core characters as
+Newsreader) and jetbrains-mono-ext.woff2 (the rest of its Latin). Both drop the programming ligatures
+(the calt table, two thirds of the file), so code shows != -> >= exactly as typed: 21 KB becomes 5 KB on
+every page with code. --skip-newsreader leaves the Newsreader files untouched (re-cutting them changes
+their bytes slightly).
 """
 
 import argparse
@@ -57,6 +64,8 @@ def ranges(codepoints):
     return ", ".join(f"U+{a:04X}" if a == b else f"U+{a:04X}-{b:04X}" for a, b in out)
 
 
+MONO = FONTS / "jetbrains-mono-latin-400-normal.woff2"
+MONO_FEATURES = ["kern", "ccmp", "locl", "mark", "mkmk"]
 INTER_FEATURES = ["kern", "liga", "calt", "ccmp", "locl", "mark", "mkmk", "tnum", "case", "rvrn"]
 
 
@@ -83,23 +92,32 @@ def limited(path, limits):
     return buf.getvalue()
 
 
+def split(raw, stem, features=("*",)):
+    """Write <stem>-core and <stem>-ext from raw font bytes and print their unicode-range values."""
+    have = set(TTFont(io.BytesIO(raw)).getBestCmap())
+    core = [cp for cp in CORE if cp in have]
+    ext = sorted(have - set(core))
+    for name, cps in ((f"{stem}-core.woff2", core), (f"{stem}-ext.woff2", ext)):
+        size = cut(raw, cps, FONTS / name, features)
+        print(f"{name}: {size} bytes, {len(cps)} characters")
+        print(f"  unicode-range: {ranges(cps)};")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--inter", type=Path, help="inter-latin-wght-normal.woff2 from @fontsource-variable/inter")
+    parser.add_argument("--mono", action="store_true", help="also cut JetBrains Mono into core and ext files")
+    parser.add_argument("--skip-newsreader", action="store_true", help="leave the Newsreader files as they are")
     args = parser.parse_args()
     if args.inter:
         raw = limited(args.inter, {"wght": (400, 700)})
         codepoints = sorted(TTFont(io.BytesIO(raw)).getBestCmap())
         size = cut(raw, codepoints, FONTS / "inter-latin-wght.woff2", INTER_FEATURES)
         print(f"inter-latin-wght.woff2: {size} bytes, {len(codepoints)} characters")
-    raw = limited(SOURCE, {"opsz": OPSZ})
-    have = set(TTFont(io.BytesIO(raw)).getBestCmap())
-    core = [cp for cp in CORE if cp in have]
-    ext = sorted(have - set(core))
-    for name, cps in (("newsreader-core.woff2", core), ("newsreader-ext.woff2", ext)):
-        size = cut(raw, cps, FONTS / name)
-        print(f"{name}: {size} bytes, {len(cps)} characters")
-        print(f"  unicode-range: {ranges(cps)};")
+    if args.mono:
+        split(MONO.read_bytes(), "jetbrains-mono", MONO_FEATURES)
+    if not args.skip_newsreader:
+        split(limited(SOURCE, {"opsz": OPSZ}), "newsreader")
 
 
 if __name__ == "__main__":

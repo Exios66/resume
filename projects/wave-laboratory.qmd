@@ -3,6 +3,8 @@ pagetitle: "Wave Laboratory — Jack J. Burleson"
 description: "A real-time 3D ocean-wave and ship-motion sandbox that runs in the browser, built on published wave spectra and checked against analytic results."
 image: https://exios66.github.io/resume/assets/og/wave-laboratory.png
 image-alt: "Wave Laboratory project motif"
+resources:
+  - wave-laboratory/figures/overview-light-*w.webp
 ---
 
 ::: {.page}
@@ -19,7 +21,7 @@ image-alt: "Wave Laboratory project motif"
 
 [Version 0.2.0]{.tag .status}
 
-![The lab with its default moderate sea: a container ship under way, with scene tree, sea-state readout and instrument dock.](wave-laboratory/figures/overview-light.jpg){.fig fig-alt="The Wave Laboratory app in its light theme. A container ship leaves a white wake on a blue-green sea in the central 3D view, with a round chart overlay. A scene list is on the left, a sea-state panel with significant wave height, wind and depth is on the right, and playback controls and chart tabs run along the bottom." width="100%"}
+![The lab with its default moderate sea: a container ship under way, with scene tree, sea-state readout and instrument dock.](wave-laboratory/figures/overview-light.jpg){.fig fig-alt="The Wave Laboratory app in its light theme. A container ship leaves a white wake on a blue-green sea in the central 3D view, with a round chart overlay. A scene list is on the left, a sea-state panel with significant wave height, wind and depth is on the right, and playback controls and chart tabs run along the bottom." width="100%" srcset="wave-laboratory/figures/overview-light-720w.webp 720w, wave-laboratory/figures/overview-light-1200w.webp 1200w" sizes="(max-width: 720px) calc(100vw - 40px), 720px"}
 
 ::: {.actions}
 [Launch the lab](https://exios66.github.io/wave-laboratory/){.btn .primary}
