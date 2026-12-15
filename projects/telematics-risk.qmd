@@ -36,7 +36,7 @@ A pricing study for usage-based insurance (UBI), where the insurer records how a
 :::
 :::
 
-In short, driving data more than doubles how well a model can rank drivers by risk, and most of that gain survives in a model simple enough to file. The data is synthetic, so the sizes are illustrative.
+In short, driving data nearly doubles how well the simple, fileable model ranks drivers by risk (Gini 0.28 to 0.56), and a boosted model takes it to 0.74. So 60% of the total gain needs nothing harder to explain than the model insurers already file. The data is synthetic, so the sizes are illustrative.
 
 Every number on this page comes from the pipeline's run of 1 December 2026 (seed 20261130, 1,000 bootstrap resamples), as recorded in [`reports/results.json` at 249a2c4](https://github.com/Exios66/telematics-risk/blob/249a2c439b7205ac563af47755ab0e373f3d2a12/reports/results.json) and the [source README at the same commit](https://github.com/Exios66/telematics-risk/blob/249a2c439b7205ac563af47755ab0e373f3d2a12/README.md). The test set is 15,000 drivers held out from both training and the choice of tier cuts.
 

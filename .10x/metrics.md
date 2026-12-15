@@ -236,7 +236,7 @@ now have to carry, so three budgets were raised by 2,000 bytes each: projects in
 study now opens by saying what the project is, labels each headline number with what it measures, and explains
 specialist terms where they are used (`tests/python/test_case_study_narrative.py`). That is prose a reader needs,
 and at 98% to 99.9% of the old budgets the next explanation would have failed the gate. The 150 KB first-load bar
-in `excellence.cjs` still caps what a phone downloads, and the 35-word sentence bar is unchanged, because short
+in `excellence.cjs` still measures first-load transfer against that target (a scored finding, not a failing check), and the 35-word sentence bar is unchanged, because short
 sentences serve the same reader.
 
 The case-study budget was raised from 19,000 to 19,500 on 19 November 2026 because the Track 2 theme cross-fade

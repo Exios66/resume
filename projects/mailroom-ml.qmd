@@ -32,7 +32,7 @@ A model that reads legal and insurance documents, names each one's type and says
 [39.01%]{.stat-value} [of test documents confident enough to skip the LLM (126 of 323), before the other routing checks: an upper bound]{.stat-label}
 :::
 ::: {.stat}
-[4 of 4]{.stat-value} [release gates met: minimum scores for type accuracy, calibration, and contract and correspondence subclasses]{.stat-label}
+[4 of 4]{.stat-value} [release gates met: minimum scores for type accuracy and for contract and correspondence subclasses, and a ceiling of 0.05 on calibration error]{.stat-label}
 :::
 :::
 

@@ -47,7 +47,7 @@ One question runs through five projects: how do you read and sort legal, insuran
 ### [Digital-Mailroom](digital-mailroom.qmd)
 [Document routing · capstone with American Family Insurance]{.kicker}
 
-The capstone design: a system that sorts incoming business documents and tries the cheapest step that can handle each one before paying for a large language model. It is five Python packages and one LangGraph pipeline for document routing, prompt experiments, deterministic scoring, and deployment, trained and tested on a dataset I assembled from public sources.
+The capstone design: a system that sorts incoming business documents and aims to send each one to the cheapest step that can handle it, keeping costlier model calls for the documents that need them. It is five Python packages and one LangGraph pipeline for document routing, prompt experiments, deterministic scoring, and deployment, trained and tested on a dataset I assembled from public sources.
 
 [Version 0.10.0]{.tag .status} [LangGraph]{.tag} [Docker]{.tag} [Dataset design]{.tag}
 :::
