@@ -1284,3 +1284,4 @@ span[translate="no"] { display: contents; }
 .ruling dt:first-of-type { color: var(--accent); }
 .page .ruling-note { display: block; margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--rule); color: var(--muted); font-size: .875rem; }
 @media (max-width: 560px) { .ruling dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .ruling dd { margin-bottom: 10px; } }
+.card p a { position: relative; z-index: 1; }

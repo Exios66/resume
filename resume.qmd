@@ -1,6 +1,6 @@
 ---
 pagetitle: "Résumé — Jack J. Burleson"
-description: "Résumé of Jack J. Burleson, M.S. candidate in Psychology: Data Science in Human Behavior at UW–Madison: LLM pipelines, transformer fine-tuning, behavioral ML."
+description: "Résumé of Jack J. Burleson, M.S. in Psychology: Data Science in Human Behavior from UW–Madison: LLM pipelines, transformer fine-tuning, behavioral ML."
 ---
 
 ::: {.page .resume-page}
@@ -27,7 +27,7 @@ description: "Résumé of Jack J. Burleson, M.S. candidate in Psychology: Data S
 
 ## Professional Summary
 
-UW–Madison M.S. candidate in Psychology: Data Science in Human Behavior (expected Dec 2026); B.S. in Psychology (neuroscience concentration, sociology minor), UW–Parkside. Applied AI practitioner building full-lifecycle systems spanning multi-agent document-intelligence pipelines, transformer fine-tuning and calibration, LLM evaluation harnesses, computer-vision classification, and behavioral prediction models. Program capstone with American Family Insurance as industry partner, developed through biweekly working sessions with their Enterprise Data Science lead. Five years of high-volume operations experience in quality assurance, documentation, and process improvement.
+Master of Science in Psychology: Data Science in Human Behavior, UW–Madison (Dec 2026), with a heavy data science concentration; B.S. in Psychology (neuroscience concentration, sociology minor), UW–Parkside. Applied AI practitioner building full-lifecycle systems spanning multi-agent document-intelligence pipelines, transformer fine-tuning and calibration, LLM evaluation harnesses, computer-vision classification, and behavioral prediction models. Program capstone with American Family Insurance as industry partner, developed through biweekly working sessions with their Enterprise Data Science lead. Five years of high-volume operations experience in quality assurance, documentation, and process improvement.
 
 ## Education
 
@@ -37,10 +37,10 @@ UW–Madison M.S. candidate in Psychology: Data Science in Human Behavior (expec
 :::
 
 ::: {.degree}
-*M.S. Candidate – Psychology: Data Science in Human Behavior* · **GPA: 3.85**
+*M.S., Psychology: Data Science in Human Behavior* · **GPA: 3.85**
 :::
 
-- Graduate program in which roughly 95% of coursework is data science and data engineering — building on an undergraduate foundation in neuroscience research, experimental design, and statistical analysis.
+- Psychology master's with a heavy data science concentration (roughly 95% of coursework is data science and data engineering), building on undergraduate neuroscience research, experimental design, and statistical analysis.
 - Advanced training in machine learning (neural networks, regularized and ensemble models, transformer fine-tuning and LLM evaluation), statistical modeling, and large-scale data systems (Spark, gRPC services, HDFS, Parquet, SQL, Docker).
 - Industry capstone with American Family Insurance (see Projects).
 - Excellence in Data Science Scholarship, awarded through the Graduate School in Fall 2026.

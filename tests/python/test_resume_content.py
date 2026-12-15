@@ -84,7 +84,7 @@ class ResumeContentTests(unittest.TestCase):
         paragraphs = [self.parser.text(attrs) for tag, attrs in self.section("Professional Summary")
                       if tag == "p"]
         self.assertEqual(len(paragraphs), 1)
-        for claim in ("expected Dec 2026", "American Family Insurance",
+        for claim in ("UW–Madison (Dec 2026)", "American Family Insurance",
                       "biweekly working sessions", "Enterprise Data Science lead"):
             with self.subTest(claim=claim):
                 self.assertIn(claim, paragraphs[0])
@@ -93,14 +93,14 @@ class ResumeContentTests(unittest.TestCase):
         entries = self.entries("Education")
         self.assertEqual(len(entries), 2)
         for entry, school, degree, gpa in (
-            (entries[0], "University of Wisconsin–Madison", "M.S. Candidate", "GPA: 3.85"),
+            (entries[0], "University of Wisconsin–Madison", "M.S., Psychology: Data Science in Human Behavior", "GPA: 3.85"),
             (entries[1], "University of Wisconsin–Parkside", "B.S., Psychology", "GPA: 3.93"),
         ):
             with self.subTest(school=school):
                 text = normalize(self.parser.text(entry))
                 for claim in (school, degree, gpa):
                     self.assertIn(claim, text)
-        for claim in ("August 2025 – December 2026", "roughly 95% of coursework is data science",
+        for claim in ("August 2025 – December 2026", "roughly 95% of coursework is data science", "heavy data science concentration",
                       "Spark, gRPC services, HDFS, Parquet, SQL, Docker", "Industry capstone"):
             self.assertIn(claim, normalize(self.parser.text(entries[0])))
         for claim in ("Provost's List (7x)", "Dean's List (8x)", "300 lab hours",

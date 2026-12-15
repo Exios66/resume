@@ -25,7 +25,7 @@ Madison, WI · Open to relocation
 
 ## About me
 
-I'm finishing an M.S. in Psychology: Data Science in Human Behavior at UW–Madison (expected December 2026), after a B.S. in Psychology with a neuroscience concentration at UW–Parkside. Before graduate school I spent five years in high-volume logistics and operations, working on quality assurance, documentation, and process improvement. That is why I care about error rates, reproducibility, and cost as much as accuracy.
+I hold a Master of Science in Psychology: Data Science in Human Behavior from UW–Madison (December 2026), a psychology degree with a heavy concentration in data science and my formal data science training, after a B.S. in Psychology with a neuroscience concentration at UW–Parkside. Before graduate school I spent five years in high-volume logistics and operations, working on quality assurance, documentation, and process improvement. That is why I care about error rates, reproducibility, and cost as much as accuracy.
 
 I'm interested in AI systems that know when they are unsure: calibrated classifiers, evaluation you can trust, and pipelines that pass hard cases to a stronger model or a person instead of guessing. Outside of that, I like turning physics into interactive software, and I'm curious about how people think and act, which is what my psychology training is about.
 
@@ -69,7 +69,7 @@ Each project has a case study on the [portfolio](https://exios66.github.io/resum
 
 ## Background
 
-- **Education:** M.S. candidate, Psychology: Data Science in Human Behavior, UW–Madison (expected Dec 2026). B.S. Psychology, UW–Parkside (2020–2025).
+- **Education:** Master of Science (M.S.), Psychology: Data Science in Human Behavior, UW–Madison (Dec 2026): a psychology master's with a heavy data science concentration. B.S. Psychology, UW–Parkside (2020–2025).
 - **Now:** building services at UW–Madison Recreation & Wellbeing in Madison, alongside my capstone.
 - **Research:** undergraduate researcher in a cognitive neuroscience lab at UW–Parkside (2024–2025), working with EEG and presenting at the 2025 Midwestern Psychological Association conference.
 - **Before that:** logistics coordinator at Meijer Distribution (2020–2025), promoted from Retail Loader.

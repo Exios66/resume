@@ -49,6 +49,6 @@ The linked repository is the integration workspace: one lockfile and one virtual
 
 ## Status
 
-Measured capstone results remain unpublished while the project is running, with expected completion in December 2026. This appendix will not carry numbers before the partner-facing report exists.
+The capstone ran from February to December 2026. Its measured results are not published on this site, so this appendix carries no numbers from the partner-facing work.
 
 :::
