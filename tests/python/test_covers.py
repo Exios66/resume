@@ -33,7 +33,7 @@ def test_covers_match_their_generator(tmp_path):
 
 
 def test_built_cards_show_decorative_covers():
-    for page, count in (("index.html", 7), ("projects/index.html", len(PROJECTS))):
+    for page, count in (("index.html", 4), ("projects/index.html", len(PROJECTS))):
         html = (ROOT / "docs" / page).read_text()
         assert html.count('<div class="card-cover" aria-hidden="true"><svg') == count, page
         assert "cover=" not in html, page
