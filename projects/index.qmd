@@ -187,7 +187,7 @@ A courtroom of LLM personas that argue, vote, and issue a written ruling on engi
 ### [Claims Desk MCP](claims-desk-mcp.qmd)
 [Agent tooling · MCP server & tool-call eval]{.kicker}
 
-An MCP server for a fictional insurer's claims desk: role-based tools, writes a person must confirm, and an audit trail. In a pre-registered 3,060-episode test, GPT-6 Luna matched Claude Haiku 5.5 within 8 points (97.1% against 99.0%) at an eighth of the cost.
+An MCP server for a fictional insurer's claims desk: role-based tools, status changes a person must confirm, and an audit trail. In a pre-registered 3,060-episode test, GPT-6 Luna matched Claude Haiku 5.5 within 8 points (97.1% against 99.0%) at an eighth of the cost per task.
 
 [MCP]{.tag} [OAuth]{.tag} [Evaluation]{.tag} [OpenTelemetry]{.tag}
 :::
