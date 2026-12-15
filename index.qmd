@@ -68,7 +68,7 @@ How far should driving data move a driver's price? With a boosted model, it lift
 ### [Claims Desk MCP](projects/claims-desk-mcp.qmd)
 [Agent tooling · MCP server & evaluation]{.kicker}
 
-Role-based tools for a fictional insurer's claims desk, with writes a person must confirm. In a pre-registered 3,060-episode test, GPT-6 Luna matched Claude Haiku 5.5 within 8 points at an eighth of the cost per task.
+Role-based tools for a fictional insurer's claims desk, with status changes a person must confirm. In a pre-registered 3,060-episode test, GPT-6 Luna matched Claude Haiku 5.5 within 8 points at an eighth of the cost per task.
 :::
 
 ::: {.card cover="crypto-signal-research"}
