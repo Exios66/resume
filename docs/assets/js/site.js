@@ -197,6 +197,25 @@
   var reduce = false;
   try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
   (function () {
+    var videos = doc.querySelectorAll("video[data-poster]");
+    function arm(video) {
+      video.setAttribute("poster", video.getAttribute("data-poster"));
+      if (video.preload === "none") video.preload = "metadata";
+    }
+    if (!("IntersectionObserver" in window)) {
+      Array.prototype.forEach.call(videos, arm);
+      return;
+    }
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        arm(entry.target);
+      });
+    }, { rootMargin: "600px 0px" });
+    Array.prototype.forEach.call(videos, function (video) { observer.observe(video); });
+  })();
+  (function () {
     if (!("IntersectionObserver" in window)) return;
     var motion;
     try { motion = window.matchMedia("(prefers-reduced-motion: reduce)"); } catch (e) {}

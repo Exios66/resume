@@ -458,10 +458,11 @@ def test_recording_matches_the_site_theme(site, scheme, stored):
         shown, hidden = page.locator(f"video.clip-{want}"), page.locator(f"video.clip-{'dark' if want == 'light' else 'light'}")
         expect(shown).to_be_visible()
         expect(hidden).to_be_hidden()
-        assert shown.get_attribute("poster").endswith(f"mapreduce-status-{want}.png")
         shown.evaluate("el => el.scrollIntoView({block: 'center'})")
         page.wait_for_function(f"!document.querySelector('video.clip-{want}').paused")
+        assert shown.get_attribute("poster").endswith(f"mapreduce-status-{want}.png")
         assert hidden.evaluate("el => el.paused")
+        assert hidden.get_attribute("poster") is None, "the hidden take fetched its poster"
     finally:
         page.close()
 

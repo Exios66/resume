@@ -224,6 +224,30 @@
   var reduce = false;
   try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
 
+  // Recordings arrive with preload="none" and their poster in data-poster, so a
+  // page does not fetch them on load. A recording gets its poster and metadata
+  // once it nears the viewport. The take hidden by the other theme has no box,
+  // so it never intersects and fetches nothing until the theme shows it.
+  (function () {
+    var videos = doc.querySelectorAll("video[data-poster]");
+    function arm(video) {
+      video.setAttribute("poster", video.getAttribute("data-poster"));
+      if (video.preload === "none") video.preload = "metadata";
+    }
+    if (!("IntersectionObserver" in window)) {
+      Array.prototype.forEach.call(videos, arm);
+      return;
+    }
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        arm(entry.target);
+      });
+    }, { rootMargin: "600px 0px" });
+    Array.prototype.forEach.call(videos, function (video) { observer.observe(video); });
+  })();
+
   // Screen recordings follow visibility and live motion preferences. A reader's
   // pause remains in effect until they explicitly play the recording again. The
   // light and dark takes in one figure share that pause, so switching the theme
