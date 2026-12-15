@@ -345,12 +345,15 @@ h1.page-title { margin: 0 0 12px; font: 450 clamp(1.7rem, .68rem + 3.4vw, 3.4rem
 /* Exactly four cards sit in a 2x2 grid instead of leaving one alone on a third row. */
 @media (min-width: 560px) {
   .cards:not(.cards-wide):has(> .card:nth-child(4):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* The home page's featured cards: the capstone takes a full row, so the six after it pair up with none left alone. */
+  .home .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home .cards > .card:first-child { grid-column: 1 / -1; }
   /* The cards of a row share its row tracks, so titles, kickers and descriptions line up across it. */
   @supports (grid-template-rows: subgrid) {
-    :is(.cards:not(.cards-wide):has(> .card:nth-child(4):last-child), .writing-cards, .cards-wide:not(:has(> .card:only-child))) > .card { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
+    :is(.cards:not(.cards-wide):has(> .card:nth-child(4):last-child), .home .cards, .writing-cards, .cards-wide:not(:has(> .card:only-child))) > .card { display: grid; grid-row: span 5; grid-template-rows: subgrid; row-gap: 0; align-content: start; }
     /* A four-part card (no cover) spans four rows; an empty fifth row would add space under its tags. */
-    :is(.cards:not(.cards-wide):has(> .card:nth-child(4):last-child), .writing-cards, .cards-wide:not(:has(> .card:only-child))) > .card:not(:has(> :nth-child(5))) { grid-row: span 4; }
-    :is(.cards:not(.cards-wide):has(> .card:nth-child(4):last-child), .writing-cards, .cards-wide:not(:has(> .card:only-child))) > .card > h3 { align-self: end; } /* a short title stays on its kicker */
+    :is(.cards:not(.cards-wide):has(> .card:nth-child(4):last-child), .home .cards, .writing-cards, .cards-wide:not(:has(> .card:only-child))) > .card:not(:has(> :nth-child(5))) { grid-row: span 4; }
+    :is(.cards:not(.cards-wide):has(> .card:nth-child(4):last-child), .home .cards, .writing-cards, .cards-wide:not(:has(> .card:only-child))) > .card > h3 { align-self: end; } /* a short title stays on its kicker */
   }
 }
 .card {
@@ -1556,8 +1559,8 @@ a:hover,
   .gate :is(rect, path) { animation: none !important; opacity: 1 !important; }
 }
 
-/* Featured work: the capstone runs the full width with its motif beside the text; the other
-   three share the row below, their titles and kickers aligned. */
+/* Featured work: the capstone runs the full width with its motif beside the text; the others
+   sit three to a row below, their titles and kickers aligned. */
 @media (min-width: 960px) {
   #main .home .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   #main .home .cards > .card:first-child {

@@ -18,7 +18,7 @@ except ImportError:  # pragma: no cover - optional dependency
 ROOT = Path(__file__).resolve().parents[2]
 PDF = ROOT / "docs" / "assets" / "Jack_Burleson_Resume.pdf"
 PROJECTS = ("Digital-Mailroom", "Mailroom-ML", "RVL-CDIP-Classifier",
-            "Psychometric Digital Twin", "Neuron Atlas", "MapReduce-Reloaded")
+            "Telematics Risk Model", "Psychometric Digital Twin", "Neuron Atlas", "MapReduce-Reloaded")
 
 
 def squash(text):
@@ -64,7 +64,7 @@ class ResumePdfLayout(unittest.TestCase):
     def test_page_one_contains_complete_education_and_experience(self):
         first = self.pages[0]
         for text in ("GPA: 3.85", "GPA: 3.93", "300 lab hours", "neuroethics, and pre-law",
-                     "Building Services", "Driver & Logistics", "Undergrad Researcher", "Meijer Distribution",
+                     "Building Services", "Avis Budget Group", "Driver & Logistics", "Jun 2026", "Undergrad Researcher", "Meijer Distribution",
                      "64 daily deliveries", "resolve logistics exceptions before shipment"):
             with self.subTest(text=text):
                 self.assertIn(squash(text), first)
