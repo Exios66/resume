@@ -28,7 +28,15 @@ hairlines, no new decoration.
 - Home "Explore" describes Research as graduate research and cognitive neuroscience. The index says
   Digital-Mailroom "is designed to send" documents to the cheapest step, matching the case study.
 
+- **Separators.** The polish audit on this branch found three defects that PR #187 introduced: at 414 px the
+  degree line on About and the résumé, and the résumé role line, could end a line on a separator. The degree
+  line now reads "M.S., Psychology: Data Science in Human Behavior. GPA: 3.85". The résumé role line is split
+  into parts again (one per line on phones), and print uses an unsplit copy of it, because the PDF text drops
+  a space at the edge of an element. The résumé PDF is regenerated: two pages, role line extracts as spaced words.
+
 ## Measured
+
+`bash autoresearch.sh`: `polish_defects=0` (3 on `main`).
 
 `hc.sh checks`: 481 passed, 2,220 subtests. `excellence.cjs --skip engines`: `excellence_gaps=6` (the same six), first load max 147 KB. `kpi.py`: `experience_gaps=5`, `pages_over_budget=0`. `hc.sh probe`: `cover_empty=0` (was 12), `type_sprawl=3`. Screenshots are in `shots/`: home,
 projects and research at 375, 768 and 1280 px in light and dark (the projects index in dark at 1280 only, to keep the folder small). Home and Research were reviewed at all six; the projects index in full at 1280 in both themes and at the top of the page at 768 light.
