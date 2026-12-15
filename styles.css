@@ -295,10 +295,10 @@ p { margin: 0 0 12px; }
   body { font-size: 17px; line-height: 1.65; }
 }
 /* Reading measure: running prose stops near 75 characters a line (the classic 45-75 range) while
-   tables, charts, figures and headings keep the full 720px column, as do rows of tags, chips, buttons and
-   navigation. The home page has its own frame; the résumé keeps its full-width document layout. */
+   tables, charts, figures and headings keep the full 720px column, as do images set in a paragraph and rows
+   of tags, chips, buttons and navigation. The home page has its own frame; the résumé keeps its full-width document layout. */
 @media (min-width: 721px) {
-  .page:not(.home, .resume-page) :is(p, ul, ol, dl, blockquote):not(nav *, :has(> .tag, > .chip, > .btn)) { max-width: 37em; }
+  .page:not(.home, .resume-page) :is(p, ul, ol, dl, blockquote):not(nav *, :has(> .tag, > .chip, > .btn, > img, > a > img)) { max-width: 37em; }
   /* A caveat box ends where its prose ends, so no tinted strip runs empty beside the text. */
   .page:not(.home, .resume-page) .caveat { max-width: calc(37em + 36px); }
 }
