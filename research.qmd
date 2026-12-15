@@ -35,7 +35,7 @@ The capstone asked how to cut the cost of AI inference while reading documents b
 
 Can an LLM, told who a survey respondent is, predict that person's own communication-apprehension scores? The study compares seven classical machine learning models against LLM personas on 241 respondents, with errors checked by demographic group.
 
-**Evidence.** The personas did not beat simple baselines. On the group-discussion score (6–30 scale), the best persona's error pooled across tiers was 5.02 points. Always guessing the cohort mean gives 4.93, and Ridge regression reached 4.49 at its best tier. The [technical report](projects/psychometric-digital-twin/report.qmd) has every table.
+**Evidence.** The personas did not beat simple baselines. On the group-discussion score (6–30 scale), the best persona's error pooled across tiers was 5.02 points. Always guessing the cohort mean gives 4.93, scored on the same people. Ridge regression reached 4.49 at its best tier under five-fold cross-validation. The [technical report](projects/psychometric-digital-twin/report.qmd) has every table.
 :::
 :::
 
