@@ -70,7 +70,7 @@ Each project has a case study on the [portfolio](https://exios66.github.io/resum
 ## Background
 
 - **Education:** Master of Science (M.S.), Psychology: Data Science in Human Behavior, UW–Madison (Dec 2026): a psychology master's with a heavy data science concentration. B.S. Psychology, UW–Parkside (2020–2025).
-- **Now:** building services at UW–Madison Recreation & Wellbeing in Madison, alongside my capstone.
+- **Now:** building services at UW–Madison Recreation & Wellbeing in Madison.
 - **Research:** undergraduate researcher in a cognitive neuroscience lab at UW–Parkside (2024–2025), working with EEG and presenting at the 2025 Midwestern Psychological Association conference.
 - **Before that:** logistics coordinator at Meijer Distribution (2020–2025), promoted from Retail Loader.
 
