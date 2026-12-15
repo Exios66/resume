@@ -114,7 +114,7 @@ How much did the prompt work buy? On the 800-page slice, the untuned v0 prompt g
 :::
 
 ::: {.caveat}
-**Heads up.** Quote 82.6% on 1,120 pages, not 99.4%. The 99.4% is the score on the pages the rules were written for. The 82.6% is on pages that played no part in writing them, but it is not a sealed test: the slice shares at least 320 pages with the 800-page slice, and I could not check it against the tuning pages. All five slices are small, class-balanced samples, not the 40,000-page RVL-CDIP test set, so these numbers are not comparable with published results from trained models.
+**Heads up.** Quote 82.6% on 1,120 pages, not 99.4%. The 99.4% is the score on the pages the rules were written for. The 82.6% is on pages that played no part in writing them, but it is not a sealed test. The slice shares at least 320 pages with the 800-page slice, and I could not check it against the tuning pages. All five slices are small, class-balanced samples, not the 40,000-page RVL-CDIP test set, so these numbers are not comparable with published results from trained models.
 :::
 
 Where it fails is consistent. Budget (67.1%), letter (70.0%), presentation (70.0%) and scientific report (71.4%) are the weak classes on the 1,120 run, and the most common single error is letter predicted as memo (16 cases). In 72 of the misses, the correct class was the model's own runner-up.
@@ -152,7 +152,7 @@ I also mined the reasoning traces for the words that appear when the model stops
 
 ![Ten words associated with the model stopping earlier and erring more, scored by how much earlier it stops and how much the error rate rises, against a 17.1% baseline error.](rvl-cdip-classifier/figures/f9_hasty_stop.svg){.fig fig-alt="Horizontal bar chart of the ten words with the highest hasty-score, from minutes at 1.89 down to survey at 0.71, with routing, variance, products, addresses, introduction, process, meeting and food between them." width="100%"}
 
-The routing plan came from a simulation, `reports/monte_carlo/routing_abstention.md` in the classifier repository (commit 6e55c0d). It sends the least confident share of 1,512 pooled images to a stronger model, assumes that model is right 90% of the time at three times the cost, and measures the gain against the pooled baseline of 0.821. The bars are predictions, not measurements: the measured routing tests did not reproduce them.
+The routing plan came from a simulation, `reports/monte_carlo/routing_abstention.md` in the classifier repository (commit 6e55c0d). It sends the least confident share of 1,512 pooled images to a stronger model and assumes that model is right 90% of the time at three times the cost. It measures the gain against the pooled baseline of 0.821. The bars are predictions, not measurements: the measured routing tests did not reproduce them.
 
 ::: {.chart kind="bars" title="Simulated gain over no escalation, by share of pages escalated (accuracy points)" label="Pages escalated" value="Simulated gain (points)" unit="pts" min="0" max="10"}
 | Pages escalated | Simulated gain (points) | Simulated accuracy | 95% interval | Cost factor |
