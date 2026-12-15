@@ -8,7 +8,7 @@ description: "Résumé of Jack J. Burleson, M.S. in Psychology: Data Science in 
 ::: {.hero}
 <div class="name" role="heading" aria-level="1">Jack J. Burleson</div>
 
-[Machine Learning&nbsp;• Data Science&nbsp;• AI Engineering & Safety]{.role}
+[Machine Learning • Data Science • AI Engineering & Safety]{.role}
 
 ::: {.contact}
 [Madison, WI · Open to relocation]{.chip}
@@ -37,7 +37,7 @@ Master of Science in Psychology: Data Science in Human Behavior, UW–Madison (D
 :::
 
 ::: {.degree}
-*M.S., Psychology: Data Science in Human Behavior* · **GPA: 3.85**
+*M.S., Psychology: Data Science in Human Behavior.* **GPA: 3.85**
 :::
 
 - Psychology master's with a heavy data science concentration (roughly 95% of coursework is data science and data engineering), building on undergraduate neuroscience research, experimental design, and statistical analysis.

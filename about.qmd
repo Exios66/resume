@@ -45,7 +45,7 @@ I build AI systems from start to finish: multi-agent document pipelines, transfo
 :::
 
 ::: {.degree}
-*M.S., Psychology: Data Science in Human Behavior* · **GPA: 3.85**
+*M.S., Psychology: Data Science in Human Behavior.* **GPA: 3.85**
 :::
 
 - A psychology master's with a heavy data science concentration: roughly 95% of coursework is data science and data engineering. Formal data science training that builds on an undergraduate foundation in neuroscience research, experimental design, and statistical analysis.
