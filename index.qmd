@@ -27,9 +27,11 @@ I build AI systems that know when they are unsure, from the dataset to the deplo
 :::
 :::
 
+::: {.rail}
 ## Now
 
 I completed a Master of Science in Psychology: Data Science in Human Behavior at UW–Madison in December 2026. It is a psychology degree with a heavy concentration in data science, and it was my formal data science training. My capstone, **Digital-Mailroom**, was with American Family Insurance and asked a practical question: how do you cut the cost of AI inference while reading documents better, not worse? My part was the engineering: a pipeline that routes each document to the cheapest step that can handle it, and the scoring that shows whether the routing works.
+:::
 
 ## Featured projects
 
@@ -65,11 +67,13 @@ A real-time 3D ocean in the browser, built on spectral wave physics. Set a sea s
 
 [All projects →](projects/index.qmd){.more}
 
+::: {.rail}
 ## What I'm interested in
 
 I came to machine learning through psychology, and it shapes what I work on. A model, like a person, is most useful when it knows the limits of what it knows. So I build calibrated classifiers, evaluations that survive a second look, and pipelines that hand hard cases to a stronger model or a person instead of guessing. Five years in high-volume logistics before graduate school taught me that an error rate and a cost per item matter as much as accuracy.
 
 Away from documents, I turn physics into software you can play with, and I study how people think. My research has used EEG, tested whether people notice a chatbot told to deceive them, and asked whether an LLM can stand in for a survey respondent. So far it cannot beat simple baselines.
+:::
 
 ## Explore
 
@@ -78,7 +82,7 @@ Away from documents, I turn physics into software you can play with, and I study
 Background, skills and education](about.qmd){.explore-card}
 
 [**Research**
-Cognitive neuroscience and EEG work](research.qmd){.explore-card}
+Graduate research at UW–Madison and cognitive neuroscience](research.qmd){.explore-card}
 
 [**Writing**
 AI-written essays by my agent, Hermes, on memory, identity and minds](writing/index.qmd){.explore-card}

@@ -1,0 +1,156 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit review settings for this Quarto portfolio. Reference: https://docs.coderabbit.ai/reference/configuration
+# Goal: spend the review on hand-written sources. docs/ is Quarto output and once pushed a PR past the
+# reviewer's file limit, so it is filtered out; findings should point at the source that generates it.
+language: en-US
+tone_instructions: "Plain, specific and brief. Name the file, the reader-visible effect and the check that would catch it. No praise, no restating the diff."
+early_access: false
+
+reviews:
+  profile: chill
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: true
+  path_filters:
+    - "!docs/**"
+    - "!.autoresearch/**"
+    - "!.10x/reviews/**/shots/**"
+    - "!assets/og/**"
+    - "!assets/fonts/**"
+    - "!partials/covers/*.svg"
+    - "!**/*.pdf"
+    - "!**/*.png"
+    - "!**/*.webp"
+    - "!**/*.jpg"
+    - "!**/*.woff2"
+    - "!node_modules/**"
+  path_instructions:
+    - path: "**/*.qmd"
+      instructions: |
+        These are the site's pages. Review them as published writing and as claims about real projects.
+        - Every number, date, version and commit must agree with the other places it appears: the case study,
+          its technical report and appendix, the card in projects/index.qmd, research.qmd, resume.qmd and README.md.
+          Flag a figure that differs between pages, or two figures compared as if they were measured the same way.
+        - A reader with no background should follow each page: a term is explained where it is first used, and a
+          headline number says what it measures and on what data.
+        - Do not ask for stronger claims. Limits, caveats and "not checked" notes are deliberate.
+        - Bars the site holds itself to: sentences of 35 words or fewer, page descriptions of 50 to 160 characters,
+          titles of 60 characters or fewer. Mention a new breach; do not rewrite the author's voice.
+        - The degree is "Master of Science in Psychology: Data Science in Human Behavior" (UW-Madison, December 2026),
+          a psychology degree with a heavy data science concentration. Flag any other wording of it.
+        - resume.qmd must still print on two pages, and its PDF is regenerated with scripts/build/make-resume-pdf.py.
+    - path: "styles.css"
+      instructions: |
+        One stylesheet serves every page, and the heaviest phone page has almost no weight to spare.
+        - Flag a rule no page uses, a duplicate of an existing rule, or a selector whose specificity makes a later
+          rule dead.
+        - A change must hold at 320, 375, 768 and 1280 px, in light and dark, and under prefers-reduced-motion,
+          forced-colors and print. Say which of these a rule would break.
+        - Text must keep AAA contrast and 14 px on phones; tap targets stay 44 px.
+        - A wrapper added in a .qmd file can stop a child selector such as ".home > p" from matching. Check both.
+    - path: "assets/js/site.js"
+      instructions: |
+        The site must work without JavaScript and ship no framework. Flag code that breaks keyboard use, focus,
+        or the no-script reading of a page, and any listener or fetch that runs before it is needed.
+    - path: "scripts/filters/*.lua"
+      instructions: |
+        Pandoc Lua filters. Lua patterns work on bytes: multi-byte characters (·, •, –, ≥) must be compared as whole
+        strings. Quarto rebuilds tables that contain links, so attributes a filter adds can be dropped.
+        Each behaviour change needs a case in tests/lua/test_site.lua.
+    - path: "scripts/build/**"
+      instructions: |
+        Generators and the post-render step that writes docs/. Output must be deterministic. A script must check its
+        inputs before it opens an output file. Text hidden from one medium (print-only or screen-only) must not be
+        indexed twice in docs/search-index.json.
+    - path: "scripts/hillclimb/**"
+      instructions: |
+        The audit, the checks and the evidence tools. They are fixed within a measured segment: flag any change that
+        loosens a bar, drops a page or viewport from a measurement, or would make a past result incomparable.
+    - path: "{autoresearch.audit.cjs,autoresearch.checks.sh,autoresearch.sh}"
+      instructions: |
+        The benchmark and the correctness gate. Flag any edit that lowers a threshold, skips a check or changes what
+        is counted, unless the pull request says a new segment starts here.
+    - path: "tests/**"
+      instructions: |
+        Flag a test that was deleted, skipped, loosened or rewritten to match new output without the pull request
+        listing it under "Tests changed on purpose". A new behaviour should come with a test that fails without it.
+    - path: ".10x/**"
+      instructions: |
+        Status, metrics and hand-off notes. Check that they agree with each other and with the diff: a task is not
+        "merged" or "live" before it is, and a number quoted here matches the pull request.
+    - path: "{AGENTS.md,README.md,.github/**}"
+      instructions: |
+        Check paths and commands against the repository as it is in this pull request.
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: true
+    ignore_title_keywords:
+      - "WIP"
+      - "DO NOT REVIEW"
+  tools:
+    ruff:
+      enabled: true
+    shellcheck:
+      enabled: true
+    luacheck:
+      enabled: true
+    yamllint:
+      enabled: true
+    biome:
+      enabled: true
+    gitleaks:
+      enabled: true
+    markdownlint:
+      enabled: false
+    languagetool:
+      enabled: false
+  finishing_touches:
+    unit_tests:
+      enabled: false
+  pre_merge_checks:
+    title:
+      mode: warning
+      requirements: "A plain statement of what changes for a reader of the site, 72 characters or fewer."
+    description:
+      mode: warning
+    custom_checks:
+      - name: "Sources and docs move together"
+        mode: warning
+        instructions: |
+          docs/ is generated by Quarto and never edited by hand. If the pull request changes a .qmd file, styles.css,
+          assets/js/site.js, a Lua filter, a partial or scripts/build/, it should also change files under docs/.
+          If it changes docs/ with no matching source change, fail.
+      - name: "No session links or trailers"
+        mode: error
+        instructions: |
+          Fail if the title, the description or a commit message contains a claude.ai/code/session_ link, a
+          "Claude-Session:" or "Co-Authored-By:" trailer, or a "Generated with" footer added by the author.
+      - name: "Template filled in with proof"
+        mode: warning
+        instructions: |
+          The description should keep every section of .github/pull_request_template.md. Each row under
+          "What ships, and the proof" needs a test, a verify record or a measured metric. A visual change needs
+          screenshots at 375 and 1280 px in light and dark. "Not checked, and known limits" must not be empty.
+
+chat:
+  auto_reply: true
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "AGENTS.md"
+      - ".github/BUILDING.md"
+      - ".10x/metrics.md"
+      - "scripts/hillclimb/README.md"
+      - ".10x/specs/2026-11-29-bold-redesign.md"
+  learnings:
+    scope: local
+  issues:
+    scope: local
+  pull_requests:
+    scope: local
+  web_search:
+    enabled: true

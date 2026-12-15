@@ -148,6 +148,10 @@ class SearchBodyTests(unittest.TestCase):
         self.assertEqual(self.search_body("<p>Run <code>&lt;script&gt;</code> here.</p>"), "Run <script> here.")
         self.assertEqual(self.search_body('<nav class="page-toc">Contents</nav><p>Body</p>'), "Body")
 
+    def test_print_only_copy_of_the_role_line_is_indexed_once(self):
+        html = '<p><span class="role segs">Machine Learning</span><span class="role role-print">Machine Learning</span></p>'
+        self.assertEqual(self.search_body(html), "Machine Learning")
+
     def test_valueless_class_attribute_does_not_crash(self):
         self.assertEqual(self.search_body("<div class>Text</div>"), "Text")
 

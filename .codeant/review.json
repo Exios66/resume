@@ -1,0 +1,28 @@
+{
+  "rules": [
+    {
+      "id": "never-weaken-a-check",
+      "description": "Do not delete, skip or loosen a test, and do not lower a threshold or drop a page or viewport from the audit (autoresearch.audit.cjs, autoresearch.checks.sh, scripts/hillclimb/), unless the pull request lists it under 'Tests changed on purpose' or starts a new measured segment.",
+      "files": ["tests/**", "autoresearch.*", "scripts/hillclimb/**"],
+      "scope": ["pr"]
+    },
+    {
+      "id": "new-behaviour-has-a-failing-test",
+      "description": "A new or changed behaviour in a build script, a Lua filter or site.js needs a test that fails without the change.",
+      "files": ["scripts/**", "assets/js/**"],
+      "scope": ["pr"]
+    },
+    {
+      "id": "no-session-links",
+      "description": "No claude.ai/code/session_ links, 'Claude-Session:' or 'Co-Authored-By:' trailers, or author-added 'Generated with' footers in any committed file.",
+      "files": ["**/*"],
+      "scope": ["pr"]
+    },
+    {
+      "id": "status-notes-match-reality",
+      "description": "Notes under .10x/ must not call work merged, deployed or live before it is, and a number quoted there must match the change.",
+      "files": [".10x/**"],
+      "scope": ["pr"]
+    }
+  ]
+}

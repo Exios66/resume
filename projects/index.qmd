@@ -3,13 +3,15 @@ pagetitle: "Projects — Jack J. Burleson"
 description: "Case studies and reports in interpretability, document AI, insurance pricing, quantitative finance, distributed systems, behavioral ML, agents and simulation."
 ---
 
-::: {.page}
+::: {.page .gallery}
 
 # Projects {.page-title}
 
+::: {.split}
 Most of this work comes back to one idea: a system is only as useful as its honesty about its own errors. It runs through document intelligence, insurance pricing, market microstructure, interpretability, data engineering, distributed systems, behavioral machine learning, LLM agent design and simulation. Each project has a short case study. Most also have a technical report with the experiment history, the metrics and the steps to reproduce the results, including the results that did not go my way.
 
 Every page was checked against its repository on **26 November 2026**. The exceptions are the Telematics Risk Model, added on 1 December 2026, and Crypto Signal Research and Claims Desk MCP, added on 15 December 2026. Each was checked on the day it was added. An outlined tag gives the status of a project that is not finished, such as In active development.
+:::
 
 <nav class="project-jump" aria-label="Project categories">
 
@@ -32,13 +34,15 @@ An interactive map of all 8,192 neurons in a small story-writing language model 
 
 ## Document intelligence {.group-title}
 
+::: {.split}
 One question runs through five projects: how do you read and sort legal, insurance and other business documents accurately, at a cost you can defend? I followed it from raw public data to a deployable service, and each project answers one part of it.
 
 - **The data.** [Mailroom-Corpus-EDA](mailroom-corpus-eda.qmd) builds the 3,302-document corpus behind Digital-Mailroom, which Mailroom-ML re-splits by document for training, with a record of where every label came from and labels kept out of the text a model reads.
-- **The design.** [Digital-Mailroom](digital-mailroom.qmd), my capstone with American Family Insurance, sends each document to the cheapest step that can handle it and scores the routing by fixed rules.
+- **The design.** [Digital-Mailroom](digital-mailroom.qmd), my capstone with American Family Insurance, is designed to send each document to the cheapest step that can handle it, and scores the routing by fixed rules.
 - **The model.** [Mailroom-ML](mailroom-ml.qmd) trains a ModernBERT classifier whose calibrated confidence decides which documents can skip the LLM.
 - **The service.** [Mailroom Reloaded](mailroom-reloaded.qmd) rebuilds the design so that code, not a model, owns the control flow. A clean text document costs exactly two LLM calls.
 - **The no-training baseline.** [RVL-CDIP-Classifier](rvl-cdip-classifier.qmd) asks how far a general vision LLM gets on the standard benchmark with only a prompt, and what each page costs.
+:::
 
 {{< include ../partials/diagrams/_ecosystem.qmd >}}
 

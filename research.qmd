@@ -3,7 +3,7 @@ pagetitle: "Research — Jack J. Burleson"
 description: "Graduate research at UW–Madison on document AI, LLM personas and distributed systems, and EEG and chatbot-deception research at UW–Parkside."
 ---
 
-::: {.page}
+::: {.page .gallery}
 
 # Research {.page-title}
 
@@ -11,9 +11,11 @@ description: "Graduate research at UW–Madison on document AI, LLM personas and
 
 [M.S. in Psychology: [Data Science in Human Behavior]{.degree-field} · August 2025 – December 2026 · GPA 3.85]{.kicker}
 
-I completed the Master of Science in Psychology: Data Science in Human Behavior in December 2026. It is a psychology degree with a heavy concentration in data science: roughly 95% of the coursework is data science and data engineering. It was my formal data science training, pairing the behavioral science of my undergraduate degree with the computer science toolchain. It covers statistical modeling; machine learning with transformer fine-tuning and LLM evaluation; and large-scale data systems with Spark, SQL, Parquet, Docker, and gRPC services.
+::: {.split}
+I completed the Master of Science in Psychology: Data Science in Human Behavior in December 2026. It is a psychology degree with a heavy concentration in data science: roughly 95% of the coursework is data science and data engineering. It was my formal data science training, pairing the behavioral science of my undergraduate degree with the computer science toolchain.
 
-The three studies below each have a public write-up with the method, the numbers and the limits.
+The coursework covers statistical modeling; machine learning with transformer fine-tuning and LLM evaluation; and large-scale data systems with Spark, SQL, Parquet, Docker, and gRPC services. The three studies below each have a public write-up with the method, the numbers and the limits.
+:::
 
 ::: {.cards .cards-wide}
 ::: {.card cover="digital-mailroom"}
@@ -33,7 +35,7 @@ The capstone asked how to cut the cost of AI inference while reading documents b
 
 Can an LLM, told who a survey respondent is, predict that person's own communication-apprehension scores? The study compares seven classical machine learning models against LLM personas on 241 respondents, with errors checked by demographic group.
 
-**Evidence.** The personas did not beat simple baselines. The best persona's average error was 5.02 points on a 6–30 scale, against 4.49 for the best classical model. The [technical report](projects/psychometric-digital-twin/report.qmd) has every table.
+**Evidence.** The personas did not beat simple baselines. On the group-discussion score (6–30 scale), the best persona's error pooled across tiers was 5.02 points. Always guessing the cohort mean gives 4.93, scored on the same people. Ridge regression reached 4.49 at its best tier under five-fold cross-validation. The [technical report](projects/psychometric-digital-twin/report.qmd) has every table.
 :::
 :::
 
