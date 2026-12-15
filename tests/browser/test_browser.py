@@ -360,6 +360,8 @@ def test_search_before_index_load_and_after_failure(site):
         page.goto(base + "search.html")
         search = page.get_by_label("Search this site")
         expect(page.get_by_label("Page type", exact=True)).to_be_disabled()
+        # Nothing is fetched until a search starts.
+        assert page.evaluate("typeof window.releaseIndex") == "undefined"
         search.fill("M9c")
         search.press("Enter")
         assert not errors
@@ -368,6 +370,9 @@ def test_search_before_index_load_and_after_failure(site):
         expect(page.get_by_label("Page type", exact=True)).to_be_enabled()
 
         page.goto(base + "search.html")
+        # The index loads when a search starts, so focus the field before failing the request.
+        search.focus()
+        page.wait_for_function("typeof window.rejectIndex === 'function'")
         page.evaluate("window.rejectIndex()")
         expect(page.get_by_label("Page type", exact=True)).to_be_disabled()
         expect(page.locator("#search-status")).to_have_text("Search is unavailable right now.")

@@ -396,16 +396,22 @@
         history.replaceState(null, "", url.pathname + url.search + url.hash);
       } catch (e) { /* Search still works when URL updates are unavailable. */ }
     }
+    var loading = null;
+    function load() {
+      if (loading) return;
+      loading = fetch("search-index.json").then(function (response) {
+        if (!response.ok) throw new Error("no index");
+        return response.json();
+      }).then(function (data) {
+        pages = data;
+        typeControl.disabled = false;
+        render(input.value);
+      }).catch(function () { status.textContent = "Search is unavailable right now."; });
+    }
     readLocation();
-    fetch("search-index.json").then(function (response) {
-      if (!response.ok) throw new Error("no index");
-      return response.json();
-    }).then(function (data) {
-      pages = data;
-      typeControl.disabled = false;
-      render(input.value);
-    }).catch(function () { status.textContent = "Search is unavailable right now."; });
-    input.addEventListener("input", function () { writeLocation(); render(input.value); });
+    if (input.value) load();
+    input.addEventListener("focus", load);
+    input.addEventListener("input", function () { load(); writeLocation(); render(input.value); });
     typeControl.addEventListener("change", function () { writeLocation(); render(input.value); });
     window.addEventListener("popstate", function () { readLocation(); render(input.value); });
     input.addEventListener("keydown", function (event) {
@@ -413,6 +419,7 @@
     });
     input.form.addEventListener("submit", function (event) {
       event.preventDefault();
+      load();
       writeLocation();
       render(input.value);
     });
