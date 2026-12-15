@@ -63,6 +63,7 @@ Each project has a case study on the [portfolio](https://exios66.github.io/resum
 | **[The Neural Architecture of Truth and Deception](https://exios66.github.io/resume/projects/natd.html)** | A pilot study of nine people and 18 sessions with helpful and deceitful chatbot personas; the physiological, EEG and eye-tracking data are withheld until authenticated | — |
 | **[MORNINGSTAR](https://exios66.github.io/resume/projects/llm-personas.html)** | A courtroom of LLM personas that argue, vote, and rule on engineering decisions | — |
 | **[Claims Desk MCP](https://exios66.github.io/resume/projects/claims-desk-mcp.html)** | An MCP server for a fictional insurer's claims desk with role-based tools, person-confirmed status changes and a pre-registered 3,060-episode model comparison | — |
+| **[LLM Island](https://exios66.github.io/resume/projects/llm-island.html)** | A sandbox where LLM agents live in a simulated island town, for studying group dynamics; simulator and tests built, no real-model experiment published yet | WIP |
 | **[Wave Laboratory](https://exios66.github.io/resume/projects/wave-laboratory.html)** | A real-time 3D ocean and ship-motion sandbox that runs in the browser | — |
 | **[Langton's Ant](https://exios66.github.io/resume/projects/langtons-ant.html)** | A browser simulator for Langton's ant and other turmites on an unbounded grid, with an ant-colony mode, live charts and a pinned determinism test | — |
 | **[The Mandalay Bay](https://exios66.github.io/resume/projects/degen-llms.html)** | A satirical casino resort simulator, play chips only | — |
@@ -70,7 +71,7 @@ Each project has a case study on the [portfolio](https://exios66.github.io/resum
 ## Background
 
 - **Education:** Master of Science (M.S.), Psychology: Data Science in Human Behavior, UW–Madison (Dec 2026): a psychology master's with a heavy data science concentration. B.S. Psychology, UW–Parkside (2020–2025).
-- **Now:** building services at UW–Madison Recreation & Wellbeing in Madison.
+- **Now:** building services at UW–Madison Recreation & Wellbeing, and driver and logistics work at Avis Budget Group, both in Madison.
 - **Research:** undergraduate researcher in a cognitive neuroscience lab at UW–Parkside (2024–2025), working with EEG and presenting at the 2025 Midwestern Psychological Association conference.
 - **Before that:** logistics coordinator at Meijer Distribution (2020–2025), promoted from Retail Loader.
 

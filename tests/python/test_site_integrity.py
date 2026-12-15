@@ -16,7 +16,7 @@ import test_links as checks
 SITE = "https://exios66.github.io/resume/"
 ORDER = ["neuron-atlas", "digital-mailroom", "mailroom-ml", "mailroom-reloaded",
          "rvl-cdip-classifier", "telematics-risk", "crypto-signal-research", "mailroom-corpus-eda", "aeroglobe", "mapreduce-reloaded",
-         "psychometric-digital-twin", "natd", "llm-personas", "claims-desk-mcp", "wave-laboratory",
+         "psychometric-digital-twin", "natd", "llm-personas", "claims-desk-mcp", "llm-island", "wave-laboratory",
          "langtons-ant", "degen-llms"]
 ID = re.compile(r'\sid="([^"]+)"')
 

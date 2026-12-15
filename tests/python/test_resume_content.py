@@ -16,6 +16,7 @@ PROJECT_REPOS = (
     ("Digital-Mailroom", "https://github.com/LLM-Mailroom-Services/Digital-Mailroom"),
     ("Mailroom-ML", "https://github.com/LLM-Mailroom-Services/mailroom-ml"),
     ("RVL-CDIP-Classifier", "https://github.com/Exios66/RVL-CDIP-Classifier"),
+    ("Telematics Risk Model", "https://github.com/Exios66/telematics-risk"),
     ("Psychometric Digital Twin", "https://github.com/Exios66/psych755-jjb"),
     ("Neuron Atlas", "https://github.com/Exios66/LLM_Viz"),
     ("MapReduce-Reloaded", None),
@@ -111,6 +112,7 @@ class ResumeContentTests(unittest.TestCase):
         entries = self.entries("Professional Experience")
         expected = (
             ("UW–Madison Recreation & Wellbeing — Building Services", "Jun 2026 – Present"),
+            ("Avis Budget Group — Driver & Logistics", "Jun 2026 – Present"),
             ("UW–Parkside — Undergrad Researcher, Cognitive Neuroscience Lab", "Jun 2024 – Aug 2025"),
             ("Meijer Distribution — Logistics Coordinator", "Jul 2020 – Aug 2025"),
         )
@@ -121,7 +123,7 @@ class ResumeContentTests(unittest.TestCase):
                 children = self.parser.children(head)
                 self.assertEqual(self.parser.text(self.one(children, tag="strong")), role)
                 self.assertEqual(self.parser.text(self.one(children, class_name="date")), date)
-        self.assertIn("Dr. Melissa Gregg", self.parser.text(entries[1]))
+        self.assertIn("Dr. Melissa Gregg", self.parser.text(entries[2]))
         meijer = self.parser.text(entries[-1])
         self.assertIn("64 daily deliveries", meijer)
         self.assertIn("below 1% through root-cause investigation", meijer)
@@ -131,7 +133,7 @@ class ResumeContentTests(unittest.TestCase):
         heads = [attrs for tag, attrs, _ in self.parser.elements
                  if "entry-head" in checks.classes(attrs)
                  and any("date" in checks.classes(a) for _, a in self.parser.children(attrs))]
-        self.assertEqual(len(heads), 5)
+        self.assertEqual(len(heads), 6)
         for head in heads:
             children = self.parser.children(head)
             main = self.one(children, class_name="head-main")
@@ -172,7 +174,7 @@ class ResumeContentTests(unittest.TestCase):
                 with self.subTest(category=label, skill=skill):
                     self.assertIn(skill, value)
 
-    def test_six_projects_in_v16_order_link_to_public_repositories_only(self):
+    def test_seven_projects_in_order_link_to_public_repositories_only(self):
         entries = self.entries("Projects")
         self.assertEqual(len(entries), len(PROJECT_REPOS))
         actual = []
@@ -195,6 +197,8 @@ class ResumeContentTests(unittest.TestCase):
                             "probability calibration", "ONNX export for FastAPI serving on Modal"),
             "RVL-CDIP-Classifier": ("16 RVL-CDIP categories", "300-DPI", "OpenRouter vision models",
                                     "29 prompt versions", "cost projections"),
+            "Telematics Risk Model": ("100,000 synthetic policies", "Gini from 0.28 to 0.74", "60% of the gain",
+                                      "fileable Poisson GLM", "fairness-tested"),
             "Psychometric Digital Twin": ("241 complete respondents from 252 matched survey records", "factor analysis",
                                           "Ollama/OpenRouter/vLLM", "bias by demographic group"),
             "Neuron Atlas": ("8,192", "random-direction controls", "TypeScript GPT-Neo",
@@ -212,7 +216,7 @@ class ResumeContentTests(unittest.TestCase):
         page = self.one([(tag, attrs) for tag, attrs, _ in self.parser.elements], class_name="page")
         text = normalize(self.parser.text(page))
         for stale in (r"\b(?:10|ten|7|seven) Python packages\b", r"\b99\.4%",
-                      r"\bJan 2026 – Present\b", r"\bJul 2020 – Dec 2025\b", r"Avis Budget Group"):
+                      r"\bJan 2026 – Present\b", r"\bJul 2020 – Dec 2025\b"):
             with self.subTest(stale=stale):
                 self.assertNotRegex(text, stale)
         self.assertFalse([attrs for tag, attrs, _ in self.parser.elements

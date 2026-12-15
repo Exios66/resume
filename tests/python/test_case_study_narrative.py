@@ -39,6 +39,7 @@ EXPLAINED = {
     "llm-personas.qmd": ("makes a language model argue before it decides", "personas (characters the model plays)"),
     "degen-llms.qmd": ("role-playing game (RPG)",),
     "crypto-signal-research.qmd": ("Pre-registered means", "A basis point (bp) is 0.01%"),
+    "llm-island.qmd": ("run by a large language model (LLM)", "two-hour steps (ticks)", "(the mock model)"),
     "claims-desk-mcp.qmd": ("meaning not more than 8 points worse", "Model Context Protocol (MCP)"),
     "rvl-cdip-classifier.qmd": ("A **slice** is a fixed set of pages", "**exact-match accuracy**"),
 }

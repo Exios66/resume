@@ -5,7 +5,7 @@ Run from the repository root: python3 scripts/build/make-covers.py
 Each motif pictures a project's subject. None of them plots data. They draw with shared classes
 (cv-*) that styles.css colours from the theme, so they carry no colours and no ids.
 
-House style, so the seventeen read as one set:
+House style, so the eighteen read as one set:
 - canvas 320 x 120, content inside a 20 px margin (the two full-bleed scenes excepted);
 - one stroke weight; pages have radius 4, pills radius 7, nodes are a 9 px ring with a 3.5 px core;
 - cards, pages and pills cast a soft offset shade; each motif has one focal element with a glow,
@@ -566,6 +566,23 @@ def claims_desk_mcp():
     return out + life("pulse", tick)
 
 
+def llm_island():
+    # an island town: residents tied by relationships, and the one member a group has shut out (the focal
+    # node), whose ties have gone dashed
+    out = ellipse("cv-shade", 143, 67, 112, 40) + ellipse("cv-page", 140, 64, 112, 40)
+    out += path("cv-line cv-faint", "M262 44 q8 -5 16 0 t16 0 M268 88 q8 -5 16 0 t16 0 M12 100 q8 -5 16 0 t16 0")
+    town = [(74, 62), (112, 44), (118, 82), (156, 60), (186, 84)]
+    for a, b in ((0, 1), (0, 2), (1, 2), (1, 3), (2, 3), (3, 4), (2, 4)):
+        out += path("cv-accent", f"M{town[a][0]} {town[a][1]} L{town[b][0]} {town[b][1]}")
+    out_x, out_y = 218, 46
+    for k in (3, 4):
+        out += path("cv-accent cv-dash", f"M{town[k][0]} {town[k][1]} L{out_x} {out_y}")
+    for x, y in town:
+        out += node(x, y)
+    lone = glow(out_x, out_y, 24) + circle("cv-fill cv-pop", out_x, out_y, 9) + circle("cv-cut", out_x, out_y, 3.5)
+    return out + life("pulse", lone)
+
+
 MOTIFS = {
     "wave-laboratory": wave_laboratory, "neuron-atlas": neuron_atlas, "digital-mailroom": digital_mailroom,
     "mailroom-ml": mailroom_ml, "mailroom-reloaded": mailroom_reloaded, "rvl-cdip-classifier": rvl_cdip_classifier,
@@ -573,6 +590,7 @@ MOTIFS = {
     "psychometric-digital-twin": psychometric_digital_twin, "natd": natd, "llm-personas": llm_personas,
     "langtons-ant": langtons_ant, "degen-llms": degen_llms, "telematics-risk": telematics_risk,
     "crypto-signal-research": crypto_signal_research, "claims-desk-mcp": claims_desk_mcp,
+    "llm-island": llm_island,
 }
 
 if __name__ == "__main__":
