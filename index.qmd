@@ -75,7 +75,7 @@ Role-based tools for a fictional insurer's claims desk, with writes a person mus
 ### [Crypto Signal Research](projects/crypto-signal-research.qmd)
 [Quantitative finance · pre-registered study]{.kicker}
 
-Do the last few seconds of trading predict the next few? On 333 million Binance trades, yes. Is it worth trading? No: none of 60 pre-registered strategies beat the cost of trading.
+Do the last few seconds of trading predict the next few? On 333 million Binance trades, yes. Is it worth trading? No: on 40 development days, none of 60 pre-registered strategies beat the cost of trading.
 :::
 
 ::: {.card cover="wave-laboratory"}

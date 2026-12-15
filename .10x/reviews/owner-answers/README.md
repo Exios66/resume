@@ -43,6 +43,14 @@ Opened and reviewed in full: `live2-index-1280-light.png`, `live2-projects_llm-i
 They were taken before two later text edits: the LLM Island page description was shortened (not visible on the
 page) and one résumé sentence was split in two.
 
+### After review fixes
+
+`final-<page>-<width>-<theme>.png` covers Home, Projects, Research, Résumé and LLM Island at 375 and 1280 px in
+light and dark (20 files), taken on the final tree. Opened and reviewed: `final-index-375-dark.png`,
+`final-index-1280-dark.png`, and the home page at 600, 768 and 1280 px light (`fix7-index-600-light.png`,
+`fix7-index-768-light.png`; the 1280 px light capture predates three card wording fixes). The other 18 were
+captured but not opened. `hc.sh checks` on that tree: 482 passed, 2238 subtests passed.
+
 ## Not checked
 
 Firefox and WebKit beyond the gate's targeted cases, real devices, screen readers, and the printed résumé on
