@@ -486,7 +486,7 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
   .role { letter-spacing: .06em; }
   h2 { margin: 11px 0 6px; padding-bottom: 3px; font-family: var(--sans); font-weight: 700; line-height: 1.2; text-transform: uppercase; border-bottom: 2px solid var(--accent); font-size: 9.5pt; letter-spacing: .06em; break-after: avoid; }
   /* The PDF text drops a space at the edge of an element, so print uses the unsplit copy of the role line. */
-  .role.segs { display: none; }
+  .role.segs:has(+ .role-print) { display: none; }
   .role.role-print { display: block; }
   .print-new-page { break-before: page; }
   h2.print-new-page, .print-new-page > h2:first-child { margin-top: 0; }
@@ -1492,7 +1492,7 @@ a:hover,
 /* ---------- Home ----------
    The page runs the full frame; prose keeps a reading measure. The hero is the name,
    what I do and how to reach me, left-aligned, with nothing competing beside it. */
-.home > p, .home > .more { max-width: 40rem; }
+.home > p, .home > .more, .rail > p { max-width: 40rem; }
 .home h2 { margin-top: 88px; }
 .home .hero { display: grid; grid-template-columns: minmax(0, 1fr); padding: 32px 0 0; text-align: start; }
 .home .hero > * { min-width: 0; }
