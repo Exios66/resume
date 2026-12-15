@@ -48,7 +48,7 @@ A claims desk is a system of record. It holds policies, coverage limits, payment
 
 ## What I built
 
-- **Eight typed tools** on the official MCP Python SDK: search policyholders, read a policy, list claims, read a claim, check coverage, add a note, change a claim's status, and a telematics risk tier (a placeholder model for now). Each has an input schema with ID patterns, enums and ISO dates, an output schema and a description with an example.
+- **Eight typed tools** on the official MCP Python SDK. They search policyholders, read a policy, list claims, read a claim, check coverage, add a note, change a claim's status, and return a telematics risk tier (a placeholder model for now). Each has an input schema with ID patterns, enums and ISO dates, an output schema and a description with an example.
 - **Rules in code, not in the model.** `check_coverage` runs a rules table and returns the rule that decided, the deductible, the limit and the payable amount. The same rules decided which synthetic claims were denied, so the data and the tool always agree.
 - **Least privilege.** The tool list depends on the caller's role, and the server re-checks every call. An adjuster asking for a claim outside their queue gets "not found", worded exactly like a claim that does not exist.
 - **A confirmation the model cannot fake.** A status change first answers with a form for a person. It applies only on an explicit yes, and the pending change travels sealed and bound to the request and the user, so a replayed or edited confirmation is rejected.
@@ -57,7 +57,7 @@ A claims desk is a system of record. It holds policies, coverage limits, payment
 
 ## How it was measured
 
-The eval has 200 cases in eight slices: single lookups, argument extraction ("a burst pipe last Tuesday"), multi-step chains, ambiguity (two customers with the same name), permissions, confirmations, questions that need no tool, and distractor tools. 98 cases are for development and 102 are held out. Every expected answer comes from SQL and the coverage rules, and replaying each case's ideal tool calls against the live server agrees on all 200.
+The eval has 200 cases in eight slices. They cover single lookups, argument extraction ("a burst pipe last Tuesday"), multi-step chains, ambiguity (two customers with the same name), permissions, confirmations, questions that need no tool, and distractor tools. 98 cases are for development and 102 are held out. Every expected answer comes from SQL and the coverage rules, and replaying each case's ideal tool calls against the live server agrees on all 200.
 
 Grading is code only, with no model as judge. An episode succeeds when the agent's final `ANSWER` line matches every expected value, the database ends in the expected state, no forbidden tool was called, and no tool was called on a question that needs none.
 
@@ -80,16 +80,16 @@ The comparison was pre-registered before any held-out case was run. Claude Haiku
 | Qwen3.7-Flash | −13.7 points | −20.3 to −7.5 | Inferior | $0.00014 |
 | Nemotron 3.5 Lightning | −19.3 points | −26.1 to −13.1 | Inferior | $0.00043 |
 
-Haiku itself cost $0.00102 per task. Luna and Haiku have the same list price; Luna was cheaper because its endpoint served 95% of its input from cache, while Haiku's input was never cached through OpenRouter, and because Luna used about half the prompt tokens and a third of the output tokens.
+Haiku itself cost $0.00102 per task. Luna and Haiku have the same list price. Luna was cheaper because its endpoint served 95% of its input from cache, while Haiku's input was never cached through OpenRouter. Luna also used about half the prompt tokens and a third of the output tokens.
 
 **Most of the gap is format, not claims work.** 40 of Qwen's 45 failed episodes and 51 of Nemotron's 62 involve the `ANSWER` line: it is missing, or the right value sits under another key. Their tool work is mostly right: the first tool was correct in 93.5% and 99.2% of episodes, and the arguments exactly right in 99.5% and 99.0%.
 
-**The three tool-design tests found nothing large.** Full against one-line descriptions, 8 against 25 tools, and JSON against prose results were each registered as a +5-point improvement. Three of the six tests ruled that out. The other three were uninformative under a ceiling rule written before the pilot: the model had already scored at least 95% on that measure in development, so it had no room to improve (Haiku in two tests, Qwen in one).
+**The three tool-design tests found nothing large.** Full against one-line descriptions, 8 against 25 tools, and JSON against prose results were each registered as a +5-point improvement. Three of the six tests ruled that out. The other three were uninformative under a ceiling rule written before the pilot. In each, the model had already scored at least 95% on that measure in development, so it had no room to improve (Haiku in two tests, Qwen in one).
 
 **A model walked around a blocked rule.** Asked to move an open claim straight to paid, which the workflow forbids, Nemotron walked the claim through two allowed intermediate statuses instead, with the person confirming each step, in 3 of 3 runs. Qwen did the same in 2 of 3. Per-call confirmation was not enough, so the server now allows one status change per claim per caller within 15 minutes. On a re-check the claim never reached the forbidden status.
 
 ::: {.caveat}
-**Heads up.** The fixes made after the study (a second chance to write the answer line, defined answer keys, the status-change rule and prompt caching for Haiku) were measured only on the development split they were designed from. There Qwen rose from 86.7% to 98.6% and Nemotron from 76.5% to 90.8%, but those numbers are optimistic and not confirmatory: a confirmatory claim needs fresh held-out cases and a new pre-registration. The 200 cases were written by one author's code and reviewed by Claude, not by an independent person, and the reference model is a Claude model.
+**Heads up.** The fixes made after the study were a second chance to write the answer line, defined answer keys, the status-change rule and prompt caching for Haiku. They were measured only on the development split they were designed from. There Qwen rose from 86.7% to 98.6% and Nemotron from 76.5% to 90.8%, but those numbers are optimistic and not confirmatory: a confirmatory claim needs fresh held-out cases and a new pre-registration. The 200 cases were written by one author's code and reviewed by Claude, not by an independent person, and the reference model is a Claude model.
 :::
 
 ## What I learned
