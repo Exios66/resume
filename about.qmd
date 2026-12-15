@@ -1,13 +1,15 @@
 ---
 pagetitle: "About — Jack J. Burleson"
-description: "Background, skills, and education of Jack J. Burleson, an M.S. candidate in Psychology: Data Science in Human Behavior at UW–Madison."
+description: "About Jack J. Burleson: skills, background and an M.S. in Psychology: Data Science in Human Behavior (UW–Madison), a psychology degree focused on data science."
 ---
 
 ::: {.page}
 
 # About {.page-title}
 
-I'm an M.S. candidate in Psychology: Data Science in Human Behavior at UW–Madison (expected Dec 2026), with a B.S. in Psychology (neuroscience concentration, sociology minor) from UW–Parkside.
+I hold a Master of Science in Psychology: Data Science in Human Behavior from UW–Madison (December 2026). It is a psychology degree with a heavy concentration in data science: roughly 95% of the coursework is data science and data engineering. It was my formal data science training, the preparation to work as a data scientist or data analyst.
+
+It builds on my B.S. in Psychology (neuroscience concentration, sociology minor) from UW–Parkside, which gave me the research design, statistics and behavioral science that the data science now complements.
 
 I build AI systems from start to finish: multi-agent document pipelines, transformer fine-tuning and calibration, LLM evaluation, computer vision classification, and behavioral prediction models. Before graduate school I spent five years in high-volume logistics and operations, working on quality assurance, documentation, and process improvement. That background is why I care about error rates, reproducibility, and cost as much as accuracy.
 
@@ -43,12 +45,12 @@ I build AI systems from start to finish: multi-agent document pipelines, transfo
 :::
 
 ::: {.degree}
-*M.S. Candidate – Psychology: Data Science in Human Behavior* · **GPA: 3.85**
+*M.S., Psychology: Data Science in Human Behavior* · **GPA: 3.85**
 :::
 
-- Graduate program in which roughly 95% of coursework is data science and data engineering — building on an undergraduate foundation in neuroscience research, experimental design, and statistical analysis.
+- A psychology master's with a heavy data science concentration: roughly 95% of coursework is data science and data engineering. Formal data science training that builds on an undergraduate foundation in neuroscience research, experimental design, and statistical analysis.
 - Advanced training in machine learning (neural networks, regularized and ensemble models, transformer fine-tuning and LLM evaluation), statistical modeling, and large-scale data systems (Spark, gRPC services, HDFS, Parquet, SQL, Docker).
-- Industry capstone with American Family Insurance ([Digital-Mailroom](projects/digital-mailroom.qmd)).
+- Industry capstone with American Family Insurance ([Digital-Mailroom](projects/digital-mailroom.qmd)), and [graduate research](research.qmd) on LLM personas and distributed systems.
 - Excellence in Data Science Scholarship, awarded through the Graduate School in Fall 2026.
 :::
 

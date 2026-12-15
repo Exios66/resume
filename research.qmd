@@ -1,6 +1,6 @@
 ---
 pagetitle: "Research — Jack J. Burleson"
-description: "Research on chatbot truth, deception and cognitive workload, plus EEG analysis, presented at the 2025 Midwestern Psychological Association conference."
+description: "Graduate research at UW–Madison on document AI, LLM personas and distributed systems, and EEG and chatbot-deception research at UW–Parkside."
 ---
 
 ::: {.page}
@@ -9,14 +9,46 @@ description: "Research on chatbot truth, deception and cognitive workload, plus 
 
 ## Graduate research at UW–Madison
 
-[M.S. in Psychology: [Data Science in Human Behavior]{.degree-field} · August 2025 – expected December 2026 · GPA 3.85]{.kicker}
+[M.S. in Psychology: [Data Science in Human Behavior]{.degree-field} · August 2025 – December 2026 · GPA 3.85]{.kicker}
 
-Roughly 95% of the program's coursework is data science and data engineering, pairing behavioral-science training with the computer science toolchain. It covers statistical modeling; machine learning with transformer fine-tuning and LLM evaluation; and large-scale data systems with Spark, SQL, Parquet, Docker, and gRPC services.
+I completed the Master of Science in Psychology: Data Science in Human Behavior in December 2026. It is a psychology degree with a heavy concentration in data science: roughly 95% of the coursework is data science and data engineering. It was my formal data science training, pairing the behavioral science of my undergraduate degree with the computer science toolchain. It covers statistical modeling; machine learning with transformer fine-tuning and LLM evaluation; and large-scale data systems with Spark, SQL, Parquet, Docker, and gRPC services.
 
-- The [Digital-Mailroom](projects/digital-mailroom.qmd) capstone with American Family Insurance (February 2026 – present) routes each document in a stream to the cheapest step that can handle it. It has five Python packages and one LangGraph pipeline for routing, prompt experiments, deterministic scoring, and deployment, built on a dataset assembled from public sources.
-- The [Psychometric Digital Twin](projects/psychometric-digital-twin.qmd) study (PSYCH 755, Summer 2026) compares seven classical machine learning models against LLM personas predicting survey respondents' own communication-apprehension scores, with errors checked by demographic group.
+The three studies below each have a public write-up with the method, the numbers and the limits.
+
+::: {.cards .cards-wide}
+::: {.card cover="digital-mailroom"}
+### [Digital-Mailroom](projects/digital-mailroom.qmd)
+[Industry capstone · American Family Insurance · February – December 2026]{.kicker}
+
+The capstone asked how to cut the cost of AI inference while reading documents better. I built five Python packages and one LangGraph pipeline for routing, prompt experiments, deterministic scoring, and deployment, on a dataset assembled from public sources.
+
+**Evidence.** On 1,000 labelled documents, the production sorter was billed $0.83 against $5.02 for Haiku 5.5, at 99.8% against 98.3% class accuracy. See the [dataset](projects/mailroom-corpus-eda.qmd) and the [classifier](projects/mailroom-ml.qmd) built for it.
+:::
+:::
+
+::: {.cards .cards-wide}
+::: {.card cover="psychometric-digital-twin"}
+### [Psychometric Digital Twin](projects/psychometric-digital-twin.qmd)
+[Behavioral ML research · PSYCH 755 · Summer 2026]{.kicker}
+
+Can an LLM, told who a survey respondent is, predict that person's own communication-apprehension scores? The study compares seven classical machine learning models against LLM personas on 241 respondents, with errors checked by demographic group.
+
+**Evidence.** The personas did not beat simple baselines. The best persona's average error was 5.02 points on a 6–30 scale, against 4.49 for the best classical model. The [technical report](projects/psychometric-digital-twin/report.qmd) has every table.
+:::
+:::
+
+::: {.cards .cards-wide}
+::: {.card cover="mapreduce-reloaded"}
+### [MapReduce-Reloaded](projects/mapreduce-reloaded.qmd)
+[Distributed systems · CS 544 Honors · Fall 2026]{.kicker}
+
+A from-scratch Go rebuild of Google's MapReduce with a Python reference implementation, a shared gRPC contract, object storage, compression, fault tolerance, and a small-scale VM evaluation. The core is complete.
+
+**Evidence.** Each of the paper's 23 features has its own test. Four workers counted the words in 1 GiB of text 3.7× faster than one, where the ideal is 4×. The [final report](https://github.com/Exios66/MapReduce-Reloaded/blob/6d93f33318a4d9195114ed59d7ad1343ce7d2c55/docs/report.md) links the raw results.
+:::
+:::
+
 - The **AI Terrarium Digital Twin** (Spring 2026) is a Python library that turns structured survey responses into section- and subsection-level persona prompts for LLM evaluation. It has batch inference on vLLM, Transformers, and the Claude API and token-cost estimation. Built in a proseminar course in collaboration with Dr. Tim Rodgers, as a continuation of his earlier research involving similar research questions. Private repository; additional information available on request.
-- [MapReduce-Reloaded](projects/mapreduce-reloaded.qmd) (CS 544 Honors, Fall 2026, core complete) is a from-scratch Go rebuild of Google's MapReduce with a Python reference implementation, a shared gRPC contract, object storage, compression, fault tolerance, and a small-scale VM evaluation.
 - Awarded the **Excellence in Data Science Scholarship** through the Graduate School (Fall 2026).
 
 ## Independent AI-safety research

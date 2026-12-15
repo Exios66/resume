@@ -29,7 +29,7 @@ I build AI systems that know when they are unsure, from the dataset to the deplo
 
 ## Now
 
-I'm finishing an M.S. in Psychology: Data Science in Human Behavior at UW–Madison (expected December 2026). My capstone, **Digital-Mailroom**, is with American Family Insurance and asks a practical question: how do you cut the cost of AI inference while reading documents better, not worse? My part is the engineering: a pipeline that routes each document to the cheapest step that can handle it, and the scoring that shows whether the routing works.
+I completed a Master of Science in Psychology: Data Science in Human Behavior at UW–Madison in December 2026. It is a psychology degree with a heavy concentration in data science, and it was my formal data science training. My capstone, **Digital-Mailroom**, was with American Family Insurance and asked a practical question: how do you cut the cost of AI inference while reading documents better, not worse? My part was the engineering: a pipeline that routes each document to the cheapest step that can handle it, and the scoring that shows whether the routing works.
 
 ## Featured projects
 
