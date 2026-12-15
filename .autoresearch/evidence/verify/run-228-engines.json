@@ -1,0 +1,1277 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-228-engines",
+ "created": "2026-12-15T09:12:49.282Z",
+ "commit": "2887fe1a9ee49e7578613e46d4bd8a930eddd942",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1782",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-228-engines",
+  "--engines",
+  "chromium,firefox,webkit",
+  "--pages",
+  "projects/wave-laboratory.html,projects/neuron-atlas.html",
+  "--widths",
+  "375",
+  "--themes",
+  "light,dark",
+  "--shots",
+  "--expect",
+  "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0) all == true",
+  "--expect",
+  "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono')) all == true",
+  "--expect",
+  "requests:jetbrains-mono-core count == 1",
+  "--expect",
+  "requests:jetbrains-mono-latin count == 0",
+  "--expect",
+  "errors count == 0",
+  "--expect",
+  "failed count == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/wave-laboratory.html",
+   "projects/neuron-atlas.html"
+  ],
+  "widths": [
+   375
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium",
+   "firefox",
+   "webkit"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/wave-laboratory.html": "777d1dd19b17b8ac591696dca41d47aa21d329cfc0088d6647d5c770c3c19496",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=59aefdb883": "59aefdb88397c43c3f21b0cefbc390c3ecc9da1a4dfb0975adf16e503ea4b71c",
+    "/resume/assets/js/site.js?v=60dcf006c6": "60dcf006c6aea3300028206d7b7a4c62965b1ed3c417a6753d2db55e93749b12",
+    "/resume/projects/neuron-atlas.html": "eea771c8f9d5e21d9b8c04da5488497f38e027cb15a313d0a0f8d361ee55cf88"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:42303/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0)": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono'))": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:jetbrains-mono-core": {
+     "values": [
+      "http://127.0.0.1:42303/resume/assets/fonts/jetbrains-mono-core.woff2"
+     ]
+    },
+    "requests:jetbrains-mono-latin": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-core count == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-latin count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-228-engines-after-chromium-projects_wave_laboratory-375-light-01.png",
+     "sha256": "0008b885244179f9051d6af09141acdc7a43d19681f9f72d77b93bccbe7a76b1"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:42303/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0)": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono'))": {
+     "values": [
+      true,
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:jetbrains-mono-core": {
+     "values": [
+      "http://127.0.0.1:42303/resume/assets/fonts/jetbrains-mono-core.woff2"
+     ]
+    },
+    "requests:jetbrains-mono-latin": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono')) all == true",
+     "actual": [
+      true,
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-core count == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-latin count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-228-engines-after-chromium-projects_neuron_atlas-375-light-01.png",
+     "sha256": "c55043281483ac258e97522c8f954dec0b2fb1fdd49835640921c27b83d729be"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:42303/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0)": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono'))": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:jetbrains-mono-core": {
+     "values": [
+      "http://127.0.0.1:42303/resume/assets/fonts/jetbrains-mono-core.woff2"
+     ]
+    },
+    "requests:jetbrains-mono-latin": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-core count == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-latin count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-228-engines-after-chromium-projects_wave_laboratory-375-dark-01.png",
+     "sha256": "c4ffa13db58299e26b38955fbd1bd2dfb24131a7b43697ca12bec248b6fd79ac"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:42303/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0)": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono'))": {
+     "values": [
+      true,
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:jetbrains-mono-core": {
+     "values": [
+      "http://127.0.0.1:42303/resume/assets/fonts/jetbrains-mono-core.woff2"
+     ]
+    },
+    "requests:jetbrains-mono-latin": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono')) all == true",
+     "actual": [
+      true,
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-core count == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-latin count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-228-engines-after-chromium-projects_neuron_atlas-375-dark-01.png",
+     "sha256": "a91a2bf8d13658a973500018aef08ad12902d7ab012f71584c0c67f781020672"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:42303/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0)": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono'))": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:jetbrains-mono-core": {
+     "values": [
+      "http://127.0.0.1:42303/resume/assets/fonts/jetbrains-mono-core.woff2"
+     ]
+    },
+    "requests:jetbrains-mono-latin": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-core count == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-latin count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-228-engines-after-firefox-projects_wave_laboratory-375-light-01.png",
+     "sha256": "72fb4e0b5a55f07879f737826417cf270d3121853f7bf704e4b7982f2c3bc32b"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:42303/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0)": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono'))": {
+     "values": [
+      true,
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:jetbrains-mono-core": {
+     "values": [
+      "http://127.0.0.1:42303/resume/assets/fonts/jetbrains-mono-core.woff2"
+     ]
+    },
+    "requests:jetbrains-mono-latin": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono')) all == true",
+     "actual": [
+      true,
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-core count == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-latin count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-228-engines-after-firefox-projects_neuron_atlas-375-light-01.png",
+     "sha256": "8a1f642fa5d43b35fbd4b608746814bcc5d3db2a7fde9f40a9468cb97a0d6c05"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:42303/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0)": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono'))": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:jetbrains-mono-core": {
+     "values": [
+      "http://127.0.0.1:42303/resume/assets/fonts/jetbrains-mono-core.woff2"
+     ]
+    },
+    "requests:jetbrains-mono-latin": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-core count == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-latin count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-228-engines-after-firefox-projects_wave_laboratory-375-dark-01.png",
+     "sha256": "c0fc1c90bdd89d16a8d6db6e9e404f49b95306d4bbe73b0b7eb22fa6a1a541a9"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:42303/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0)": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono'))": {
+     "values": [
+      true,
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:jetbrains-mono-core": {
+     "values": [
+      "http://127.0.0.1:42303/resume/assets/fonts/jetbrains-mono-core.woff2"
+     ]
+    },
+    "requests:jetbrains-mono-latin": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono')) all == true",
+     "actual": [
+      true,
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-core count == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-latin count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-228-engines-after-firefox-projects_neuron_atlas-375-dark-01.png",
+     "sha256": "962a02ca543599d126e8d44f22061ae643a2890684b25e1d139a6da7d4bb06d4"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:42303/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0)": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono'))": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:jetbrains-mono-core": {
+     "values": [
+      "http://127.0.0.1:42303/resume/assets/fonts/jetbrains-mono-core.woff2"
+     ]
+    },
+    "requests:jetbrains-mono-latin": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-core count == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-latin count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-228-engines-after-webkit-projects_wave_laboratory-375-light-01.png",
+     "sha256": "312b66629a9024c67d5f21b079a8d67c7f0c8c94079dfa84261060c9df29b764"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:42303/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0)": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono'))": {
+     "values": [
+      true,
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:jetbrains-mono-core": {
+     "values": [
+      "http://127.0.0.1:42303/resume/assets/fonts/jetbrains-mono-core.woff2"
+     ]
+    },
+    "requests:jetbrains-mono-latin": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono')) all == true",
+     "actual": [
+      true,
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-core count == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-latin count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-228-engines-after-webkit-projects_neuron_atlas-375-light-01.png",
+     "sha256": "8a21a972473711a08da5bc38cee76b11a3201f0d713655db26c53faa55d4c9bc"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:42303/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0)": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono'))": {
+     "values": [
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:jetbrains-mono-core": {
+     "values": [
+      "http://127.0.0.1:42303/resume/assets/fonts/jetbrains-mono-core.woff2"
+     ]
+    },
+    "requests:jetbrains-mono-latin": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono')) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-core count == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-latin count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-228-engines-after-webkit-projects_wave_laboratory-375-dark-01.png",
+     "sha256": "600a4fd09ddc49384faafed4fff6e6b314766db8a7a68dfbe634bed04f7c15c9"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/neuron-atlas.html",
+   "url": "http://127.0.0.1:42303/resume/projects/neuron-atlas.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0)": {
+     "values": [
+      true
+     ]
+    },
+    "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono'))": {
+     "values": [
+      true,
+      true
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "requests:jetbrains-mono-core": {
+     "values": [
+      "http://127.0.0.1:42303/resume/assets/fonts/jetbrains-mono-core.woff2"
+     ]
+    },
+    "requests:jetbrains-mono-latin": {
+     "values": []
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('img[srcset]')].map(i => i.complete && i.naturalWidth > 0) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('code')].slice(0, 5).map(c => getComputedStyle(c).fontFamily.includes('JetBrains Mono')) all == true",
+     "actual": [
+      true,
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-core count == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "requests:jetbrains-mono-latin count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-228-engines-after-webkit-projects_neuron_atlas-375-dark-01.png",
+     "sha256": "5b5576eb06cc1d0c56f5b2620b1022fc8079fb51461dedadea37900e3f63cedc"
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "cases": 12,
+  "expectations": 72,
+  "failed": 0,
+  "ok": true
+ }
+}

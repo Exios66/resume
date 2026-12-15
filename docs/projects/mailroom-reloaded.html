@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="A compressed, deployment-ready Digital Mailroom on CrewAI Flows: a deterministic driver, a ModernBERT fast path, a durable audit trail, and consoles that replay every run.">
+<meta name="description" content="A deployment-ready Digital Mailroom on CrewAI Flows: a deterministic driver, a ModernBERT fast path, a durable audit trail and consoles that replay every run.">
 
 <title>Mailroom Reloaded — Jack J. Burleson</title>
 <style>
@@ -36,10 +36,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css" rel="stylesheet" append-hash="true" data-mode="light">
 <meta name="theme-color" content="#0e6f7a">
 <meta name="author" content="Jack J. Burleson">
-<link rel="preload" href="../assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin="">
+<link rel="preload" href="../assets/fonts/newsreader-core.woff2" as="font" type="font/woff2" crossorigin="">
 
-<link rel="preload" href="../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin="">
-<link rel="preload" href="../assets/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin="">
+<link rel="preload" href="../assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin="">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:image-width" content="1200">
@@ -90,15 +89,15 @@ ul.task-list li input[type="checkbox"] {
 </script>
 
 
-<link rel="stylesheet" href="../styles.css?v=3e3156c9f5">
+<link rel="stylesheet" href="../styles.css?v=59aefdb883">
 <meta property="og:title" content="Mailroom Reloaded — Jack J. Burleson">
-<meta property="og:description" content="A compressed, deployment-ready Digital Mailroom on CrewAI Flows: a deterministic driver, a ModernBERT fast path, a durable audit trail, and consoles that replay every run.">
+<meta property="og:description" content="A deployment-ready Digital Mailroom on CrewAI Flows: a deterministic driver, a ModernBERT fast path, a durable audit trail and consoles that replay every run.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/mailroom-reloaded.png">
 <meta property="og:site_name" content="Jack J. Burleson">
 <meta property="og:image:alt" content="Jack J. Burleson — Machine Learning · Data Science · AI Engineering &amp; Safety">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:title" content="Mailroom Reloaded — Jack J. Burleson">
-<meta name="twitter:description" content="A compressed, deployment-ready Digital Mailroom on CrewAI Flows: a deterministic driver, a ModernBERT fast path, a durable audit trail, and consoles that replay every run.">
+<meta name="twitter:description" content="A deployment-ready Digital Mailroom on CrewAI Flows: a deterministic driver, a ModernBERT fast path, a durable audit trail and consoles that replay every run.">
 <meta name="twitter:image" content="https://exios66.github.io/resume/assets/og/mailroom-reloaded.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image:alt" content="Mailroom Reloaded project motif">
@@ -154,8 +153,8 @@ ul.task-list li input[type="checkbox"] {
 <p>The pipeline is a CrewAI Flow, but a deterministic driver walks it, not CrewAI’s event engine. A clean text document goes through local ingest, the ModernBERT fast path from <a href="../projects/mailroom-ml.html"><span translate="no">Mailroom-ML</span></a>, one sorter call, a gate, one specialist extraction call, a second gate, and then report, catalog and archive. The gates are plain threshold code with zero LLM calls. That is why the cost of a clean document is exactly two calls.</p>
 <p>When a gate is not satisfied, fixed rules pick the next step, and the two gates have different branches:</p>
 <ul>
-<li><strong>Classify gate:</strong> re-sort once, as a full pass, if the fast path and the sorter disagree about the class; retry a low-confidence sort, up to a configured limit; after the retries, park the document for human review.</li>
-<li><strong>Extract gate:</strong> send a middling-confidence result to verification, where a judge grades the extraction and an arbiter decides whether to accept, re-extract or escalate; retry a low-confidence extraction, up to the limit; after the retries, escalate to a boss agent that can reassign the class or send the document to human review. An extraction that is invalid or cut off by the length limit is retried, then parked for human review.</li>
+<li><strong>Classify gate:</strong> re-sort once, as a full pass, if the fast path and the sorter disagree about the class. Retry a low-confidence sort, up to a configured limit; after the retries, park the document for human review.</li>
+<li><strong>Extract gate:</strong> send a middling-confidence result to verification, where a judge grades the extraction and an arbiter decides whether to accept, re-extract or escalate. Retry a low-confidence extraction, up to the limit. After the retries, escalate to a boss agent that can reassign the class or send the document to human review. An extraction that is invalid or cut off by the length limit is retried, then parked for human review.</li>
 </ul>
 <p>The ModernBERT fast path runs first and fails open. If the package or model is missing, the input is oversized, or anything errors, the pipeline falls back to a full LLM sort instead of stopping.</p>
 <h2 id="what-i-built">What I built</h2>
@@ -168,7 +167,7 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>An evaluation harness.</strong> <code translate="no">mailroom eval</code> samples a pinned dataset revision with a fixed seed, keeps ground truth away from the pipeline, and fits any learned gate on the training split only.</li>
 </ul>
 <h2 id="results">Results</h2>
-<p>I have no accuracy or cost numbers to publish for this service yet. The harness exists and is tested, but I have not committed evaluation results, so I am not quoting any. What I can show is that the machinery runs end to end: the main-branch verification ran four seeded documents through the stack with a mock provider and all four archived, and eleven browser checks of the replay viewer passed.</p>
+<p>I have no accuracy or cost numbers to publish for this service yet. The harness exists and is tested, but I have not committed evaluation results, so I am not quoting any. What I can show is that the machinery runs end to end. The main-branch verification ran four seeded documents through the stack with a mock provider and all four archived, and eleven browser checks of the replay viewer passed.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure>
 <p><a class="fig-zoom" href="mailroom-reloaded/figures/replay-viewer.jpg" title="Open full size"><img src="mailroom-reloaded/figures/replay-viewer.jpg" class="fig" loading="lazy" decoding="async" alt="A dark terminal-style page with a large cyan MAILROOM banner and the status bar showing theme dark/cyan. The command replay run:7e57d0c0ffee --at 90 is running, paused at 01:30.0 of 02:15.0. Station rows are grouped under intake_sort, extraction, review, reporting and terminal, each with a dotted progress bar and a count. Sorter, specialist, judge and review are cyan, gate and archive are green, boss and failed are red, intake is grey, and a red marker sits on specialist. A scrub bar and a line reading docs 4 of 6, done 3, failed 1, tok 680, $0.0060, calls 4, first-pass 25% sit below, followed by a row of key hints." width="1200" height="900"><span class="zoom-hint">Tap to open full size</span></a></p>
@@ -203,11 +202,11 @@ ul.task-list li input[type="checkbox"] {
 </div>
 
 </main>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Mailroom Reloaded","description":"A compressed, deployment-ready Digital Mailroom on CrewAI Flows: a deterministic driver, a ModernBERT fast path, a durable audit trail, and consoles that replay every run.","url":"https://exios66.github.io/resume/projects/mailroom-reloaded.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/mailroom-reloaded.png"}</script><footer class="site-footer">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Mailroom Reloaded","description":"A deployment-ready Digital Mailroom on CrewAI Flows: a deterministic driver, a ModernBERT fast path, a durable audit trail and consoles that replay every run.","url":"https://exios66.github.io/resume/projects/mailroom-reloaded.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/mailroom-reloaded.png"}</script><footer class="site-footer">
   <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
 </footer>
-<script src="../assets/js/site.js?v=ba79aa3f10" defer=""></script>
+<script src="../assets/js/site.js?v=60dcf006c6" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>

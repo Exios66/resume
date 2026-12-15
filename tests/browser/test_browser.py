@@ -360,6 +360,8 @@ def test_search_before_index_load_and_after_failure(site):
         page.goto(base + "search.html")
         search = page.get_by_label("Search this site")
         expect(page.get_by_label("Page type", exact=True)).to_be_disabled()
+        # Nothing is fetched until a search starts.
+        assert page.evaluate("typeof window.releaseIndex") == "undefined"
         search.fill("M9c")
         search.press("Enter")
         assert not errors
@@ -368,6 +370,9 @@ def test_search_before_index_load_and_after_failure(site):
         expect(page.get_by_label("Page type", exact=True)).to_be_enabled()
 
         page.goto(base + "search.html")
+        # The index loads when a search starts, so focus the field before failing the request.
+        search.focus()
+        page.wait_for_function("typeof window.rejectIndex === 'function'")
         page.evaluate("window.rejectIndex()")
         expect(page.get_by_label("Page type", exact=True)).to_be_disabled()
         expect(page.locator("#search-status")).to_have_text("Search is unavailable right now.")
@@ -453,10 +458,11 @@ def test_recording_matches_the_site_theme(site, scheme, stored):
         shown, hidden = page.locator(f"video.clip-{want}"), page.locator(f"video.clip-{'dark' if want == 'light' else 'light'}")
         expect(shown).to_be_visible()
         expect(hidden).to_be_hidden()
-        assert shown.get_attribute("poster").endswith(f"mapreduce-status-{want}.png")
         shown.evaluate("el => el.scrollIntoView({block: 'center'})")
         page.wait_for_function(f"!document.querySelector('video.clip-{want}').paused")
+        assert shown.get_attribute("poster").endswith(f"mapreduce-status-{want}.png")
         assert hidden.evaluate("el => el.paused")
+        assert hidden.get_attribute("poster") is None, "the hidden take fetched its poster"
     finally:
         page.close()
 

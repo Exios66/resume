@@ -501,3 +501,24 @@ Learnings:
   is a three-part semver tag; manifest versions without a tag (AeroGlobe 1.0.0, Mailroom-ML 0.1.0) are not releases.
 - Run 207: Digital-Mailroom sorter cost comparison (sandbox PR 596). Then main (PR 180) merged in; main's Telematics
   page supersedes this branch's (telematics-risk 249a2c4 is newer than bb0f641). Merged build re-measured: 126.
+
+## Segment 27: excellence bar reset on 46 pages (15 Dec 2026, runs 215–228)
+
+Targets reset on a fresh baseline after two case studies were added: 134 (run 215); E1 ≤ 100, E2 ≤ 60, E3 ≤ 20,
+E4 = 0. All thirteen experiments were keeps; the score is **6** at run 228 (`2887fe1`). Per-run table and the six
+left: `.10x/metrics.md`, "Progress in segment 27".
+
+Learnings:
+- A max-width on prose must exclude paragraphs that only hold an image (`:has(> img, > a > img)`), chip and tag
+  rows, nav and the résumé; otherwise figures shrink to 629 px (found and fixed in run 225).
+- Quarto copies an image's `src`, not its `srcset` candidates: list them under `resources:` in the page front
+  matter or they 404 (run 224 first scored polish_defects 270).
+- Video posters load eagerly, even for a `display:none` video. `data-poster` plus `preload="none"`, armed by an
+  IntersectionObserver with a margin, costs nothing until a reader nears it; a take hidden by the theme never
+  intersects, so it never fetches.
+- JetBrains Mono's `calt` (programming ligatures) is two thirds of the file; no code on the site uses them.
+- ImageMagick here ignores `-quality` for WebP; Pillow honours it (`scripts/build/make-srcset.py`).
+- A case study costs about 120 KB on a phone before its lead image now (fonts 81 KB, CSS 14, HTML 8–20, JS 7.5),
+  so a lead screenshot has about 30 KB; WebP q78 at 720 px fits.
+- The bar's measure counts an item with a nested list as one block (MapReduce "Fault tolerance": 43 cpl while each
+  bullet reads ~69). Fix the bar at a segment boundary; do not flatten the list.

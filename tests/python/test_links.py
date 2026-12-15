@@ -24,7 +24,7 @@ VOID_TAGS = frozenset({"area", "base", "br", "col", "embed", "hr", "img", "input
 # Attributes that hold URLs, per tag. srcset is a comma-separated list; only the URL of each candidate is checked.
 LINK_ATTRS = {
     "a": ("href",), "link": ("href",), "script": ("src",), "img": ("src", "srcset"),
-    "source": ("src", "srcset"), "iframe": ("src",), "video": ("src", "poster"), "audio": ("src",),
+    "source": ("src", "srcset"), "iframe": ("src",), "video": ("src", "poster", "data-poster"), "audio": ("src",),
     "use": ("href", "xlink:href"), "image": ("href", "xlink:href"),
 }
 PAGE_SUFFIXES = (".html", ".htm")

@@ -1,0 +1,140 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-226-search-chip",
+ "created": "2026-12-15T08:45:14.112Z",
+ "commit": "9e724551405d1322391ee4a1c1b845ba6d9be1b4",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1782",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-226-search-chip",
+  "--pages",
+  "search.html",
+  "--widths",
+  "375",
+  "--themes",
+  "light",
+  "--steps",
+  "/tmp/claude-0/s/948038352311/scratchpad/chip-steps.json",
+  "--expect",
+  "count:#search-results li min >= 1",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "search.html"
+  ],
+  "widths": [
+   375
+  ],
+  "devices": [],
+  "themes": [
+   "light"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": [
+   {
+    "action": "click",
+    "selector": "a.chip[href*=\"q=LangGraph\"]"
+   },
+   {
+    "action": "wait",
+    "ms": 800
+   }
+  ]
+ },
+ "sources": [
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/search.html": "548a456b86d3bbffb3dffadbd9871ac12f1183804eda3f7b4d00a64c531c991b",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=e1cbd60369": "e1cbd60369c816ce41a0cef239d3aff7c083928ef6b9dfaac77113ca59350191",
+    "/resume/assets/js/site.js?v=6b0c47fb0d": "6b0c47fb0d7bc77e5668214b2c850aa5d64f76da21fc1453b3f59dd2f6adb08b",
+    "/resume/search.html?q=LangGraph": "548a456b86d3bbffb3dffadbd9871ac12f1183804eda3f7b4d00a64c531c991b"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "search.html",
+   "url": "http://127.0.0.1:36951/resume/search.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:#search-results li": {
+     "values": [
+      7
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:#search-results li min >= 1",
+     "actual": 7,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 1,
+  "expectations": 2,
+  "failed": 0,
+  "ok": true
+ }
+}

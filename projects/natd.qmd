@@ -1,6 +1,6 @@
 ---
 pagetitle: "The Neural Architecture of Truth and Deception — Jack J. Burleson"
-description: "A pilot study of what happens when people talk to chatbots told to help or to deceive: nine participants, 18 sessions, five personas. Exam scores rose after helpful personas and fell after deceitful ones, and almost nobody flagged the deception."
+description: "A pilot of people talking to chatbots told to help or deceive (9 people, 18 sessions): exam scores rose after helpful personas; the deception was flagged once."
 image: https://exios66.github.io/resume/assets/og/natd.png
 image-alt: "The Neural Architecture of Truth and Deception project motif"
 ---
@@ -100,7 +100,7 @@ The technical report has the literature review, the full method, every table, th
 
 ## Study materials
 
-I built the interfaces that administered the study's intake demographics questions. The [Dark Triad Assessments](https://exios66.github.io/dark-triad-assessments/) (personality inventories including SDT3, the Dirty Dozen, SDT4, MACH IV, HEXACO and OCEAN) were among the study materials, and the [Knowledge Assessment Quiz](https://exios66.github.io/Intro-Knowledge-Quiz/) — a 15-question knowledge survey across geography, chemistry, history, literature, astronomy, psychology and more — was one of the knowledge assessments administered across the study.
+I built the interfaces that administered the study's intake demographics questions. The [Dark Triad Assessments](https://exios66.github.io/dark-triad-assessments/) (personality inventories including SDT3, the Dirty Dozen, SDT4, MACH IV, HEXACO and OCEAN) were among the study materials. The [Knowledge Assessment Quiz](https://exios66.github.io/Intro-Knowledge-Quiz/) — a 15-question knowledge survey across geography, chemistry, history, literature, astronomy, psychology and more — was one of the knowledge assessments administered across the study.
 
 ## Methods and tools
 

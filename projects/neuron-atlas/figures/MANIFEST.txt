@@ -1,1 +1,2 @@
 steering-studio.jpg <- source repo: Exios66/LLM_Viz/docs/screenshot.jpg at a58000861b424280158cea728cf7b29edaf385d1; copied without modification on 2026-11-06. Historical TinyStories steering view, not a capture of the current live deployment.
+steering-studio-720w.webp, steering-studio-1080w.webp, steering-studio-1440w.webp <- resized from steering-studio.jpg on 2026-12-15 by scripts/build/make-srcset.py (Pillow, Lanczos, WebP quality 78, metadata dropped) for the srcset only; the page and its full-size link keep the original.

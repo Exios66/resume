@@ -21,7 +21,7 @@ From 1 December 2026 the scored metric is `excellence_gaps` (`scripts/hillclimb/
 `autoresearch.sh`): a stricter bar of AAA contrast, 44 px targets, 14 px phone text, a 45–80 character measure,
 short sentences, a 150 KB first load, LCP ≤ 2.5 s on a throttled phone, search-snippet lengths and clean Firefox and
 WebKit runs. Start such a segment with `hc.sh segment "<name>" --metric excellence_gaps --gate polish_defects=0
---gate experience_gaps=5`; bars, baseline and milestones (E1 ≤ 120 … E4 = 0) are in `.10x/metrics.md`. Its "How to raise each metric" section names the source of each gap and
+--gate experience_gaps=5`; bars, baseline and milestones (reset at segment 27: E1 ≤ 100 … E4 = 0) are in `.10x/metrics.md`. Its "How to raise each metric" section names the source of each gap and
 the change that closes it.
 
 `AGENTS.md` applies throughout: `docs/` is generated (render, never hand-edit), run the real-browser

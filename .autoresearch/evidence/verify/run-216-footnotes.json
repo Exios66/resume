@@ -1,0 +1,944 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-216-footnotes",
+ "created": "2026-12-15T06:35:33.226Z",
+ "commit": "b572b301b4e37c02b1ae3390e39d5293f369873d",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1782",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-216-footnotes",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "projects/natd/report.html,projects/mapreduce-reloaded.html",
+  "--widths",
+  "375",
+  "--themes",
+  "light,dark",
+  "--expect",
+  "height:.footnotes .footnote-back min >= 44",
+  "--expect",
+  "width:.footnotes .footnote-back min >= 44"
+ ],
+ "options": {
+  "pages": [
+   "projects/natd/report.html",
+   "projects/mapreduce-reloaded.html"
+  ],
+  "widths": [
+   375
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/fe20c78985d6e5aa3ab7de2118a95e0eae3bad36/docs",
+   "url": null,
+   "rev": "fe20c78985d6e5aa3ab7de2118a95e0eae3bad36",
+   "documents": {
+    "/resume/projects/natd/report.html": "e705db1889231ca75a8e549e275b37145dbf0fbf32177f24a71965f62c51b94a",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=3e3156c9f5": "3e3156c9f54438b9d7344f1a1fd88600f74c883e5f9cee8057f10e3a12442b00",
+    "/resume/assets/js/site.js?v=ba79aa3f10": "ba79aa3f10b0f90f853195f69e396f9dea3b65ac4d6a76094b1300e1f29d8363",
+    "/resume/projects/mapreduce-reloaded.html": "c2ec90f8e090c667f3e7dc7ee6e776c7a0f906c73f4d1d18c368b457f94f448a"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/natd/report.html": "6056699b11ac142f2085897ce0cc870b87b949b30a8137fe73b7b72bd1d9ee69",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=78d1907a9f": "78d1907a9f9e61e22ff15b0cee6c19097cebdc1dfaf9370a4a0eb2f6ee15be81",
+    "/resume/assets/js/site.js?v=ba79aa3f10": "ba79aa3f10b0f90f853195f69e396f9dea3b65ac4d6a76094b1300e1f29d8363",
+    "/resume/projects/mapreduce-reloaded.html": "c96098048405eb5909306f681ad8050ad7695dd7187cd6edb2653f9f8f8bb6aa"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:46363/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:46363/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "http://127.0.0.1:46363/resume/assets/media/mapreduce-status-light.mp4 (net::ERR_ABORTED)",
+      "http://127.0.0.1:46363/resume/assets/media/mapreduce-status-dark.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:46363/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:46363/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      32,
+      32,
+      32
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "http://127.0.0.1:46363/resume/assets/media/mapreduce-status-light.mp4 (net::ERR_ABORTED)",
+      "http://127.0.0.1:46363/resume/assets/media/mapreduce-status-dark.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    },
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 32,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:45319/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:45319/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "http://127.0.0.1:45319/resume/assets/media/mapreduce-status-light.mp4 (net::ERR_ABORTED)",
+      "http://127.0.0.1:45319/resume/assets/media/mapreduce-status-dark.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/natd/report.html",
+   "url": "http://127.0.0.1:45319/resume/projects/natd/report.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "http://127.0.0.1:45319/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "width:.footnotes .footnote-back": {
+     "values": [
+      44,
+      44,
+      44
+     ],
+     "items": [
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\"",
+      "a.footnote-back \"↩︎\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "http://127.0.0.1:45319/resume/assets/media/mapreduce-status-light.mp4 (net::ERR_ABORTED)",
+      "http://127.0.0.1:45319/resume/assets/media/mapreduce-status-dark.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    },
+    {
+     "expect": "width:.footnotes .footnote-back min >= 44",
+     "actual": 44,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 4,
+  "expectations": 8,
+  "failed": 0,
+  "before_failed": 8,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

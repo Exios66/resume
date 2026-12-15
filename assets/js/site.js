@@ -224,6 +224,30 @@
   var reduce = false;
   try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
 
+  // Recordings arrive with preload="none" and their poster in data-poster, so a
+  // page does not fetch them on load. A recording gets its poster and metadata
+  // once it nears the viewport. The take hidden by the other theme has no box,
+  // so it never intersects and fetches nothing until the theme shows it.
+  (function () {
+    var videos = doc.querySelectorAll("video[data-poster]");
+    function arm(video) {
+      video.setAttribute("poster", video.getAttribute("data-poster"));
+      if (video.preload === "none") video.preload = "metadata";
+    }
+    if (!("IntersectionObserver" in window)) {
+      Array.prototype.forEach.call(videos, arm);
+      return;
+    }
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        arm(entry.target);
+      });
+    }, { rootMargin: "600px 0px" });
+    Array.prototype.forEach.call(videos, function (video) { observer.observe(video); });
+  })();
+
   // Screen recordings follow visibility and live motion preferences. A reader's
   // pause remains in effect until they explicitly play the recording again. The
   // light and dark takes in one figure share that pause, so switching the theme
@@ -453,17 +477,25 @@
       } catch (e) { /* Search still works when URL updates are unavailable. */ }
     }
 
-    readLocation();
-    fetch("search-index.json").then(function (response) {
-      if (!response.ok) throw new Error("no index");
-      return response.json();
-    }).then(function (data) {
-      pages = data;
-      typeControl.disabled = false;
-      render(input.value);
-    }).catch(function () { status.textContent = "Search is unavailable right now."; });
+    // The index (about 100 KB) loads when a visitor starts a search, not with the page:
+    // on focusing or typing in the field, or at once when the address already holds a query.
+    var loading = null;
+    function load() {
+      if (loading) return;
+      loading = fetch("search-index.json").then(function (response) {
+        if (!response.ok) throw new Error("no index");
+        return response.json();
+      }).then(function (data) {
+        pages = data;
+        typeControl.disabled = false;
+        render(input.value);
+      }).catch(function () { status.textContent = "Search is unavailable right now."; });
+    }
 
-    input.addEventListener("input", function () { writeLocation(); render(input.value); });
+    readLocation();
+    if (input.value) load();
+    input.addEventListener("focus", load);
+    input.addEventListener("input", function () { load(); writeLocation(); render(input.value); });
     typeControl.addEventListener("change", function () { writeLocation(); render(input.value); });
     window.addEventListener("popstate", function () { readLocation(); render(input.value); });
     input.addEventListener("keydown", function (event) {
@@ -471,6 +503,7 @@
     });
     input.form.addEventListener("submit", function (event) {
       event.preventDefault();
+      load();
       writeLocation();
       render(input.value);
     });

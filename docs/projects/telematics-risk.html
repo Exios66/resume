@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="A usage-based insurance pricing study: telematics and gradient boosting lift claim-frequency Gini from 0.28 to 0.74, telematics alone delivers 60% of that inside an explainable GLM an insurer could file, and the tiers are credibility-weighted, capped and fairness-tested.">
+<meta name="description" content="Usage-based insurance pricing: telematics and boosting lift claim-frequency Gini from 0.28 to 0.74; telematics alone gives 60% of that inside a fileable GLM.">
 
 <title>Telematics Risk Model — Jack J. Burleson</title>
 <style>
@@ -36,10 +36,9 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css" rel="stylesheet" append-hash="true" data-mode="light">
 <meta name="theme-color" content="#0e6f7a">
 <meta name="author" content="Jack J. Burleson">
-<link rel="preload" href="../assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin="">
+<link rel="preload" href="../assets/fonts/newsreader-core.woff2" as="font" type="font/woff2" crossorigin="">
 
-<link rel="preload" href="../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin="">
-<link rel="preload" href="../assets/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin="">
+<link rel="preload" href="../assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin="">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:image-width" content="1200">
@@ -90,15 +89,15 @@ ul.task-list li input[type="checkbox"] {
 </script>
 
 
-<link rel="stylesheet" href="../styles.css?v=3e3156c9f5">
+<link rel="stylesheet" href="../styles.css?v=59aefdb883">
 <meta property="og:title" content="Telematics Risk Model — Jack J. Burleson">
-<meta property="og:description" content="A usage-based insurance pricing study: telematics and gradient boosting lift claim-frequency Gini from 0.28 to 0.74, telematics alone delivers 60% of that inside an explainable GLM an insurer could file, and the tiers are credibility-weighted, capped and fairness-tested.">
+<meta property="og:description" content="Usage-based insurance pricing: telematics and boosting lift claim-frequency Gini from 0.28 to 0.74; telematics alone gives 60% of that inside a fileable GLM.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/telematics-risk.png">
 <meta property="og:site_name" content="Jack J. Burleson">
 <meta property="og:image:alt" content="Jack J. Burleson — Machine Learning · Data Science · AI Engineering &amp; Safety">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:title" content="Telematics Risk Model — Jack J. Burleson">
-<meta name="twitter:description" content="A usage-based insurance pricing study: telematics and gradient boosting lift claim-frequency Gini from 0.28 to 0.74, telematics alone delivers 60% of that inside an explainable GLM an insurer could file, and the tiers are credibility-weighted, capped and fairness-tested.">
+<meta name="twitter:description" content="Usage-based insurance pricing: telematics and boosting lift claim-frequency Gini from 0.28 to 0.74; telematics alone gives 60% of that inside a fileable GLM.">
 <meta name="twitter:image" content="https://exios66.github.io/resume/assets/og/telematics-risk.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image:alt" content="Telematics Risk Model project motif">
@@ -153,11 +152,11 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <p>Every number on this page comes from the pipeline’s run of 1 December 2026 (seed 20261130, 1,000 bootstrap resamples), as recorded in <a href="https://github.com/Exios66/telematics-risk/blob/249a2c439b7205ac563af47755ab0e373f3d2a12/reports/results.json"><code translate="no">reports/results.json</code> at 249a2c4⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> and the <a href="https://github.com/Exios66/telematics-risk/blob/249a2c439b7205ac563af47755ab0e373f3d2a12/README.md">source README at the same commit⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>. The test set is 15,000 drivers held out from both training and the choice of tier cuts.</p>
 <div class="caveat">
-<p><strong>Synthetic data.</strong> The main dataset of 100,000 policies was generated to emulate a real Canadian UBI program, and it is more predictable than real claims, so the absolute Gini values are optimistic. A check on real fleet data (354 Irish drivers, 62 claims) does not reproduce its main effects: the claim-rate ratio per doubling is 1.21 for mileage and 0.98 for harsh braking in the fleet, against 1.88 and 1.27 in the synthetic data. Read the magnitudes as illustrative; the method and the pricing logic are what carry over.</p>
+<p><strong>Synthetic data.</strong> The main dataset of 100,000 policies was generated to emulate a real Canadian UBI program, and it is more predictable than real claims, so the absolute Gini values are optimistic. A check on real fleet data (354 Irish drivers, 62 claims) does not reproduce its main effects. The claim-rate ratio per doubling is 1.21 for mileage and 0.98 for harsh braking in the fleet, against 1.88 and 1.27 in the synthetic data. Read the magnitudes as illustrative; the method and the pricing logic are what carry over.</p>
 </div>
 <h2 id="the-problem">The problem</h2>
 <p>An insurer running a UBI program needs two answers for each enrolled driver. How likely are they to file a claim next year? And how far should their telematics data move their price, relative to the age, territory, credit and claims-history factors that already set it?</p>
-<p>The first is a modelling question. The second is a pricing and product question, and it has constraints a leaderboard doesn’t: the plan must be explainable factor by factor, revenue-neutral, stable for small segments, and defensible on contested factors such as sex and credit score.</p>
+<p>The first is a modelling question. The second is a pricing and product question, and it has constraints a leaderboard doesn’t. The plan must be explainable factor by factor, revenue-neutral, stable for small segments, and defensible on contested factors such as sex and credit score.</p>
 <h2 id="approach">Approach</h2>
 <ul>
 <li><strong>Frequency models.</strong> Poisson GLMs with a log-exposure offset, first on traditional factors alone, then with an 11-term telematics block of splines. A LightGBM Poisson model with the same offset, monotone constraints, 5-fold cross-validated tuning and early stopping is the benchmark.</li>
@@ -255,11 +254,11 @@ ul.task-list li input[type="checkbox"] {
 <p>The plan an insurer would file tiers on the GLM’s own telematics score instead: it files ×0.70, ×0.70, ×0.70, ×1.15 and ×1.25, discounts 60% of drivers and needs a ×1.09 off-balance. The two tierings put 49% of drivers in the same tier and 90% within one. At their credibility-weighted factors the boosted model’s tiers reach a Gini of 0.699 and the GLM’s 0.535; at their capped factors, 0.516 and 0.434. The caps cost both plans much of their segmentation.</p>
 <h2 id="fairness">Fairness</h2>
 <p>Every model is refit without sex and credit score. Dropping both costs the traditional GLM 0.049 Gini (17% of its segmentation), but the telematics GLM only 0.018 (3.3%) and the boosted model 0.010 (1.4%). Without either factor, the GLM’s actual-to-expected claims stay near 1 by sex: 0.98 for women and 1.05 for men.</p>
-<p>That is not the whole story. 23% of drivers change tier under the boosted model, and the telematics fields alone predict sex with an AUC of 0.67. Only 5% change GLM tier, but that is structural, not a sign of a fairer model: the GLM tier depends only on its telematics terms, while the boosted model’s tier is a ratio to a traditional plan that itself changes when the factors are removed.</p>
+<p>That is not the whole story. 23% of drivers change tier under the boosted model, and the telematics fields alone predict sex with an AUC of 0.67. Only 5% change GLM tier, but that is structural, not a sign of a fairer model. The GLM tier depends only on its telematics terms, while the boosted model’s tier is a ratio to a traditional plan that itself changes when the factors are removed.</p>
 <h2 id="what-i-built">What I built</h2>
 <ul>
 <li><strong>A reproducible pipeline</strong> in Python: checksum-verified downloads, schema validation, a stratified 70/15/15 split, the GLMs (statsmodels), the boosted model (LightGBM), Gamma severity models, bootstrap inference, TreeSHAP and partial-dependence explanations, tiers, credibility and fairness refits. One command reruns everything in about 20 minutes on four cores.</li>
-<li><strong>Generated reporting.</strong> The <a href="https://exios66.github.io/telematics-risk/">interactive report⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, a one-page memo and a model card are all written from the run’s results, so no number is copied by hand except in the README, whose headline figures a test checks against the run.</li>
+<li><strong>Generated reporting.</strong> The <a href="https://exios66.github.io/telematics-risk/">interactive report⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, a one-page memo and a model card are all written from the run’s results. No number is copied by hand except in the README, whose headline figures a test checks against the run.</li>
 <li><strong>A rate-a-driver panel</strong> on the interactive report that moves a driver’s mileage, timing and harsh-event inputs through the filed GLM in the browser and shows the tier and premium they land in.</li>
 <li><strong>Tests and CI.</strong> pytest on a generated fixture with the dataset’s schema, Playwright browser tests for the panel, and CircleCI running lint and the unit tests on Python 3.11 and 3.13.</li>
 </ul>
@@ -272,15 +271,15 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 <h2 id="stack">Stack</h2>
 <p><span class="tag">Python</span> <span class="tag">statsmodels</span> <span class="tag">LightGBM</span> <span class="tag">SHAP</span> <span class="tag">pandas</span> <span class="tag">pytest</span> <span class="tag">Playwright</span> <span class="tag">CircleCI</span></p>
-<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/rvl-cdip-classifier.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">RVL-CDIP-Classifier</span></span></span></a><a class="pager-next" href="../projects/mailroom-corpus-eda.html" rel="next"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">Mailroom-Corpus-EDA</span></span></span></a></nav>
+<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/rvl-cdip-classifier.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">RVL-CDIP-Classifier</span></span></span></a><a class="pager-next" href="../projects/crypto-signal-research.html" rel="next"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">Crypto Signal Research</span></span></span></a></nav>
 </div>
 
 </main>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Telematics Risk Model","description":"A usage-based insurance pricing study: telematics and gradient boosting lift claim-frequency Gini from 0.28 to 0.74, telematics alone delivers 60% of that inside an explainable GLM an insurer could file, and the tiers are credibility-weighted, capped and fairness-tested.","url":"https://exios66.github.io/resume/projects/telematics-risk.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/telematics-risk.png"}</script><footer class="site-footer">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Telematics Risk Model","description":"Usage-based insurance pricing: telematics and boosting lift claim-frequency Gini from 0.28 to 0.74; telematics alone gives 60% of that inside a fileable GLM.","url":"https://exios66.github.io/resume/projects/telematics-risk.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/telematics-risk.png"}</script><footer class="site-footer">
   <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
 </footer>
-<script src="../assets/js/site.js?v=ba79aa3f10" defer=""></script>
+<script src="../assets/js/site.js?v=60dcf006c6" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>
