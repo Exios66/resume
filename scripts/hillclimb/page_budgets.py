@@ -8,16 +8,16 @@ decision; record the reason and the new measurement in .10x/metrics.md.
 
 # (measured heaviest at the last metrics refresh, budget) in gzip bytes.
 PAGE_TYPES = {
-    "home": (14296, 16000),
-    "projects index": (24305, 26000),
-    "case study": (19711, 20000),
-    "technical report": (19143, 22000),
-    "appendix": (11006, 13000),
-    "other page": (11714, 15000),
+    "home": (11374, 16000),
+    "projects index": (25041, 26000),
+    "case study": (19744, 20000),
+    "technical report": (21918, 22000),
+    "appendix": (8168, 13000),
+    "other page": (8839, 15000),
 }
 SHARED = {
-    "styles.css": (18673, 20000),
-    "assets/js/site.js": (7946, 9000),
+    "styles.css": (14269, 20000),
+    "assets/js/site.js": (7379, 9000),
 }
 
 
