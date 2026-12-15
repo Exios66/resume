@@ -140,28 +140,30 @@ ul.task-list li input[type="checkbox"] {
 <figcaption>The TinyStories atlas and steering inspector for layer 4, neuron 803.</figcaption>
 </figure>
 </div>
-<p>Push one neuron and watch the story change. <span translate="no">Neuron Atlas</span> maps a small language model’s feed-forward neurons, lets you intervene in its computation, and compares the effect with random pushes of the same size. The goal is not just an interesting picture: it is a finding someone else can inspect and replay.</p>
+<p>Push one neuron and watch the story change. A language model is built from thousands of small units called neurons. <span translate="no">Neuron Atlas</span> maps the neurons of a small story-writing model, lets you turn one up while the model writes (steering), and compares the effect with random pushes of the same size. The goal is not just an interesting picture: it is a finding someone else can inspect and replay.</p>
 <div class="actions">
 <p><a href="https://exios66.github.io/LLM_Viz/" class="btn primary">Open <span translate="no">Neuron Atlas</span></a> <a href="https://github.com/Exios66/LLM_Viz" class="btn">View the code</a></p>
 </div>
+<h2 id="at-a-glance">At a glance</h2>
 <div class="stats">
 <div class="stat">
-<p><span class="stat-value">8,192</span> <span class="stat-label">TinyStories-8M neurons swept: 8 layers × 1,024 MLP neurons</span></p>
+<p><span class="stat-value">8,192</span> <span class="stat-label">neurons tested, every one in the TinyStories-8M model: 8 layers of 1,024 each</span></p>
 </div>
 <div class="stat">
-<p><span class="stat-value">2,048</span> <span class="stat-label">random-direction controls: 256 in each layer</span></p>
+<p><span class="stat-value">2,048</span> <span class="stat-label">random pushes used as controls, 256 in each layer, to show what a push does by chance</span></p>
 </div>
 <div class="stat">
-<p><span class="stat-value">41</span> <span class="stat-label">neurons beat every control in their layer on the original theme score</span></p>
+<p><span class="stat-value">41</span> <span class="stat-label">neurons, about 0.5%, scored higher on the story-theme test than every random control in their layer</span></p>
 </div>
 </div>
+<p>In short, a random push produced a story theme about as often as a push on a real neuron (78% against 75%), so a striking example proves little. Only 41 of 8,192 neurons beat every random control in their layer.</p>
 <h2 id="the-problem">The problem</h2>
 <p>A striking continuation is easy to overinterpret. A neuron might appear to write a villain or a moral, but a random direction can write one too. I wanted to make that comparison visible, and to separate what a neuron responds to from what happens when its output is pushed.</p>
 <p>The steering-first method builds on <a href="https://github.com/lyramakesmusic/neuron-explorer">neuron-explorer⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>. My implementation brings it to a small model that runs in the browser, then extends the analysis with control comparisons, held-out prompts and recorded studies of larger models.</p>
 <h2 id="what-i-built">What I built</h2>
 <ul>
-<li><strong>A live model runtime.</strong> A GPT-Neo forward pass in TypeScript, with a KV cache and hooks for ablation, scaling, clamping and steering. TinyStories-8M inference runs in a Web Worker; using the site needs no inference server or GPU.</li>
-<li><strong>A 3D atlas.</strong> React and Three.js display the neurons by output direction or co-firing. An inspector shows activation contexts, measured steering effects and the logit lens. Search, keyboard navigation and deep links make a particular neuron shareable.</li>
+<li><strong>A live model runtime.</strong> The GPT-Neo model’s computation, rewritten in TypeScript, with a cache for speed and hooks to switch a neuron off (ablation), scale it, clamp it or steer it. TinyStories-8M inference runs in a Web Worker; using the site needs no inference server or GPU.</li>
+<li><strong>A 3D atlas.</strong> React and Three.js display the neurons by output direction or co-firing. An inspector shows the text that activates a neuron, measured steering effects and the logit lens, a view of which words the neuron promotes. Search, keyboard navigation and deep links make a particular neuron shareable.</li>
 <li><strong>An offline measurement pipeline.</strong> Python builds the atlas, calibrates push strengths by layer, sweeps every TinyStories neuron and scores the text against matched random-direction controls. The browser replays recorded examples with the same prompt and push.</li>
 <li><strong>Recorded model studies.</strong> Qwen3.5-0.8B (86,016 neurons) and a Qwen2.5-0.5B bad-medical-advice fine-tune (116,736 neurons) can be explored as recorded data. These models do not run live in the browser.</li>
 <li><strong>Verification and failure handling.</strong> The repository checks the TypeScript runtime against PyTorch and includes browser tests for navigation, replay, accessibility, phone layouts, blocked storage and failed downloads. These are upstream checks, not a claim that I reran their full suite for this portfolio page.</li>

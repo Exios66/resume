@@ -215,23 +215,29 @@ Soft limits: CSS 20,000; JavaScript 9,000. `kpi.py` prints an `INFO heaviest_…
 
 ## Page transfer budgets
 
-Refreshed 15 December 2026 after run 228 (`2887fe1`, 46 pages). Sizes are gzipped HTML
+Refreshed 15 December 2026 after the plain-language sweep of every case study (46 pages). Sizes are gzipped HTML
 bytes at compression level 9; the shared stylesheet and script are measured separately because every page pays for
 them. `tests/python/test_page_budget.py` and `kpi.py` both import `scripts/hillclimb/page_budgets.py`.
 
 | Page type | Heaviest page now | Measured | Budget | Headroom | Pressure |
 | --- | --- | ---: | ---: | ---: | --- |
 | Home | `index.html` | 11,366 | 16,000 | 29% | ok |
-| Projects index | `projects/index.html` | 25,032 | 26,000 | 4% | red (≥95%) |
-| Case study | `projects/rvl-cdip-classifier.html` | 19,670 | 20,000 | 2% | red (≥95%) |
-| Technical report | `projects/rvl-cdip-classifier/report.html` | 21,932 | 22,000 | 0.3% | red (≥95%) |
+| Projects index | `projects/index.html` | 25,397 | 28,000 | 9% | yellow (≥90%) |
+| Case study | `projects/rvl-cdip-classifier.html` | 19,733 | 22,000 | 10% | ok |
+| Technical report | `projects/rvl-cdip-classifier/report.html` | 21,981 | 24,000 | 8% | yellow (≥90%) |
 | Appendix | `projects/langtons-ant/appendix.html` | 8,158 | 13,000 | 37% | ok |
 | Other page | `resume.html` | 8,822 | 15,000 | 41% | ok |
 | Shared stylesheet | `styles.css` | 14,472 | 20,000 | 28% | ok |
 | Shared script | `assets/js/site.js` | 7,525 | 9,000 | 16% | ok |
 
-Three page types are in the red band: a new project card, a longer case study or a longer report needs a cut
-elsewhere first (rule 6).
+No page type is in the red band. On 15 December 2026 the owner asked that the limits fit the content the pages
+now have to carry, so three budgets were raised by 2,000 bytes each: projects index 26,000 to 28,000, case study
+20,000 to 22,000 and technical report 22,000 to 24,000. The reason is the plain-language standard: every case
+study now opens by saying what the project is, labels each headline number with what it measures, and explains
+specialist terms where they are used (`tests/python/test_case_study_narrative.py`). That is prose a reader needs,
+and at 98% to 99.9% of the old budgets the next explanation would have failed the gate. The 150 KB first-load bar
+in `excellence.cjs` still measures first-load transfer against that target (a scored finding, not a failing check), and the 35-word sentence bar is unchanged, because short
+sentences serve the same reader.
 
 The case-study budget was raised from 19,000 to 19,500 on 19 November 2026 because the Track 2 theme cross-fade
 script lands on every page and MapReduce was already within 20 bytes of the old ceiling. Phone-width chart
@@ -282,9 +288,9 @@ repository-style display titles (#121). Chart-title and figure-alt guards are at
 
 | Number | 10 Nov | 19 Nov evening | 20 Nov design | 25 Nov phone-fit | 15 Dec seg. 27 | 15 Dec run 228 | Limit | Note |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `gz_projects_index` | 23,702 | 24,670 | 24,968 | 24,305 | 25,041 | 25,032 | 26,000 | Red; 17 cards and a fifth group |
-| `gz_case_study` | 16,028 | 19,008 | 19,255 | 19,711 | 19,744 | 19,670 | 20,000 | Red; RVL-CDIP test-design section |
-| `gz_technical_report` | — | — | — | 19,143 | 21,918 | 21,932 | 22,000 | Red; RVL-CDIP report |
+| `gz_projects_index` | 23,702 | 24,670 | 24,968 | 24,305 | 25,041 | 25,032 | 28,000 | Now 25,397 after the plain-language sweep; limit raised from 26,000 |
+| `gz_case_study` | 16,028 | 19,008 | 19,255 | 19,711 | 19,744 | 19,670 | 22,000 | Now 19,733; limit raised from 20,000 |
+| `gz_technical_report` | — | — | — | 19,143 | 21,918 | 21,932 | 24,000 | Now 21,981; limit raised from 22,000 |
 | `gz_home` | 14,127 | 14,816 | 15,103 | 14,296 | 11,374 | 11,366 | 16,000 | Ok |
 | `gz_styles_css` | 14,935 | 15,653 | 17,850 | 18,673 | 14,269 | 14,472 | 20,000 | Ok |
 | `gz_site_js` | 5,683 | 6,643 | 7,199 | 7,946 | 7,379 | 7,525 | 9,000 | Ok |

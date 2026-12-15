@@ -17,7 +17,7 @@ image-alt: "The Mandalay Bay project motif"
 
 [Game systems & simulation]{.kicker}
 
-The repository is called degen-llms. The name is tongue-in-cheek. There is no language model in it.
+A satirical casino resort you can play three ways: as a Python command-line game, in a browser terminal, and as a pixel-art role-playing game (RPG). It is a study in keeping dozens of small games consistent across three front ends, with fictional chips only. The repository is called degen-llms. The name is tongue-in-cheek, and there is no language model in it.
 
 ::: {.actions}
 [Open the terminal](https://exios66.github.io/degen-llms/){.btn .primary} [Walk the RPG](https://exios66.github.io/degen-llms/rpg/){.btn}
@@ -31,13 +31,13 @@ The repository is called degen-llms. The name is tongue-in-cheek. There is no la
 
 ::: {.stats}
 ::: {.stat}
-[3]{.stat-value} [surfaces on one wallet: Python CLI, browser terminal, pixel RPG]{.stat-label}
+[3]{.stat-value} [ways to play, sharing one save format: a Python command-line game, a browser terminal and a pixel RPG]{.stat-label}
 :::
 ::: {.stat}
-[419 + 18]{.stat-value} [pytest tests and Node smoke and regression scripts, all passing when re-run on 26 November 2026]{.stat-label}
+[419 + 18]{.stat-value} [automated checks: 419 Python tests and 18 Node scripts for the browser side, all passing when re-run on 26 November 2026]{.stat-label}
 :::
 ::: {.stat}
-[744]{.stat-value} [futures and options contracts, among 37 slot machines and 8 floors]{.stat-label}
+[744]{.stat-value} [make-believe futures and options contracts to trade, alongside 37 slot machines on 8 floors]{.stat-label}
 :::
 :::
 
@@ -53,7 +53,7 @@ Two things made it hard. The game has to run as a command-line program and in a 
 
 The Python package is the reference for the rules and needs only the standard library, Python 3.11 or later. The browser terminal is a hand-written port in vanilla JavaScript ES modules. It is not Python compiled to run in the browser. The two sides share a save format, not a live store.
 
-The pixel RPG follows one rule: it never rebuilds a game screen. Each screen is written once as a factory, `buildXRenderers(ctx)`, and both the terminal and the RPG overlay mount it. A feature added to the terminal shows up in the RPG with no RPG work. Four screens are the exception because they read better in the world: blackjack, hold'em, roulette and the House of Blues rhythm game.
+The pixel RPG follows one rule: it never rebuilds a game screen. Each screen is written once as a factory, `buildXRenderers(ctx)`, a function that builds the screen on request. Both the terminal and the RPG overlay mount it. A feature added to the terminal shows up in the RPG with no RPG work. Four screens are the exception because they read better in the world: blackjack, hold'em, roulette and the House of Blues rhythm game.
 
 ## What I built
 

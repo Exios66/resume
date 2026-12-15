@@ -134,7 +134,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <h1 class="page-title" id="the-mandalay-bay"><span translate="no">The Mandalay Bay</span></h1>
 <p><span class="kicker">Game systems &amp; simulation</span></p>
-<p>The repository is called degen-llms. The name is tongue-in-cheek. There is no language model in it.</p>
+<p>A satirical casino resort you can play three ways: as a Python command-line game, in a browser terminal, and as a pixel-art role-playing game (RPG). It is a study in keeping dozens of small games consistent across three front ends, with fictional chips only. The repository is called degen-llms. The name is tongue-in-cheek, and there is no language model in it.</p>
 <div class="actions">
 <p><a href="https://exios66.github.io/degen-llms/" class="btn primary">Open the terminal</a> <a href="https://exios66.github.io/degen-llms/rpg/" class="btn">Walk the RPG</a></p>
 </div>
@@ -144,13 +144,13 @@ ul.task-list li input[type="checkbox"] {
 <h2 id="at-a-glance">At a glance</h2>
 <div class="stats">
 <div class="stat">
-<p><span class="stat-value">3</span> <span class="stat-label">surfaces on one wallet: Python CLI, browser terminal, pixel RPG</span></p>
+<p><span class="stat-value">3</span> <span class="stat-label">ways to play, sharing one save format: a Python command-line game, a browser terminal and a pixel RPG</span></p>
 </div>
 <div class="stat">
-<p><span class="stat-value">419 + 18</span> <span class="stat-label">pytest tests and Node smoke and regression scripts, all passing when re-run on 26 November 2026</span></p>
+<p><span class="stat-value">419 + 18</span> <span class="stat-label">automated checks: 419 Python tests and 18 Node scripts for the browser side, all passing when re-run on 26 November 2026</span></p>
 </div>
 <div class="stat">
-<p><span class="stat-value">744</span> <span class="stat-label">futures and options contracts, among 37 slot machines and 8 floors</span></p>
+<p><span class="stat-value">744</span> <span class="stat-label">make-believe futures and options contracts to trade, alongside 37 slot machines on 8 floors</span></p>
 </div>
 </div>
 <h2 id="the-problem">The problem</h2>
@@ -159,7 +159,7 @@ ul.task-list li input[type="checkbox"] {
 <h2 id="approach">Approach</h2>
 <figure class="diagram" role="img" aria-labelledby="degen-cap" tabindex="0"><svg translate="no" viewbox="0 0 800 380" aria-hidden="true" focusable="false"><defs><marker id="degen-ah" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="8" markerheight="8" orient="auto"><path d="M0 0L10 5L0 10z"></path></marker></defs><rect class="d-box" x="16" y="30" width="200" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="116" y="60" text-anchor="middle" font-weight="600">Python CLI</text><text x="116" y="77" text-anchor="middle">mandalay_bay package</text><text x="116" y="94" text-anchor="middle">stdlib only</text><rect class="d-box" x="300" y="30" width="200" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="400" y="60" text-anchor="middle" font-weight="600">Browser terminal</text><text x="400" y="77" text-anchor="middle">app.js RENDERERS</text><text x="400" y="94" text-anchor="middle">vanilla ES modules</text><rect class="d-box" x="584" y="30" width="200" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="684" y="60" text-anchor="middle" font-weight="600">Phaser RPG /rpg/</text><text x="684" y="77" text-anchor="middle">TerminalHostOverlay</text><text x="684" y="94" text-anchor="middle">+ 4 bespoke screens</text><rect class="d-box d-accent" x="300" y="160" width="200" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="400" y="190" text-anchor="middle" font-weight="600">buildXRenderers(ctx)</text><text x="400" y="207" text-anchor="middle">shared UI factories</text><text x="400" y="224" text-anchor="middle">in docs/js/ui/</text><rect class="d-box" x="300" y="290" width="200" height="70" rx="8" fill="none" stroke="currentColor"></rect><text x="400" y="318" text-anchor="middle" font-weight="600">ChipWallet</text><text x="400" y="336" text-anchor="middle">one balance, 5 slots</text><path class="d-arrow" d="M400 160V116" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M500 202H684V116" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M400 244V288" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M116 114V325H298" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><text class="d-muted" x="130" y="196" font-size="13">same save schema,</text><text class="d-muted" x="130" y="213" font-size="13">separate port</text><text class="d-muted" x="130" y="230" font-size="13">of the rules</text><text class="d-accent" x="595" y="190" text-anchor="middle" font-size="12">same renderers</text></svg><figcaption id="degen-cap"><span class="scroll-hint" aria-hidden="true">Scroll sideways to see the whole diagram. </span><span translate="no">The Mandalay Bay</span> architecture: a Python CLI and a browser terminal each implement the rules; shared UI factories feed both the terminal and the Phaser RPG overlay; each surface reads and writes the same five-slot wallet schema, kept in the CLI's per-user directory or the browser's localStorage.</figcaption></figure>
 <p>The Python package is the reference for the rules and needs only the standard library, Python 3.11 or later. The browser terminal is a hand-written port in vanilla JavaScript ES modules. It is not Python compiled to run in the browser. The two sides share a save format, not a live store.</p>
-<p>The pixel RPG follows one rule: it never rebuilds a game screen. Each screen is written once as a factory, <code translate="no">buildXRenderers(ctx)</code>, and both the terminal and the RPG overlay mount it. A feature added to the terminal shows up in the RPG with no RPG work. Four screens are the exception because they read better in the world: blackjack, hold’em, roulette and the House of Blues rhythm game.</p>
+<p>The pixel RPG follows one rule: it never rebuilds a game screen. Each screen is written once as a factory, <code translate="no">buildXRenderers(ctx)</code>, a function that builds the screen on request. Both the terminal and the RPG overlay mount it. A feature added to the terminal shows up in the RPG with no RPG work. Four screens are the exception because they read better in the world: blackjack, hold’em, roulette and the House of Blues rhythm game.</p>
 <h2 id="what-i-built">What I built</h2>
 <ul>
 <li><strong>One wallet.</strong> A single chip wallet is the source of truth. There are five save slots. The CLI saves to a per-user directory and the browser saves to localStorage. The web save is version 8, and a test loads a version 8 web save with RPG state in the CLI.</li>

@@ -3,9 +3,10 @@
 Budgets are gzipped HTML bytes, measured with the same compression level as
 scripts/hillclimb/kpi.py. The shared stylesheet and script have their own
 budgets because every page pays for them. Headroom varies by type (see
-.10x/metrics.md): ordinary edits usually stay under budget, but the projects
-index and MapReduce case study are tight enough that a new figure or longer
-paragraph can fail the check.
+.10x/metrics.md). The projects index, case-study and technical-report budgets
+were raised on 15 December 2026 so pages can carry plain-language explanations
+(tests/python/test_case_study_narrative.py); the heaviest of each sits at 90%
+to 92% of its budget.
 
 Budgets and classification live in scripts/hillclimb/page_budgets.py so the
 experience KPI and this gate cannot drift. Recorded baselines are in

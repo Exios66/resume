@@ -21,23 +21,27 @@ resources:
 
 ![The TinyStories atlas and steering inspector for layer 4, neuron 803.](neuron-atlas/figures/steering-studio.jpg){.fig fig-alt="Neuron Atlas in a dark theme: a Three.js map of stacked model layers beside the inspector for layer 4 neuron 803. Its steering tab has a story prompt, a push-strength slider and random-direction controls. The inspector ranks this neuron first of 8,192 on the recorded theme score." width="100%" srcset="neuron-atlas/figures/steering-studio-720w.webp 720w, neuron-atlas/figures/steering-studio-1080w.webp 1080w, neuron-atlas/figures/steering-studio-1440w.webp 1440w, neuron-atlas/figures/steering-studio.jpg 2880w" sizes="(max-width: 720px) calc(100vw - 40px), 720px"}
 
-Push one neuron and watch the story change. Neuron Atlas maps a small language model's feed-forward neurons, lets you intervene in its computation, and compares the effect with random pushes of the same size. The goal is not just an interesting picture: it is a finding someone else can inspect and replay.
+Push one neuron and watch the story change. A language model is built from thousands of small units called neurons. Neuron Atlas maps the neurons of a small story-writing model, lets you turn one up while the model writes (steering), and compares the effect with random pushes of the same size. The goal is not just an interesting picture: it is a finding someone else can inspect and replay.
 
 ::: {.actions}
 [Open Neuron Atlas](https://exios66.github.io/LLM_Viz/){.btn .primary} [View the code](https://github.com/Exios66/LLM_Viz){.btn}
 :::
 
+## At a glance
+
 ::: {.stats}
 ::: {.stat}
-[8,192]{.stat-value} [TinyStories-8M neurons swept: 8 layers × 1,024 MLP neurons]{.stat-label}
+[8,192]{.stat-value} [neurons tested, every one in the TinyStories-8M model: 8 layers of 1,024 each]{.stat-label}
 :::
 ::: {.stat}
-[2,048]{.stat-value} [random-direction controls: 256 in each layer]{.stat-label}
+[2,048]{.stat-value} [random pushes used as controls, 256 in each layer, to show what a push does by chance]{.stat-label}
 :::
 ::: {.stat}
-[41]{.stat-value} [neurons beat every control in their layer on the original theme score]{.stat-label}
+[41]{.stat-value} [neurons, about 0.5%, scored higher on the story-theme test than every random control in their layer]{.stat-label}
 :::
 :::
+
+In short, a random push produced a story theme about as often as a push on a real neuron (78% against 75%), so a striking example proves little. Only 41 of 8,192 neurons beat every random control in their layer.
 
 ## The problem
 
@@ -47,8 +51,8 @@ The steering-first method builds on [neuron-explorer](https://github.com/lyramak
 
 ## What I built
 
-- **A live model runtime.** A GPT-Neo forward pass in TypeScript, with a KV cache and hooks for ablation, scaling, clamping and steering. TinyStories-8M inference runs in a Web Worker; using the site needs no inference server or GPU.
-- **A 3D atlas.** React and Three.js display the neurons by output direction or co-firing. An inspector shows activation contexts, measured steering effects and the logit lens. Search, keyboard navigation and deep links make a particular neuron shareable.
+- **A live model runtime.** The GPT-Neo model's computation, rewritten in TypeScript, with a cache for speed and hooks to switch a neuron off (ablation), scale it, clamp it or steer it. TinyStories-8M inference runs in a Web Worker; using the site needs no inference server or GPU.
+- **A 3D atlas.** React and Three.js display the neurons by output direction or co-firing. An inspector shows the text that activates a neuron, measured steering effects and the logit lens, a view of which words the neuron promotes. Search, keyboard navigation and deep links make a particular neuron shareable.
 - **An offline measurement pipeline.** Python builds the atlas, calibrates push strengths by layer, sweeps every TinyStories neuron and scores the text against matched random-direction controls. The browser replays recorded examples with the same prompt and push.
 - **Recorded model studies.** Qwen3.5-0.8B (86,016 neurons) and a Qwen2.5-0.5B bad-medical-advice fine-tune (116,736 neurons) can be explored as recorded data. These models do not run live in the browser.
 - **Verification and failure handling.** The repository checks the TypeScript runtime against PyTorch and includes browser tests for navigation, replay, accessibility, phone layouts, blocked storage and failed downloads. These are upstream checks, not a claim that I reran their full suite for this portfolio page.

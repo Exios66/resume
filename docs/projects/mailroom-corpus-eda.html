@@ -134,17 +134,17 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <h1 class="page-title" id="mailroom-corpus-eda"><span translate="no">Mailroom-Corpus-EDA</span></h1>
 <p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Data engineering</span><span class="seg"> <span class="sep">·</span> dataset build, audit &amp; publishing</span></span></span></span></p>
-<p>The mailroom projects all depend on one dataset. This repository is how I built it from public sources, cleaned it, checked it, and published it without letting the labels leak.</p>
+<p>My document-sorting (mailroom) projects all depend on one dataset of 3,302 business documents. This repository is how I built it from public sources, cleaned it, checked it and published it. The correct answers (labels) are stored apart from the text, so a model being tested cannot read them.</p>
 <div class="actions">
 <p><a href="https://github.com/Exios66/Mailroom-Corpus-EDA" class="btn primary">View the code</a> <a href="https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset" class="btn">Dataset on Hugging Face</a></p>
 </div>
 <h2 id="at-a-glance">At a glance</h2>
 <div class="stats">
 <div class="stat">
-<p><span class="stat-value">3,302</span> <span class="stat-label">documents in 5 classes and 55 strata, from CUAD, MAUD, SEC EDGAR, Enron email and four insurance sources</span></p>
+<p><span class="stat-value">3,302</span> <span class="stat-label">documents in 5 classes and 55 strata (a stratum is one subclass within a class, such as memo within correspondence), from CUAD, MAUD, SEC EDGAR, Enron email and four insurance sources</span></p>
 </div>
 <div class="stat">
-<p><span class="stat-value">13,753 of 13,753</span> <span class="stat-label">contract clause annotations whose character offsets match the document text exactly</span></p>
+<p><span class="stat-value">13,753 of 13,753</span> <span class="stat-label">contract clause annotations that point to exactly the right characters in the document text</span></p>
 </div>
 <div class="stat">
 <p><span class="stat-value">7</span> <span class="stat-label">pipeline phases, from download to a correspondence-intent audit, rerun with one command</span></p>

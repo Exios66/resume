@@ -19,7 +19,7 @@ image-alt: "Psychometric Digital Twin project motif"
 
 [Version 1.0.1]{.tag .status} [PSYCH 755 · Summer 2026]{.tag}
 
-Final project for PSYCH 755 at UW–Madison, taught by Dr. Adam Ross Nelson (Summer 2026).
+Can a language model stand in for a real survey respondent? I gave LLMs a description of each of 241 people and asked them to predict that person's scores on a standard questionnaire about anxiety when communicating. Then I compared them with simple statistical models. This was my final project for PSYCH 755 at UW–Madison, taught by Dr. Adam Ross Nelson (Summer 2026).
 
 ## At a glance
 
@@ -28,14 +28,14 @@ Final project for PSYCH 755 at UW–Madison, taught by Dr. Adam Ross Nelson (Sum
 [241]{.stat-value} [survey respondents analysed, from 252 matched Prolific and Qualtrics records]{.stat-label}
 :::
 ::: {.stat}
-[5.02 vs 4.49]{.stat-value} [group-score error in points on the 6–30 scale: best LLM persona (pooled over tiers) vs best classical model (at the transit tier)]{.stat-label}
+[5.02 vs 4.49]{.stat-value} [average error, in points on a 6–30 scale, when predicting a person's group-discussion score: best LLM persona against best classical model. Lower is better]{.stat-label}
 :::
 ::: {.stat}
-[0.53 vs 0.72]{.stat-value} [AUC for telling low from high group apprehension at the transit tier: best persona run vs random forest]{.stat-label}
+[0.53 vs 0.72]{.stat-value} [AUC for telling respondents with low group-discussion apprehension from those with high: best LLM persona against a random forest. 0.5 is a coin flip and 1 is perfect]{.stat-label}
 :::
 :::
 
-In short, the LLM personas did not beat simple models. Most were worse than guessing the average respondent.
+In short, the LLM personas did not beat simple models. Most were worse than guessing the average respondent. The LLM figure in the second card is pooled over all prompt tiers, and the classical figures are at the transit tier, both explained below.
 
 ## The problem
 
@@ -47,7 +47,7 @@ The scale is the PRCA-24, a self-report measure of communication apprehension (C
 
 {{< include ../partials/diagrams/_psych-twin.qmd >}}
 
-The survey was collected through Prolific and Qualtrics for the course. After matching and dropping respondents with incomplete scale items, 241 were left. For each one I built prompts in cumulative tiers: demographics, then employment, then survey location, then transit and ride-share habits, then (for the LLMs only) two open-text answers.
+The survey was collected through Prolific and Qualtrics for the course. After matching and dropping respondents with incomplete scale items, 241 were left. For each one I built prompts in cumulative tiers, each adding more about the person: demographics, then employment, then survey location, then transit and ride-share habits, then (for the LLMs only) two open-text answers.
 
 I ran open-weight models on a GPU with vLLM: Llama 3.1 8B Instruct, Llama 3.2 3B Instruct, DeepSeek-R1-Distill-Llama-8B and Llama 3.3 70B Instruct (AWQ). The Llama 3.2 3B base model could not follow the output format and is left out of the scores. I compared them with seven classical models on the same tiers: Ridge, Elastic Net, k-NN, random forest, histogram gradient boosting, XGBoost and a small neural net, all with 5-fold cross-validation.
 
@@ -56,12 +56,12 @@ I ran open-weight models on a GPU with vLLM: Llama 3.1 8B Instruct, Llama 3.2 3B
 - **A cleaning and scoring pipeline.** It joins the two survey exports, scores the scale and checks every tier against the same targets.
 - **Tiered persona prompts and batch inference.** Three prompt versions, from five to eight tiers, run on a GPU host.
 - **A shared evaluation.** Error in points, exact match, low/moderate/high band accuracy, F1 and AUC, computed the same way for LLMs and classical models.
-- **Explanation and bias checks.** SHAP on the models and on a surrogate fit to the LLM's outputs, plus error by employment, sex, student status and age.
+- **Explanation and bias checks.** SHAP, a method that scores how much each input moves a prediction, on the models and on a surrogate fit to the LLM's outputs, plus error by employment, sex, student status and age.
 - **Secondary studies on public-transit use.** These use random forests only, with no LLM.
 
 ## Results
 
-The classical floor is low but not far below a constant guess. Ridge reaches 4.49 points of group error at the transit tier. The pooled LLM errors run from 5.02 (DeepSeek, second prompt version) to 6.02 (Llama 3.3 70B). By my own calculation from the cohort table, always predicting the cohort mean gives 4.93, so the LLM personas did not beat that.
+The classical floor is low but not far below a constant guess. Error here is the mean absolute error (MAE): the average distance, in points, between predicted and actual scores. Ridge reaches 4.49 points of group error at the transit tier. The pooled LLM errors run from 5.02 (DeepSeek, second prompt version) to 6.02 (Llama 3.3 70B). By my own calculation from the cohort table, always predicting the cohort mean gives 4.93, so the LLM personas did not beat that.
 
 Group-score error at each tier for the random forest and the best persona run, DeepSeek version 2. The line is the 4.93-point error of always guessing the cohort mean. Pooled across tiers DeepSeek's 5.02 does not beat it; at the location tier alone it comes in just under, at 4.89.
 

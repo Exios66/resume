@@ -19,19 +19,19 @@ image-alt: "MORNINGSTAR project motif"
 
 [Version 0.0.4]{.tag .status}
 
-The repository is called LLM_Personas. MORNINGSTAR is the name of the court inside it.
+A framework that makes a language model argue before it decides. An engineering decision is run as a courtroom hearing: personas with fixed roles debate, vote by fixed rules and issue a written ruling that records the risk and any dissent. It is a design exploration, and I have not tested whether it gives better decisions than a plain prompt. The repository is called LLM_Personas, and MORNINGSTAR is the name of the court inside it.
 
 ## At a glance
 
 ::: {.stats}
 ::: {.stat}
-[5]{.stat-value} [voting personas, plus a judge who breaks ties and a scribe who records]{.stat-label}
+[5]{.stat-value} [voting personas (characters the model plays), plus a judge who breaks ties and a scribe who records]{.stat-label}
 :::
 ::: {.stat}
-[27]{.stat-value} [expert domains (25 can also be seated as specialists; 2 are advisory only)]{.stat-label}
+[27]{.stat-value} [expert domains the court can call on (25 can also be seated as voting specialists; 2 are advisory only)]{.stat-label}
 :::
 ::: {.stat}
-[90]{.stat-value} [pytest tests for the Python layer, all passing when I ran them at commit b731f9b]{.stat-label}
+[90]{.stat-value} [automated tests for the Python layer, all passing when I ran them at commit b731f9b]{.stat-label}
 :::
 :::
 
@@ -45,7 +45,7 @@ MORNINGSTAR is my attempt. A decision about architecture, implementation or debu
 
 {{< include ../partials/diagrams/_llm-personas.qmd >}}
 
-A matter is first rated for feasibility, from F0 to F5. F3 and above must be deliberated. F4 requires a transcript and F5 a full record. The court has a judge who votes only to break a tie, five voting personas (Architect, Engineer, Debugger, Prophet and Counsel), a scribe who records and does not vote, and a non-voting consultant persona. Witnesses can be called in with zero votes. For F3 and above the judge may seat specialists with one vote each.
+A matter is first rated on a feasibility scale from F0 to F5, where a higher tier calls for more process. F3 and above must be deliberated. F4 requires a transcript and F5 a full record. The court has a judge who votes only to break a tie, five voting personas (Architect, Engineer, Debugger, Prophet and Counsel), a scribe who records and does not vote, and a non-voting consultant persona. Witnesses can be called in with zero votes. For F3 and above the judge may seat specialists with one vote each.
 
 Each persona argues in turn. Votes are cast in a fixed order, a vote of yes counts +1 and no counts -1, and a motion passes if yes votes exceed no votes. The ruling has five parts: Decision, Vote, Rationale, Risk and Dissent.
 
@@ -56,10 +56,10 @@ Each persona argues in turn. Votes are cast in a fixed order, a vote of yes coun
 ## What I built
 
 - **Personas as files.** Most of the repository, about 54,000 lines, is markdown: personas, rules, checklists and templates. About 5,700 lines are Python.
-- **Two ways to use it.** Five Cursor agent definitions in `.cursor/agents/` (four are also under `agents/`), driven by commands such as `/morningstar`, `/summon <domain>-expert` and `/seat <domain>-specialist`. Or a command-line runner that works with Ollama, LM Studio or OpenRouter.
+- **Two ways to use it.** Five agent definitions for the Cursor code editor in `.cursor/agents/` (four are also under `agents/`), driven by commands such as `/morningstar`, `/summon <domain>-expert` and `/seat <domain>-specialist`. Or a command-line runner that works with Ollama, LM Studio or OpenRouter.
 - **Four proceeding types.** Standard, expedited, special-interest hearing (findings only, no vote) and contempt hearing.
 - **A record.** Case IDs look like `2026-DEL-005-001` (year, category, case number, deliberation number), with the next number kept in a registry file. Session state is a markdown file checked against a written schema.
-- **An executive layer, not wired in.** A library with tests: a hash-chained, append-only log of rulings, HMAC proofs for overrides, a watchdog that checks actions against approvals, and a small file-based quorum vote. The runner does not call it yet, so its transcripts are not written to the hash-chained log.
+- **An executive layer, not wired in.** A library with tests: a hash-chained, append-only log of rulings, HMAC proofs for overrides, a watchdog that checks actions against approvals, and a small file-based quorum vote. In a hash chain each entry carries a fingerprint of the one before it, so an edit shows. The runner does not call the library yet, so its transcripts are not written to that log.
 - **Context controls.** The prompt assembler has nine include toggles, and the runner caps the response length, so a small local model can still take part.
 - **A browser UI and a proxy.** `index.html` is a live UI. `backend/server.js` is an Express proxy that keeps the API key on the server.
 
