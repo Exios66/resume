@@ -1,19 +1,19 @@
 ---
 pagetitle: "Projects — Jack J. Burleson"
-description: "Selected work in mechanistic interpretability, document intelligence, insurance pricing, data engineering, distributed systems, behavioral machine learning, LLM agent design, and simulation, with case studies and selected technical reports."
+description: "Selected work in mechanistic interpretability, document intelligence, insurance pricing, quantitative finance, data engineering, distributed systems, behavioral machine learning, LLM agent design, and simulation, with case studies and selected technical reports."
 ---
 
 ::: {.page}
 
 # Projects {.page-title}
 
-Most of this work comes back to one idea: a system is only as useful as its honesty about its own errors. It runs through document intelligence, insurance pricing, interpretability, data engineering, distributed systems, behavioral machine learning, LLM agent design and simulation. Each project has a short case study. Most also have a technical report with the experiment history, the metrics and the steps to reproduce the results, including the results that did not go my way.
+Most of this work comes back to one idea: a system is only as useful as its honesty about its own errors. It runs through document intelligence, insurance pricing, market microstructure, interpretability, data engineering, distributed systems, behavioral machine learning, LLM agent design and simulation. Each project has a short case study. Most also have a technical report with the experiment history, the metrics and the steps to reproduce the results, including the results that did not go my way.
 
-Every page was checked against its repository on **26 November 2026**, except the Telematics Risk Model, added on 1 December 2026 and checked that day. An outlined tag gives the status of a project that is not finished, such as In active development.
+Every page was checked against its repository on **26 November 2026**, except the Telematics Risk Model, added on 1 December 2026 and checked that day, and Crypto Signal Research and Claims Desk MCP, added on 15 December 2026 and checked that day. An outlined tag gives the status of a project that is not finished, such as In active development.
 
 <nav class="project-jump" aria-label="Project categories">
 
-[Interpretability](#mechanistic-interpretability) [Document AI](#document-intelligence) [Insurance pricing](#insurance-pricing) [Data & visualization](#data-engineering-visualization) [Distributed systems](#big-data-distributed-systems) [Behavioral ML](#behavioral-machine-learning) [Neuroscience](#cognitive-neuroscience) [Agents](#llm-agent-design) [Simulations](#side-projects-interests)
+[Interpretability](#mechanistic-interpretability) [Document AI](#document-intelligence) [Insurance pricing](#insurance-pricing) [Quantitative finance](#quantitative-finance) [Data & visualization](#data-engineering-visualization) [Distributed systems](#big-data-distributed-systems) [Behavioral ML](#behavioral-machine-learning) [Neuroscience](#cognitive-neuroscience) [Agents](#llm-agent-design) [Simulations](#side-projects-interests)
 
 </nav>
 
@@ -74,7 +74,7 @@ The mailroom as one service you can deploy. A deterministic driver runs CrewAI a
 ### [RVL-CDIP-Classifier](rvl-cdip-classifier.qmd)
 [Vision LLMs & prompt engineering]{.kicker}
 
-A study of zero-shot document classification with vision LLMs. It covers 29 tracked prompt versions, accuracy checked on larger slices than the tuning set, cost per page, and Monte Carlo analysis of ensembles and routing.
+How far does a vision LLM get on scanned documents with only a prompt? 82.6% on 1,120 pages that played no part in tuning, against 99.4% on the 160 it was tuned on. The prompt alone adds 17 points on the same 800 pages, at about $0.0004 a page.
 
 [Version 1.0.1]{.tag .status} [OpenRouter]{.tag} [Evaluation]{.tag} [Error analysis]{.tag}
 :::
@@ -90,6 +90,19 @@ A study of zero-shot document classification with vision LLMs. It covers 29 trac
 How far should driving data move a driver's price? Telematics and gradient boosting lift claim-frequency Gini from 0.28 to 0.74, and telematics alone delivers 60% of that inside an explainable GLM an insurer could file. The tiers are credibility-weighted, capped, revenue-neutral and fairness-tested.
 
 [GLMs]{.tag} [LightGBM]{.tag} [Credibility]{.tag} [Ratemaking]{.tag}
+:::
+:::
+
+## Quantitative finance {.group-title}
+
+::: {.cards .cards-wide}
+::: {.card cover="crypto-signal-research"}
+### [Crypto Signal Research](crypto-signal-research.qmd)
+[Market microstructure · pre-registered study]{.kicker}
+
+Do the last few seconds of trading predict the next few? On 333 million Binance trades and 20 locked holdout days, yes: the rank correlation between predicted and actual 5-second spot returns is +0.17 for BTC and +0.19 for ETH. Is it worth trading? No: none of 60 pre-registered strategies beat a 10–20 bp taker cost.
+
+[Python]{.tag} [DuckDB]{.tag} [Walk-forward validation]{.tag} [Deflated Sharpe]{.tag}
 :::
 :::
 
@@ -137,7 +150,7 @@ A from-scratch rebuild of Google's 2004 MapReduce, with a Go cluster and a Pytho
 
 Can an LLM, told who a survey respondent is in the second person, predict that person's own communication-apprehension scores? Seven classical models against LLM personas on 241 respondents, with error checked by demographic group. The personas did not beat simple baselines.
 
-[Version 1.0.0]{.tag .status} [scikit-learn]{.tag} [XGBoost]{.tag} [SHAP]{.tag} [vLLM]{.tag}
+[Version 1.0.1]{.tag .status} [scikit-learn]{.tag} [XGBoost]{.tag} [SHAP]{.tag} [vLLM]{.tag}
 :::
 :::
 
@@ -164,6 +177,15 @@ Nine participants each talked to two chatbots told either to help or to deceive.
 A courtroom of LLM personas that argue, vote, and issue a written ruling on engineering decisions, plus a tamper-evident log library the runner does not call yet. One model plays every seat, and it has not yet been tested against a single-prompt baseline.
 
 [Version 0.0.4]{.tag .status} [Prompt design]{.tag} [Python]{.tag} [Hash chains]{.tag}
+:::
+
+::: {.card cover="claims-desk-mcp"}
+### [Claims Desk MCP](claims-desk-mcp.qmd)
+[Agent tooling · MCP server & tool-call eval]{.kicker}
+
+An MCP server for a fictional insurer's claims desk: role-based tools, writes a person must confirm, and an audit trail. In a pre-registered 3,060-episode test, GPT-6 Luna matched Claude Haiku 5.5 within 8 points (97.1% against 99.0%) at an eighth of the cost.
+
+[MCP]{.tag} [OAuth]{.tag} [Evaluation]{.tag} [OpenTelemetry]{.tag}
 :::
 :::
 

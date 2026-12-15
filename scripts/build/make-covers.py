@@ -5,7 +5,7 @@ Run from the repository root: python3 scripts/build/make-covers.py
 Each motif pictures a project's subject. None of them plots data. They draw with shared classes
 (cv-*) that styles.css colours from the theme, so they carry no colours and no ids.
 
-House style, so the fifteen read as one set:
+House style, so the seventeen read as one set:
 - canvas 320 x 120, content inside a 20 px margin (the two full-bleed scenes excepted);
 - one stroke weight; pages have radius 4, pills radius 7, nodes are a 9 px ring with a 3.5 px core;
 - cards, pages and pills cast a soft offset shade; each motif has one focal element with a glow,
@@ -524,12 +524,55 @@ def telematics_risk():
     return out
 
 
+def crypto_signal_research():
+    # two price traces a second apart: the futures line moves first and spot follows it (futures lead
+    # spot); on the right, the gross edge per trade, a short bar, stops well under the dashed line of
+    # the round-trip cost it would have to clear
+    def price(x):
+        return 62 - 16 * math.sin((x - 24) / 22) - 7 * math.sin((x - 24) / 9 + 0.6) + (x - 24) * 0.05
+
+    xs = list(range(24, 191, 6))
+    out = path("cv-line cv-faint", "M24 104 H190")
+    out += path("cv-line", smooth([(x, price(x - 9) + 3) for x in xs if x >= 33]))
+    out += path("cv-accent", smooth([(x, price(x)) for x in xs]))
+    for x in (78, 142):
+        out += path("cv-line cv-dash", f"M{x} {n(price(x))} L{x + 9} {n(price(x) + 3)}")
+        out += circle("cv-dot", x, price(x), 2.6)
+    out += node(190, price(190))
+    cost, foot = 30, 98
+    out += glow(234, 84, 26)
+    out += shaded(254, cost, 22, foot - cost, 4)
+    out += path("cv-line cv-dash", f"M208 {cost} H300")
+    out += life("grow", rect("cv-shade", 225, 75, 18, foot - 72, 4) + rect("cv-fill cv-pop", 222, 72, 18, foot - 72, 4))
+    return out
+
+
+def claims_desk_mcp():
+    # an agent node calls a column of tools through the server; the write it asks for waits on a claim
+    # file until a person confirms it (the focal tick), and the record keeps an audit trail
+    out = glow(42, 60, 24) + node(42, 60, 11, 4.5)
+    tools = (26, 46, 66, 86)
+    for k, y in enumerate(tools):
+        out += path("cv-accent" if k < 3 else "cv-accent cv-dash", f"M53 60 C70 60 70 {y + 8} 86 {y + 8}")
+        out += pill(88, y, 56, 16, 0.5 if k else 0.7, "cv-dot" if k < 3 else "cv-dotsoft")
+    out += path("cv-accent", "M146 94 C170 94 170 60 190 60")
+    out += shaded(194, 24, 52, 72, 4)
+    out += path("cv-line", "M203 36 h34 M203 45 h34 M203 54 h22 M203 72 h30 M203 81 h18")
+    for y in (36, 54, 72, 90):
+        out += circle("cv-dotsoft", 290, y, 2.2)
+    out += path("cv-line cv-faint", "M290 36 V90")
+    out += path("cv-accent cv-dash", "M248 60 H268")
+    tick = circle("cv-fill cv-pop", 276, 60, 9) + path("cv-cut", "M271.5 60.5 L275 64 L281 56.5")
+    return out + life("pulse", tick)
+
+
 MOTIFS = {
     "wave-laboratory": wave_laboratory, "neuron-atlas": neuron_atlas, "digital-mailroom": digital_mailroom,
     "mailroom-ml": mailroom_ml, "mailroom-reloaded": mailroom_reloaded, "rvl-cdip-classifier": rvl_cdip_classifier,
     "mailroom-corpus-eda": mailroom_corpus_eda, "aeroglobe": aeroglobe, "mapreduce-reloaded": mapreduce_reloaded,
     "psychometric-digital-twin": psychometric_digital_twin, "natd": natd, "llm-personas": llm_personas,
     "langtons-ant": langtons_ant, "degen-llms": degen_llms, "telematics-risk": telematics_risk,
+    "crypto-signal-research": crypto_signal_research, "claims-desk-mcp": claims_desk_mcp,
 }
 
 if __name__ == "__main__":

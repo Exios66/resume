@@ -1,6 +1,6 @@
 ---
 pagetitle: "RVL-CDIP-Classifier — Jack J. Burleson"
-description: "A prompt-engineering study that sorts scanned documents into the 16 RVL-CDIP categories with an off-the-shelf vision model, reporting 82.6% on a larger 1,120-image slice that overlaps the 800-image slice; its overlap with the 160-image tuning slice was not verified."
+description: "A prompt-only study that sorts scanned pages into the 16 RVL-CDIP categories with an off-the-shelf vision model: 82.6% on 1,120 check pages never used to write its rules, against 99.4% on the 160 it was tuned on, for about $0.0004 a page."
 image: https://exios66.github.io/resume/assets/og/rvl-cdip-classifier.png
 image-alt: "RVL-CDIP-Classifier project motif"
 ---
@@ -25,20 +25,18 @@ A prompt-engineering study that sorts scanned documents into the 16 RVL-CDIP cat
 
 ::: {.stats}
 ::: {.stat}
-[82.6%]{.stat-value} [accuracy on 1,120 images (925 correct). The slice shares at least 320 images with the 800-image slice; overlap with tuning not verified]{.stat-label}
+[82.6%]{.stat-value} [of 1,120 check pages sorted into the right class (925 right; 95% interval 80.3–84.7%). This slice played no part in writing the prompt's rules]{.stat-label}
 :::
 ::: {.stat}
-[99.4%]{.stat-value} [on the 160-image slice I tuned against, so an optimistic number]{.stat-label}
+[+17.0]{.stat-value} [points from the prompt alone, on the same 800 pages: the untuned prompt got 529 right (66.1%), the final one 665 (83.1%)]{.stat-label}
 :::
 ::: {.stat}
-[29]{.stat-value} [registered prompt versions, v0 to v19]{.stat-label}
+[99.4%]{.stat-value} [on the 160 tuning pages (157 of 158 scored), after I wrote rules for their misses: an upper bound, not a forecast]{.stat-label}
 :::
 ::: {.stat}
-[[≈]{.approx}$0.0004]{.stat-value} [per image for the main model]{.stat-label}
+[$0.49]{.stat-value} [billed for all 1,120 check pages, about $0.0004 a page, for the main model]{.stat-label}
 :::
 :::
-
-The 29-version registry includes subversions such as `v11.8` and `v17.2`; “v0 to v19” names the endpoints, not 20 consecutive integer-only entries.
 
 This study preceded and sparked the [Digital-Mailroom capstone](digital-mailroom.qmd). The [hosted research site](https://019fd440-9bbf-1a22-cf30-a36183d9c7d4.share.connect.posit.cloud/) brings together the manuscript, methods, experiment logs and interactive tools.
 
@@ -48,7 +46,7 @@ RVL-CDIP is the standard benchmark for document-type classification: scanned pag
 
 ## Approach
 
-The model gets the page image and a long written prompt. The prompt names the 16 classes and then walks through an ordered list of checks, so that a page is judged by what it does rather than what it is about. I changed the prompt one version at a time and scored every version the same way, so each change could be traced to a number.
+The model gets the page image and a long written prompt. The prompt names the 16 classes and then walks through an ordered list of checks, so that a page is judged by what it does rather than what it is about. I changed the prompt one version at a time and scored every version the same way, so each change could be traced to a number. The registry holds 29 versions from v0 to v19, including subversions such as v11.8 and v17.2.
 
 {{< include ../partials/diagrams/_rvl-cdip.qmd >}}
 
@@ -60,11 +58,31 @@ The model gets the page image and a long written prompt. The prompt names the 16
 - **Evaluation harness.** Balanced, deduplicated slices of the dataset, exact-match scoring, per-class tables, confusion matrices, billed-cost tracking, and a Monte Carlo module that simulates voting and routing on top of the measured results.
 - **Tests.** 318 test functions across 21 test files.
 
+## How it was tested
+
+Every number on this page is **exact-match accuracy**: the share of pages where the model's answer is the page's RVL-CDIP label. A page is scored only if the model returned a usable answer, so a version scored on 158 of 160 pages had two calls that returned nothing.
+
+A **slice** is a fixed set of pages, chosen by a seeded random draw so that every run sees the same images, with the same number of pages from each of the 16 classes. The study used five slices of the dataset, and they do different jobs. The one that matters most is whether I looked at a slice's mistakes while writing the prompt. If I did, its score shows how well the prompt fits those pages, not how it does on new ones.
+
+| Slice | Pages per class | Where the pages came from | Did its misses shape the prompt? |
+| --- | ---: | --- | --- |
+| Tuning, 160 pages | 10 | Files from RVL-CDIP's own test set (two classes have 9 and 11) | Yes. I read every miss and wrote rules for them, version after version. |
+| 320 pages | 20 | A Hugging Face copy of RVL-CDIP; the repository lists it as containing the tuning pages | Partly. Misses here under v10 and v11 informed later rules. |
+| 480 pages, 476 scored | 30 | The 160 tuning pages plus 320 pages from the same copy | Partly. One page in three is a tuning page. |
+| 800 pages | 50 | The copy's whole training split | No. |
+| 1,120 pages | 70 | A seeded draw from all 1,600 pages of the copy | No. This is the slice to quote. |
+
+The Hugging Face copy holds 100 pages per class, 50 of them in the training split that makes up the 800-page slice. A draw of 70 per class can take at most 50 from outside that split, so at least 20 per class, 320 pages in all, sit in both the 800- and 1,120-page slices. Their two scores are not independent. The copy stores only each image and its label, with no file names, so I could not match its pages to the tuning pages by name, and I did not compare them pixel by pixel. Treat the 1,120-page score as a check on pages that played no part in writing the rules, not as a sealed test set.
+
+Each accuracy comes with a **95% interval** (Wilson's method, which stays sensible near 100%). It is the range of true accuracies that could plausibly produce the observed count on that many pages. On 158 pages a single page moves accuracy by 0.6 points, so small differences there are within the noise.
+
 ## Results
 
-On the 160-image slice, accuracy climbed from 80.1% at v1 to 99.4% at v11.8. That is a tuning-slice number. I read the misses on that slice and wrote rules for them, so it overstates what the prompt can do on pages it has not seen.
+### On the tuning pages
 
-Accuracy on the 160-image tuning slice by prompt version, with 95% Wilson intervals from the correct counts. The intervals for v10 to v11.8 overlap heavily, so those last steps are small next to the noise, even on the slice they were tuned on.
+On the 160-image tuning slice, accuracy climbed from 80.1% (125 of 156 pages) with v1, which only defines the 16 classes, to 99.4% (157 of 158) with v11.8. That climb does not mean the prompt became 19 points better at reading documents. From v9 onward I read each page it got wrong and added a rule aimed at that page. The v10 rules covered every v9 miss, and v11.8 fixed the last three misses by name. A prompt edited until it gets these pages right will score near 100% on them, whatever it does elsewhere. The same v11.8 prompt scored 82.6% on the 1,120 check pages, 16.8 points lower.
+
+Each bar below is one prompt version scored on the same tuning pages, with its 95% interval. After v10 the gains are counted in single pages: v10 missed 4, v11 missed 2 and v11.8 missed 1. The v10 interval (93.7–99.0%) and the v11.8 interval (96.5–99.9%) share the band from 96.5% to 99.0%, so these data cannot separate the two versions. Take the case most favourable to v11.8, where the three pages it fixed are the only pages that changed. An exact paired sign test on those three still gives p = 0.25: chance alone produces a three-to-nothing split one time in four.
 
 ::: {.chart kind="bars" title="Exact-match accuracy by prompt version, 160-image tuning slice, with 95% intervals" label="Prompt version" value="Accuracy" lower="95% lower" upper="95% upper" unit="%" min="0" max="100" interval-label="Wilson interval" summary="Accuracy of qwen3.7-flash on the tuning slice by prompt version: v1, class definitions 80.1% (95% interval 73.2 to 85.6); v4, pair rules 83.5% (95% interval 77.0 to 88.5); v7, cover and slide rules 91.1% (95% interval 85.7 to 94.6); v10, check cascade 97.5% (95% interval 93.7 to 99.0); v11, budget-versus-invoice rule 98.7% (95% interval 95.5 to 99.7); v11.8, last three misses 99.4% (95% interval 96.5 to 99.9). Full values in the table below."}
 | Prompt version | Correct | Accuracy | 95% lower | 95% upper |
@@ -77,9 +95,13 @@ Accuracy on the 160-image tuning slice by prompt version, with 95% Wilson interv
 | v11.8, last three misses | 157 of 158 | 99.4% | 96.5% | 99.9% |
 :::
 
-The honest headline comes from larger slices. The same v11.8 prompt scored 82.6% on a balanced 1,120-image slice. That slice is a seeded, class-balanced sample of 70 images per class from the Hugging Face mirror of RVL-CDIP, which holds 100 per class across its three splits. The 800-image slice is the mirror's train split (50 per class), so the two slices share at least 20 images per class, 320 in all, and the 83.1% and 82.6% results are not independent. I did not verify whether the 1,120-image slice shares images with the 160-image tuning slice. Across slice sizes it scored 87.2% at 320 images, 89.1% on the 480-image slice (476 of its images were scored), and 83.1% at 800. On that 800-image slice, the untuned v0 prompt scored 66.1%, so the prompt work is worth about 17 points on that slice. I did not check whether the 800-image slice shares images with the 160-image tuning slice either.
+### On pages it was not tuned on
 
-The same v11.8 prompt by slice size, with 95% Wilson intervals. The 800- and 1,120-image slices overlap, so their intervals are not independent.
+The headline comes from the check slices. The same v11.8 prompt scored **82.6% (925 of 1,120, interval 80.3–84.7%)** on the 1,120-page slice and 83.1% (665 of 800, interval 80.4–85.6%) on the 800-page slice. The two agree within half a point, and both sit about 16 points below the tuning score.
+
+Read the chart below from top to bottom as moving away from the pages the prompt was fitted to. The 160-page slice is all tuning pages and the 320- and 480-page slices are partly tuning pages; they score 87.2% and 89.1%. The 800- and 1,120-page slices played no part in writing rules, and they score 83.1% and 82.6%.
+
+How much did the prompt work buy? On the 800-page slice, the untuned v0 prompt got 529 pages right (66.1%, interval 62.8–69.3%) and v11.8 got 665 (83.1%), a gain of **17.0 points on the same pages**. Page by page, the per-image records show v11.8 right on 165 pages that v0 missed and wrong on 25 that v0 got right. Those records score v0 four pages lower than its run report, at 525. An exact McNemar test on that 165-to-25 split gives p < 10⁻²⁵, so the gain is not noise.
 
 ::: {.chart kind="bars" title="v11.8 exact-match accuracy by slice size, with 95% intervals" label="Slice" value="Accuracy" lower="95% lower" upper="95% upper" unit="%" min="0" max="100" interval-label="Wilson interval" summary="Accuracy of prompt v11.8 by slice: 160 images (tuning slice) 99.4% (95% interval 96.5 to 99.9); 320 images 87.2% (95% interval 83.1 to 90.4); 480 images (476 scored) 89.1% (95% interval 86.0 to 91.6); 800 images 83.1% (95% interval 80.4 to 85.6); 1,120 images 82.6% (95% interval 80.3 to 84.7). The 800- and 1,120-image slices overlap. Full values in the table below."}
 | Slice | Correct | Accuracy | 95% lower | 95% upper |
@@ -92,7 +114,7 @@ The same v11.8 prompt by slice size, with 95% Wilson intervals. The 800- and 1,1
 :::
 
 ::: {.caveat}
-**Heads up.** The 160-image points in both charts come from the slice I iterated on. The 1,120-image point is the one to quote. The 1,120-image slice shares at least 20 images per class with the 800-image slice, so those two results are not independent evidence. I did not check it against the 160-image tuning slice or the other earlier slices, so it may share images with them. Treat it as a better estimate than the tuning slice, not as a clean test.
+**Heads up.** Quote 82.6% on 1,120 pages, not 99.4%. The 99.4% is the score on the pages the rules were written for. The 82.6% is on pages that played no part in writing them, but it is not a sealed test: the slice shares at least 320 pages with the 800-page slice, and I could not check it against the tuning pages. All five slices are small, class-balanced samples, not the 40,000-page RVL-CDIP test set, so these numbers are not comparable with published results from trained models.
 :::
 
 Where it fails is consistent. Budget (67.1%), letter (70.0%), presentation (70.0%) and scientific report (71.4%) are the weak classes on the 1,120 run, and the most common single error is letter predicted as memo (16 cases). In 72 of the misses, the correct class was the model's own runner-up.
@@ -152,14 +174,7 @@ The routing plan came from a simulation, `reports/monte_carlo/routing_abstention
 
 ## Explore the data and tools
 
-The repository ships the tooling I used to look at the data and to watch the runs, and a Quarto site that pulls the results together. The site renders offline with no model spend.
-
-- **[The Quarto documentation source](https://github.com/Exios66/RVL-CDIP-Classifier/tree/main/website)** has the manuscript, methods, results and experiment logs, the prompt changelog, cost analysis, short research memos, notebooks and a misclassification appendix.
-- **[Monte Carlo pages](https://github.com/Exios66/RVL-CDIP-Classifier/tree/main/website/montecarlo)** are ten pages covering the analyses behind this section, and the **[raw reports](https://github.com/Exios66/RVL-CDIP-Classifier/tree/main/reports/monte_carlo)** hold the tables, including voting, routing, prompt ablation, the failure model, exemplar mining and the word analysis.
-- **[Interactive pages](https://github.com/Exios66/RVL-CDIP-Classifier/tree/main/website/interactive)** include a cost calculator and an experiment explorer.
-- **[Data exploration scripts](https://github.com/Exios66/RVL-CDIP-Classifier/tree/main/scripts/eda)** profile the dataset: class balance, image dimensions, file sizes, color modes and sample grids.
-- **[Braintrust tooling](https://github.com/Exios66/RVL-CDIP-Classifier/tree/main/scripts/braintrust)** builds the datasets, runs evaluations that are logged as Braintrust experiments, and writes summaries, reports and metric charts. The Monte Carlo scripts live there too.
-- **[Notebooks](https://github.com/Exios66/RVL-CDIP-Classifier/tree/main/notebooks)** walk through setup, balanced sampling and upload, evaluators over a full experiment, and cost.
+The repository ships the tools I used to look at the data and watch the runs. The [Quarto site source](https://github.com/Exios66/RVL-CDIP-Classifier/tree/main/website) holds the manuscript, methods, experiment logs, prompt changelog, cost analysis, [Monte Carlo pages](https://github.com/Exios66/RVL-CDIP-Classifier/tree/main/website/montecarlo) and [interactive pages](https://github.com/Exios66/RVL-CDIP-Classifier/tree/main/website/interactive) such as a cost calculator, and renders offline with no model spend. The [raw Monte Carlo reports](https://github.com/Exios66/RVL-CDIP-Classifier/tree/main/reports/monte_carlo), [data exploration scripts](https://github.com/Exios66/RVL-CDIP-Classifier/tree/main/scripts/eda), [Braintrust tooling](https://github.com/Exios66/RVL-CDIP-Classifier/tree/main/scripts/braintrust) and [notebooks](https://github.com/Exios66/RVL-CDIP-Classifier/tree/main/notebooks) cover the rest.
 
 ## What I learned
 

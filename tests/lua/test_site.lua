@@ -323,7 +323,8 @@ local group = decorate_header({ tag = "Header", classes = { "group-title" },
 assert(uses(group.content, "layers"))
 for text, icon in pairs({ ["Behavioral machine learning"] = "brain", ["LLM agent design"] = "scale",
                           ["Side projects & interests"] = "waves", ["Data engineering & visualization"] = "database",
-                          ["Cognitive neuroscience"] = "brain", ["Insurance pricing"] = "gauge" }) do
+                          ["Cognitive neuroscience"] = "brain", ["Insurance pricing"] = "gauge",
+                          ["Quantitative finance"] = "clock" }) do
   local h = decorate_header({ tag = "Header", classes = { "group-title" }, content = { str(text) } })
   assert(uses(h.content, icon), text)
 end
