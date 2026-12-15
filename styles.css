@@ -292,6 +292,14 @@ p { margin: 0 0 12px; }
   /* Reading size: 15.5px held about 90 characters a line in the 752px column; 17px holds about 80. */
   body { font-size: 17px; line-height: 1.65; }
 }
+/* Reading measure: running prose stops near 75 characters a line (the classic 45-75 range) while
+   tables, charts, figures and headings keep the full 720px column, as do rows of tags, chips, buttons and
+   navigation. The home page has its own frame; the résumé keeps its full-width document layout. */
+@media (min-width: 721px) {
+  .page:not(.home, .resume-page) :is(p, ul, ol, dl, blockquote):not(nav *, :has(> .tag, > .chip, > .btn)) { max-width: 37em; }
+  /* A caveat box ends where its prose ends, so no tinted strip runs empty beside the text. */
+  .page:not(.home, .resume-page) .caveat { max-width: calc(37em + 36px); }
+}
 /* Tablets: the full nav needs about 860px, so below that it wrapped under the title and the sticky
    header grew to two rows. As on phones the title is the home link and Home is dropped; tighter
    links without the search key hint then fit beside the title on one row. */

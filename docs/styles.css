@@ -249,6 +249,10 @@ p { margin: 0 0 12px; }
   .page[id] { scroll-margin-top: 84px; }
   body { font-size: 17px; line-height: 1.65; }
 }
+@media (min-width: 721px) {
+  .page:not(.home, .resume-page) :is(p, ul, ol, dl, blockquote):not(nav *, :has(> .tag, > .chip, > .btn)) { max-width: 37em; }
+  .page:not(.home, .resume-page) .caveat { max-width: calc(37em + 36px); }
+}
 @media (min-width: 721px) and (max-width: 864px) {
   .site-nav { column-gap: 16px; }
   .nav-list { gap: 2px; }
