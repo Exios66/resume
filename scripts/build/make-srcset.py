@@ -24,6 +24,9 @@ def main():
     parser.add_argument("widths", type=int, nargs="+")
     parser.add_argument("--quality", type=int, default=QUALITY, help="WebP quality, 1-100 (default 78)")
     args = parser.parse_args()
+    if not 1 <= args.quality <= 100:
+        # Checked before any file is opened: Pillow can empty an existing output before it rejects the value.
+        parser.error("--quality must be between 1 and 100")
     image = Image.open(args.source).convert("RGB")
     for width in args.widths:
         out = image if width >= image.width else image.resize(

@@ -39,7 +39,7 @@ hairlines, no new decoration.
 `bash autoresearch.sh`: `polish_defects=0` (3 on `main`).
 
 `hc.sh checks`: 481 passed, 2,220 subtests. `excellence.cjs --skip engines`: `excellence_gaps=6` (the same six), first load max 147 KB. `kpi.py`: `experience_gaps=5`, `pages_over_budget=0`. `hc.sh probe`: `cover_empty=0` (was 12), `type_sprawl=3`. Screenshots are in `shots/`: home,
-projects and research at 375, 768 and 1280 px in light and dark (the projects index in dark at 1280 only, to keep the folder small). Home and Research were reviewed at all six; the projects index in full at 1280 in both themes and at the top of the page at 768 light.
+projects and research at 375, 768 and 1280 px in light and dark. Home and Research were reviewed at all six; the projects index in full at 1280 in both themes and at 375 dark, and at the top of the page at 768 light (its 768 dark capture is not committed).
 
 ## References used
 

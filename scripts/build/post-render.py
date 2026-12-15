@@ -160,7 +160,7 @@ class SearchBodyParser(HTMLParser):
 
     VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
     # Interface hints and button labels (prepare_translation) are not page content.
-    EXCLUDED = {"back", "project-nav", "project-pager", "page-toc", "scroll-hint", "zoom-hint", "code-copy-button"}
+    EXCLUDED = {"back", "project-nav", "project-pager", "page-toc", "scroll-hint", "zoom-hint", "code-copy-button", "role-print"}
     BLOCKS = {"p", "div", "section", "article", "h1", "h2", "h3", "h4", "h5", "h6", "li", "tr", "td", "th", "br", "pre"}
 
     def __init__(self):
