@@ -1896,3 +1896,37 @@ def test_clarity_click_events(site):
         assert requests == ["https://www.clarity.ms/tag/testid1234"]
     finally:
         context.close()
+
+
+def test_clarity_counts_only_the_resume_as_a_pdf_download(site):
+    """Cited papers are PDFs too; only the résumé link sends resume_pdf_download."""
+    browser, _ = site
+    context, _ = published_context(browser, "testid1234")
+    try:
+        page = context.new_page()
+        assert page.goto(PUBLISHED + "projects/mapreduce-reloaded.html").ok
+        page.evaluate("window.addEventListener('click', e => e.preventDefault())")
+        page.locator("main a[href$='mapreduce-osdi04.pdf']").first.click()
+        queued = page.evaluate("(window.clarity && window.clarity.q || []).map(args => Array.from(args))")
+        assert [args for args in queued if args and args[0] == "event"] == []
+    finally:
+        context.close()
+
+
+def test_clarity_counts_links_opened_with_the_middle_button(site):
+    browser, _ = site
+    context, _ = published_context(browser, "testid1234")
+    try:
+        page = context.new_page()
+        assert page.goto(PUBLISHED + "resume.html").ok
+        page.evaluate("""() => { for (const type of ['click', 'auxclick'])
+                                   window.addEventListener(type, e => e.preventDefault()); }""")
+        page.locator(".site-footer a[href*='linkedin.com']").first.click(button="middle")
+        page.get_by_role("link", name="Download PDF").first.click(button="middle")
+        # A right-click opens the menu; it is not a visit.
+        page.locator(".site-footer a[href*='github.com']").first.click(button="right")
+        queued = page.evaluate("(window.clarity && window.clarity.q || []).map(args => Array.from(args))")
+        assert [args[1] for args in queued if args and args[0] == "event"] == [
+            "outbound_linkedin", "resume_pdf_download"]
+    finally:
+        context.close()

@@ -104,7 +104,7 @@ local function check(case, root, absolute, empty)
   contains(footer.text, '<footer class="site-footer">')
   contains(footer.text, '<script src="' .. case.prefix .. 'assets/js/site.js" defer></script>')
   contains(footer.text, 'href="https://quarto.org"')
-  contains(footer.text, '<p class="privacy-note">This site uses Microsoft Clarity to see which pages are read. It is off if your browser sends Global Privacy Control or Do Not Track.</p>')
+  contains(footer.text, '<p class="privacy-note">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>')
   for _, destination in ipairs(destinations) do
     contains(header.text, 'class="nav-link" href="' .. case.prefix .. destination .. '"')
   end

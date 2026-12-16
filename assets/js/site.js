@@ -21,18 +21,22 @@
     tag.async = true;
     tag.src = 'https://www.clarity.ms/tag/' + id;
     doc.head.appendChild(tag);
-    // Named events for the résumé download and the ways to get in touch.
-    doc.addEventListener('click', function (event) {
+    // Named events for the résumé download and the ways to get in touch. Cited papers
+    // are PDFs too, so only the résumé counts as a download. A middle-click opens the
+    // link in a new tab and fires auxclick instead of click.
+    function track(event) {
+      if (event.type === 'auxclick' && event.button !== 1) return;
       var link = event.target.closest && event.target.closest('a[href]');
       if (!link) return;
-      var href = link.getAttribute('href');
       var host = link.hostname;
-      var name = /^mailto:/i.test(href) ? 'outbound_email'
-        : link.hasAttribute('download') || /\.pdf(?:[?#]|$)/i.test(href) ? 'resume_pdf_download'
+      var name = /^mailto:/i.test(link.getAttribute('href')) ? 'outbound_email'
+        : link.hasAttribute('download') || /\/Jack_Burleson_Resume\.pdf$/.test(link.pathname || '') ? 'resume_pdf_download'
         : host === 'github.com' ? 'outbound_github'
         : /(^|\.)linkedin\.com$/.test(host) ? 'outbound_linkedin' : '';
       if (name) window.clarity('event', name);
-    });
+    }
+    doc.addEventListener('click', track);
+    doc.addEventListener('auxclick', track);
   })();
   doc.querySelectorAll('.chart-scroll').forEach(function (chart) {
     chart.addEventListener('keydown', function (event) {

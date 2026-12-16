@@ -678,7 +678,7 @@ function Pandoc(doc)
 <footer class="site-footer">
   <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
   <p>© 2026 Jack J. Burleson · Built with <a href="https://quarto.org">Quarto</a></p>
-  <p class="privacy-note">This site uses Microsoft Clarity to see which pages are read. It is off if your browser sends Global Privacy Control or Do Not Track.</p>
+  <p class="privacy-note">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>
 </footer>
 <script src="%sassets/js/site.js" defer></script>
 ]], prefix) .. sprite()

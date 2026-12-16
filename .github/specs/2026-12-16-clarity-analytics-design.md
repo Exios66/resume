@@ -48,9 +48,12 @@ This reverses one line of `.10x/specs/2026-11-10-portfolio-experience-v2-design.
 - The same script sends `clarity("event", …)` for `resume_pdf_download`,
   `outbound_github`, `outbound_linkedin` and `outbound_email` from one
   delegated click listener. Calls made before the tag loads are queued.
-- The footer on every page gains one line: "This site uses Microsoft Clarity
-  to see which pages are read. It is off if your browser sends Global Privacy
-  Control or Do Not Track."
+- The footer on every page gains one line: "This site uses Microsoft Clarity,
+  which records clicks, scrolling and sessions to show how pages are used and
+  may set cookies (Microsoft Privacy Statement). It is off if your browser
+  sends Global Privacy Control or Do Not Track." (Revised after review: the
+  first wording, "to see which pages are read", understated recordings and
+  cookies, which Clarity's terms ask sites to disclose.)
 - No consent signal is sent, so Clarity's default consent mode keeps EEA, UK
   and Swiss visits cookieless (recordings may be limited there).
 - LinkedIn Featured link:
