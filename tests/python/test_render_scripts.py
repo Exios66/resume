@@ -518,3 +518,24 @@ class TranslationReadyTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OpenGraphUrlTests(unittest.TestCase):
+    """LinkedIn and other link previews read og:url and og:type; Quarto emits neither."""
+
+    PAGE = ('<head>\n<link rel="canonical" href="https://exios66.github.io/resume/projects/natd.html">\n'
+            '<meta property="og:title" content="NATD">\n</head>')
+
+    def test_adds_url_from_canonical_and_type(self):
+        out = POST["add_og_url"](self.PAGE)
+        self.assertIn('<meta property="og:url" content="https://exios66.github.io/resume/projects/natd.html">', out)
+        self.assertIn('<meta property="og:type" content="website">', out)
+        self.assertLess(out.index('rel="canonical"'), out.index('og:url'))
+
+    def test_is_idempotent(self):
+        once = POST["add_og_url"](self.PAGE)
+        self.assertEqual(POST["add_og_url"](once), once)
+
+    def test_page_without_canonical_is_unchanged(self):
+        page = '<head><meta property="og:title" content="x"></head>'
+        self.assertEqual(POST["add_og_url"](page), page)

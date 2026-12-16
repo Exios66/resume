@@ -84,6 +84,33 @@ def dedupe_titles():
             page.write_text(fixed, encoding="utf-8")
 
 
+CANONICAL = re.compile(r'<link rel="canonical" href="([^"]+)">\n?')
+
+
+def add_og_url(text):
+    """Add og:url (the page's canonical address) and og:type after the canonical link.
+
+    Quarto emits neither; LinkedIn's link preview reads both.
+    """
+    match = CANONICAL.search(text)
+    if not match or 'property="og:url"' in text:
+        return text
+    tags = (f'<meta property="og:url" content="{match.group(1)}">\n'
+            '<meta property="og:type" content="website">\n')
+    end = match.end()
+    prefix = "" if match.group(0).endswith("\n") else "\n"
+    return text[:end] + prefix + tags + text[end:]
+
+
+def add_og_url_pages():
+    """Apply add_og_url to every rendered page."""
+    for page in DOCS.rglob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        fixed = add_og_url(text)
+        if fixed != text:
+            page.write_text(fixed, encoding="utf-8")
+
+
 CACHE_BUSTED = ("styles.css", "assets/js/site.js")
 CSS_COMMENT = re.compile(r"/\*.*?\*/", re.S)
 # site.js comments each start their own line (and the file has no template literals), so only whole-line
@@ -592,6 +619,7 @@ def main():
     (DOCS / ".nojekyll").touch()
     (DOCS / "search.json").unlink(missing_ok=True)
     dedupe_titles()
+    add_og_url_pages()
     harden_diagram_pages()
     seat_footnote_pages()
     link_raster_figure_pages()

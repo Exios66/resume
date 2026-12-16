@@ -53,3 +53,18 @@ class SocialCardTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OpenGraphUrlOnEveryPageTests(unittest.TestCase):
+    def test_every_page_has_og_url_equal_to_its_canonical_and_a_type(self):
+        import re
+        docs = Path(__file__).resolve().parents[2] / "docs"
+        pages = [p for p in docs.rglob("*.html") if "site_libs" not in p.parts]
+        self.assertGreater(len(pages), 40)
+        for page in pages:
+            text = page.read_text(encoding="utf-8")
+            canonical = re.findall(r'<link rel="canonical" href="([^"]+)"', text)
+            urls = re.findall(r'<meta property="og:url" content="([^"]+)"', text)
+            self.assertEqual(len(canonical), 1, page)
+            self.assertEqual(urls, canonical, page)
+            self.assertEqual(re.findall(r'<meta property="og:type" content="([^"]+)"', text), ["website"], page)
