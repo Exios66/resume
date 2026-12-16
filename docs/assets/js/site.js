@@ -2,6 +2,32 @@
   "use strict";
   var doc = document;
   var root = doc.documentElement;
+  (function () {
+    var meta = doc.querySelector('meta[name="clarity-project"]');
+    var id = meta ? meta.getAttribute('content') : '';
+    var nav = window.navigator;
+    var dnt = nav.doNotTrack || window.doNotTrack;
+    if (!/^[a-z0-9]{6,20}$/.test(id) || location.hostname !== 'exios66.github.io' ||
+        nav.globalPrivacyControl === true || dnt === '1' || dnt === 'yes') return;
+    var clarity = window.clarity = window.clarity || function () {
+      (clarity.q = clarity.q || []).push(arguments);
+    };
+    var tag = doc.createElement('script');
+    tag.async = true;
+    tag.src = 'https://www.clarity.ms/tag/' + id;
+    doc.head.appendChild(tag);
+    doc.addEventListener('click', function (event) {
+      var link = event.target.closest && event.target.closest('a[href]');
+      if (!link) return;
+      var href = link.getAttribute('href');
+      var host = link.hostname;
+      var name = /^mailto:/i.test(href) ? 'outbound_email'
+        : link.hasAttribute('download') || /\.pdf(?:[?#]|$)/i.test(href) ? 'resume_pdf_download'
+        : host === 'github.com' ? 'outbound_github'
+        : /(^|\.)linkedin\.com$/.test(host) ? 'outbound_linkedin' : '';
+      if (name) window.clarity('event', name);
+    });
+  })();
   doc.querySelectorAll('.chart-scroll').forEach(function (chart) {
     chart.addEventListener('keydown', function (event) {
       if (chart.scrollWidth <= chart.clientWidth || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
