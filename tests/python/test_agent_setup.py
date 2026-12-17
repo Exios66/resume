@@ -246,3 +246,41 @@ def test_node_browser_check_prints_the_launch_error(tmp_path):
     result = subprocess.run(['node', '-e', script], cwd=tmp_path, capture_output=True, text=True)
     assert result.returncode == 1
     assert 'fake launch error: libgtk-4.so.1 missing' in result.stderr
+
+
+HOOK = ROOT / '.claude/hooks/agent-env.sh'
+
+
+def _run_hook(project, env_file):
+    env = {**os.environ, 'CLAUDE_PROJECT_DIR': str(project), 'CLAUDE_ENV_FILE': str(env_file)}
+    return subprocess.run(['sh', str(HOOK)], env=env, capture_output=True, text=True, check=True).stdout
+
+
+def _quarto_after(env_file):
+    # Claude Code runs the registered lines before each command, in a fresh shell
+    clean = {k: v for k, v in os.environ.items() if k not in ('QUARTO', 'LC_ALL')}
+    out = subprocess.run(['bash', '-c', f'. "{env_file}"; printf %s "${{QUARTO-unset}}"'],
+                         env=clean, capture_output=True, text=True)
+    return out.stdout
+
+
+@pytest.mark.parametrize('folder', ['worktree', "agent's worktree"])
+def test_session_hook_loads_the_toolchain_even_when_setup_runs_later(tmp_path, folder):
+    project = tmp_path / folder
+    (project / '.autoresearch-tools').mkdir(parents=True)
+    env_file = tmp_path / 'claude-env'
+    assert 'not set up yet' in _run_hook(project, env_file)
+    assert _quarto_after(env_file) == 'unset'
+    # setup runs mid-session: the next command picks the toolchain up without another hook run
+    (project / '.autoresearch-tools/env.sh').write_text('export QUARTO=/pinned/quarto\nexport LC_ALL=C\n')
+    assert _quarto_after(env_file) == '/pinned/quarto'
+
+
+@pytest.mark.parametrize('set_up', [True, False])
+def test_session_hook_says_when_it_cannot_register(tmp_path, set_up):
+    (tmp_path / '.autoresearch-tools').mkdir()
+    if set_up:
+        (tmp_path / '.autoresearch-tools/env.sh').write_text('export QUARTO=/pinned/quarto\n')
+    out = _run_hook(tmp_path, tmp_path / 'missing-dir/claude-env')
+    assert 'Could not register' in out
+    assert 'load .autoresearch-tools/env.sh' not in out and 'load it automatically' not in out

@@ -138,12 +138,15 @@ main() {
   probe_result="$(env -u LC_ALL "$pandoc_bin" lua "$probe")"
   rm "$probe"
   case "$probe_result" in true|false) ;; *) say 'Lua locale probe failed' >&2; return 1;; esac
+  # Written to a temporary file and renamed, so a session that loads env.sh whenever it exists
+  # (.claude/hooks/agent-env.sh) never reads a half-written one.
   {
     printf '# Source this before rendering, auditing or testing.\n'
     printf 'export QUARTO=%q\n' "$quarto"
     # A fixed locale makes every render deterministic, including subsequent shells.
     printf 'export LC_ALL=C\n'
-  } > "$env_file"
+  } > "$env_file.tmp"
+  mv -f "$env_file.tmp" "$env_file"
   say "locale probe: UTF-8 letter match=$probe_result; env.sh forces byte-based C locale"
   . "$env_file"
   bash scripts/hillclimb/hc.sh doctor
