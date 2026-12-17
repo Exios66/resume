@@ -109,8 +109,9 @@ expect("share of books", f"scored better on {pct(s_['value'])} of books ({100 * 
 top = MC["d_without_top"]
 expect("D without top books", f"without the five most influential it is {num(top['value'])} ({ci(top['ci'])})")
 assert top["books_removed"] == 5
-expect("card: bootstrap coverage", f"A pre-registered bootstrap's 95% intervals caught {pct(METHODS['paid_cl_odp']['coverage_95'])}, "
-                                    f"and by the interval score the two were {MC['wording']}", INDEX)
+expect("card: bootstrap coverage", f"caught {pct(METHODS['paid_cl_odp']['coverage_95'])} at 95%. By the interval score, "
+                                    f"which charges for width as well as misses, the two were {MC['wording']}", INDEX)
+expect("prototype disclosed", "One reviewer's rough prototype had scored the books once")
 expect("bootstrap draws", f"refits the chain-ladder {RESULTS['bootstrap']['kept_draws'] // RESULTS['bootstrap']['books']:,} times")
 
 # framing the review asked for
