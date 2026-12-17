@@ -125,7 +125,7 @@ Concentration: Neuroscience. **GPA: 3.93**
 **[RVL-CDIP-Classifier](https://github.com/Exios66/RVL-CDIP-Classifier)** [Computer vision & prompt engineering]{.sub}
 :::
 
-- Developed a Python toolkit that converts TIFF/PDF pages to 300-DPI images, runs OCR, and classifies documents into 16 RVL-CDIP categories with OpenRouter vision models.
+- Developed a Python toolkit that classifies document page images into 16 RVL-CDIP categories with OpenRouter vision models, plus preprocessing tools that convert TIFF/PDF pages to 300-DPI images and run OCR.
 - Tracked 29 prompt versions with confusion matrices, misclassification analyses, and cost projections to guide prompt and model selection.
 :::
 
@@ -142,8 +142,8 @@ Concentration: Neuroscience. **GPA: 3.93**
 **[Psychometric Digital Twin](https://github.com/Exios66/psych755-jjb)** [Behavioral ML research · UW–Madison]{.sub}
 :::
 
-- Built a behavioral prediction pipeline on 241 complete respondents from 252 matched survey records — Ridge, Elastic Net, k-NN, Random Forest, XGBoost, and MLP predicting communication-apprehension scores from demographic, employment, geographic, and transit features, with cross-validation and SHAP feature importance.
-- Validated the PRCA's psychometric structure with factor analysis, then built LLM 'digital twin' personas via tiered embodiment prompts (Ollama/OpenRouter/vLLM) and benchmarked them against the ML baselines on shared metrics (MAE, band accuracy, F1) — analyzing systematic bias by demographic group.
+- Built a behavioral prediction pipeline on 241 complete respondents from 252 matched survey records. Seven models (Ridge, Elastic Net, k-NN, Random Forest, histogram gradient boosting, XGBoost, MLP) predict communication-apprehension scores from demographic, employment, geographic, and transit features, with cross-validation and SHAP feature importance.
+- Validated the PRCA's psychometric structure with factor analysis, then built LLM 'digital twin' personas via tiered embodiment prompts (Ollama/OpenRouter/vLLM). Benchmarked them against the ML baselines on shared metrics (MAE, band accuracy, F1) and analyzed systematic bias by demographic group.
 :::
 
 ::: {.entry}
