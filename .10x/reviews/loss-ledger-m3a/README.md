@@ -11,7 +11,8 @@ The limits now say the data are selected on survival.
 - `verify/` holds the `hc.sh verify` records, taken on b0b94d4 with a clean tree:
   - `loss-ledger-m3a-case-study`: the case study in Chromium, Firefox and WebKit at 375 and 1280 px
     in both themes, with no overflow and no console errors, and the chart renders.
-  - `loss-ledger-m3a-section`: the same checks in Chromium, with screenshots taken at the new section.
+  - `loss-ledger-m3a-section`: Chromium only, no overflow and no console errors, with screenshots
+    taken at the new section (it does not check the chart).
   - `loss-ledger-m3a-projects`: the projects page with the updated card.
   - `loss-ledger-m3a-table` (`hc.sh compare --rev origin/main`): the comparison table after the new
     heading is missing in all 4 cases on main and present in all 4 on this branch.
