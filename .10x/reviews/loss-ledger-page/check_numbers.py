@@ -3,7 +3,7 @@
 Usage, from the repository root:
     python3 -I .10x/reviews/loss-ledger-page/check_numbers.py RESULTS_JSON projects/loss-ledger.qmd
 
-RESULTS_JSON is results/results.json from Exios66/insurance-sql at the commit the page links.
+RESULTS_JSON is results/results.json from Exios66/insurance-sql at the commit the page links (39603c6).
 The projects index and the README are read from the same checkout as the page. Each number is
 looked for inside the phrase that states it, so a stale figure cannot pass because the same
 number survives elsewhere on the page. Exit status 1 if any check fails.
@@ -78,6 +78,41 @@ expect("gap interval", f"puts that gap between {gap[0]} and {gap[1]} points")
 expect("other quarters", f"the other quarters covered {pct(WIDTH[2]['coverage_95'])}, {pct(WIDTH[3]['coverage_95'])} and {pct(WIDTH[4]['coverage_95'])}")
 tests = RESULTS["dbt_tests"]
 expect("dbt test count", f"There are {tests['data_tests'] + tests['unit_tests']} dbt tests")
+
+# method comparison (M3a): Mack against the ODP bootstrap
+METHODS = {m["method"]: m for m in RESULTS["methods"] if m["replicate"] == 1}
+MC = RESULTS["method_comparison"]
+
+
+def num(x, places=2):
+    return f"{x:.{places}f}".replace("-", "−")
+
+
+def ci(c, places=2):
+    return f"{num(c[0], places)} to {num(c[1], places)}"
+
+
+for key, label in (("paid_cl_mack", "Mack (lognormal)"), ("paid_cl_odp", "ODP bootstrap")):
+    m = METHODS[key]
+    expect(f"method row {key}", f"| {label} | {m['triangles']} | {pct(m['coverage_95'])} | {pct(m['coverage_50'])} "
+                                f"| {m['ran_out_covered_95']} of {m['ran_out']} |")
+words = {0: "none", 3: "three", 4: "four", 6: "six"}
+expect("ran-out prose", f"so Mack missed all {words[METHODS['paid_cl_mack']['ran_out']]} books whose payments after 2007 netted "
+                        f"to zero or less; the bootstrap caught {words[METHODS['paid_cl_odp']['ran_out_covered_95']]}")
+assert METHODS["paid_cl_mack"]["ran_out_covered_95"] == 0
+cov = MC["coverage_95_difference"]
+expect("coverage difference", f"caught {100 * cov['value']:.1f} points more (95% CI {100 * cov['ci'][0]:+.1f} to {100 * cov['ci'][1]:+.1f})")
+expect("pre-registered wording", f"the two are {MC['wording']}")
+expect("paired difference D", f"per unit of premium was {num(MC['d']['value'])} ({num(MC['d']['ci'][0])} to {num(MC['d']['ci'][1])})")
+s_ = MC["share_odp_better"]
+expect("share of books", f"scored better on {pct(s_['value'])} of books ({100 * s_['ci'][0]:.0f}–{pct(s_['ci'][1])})")
+top = MC["d_without_top"]
+expect("D without top books", f"without the five most influential it is {num(top['value'])} ({ci(top['ci'])})")
+assert top["books_removed"] == 5
+expect("card: bootstrap coverage", f"caught {pct(METHODS['paid_cl_odp']['coverage_95'])} at 95%. By the interval score, "
+                                    f"which charges for width as well as misses, the two were {MC['wording']}", INDEX)
+expect("prototype disclosed", "One reviewer's rough prototype had scored the books once")
+expect("bootstrap draws", f"refits the chain-ladder {RESULTS['bootstrap']['kept_draws'] // RESULTS['bootstrap']['books']:,} times")
 
 # framing the review asked for
 expect("method applied, not the insurers'", "this tests a standard method on their data, not what they booked")

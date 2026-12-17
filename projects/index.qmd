@@ -99,7 +99,7 @@ How far should driving data (telematics) move a driver's price? Adding it, with 
 ### [Loss Ledger](loss-ledger.qmd)
 [Insurance reserving · SQL, dbt & DuckDB]{.kicker}
 
-Do actuarial reserve intervals mean what they say? A dbt warehouse on DuckDB rebuilds the standard chain-ladder reserve and its Mack uncertainty interval in SQL for 332 real US insurer books, then scores each against what was paid nine years later. The nominal 95% intervals caught 76% of outcomes (71–80%), and only 64% for the books where they were narrowest.
+Do actuarial reserve intervals mean what they say? A dbt warehouse on DuckDB rebuilds the standard chain-ladder reserve and its Mack uncertainty interval in SQL for 332 real US insurer books, then scores each against what was paid nine years later. The nominal 95% intervals caught 76% of outcomes (71–80%), and only 64% for the books where they were narrowest. A bootstrap interval built from simulated futures, planned in writing before its final scoring, caught 79% at 95%. By the interval score, which charges for width as well as misses, the two were not distinguishable.
 
 [Version 0.1.0]{.tag .status} [SQL]{.tag} [dbt]{.tag} [DuckDB]{.tag} [Reserving]{.tag} [Calibration]{.tag}
 :::

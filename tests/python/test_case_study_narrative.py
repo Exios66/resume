@@ -42,7 +42,8 @@ EXPLAINED = {
     "llm-island.qmd": ("run by a large language model (LLM)", "two-hour steps (ticks)", "(the mock model)"),
     "claims-desk-mcp.qmd": ("meaning not more than 8 points worse", "Model Context Protocol (MCP)"),
     "loss-ledger.qmd": ("## Terms used on this page", "**Reserve.**", "**Chain-ladder.**", "**Coverage.**",
-                        "**Probability integral transform (PIT).**"),
+                        "**Probability integral transform (PIT).**", "**Bootstrap interval.**", "**Interval score.**",
+                        "**Pre-registration.**", "planned in writing before its final scoring"),
     "rvl-cdip-classifier.qmd": ("A **slice** is a fixed set of pages", "**exact-match accuracy**"),
 }
 
