@@ -43,7 +43,8 @@ Each project has a case study on the [portfolio](https://exios66.github.io/resum
 
 1. **[Digital-Mailroom](https://exios66.github.io/resume/projects/digital-mailroom.html)** — my capstone with American Family Insurance: five Python packages and one LangGraph pipeline for document routing, prompt experiments, scoring, and deployment.
 2. **[Mailroom-ML](https://exios66.github.io/resume/projects/mailroom-ml.html)** — a calibrated ModernBERT classifier that handles routine documents and knows when to hand off to an LLM.
-3. **[Wave Laboratory](https://exios66.github.io/resume/projects/wave-laboratory.html)** — a real-time 3D ocean and ship-motion sandbox that runs in the browser.
+3. **[Neuron Atlas](https://exios66.github.io/resume/projects/neuron-atlas.html)** — explore and steer all 8,192 neurons of TinyStories-8M in the browser, with random-direction controls and replayable findings.
+4. **[Telematics Risk Model](https://exios66.github.io/resume/projects/telematics-risk.html)** — how far driving data should move a driver's price: a boosted model lifts Gini from 0.28 to 0.74, and driving data alone gives 60% of that gain inside a fileable model (synthetic data).
 
 ## Selected work
 
@@ -58,7 +59,7 @@ Each project has a case study on the [portfolio](https://exios66.github.io/resum
 | **[Crypto Signal Research](https://exios66.github.io/resume/projects/crypto-signal-research.html)** | A pre-registered study of 333 million Binance trades: second-scale BTC and ETH returns are predictable out of sample, but the edge never covers a taker's trading cost | — |
 | **[Mailroom-Corpus-EDA](https://exios66.github.io/resume/projects/mailroom-corpus-eda.html)** | The data engineering behind the mailroom dataset: 3,302 documents from public sources, with provenance, label separation and an audit pipeline | — |
 | **[AeroGlobe](https://exios66.github.io/resume/projects/aeroglobe.html)** | A 3D flight-tracking globe built around a static data pipeline, with an [early version live](https://exios66.github.io/aeroglobe/) | WIP |
-| **[MapReduce-Reloaded](https://exios66.github.io/resume/projects/mapreduce-reloaded.html)** | A from-scratch MapReduce rebuild with a 24-item paper mapping, S3 storage, compression, fault injection and a small-scale VM evaluation | WIP |
+| **[MapReduce-Reloaded](https://exios66.github.io/resume/projects/mapreduce-reloaded.html)** | A from-scratch MapReduce rebuild with a 24-item paper mapping, S3 storage, compression, fault injection and a small-scale VM evaluation | Core complete |
 | **[Psychometric Digital Twin](https://exios66.github.io/resume/projects/psychometric-digital-twin.html)** | LLM "digital twin" personas against seven classical models on 241 survey respondents — the personas did not beat simple baselines | — |
 | **[The Neural Architecture of Truth and Deception](https://exios66.github.io/resume/projects/natd.html)** | A pilot study of nine people and 18 sessions with helpful and deceitful chatbot personas; the physiological, EEG and eye-tracking data are withheld until authenticated | — |
 | **[MORNINGSTAR](https://exios66.github.io/resume/projects/llm-personas.html)** | A courtroom of LLM personas that argue, vote, and rule on engineering decisions | — |
