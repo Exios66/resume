@@ -516,10 +516,6 @@ class TranslationReadyTests(unittest.TestCase):
         self.assertEqual(self.prepare(page), page)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class OpenGraphUrlTests(unittest.TestCase):
     """LinkedIn and other link previews read og:url and og:type; Quarto emits neither."""
 
@@ -539,3 +535,7 @@ class OpenGraphUrlTests(unittest.TestCase):
     def test_page_without_canonical_is_unchanged(self):
         page = '<head><meta property="og:title" content="x"></head>'
         self.assertEqual(POST["add_og_url"](page), page)
+
+
+if __name__ == "__main__":
+    unittest.main()
