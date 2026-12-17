@@ -1771,11 +1771,12 @@ PUBLISHED = "https://exios66.github.io/resume/"
 CLARITY_EVENTS = ["resume_pdf_download", "outbound_github", "outbound_linkedin", "outbound_email"]
 
 
-def published_context(browser, clarity_id, init_script=None):
+def published_context(browser, clarity_id, init_script=None, clarity_blocked=False):
     """Serve docs/ as the published site, with the clarity-project meta set to clarity_id.
 
     Returns (context, clarity_requests). Requests to clarity.ms get an empty script,
     so the page keeps Clarity's own queue and the test can read the queued calls.
+    With clarity_blocked the tag request fails, as it does under a content blocker.
     """
     context = browser.new_context(reduced_motion="reduce")
     if init_script:
@@ -1807,6 +1808,9 @@ def published_context(browser, clarity_id, init_script=None):
 
     def clarity(route):
         requests.append(route.request.url)
+        if clarity_blocked:
+            route.abort("blockedbyclient")
+            return
         route.fulfill(status=200, body="", headers={"content-type": "text/javascript"})
 
     context.route("https://exios66.github.io/**", serve)
@@ -1856,7 +1860,9 @@ def test_clarity_loads_only_on_the_published_host(site):
     ("testid1234", "Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', {get: () => true})"),
     ("testid1234", "Object.defineProperty(Navigator.prototype, 'doNotTrack', {get: () => '1'})"),
     ("testid1234", "window.doNotTrack = '1'"),
-], ids=["empty", "uppercase", "markup", "gpc", "dnt", "window-dnt"])
+    ("testid1234", "Object.defineProperty(Navigator.prototype, 'doNotTrack', {get: () => 'unspecified'});"
+                   " window.doNotTrack = '1'"),
+], ids=["empty", "uppercase", "markup", "gpc", "dnt", "window-dnt", "window-dnt-under-unspecified"])
 def test_clarity_stays_off_without_a_valid_id_or_with_privacy_signals(site, clarity_id, init_script):
     browser, _ = site
     context, requests = published_context(browser, clarity_id, init_script)
@@ -1871,6 +1877,21 @@ def test_clarity_stays_off_without_a_valid_id_or_with_privacy_signals(site, clar
         assert requests == []
         assert page.evaluate("typeof window.clarity") == "undefined"
         assert errors == []
+        expect(page.locator(".site-footer .privacy-note")).to_be_hidden()
+    finally:
+        context.close()
+
+
+def test_clarity_note_stays_hidden_when_the_tag_is_blocked(site):
+    browser, _ = site
+    context, requests = published_context(browser, "testid1234", clarity_blocked=True)
+    try:
+        page = context.new_page()
+        assert page.goto(PUBLISHED + "index.html").ok
+        page.wait_for_load_state("load")
+        assert requests == ["https://www.clarity.ms/tag/testid1234"]
+        page.wait_for_timeout(300)
+        # A blocked tag means Clarity is not running, so the footer makes no claim.
         expect(page.locator(".site-footer .privacy-note")).to_be_hidden()
     finally:
         context.close()

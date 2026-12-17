@@ -11,17 +11,23 @@
     var meta = doc.querySelector('meta[name="clarity-project"]');
     var id = meta ? meta.getAttribute('content') : '';
     var nav = window.navigator;
-    var dnt = nav.doNotTrack || window.doNotTrack;
+    // Each browser reports Do Not Track in its own place; an unset one must not hide another.
+    var dnt = [nav.doNotTrack, window.doNotTrack, nav.msDoNotTrack].some(function (v) {
+      return v === '1' || v === 'yes';
+    });
     if (!/^[a-z0-9]{6,20}$/.test(id) || location.hostname !== 'exios66.github.io' ||
-        nav.globalPrivacyControl === true || dnt === '1' || dnt === 'yes') return;
+        nav.globalPrivacyControl === true || dnt) return;
     var clarity = window.clarity = window.clarity || function () {
       (clarity.q = clarity.q || []).push(arguments);
     };
-    // The footer note is shown only while Clarity actually runs on this page.
-    var note = doc.querySelector('.privacy-note');
-    if (note) note.hidden = false;
+    // The footer note is shown once the tag has loaded, so a blocked or failed
+    // download leaves no claim that Clarity runs on this page.
     var tag = doc.createElement('script');
     tag.async = true;
+    tag.onload = function () {
+      var note = doc.querySelector('.privacy-note');
+      if (note) note.hidden = false;
+    };
     tag.src = 'https://www.clarity.ms/tag/' + id;
     doc.head.appendChild(tag);
     // Named events for the résumé download and the ways to get in touch. Cited papers
