@@ -14,7 +14,11 @@ if [ -n "${CLAUDE_ENV_FILE-}" ] &&
 fi
 if [ ! -f "$env_file" ]; then
   echo "Toolchain not set up yet: run 'bash scripts/setup-agent.sh' (add SETUP_INSTALL_BROWSER_DEPS=1 on Linux as root)."
-  [ "$registered" = yes ] && echo "Later commands in this session load it automatically once setup has written .autoresearch-tools/env.sh."
+  if [ "$registered" = yes ]; then
+    echo "Later commands in this session load it automatically once setup has written .autoresearch-tools/env.sh."
+  else
+    echo "Could not register .autoresearch-tools/env.sh with the session; after setup, source it before rendering or auditing."
+  fi
 elif [ "$registered" = yes ]; then
   echo "Commands in this session load .autoresearch-tools/env.sh (Quarto, C locale). Run 'scripts/hillclimb/hc.sh doctor' to confirm the tools."
 else

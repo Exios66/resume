@@ -276,8 +276,11 @@ def test_session_hook_loads_the_toolchain_even_when_setup_runs_later(tmp_path, f
     assert _quarto_after(env_file) == '/pinned/quarto'
 
 
-def test_session_hook_says_when_it_cannot_register(tmp_path):
+@pytest.mark.parametrize('set_up', [True, False])
+def test_session_hook_says_when_it_cannot_register(tmp_path, set_up):
     (tmp_path / '.autoresearch-tools').mkdir()
-    (tmp_path / '.autoresearch-tools/env.sh').write_text('export QUARTO=/pinned/quarto\n')
+    if set_up:
+        (tmp_path / '.autoresearch-tools/env.sh').write_text('export QUARTO=/pinned/quarto\n')
     out = _run_hook(tmp_path, tmp_path / 'missing-dir/claude-env')
-    assert 'Could not register' in out and 'load .autoresearch-tools/env.sh' not in out
+    assert 'Could not register' in out
+    assert 'load .autoresearch-tools/env.sh' not in out and 'load it automatically' not in out
