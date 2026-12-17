@@ -2,8 +2,8 @@
  "tool": "scripts/hillclimb/verify.cjs",
  "version": 1,
  "name": "loss-ledger-m3a-section",
- "created": "2026-12-17T06:18:45.955Z",
- "commit": "b0b94d492bad7987e04ee9994707bb5b2426915e",
+ "created": "2026-12-17T06:34:06.621Z",
+ "commit": "15d0edad5706fcee887c7e8302152fc11aef628a",
  "dirty": false,
  "host": {
   "platform": "linux",
@@ -59,7 +59,7 @@
    "url": null,
    "rev": null,
    "documents": {
-    "/resume/projects/loss-ledger.html": "3e4d8c8d588897ed06f6d61da73df1a3f7f618444456007fafd2ce5bee49c96e",
+    "/resume/projects/loss-ledger.html": "a33aad30b057f74dd0fc4f377d4415df00d1c0fa16e5c64d635b829b371ecdac",
     "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
     "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
     "/resume/styles.css?v=4a1fe60904": "4a1fe609040e15aa11162abbc380828fbffe5bb348739c892116602c9ead239d",
@@ -75,7 +75,7 @@
    "view": "375",
    "theme": "light",
    "page": "projects/loss-ledger.html",
-   "url": "http://127.0.0.1:40573/resume/projects/loss-ledger.html",
+   "url": "http://127.0.0.1:43139/resume/projects/loss-ledger.html",
    "attached": false,
    "forcedColors": false,
    "status": 200,
@@ -120,7 +120,7 @@
    "shots": [
     {
      "file": ".hillclimb-shots/loss-ledger-m3a-section-after-chromium-projects_loss_ledger-375-light-01.png",
-     "sha256": "33a87cff97f9b9e6f0739a635f703d8afc9946297c3a8239bfa06eeebeade05a"
+     "sha256": "f6ea999dd6e30b745f4be53ec31c3d95fcd5b2eb698a04363110842e1c535ea7"
     }
    ]
   },
@@ -131,7 +131,7 @@
    "view": "375",
    "theme": "dark",
    "page": "projects/loss-ledger.html",
-   "url": "http://127.0.0.1:40573/resume/projects/loss-ledger.html",
+   "url": "http://127.0.0.1:43139/resume/projects/loss-ledger.html",
    "attached": false,
    "forcedColors": false,
    "status": 200,
@@ -176,7 +176,7 @@
    "shots": [
     {
      "file": ".hillclimb-shots/loss-ledger-m3a-section-after-chromium-projects_loss_ledger-375-dark-01.png",
-     "sha256": "fafd98e88b1d3d2c46e78d50e73e4dc99f760ba48eee572266bebb20e741f057"
+     "sha256": "248d1728101c303c135ec1d688ac99a6c326f6909e6280199c8875e72584a1e0"
     }
    ]
   },
@@ -187,7 +187,7 @@
    "view": "1280",
    "theme": "light",
    "page": "projects/loss-ledger.html",
-   "url": "http://127.0.0.1:40573/resume/projects/loss-ledger.html",
+   "url": "http://127.0.0.1:43139/resume/projects/loss-ledger.html",
    "attached": false,
    "forcedColors": false,
    "status": 200,
@@ -232,7 +232,7 @@
    "shots": [
     {
      "file": ".hillclimb-shots/loss-ledger-m3a-section-after-chromium-projects_loss_ledger-1280-light-01.png",
-     "sha256": "68e8fb4faef463c9c4032ef234e00b9b06087ac0bca85ae7e3f35a22dc0513db"
+     "sha256": "5d20bfc90ccd76777d5721e13ae0ee970ab77c4242cd019d656b619cb82563f0"
     }
    ]
   },
@@ -243,7 +243,7 @@
    "view": "1280",
    "theme": "dark",
    "page": "projects/loss-ledger.html",
-   "url": "http://127.0.0.1:40573/resume/projects/loss-ledger.html",
+   "url": "http://127.0.0.1:43139/resume/projects/loss-ledger.html",
    "attached": false,
    "forcedColors": false,
    "status": 200,
@@ -288,7 +288,7 @@
    "shots": [
     {
      "file": ".hillclimb-shots/loss-ledger-m3a-section-after-chromium-projects_loss_ledger-1280-dark-01.png",
-     "sha256": "e303473e9680da276592f1e7d40245f1cce7c4d25c11c1dd0087a8bc5009653f"
+     "sha256": "90cd84e5ec08e45f497472d3a71f04a0c39fe6282b38bb8cab38193dc08b1225"
     }
    ]
   }

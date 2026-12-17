@@ -1,7 +1,7 @@
 # Loss Ledger case study and project versions: evidence
 
 - `check_numbers.py` checks every figure on `projects/loss-ledger.qmd`, the projects card and
-  the README row against `results/results.json` from Exios66/insurance-sql at f5c6cb2 (36 checks when this page was added; since the M3a update the page pins 39603c6 and the script runs 46, see `../loss-ledger-m3a/`)
+  the README row against `results/results.json` from Exios66/insurance-sql at f5c6cb2 (36 checks when this page was added; since the M3a update the page pins 39603c6 and the script runs 47, see `../loss-ledger-m3a/`)
   (from the repository root: `python3 -I .10x/reviews/loss-ledger-page/check_numbers.py <results.json> projects/loss-ledger.qmd`): 36 checks, 0 mismatches.
   Seeding four wrong figures into a copy of the page gives four mismatches.
 - `verify/` holds the `hc.sh verify` records taken on commit d2296d0 with a clean tree:
