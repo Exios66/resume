@@ -261,7 +261,7 @@ class SourceClaimTests(unittest.TestCase):
 
 
 class AnalyticsTests(unittest.TestCase):
-    NOTE = ('<p class="privacy-note">This site uses Microsoft Clarity, which records clicks, scrolling and sessions '
+    NOTE = ('<p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions '
             'to show how pages are used and may set cookies '
             '(<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). '
             'It is off if your browser sends Global Privacy Control or Do Not Track.</p>')

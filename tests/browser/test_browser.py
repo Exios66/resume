@@ -1824,6 +1824,8 @@ def test_clarity_loads_only_on_the_published_host(site):
         page.wait_for_load_state("load")
         assert requests == ["https://www.clarity.ms/tag/testid1234"]
         assert page.evaluate("typeof window.clarity") == "function"
+        # The footer tells visitors about Clarity only while it actually runs.
+        expect(page.locator(".site-footer .privacy-note")).to_be_visible()
     finally:
         context.close()
 
@@ -1869,6 +1871,7 @@ def test_clarity_stays_off_without_a_valid_id_or_with_privacy_signals(site, clar
         assert requests == []
         assert page.evaluate("typeof window.clarity") == "undefined"
         assert errors == []
+        expect(page.locator(".site-footer .privacy-note")).to_be_hidden()
     finally:
         context.close()
 

@@ -17,6 +17,9 @@
     var clarity = window.clarity = window.clarity || function () {
       (clarity.q = clarity.q || []).push(arguments);
     };
+    // The footer note is shown only while Clarity actually runs on this page.
+    var note = doc.querySelector('.privacy-note');
+    if (note) note.hidden = false;
     var tag = doc.createElement('script');
     tag.async = true;
     tag.src = 'https://www.clarity.ms/tag/' + id;
