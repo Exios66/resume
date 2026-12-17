@@ -4,15 +4,15 @@
 Run from the repository root: python3 scripts/build/check_versions.py
 Part of autoresearch.checks.sh. It reads each case study's repository from the "Code" tab of its
 project navigation, lists the repository's tags with `git ls-remote` (public repositories need no
-token), and compares the newest release with the version shown on the case study and on the
-project's card in projects/index.qmd.
+token), and compares the newest release with the version shown on the case study, on the
+project's card in projects/index.qmd and, for a featured project, on its home-page card in index.qmd.
 
 Rules (fail on any):
 - A repository with a release (a tag shaped vX.Y.Z or X.Y.Z) must show "Version X.Y.Z", its newest
-  release, on both the case study and the card.
+  release, on the case study, the card and the home-page card if it is featured.
 - A repository without releases may show a version only if it equals the version in its package
   manifest (package.json or pyproject.toml) at the default branch's head.
-- The case study and the card never disagree.
+- The case study and the cards never disagree.
 
 Network: the check needs GitHub. If it cannot reach a repository it fails; set VERSIONS_OFFLINE=1 to
 skip it explicitly, which prints SKIPPED so a skipped check is never mistaken for a pass.
@@ -27,6 +27,7 @@ import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 PROJECTS = ROOT / "projects"
+HOME = ROOT / "index.qmd"
 SEMVER = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
 VERSION_TAG = re.compile(r"\[Version ([^\]]+)\]\{\.tag \.status\}")
 NAV = re.compile(r"::: \{\.project-nav\}\n(.*?)\n:::", re.S)
@@ -107,8 +108,9 @@ def remote_manifest(url):
 
 
 def check(slugs=None, tags_of=remote_tags, manifest_of=remote_manifest):
-    """Return (rows, problems). rows: (slug, repo, latest release, page, card)."""
+    """Return (rows, problems). rows: (slug, repo, latest release, page, card, home card)."""
     index = (PROJECTS / "index.qmd").read_text(encoding="utf-8")
+    home = HOME.read_text(encoding="utf-8")
     rows, problems = [], []
     for path in sorted(PROJECTS.glob("*.qmd")):
         slug = path.stem
@@ -117,19 +119,23 @@ def check(slugs=None, tags_of=remote_tags, manifest_of=remote_manifest):
         qmd = path.read_text(encoding="utf-8")
         repo = code_repo(qmd)
         page, card = shown_versions(qmd), shown_versions(card_for(index, slug))
+        featured = card_for(home, f"projects/{slug}")
+        home_card = shown_versions(featured)
+        places = [("case study", page), ("projects card", card)] + ([("home page card", home_card)] if featured else [])
         if not repo:
-            if page or card:
+            if page or card or home_card:
                 problems.append(f"{slug}: shows a version but has no Code link to check it against")
             continue
         release = latest_release(tags_of(repo))
-        rows.append((slug, repo, release or "-", ", ".join(page) or "-", ", ".join(card) or "-"))
+        rows.append((slug, repo, release or "-", ", ".join(page) or "-", ", ".join(card) or "-",
+                     (", ".join(home_card) or "-") if featured else ""))
         if release:
-            for where, shown in (("case study", page), ("projects card", card)):
+            for where, shown in places:
                 if shown != [release]:
                     problems.append(f"{slug}: {where} shows {shown or 'no version'}; newest release of {repo} is {release}")
-        elif page or card:
+        elif page or card or home_card:
             expected = manifest_of(repo)
-            for where, shown in (("case study", page), ("projects card", card)):
+            for where, shown in places:
                 if shown != [expected]:
                     problems.append(f"{slug}: {where} shows {shown or 'no version'}; {repo} has no release and its "
                                     f"manifest says {expected or 'no version'}")
@@ -147,8 +153,9 @@ def main():
               "Set VERSIONS_OFFLINE=1 to skip it explicitly.")
         return 2
     width = max(len(r[0]) for r in rows)
-    for slug, repo, release, page, card in rows:
-        print(f"{slug:<{width}}  release {release:<8} page {page:<8} card {card:<8} {repo}")
+    for slug, repo, release, page, card, home_card in rows:
+        home_col = f"home {home_card:<8} " if home_card else " " * 14
+        print(f"{slug:<{width}}  release {release:<8} page {page:<8} card {card:<8} {home_col}{repo}")
     if problems:
         print("\n".join(["", "Project versions are stale:"] + [f"- {p}" for p in problems]))
         return 1

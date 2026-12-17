@@ -14,7 +14,7 @@
   </url>
   <url>
     <loc>https://exios66.github.io/resume/projects/wave-laboratory.html</loc>
-    <lastmod>2026-12-16T23:58:17.712Z</lastmod>
+    <lastmod>2026-12-17T04:45:35.748Z</lastmod>
   </url>
   <url>
     <loc>https://exios66.github.io/resume/projects/rvl-cdip-classifier/report.html</loc>
@@ -57,59 +57,19 @@
     <lastmod>2026-12-16T22:45:56.949Z</lastmod>
   </url>
   <url>
-    <loc>https://exios66.github.io/resume/projects/llm-personas/report.html</loc>
-    <lastmod>2026-12-16T23:34:39.604Z</lastmod>
+    <loc>https://exios66.github.io/resume/projects/loss-ledger.html</loc>
+    <lastmod>2026-12-17T04:46:46.663Z</lastmod>
   </url>
   <url>
-    <loc>https://exios66.github.io/resume/projects/llm-personas.html</loc>
+    <loc>https://exios66.github.io/resume/projects/llm-personas/appendix.html</loc>
     <lastmod>2026-12-16T23:34:39.605Z</lastmod>
   </url>
   <url>
-    <loc>https://exios66.github.io/resume/projects/langtons-ant/appendix.html</loc>
-    <lastmod>2026-12-16T22:45:56.943Z</lastmod>
+    <loc>https://exios66.github.io/resume/projects/llm-island.html</loc>
+    <lastmod>2026-12-16T22:45:56.945Z</lastmod>
   </url>
   <url>
-    <loc>https://exios66.github.io/resume/projects/index.html</loc>
-    <lastmod>2026-12-16T23:35:42.320Z</lastmod>
-  </url>
-  <url>
-    <loc>https://exios66.github.io/resume/projects/digital-mailroom.html</loc>
-    <lastmod>2026-12-16T22:45:56.943Z</lastmod>
-  </url>
-  <url>
-    <loc>https://exios66.github.io/resume/projects/degen-llms/appendix.html</loc>
-    <lastmod>2026-12-16T23:58:17.710Z</lastmod>
-  </url>
-  <url>
-    <loc>https://exios66.github.io/resume/projects/crypto-signal-research.html</loc>
-    <lastmod>2026-12-16T23:34:55.007Z</lastmod>
-  </url>
-  <url>
-    <loc>https://exios66.github.io/resume/projects/aeroglobe/appendix.html</loc>
-    <lastmod>2026-12-16T22:45:56.941Z</lastmod>
-  </url>
-  <url>
-    <loc>https://exios66.github.io/resume/index.html</loc>
-    <lastmod>2026-12-16T22:45:56.939Z</lastmod>
-  </url>
-  <url>
-    <loc>https://exios66.github.io/resume/about.html</loc>
-    <lastmod>2026-12-16T22:45:56.874Z</lastmod>
-  </url>
-  <url>
-    <loc>https://exios66.github.io/resume/projects/aeroglobe.html</loc>
-    <lastmod>2026-12-16T22:45:56.941Z</lastmod>
-  </url>
-  <url>
-    <loc>https://exios66.github.io/resume/projects/claims-desk-mcp.html</loc>
-    <lastmod>2026-12-17T04:34:18.603Z</lastmod>
-  </url>
-  <url>
-    <loc>https://exios66.github.io/resume/projects/degen-llms.html</loc>
-    <lastmod>2026-12-16T22:45:56.941Z</lastmod>
-  </url>
-  <url>
-    <loc>https://exios66.github.io/resume/projects/degen-llms/report.html</loc>
+    <loc>https://exios66.github.io/resume/projects/langtons-ant.html</loc>
     <lastmod>2026-12-16T22:45:56.943Z</lastmod>
   </url>
   <url>
@@ -117,16 +77,60 @@
     <lastmod>2026-12-16T22:45:56.943Z</lastmod>
   </url>
   <url>
-    <loc>https://exios66.github.io/resume/projects/langtons-ant.html</loc>
+    <loc>https://exios66.github.io/resume/projects/degen-llms/report.html</loc>
     <lastmod>2026-12-16T22:45:56.943Z</lastmod>
   </url>
   <url>
-    <loc>https://exios66.github.io/resume/projects/llm-island.html</loc>
-    <lastmod>2026-12-16T22:45:56.945Z</lastmod>
+    <loc>https://exios66.github.io/resume/projects/degen-llms.html</loc>
+    <lastmod>2026-12-16T22:45:56.941Z</lastmod>
   </url>
   <url>
-    <loc>https://exios66.github.io/resume/projects/llm-personas/appendix.html</loc>
+    <loc>https://exios66.github.io/resume/projects/claims-desk-mcp.html</loc>
+    <lastmod>2026-12-17T04:34:18.603Z</lastmod>
+  </url>
+  <url>
+    <loc>https://exios66.github.io/resume/projects/aeroglobe.html</loc>
+    <lastmod>2026-12-16T22:45:56.941Z</lastmod>
+  </url>
+  <url>
+    <loc>https://exios66.github.io/resume/about.html</loc>
+    <lastmod>2026-12-16T22:45:56.874Z</lastmod>
+  </url>
+  <url>
+    <loc>https://exios66.github.io/resume/index.html</loc>
+    <lastmod>2026-12-17T04:45:05.852Z</lastmod>
+  </url>
+  <url>
+    <loc>https://exios66.github.io/resume/projects/aeroglobe/appendix.html</loc>
+    <lastmod>2026-12-16T22:45:56.941Z</lastmod>
+  </url>
+  <url>
+    <loc>https://exios66.github.io/resume/projects/crypto-signal-research.html</loc>
+    <lastmod>2026-12-16T23:34:55.007Z</lastmod>
+  </url>
+  <url>
+    <loc>https://exios66.github.io/resume/projects/degen-llms/appendix.html</loc>
+    <lastmod>2026-12-16T23:58:17.710Z</lastmod>
+  </url>
+  <url>
+    <loc>https://exios66.github.io/resume/projects/digital-mailroom.html</loc>
+    <lastmod>2026-12-16T22:45:56.943Z</lastmod>
+  </url>
+  <url>
+    <loc>https://exios66.github.io/resume/projects/index.html</loc>
+    <lastmod>2026-12-17T04:46:46.663Z</lastmod>
+  </url>
+  <url>
+    <loc>https://exios66.github.io/resume/projects/langtons-ant/appendix.html</loc>
+    <lastmod>2026-12-16T22:45:56.943Z</lastmod>
+  </url>
+  <url>
+    <loc>https://exios66.github.io/resume/projects/llm-personas.html</loc>
     <lastmod>2026-12-16T23:34:39.605Z</lastmod>
+  </url>
+  <url>
+    <loc>https://exios66.github.io/resume/projects/llm-personas/report.html</loc>
+    <lastmod>2026-12-16T23:34:39.604Z</lastmod>
   </url>
   <url>
     <loc>https://exios66.github.io/resume/projects/mailroom-corpus-eda.html</loc>

@@ -41,6 +41,8 @@ I completed a Master of Science in Psychology: Data Science in Human Behavior at
 [Capstone · American Family Insurance]{.kicker}
 
 Five Python packages and one LangGraph pipeline that route legal documents to the cheapest step that can handle them. Prompt experiments are judged by fixed rules against known labels, not by another model, and the whole run repeats in Docker.
+
+[Version 0.10.0]{.tag .status}
 :::
 
 ::: {.card cover="mailroom-ml"}
@@ -62,6 +64,8 @@ Explore and steer all 8,192 neurons of TinyStories-8M in the browser, with rando
 [Insurance pricing · GLMs & boosting]{.kicker}
 
 How far should driving data move a driver's price? With a boosted model, it lifts Gini, a score for ranking drivers by claim risk, from 0.28 to 0.74. Driving data alone gives 60% of that gain inside a model an insurer could file. Synthetic data.
+
+[Version 1.0.0]{.tag .status}
 :::
 
 :::

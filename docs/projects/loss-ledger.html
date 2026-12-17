@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="A reserving backtest in SQL: on 332 real US insurer books, chain-ladder’s nominal 95% intervals caught 76% of what was actually paid nine years later.">
+
+<title>Loss Ledger — Jack J. Burleson</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+
+
+<link href="../assets/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<link href="../site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css" rel="stylesheet" append-hash="true" data-mode="light">
+<meta name="theme-color" content="#0e6f7a">
+<meta name="author" content="Jack J. Burleson">
+
+<meta name="clarity-project" content="">
+<link rel="preload" href="../assets/fonts/newsreader-core.woff2" as="font" type="font/woff2" crossorigin="">
+
+<link rel="preload" href="../assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin="">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image-width" content="1200">
+<meta name="twitter:image-height" content="630">
+<script>
+  // Apply the saved theme before first paint so there is no light/dark flash.
+  try {
+    var t = localStorage.getItem("theme");
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+  // Motion styles apply only when the visitor has not asked for reduced motion.
+  // page-pending hides .page until site.js runs the once-per-navigation enter
+  // (skipped for hash deep-links so the target is never blank).
+  try {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("js-motion");
+      // Arriving from another page of this site, a view transition (styles.css) does the enter instead.
+      var from = window.CSSViewTransitionRule && window.navigation && navigation.activation && navigation.activation.from;
+      if (!location.hash && !from) document.documentElement.classList.add("page-pending");
+    }
+  } catch (e) {}
+</script>
+<noscript>
+  <style>
+    html.page-pending .page { opacity: 1 !important; transform: none !important; }
+    .site-header { background: var(--paper) !important; }
+  </style>
+</noscript>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Jack J. Burleson",
+  "url": "https://exios66.github.io/resume/",
+  "jobTitle": "Machine Learning, Data Science, and AI Engineering & Safety",
+  "email": "mailto:jackjburleson@proton.me",
+  "address": { "@type": "PostalAddress", "addressLocality": "Madison", "addressRegion": "WI", "addressCountry": "US" },
+  "alumniOf": [
+    { "@type": "CollegeOrUniversity", "name": "University of Wisconsin–Madison" },
+    { "@type": "CollegeOrUniversity", "name": "University of Wisconsin–Parkside" }
+  ],
+  "knowsAbout": ["Machine learning", "Natural language processing", "LLM evaluation", "Computer vision", "Behavioral data science"],
+  "sameAs": [
+    "https://www.linkedin.com/in/jackjburleson",
+    "https://github.com/Exios66"
+  ]
+}
+</script>
+
+
+<link rel="stylesheet" href="../styles.css?v=4a1fe60904">
+<meta property="og:title" content="Loss Ledger — Jack J. Burleson">
+<meta property="og:description" content="A reserving backtest in SQL: on 332 real US insurer books, chain-ladder’s nominal 95% intervals caught 76% of what was actually paid nine years later.">
+<meta property="og:image" content="https://exios66.github.io/resume/assets/og/loss-ledger.png">
+<meta property="og:site_name" content="Jack J. Burleson">
+<meta property="og:image:alt" content="Jack J. Burleson — Machine Learning · Data Science · AI Engineering &amp; Safety">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:title" content="Loss Ledger — Jack J. Burleson">
+<meta name="twitter:description" content="A reserving backtest in SQL: on 332 real US insurer books, chain-ladder’s nominal 95% intervals caught 76% of what was actually paid nine years later.">
+<meta name="twitter:image" content="https://exios66.github.io/resume/assets/og/loss-ledger.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="Loss Ledger project motif">
+<link rel="canonical" href="https://exios66.github.io/resume/projects/loss-ledger.html">
+<meta property="og:url" content="https://exios66.github.io/resume/projects/loss-ledger.html">
+<meta property="og:type" content="website">
+</head>
+
+<body>
+
+<a class="skip-link" href="#main">Skip to main content</a>
+
+
+
+
+<header class="site-header">
+  <nav class="site-nav" aria-label="Main">
+    <a class="site-title" href="../index.html"><span translate="no">Jack J. Burleson</span></a>
+    <ul class="nav-list">
+      <li><a class="nav-link" href="../index.html">Home</a></li>
+      <li><a class="nav-link" href="../about.html">About</a></li>
+      <li><a class="nav-link" href="../projects/index.html" aria-current="page">Projects</a></li>
+      <li><a class="nav-link" href="../research.html">Research</a></li>
+      <li><a class="nav-link" href="../writing/index.html">Writing</a></li>
+      <li><a class="nav-link" href="../resume.html">Résumé</a></li>
+      <li><a class="nav-link" href="../search.html" data-search-shortcut="/">Search <kbd translate="no" class="key-hint" aria-hidden="true" hidden="">/</kbd></a></li>
+      <li hidden=""><button type="button" class="theme-toggle" aria-label="Switch theme"><span class="i-sun" hidden=""><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-sun"></use></svg></span><span class="i-moon"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg></span></button></li>
+    </ul>
+  </nav>
+</header>
+<main id="main"><header id="title-block-header" class="quarto-title-block"></header>
+<div class="page">
+<p><a href="../projects/index.html" class="back"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg>All projects</a></p>
+<div class="project-nav">
+<p><a href="../projects/loss-ledger.html" aria-current="page"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-book-open"></use></svg>Case study</a> <a href="https://exios66.github.io/insurance-sql/">Interactive report</a> <a href="https://github.com/Exios66/insurance-sql/blob/f5c6cb28305c3eb18ce1f8324c9ae38eff21cb11/DESIGN.md">Design</a> <a href="https://github.com/Exios66/insurance-sql"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-code"></use></svg>Code</a></p>
+</div>
+<h1 class="page-title" id="loss-ledger"><span translate="no">Loss Ledger</span></h1>
+<p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Insurance reserving</span><span class="seg"> <span class="sep">·</span> SQL, dbt &amp; DuckDB</span></span></span></span></p>
+<p><span class="tag status">Version 0.1.0</span></p>
+<p>An insurance data warehouse and reserving backtest, written in SQL. It asks whether the uncertainty intervals actuaries put around a reserve mean what they say. I took 332 real US insurer books as they stood at the end of 2007. For each, I rebuilt the standard estimate of what it still owed and its 95% interval. Then I checked every interval against what was actually paid by 2016.</p>
+<h2 id="at-a-glance">At a glance</h2>
+<div class="stats">
+<div class="stat">
+<p><span class="stat-value">76%</span> <span class="stat-label">of actual outcomes fell inside the nominal 95% intervals on 332 real insurer books (95% CI 71–80%)</span></p>
+</div>
+<div class="stat">
+<p><span class="stat-value">31%</span> <span class="stat-label">fell inside the nominal 50% intervals (26–36%). Both promises were broken by a wide margin</span></p>
+</div>
+<div class="stat">
+<p><span class="stat-value">64%</span> <span class="stat-label">coverage for the quarter of books with the narrowest intervals, against 80% for the rest: the method missed most where it was most sure</span></p>
+</div>
+<div class="stat">
+<p><span class="stat-value">Exact</span> <span class="stat-label">match to the worked example in Mack’s 1993 paper (ultimate 53,038,946, standard error 2,447,095), run through the same SQL models as the real data</span></p>
+</div>
+</div>
+<p>In short, the industry-standard paid chain-ladder method with Mack’s (1993) standard errors gave intervals that were far too narrow on real data: its 95% intervals behaved more like 75% intervals. Pooled across lines the central estimate was close, but within lines it ran in opposite directions, from 9.8% short in commercial auto to 6.0% over in private passenger auto. This repeats, on newer data and in SQL, the kind of retrospective test Meyers (2015) ran on the earlier edition of the same database.</p>
+<p>Every number on this page comes from the pipeline’s run as recorded in <a href="https://github.com/Exios66/insurance-sql/blob/f5c6cb28305c3eb18ce1f8324c9ae38eff21cb11/results/results.json"><code translate="no">results/results.json</code> at f5c6cb2⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, from the CAS Loss Reserve Database file pinned by SHA-256 in the repository. The confidence intervals come from 4,000 resamples of the 181 insurer groups, with a fixed seed.</p>
+<div class="caveat">
+<p><strong>Real data, one valuation date.</strong> These are insurers’ own regulatory filings (NAIC Schedule P), aggregated by company, line of business and year, not individual claims. Every book is scored from the same date, so a shock shared by many insurers after 2007 moves many results at once. The confidence intervals allow for books from the same insurer group being related, but not for a shock shared by a whole line or by every book, so the real uncertainty is wider. The insurers posted their own reserves; this tests a standard method on their data, not what they booked.</p>
+</div>
+<h2 id="terms-used-on-this-page">Terms used on this page</h2>
+<ul>
+<li><strong>Reserve.</strong> What an insurer expects still to pay on accidents that have already happened. It is usually the largest number on an insurer’s balance sheet.</li>
+<li><strong>Book.</strong> One insurer group in one line of business, such as one company’s commercial auto liability.</li>
+<li><strong>Triangle.</strong> Cumulative paid losses laid out by accident year and by years of development. At any date only the upper-left half is known; the rest is the future the reserve estimates.</li>
+<li><strong>Chain-ladder.</strong> The most common reserving method: learn from older accident years how payments grow as they mature, and apply that growth to the younger ones.</li>
+<li><strong>Mack standard error.</strong> Thomas Mack’s (1993) way to attach a standard error to a chain-ladder reserve without assuming a distribution. It is what turns the estimate into an interval.</li>
+<li><strong>Coverage.</strong> The share of actual outcomes that land inside an interval. An honest 95% interval has 95% coverage.</li>
+<li><strong>Probability integral transform (PIT).</strong> Where each actual outcome landed in its predicted distribution, from 0 to 1. Honest intervals spread these evenly.</li>
+</ul>
+<h2 id="the-problem">The problem</h2>
+<p>An interval is a promise. If a reserving team says it is 95% sure the reserve lies between X and Y, capital, audit opinions and regulatory filings lean on that range. If outcomes land outside it one time in four, the insurer is carrying more risk than it thinks.</p>
+<p>Checking the promise needs the future, and the CAS Loss Reserve Database provides it: Schedule P histories for accident years 1998 to 2007, each followed for ten years to 2016. Estimate with what was known on 31 December 2007, then compare with what was actually paid. The project also had a second job: to show serious SQL, since SQL had been plumbing in my other work rather than the subject.</p>
+<h2 id="approach">Approach</h2>
+<ul>
+<li><strong>A dbt warehouse on DuckDB.</strong> Typed staging with an explicit valuation cut, and data-quality rules stored as named boolean columns, so the funnel from 772 books to 332 is auditable. Intermediate models hold link ratios and development factors; marts hold reserves, the backtest and calibration.</li>
+<li><strong>Actuarial SQL.</strong> Volume-weighted development factors, cumulative factors as <code translate="no">exp(sum(ln f))</code> window products, Mack’s process and parameter variance per accident year, his rule for the last factor’s variance, and the covariance between accident years that share estimated factors. Normal and lognormal CDFs are SQL macros, since DuckDB has none built in.</li>
+<li><strong>The backtest.</strong> Each book’s estimate and standard error become a method-of-moments lognormal. The PIT records where the actual outcome landed, and coverage is the share inside each interval.</li>
+<li><strong>Checks on the claims.</strong> The page’s numbers come from the pipeline’s output only. A build step refuses to publish the report if a sentence stops matching the data, and sensitivity checks rerun the headline on different subsets and with a normal interval shape.</li>
+</ul>
+<h2 id="results">Results</h2>
+<table class="caption-top stack" role="table">
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Line of business</th>
+<th style="text-align: right;" role="columnheader">Books</th>
+<th style="text-align: right;" role="columnheader">In 95% interval</th>
+<th style="text-align: right;" role="columnheader">In 50% interval</th>
+<th style="text-align: right;" role="columnheader">Above</th>
+<th style="text-align: right;" role="columnheader">Below</th>
+<th style="text-align: right;" role="columnheader">Median error, % of reserve</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Line of business">Commercial auto liability</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Books">94</td>
+<td class="num" style="text-align: right;" role="cell" data-label="In 95% interval">79%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="In 50% interval">32%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Above">14%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Below">7%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Median error, % of reserve">−9.8</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Line of business">Medical malpractice</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Books">6</td>
+<td class="num" style="text-align: right;" role="cell" data-label="In 95% interval">67%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="In 50% interval">33%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Above">33%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Below">0%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Median error, % of reserve">−58.9</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Line of business">Other liability</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Books">88</td>
+<td class="num" style="text-align: right;" role="cell" data-label="In 95% interval">74%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="In 50% interval">35%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Above">17%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Below">9%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Median error, % of reserve">−1.7</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Line of business">Private passenger auto liability</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Books">96</td>
+<td class="num" style="text-align: right;" role="cell" data-label="In 95% interval">77%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="In 50% interval">25%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Above">4%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Below">19%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Median error, % of reserve">+6.0</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Line of business">Product liability</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Books">10</td>
+<td class="num" style="text-align: right;" role="cell" data-label="In 95% interval">80%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="In 50% interval">40%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Above">10%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Below">10%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Median error, % of reserve">+23.9</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Line of business">Workers’ compensation</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Books">38</td>
+<td class="num" style="text-align: right;" role="cell" data-label="In 95% interval">68%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="In 50% interval">29%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Above">18%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Below">13%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Median error, % of reserve">+5.0</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Line of business"><strong>All lines</strong></td>
+<td class="num" style="text-align: right;" role="cell" data-label="Books"><strong>332</strong></td>
+<td class="num" style="text-align: right;" role="cell" data-label="In 95% interval"><strong>76%</strong></td>
+<td class="num" style="text-align: right;" role="cell" data-label="In 50% interval"><strong>31%</strong></td>
+<td class="num" style="text-align: right;" role="cell" data-label="Above"><strong>13%</strong></td>
+<td class="num" style="text-align: right;" role="cell" data-label="Below"><strong>12%</strong></td>
+<td class="num" style="text-align: right;" role="cell" data-label="Median error, % of reserve"><strong>+1.1</strong></td>
+</tr>
+</tbody>
+</table>
+<p>“Above” and “below” are outcomes outside the 95% interval on each side; an honest interval puts 2.5% on each. Median error is the estimate minus the actual, as a share of the estimate, so a positive number means the method over-reserved. Medical malpractice and product liability have too few books to read on their own.</p>
+<figure class="chart chart-bars"><figcaption class="chart-title" id="chart-evidence-1-title" tabindex="-1">Share of actual outcomes inside the nominal 95% interval, by line (an honest interval reaches 95%)</figcaption><div class="chart-body" tabindex="0" role="group" aria-label="Share of actual outcomes inside the nominal 95% interval, by line (an honest interval reaches 95%), scrollable"><svg translate="no" viewbox="0 0 640 318" width="640" height="318" role="group" aria-label="Share of actual outcomes inside the nominal 95% interval, by line (an honest interval reaches 95%): Commercial auto liability 79%; Medical malpractice 67%; Other liability 74%; Private passenger auto liability 77%; Product liability 80%; Workers’ compensation 68%; All lines 76%. Full values in the table below."><line class="grid" x1="190" y1="10" x2="190" y2="290" fill="none" stroke="#e2e8eb"></line><text class="tick" x="190" y="308" text-anchor="middle">0%</text><line class="grid" x1="268.8" y1="10" x2="268.8" y2="290" fill="none" stroke="#e2e8eb"></line><text class="tick" x="268.8" y="308" text-anchor="middle">20%</text><line class="grid" x1="347.6" y1="10" x2="347.6" y2="290" fill="none" stroke="#e2e8eb"></line><text class="tick" x="347.6" y="308" text-anchor="middle">40%</text><line class="grid" x1="426.4" y1="10" x2="426.4" y2="290" fill="none" stroke="#e2e8eb"></line><text class="tick" x="426.4" y="308" text-anchor="middle">60%</text><line class="grid" x1="505.2" y1="10" x2="505.2" y2="290" fill="none" stroke="#e2e8eb"></line><text class="tick" x="505.2" y="308" text-anchor="middle">80%</text><line class="grid" x1="584" y1="10" x2="584" y2="290" fill="none" stroke="#e2e8eb"></line><text class="tick" x="584" y="308" text-anchor="middle">100%</text><g class="mark" tabindex="0" role="img" aria-label="Commercial auto liability: 79%" data-tip-value="79%" data-tip-label="Commercial auto liability" data-source-row="1"><rect class="hit" x="-5" y="10" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="34.5" text-anchor="end">Commercial auto liability</text><path class="bar c1" d="M190 20 H497.3 Q501.3 20 501.3 24 V36 Q501.3 40 497.3 40 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="507.3" y="34.5" text-anchor="start">79%</text></g><g class="mark" tabindex="0" role="img" aria-label="Medical malpractice: 67%" data-tip-value="67%" data-tip-label="Medical malpractice" data-source-row="2"><rect class="hit" x="-5" y="50" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="74.5" text-anchor="end">Medical malpractice</text><path class="bar c1" d="M190 60 H450 Q454 60 454 64 V76 Q454 80 450 80 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="460" y="74.5" text-anchor="start">67%</text></g><g class="mark" tabindex="0" role="img" aria-label="Other liability: 74%" data-tip-value="74%" data-tip-label="Other liability" data-source-row="3"><rect class="hit" x="-5" y="90" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="114.5" text-anchor="end">Other liability</text><path class="bar c1" d="M190 100 H477.6 Q481.6 100 481.6 104 V116 Q481.6 120 477.6 120 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="487.6" y="114.5" text-anchor="start">74%</text></g><g class="mark" tabindex="0" role="img" aria-label="Private passenger auto liability: 77%" data-tip-value="77%" data-tip-label="Private passenger auto liability" data-source-row="4"><rect class="hit" x="-5" y="130" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="147" text-anchor="end">Private passenger auto</text><text class="cat" x="178" y="162" text-anchor="end">liability</text><path class="bar c1" d="M190 140 H489.4 Q493.4 140 493.4 144 V156 Q493.4 160 489.4 160 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="499.4" y="154.5" text-anchor="start">77%</text></g><g class="mark" tabindex="0" role="img" aria-label="Product liability: 80%" data-tip-value="80%" data-tip-label="Product liability" data-source-row="5"><rect class="hit" x="-5" y="170" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="194.5" text-anchor="end">Product liability</text><path class="bar c1" d="M190 180 H501.2 Q505.2 180 505.2 184 V196 Q505.2 200 501.2 200 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="511.2" y="194.5" text-anchor="start">80%</text></g><g class="mark" tabindex="0" role="img" aria-label="Workers’ compensation: 68%" data-tip-value="68%" data-tip-label="Workers’ compensation" data-source-row="6"><rect class="hit" x="-5" y="210" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="234.5" text-anchor="end">Workers’ compensation</text><path class="bar c1" d="M190 220 H453.9 Q457.9 220 457.9 224 V236 Q457.9 240 453.9 240 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="463.9" y="234.5" text-anchor="start">68%</text></g><g class="mark" tabindex="0" role="img" aria-label="All lines: 76%" data-tip-value="76%" data-tip-label="All lines" data-source-row="7"><rect class="hit" x="-5" y="250" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="274.5" text-anchor="end">All lines</text><path class="bar c1" d="M190 260 H485.4 Q489.4 260 489.4 264 V276 Q489.4 280 485.4 280 H190 Z" fill="#008b9a" stroke="none"></path><text class="val" x="495.4" y="274.5" text-anchor="start">76%</text></g></svg></div><template class="chart-narrow"><svg translate="no" class="chart-narrow" viewbox="0 0 256 444" width="256" height="444" role="group" aria-label="Share of actual outcomes inside the nominal 95% interval, by line (an honest interval reaches 95%): Commercial auto liability 79%; Medical malpractice 67%; Other liability 74%; Private passenger auto liability 77%; Product liability 80%; Workers’ compensation 68%; All lines 76%. Full values in the table below."><line class="grid" x1="14" y1="10" x2="14" y2="416" fill="none" stroke="#e2e8eb"></line><text class="tick" x="14" y="434" text-anchor="middle">0%</text><line class="grid" x1="55" y1="10" x2="55" y2="416" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="96" y1="10" x2="96" y2="416" fill="none" stroke="#e2e8eb"></line><text class="tick" x="96" y="434" text-anchor="middle">40%</text><line class="grid" x1="137" y1="10" x2="137" y2="416" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="178" y1="10" x2="178" y2="416" fill="none" stroke="#e2e8eb"></line><text class="tick" x="178" y="434" text-anchor="middle">80%</text><line class="grid" x1="220" y1="10" x2="220" y2="416" fill="none" stroke="#e2e8eb"></line><g class="mark" tabindex="0" role="img" aria-label="Commercial auto liability: 79%" data-tip-value="79%" data-tip-label="Commercial auto liability" data-source-row="1"><rect class="hit" x="-5" y="10" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="23" text-anchor="start">Commercial auto liability</text><path class="bar c1" d="M14 38 H172 Q176 38 176 42 V54 Q176 58 172 58 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="182" y="53" text-anchor="start">79%</text></g><g class="mark" tabindex="0" role="img" aria-label="Medical malpractice: 67%" data-tip-value="67%" data-tip-label="Medical malpractice" data-source-row="2"><rect class="hit" x="-5" y="68" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="81" text-anchor="start">Medical malpractice</text><path class="bar c1" d="M14 96 H148 Q152 96 152 100 V112 Q152 116 148 116 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="158" y="111" text-anchor="start">67%</text></g><g class="mark" tabindex="0" role="img" aria-label="Other liability: 74%" data-tip-value="74%" data-tip-label="Other liability" data-source-row="3"><rect class="hit" x="-5" y="126" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="139" text-anchor="start">Other liability</text><path class="bar c1" d="M14 154 H162 Q166 154 166 158 V170 Q166 174 162 174 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="172" y="169" text-anchor="start">74%</text></g><g class="mark" tabindex="0" role="img" aria-label="Private passenger auto liability: 77%" data-tip-value="77%" data-tip-label="Private passenger auto liability" data-source-row="4"><rect class="hit" x="-5" y="184" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="197" text-anchor="start">Private passenger auto liability</text><path class="bar c1" d="M14 212 H168 Q172 212 172 216 V228 Q172 232 168 232 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="178" y="227" text-anchor="start">77%</text></g><g class="mark" tabindex="0" role="img" aria-label="Product liability: 80%" data-tip-value="80%" data-tip-label="Product liability" data-source-row="5"><rect class="hit" x="-5" y="242" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="255" text-anchor="start">Product liability</text><path class="bar c1" d="M14 270 H174 Q178 270 178 274 V286 Q178 290 174 290 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="184" y="285" text-anchor="start">80%</text></g><g class="mark" tabindex="0" role="img" aria-label="Workers’ compensation: 68%" data-tip-value="68%" data-tip-label="Workers’ compensation" data-source-row="6"><rect class="hit" x="-5" y="300" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="313" text-anchor="start">Workers’ compensation</text><path class="bar c1" d="M14 328 H150 Q154 328 154 332 V344 Q154 348 150 348 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="160" y="343" text-anchor="start">68%</text></g><g class="mark" tabindex="0" role="img" aria-label="All lines: 76%" data-tip-value="76%" data-tip-label="All lines" data-source-row="7"><rect class="hit" x="-5" y="358" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="371" text-anchor="start">All lines</text><path class="bar c1" d="M14 386 H166 Q170 386 170 390 V402 Q170 406 166 406 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="176" y="401" text-anchor="start">76%</text></g></svg></template><p class="chart-tools"><a href="#chart-evidence-1-data" aria-label="View exact values for Share of actual outcomes inside the nominal 95% interval, by line (an honest interval reaches 95%)">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
+<table id="chart-evidence-1-data" class="chart-source caption-top" tabindex="-1" aria-labelledby="chart-evidence-1-title">
+<thead>
+<tr class="header">
+<th>Line of business</th>
+<th style="text-align: right;">In 95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Commercial auto liability</td>
+<td style="text-align: right;">79</td>
+</tr>
+<tr class="even">
+<td>Medical malpractice</td>
+<td style="text-align: right;">67</td>
+</tr>
+<tr class="odd">
+<td>Other liability</td>
+<td style="text-align: right;">74</td>
+</tr>
+<tr class="even">
+<td>Private passenger auto liability</td>
+<td style="text-align: right;">77</td>
+</tr>
+<tr class="odd">
+<td>Product liability</td>
+<td style="text-align: right;">80</td>
+</tr>
+<tr class="even">
+<td>Workers’ compensation</td>
+<td style="text-align: right;">68</td>
+</tr>
+<tr class="odd">
+<td>All lines</td>
+<td style="text-align: right;">76</td>
+</tr>
+</tbody>
+</table>
+<p class="chart-return"><a href="#chart-evidence-1-title" aria-label="Return to chart: Share of actual outcomes inside the nominal 95% interval, by line (an honest interval reaches 95%)">Return to chart</a></p>
+<p>No line reaches its promise. Where outcomes landed in their predicted distributions piles up at both ends: 65 and 84 books in the lowest and highest tenths, against about 33 each for honest intervals. That is the signature of intervals that are too narrow rather than off-centre. The direction of the misses differs by line: in private passenger auto they fell mostly below the interval, while in commercial auto, other liability and workers’ compensation they fell mostly above.</p>
+<h2 id="what-holds-up-and-what-does-not">What holds up, and what does not</h2>
+<p>An adversarial review of the design and the report, before publication, attacked each claim. What survived:</p>
+<ul>
+<li><strong>The headline.</strong> Resampling whole insurer groups gives a 95% confidence interval of 71% to 80%. Five variations move coverage only between 75% and 79%. They restrict to books whose paid losses almost never fell, to the larger half by premium, or to books with a positive outcome. They also add back books that fail only the premium rule, or switch to a normal interval. None comes close to 95%.</li>
+<li><strong>The narrowest quarter.</strong> Books with the narrowest intervals covered 64%, against 80% for the rest; resampling puts that gap between 5 and 27 points. But there is no steady gradient beyond it: the other quarters covered 73%, 89% and 76%.</li>
+</ul>
+<p>What changed because of the review: the report stopped calling the central estimate unbiased, since it is close only when opposite errors by line are pooled. It stopped stating a cause for the narrow-quarter result as fact. And it fixed one look-ahead: a data-quality flag that counted paid amounts after 2007.</p>
+<h2 id="what-i-built">What I built</h2>
+<ul>
+<li><strong>A reproducible pipeline.</strong> <code translate="no">uv sync &amp;&amp; make all</code> fetches the data and checks its hash, builds the warehouse and runs every test in under a minute. <code translate="no">make report</code> rebuilds the published page from the results file.</li>
+<li><strong>Tests that pin the SQL to the textbook.</strong> Mack’s worked example (the Taylor–Ashe triangle) flows through the production models and must reproduce the published figures exactly. Forty real books, fitted independently by the <code translate="no">chainladder</code> Python package straight from the raw file, match to within a relative 10<sup>−9</sup> on ultimates and 10<sup>−6</sup> on standard errors. There are 67 dbt tests. One checks that no cell after the valuation date reaches the estimation models. Unit tests cover volume weighting, the quality rules and the rule that scores a book only when every outcome is known.</li>
+<li><strong>The <a href="https://exios66.github.io/insurance-sql/">interactive report⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>.</strong> One generated static page with the quality funnel, a development triangle you can switch between books, every book’s interval, the calibration histogram and coverage by line. Each chart has a table view, in light and dark modes. It shows each step’s dbt model as written.</li>
+</ul>
+<h2 id="what-i-learned">What I learned</h2>
+<ul>
+<li>An interval needs its own test. The point estimates here looked fine pooled, and that is exactly what hides a calibration failure; the PIT histogram showed it at once.</li>
+<li>Backtest hygiene goes past the estimation input. The models never saw the future, but a flag used to choose a sensitivity subset did, and only an outside review caught it. Now a unit test does.</li>
+<li>The headline needs an error bar. 332 books are not 332 independent trials, so the clustered interval belongs next to the 76%, not in a footnote.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>One valuation date, aggregated data, paid losses only, and a lognormal interval shape.</li>
+<li>The outcome is paid by the tenth year of development, not the true ultimate; the estimate targets the same thing.</li>
+<li>The CAS assembled each book’s history from several years of filings and chose which companies to include. If that choice used later filings, the 2007 view is cleaner than what an actuary saw at the time.</li>
+<li>Incurred losses, Bornhuetter–Ferguson, Cape Cod and a bootstrap interval come next, on the same backtest, to see whether any interval keeps its promise.</li>
+</ul>
+<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/telematics-risk.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">Telematics Risk Model</span></span></span></a><a class="pager-next" href="../projects/crypto-signal-research.html" rel="next"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">Crypto Signal Research</span></span></span></a></nav>
+</div>
+
+</main>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Loss Ledger","description":"A reserving backtest in SQL: on 332 real US insurer books, chain-ladder’s nominal 95% intervals caught 76% of what was actually paid nine years later.","url":"https://exios66.github.io/resume/projects/loss-ledger.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/loss-ledger.png"}</script><footer class="site-footer">
+  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
+  <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
+  <p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>
+</footer>
+<script src="../assets/js/site.js?v=7884fb48c0" defer=""></script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
+
+<script>
+  // Theme toggle: shown only once this script runs; switches to the opposite of what is currently shown and remembers the choice.
+  // Print button: opens the browser print dialog.
+  (function () {
+    var root = document.documentElement;
+    /** Return a nonempty data-theme value, or the system's dark/light preference. */
+    function current() {
+      var set = root.getAttribute("data-theme");
+      if (set) return set;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    /** Set the button's accessible label and icon to offer the opposite theme. */
+    function label(btn) {
+      var dark = current() === "dark";
+      btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+      btn.setAttribute("data-mode", dark ? "dark" : "light");
+      // The hidden attribute, not CSS, picks the icon, so only one shows even without styles.css.
+      var sun = btn.querySelector && btn.querySelector(".i-sun");
+      var moon = btn.querySelector && btn.querySelector(".i-moon");
+      if (sun && moon) { sun.hidden = !dark; moon.hidden = dark; }
+    }
+    var toggle = document.querySelector(".theme-toggle");
+    var themeCleanup = null;
+    if (toggle) {
+      // Its list item is rendered hidden so there is no dead control (or stray bullet) without JavaScript; shown once it can work.
+      if (toggle.parentNode) toggle.parentNode.hidden = false;
+      toggle.hidden = false;
+      label(toggle);
+      toggle.addEventListener("click", function () {
+        var next = current() === "dark" ? "light" : "dark";
+        var reduce = false;
+        try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+        if (!reduce) {
+          root.classList.add("theme-switching");
+          // Cancel any prior cleanup so a rapid second click keeps the full cross-fade.
+          if (themeCleanup !== null) window.clearTimeout(themeCleanup);
+          themeCleanup = window.setTimeout(function () {
+            themeCleanup = null;
+            root.classList.remove("theme-switching");
+          }, 320);
+        }
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        label(toggle);
+      });
+    }
+    var print = document.querySelector(".print-btn");
+    if (print) {
+      print.addEventListener("click", function (e) { e.preventDefault(); window.print(); });
+    }
+  })();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+  });
+  </script>
+
+
+
+
+</body></html>
