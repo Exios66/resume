@@ -37,9 +37,9 @@ Supporting material for [The Mandalay Bay case study](../degen-llms.qmd). Counts
 
 ## Randomness and returns
 
-The fortune games report a return-to-player band of 155–185%, with every one of the 37 machines above 100%. That is deliberate for a play-money arcade, not a claim about real casino economics.
+A test pins the `fortune` machine's return to player between 155% and 185%, and every one of the 37 machines is above 100%. That is deliberate for a play-money arcade, not a claim about real casino economics.
 
-Randomness runs through `Math.random` in the browser build; the repository documents where it is called. There is no cryptographic RNG, no provable fairness and no real-money settlement.
+The core games draw from a cryptographic random-number generator in both the Python and the browser builds. Some side venues still use `Math.random`. There is no provable fairness and no real-money settlement.
 
 ## Snapshot boundaries
 

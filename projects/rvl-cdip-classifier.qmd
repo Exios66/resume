@@ -56,7 +56,7 @@ The model gets the page image and a long written prompt. The prompt names the 16
 - **The classifier path.** The evaluated classifier does not use that OCR output. It sends the vision model only a 1024×1024 grayscale image plus the prompt, through OpenRouter.
 - **Versioned prompts.** `src/prompts.py` holds every version, append-only, with a registry I can query by name.
 - **Evaluation harness.** Balanced, deduplicated slices of the dataset, exact-match scoring, per-class tables, confusion matrices, billed-cost tracking, and a Monte Carlo module that simulates voting and routing on top of the measured results.
-- **Tests.** 318 test functions across 21 test files.
+- **Tests.** 318 test functions across 21 test files at 6e55c0d (326 on `main` on 16 December 2026).
 
 ## How it was tested
 
