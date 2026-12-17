@@ -583,6 +583,39 @@ def llm_island():
     return out + life("pulse", lone)
 
 
+def loss_ledger():
+    # a loss development triangle: the known upper-left cells are filled, the future cells are open,
+    # and the staircase between them is the valuation date; on the right, a row of reserve intervals
+    # around the dashed estimate line, narrowest first, and the outcome that missed the narrowest one
+    cell, gap, x0, y0, k = 11, 2.5, 22, 24, 6
+    out = ""
+    for row in range(k):
+        for col in range(k):
+            x, y = x0 + col * (cell + gap), y0 + row * (cell + gap)
+            if row + col < k:
+                out += rect("cv-dotsoft", x, y, cell, cell, 2)
+            else:
+                out += rect("cv-under cv-line cv-faint", x, y, cell, cell, 2)
+    stair = [(x0 + k * (cell + gap) - gap / 2, y0 - gap / 2)]
+    for row in range(k):
+        x = x0 + (k - row) * (cell + gap) - gap / 2
+        y = y0 + (row + 1) * (cell + gap) - gap / 2
+        stair += [(x, y), (x - (cell + gap), y)]
+    out += path("cv-accent", poly(stair[:-1]))
+    mid, xs = 60, (150, 174, 198, 222, 246, 270, 294)
+    half = (7, 10, 13, 17, 21, 26, 31)
+    seen = (2, -6, 9, -12, 5, 18, -20)
+    out += path("cv-line cv-dash", f"M140 {mid} H304")
+    for i, (x, h, d) in enumerate(zip(xs, half, seen)):
+        out += rect("cv-shade", x - 4 + 2, mid - h + 2, 8, 2 * h, 4) + rect("cv-page", x - 4, mid - h, 8, 2 * h, 4)
+        if i:
+            out += circle("cv-dot", x, mid + d, 2.6)
+    miss_x, miss_y = xs[0], mid - 27
+    out += path("cv-line cv-faint", f"M{miss_x} {mid - half[0] - 3} V{miss_y + 10}")
+    focal = glow(miss_x, miss_y, 22) + circle("cv-fill cv-pop", miss_x, miss_y, 6) + circle("cv-cut", miss_x, miss_y, 2.4)
+    return out + life("pulse", focal)
+
+
 MOTIFS = {
     "wave-laboratory": wave_laboratory, "neuron-atlas": neuron_atlas, "digital-mailroom": digital_mailroom,
     "mailroom-ml": mailroom_ml, "mailroom-reloaded": mailroom_reloaded, "rvl-cdip-classifier": rvl_cdip_classifier,
@@ -590,7 +623,7 @@ MOTIFS = {
     "psychometric-digital-twin": psychometric_digital_twin, "natd": natd, "llm-personas": llm_personas,
     "langtons-ant": langtons_ant, "degen-llms": degen_llms, "telematics-risk": telematics_risk,
     "crypto-signal-research": crypto_signal_research, "claims-desk-mcp": claims_desk_mcp,
-    "llm-island": llm_island,
+    "llm-island": llm_island, "loss-ledger": loss_ledger,
 }
 
 if __name__ == "__main__":

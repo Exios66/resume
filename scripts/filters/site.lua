@@ -20,6 +20,7 @@ local PROJECTS = {
   { slug = "mailroom-reloaded", label = "Mailroom Reloaded" },
   { slug = "rvl-cdip-classifier", label = "RVL-CDIP-Classifier" },
   { slug = "telematics-risk", label = "Telematics Risk Model" },
+  { slug = "loss-ledger", label = "Loss Ledger" },
   { slug = "crypto-signal-research", label = "Crypto Signal Research" },
   { slug = "mailroom-corpus-eda", label = "Mailroom-Corpus-EDA" },
   { slug = "aeroglobe", label = "AeroGlobe" },
