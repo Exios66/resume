@@ -311,7 +311,7 @@ ul.task-list li input[type="checkbox"] {
 <th style="text-align: right;" role="columnheader">Books</th>
 <th style="text-align: right;" role="columnheader">In 95% interval</th>
 <th style="text-align: right;" role="columnheader">In 50% interval</th>
-<th style="text-align: right;" role="columnheader">Outcomes of zero or less covered</th>
+<th style="text-align: right;" role="columnheader">Outcomes ≤ 0 covered</th>
 </tr>
 </thead>
 <tbody>
@@ -320,18 +320,18 @@ ul.task-list li input[type="checkbox"] {
 <td class="num" style="text-align: right;" role="cell" data-label="Books">332</td>
 <td class="num" style="text-align: right;" role="cell" data-label="In 95% interval">76%</td>
 <td class="num" style="text-align: right;" role="cell" data-label="In 50% interval">31%</td>
-<td style="text-align: right;" role="cell" data-label="Outcomes of zero or less covered">0 of 6</td>
+<td style="text-align: right;" role="cell" data-label="Outcomes ≤ 0 covered">0 of 6</td>
 </tr>
 <tr class="even" role="row">
 <td role="cell" data-label="Interval around the same chain-ladder">ODP bootstrap</td>
 <td class="num" style="text-align: right;" role="cell" data-label="Books">332</td>
 <td class="num" style="text-align: right;" role="cell" data-label="In 95% interval">79%</td>
 <td class="num" style="text-align: right;" role="cell" data-label="In 50% interval">35%</td>
-<td style="text-align: right;" role="cell" data-label="Outcomes of zero or less covered">3 of 6</td>
+<td style="text-align: right;" role="cell" data-label="Outcomes ≤ 0 covered">3 of 6</td>
 </tr>
 </tbody>
 </table>
-<p>The bootstrap’s 95% intervals caught 3.3 points more (95% CI +0.3 to +6.2), still far short of 95%. Wider intervals always catch more, so the pre-registered measure was the interval score (Gneiting and Raftery 2007), which charges for width as well as for misses. By it the two are not distinguishable: the paired difference per unit of premium was −0.24 (−0.83 to 0.09), and the bootstrap scored better on 46% of books (40–52%). A handful of books drive that average; without the five most influential it is −0.02 (−0.06 to 0.03). Both intervals around the same paid chain-ladder fall short, so the shortfall is not a quirk of Mack’s formula. The <a href="https://exios66.github.io/insurance-sql/#methods">report’s fifth section⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> shows every book and the sensitivity checks.</p>
+<p>The bootstrap’s 95% intervals caught 3.3 points more (95% CI +0.3 to +6.2), still far short of 95%. A lognormal cannot reach below zero, so Mack missed all six books whose payments after 2007 netted to zero or less; the bootstrap caught three. Wider intervals always catch more, so the pre-registered measure was the interval score (Gneiting and Raftery 2007), which charges for width as well as for misses. By it the two are not distinguishable: the paired difference per unit of premium was −0.24 (−0.83 to 0.09), and the bootstrap scored better on 46% of books (40–52%). A handful of books drive that average; without the five most influential it is −0.02 (−0.06 to 0.03). Both intervals around the same paid chain-ladder fall short, so the shortfall is not a quirk of Mack’s formula. The <a href="https://exios66.github.io/insurance-sql/#methods">report’s fifth section⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> shows every book and the sensitivity checks.</p>
 <h2 id="what-holds-up-and-what-does-not">What holds up, and what does not</h2>
 <p>An adversarial review of the design and the report, before publication, attacked each claim. What survived:</p>
 <ul>

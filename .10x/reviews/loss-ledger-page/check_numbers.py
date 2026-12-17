@@ -96,6 +96,10 @@ for key, label in (("paid_cl_mack", "Mack (lognormal)"), ("paid_cl_odp", "ODP bo
     m = METHODS[key]
     expect(f"method row {key}", f"| {label} | {m['triangles']} | {pct(m['coverage_95'])} | {pct(m['coverage_50'])} "
                                 f"| {m['ran_out_covered_95']} of {m['ran_out']} |")
+words = {0: "none", 3: "three", 4: "four", 6: "six"}
+expect("ran-out prose", f"so Mack missed all {words[METHODS['paid_cl_mack']['ran_out']]} books whose payments after 2007 netted "
+                        f"to zero or less; the bootstrap caught {words[METHODS['paid_cl_odp']['ran_out_covered_95']]}")
+assert METHODS["paid_cl_mack"]["ran_out_covered_95"] == 0
 cov = MC["coverage_95_difference"]
 expect("coverage difference", f"caught {100 * cov['value']:.1f} points more (95% CI {100 * cov['ci'][0]:+.1f} to {100 * cov['ci'][1]:+.1f})")
 expect("pre-registered wording", f"the two are {MC['wording']}")

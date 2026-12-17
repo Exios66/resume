@@ -102,12 +102,12 @@ No line reaches its promise. Where outcomes landed in their predicted distributi
 
 The obvious objection is that the fault lies in Mack's formula, not in the chain-ladder. Before scoring a second interval, I wrote down how the test would be scored and what each result would let me say ([pre-registration](https://github.com/Exios66/insurance-sql/blob/39603c69df9d05f231e089316267d0ed076b46f5/preregistration/m3-method-comparison.md)), and two adversarial reviews attacked the plan first. The test keeps the same chain-ladder and swaps Mack's interval for the over-dispersed Poisson (ODP) bootstrap of England and Verrall (2002).
 
-| Interval around the same chain-ladder | Books | In 95% interval | In 50% interval | Outcomes of zero or less covered |
+| Interval around the same chain-ladder | Books | In 95% interval | In 50% interval | Outcomes ≤ 0 covered |
 | --- | ---: | ---: | ---: | ---: |
 | Mack (lognormal) | 332 | 76% | 31% | 0 of 6 |
 | ODP bootstrap | 332 | 79% | 35% | 3 of 6 |
 
-The bootstrap's 95% intervals caught 3.3 points more (95% CI +0.3 to +6.2), still far short of 95%. Wider intervals always catch more, so the pre-registered measure was the interval score (Gneiting and Raftery 2007), which charges for width as well as for misses. By it the two are not distinguishable: the paired difference per unit of premium was −0.24 (−0.83 to 0.09), and the bootstrap scored better on 46% of books (40–52%). A handful of books drive that average; without the five most influential it is −0.02 (−0.06 to 0.03). Both intervals around the same paid chain-ladder fall short, so the shortfall is not a quirk of Mack's formula. The [report's fifth section](https://exios66.github.io/insurance-sql/#methods) shows every book and the sensitivity checks.
+The bootstrap's 95% intervals caught 3.3 points more (95% CI +0.3 to +6.2), still far short of 95%. A lognormal cannot reach below zero, so Mack missed all six books whose payments after 2007 netted to zero or less; the bootstrap caught three. Wider intervals always catch more, so the pre-registered measure was the interval score (Gneiting and Raftery 2007), which charges for width as well as for misses. By it the two are not distinguishable: the paired difference per unit of premium was −0.24 (−0.83 to 0.09), and the bootstrap scored better on 46% of books (40–52%). A handful of books drive that average; without the five most influential it is −0.02 (−0.06 to 0.03). Both intervals around the same paid chain-ladder fall short, so the shortfall is not a quirk of Mack's formula. The [report's fifth section](https://exios66.github.io/insurance-sql/#methods) shows every book and the sensitivity checks.
 
 ## What holds up, and what does not
 
