@@ -1,0 +1,15 @@
+pass  before chromium 156.0.8078.4 375 light research.html
+pass  before chromium 156.0.8078.4 375 dark research.html
+FAIL  before chromium 156.0.8078.4 1280 light research.html
+      js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).fontSize)).size all == 1  (actual [2])
+      js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).color)).size all == 1  (actual [2])
+FAIL  before chromium 156.0.8078.4 1280 dark research.html
+      js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).fontSize)).size all == 1  (actual [2])
+      js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).color)).size all == 1  (actual [2])
+pass  after chromium 156.0.8078.4 375 light research.html
+pass  after chromium 156.0.8078.4 375 dark research.html
+pass  after chromium 156.0.8078.4 1280 light research.html
+pass  after chromium 156.0.8078.4 1280 dark research.html
+before: 4 failing expectation(s); after: 0
+VERIFY OK: 4 case(s), 16 expectation(s), 0 failed
+record: .10x/reviews/2026-12-17-shipping-audit/verify/research-body-text.json sha256 cbda62813dad6bdd76306ce62f00d326447a8cf0b0a27cfaa9ebac82f7a5afc2

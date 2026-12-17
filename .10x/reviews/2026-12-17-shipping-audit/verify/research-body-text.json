@@ -1,0 +1,731 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "research-body-text",
+ "created": "2026-12-17T21:50:49.942Z",
+ "commit": "c0c4773e87dea573445cab293eb352f6e58fb44e",
+ "dirty": true,
+ "host": {
+  "platform": "darwin",
+  "release": "25.3.0",
+  "arch": "arm64",
+  "node": "22.14.0",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "research-body-text",
+  "--compare",
+  "c0c4773e",
+  "--expect-fail-before",
+  "--pages",
+  "research.html",
+  "--widths",
+  "375,1280",
+  "--expect",
+  "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).fontSize)).size all == 1",
+  "--expect",
+  "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).color)).size all == 1",
+  "--expect",
+  "errors count == 0",
+  "--expect",
+  "overflow max <= 0",
+  "--shots",
+  "--at",
+  ".split"
+ ],
+ "options": {
+  "pages": [
+   "research.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/c0c4773e87dea573445cab293eb352f6e58fb44e/docs",
+   "url": null,
+   "rev": "c0c4773e87dea573445cab293eb352f6e58fb44e",
+   "documents": {
+    "/resume/research.html": "0fb19288a72d48481ff1030bdeb65d1e4c6615d001f4d7c359d6afde75341d9f",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=4a1fe60904": "4a1fe609040e15aa11162abbc380828fbffe5bb348739c892116602c9ead239d",
+    "/resume/assets/js/site.js?v=7884fb48c0": "7884fb48c0e7522d51bae0a8fac7368ddaa7eb0195a7fe4b0f9c275e047d890c"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/research.html": "5e4a82d47db3c7f0fd0442402c6e30d722cb2ac6e53fee0041ba4b25390ac75b",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=eb6aa95084": "eb6aa95084acfc015f390e1117754f2a63764714de3e8836cda15fd43aa90b4e",
+    "/resume/assets/js/site.js?v=7884fb48c0": "7884fb48c0e7522d51bae0a8fac7368ddaa7eb0195a7fe4b0f9c275e047d890c"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:63989/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).fontSize)).size": {
+     "values": [
+      1
+     ]
+    },
+    "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).color)).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).fontSize)).size all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).color)).size all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".10x/reviews/2026-12-17-shipping-audit/shots/research-body-text-before-chromium-research-375-light-01.png",
+     "sha256": "8759aaf34ba94e40af90931be695cfa05f442e9368ca35d4a1830cece5c909f7"
+    }
+   ]
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:63989/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).fontSize)).size": {
+     "values": [
+      1
+     ]
+    },
+    "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).color)).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).fontSize)).size all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).color)).size all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".10x/reviews/2026-12-17-shipping-audit/shots/research-body-text-before-chromium-research-375-dark-01.png",
+     "sha256": "cb59478296e3ee94bea854622072830db8f15120ec568bdea10a800bb2e1f33d"
+    }
+   ]
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:63989/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).fontSize)).size": {
+     "values": [
+      2
+     ]
+    },
+    "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).color)).size": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).fontSize)).size all == 1",
+     "actual": [
+      2
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).color)).size all == 1",
+     "actual": [
+      2
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".10x/reviews/2026-12-17-shipping-audit/shots/research-body-text-before-chromium-research-1280-light-01.png",
+     "sha256": "3b54731c22c892ac5e97f3f280f95fc8490e79f5f3571c05f421176734582553"
+    }
+   ]
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:63989/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).fontSize)).size": {
+     "values": [
+      2
+     ]
+    },
+    "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).color)).size": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).fontSize)).size all == 1",
+     "actual": [
+      2
+     ],
+     "pass": false
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).color)).size all == 1",
+     "actual": [
+      2
+     ],
+     "pass": false
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".10x/reviews/2026-12-17-shipping-audit/shots/research-body-text-before-chromium-research-1280-dark-01.png",
+     "sha256": "667e0957fb9608d5b772c3e5e6896aafb6d1cc75498b2db0bc23d1d9bf26f64a"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:64116/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).fontSize)).size": {
+     "values": [
+      1
+     ]
+    },
+    "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).color)).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).fontSize)).size all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).color)).size all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".10x/reviews/2026-12-17-shipping-audit/shots/research-body-text-after-chromium-research-375-light-01.png",
+     "sha256": "8759aaf34ba94e40af90931be695cfa05f442e9368ca35d4a1830cece5c909f7"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:64116/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).fontSize)).size": {
+     "values": [
+      1
+     ]
+    },
+    "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).color)).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).fontSize)).size all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).color)).size all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".10x/reviews/2026-12-17-shipping-audit/shots/research-body-text-after-chromium-research-375-dark-01.png",
+     "sha256": "cb59478296e3ee94bea854622072830db8f15120ec568bdea10a800bb2e1f33d"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:64116/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).fontSize)).size": {
+     "values": [
+      1
+     ]
+    },
+    "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).color)).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).fontSize)).size all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).color)).size all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".10x/reviews/2026-12-17-shipping-audit/shots/research-body-text-after-chromium-research-1280-light-01.png",
+     "sha256": "00c3c7d2f47ec35d79b396ee69590324a2d054982594ae46aaaee6f65d4dd98a"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:64116/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).fontSize)).size": {
+     "values": [
+      1
+     ]
+    },
+    "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).color)).size": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).fontSize)).size all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:new Set([...document.querySelectorAll('.split>p')].map(p=>getComputedStyle(p).color)).size all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".10x/reviews/2026-12-17-shipping-audit/shots/research-body-text-after-chromium-research-1280-dark-01.png",
+     "sha256": "bdf53b639998140daff9eaf96f351b2bed8ee243bd291e77c25b8496ba47470d"
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "cases": 4,
+  "expectations": 16,
+  "failed": 0,
+  "before_failed": 4,
+  "before_crashed": 0,
+  "ok": true
+ }
+}
