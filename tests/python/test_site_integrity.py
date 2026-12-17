@@ -221,10 +221,6 @@ class TranslationReadinessTests(unittest.TestCase):
                 self.assertNotRegex(value, r"[A-Za-z]{2,}", value)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class SourceClaimTests(unittest.TestCase):
     """Claims corrected after review of PR #184 stay within what the source repositories show."""
 
@@ -278,3 +274,7 @@ class AnalyticsTests(unittest.TestCase):
             footer = text[text.index('<footer class="site-footer">'):text.index("</footer>")]
             self.assertIn(self.NOTE, footer, page)
         self.assertEqual(len(ids), 1, "every page carries the same Clarity project ID")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,5 +1,9 @@
 # Handoff
 
+## Recent shipping audit (17 December 2026, follow-up branch)
+
+PRs #184–#195 are on main at `c0c4773e`, and 142/142 deployed files match it. See `.10x/reviews/2026-12-17-shipping-audit/README.md` for the promise ledger, current verification and reviewed screenshots. Follow-up repairs in this branch address the remaining Research typography finding and missed test/documentation findings; do not call them shipped until merged. The current excellence measurement is 7, not the historical 5 (four titles and three line-length findings on this machine). Clarity still needs a real project ID; repository settings now allow squash merges only, with branch deletion on merge. For stacked PRs, GitHub retargets an open child to `main` when its parent branch is deleted; the rebase procedure uses the noted `origin/<child>` tip and old parent commit SHA, not the deleted branch ref, so it still applies. No older roadmap issue or open #177 scope is declared complete by this audit.
+
 Read `AGENTS.md`, `.github/BUILDING.md`, `scripts/hillclimb/README.md`, this file, `.10x/status.md`, and the live issue before editing. Run `bash scripts/setup-agent.sh` once per worktree and source `.autoresearch-tools/env.sh` in every render/audit shell. Doctor must end with `All tools present.`
 
 ## Current state (2026-12-17)

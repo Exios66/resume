@@ -359,7 +359,10 @@ class PortfolioRegressionTests(unittest.TestCase):
                                 if tag == "a" and not is_external(attr(attributes, "href"))
                                 and any("card" in classes(parent) for _, parent in ancestors)}
                 expected = {(DOCS / "projects" / f"{slug}.html").resolve() for slug in slugs}
-                self.assertTrue(expected <= destinations, f"{name} is missing project cards")
+                if name == "index.html":
+                    self.assertEqual(expected, destinations, "Home must feature exactly the four selected projects")
+                else:
+                    self.assertTrue(expected <= destinations, f"{name} is missing project cards")
         self.assertIn((DOCS / "projects/wave-laboratory.html").resolve(), linked_targets(DOCS / "about.html"))
 
     def test_report_figures_are_published_without_corruption(self):

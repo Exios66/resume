@@ -16,7 +16,7 @@
 - ID pattern: `^[a-z0-9]{6,20}$`; anything else, including empty, loads nothing.
 - Tag URL: `https://www.clarity.ms/tag/<id>`.
 - Event names: `resume_pdf_download`, `outbound_github`, `outbound_linkedin`, `outbound_email`.
-- Footer copy, verbatim: "This site uses Microsoft Clarity to see which pages are read. It is off if your browser sends Global Privacy Control or Do Not Track."
+- Footer copy, verbatim: "This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (Microsoft Privacy Statement). It is off if your browser sends Global Privacy Control or Do Not Track." Link "Microsoft Privacy Statement" to `https://privacy.microsoft.com/privacystatement`. Keep the note hidden until the tag's `load` event; an empty ID, privacy signal or blocked tag leaves it hidden.
 - `docs/` is generated: change sources, then `quarto render`.
 - `assets/js/site.js` stays within its 9000-byte gzip budget.
 - Commit messages carry no session links or co-author trailers (AGENTS.md).

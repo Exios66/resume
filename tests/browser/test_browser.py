@@ -53,6 +53,31 @@ def site(playwright):
     thread.join()
 
 
+@pytest.mark.parametrize("width", [375, 768, 1280])
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_research_coursework_keeps_body_text_prominence(site, width, theme):
+    """Qualifications are body copy; only the project audit note is secondary."""
+    browser, base = site
+    context = browser.new_context(viewport={"width": width, "height": 900},
+                                  color_scheme=theme, reduced_motion="reduce")
+    page = context.new_page()
+    try:
+        page.goto(base + "research.html")
+        styles = page.locator(".split > p").evaluate_all("""ps => ps.map(p => {
+            const s = getComputedStyle(p);
+            return {size: s.fontSize, color: s.color};
+        })""")
+        assert len(styles) == 2
+        assert styles[1] == styles[0], "Coursework must remain as readable as the degree paragraph"
+        page.goto(base + "projects/index.html")
+        if width >= 960:
+            sizes = page.locator(".split").first.locator(":scope > p").evaluate_all(
+                "ps => ps.map(p => parseFloat(getComputedStyle(p).fontSize))")
+            assert sizes[1] < sizes[0], "The project audit note should keep its secondary style"
+    finally:
+        context.close()
+
+
 @pytest.mark.parametrize("width", [320, 375, 768, 1280])
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_every_page_layout_and_resources(site, width, theme):

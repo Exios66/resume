@@ -502,6 +502,21 @@ contains(ll_json, '"name":"Loss Ledger"')
 contains(ll_json, '"url":"https://exios66.github.io/resume/projects/loss-ledger.html"')
 print("loss ledger pager and schema ok")
 
+-- LLM Island is registered between Claims Desk MCP and Wave Laboratory.
+quarto = { doc = { input_file = "projects/llm-island.qmd" }, project = { directory = "" } }
+local island = Pandoc({ blocks = { { t = "Div", classes = { "page" }, content = {} } },
+  meta = { description = "An agent simulation" } })
+local island_page = island.blocks[2]
+local island_pager = island_page.content[#island_page.content].text
+contains(island_pager, '<a class="pager-prev" href="../projects/claims-desk-mcp.html" rel="prev">')
+contains(island_pager, '<a class="pager-next" href="../projects/wave-laboratory.html" rel="next">')
+local island_json = island.blocks[#island.blocks].text:match('<script type="application/ld%+json">(.-)</script>')
+assert(island_json, "LLM Island schema must be present")
+contains(island_json, '"@type":"CreativeWork"')
+contains(island_json, '"name":"LLM Island"')
+contains(island_json, '"url":"https://exios66.github.io/resume/projects/llm-island.html"')
+print("llm island pager and schema ok")
+
 -- Real image headers under Quarto's bundled Lua, without browser/network access.
 quarto = { doc = { input_file = "projects/neuron-atlas.qmd" }, project = { directory = "." } }
 local function study_image()
