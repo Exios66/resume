@@ -43,7 +43,7 @@ A 3D ocean in your browser that you can experiment with. You choose the wind and
 :::
 :::
 
-The ship library has 11 parametric hulls, from a lifeboat to an aircraft carrier. Release 0.3.0 (tagged 15 December 2026) adds volumetric clouds that shadow the sea and sun shafts, wet bands and foam where hulls meet the water, and quality tiers that adapt to the device. It also adds a Cinematic setting, with finer ripples, more spray and mist above water and richer light underwater, and a cargo ship detailed for close-ups. The live demo is still the build published on 14 November, so it has none of these yet. Stokes, cnoidal and Boussinesq waves and a scripting API are planned for later phases.
+The ship library has 11 parametric hulls, from a lifeboat to an aircraft carrier. Release 0.3.0 (tagged 15 December 2026) adds volumetric clouds that shadow the sea and sun shafts, wet bands and foam where hulls meet the water, and quality tiers that adapt to the device. It also adds a Cinematic setting, with finer ripples, more spray and mist above water and richer light underwater, and a cargo ship detailed for close-ups. Four scientific overlays (Jacobian, orbital velocity, dynamic pressure and energy density) are new too. The live demo is still the build published on 14 November, so it has none of these yet. Stokes, cnoidal and Boussinesq waves and a scripting API are planned for later phases.
 
 ## The problem
 

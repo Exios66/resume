@@ -17,6 +17,8 @@ image-alt: "Loss Ledger project motif"
 
 [Insurance reserving · SQL, dbt & DuckDB]{.kicker}
 
+[Version 0.1.0]{.tag .status}
+
 An insurance data warehouse and reserving backtest, written in SQL. It asks whether the uncertainty intervals actuaries put around a reserve mean what they say. I took 332 real US insurer books as they stood at the end of 2007. For each, I rebuilt the standard estimate of what it still owed and its 95% interval. Then I checked every interval against what was actually paid by 2016.
 
 ## At a glance

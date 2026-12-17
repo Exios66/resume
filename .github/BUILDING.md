@@ -116,6 +116,14 @@ To refresh the site social image, run `.venv/bin/python scripts/build/make-og.py
 
 Review and merge procedure, partial-issue reporting and evidence requirements are in [AGENTS.md](../AGENTS.md). Current shipped state is in [status](../.10x/status.md) and [handoff](../.10x/handoff.md). The historical review record and actual screenshots are under `.10x/reviews/pr-review-followup/`.
 
+## Visitor analytics
+
+The published site loads [Microsoft Clarity](https://clarity.microsoft.com) (free) for page views, time on page, scroll depth, heatmaps and recordings. To turn it on or change project, put the project ID (the code after `/tag/` in Clarity's setup snippet) in `<meta name="clarity-project" content="…">` in `partials/layout/head.html` and render. An empty value turns analytics off.
+
+`assets/js/site.js` loads the tag only when the ID matches `^[a-z0-9]{6,20}$`, the host is `exios66.github.io`, and the visitor sends neither Global Privacy Control nor Do Not Track (checked in every place a browser reports it), so local previews, tests and audits are never counted. `scripts/hillclimb/verify.cjs` sends Global Privacy Control and drops any request to Clarity, so a `--url` run against the live site is not counted either. No consent signal is sent: Clarity keeps visits from the EEA, UK and Switzerland cookieless by default, so recordings there may be limited. The footer note says what Clarity records (clicks, scrolling, sessions; may set cookies) and links to the Microsoft Privacy Statement, as Clarity's terms ask. It ships `hidden` and `site.js` shows it only once Clarity's tag has loaded, so a blocked or failed download leaves no claim of tracking that is not happening. Clicks and middle-clicks send the events `resume_pdf_download` (the résumé only, not cited papers), `outbound_github`, `outbound_linkedin` and `outbound_email`; opening a link from the context menu is not counted. Browser tests serve the build as the published host with a test ID; they never contact Clarity.
+
+For the LinkedIn Featured section use `https://exios66.github.io/resume/?utm_source=linkedin&utm_medium=social&utm_campaign=featured`, so those visits can be filtered in Clarity. If the site moves to a custom domain, update the host check in `site.js` as well.
+
 ## Open content gaps
 
 Public `.qmd` sources no longer carry invisible HTML TODO comments. Remaining content gaps are tracked as GitHub issues (for example résumé employment in #71, Mailroom Reloaded verification in #84, and Hermes attribution wording in #76). Prefer those issues over searching the tree for `TODO`.

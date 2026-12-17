@@ -1763,3 +1763,194 @@ def test_motion_matrix_control_sees_motion_when_allowed(site):
         assert page.evaluate("document.querySelector('#wave-laboratory .cv-ride').getAnimations().length") == 1
     finally:
         page.close()
+
+
+# --- Visitor analytics (Microsoft Clarity) ------------------------------------
+
+PUBLISHED = "https://exios66.github.io/resume/"
+CLARITY_EVENTS = ["resume_pdf_download", "outbound_github", "outbound_linkedin", "outbound_email"]
+
+
+def published_context(browser, clarity_id, init_script=None, clarity_blocked=False):
+    """Serve docs/ as the published site, with the clarity-project meta set to clarity_id.
+
+    Returns (context, clarity_requests). Requests to clarity.ms get an empty script,
+    so the page keeps Clarity's own queue and the test can read the queued calls.
+    With clarity_blocked the tag request fails, as it does under a content blocker.
+    """
+    context = browser.new_context(reduced_motion="reduce")
+    if init_script:
+        context.add_init_script(init_script)
+    requests = []
+
+    def serve(route):
+        path = route.request.url.split("exios66.github.io", 1)[1].split("?", 1)[0].split("#", 1)[0]
+        if not path.startswith("/resume/"):
+            route.fulfill(status=404, body="")
+            return
+        rel = path[len("/resume/"):] or "index.html"
+        file = ROOT / "docs" / rel
+        if not file.is_file():
+            route.fulfill(status=404, body="")
+            return
+        body = file.read_bytes()
+        if file.suffix == ".html":
+            text = body.decode("utf-8")
+            text, count = re.subn(r'(<meta name="clarity-project" content=")[^"]*(")',
+                                  lambda m: m.group(1) + clarity_id + m.group(2), text)
+            if count == 0 and clarity_id:
+                text = text.replace("</head>", f'<meta name="clarity-project" content="{clarity_id}">\n</head>', 1)
+            body = text.encode("utf-8")
+        route.fulfill(status=200, body=body, headers={"content-type": {
+            ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript",
+            ".svg": "image/svg+xml", ".png": "image/png", ".json": "application/json",
+            ".woff2": "font/woff2"}.get(file.suffix, "application/octet-stream")})
+
+    def clarity(route):
+        requests.append(route.request.url)
+        if clarity_blocked:
+            route.abort("blockedbyclient")
+            return
+        route.fulfill(status=200, body="", headers={"content-type": "text/javascript"})
+
+    context.route("https://exios66.github.io/**", serve)
+    context.route("https://www.clarity.ms/**", clarity)
+    context.route("https://*.clarity.ms/**", clarity)
+    return context, requests
+
+
+def test_clarity_loads_only_on_the_published_host(site):
+    browser, base = site
+    context, requests = published_context(browser, "testid1234")
+    try:
+        page = context.new_page()
+        assert page.goto(PUBLISHED + "index.html").ok
+        page.wait_for_load_state("load")
+        assert requests == ["https://www.clarity.ms/tag/testid1234"]
+        assert page.evaluate("typeof window.clarity") == "function"
+        # The footer tells visitors about Clarity only while it actually runs.
+        expect(page.locator(".site-footer .privacy-note")).to_be_visible()
+    finally:
+        context.close()
+
+    # The same build opened locally (the test server) never contacts Clarity,
+    # even when the page carries a valid ID.
+    local = browser.new_context()
+    seen = []
+    local.route("**/clarity.ms/**", lambda route: (seen.append(route.request.url), route.abort()))
+    try:
+        page = local.new_page()
+        def with_id(route):
+            response = route.fetch()
+            route.fulfill(response=response, body=response.text().replace(
+                'name="clarity-project" content=""', 'name="clarity-project" content="testid1234"'))
+        page.route(base + "index.html", with_id)
+        assert page.goto(base + "index.html").ok
+        page.wait_for_load_state("load")
+        assert seen == []
+        assert page.evaluate("typeof window.clarity") == "undefined"
+    finally:
+        local.close()
+
+
+@pytest.mark.parametrize("clarity_id,init_script", [
+    ("", None),
+    ("ABC123DEF", None),
+    ('abc" onload=x', None),
+    ("testid1234", "Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', {get: () => true})"),
+    ("testid1234", "Object.defineProperty(Navigator.prototype, 'doNotTrack', {get: () => '1'})"),
+    ("testid1234", "window.doNotTrack = '1'"),
+    ("testid1234", "Object.defineProperty(Navigator.prototype, 'doNotTrack', {get: () => 'unspecified'});"
+                   " window.doNotTrack = '1'"),
+], ids=["empty", "uppercase", "markup", "gpc", "dnt", "window-dnt", "window-dnt-under-unspecified"])
+def test_clarity_stays_off_without_a_valid_id_or_with_privacy_signals(site, clarity_id, init_script):
+    browser, _ = site
+    context, requests = published_context(browser, clarity_id, init_script)
+    try:
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        assert page.goto(PUBLISHED + "index.html").ok
+        page.wait_for_load_state("load")
+        page.locator(".site-footer a[href*='github.com']").first.evaluate(
+            "a => { window.addEventListener('click', e => e.preventDefault()); a.click(); }")
+        assert requests == []
+        assert page.evaluate("typeof window.clarity") == "undefined"
+        assert errors == []
+        expect(page.locator(".site-footer .privacy-note")).to_be_hidden()
+    finally:
+        context.close()
+
+
+def test_clarity_note_stays_hidden_when_the_tag_is_blocked(site):
+    browser, _ = site
+    context, requests = published_context(browser, "testid1234", clarity_blocked=True)
+    try:
+        page = context.new_page()
+        assert page.goto(PUBLISHED + "index.html").ok
+        page.wait_for_load_state("load")
+        assert requests == ["https://www.clarity.ms/tag/testid1234"]
+        page.wait_for_timeout(300)
+        # A blocked tag means Clarity is not running, so the footer makes no claim.
+        expect(page.locator(".site-footer .privacy-note")).to_be_hidden()
+    finally:
+        context.close()
+
+
+def test_clarity_click_events(site):
+    browser, _ = site
+    context, requests = published_context(browser, "testid1234")
+    try:
+        page = context.new_page()
+        assert page.goto(PUBLISHED + "resume.html").ok
+        page.wait_for_load_state("load")
+        # A window listener runs after the site's document listener, so the event is
+        # still recorded while the test keeps the page from navigating away.
+        page.evaluate("window.addEventListener('click', e => e.preventDefault())")
+        page.get_by_role("link", name="Download PDF").first.click()
+        # A click on the icon inside a link counts as a click on the link.
+        page.locator(".site-footer a[href*='github.com']").first.evaluate(
+            """a => { const icon = a.appendChild(document.createElement('span')); icon.textContent = '*';
+                     icon.dispatchEvent(new MouseEvent('click', {bubbles: true, cancelable: true})); }""")
+        page.locator(".site-footer a[href*='linkedin.com']").first.click()
+        page.locator(".site-footer a[href^='mailto:']").first.click()
+        queued = page.evaluate("(window.clarity && window.clarity.q || []).map(args => Array.from(args))")
+        events = [args[1] for args in queued if args and args[0] == "event"]
+        assert events == CLARITY_EVENTS
+        assert requests == ["https://www.clarity.ms/tag/testid1234"]
+    finally:
+        context.close()
+
+
+def test_clarity_counts_only_the_resume_as_a_pdf_download(site):
+    """Cited papers are PDFs too; only the résumé link sends resume_pdf_download."""
+    browser, _ = site
+    context, _ = published_context(browser, "testid1234")
+    try:
+        page = context.new_page()
+        assert page.goto(PUBLISHED + "projects/mapreduce-reloaded.html").ok
+        page.evaluate("window.addEventListener('click', e => e.preventDefault())")
+        page.locator("main a[href$='mapreduce-osdi04.pdf']").first.click()
+        queued = page.evaluate("(window.clarity && window.clarity.q || []).map(args => Array.from(args))")
+        assert [args for args in queued if args and args[0] == "event"] == []
+    finally:
+        context.close()
+
+
+def test_clarity_counts_links_opened_with_the_middle_button(site):
+    browser, _ = site
+    context, _ = published_context(browser, "testid1234")
+    try:
+        page = context.new_page()
+        assert page.goto(PUBLISHED + "resume.html").ok
+        page.evaluate("""() => { for (const type of ['click', 'auxclick'])
+                                   window.addEventListener(type, e => e.preventDefault()); }""")
+        page.locator(".site-footer a[href*='linkedin.com']").first.click(button="middle")
+        page.get_by_role("link", name="Download PDF").first.click(button="middle")
+        # A right-click opens the menu; it is not a visit.
+        page.locator(".site-footer a[href*='github.com']").first.click(button="right")
+        queued = page.evaluate("(window.clarity && window.clarity.q || []).map(args => Array.from(args))")
+        assert [args[1] for args in queued if args and args[0] == "event"] == [
+            "outbound_linkedin", "resume_pdf_download"]
+    finally:
+        context.close()

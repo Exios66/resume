@@ -258,3 +258,23 @@ class SourceClaimTests(unittest.TestCase):
     def test_mandalay_bay_cli_shares_a_save_format_not_a_wallet(self):
         for rel in ("projects/degen-llms.html", "projects/index.html"):
             self.assertNotIn("one chip wallet shared by a Python", self.text(rel), rel)
+
+
+class AnalyticsTests(unittest.TestCase):
+    NOTE = ('<p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions '
+            'to show how pages are used and may set cookies '
+            '(<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). '
+            'It is off if your browser sends Global Privacy Control or Do Not Track.</p>')
+    META = re.compile(r'<meta name="clarity-project" content="([^"]*)"')
+
+    def test_every_page_has_one_analytics_id_and_the_privacy_note(self):
+        ids = set()
+        for page in pages():
+            text = page.read_text(encoding="utf-8")
+            found = self.META.findall(text)
+            self.assertEqual(len(found), 1, page)
+            self.assertRegex(found[0], r"^(?:[a-z0-9]{6,20})?$", page)
+            ids.add(found[0])
+            footer = text[text.index('<footer class="site-footer">'):text.index("</footer>")]
+            self.assertIn(self.NOTE, footer, page)
+        self.assertEqual(len(ids), 1, "every page carries the same Clarity project ID")

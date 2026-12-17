@@ -55,13 +55,13 @@ Each persona argues in turn. Votes are cast in a fixed order, a vote of yes coun
 
 ## What I built
 
-- **Personas as files.** Most of the repository, about 54,000 lines, is markdown: personas, rules, checklists and templates. About 5,700 lines are Python.
+- **Personas as files.** Most of the repository, about 54,000 lines, is markdown: personas, rules, checklists and templates. About 5,700 lines were Python at c5e0164, about 7,100 on `main` in December 2026.
 - **Two ways to use it.** Five agent definitions for the Cursor code editor in `.cursor/agents/` (four are also under `agents/`), driven by commands such as `/morningstar`, `/summon <domain>-expert` and `/seat <domain>-specialist`. Or a command-line runner that works with Ollama, LM Studio or OpenRouter.
 - **Four proceeding types.** Standard, expedited, special-interest hearing (findings only, no vote) and contempt hearing.
 - **A record.** Case IDs look like `2026-DEL-005-001` (year, category, case number, deliberation number), with the next number kept in a registry file. Session state is a markdown file checked against a written schema.
 - **An executive layer, not wired in.** A library with tests: a hash-chained, append-only log of rulings, HMAC proofs for overrides, a watchdog that checks actions against approvals, and a small file-based quorum vote. In a hash chain each entry carries a fingerprint of the one before it, so an edit shows. The runner does not call the library yet, so its transcripts are not written to that log.
 - **Context controls.** The prompt assembler has nine include toggles, and the runner caps the response length, so a small local model can still take part.
-- **A browser UI and a proxy.** `index.html` is a live UI. `backend/server.js` is an Express proxy that keeps the API key on the server.
+- **A browser UI and a proxy.** `index.html` is a live UI. By default it calls OpenRouter directly and keeps the key in the browser; `backend/server.js` is an optional Express proxy that keeps it on the server.
 
 ## Results
 

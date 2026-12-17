@@ -2,6 +2,19 @@
 
 Read `AGENTS.md`, `.github/BUILDING.md`, `scripts/hillclimb/README.md`, this file, `.10x/status.md`, and the live issue before editing. Run `bash scripts/setup-agent.sh` once per worktree and source `.autoresearch-tools/env.sh` in every render/audit shell. Doctor must end with `All tools present.`
 
+## Current state (2026-12-16)
+
+Branch `claude/sweet-shannon-wcsgcl`, PR #192. It contains:
+- Microsoft Clarity analytics, inert until the owner adds a project ID. See "Visitor analytics" in `.github/BUILDING.md`, which also gives the UTM link to use on LinkedIn Featured.
+- `og:url`/`og:type` on every page.
+- An accuracy and consistency sweep checked against all 18 project repositories.
+
+Next steps:
+1. The owner creates a Clarity project and sends the ID.
+2. Set `<meta name="clarity-project" content="…">` in `partials/layout/head.html` and render. The browser tests already cover the loader with a test ID.
+
+Open owner questions are listed in `.10x/status.md` and the PR body.
+
 ## Current state (2026-12-15, deployed)
 
 Segment 27, the two new projects (Crypto Signal Research, Claims Desk MCP) and the RVL slice wording are on `main` (`b6f1a66`, PR #184) and live. Proof that GitHub Pages serves this build (134/134 files by hash, live verify records, screenshots) is in `.10x/reviews/deploy-segment-27/README.md`. Review dispositions are in `.10x/reviews/review-184/README.md`. Before the next deploy, compare every `docs/` file on `main` with what Pages serves: for each file, check that `git show origin/main:docs/<file> | sha256sum` equals `curl -s --compressed https://exios66.github.io/resume/<file> | sha256sum`. Then run `hc.sh verify <name> --url https://exios66.github.io/resume/ …`. Live Firefox cannot run from a container whose HTTPS proxy CA Firefox does not trust; do not disable TLS checks to get around this. On a recording page, a live `failed count == 0` check fails on a benign `net::ERR_ABORTED`: the browser cancels the visible take's `.mp4` once its metadata loads. Keep a request check anyway. Combine `failed count <= 1`, no resource-timing entry with `responseStatus >= 400`, and `readyState >= 1 && !error` on the visible takes, and confirm that the one failure listed is the take's own `.mp4` (as in `records/live-posters-requests.json`). Next segment: fix the measure bar for nested lists (MapReduce artefact). The four long titles and the résumé bullet need the owner.

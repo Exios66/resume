@@ -5,6 +5,48 @@
   "use strict";
   var doc = document;
   var root = doc.documentElement;
+  // Analytics: Microsoft Clarity, on the published site only, never when the visitor
+  // sends Global Privacy Control or Do Not Track. The ID is the clarity-project meta.
+  (function () {
+    var meta = doc.querySelector('meta[name="clarity-project"]');
+    var id = meta ? meta.getAttribute('content') : '';
+    var nav = window.navigator;
+    // Each browser reports Do Not Track in its own place; an unset one must not hide another.
+    var dnt = [nav.doNotTrack, window.doNotTrack, nav.msDoNotTrack].some(function (v) {
+      return v === '1' || v === 'yes';
+    });
+    if (!/^[a-z0-9]{6,20}$/.test(id) || location.hostname !== 'exios66.github.io' ||
+        nav.globalPrivacyControl === true || dnt) return;
+    var clarity = window.clarity = window.clarity || function () {
+      (clarity.q = clarity.q || []).push(arguments);
+    };
+    // The footer note is shown once the tag has loaded, so a blocked or failed
+    // download leaves no claim that Clarity runs on this page.
+    var tag = doc.createElement('script');
+    tag.async = true;
+    tag.onload = function () {
+      var note = doc.querySelector('.privacy-note');
+      if (note) note.hidden = false;
+    };
+    tag.src = 'https://www.clarity.ms/tag/' + id;
+    doc.head.appendChild(tag);
+    // Named events for the résumé download and the ways to get in touch. Cited papers
+    // are PDFs too, so only the résumé counts as a download. A middle-click opens the
+    // link in a new tab and fires auxclick instead of click.
+    function track(event) {
+      if (event.type === 'auxclick' && event.button !== 1) return;
+      var link = event.target.closest && event.target.closest('a[href]');
+      if (!link) return;
+      var host = link.hostname;
+      var name = /^mailto:/i.test(link.getAttribute('href')) ? 'outbound_email'
+        : link.hasAttribute('download') || /\/Jack_Burleson_Resume\.pdf$/.test(link.pathname || '') ? 'resume_pdf_download'
+        : host === 'github.com' ? 'outbound_github'
+        : /(^|\.)linkedin\.com$/.test(host) ? 'outbound_linkedin' : '';
+      if (name) window.clarity('event', name);
+    }
+    doc.addEventListener('click', track);
+    doc.addEventListener('auxclick', track);
+  })();
   doc.querySelectorAll('.chart-scroll').forEach(function (chart) {
     chart.addEventListener('keydown', function (event) {
       if (chart.scrollWidth <= chart.clientWidth || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;

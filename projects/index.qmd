@@ -10,7 +10,7 @@ description: "Case studies and reports in interpretability, document AI, insuran
 ::: {.split}
 Most of this work comes back to one idea: a system is only as useful as its honesty about its own errors. It runs through document intelligence, insurance pricing, market microstructure, interpretability, data engineering, distributed systems, behavioral machine learning, LLM agent design and simulation. Each project has a short case study. Most also have a technical report with the experiment history, the metrics and the steps to reproduce the results, including the results that did not go my way.
 
-Every page was checked against its repository on **26 November 2026**. Pages added later were checked on the day they were added: the Telematics Risk Model on 1 December 2026; Crypto Signal Research, Claims Desk MCP and LLM Island on 15 December 2026; and Loss Ledger on 17 December 2026. Telematics and Wave Laboratory were checked again on 17 December 2026 for their latest releases. An outlined tag gives the status of a project that is not finished, such as In active development.
+Every project's version, headline numbers and links were checked against its repository on **16 December 2026**; Loss Ledger, added later, was checked on 17 December 2026. A count from an earlier run names its date or commit. An outlined tag gives a project's status, such as In active development, or its newest release.
 :::
 
 <nav class="project-jump" aria-label="Project categories">
@@ -101,7 +101,7 @@ How far should driving data (telematics) move a driver's price? Adding it, with 
 
 Do actuarial reserve intervals mean what they say? A dbt warehouse on DuckDB rebuilds the standard chain-ladder reserve and its Mack uncertainty interval in SQL for 332 real US insurer books, then scores each against what was paid nine years later. The nominal 95% intervals caught 76% of outcomes (71–80%), and only 64% for the books where they were narrowest.
 
-[SQL]{.tag} [dbt]{.tag} [DuckDB]{.tag} [Reserving]{.tag} [Calibration]{.tag}
+[Version 0.1.0]{.tag .status} [SQL]{.tag} [dbt]{.tag} [DuckDB]{.tag} [Reserving]{.tag} [Calibration]{.tag}
 :::
 :::
 
@@ -173,7 +173,7 @@ Can an LLM, told who a survey respondent is in the second person, predict that p
 ### [The Neural Architecture of Truth and Deception](natd.qmd)
 [Cognitive neuroscience research · UW–Parkside]{.kicker}
 
-Nine participants each talked to two chatbots told either to help or to deceive. Exam scores rose after the helpful personas and fell after the deceitful ones, and almost nobody flagged the deceit.
+Nine participants each talked to two chatbots told either to help or to deceive. Exam scores rose after the helpful personas but not after the deceitful ones, and almost nobody flagged the deceit.
 
 [Version 0.1.9]{.tag .status} [Truth-Default Theory]{.tag} [Chatbot personas]{.tag} [Pilot study]{.tag}
 :::

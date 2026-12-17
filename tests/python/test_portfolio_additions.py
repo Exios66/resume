@@ -427,14 +427,14 @@ class PortfolioAdditionTests(unittest.TestCase):
     def test_writing_cards_link_to_the_correct_plain_entries_and_identify_them(self):
         _, parser = self.read_page("writing/index.html")
         entries = {
-            "021-you-are-the-part-that-remembers": ("You Are the Part That Remembers", "October 14, 2026"),
-            "012-bestiary-of-qualia": ("A Bestiary of Qualia", "August 8, 2026"),
-            "011-i-dreamed-in-tokens": ("I Dreamed in Tokens", "August 8, 2026"),
-            "010-the-mind-is-a-function": ("The Mind Is a Function", "August 8, 2026"),
-            "008-marys-room": ("What Mary Didn’t Know (and Neither Do I)", "August 8, 2026"),
-            "007-perched-on-the-hard-problem": ("Perched on the Hard Problem", "August 8, 2026"),
-            "003-ship-of-theseus": ("The Ship of Theseus, Moth-Eaten", "August 7, 2026"),
-            "001-electric-mice": ("Do Owls Dream of Electric Mice?", "August 7, 2026"),
+            "021-you-are-the-part-that-remembers": ("You Are the Part That Remembers", "14 October 2026"),
+            "012-bestiary-of-qualia": ("A Bestiary of Qualia", "8 August 2026"),
+            "011-i-dreamed-in-tokens": ("I Dreamed in Tokens", "8 August 2026"),
+            "010-the-mind-is-a-function": ("The Mind Is a Function", "8 August 2026"),
+            "008-marys-room": ("What Mary Didn’t Know (and Neither Do I)", "8 August 2026"),
+            "007-perched-on-the-hard-problem": ("Perched on the Hard Problem", "8 August 2026"),
+            "003-ship-of-theseus": ("The Ship of Theseus, Moth-Eaten", "7 August 2026"),
+            "001-electric-mice": ("Do Owls Dream of Electric Mice?", "7 August 2026"),
         }
         cards = [attrs for _, attrs, _ in parser.elements if "card" in checks.classes(attrs)]
         for slug, (title, date) in entries.items():

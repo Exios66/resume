@@ -315,6 +315,7 @@ p { margin: 0 0 12px; }
 }
 .site-footer { max-width: var(--frame); margin: 40px auto 0; padding: 28px 24px 40px; border-top: 1px solid var(--rule); text-align: center; color: var(--muted); font-size: .875rem; }
 .site-footer p { margin: 0; }
+.site-footer .privacy-note { max-width: 60ch; margin: 6px auto 0; }
 .site-footer a { color: var(--muted); text-decoration: underline; }
 
 /* ---------- Page content ---------- */

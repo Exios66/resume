@@ -70,6 +70,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="../../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <meta name="theme-color" content="#0e6f7a">
 <meta name="author" content="Jack J. Burleson">
+
+<meta name="clarity-project" content="">
 <link rel="preload" href="../../assets/fonts/newsreader-core.woff2" as="font" type="font/woff2" crossorigin="">
 
 <link rel="preload" href="../../assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin="">
@@ -123,7 +125,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </script>
 
 
-<link rel="stylesheet" href="../../styles.css?v=f1e6cc16cb">
+<link rel="stylesheet" href="../../styles.css?v=4a1fe60904">
 <meta property="og:title" content="MORNINGSTAR: technical report — Jack J. Burleson">
 <meta property="og:description" content="Court structure, voting rules, runner design, test counts, limits and a proposed evaluation for MORNINGSTAR, a persona framework with no published evaluation.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/llm-personas.png">
@@ -136,6 +138,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image:alt" content="MORNINGSTAR project motif">
 <link rel="canonical" href="https://exios66.github.io/resume/projects/llm-personas/report.html">
+<meta property="og:url" content="https://exios66.github.io/resume/projects/llm-personas/report.html">
+<meta property="og:type" content="website">
 </head>
 
 <body>
@@ -169,7 +173,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">LLM agent design</span><span class="seg"> <span class="sep">·</span> prompt architecture</span></span></span></span></p>
 <nav class="page-toc" aria-label="On this page"><p class="toc-label">On this page</p><ul><li><a href="#summary">Summary</a></li><li><a href="#system-and-data">System and data</a></li><li><a href="#iteration-history">Iteration history</a></li><li><a href="#results">Results</a></li><li><a href="#reproducibility">Reproducibility</a></li><li><a href="#engineering-quality">Engineering quality</a></li><li><a href="#limitations-and-next-steps">Limitations and next steps</a></li></ul></nav>
 <h2 id="summary">Summary</h2>
-<p><span translate="no">MORNINGSTAR</span> is a deliberative persona framework in the repository LLM_Personas. It runs decisions about architecture, implementation and debugging as courtroom proceedings: a triage step, a cast with fixed roles, arguments, a rule-bound vote and a written ruling. It is mostly prompt and persona markdown, about 54,000 lines, plus a Python layer of about 5,700 lines. The version is 0.0.4. The package metadata says “Internal use”, and the repository has no licence file, so it is not open source in the usual sense.</p>
+<p><span translate="no">MORNINGSTAR</span> is a deliberative persona framework in the repository LLM_Personas. It runs decisions about architecture, implementation and debugging as courtroom proceedings: a triage step, a cast with fixed roles, arguments, a rule-bound vote and a written ruling. It is mostly prompt and persona markdown, about 54,000 lines, plus a Python layer of about 5,700 lines at c5e0164 (about 7,100 on <code translate="no">main</code> in December 2026). The version is 0.0.4. The repository has been MIT-licensed since 11 December 2026 (07e0851).</p>
 <p>One point matters more than the rest. The runner makes one model call that plays every seat. It is not a multi-model system. There is also no evaluation: no baseline and no comparison with a single prompt. This report describes the design and the evidence that it runs, and it publishes no quality claim.</p>
 <h2 id="system-and-data">System and data</h2>
 <h3 id="the-cast-and-the-rules">The cast and the rules</h3>
@@ -383,7 +387,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <p>The counts differ because parametrised tests expand at collection. At b731f9b I ran the whole suite once on Linux, so the pass rate is from one run, not CI. The files cover the judicial log, override proof, watchdog, consensus, prompt assembler, runner, transcript viewers, court reporter and the portfolio export.</p>
 <h3 id="hardening-pass-at-b731f9b">Hardening pass at b731f9b</h3>
-<p>Before publishing the export, the repository was audited for latent bugs on a branch that is not yet merged into <code translate="no">main</code>. Each fix has a regression test. The fixes relevant to this report:</p>
+<p>Before publishing the export, the repository was audited for latent bugs on a branch, merged into <code translate="no">main</code> on 11 December 2026 (228d0d7). Each fix has a regression test. The fixes relevant to this report:</p>
 <ul>
 <li>The OpenRouter model list had six missing commas, which merged eleven model IDs into six. All eleven are now separate.</li>
 <li>The two F0 definitions now agree.</li>
@@ -409,8 +413,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>No evaluation.</strong> There is no baseline and no comparison with a plain prompt.</li>
 <li><strong>Self-reported metrics.</strong> The dashboard is maintained by the system it measures.</li>
 <li><strong>Overdue review.</strong> The F4+ specialist pilot review was due 2026-05-18. At b731f9b, <code translate="no">state/current.md</code> says it has not been held and moves it to 2026-12-18.</li>
-<li><strong>Fixes not on <code translate="no">main</code> yet.</strong> The model-list commas, the F0 definitions and the other hardening fixes are on an unmerged branch. On <code translate="no">main</code> at c5e0164, <code translate="no">litigation/models.py</code> still joins neighbouring strings into invalid model IDs.</li>
-<li><strong>Licence.</strong> There is no open-source licence.</li>
 <li><strong>Executive layer not wired in.</strong> The runner does not write to the judicial log.</li>
 <li><strong>Prompt compliance is unchecked.</strong> The runner does not parse the transcript to confirm the vote matches the tally or that all five ruling parts are present.</li>
 </ul>
@@ -428,8 +430,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <footer class="site-footer">
   <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
+  <p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>
 </footer>
-<script src="../../assets/js/site.js?v=60dcf006c6" defer=""></script>
+<script src="../../assets/js/site.js?v=7884fb48c0" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>

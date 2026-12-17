@@ -17,7 +17,7 @@ image-alt: "Crypto Signal Research project motif"
 
 [Quantitative finance · market microstructure]{.kicker}
 
-A pre-registered study of whether the last few seconds of trading predict the next few seconds of Bitcoin and Ether prices, and whether that prediction is worth anything after trading costs. It is: the prediction holds on days the model never saw. It isn't worth anything: the edge is a tenth of the cost of trading on it. Pre-registered means the hypotheses, the pass rule and the list of strategies were written down before the final test days were downloaded.
+A pre-registered study of whether the last few seconds of trading predict the next few seconds of Bitcoin and Ether prices, and whether that prediction is worth anything after trading costs. It is: the prediction holds on days the model never saw. It isn't worth anything: the edge covers well under half the cost of trading on it. Pre-registered means the hypotheses, the pass rule and the list of strategies were written down before the final test days were downloaded.
 
 ## At a glance
 
@@ -36,7 +36,7 @@ A pre-registered study of whether the last few seconds of trading predict the ne
 :::
 :::
 
-Every number on this page is from the repository at commit [8fabc81](https://github.com/Exios66/crypto-signal-research/tree/8fabc81a139045428a0791150f205711a30e7e9f), as written to [`results/summary.md`](https://github.com/Exios66/crypto-signal-research/blob/8fabc81a139045428a0791150f205711a30e7e9f/results/summary.md) by `make all` and `make holdout`. Running `make all` rebuilds the development-day results from the raw exchange downloads. The `make holdout` step refuses to run unless the tag `prereg-v1` exists, and that tag is not on GitHub. In a fresh clone, run `git tag prereg-v1 a70eb34` (the frozen pre-registration commit) first. The guard then checks that the study window still matches the frozen config before it opens the holdout days. Its 92 tests, which cover leakage, purging, the metrics, the trade accounting and the deflated Sharpe ratio on synthetic data, passed when I re-ran them on 15 December 2026.
+Every number on this page is from the repository at commit [8fabc81](https://github.com/Exios66/crypto-signal-research/tree/8fabc81a139045428a0791150f205711a30e7e9f), as written to [`results/summary.md`](https://github.com/Exios66/crypto-signal-research/blob/8fabc81a139045428a0791150f205711a30e7e9f/results/summary.md) by `make all` and `make holdout`. Running `make all` rebuilds the development-day results from the raw exchange downloads. The `make holdout` step refuses to run unless the tag `prereg-v1` exists, and that tag is not on GitHub. In a fresh clone, run `git tag prereg-v1 a70eb34` (the frozen pre-registration commit) first. The guard then checks that the study window still matches the frozen config before it opens the holdout days. Its 92 tests at 8fabc81, which cover leakage, purging, the metrics, the trade accounting and the deflated Sharpe ratio on synthetic data, passed when I re-ran them on 15 December 2026.
 
 ## The question
 
