@@ -2,6 +2,10 @@
 
 Read `AGENTS.md`, `.github/BUILDING.md`, `scripts/hillclimb/README.md`, this file, `.10x/status.md`, and the live issue before editing. Run `bash scripts/setup-agent.sh` once per worktree and source `.autoresearch-tools/env.sh` in every render/audit shell. Doctor must end with `All tools present.`
 
+## Current state (2026-12-17)
+
+Branch `claude/loss-ledger-m3a`: the Loss Ledger case study reports insurance-sql M3a (Mack against the ODP bootstrap) and pins 39603c6. When insurance-sql M3b lands (reported-incurred chain-ladder, Bornhuetter–Ferguson, Cape Cod), re-pin the page, add the new methods to the comparison table, and extend `.10x/reviews/loss-ledger-page/check_numbers.py` from that commit's `results/results.json`. Run it against the pinned results file before opening the PR.
+
 ## Current state (2026-12-16)
 
 Branch `claude/sweet-shannon-wcsgcl`, PR #192. It contains:
