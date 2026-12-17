@@ -17,7 +17,7 @@ Notes for working on the source of this portfolio. For the human side, see the [
 | Chromium, Firefox, WebKit | Playwright's revisions | setup downloads them into the Playwright cache |
 | Browser system libraries (Linux) | distribution packages | not installed by default. If a browser downloads but fails to launch, run `npx --no-install playwright install-deps chromium firefox webkit` as root, or rerun setup with `SETUP_INSTALL_BROWSER_DEPS=1` |
 
-Source `. .autoresearch-tools/env.sh` before rendering or auditing, then run `scripts/hillclimb/hc.sh doctor` (`All tools present.`). Setup is idempotent, probes the default locale, and sets `LC_ALL=C` for deterministic byte-based Lua pattern matching. An explicit `QUARTO` override must also be version 1.10.19.
+In a cloud session on the owner's environment, setup has already run when the container was built, and in Claude Code the `SessionStart` hook `.claude/hooks/agent-env.sh` loads `env.sh` for you. Elsewhere, source `. .autoresearch-tools/env.sh` before rendering or auditing, then run `scripts/hillclimb/hc.sh doctor` (`All tools present.`). Setup is idempotent, probes the default locale, and sets `LC_ALL=C` for deterministic byte-based Lua pattern matching. An explicit `QUARTO` override must also be version 1.10.19.
 
 An interim portfolio site built with [Quarto](https://quarto.org/). GitHub Pages serves it straight from `docs/`, with no GitHub Actions. Live at <https://exios66.github.io/resume/>.
 

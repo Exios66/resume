@@ -121,6 +121,8 @@ Local dependencies (`.venv/`, `node_modules/`, `.autoresearch-tools/`, `.quarto/
 
 Agents should begin with [AGENTS.md](AGENTS.md), the [current status](.10x/status.md), and the [handoff](.10x/handoff.md). The [tooling command map](scripts/hillclimb/README.md) covers pinned setup, focused tests, screenshots, review completion and measured polish experiments. The [roadmap](https://github.com/Exios66/resume/issues/117) tracks remaining work; a passing regression suite does not mean the roadmap is complete.
 
+On a new machine, run setup once (on Linux as root, add `SETUP_INSTALL_BROWSER_DEPS=1` for the browser libraries). Cloud sessions on the owner's environment run it automatically, and Claude Code loads the toolchain at session start. Changes reach `main` only as one squash-merged pull request each.
+
 ```sh
 bash scripts/setup-agent.sh
 . .autoresearch-tools/env.sh
