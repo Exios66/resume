@@ -17,6 +17,8 @@ image-alt: "Telematics Risk Model project motif"
 
 [Insurance pricing · GLMs, gradient boosting & credibility]{.kicker}
 
+[Version 1.0.0]{.tag .status}
+
 A pricing study for usage-based insurance (UBI), where the insurer records how a customer drives (telematics). It asks which drivers are likely to claim, and how far their driving data should move their price beyond the traditional rating plan. The answer is a model and also a price list a regulator could review: five driver tiers, each with a capped discount or surcharge, and a fairness check.
 
 ## At a glance

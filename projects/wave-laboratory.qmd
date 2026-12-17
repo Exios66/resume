@@ -19,7 +19,7 @@ resources:
 
 [Simulation & graphics]{.kicker}
 
-[Version 0.2.0]{.tag .status}
+[Version 0.3.0]{.tag .status}
 
 ![The lab with its default moderate sea: a container ship under way, with scene tree, sea-state readout and instrument dock.](wave-laboratory/figures/overview-light.jpg){.fig fig-alt="The Wave Laboratory app in its light theme. A container ship leaves a white wake on a blue-green sea in the central 3D view, with a round chart overlay. A scene list is on the left, a sea-state panel with significant wave height, wind and depth is on the right, and playback controls and chart tabs run along the bottom." width="100%" srcset="wave-laboratory/figures/overview-light-720w.webp 720w, wave-laboratory/figures/overview-light-1200w.webp 1200w" sizes="(max-width: 720px) calc(100vw - 40px), 720px"}
 
@@ -43,7 +43,7 @@ A 3D ocean in your browser that you can experiment with. You choose the wind and
 :::
 :::
 
-The ship library has 11 parametric hulls, from a lifeboat to an aircraft carrier. Since the live demo was published on 14 November, `main` has added volumetric clouds that shadow the sea and sun shafts. It has also added wet bands and foam where hulls meet the water, and quality tiers that adapt to the device. Stokes, cnoidal and Boussinesq waves and a scripting API are planned for later phases.
+The ship library has 11 parametric hulls, from a lifeboat to an aircraft carrier. Release 0.3.0 (tagged 15 December 2026) adds volumetric clouds that shadow the sea and sun shafts, wet bands and foam where hulls meet the water, and quality tiers that adapt to the device. It also adds a Cinematic setting, with finer ripples, more spray and mist above water and richer light underwater, and a cargo ship detailed for close-ups. The live demo is still the build published on 14 November, so it has none of these yet. Stokes, cnoidal and Boussinesq waves and a scripting API are planned for later phases.
 
 ## The problem
 

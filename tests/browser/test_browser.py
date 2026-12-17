@@ -833,7 +833,7 @@ def test_search_type_filter_url_and_restoration(site, width, theme):
         expect(results).to_have_count(3)
         assert all(a.get_attribute("href").endswith("/report.html") for a in results.all())
         control.select_option("all")
-        expect(results).to_have_count(12)
+        expect(results).to_have_count(13)  # 12 until the Loss Ledger case study, which mentions calibration
         original = [a.get_attribute("href") for a in results.all()]
         for kind, expected in (
             ("case-study", [u for u in original if re.fullmatch(r"projects/(?!index\.html)[^/]+\.html", u)]),
@@ -864,7 +864,7 @@ def test_search_type_filter_url_and_restoration(site, width, theme):
         page.goto(base + "search.html?q=calibration&type=unknown")
         expect(control).to_be_enabled()
         expect(control).to_have_value("all")
-        expect(results).to_have_count(12)
+        expect(results).to_have_count(13)  # see above
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.emulate_media(media="print")
         expect(page.locator("form.site-search")).to_be_hidden()

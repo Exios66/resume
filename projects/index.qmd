@@ -10,12 +10,12 @@ description: "Case studies and reports in interpretability, document AI, insuran
 ::: {.split}
 Most of this work comes back to one idea: a system is only as useful as its honesty about its own errors. It runs through document intelligence, insurance pricing, market microstructure, interpretability, data engineering, distributed systems, behavioral machine learning, LLM agent design and simulation. Each project has a short case study. Most also have a technical report with the experiment history, the metrics and the steps to reproduce the results, including the results that did not go my way.
 
-Every page was checked against its repository on **26 November 2026**. The exceptions are the Telematics Risk Model, added on 1 December 2026, and Crypto Signal Research, Claims Desk MCP and LLM Island, added on 15 December 2026. Each was checked on the day it was added. An outlined tag gives the status of a project that is not finished, such as In active development.
+Every page was checked against its repository on **26 November 2026**. Pages added later were checked on the day they were added: the Telematics Risk Model on 1 December 2026; Crypto Signal Research, Claims Desk MCP and LLM Island on 15 December 2026; and Loss Ledger on 17 December 2026. Telematics and Wave Laboratory were checked again on 17 December 2026 for their latest releases. An outlined tag gives the status of a project that is not finished, such as In active development.
 :::
 
 <nav class="project-jump" aria-label="Project categories">
 
-[Interpretability](#mechanistic-interpretability) [Document AI](#document-intelligence) [Insurance pricing](#insurance-pricing) [Quantitative finance](#quantitative-finance) [Data & visualization](#data-engineering-visualization) [Distributed systems](#big-data-distributed-systems) [Behavioral ML](#behavioral-machine-learning) [Neuroscience](#cognitive-neuroscience) [Agents](#llm-agent-design) [Simulations](#side-projects-interests)
+[Interpretability](#mechanistic-interpretability) [Document AI](#document-intelligence) [Insurance](#insurance-pricing) [Quantitative finance](#quantitative-finance) [Data & visualization](#data-engineering-visualization) [Distributed systems](#big-data-distributed-systems) [Behavioral ML](#behavioral-machine-learning) [Neuroscience](#cognitive-neuroscience) [Agents](#llm-agent-design) [Simulations](#side-projects-interests)
 
 </nav>
 
@@ -84,7 +84,7 @@ How far does a vision LLM get on scanned documents with only a prompt? 82.6% on 
 :::
 :::
 
-## Insurance pricing {.group-title}
+## Insurance pricing & reserving {#insurance-pricing .group-title}
 
 ::: {.cards .cards-wide}
 ::: {.card cover="telematics-risk"}
@@ -93,7 +93,15 @@ How far does a vision LLM get on scanned documents with only a prompt? 82.6% on 
 
 How far should driving data (telematics) move a driver's price? Adding it, with a gradient-boosted model, lifts Gini, a 0-to-1 score for ranking drivers by claim risk, from 0.28 to 0.74. Telematics alone delivers 60% of that inside an explainable model (a GLM) an insurer could file with a regulator. The price tiers are credibility-weighted, capped, revenue-neutral and fairness-tested, on synthetic data.
 
-[GLMs]{.tag} [LightGBM]{.tag} [Credibility]{.tag} [Ratemaking]{.tag}
+[Version 1.0.0]{.tag .status} [GLMs]{.tag} [LightGBM]{.tag} [Credibility]{.tag} [Ratemaking]{.tag}
+:::
+::: {.card cover="loss-ledger"}
+### [Loss Ledger](loss-ledger.qmd)
+[Insurance reserving · SQL, dbt & DuckDB]{.kicker}
+
+Do actuarial reserve intervals mean what they say? A dbt warehouse on DuckDB rebuilds the standard chain-ladder reserve and its Mack uncertainty interval in SQL for 332 real US insurer books, then scores each against what was paid nine years later. The nominal 95% intervals caught 76% of outcomes (71–80%), and only 64% for the books where they were narrowest.
+
+[SQL]{.tag} [dbt]{.tag} [DuckDB]{.tag} [Reserving]{.tag} [Calibration]{.tag}
 :::
 :::
 
@@ -211,7 +219,7 @@ A sandbox where LLM agents live in a simulated island town, built to study what 
 
 A real-time 3D ocean you can experiment with in a browser. Published wave models, rogue waves, and ships that move in all six directions (such as heave, roll and pitch) run in a background thread and render with WebGL 2.
 
-[Version 0.2.0]{.tag .status} [TypeScript]{.tag} [Three.js]{.tag} [Physics]{.tag} [Accessibility]{.tag}
+[Version 0.3.0]{.tag .status} [TypeScript]{.tag} [Three.js]{.tag} [Physics]{.tag} [Accessibility]{.tag}
 :::
 
 ::: {.card cover="langtons-ant"}
