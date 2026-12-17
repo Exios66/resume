@@ -1,13 +1,23 @@
 #!/bin/sh
 # Make the pinned toolchain available to every command in a Claude Code session.
-# scripts/setup-agent.sh writes .autoresearch-tools/env.sh (QUARTO and LC_ALL=C); this hook
-# loads it into the session, so agents need not source it before each render or audit.
+# scripts/setup-agent.sh writes .autoresearch-tools/env.sh (QUARTO and LC_ALL=C). Claude Code runs
+# the lines in CLAUDE_ENV_FILE before each command, so this hook registers a guarded source line:
+# it loads env.sh whenever the file exists, including after setup is run later in the session.
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 env_file="$PWD/.autoresearch-tools/env.sh"
-if [ -f "$env_file" ]; then
-  [ -n "${CLAUDE_ENV_FILE-}" ] && printf '. %s\n' "'$env_file'" >> "$CLAUDE_ENV_FILE"
-  echo "Toolchain loaded from .autoresearch-tools/env.sh (Quarto, C locale)."
+# Quote the path for the shell, escaping any apostrophe in it ('\'').
+quoted="'$(printf '%s' "$env_file" | sed "s/'/'\\\\''/g")'"
+registered=no
+if [ -n "${CLAUDE_ENV_FILE-}" ] &&
+   printf 'if [ -f %s ]; then . %s; fi\n' "$quoted" "$quoted" >> "$CLAUDE_ENV_FILE"; then
+  registered=yes
+fi
+if [ ! -f "$env_file" ]; then
+  echo "Toolchain not set up yet: run 'bash scripts/setup-agent.sh' (add SETUP_INSTALL_BROWSER_DEPS=1 on Linux as root)."
+  [ "$registered" = yes ] && echo "Later commands in this session load it automatically once setup has written .autoresearch-tools/env.sh."
+elif [ "$registered" = yes ]; then
+  echo "Commands in this session load .autoresearch-tools/env.sh (Quarto, C locale). Run 'scripts/hillclimb/hc.sh doctor' to confirm the tools."
 else
-  echo "Toolchain not set up yet: run 'bash scripts/setup-agent.sh' (add SETUP_INSTALL_BROWSER_DEPS=1 on Linux as root), then '. .autoresearch-tools/env.sh'."
+  echo "Could not register .autoresearch-tools/env.sh with the session; source it before rendering or auditing."
 fi
 exit 0
