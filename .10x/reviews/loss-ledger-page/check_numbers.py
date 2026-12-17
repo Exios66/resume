@@ -9,7 +9,6 @@ looked for inside the phrase that states it, so a stale figure cannot pass becau
 number survives elsewhere on the page. Exit status 1 if any check fails.
 """
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -70,10 +69,10 @@ for r in RESULTS["backtest_by_lob"]:
     expect(f"chart row {r['lob']}", f"| {r['lob_name']} | {100 * r['coverage_95']:.0f} |")
 
 # prose after the table
-expect("PIT tails", f"({PIT[0]} and {PIT[-1]} books in the lowest and highest tenths, against about {n / 10:.0f} each")
+expect("PIT tails", f": {PIT[0]} and {PIT[-1]} books in the lowest and highest tenths, against about {n / 10:.0f} each")
 expect("headline CI in review section", f"a 95% confidence interval of {ci95.replace('–', '% to ')}")
 lo, hi = min(s["coverage_95"] for s in SENS[1:]), max(s["coverage_95"] for s in SENS[1:])
-expect("sensitivity range", f"moves it between {pct(lo)} and {pct(hi)}")
+expect("sensitivity range", f"Five variations move coverage only between {pct(lo)} and {pct(hi)}")
 expect("narrow quarter vs rest", f"covered {pct(WIDTH[1]['coverage_95'])}, against {pct(UNC['rest_coverage_95'])} for the rest")
 expect("gap interval", f"puts that gap between {gap[0]} and {gap[1]} points")
 expect("other quarters", f"the other quarters covered {pct(WIDTH[2]['coverage_95'])}, {pct(WIDTH[3]['coverage_95'])} and {pct(WIDTH[4]['coverage_95'])}")

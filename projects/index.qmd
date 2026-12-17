@@ -10,7 +10,7 @@ description: "Case studies and reports in interpretability, document AI, insuran
 ::: {.split}
 Most of this work comes back to one idea: a system is only as useful as its honesty about its own errors. It runs through document intelligence, insurance pricing, market microstructure, interpretability, data engineering, distributed systems, behavioral machine learning, LLM agent design and simulation. Each project has a short case study. Most also have a technical report with the experiment history, the metrics and the steps to reproduce the results, including the results that did not go my way.
 
-Every page was checked against its repository on **26 November 2026**. The exceptions are the Telematics Risk Model, added on 1 December 2026, Crypto Signal Research, Claims Desk MCP and LLM Island, added on 15 December 2026, and Loss Ledger, added on 17 December 2026. Each was checked on the day it was added. An outlined tag gives the status of a project that is not finished, such as In active development.
+Every page was checked against its repository on **26 November 2026**. Pages added later were checked on the day they were added: the Telematics Risk Model on 1 December 2026; Crypto Signal Research, Claims Desk MCP and LLM Island on 15 December 2026; and Loss Ledger on 17 December 2026. Telematics and Wave Laboratory were checked again on 17 December 2026 for their latest releases. An outlined tag gives the status of a project that is not finished, such as In active development.
 :::
 
 <nav class="project-jump" aria-label="Project categories">

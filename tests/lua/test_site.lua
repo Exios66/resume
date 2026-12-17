@@ -480,6 +480,27 @@ local report_footer = Pandoc({ blocks = {}, meta = {} }).blocks[2].text
 assert(not report_footer:find('"@type":"CreativeWork"', 1, true), "nested pages keep only the site Person schema")
 print("project schema ok")
 
+-- Pager and schema for Loss Ledger: it sits between Telematics and Crypto Signal Research,
+-- as in projects/index.qmd, and gets its own CreativeWork data.
+quarto = { doc = { input_file = "projects/loss-ledger.qmd" }, project = { directory = "" } }
+local ll_doc = { blocks = { { t = "Div", classes = { "page" }, content = {} } },
+  meta = { description = "A reserving backtest in SQL" } }
+local ll = Pandoc(ll_doc)
+local ll_page = ll.blocks[2]
+local ll_last = ll_page.content[#ll_page.content]
+assert(ll_last and ll_last.text, "Loss Ledger must get a project pager")
+local ll_pager = ll_last.text
+contains(ll_pager, '<a class="pager-prev" href="../projects/telematics-risk.html" rel="prev">')
+contains(ll_pager, '<span class="pager-name">Telematics Risk Model</span>')
+contains(ll_pager, '<a class="pager-next" href="../projects/crypto-signal-research.html" rel="next">')
+contains(ll_pager, '<span class="pager-name">Crypto Signal Research</span>')
+local ll_json = ll.blocks[#ll.blocks].text:match('<script type="application/ld%+json">(.-)</script>')
+assert(ll_json, "Loss Ledger schema must be present")
+contains(ll_json, '"@type":"CreativeWork"')
+contains(ll_json, '"name":"Loss Ledger"')
+contains(ll_json, '"url":"https://exios66.github.io/resume/projects/loss-ledger.html"')
+print("loss ledger pager and schema ok")
+
 -- Real image headers under Quarto's bundled Lua, without browser/network access.
 quarto = { doc = { input_file = "projects/neuron-atlas.qmd" }, project = { directory = "." } }
 local function study_image()

@@ -1,8 +1,8 @@
 # Loss Ledger case study and project versions: evidence
 
 - `check_numbers.py` checks every figure on `projects/loss-ledger.qmd`, the projects card and
-  the README row against `results/results.json` from Exios66/insurance-sql at e8de35b
-  (`python3 check_numbers.py <results.json> projects/loss-ledger.qmd`): 36 checks, 0 mismatches.
+  the README row against `results/results.json` from Exios66/insurance-sql at f5c6cb2
+  (from the repository root: `python3 -I .10x/reviews/loss-ledger-page/check_numbers.py <results.json> projects/loss-ledger.qmd`): 36 checks, 0 mismatches.
   Seeding four wrong figures into a copy of the page gives four mismatches.
 - `verify/` holds the `hc.sh verify` records taken on commit d2296d0 with a clean tree:
   - `loss-ledger-pr-case-study`: the case study in Chromium, Firefox and WebKit at 375 and

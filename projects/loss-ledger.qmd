@@ -10,14 +10,14 @@ image-alt: "Loss Ledger project motif"
 [← All projects](index.qmd){.back}
 
 ::: {.project-nav}
-[Case study](loss-ledger.qmd){aria-current="page"} [Interactive report](https://exios66.github.io/insurance-sql/) [Design](https://github.com/Exios66/insurance-sql/blob/e8de35b09397c71daca465e58b78575c08ea97ad/DESIGN.md) [Code](https://github.com/Exios66/insurance-sql)
+[Case study](loss-ledger.qmd){aria-current="page"} [Interactive report](https://exios66.github.io/insurance-sql/) [Design](https://github.com/Exios66/insurance-sql/blob/f5c6cb28305c3eb18ce1f8324c9ae38eff21cb11/DESIGN.md) [Code](https://github.com/Exios66/insurance-sql)
 :::
 
 # Loss Ledger {.page-title}
 
 [Insurance reserving · SQL, dbt & DuckDB]{.kicker}
 
-An insurance data warehouse and reserving backtest, written in SQL. It asks whether the uncertainty intervals actuaries put around a reserve mean what they say. I took 332 real US insurer books as they stood at the end of 2007, rebuilt the standard estimate of what each still owed and its 95% interval, then checked every interval against what was actually paid by 2016.
+An insurance data warehouse and reserving backtest, written in SQL. It asks whether the uncertainty intervals actuaries put around a reserve mean what they say. I took 332 real US insurer books as they stood at the end of 2007. For each, I rebuilt the standard estimate of what it still owed and its 95% interval. Then I checked every interval against what was actually paid by 2016.
 
 ## At a glance
 
@@ -38,7 +38,7 @@ An insurance data warehouse and reserving backtest, written in SQL. It asks whet
 
 In short, the industry-standard paid chain-ladder method with Mack's (1993) standard errors gave intervals that were far too narrow on real data: its 95% intervals behaved more like 75% intervals. Pooled across lines the central estimate was close, but within lines it ran in opposite directions, from 9.8% short in commercial auto to 6.0% over in private passenger auto. This repeats, on newer data and in SQL, the kind of retrospective test Meyers (2015) ran on the earlier edition of the same database.
 
-Every number on this page comes from the pipeline's run as recorded in [`results/results.json` at e8de35b](https://github.com/Exios66/insurance-sql/blob/e8de35b09397c71daca465e58b78575c08ea97ad/results/results.json), from the CAS Loss Reserve Database file pinned by SHA-256 in the repository. The confidence intervals come from 4,000 resamples of the 181 insurer groups, with a fixed seed.
+Every number on this page comes from the pipeline's run as recorded in [`results/results.json` at f5c6cb2](https://github.com/Exios66/insurance-sql/blob/f5c6cb28305c3eb18ce1f8324c9ae38eff21cb11/results/results.json), from the CAS Loss Reserve Database file pinned by SHA-256 in the repository. The confidence intervals come from 4,000 resamples of the 181 insurer groups, with a fixed seed.
 
 ::: {.caveat}
 **Real data, one valuation date.** These are insurers' own regulatory filings (NAIC Schedule P), aggregated by company, line of business and year, not individual claims. Every book is scored from the same date, so a shock shared by many insurers after 2007 moves many results at once. The confidence intervals allow for books from the same insurer group being related, but not for a shock shared by a whole line or by every book, so the real uncertainty is wider. The insurers posted their own reserves; this tests a standard method on their data, not what they booked.
@@ -62,7 +62,7 @@ Checking the promise needs the future, and the CAS Loss Reserve Database provide
 
 ## Approach
 
-- **A dbt warehouse on DuckDB.** Typed staging with an explicit valuation cut, data-quality rules stored as named boolean columns (so the funnel from 772 books to 332 is auditable), intermediate models for link ratios and development factors, and marts for reserves, the backtest and calibration.
+- **A dbt warehouse on DuckDB.** Typed staging with an explicit valuation cut, and data-quality rules stored as named boolean columns, so the funnel from 772 books to 332 is auditable. Intermediate models hold link ratios and development factors; marts hold reserves, the backtest and calibration.
 - **Actuarial SQL.** Volume-weighted development factors, cumulative factors as `exp(sum(ln f))` window products, Mack's process and parameter variance per accident year, his rule for the last factor's variance, and the covariance between accident years that share estimated factors. Normal and lognormal CDFs are SQL macros, since DuckDB has none built in.
 - **The backtest.** Each book's estimate and standard error become a method-of-moments lognormal. The PIT records where the actual outcome landed, and coverage is the share inside each interval.
 - **Checks on the claims.** The page's numbers come from the pipeline's output only. A build step refuses to publish the report if a sentence stops matching the data, and sensitivity checks rerun the headline on different subsets and with a normal interval shape.
@@ -93,22 +93,22 @@ Checking the promise needs the future, and the CAS Loss Reserve Database provide
 | All lines | 76 |
 :::
 
-No line reaches its promise. Where outcomes landed in their predicted distributions piles up at both ends (65 and 84 books in the lowest and highest tenths, against about 33 each for honest intervals), the signature of intervals that are too narrow rather than off-centre. The direction of the misses differs by line: in private passenger auto they fell mostly below the interval, while in commercial auto, other liability and workers' compensation they fell mostly above.
+No line reaches its promise. Where outcomes landed in their predicted distributions piles up at both ends: 65 and 84 books in the lowest and highest tenths, against about 33 each for honest intervals. That is the signature of intervals that are too narrow rather than off-centre. The direction of the misses differs by line: in private passenger auto they fell mostly below the interval, while in commercial auto, other liability and workers' compensation they fell mostly above.
 
 ## What holds up, and what does not
 
 An adversarial review of the design and the report, before publication, attacked each claim. What survived:
 
-- **The headline.** Resampling whole insurer groups gives a 95% confidence interval of 71% to 80%. Restricting to books whose paid losses almost never fell, to the larger half by premium, to books with a positive outcome, adding back books that fail only the premium rule, or switching to a normal interval moves it between 75% and 79%. None comes close to 95%.
+- **The headline.** Resampling whole insurer groups gives a 95% confidence interval of 71% to 80%. Five variations move coverage only between 75% and 79%. They restrict to books whose paid losses almost never fell, to the larger half by premium, or to books with a positive outcome. They also add back books that fail only the premium rule, or switch to a normal interval. None comes close to 95%.
 - **The narrowest quarter.** Books with the narrowest intervals covered 64%, against 80% for the rest; resampling puts that gap between 5 and 27 points. But there is no steady gradient beyond it: the other quarters covered 73%, 89% and 76%.
 
-What changed because of the review: the report stopped calling the central estimate unbiased (it is close only when opposite errors by line are pooled), stopped stating a cause for the narrow-quarter result as fact, and fixed one look-ahead, a data-quality flag that counted paid amounts after 2007.
+What changed because of the review: the report stopped calling the central estimate unbiased, since it is close only when opposite errors by line are pooled. It stopped stating a cause for the narrow-quarter result as fact. And it fixed one look-ahead: a data-quality flag that counted paid amounts after 2007.
 
 ## What I built
 
-- **A reproducible pipeline.** `uv sync && make all` fetches the data and checks its hash, builds the warehouse and runs every test in under a minute; `make report` rebuilds the published page from the results file.
-- **Tests that pin the SQL to the textbook.** Mack's worked example (the Taylor–Ashe triangle) flows through the production models and must reproduce the published figures exactly. Forty real books, fitted independently by the `chainladder` Python package straight from the raw file, match to within a relative 10^−9^ on ultimates and 10^−6^ on standard errors. There are 67 dbt tests, including a test that no cell after the valuation date reaches the estimation models, and unit tests for volume weighting, the quality rules and the rule that scores a book only when every outcome is known.
-- **The [interactive report](https://exios66.github.io/insurance-sql/).** One generated static page with the quality funnel, a development triangle you can switch between books, every book's interval, the calibration histogram and coverage by line, each with a table view, in light and dark modes. It shows the SQL that actually ran.
+- **A reproducible pipeline.** `uv sync && make all` fetches the data and checks its hash, builds the warehouse and runs every test in under a minute. `make report` rebuilds the published page from the results file.
+- **Tests that pin the SQL to the textbook.** Mack's worked example (the Taylor–Ashe triangle) flows through the production models and must reproduce the published figures exactly. Forty real books, fitted independently by the `chainladder` Python package straight from the raw file, match to within a relative 10^−9^ on ultimates and 10^−6^ on standard errors. There are 67 dbt tests. One checks that no cell after the valuation date reaches the estimation models. Unit tests cover volume weighting, the quality rules and the rule that scores a book only when every outcome is known.
+- **The [interactive report](https://exios66.github.io/insurance-sql/).** One generated static page with the quality funnel, a development triangle you can switch between books, every book's interval, the calibration histogram and coverage by line. Each chart has a table view, in light and dark modes. It shows each step's dbt model as written.
 
 ## What I learned
 
