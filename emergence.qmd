@@ -33,7 +33,8 @@ css: assets/emergence/scope.css
       <noscript>Enable JavaScript to start the terminal.</noscript>
     </div>
     <div class="field-controls" hidden>
-      <button type="button" class="scope-exit">← Log out</button>
+      <div class="flight"><button type="button" class="scope-exit">← Log out</button>
+        <button type="button" class="motion">Pause motion</button></div>
       <div class="field-nav">
         <button type="button" aria-label="Previous system">←</button>
         <div aria-live="polite"><span></span><strong></strong></div>

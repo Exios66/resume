@@ -2310,3 +2310,26 @@ def test_emergence_gateway(site, width):
         assert errors == []
     finally:
         page.close()
+
+
+def test_observation_motion_and_pause(site):
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="no-preference")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        canvas = page.locator(".scope canvas")
+        page.wait_for_timeout(2100)
+        assert canvas.bounding_box()["height"] >= 812
+        initial = canvas.evaluate("c => c.toDataURL()")
+        page.wait_for_function("initial => document.querySelector('.scope canvas').toDataURL() !== initial", arg=initial)
+        page.get_by_role("button", name="Pause motion").click()
+        stopped = canvas.evaluate("c => c.toDataURL()")
+        page.wait_for_timeout(180)
+        assert canvas.evaluate("c => c.toDataURL()") == stopped
+        page.get_by_role("button", name="Play motion").click()
+        page.wait_for_function("stopped => document.querySelector('.scope canvas').toDataURL() !== stopped", arg=stopped)
+        page.emulate_media(reduced_motion="reduce")
+        expect(page.locator(".motion")).to_be_hidden()
+    finally:
+        page.close()

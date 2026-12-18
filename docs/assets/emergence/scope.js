@@ -29,6 +29,64 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     cache.set(i, points);
     return points;
   }
+  const sky = document.createElement("canvas");
+  function paintSky(w, h, random) {
+    const width = Math.round(w / 3), height = Math.round(h / 3);
+    if (sky.width === width && sky.height === height) return;
+    sky.width = width;
+    sky.height = height;
+    const g = sky.getContext("2d");
+    const grid = Float32Array.from({ length: 65536 }, random);
+    function noise(u, v) {
+      const i = Math.floor(u), j = Math.floor(v);
+      const a = u - i, b = v - j;
+      const at = (x, y) => grid[(x & 255) + 256 * (y & 255)];
+      return (1 - b) * ((1 - a) * at(i,j) + a * at(i+1,j)) +
+        b * ((1 - a) * at(i,j+1) + a * at(i+1,j+1));
+    }
+    const violet = ["#030410","#080925","#121139","#251750","#402273","#643394","#ac509f","#ed95be"];
+    const blue = ["#030410","#060c28","#101b42","#132e61","#19467a","#216999","#5cabce","#c5f4ff"];
+    for (let j = 0; j < height; j++) {
+      for (let i = 0; i < width; i++) {
+        const u = i / width, v = j / height;
+        const a = i / 50, b = j / 50;
+        const gas = .48 * noise(a,b) + .28 * noise(a*2,b*2) +
+          .15 * noise(a*5,b*5) + .09 * noise(a*11,b*11);
+        const band = Math.abs(v - .76 + .68 * u + .35 * (noise(a*.55,b*.55) - .5));
+        const halo = Math.min(1, Math.hypot((u-.5)*3, (v-.4)*2));
+        const light = (gas * 12 - 2.9 - 10 * band + random() * 1.3) * (.26 + halo);
+        const palette = u + .6 * noise(a*.43,b*.43) > .79 ? violet : blue;
+        g.fillStyle = palette[Math.min(7, Math.max(0, Math.floor(light)))];
+        g.fillRect(i,j,1,1);
+      }
+    }
+    for (let i = 0; i < width * height / 65; i++) {
+      const px = Math.floor(random()*width), py = Math.floor(random()*height);
+      g.fillStyle = ["#525487","#8088ba","#435e8f","#f5d8eb"][i%4];
+      g.fillRect(px,py,1,1);
+      if (i%61 === 0) {
+        g.fillRect(px-1,py,3,1);
+        g.fillRect(px,py-1,1,3);
+        g.fillStyle = "white";
+        g.fillRect(px,py,1,1);
+      }
+    }
+    const r = Math.max(6, Math.floor(Math.min(width,height) * .053));
+    const cx = Math.floor(width*.83), cy = Math.floor(height*.19);
+    for (let y = -2*r; y <= 2*r; y++) for (let x = -3*r; x <= 3*r; x++) {
+      const d = Math.hypot(x,y) / r, row = .4*x + y;
+      const ring = Math.hypot(x-.4*y, row*4.8) / r;
+      if (ring > 1.62 && ring < 2.45 && (d > 1 || row > 0)) {
+        g.fillStyle = ring < 1.85 ? "#f7b581" : ring < 2.12 ? "#683167" : "#bd6690";
+      } else if (d <= 1) {
+        const light = Math.sqrt(1 - d*d)*.55 - (x+y)*.48/r + .1*Math.cos(row);
+        g.fillStyle = ["#140d31","#38194e","#6d2f68","#b55277","#fa936f","#ffe2a3"][Math.max(0,Math.min(5,Math.floor(light*5)))];
+      } else continue;
+      g.fillRect(cx+x,cy+y,1,1);
+    }
+  }
+  let phase = 0, paused = false, visible = true;
+  const motion = get(".motion");
   function draw(progress = 1) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     const ratio = Math.min(devicePixelRatio, 2);
@@ -44,7 +102,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     let seed = 743;
     const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
     ctx.fillStyle = "#d2f9ff";
-    for (let n = 0; n < w * h / 420; n++) {
+    for (let n = 0; field.hidden && n < w * h / 420; n++) {
       const r = .35 + random() ** 5 * 1.6;
       ctx.globalAlpha = random() * .54;
       ctx.fillRect(random() * w, random() * h, r, r);
@@ -86,6 +144,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       }
       return;
     }
+    ctx.globalAlpha = 1;
+    paintSky(w, h, random);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(sky, 0, 0, w, h);
     ctx.globalCompositeOperation = "lighter";
     if (progress < 1) {
       for (let n = 0; n < 950; n++) {
@@ -101,26 +163,32 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         ctx.stroke();
       }
     }
-    const yaw = Number(angle.value) * Math.PI / 180 + (1 - progress) * 1.4;
+    const yaw = .55 * Math.sin(phase * .32) + Number(angle.value) * Math.PI / 180 + (1 - progress) * 1.4;
     const cos = Math.cos(yaw), sin = Math.sin(yaw);
     portrait(index).forEach((path, k) => {
       const color = k ? "#ffa967" : "#5bdeff";
       ctx.fillStyle = ctx.strokeStyle = color;
       ctx.beginPath();
-      for (let n = 0; n < path.length; n++) {
+      const stride = Math.max(1, Math.floor(path.length / 4500));
+      for (let n = 0; n < path.length; n += stride) {
         const [a, b, c] = path[n];
         const depth = a * sin + c * cos;
-        const scale = size * (1 + depth * .17);
+        const scale = size * (1 + depth * .17) * (.04 + .96 * (1 - (1-progress) ** 2));
         const px = x + (a * cos - c * sin) * scale;
         const py = y - (b * .88 + depth * .14) * scale;
         ctx.lineTo(px, py);
-        if (n % 3 === 0) {
+        const pulse = (n / path.length * 12 - phase * .6 + 100) % 1;
+        if (pulse < .044) {
+          ctx.globalAlpha = 1 - pulse / .044;
+          ctx.fillRect(px-1,py-1,3,3);
+        }
+        if (n % 2 === 0) {
           ctx.globalAlpha = .13 + random() * .34;
           const spread = 1 + random() ** 4 * size * (.055 + (1 - progress) * .48);
           ctx.fillRect(px + (random() - .5) * spread, py + (random() - .5) * spread, 1.25, 1.25);
         }
       }
-      for (const [width, opacity] of [[7, .035], [2, .08], [.65, .57]]) {
+      for (const [width, opacity] of [[6, .035], [1, .48]]) {
         ctx.globalAlpha = opacity;
         ctx.lineWidth = width;
         ctx.stroke();
@@ -129,9 +197,31 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
   }
-  function render() {
-    if (!frame) draw();
+  let last = 0, start = 0, duration = 0;
+  function tick(now) {
+    frame = 0;
+    const moving = !field.hidden && !calm.matches && !paused && visible;
+    if (moving && last && now - last < 1000 / 30) {
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+    if (moving) phase += Math.min(64, now - last) / 1000;
+    last = now;
+    draw(moving && duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1);
+    if (moving) frame = requestAnimationFrame(tick);
   }
+  function render() {
+    cancelAnimationFrame(frame);
+    motion.hidden = calm.matches;
+    motion.textContent = paused ? "Play motion" : "Pause motion";
+    tick(performance.now());
+  }
+  motion.onclick = () => { paused = !paused; duration = 0; render(); };
+  calm.addEventListener("change", render);
+  new IntersectionObserver(entries => {
+    visible = entries[0].isIntersecting;
+    render();
+  }).observe(canvas);
   function select(i) {
     index = i;
     const study = models.studies[i];
@@ -149,17 +239,13 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       canvas.removeAttribute("aria-hidden");
       canvas.setAttribute("role", "img");
       get(".scope-exit").focus({ preventScroll: true });
-      if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: "start" });
+      window.scrollTo({ top: 0, behavior: "instant" });
     }
-    cancelAnimationFrame(frame);
-    const start = performance.now();
-    const duration = entering ? 1850 : 750;
-    function animate(now) {
-      const progress = calm.matches ? 1 : Math.min(1, (now - start) / duration);
-      draw(progress);
-      frame = progress < 1 ? requestAnimationFrame(animate) : 0;
-    }
-    animate(start);
+    phase = 0;
+    last = 0;
+    start = performance.now();
+    duration = entering ? 1850 : 750;
+    render();
   }
   function exit() {
     location.replace(location.pathname);
@@ -170,7 +256,13 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   });
   get(".field-nav button").onclick = () => select((index + 2) % 3);
   get(".field-nav button:last-child").onclick = () => select((index + 1) % 3);
-  angle.oninput = render;
+  function orient() {
+    phase = 0;
+    paused = true;
+    duration = 0;
+    render();
+  }
+  angle.oninput = orient;
   canvas.onpointerdown = event => {
     if (field.hidden) return;
     canvas.setPointerCapture(event.pointerId);
@@ -179,7 +271,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   canvas.onpointermove = event => {
     if (!drag || !canvas.hasPointerCapture(event.pointerId)) return;
     angle.value = drag[1] + (event.clientX - drag[0]) * 360 / canvas.clientWidth;
-    render();
+    orient();
   };
   canvas.onlostpointercapture = () => { drag = null; };
   const terminal = get(".console");
@@ -192,10 +284,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       tip.classList.toggle("active", tip.id === button?.getAttribute("aria-describedby"));
     }
   }
-  commands.onfocusin = event => hint(event.target);
-  commands.onpointerover = event => hint(event.target);
+  commands.addEventListener("focusin", event => hint(event.target));
+  commands.onpointerover = event => hint(commands.querySelector(":focus-visible") || event.target);
   commands.onpointerleave = () => hint(document.activeElement);
-  commands.onfocusout = () => hint(null);
+  commands.addEventListener("focusout", () => hint(null));
   function login() {
     if (copy.hidden) return;
     root.dispatchEvent(new Event("login"));
@@ -257,7 +349,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       method.scrollIntoView({ block: "center" });
     } else if (/^rotate +-?\d+$/.test(name) && Math.abs(Number(name.split(/ +/)[1])) <= 180) {
       angle.value = Number(name.split(/ +/)[1]);
-      render();
+      orient();
       output.textContent = "Viewing angle " + angle.value + "°";
       canvas.scrollIntoView({ block: "center" });
     } else {

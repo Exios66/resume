@@ -116,3 +116,28 @@
 .hints [role=tooltip].active { display: block; }
 .scope .console output { white-space: pre-line; }
 .scope .commands button:focus-visible { outline-offset: 1px; }
+@media screen {
+  body:has(.scope[data-study]) .site-header, .scope[data-study] .scope-bar { display: none; }
+  body:has(.scope[data-study]) .page.observatory { margin-top: 0; padding-top: 0; }
+  .observatory .scope[data-study] {
+    margin-inline: calc(50% - 50vw);
+    border: 0;
+    border-radius: 0;
+  }
+  .scope .flight { display: flex; justify-content: space-between; }
+  .scope .field-controls {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    padding: 18px 4% 12px;
+    text-shadow: 0 2px 6px #030410;
+    background: linear-gradient(transparent 60%, #030410cc 85%);
+  }
+  .scope .field-nav { margin: auto auto 6px; width: min(100%, 620px); padding-top: 0; }
+  .field-controls .flight { margin-bottom: 285px; }
+  .scope .field-controls label { margin: 0 auto; width: min(100%, 340px); }
+  .scope .field-controls button { border-radius: 2px; background: #080a20dd; border-color: #6473a0; }
+  .scope .field-controls button:hover { color: white; background: #402273; }
+  .scope .field-nav strong { color: #fff6de; }
+  .scope > .console { padding-inline: max(5%, (100vw - 960px)/2); }
+}
