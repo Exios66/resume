@@ -2318,7 +2318,7 @@ def test_observation_motion_and_pause(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="no-preference")
     try:
-        # Older embedded browsers can draw a square CRT but lack roundRect.
+        # The curved glass uses standard paths even when roundRect is unavailable.
         page.add_init_script("delete CanvasRenderingContext2D.prototype.roundRect")
         page.goto(base + "emergence.html")
         page.locator(".login").click()

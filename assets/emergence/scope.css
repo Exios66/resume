@@ -147,7 +147,7 @@ body:has(.departure[open]) { overflow: hidden; }
   margin: 0;
   background: #050913;
 }
-.scope .departure canvas { z-index: 0; image-rendering: pixelated; }
+.scope .departure canvas { z-index: 0; }
 .scope .departure button { position: absolute; right: 16px; top: max(16px, env(safe-area-inset-top)); }
 
 @media (forced-colors: active) {
