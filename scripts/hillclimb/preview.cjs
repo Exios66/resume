@@ -1,0 +1,332 @@
+#!/usr/bin/env node
+// Preview builds before they reach main: the working tree, any branch, commit or pull request, each served at
+// /resume/ exactly where GitHub Pages serves it, side by side, with a dashboard to compare them.
+//
+//   node scripts/hillclimb/preview.cjs [build ...] [options]          (hc.sh preview wraps this)
+//
+// A build is one of:
+//   .                    the working tree's docs/, reloaded in open tabs whenever docs/ changes (the default)
+//   <branch>             a branch; fetched from origin first when origin has it, so a pushed fix is what you see
+//   <commit>             any commit, tag or other git revision
+//   #206 or pr:206       a pull request's head branch (needs gh); --prs adds main and every open pull request
+//
+// Options:
+//   --prs                main plus every open pull request, labelled with its number, title and base
+//   --host <address>     listen address (default 127.0.0.1); 0.0.0.0 lets a phone or tablet on this network open it
+//   --port <n>           dashboard port (default 4300); builds take the ports after it, one each
+//   --no-fetch           use local refs only (offline)
+//   --exact              serve bytes exactly as committed: no reload script, so the Refresh button is the only update
+//
+// Every build is a read-only snapshot of its commit's docs/ under .previews/<commit>/ (gitignored), so the
+// branch you have checked out never changes. The dashboard's Refresh fetches again and swaps in new commits on
+// the same ports; open tabs reload. Responses carry Cache-Control: no-store and honour Range requests, which
+// Safari needs before it plays a video. Nothing here renders: run Quarto first for the working tree.
+'use strict';
+const fs = require('fs');
+const http = require('http');
+const os = require('os');
+const path = require('path');
+const { execFileSync } = require('child_process');
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8', '.cjs': 'text/javascript; charset=utf-8', '.json': 'application/json',
+  '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.md': 'text/markdown; charset=utf-8',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif',
+  '.webp': 'image/webp', '.avif': 'image/avif', '.ico': 'image/x-icon', '.woff': 'font/woff', '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf', '.otf': 'font/otf', '.mp4': 'video/mp4', '.webm': 'video/webm', '.pdf': 'application/pdf',
+  '.webmanifest': 'application/manifest+json',
+};
+const RELOAD = '<script>/* preview reload */(() => { const s = new EventSource("/__preview/events"); let seen;' +
+  ' s.onmessage = m => { if (seen !== undefined && m.data !== seen) location.reload(); seen = m.data; }; })();</script>';
+
+function git(repo, ...args) {
+  return execFileSync('git', args, { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+}
+
+function tryGit(repo, ...args) {
+  try { return git(repo, ...args); } catch { return null; }
+}
+
+// Resolve a build request to { label, ref, pr } where ref is something git can resolve after fetching.
+function describe(repo, request, prs) {
+  if (request === '.') return { label: 'working tree', live: true };
+  const number = /^(?:#|pr:)(\d+)$/.exec(request);
+  if (number) {
+    const pr = prs(Number(number[1]));
+    return { label: `#${pr.number} ${pr.title}`, branch: pr.head, base: pr.base, pr: pr.number };
+  }
+  return { label: request, branch: request };
+}
+
+// Fetch a branch from origin when origin has it; fall back to a local ref, then to any revision.
+function resolve(repo, build, fetch) {
+  if (build.live) return null;
+  // A pull request's head is fetched by number, which also covers branches that live on a fork.
+  if (build.pr) {
+    const local = `refs/remotes/origin/pr/${build.pr}`;
+    if (fetch) git(repo, 'fetch', '--quiet', 'origin', `+refs/pull/${build.pr}/head:${local}`);
+    return git(repo, 'rev-parse', '--verify', `${local}^{commit}`);
+  }
+  const name = build.branch;
+  if (fetch && /^[\w./-]+$/.test(name) && !/^[0-9a-f]{7,40}$/.test(name)) {
+    if (tryGit(repo, 'fetch', '--quiet', 'origin', `+refs/heads/${name}:refs/remotes/origin/${name}`) !== null) {
+      return git(repo, 'rev-parse', '--verify', `refs/remotes/origin/${name}^{commit}`);
+    }
+  }
+  for (const candidate of [`refs/remotes/origin/${name}`, `refs/heads/${name}`, name]) {
+    const sha = tryGit(repo, 'rev-parse', '--verify', '--quiet', `${candidate}^{commit}`);
+    if (sha) return sha;
+  }
+  throw new Error(`cannot find ${name}: not a branch on origin, a local branch or a revision`);
+}
+
+// Extract a commit's docs/ once; snapshots are keyed by commit, so they never go stale.
+function snapshot(repo, sha) {
+  const dir = path.join(repo, '.previews', sha);
+  if (!fs.existsSync(path.join(dir, 'docs'))) {
+    const partial = `${dir}.partial-${process.pid}`;
+    fs.rmSync(partial, { recursive: true, force: true });
+    fs.mkdirSync(partial, { recursive: true });
+    if (!tryGit(repo, 'ls-tree', '-d', sha, 'docs')) throw new Error(`${sha.slice(0, 8)} has no docs/ to serve`);
+    execFileSync('bash', ['-c', 'git archive "$1" docs | tar -x -C "$2"', 'archive', sha, partial], { cwd: repo });
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.renameSync(partial, dir);
+  }
+  return path.join(dir, 'docs');
+}
+
+function commitInfo(repo, sha) {
+  if (!sha) return { sha: '', short: 'live', subject: 'docs/ as rendered in this checkout', date: '' };
+  const [subject, date] = git(repo, 'show', '-s', '--format=%s%x00%cI', sha).split('\0');
+  return { sha, short: sha.slice(0, 8), subject, date };
+}
+
+// Map a request path to a file under root, or null. Pages serves docs/ at /resume/.
+function locate(root, url) {
+  let pathname;
+  try { pathname = decodeURIComponent(new URL(url, 'http://x').pathname); } catch { return null; }
+  if (!pathname.startsWith('/resume/')) return null;
+  let file = path.resolve(root, '.' + pathname.slice('/resume'.length));
+  if (file !== root && !file.startsWith(root + path.sep)) return null;
+  try {
+    if (fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+    return fs.statSync(file).isFile() ? file : null;
+  } catch { return null; }
+}
+
+function send(req, res, file, status, inject) {
+  const type = TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
+  const headers = { 'Content-Type': type, 'Cache-Control': 'no-store', 'Accept-Ranges': 'bytes' };
+  if (inject && type.startsWith('text/html')) {
+    let html = fs.readFileSync(file, 'utf8');
+    const at = html.toLowerCase().lastIndexOf('</body>');
+    html = at < 0 ? html + RELOAD : html.slice(0, at) + RELOAD + html.slice(at);
+    const body = Buffer.from(html);
+    res.writeHead(status, { ...headers, 'Content-Length': body.length });
+    return res.end(req.method === 'HEAD' ? undefined : body);
+  }
+  const size = fs.statSync(file).size;
+  const range = status === 200 && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+  if (range && (range[1] || range[2])) {
+    let start = range[1] === '' ? size - Number(range[2]) : Number(range[1]);
+    let end = range[1] === '' || range[2] === '' ? size - 1 : Math.min(Number(range[2]), size - 1);
+    start = Math.max(0, start);
+    if (start > end || start >= size) {
+      res.writeHead(416, { ...headers, 'Content-Range': `bytes */${size}` });
+      return res.end();
+    }
+    res.writeHead(206, { ...headers, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': end - start + 1 });
+    if (req.method === 'HEAD') return res.end();
+    return fs.createReadStream(file, { start, end }).pipe(res);
+  }
+  res.writeHead(status, { ...headers, 'Content-Length': size });
+  if (req.method === 'HEAD') return res.end();
+  fs.createReadStream(file).pipe(res);
+}
+
+// One server per build, so absolute /resume/ links (the 404 page uses them) behave as on Pages.
+function serveBuild(build, host, port, inject) {
+  const clients = new Set();
+  const server = http.createServer((req, res) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { Allow: 'GET, HEAD' }); return res.end(); }
+    if (req.url === '/__preview/events') {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
+      res.write(`data: ${build.version}\n\n`);
+      clients.add(res);
+      return req.on('close', () => clients.delete(res));
+    }
+    const pathname = req.url.split(/[?#]/)[0];
+    if (pathname === '/' || pathname === '/resume') { res.writeHead(302, { Location: '/resume/' }); return res.end(); }
+    const file = locate(build.root, req.url);
+    if (file) return send(req, res, file, 200, inject);
+    const missing = path.join(build.root, '404.html');
+    if (fs.existsSync(missing)) return send(req, res, missing, 404, inject);
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end('Not found');
+  });
+  build.notify = () => { for (const client of clients) client.write(`data: ${build.version}\n\n`); };
+  build.server = server;
+  return new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(port, host, () => { build.port = server.address().port; resolve(build); });
+  });
+}
+
+function escape(text) {
+  return String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+
+function dashboard(builds, hostname, query) {
+  const page = (query.get('page') || '').replace(/^\/+/, '');
+  const width = Math.min(1920, Math.max(280, Number(query.get('width')) || 375));
+  const at = b => `http://${hostname}:${b.port}/resume/`;
+  const rows = builds.map(b => `<tr><th scope="row"><a href="${escape(at(b) + page)}">${escape(b.label)}</a></th>` +
+    `<td>${escape(b.base ? `into ${b.base}` : b.branch || '')}</td><td><code>${escape(b.info.short)}</code></td>` +
+    `<td>${escape(b.info.subject)}</td><td>${escape(b.info.date.slice(0, 16).replace('T', ' '))}</td></tr>`).join('');
+  const frames = page || query.has('width') ? builds.map(b => `<figure><figcaption>${escape(b.label)} ` +
+    `<code>${escape(b.info.short)}</code></figcaption><iframe title="${escape(b.label)}" src="${escape(at(b) + page)}" ` +
+    `style="width:${width}px" loading="lazy"></iframe></figure>`).join('') : '';
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Preview builds</title><style>
+body{font:15px/1.5 system-ui,sans-serif;margin:24px;color:#14202b;background:#f6f8fa}
+table{border-collapse:collapse;width:100%;background:#fff}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d5dde5;vertical-align:top}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:20px 0}label{display:grid;gap:4px}
+input,select,button{font:inherit;padding:8px 10px;min-height:44px}a{color:#0b5cad}code{font-size:13px}
+.compare{display:flex;gap:16px;overflow-x:auto;align-items:start}figure{margin:0}figcaption{margin-bottom:6px}
+iframe{height:80vh;border:1px solid #aab7c4;background:#fff}:focus-visible{outline:3px solid #0b5cad;outline-offset:2px}
+</style></head><body><h1>Preview builds</h1>
+<p>Each build is served at <code>/resume/</code> on its own port, as GitHub Pages serves main. Refresh fetches the branches again.</p>
+<table><thead><tr><th scope="col">Build</th><th scope="col">Branch</th><th scope="col">Commit</th><th scope="col">Last commit</th><th scope="col">Committed</th></tr></thead><tbody>${rows}</tbody></table>
+<form method="post" action="/refresh"><button>Refresh</button></form>
+<form method="get" action="/"><label>Page <input name="page" value="${escape(page)}" placeholder="emergence.html"></label>
+<label>Width <select name="width">${[320, 375, 768, 1024, 1280, 1440].map(w => `<option${w === width ? ' selected' : ''}>${w}</option>`).join('')}</select></label>
+<button>Compare side by side</button></form><div class="compare">${frames}</div></body></html>`;
+}
+
+async function startPreview({ repo, requests = ['.'], host = '127.0.0.1', port = 4300, fetch = true, exact = false,
+  prs = () => { throw new Error('pull requests need gh'); }, log = () => {} }) {
+  const builds = [];
+  for (const request of requests) {
+    const build = describe(repo, request, prs);
+    build.sha = resolve(repo, build, fetch);
+    build.root = build.sha ? snapshot(repo, build.sha) : path.join(repo, 'docs');
+    build.info = commitInfo(repo, build.sha);
+    build.version = build.sha || String(Date.now());
+    builds.push(build);
+  }
+  const inject = !exact;
+  for (const [i, build] of builds.entries()) await serveBuild(build, host, port ? port + 1 + i : 0, inject);
+
+  const watchers = [];
+  for (const build of builds.filter(b => !b.sha)) {
+    let timer;
+    try {
+      watchers.push(fs.watch(build.root, { recursive: true }, () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => { build.version = String(Date.now()); build.notify(); }, 250);
+      }));
+    } catch (error) { log(`live reload is off for ${build.root}: ${error.message}`); }
+  }
+
+  async function refresh() {
+    for (const build of builds.filter(b => b.sha)) {
+      const sha = resolve(repo, build, fetch);
+      if (sha === build.sha) continue;
+      build.root = snapshot(repo, sha);
+      build.sha = build.version = sha;
+      build.info = commitInfo(repo, sha);
+      build.notify();
+      log(`${build.label} is now ${sha.slice(0, 8)}`);
+    }
+  }
+
+  const board = http.createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://x');
+    if (req.method === 'POST' && url.pathname === '/refresh') {
+      // A form on this dashboard posts here; refuse a page from another origin that tries to.
+      const origin = req.headers.origin;
+      if (origin && origin !== `http://${req.headers.host}`) { res.writeHead(403); return res.end(); }
+      try { await refresh(); } catch (error) { log(`refresh failed: ${error.message}`); }
+      res.writeHead(303, { Location: '/' });
+      return res.end();
+    }
+    if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { Allow: 'GET, HEAD, POST' }); return res.end(); }
+    if (url.pathname !== '/') { res.writeHead(404); return res.end(); }
+    const hostname = (req.headers.host || 'localhost').replace(/:\d+$/, '');
+    const body = Buffer.from(dashboard(builds, hostname, url.searchParams));
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': body.length });
+    res.end(req.method === 'HEAD' ? undefined : body);
+  });
+  await new Promise((resolve, reject) => { board.once('error', reject); board.listen(port, host, resolve); });
+
+  return {
+    builds, refresh,
+    port: board.address().port,
+    close: () => Promise.all([board, ...builds.map(b => b.server)].map(s => new Promise(r => {
+      if (s.closeAllConnections) s.closeAllConnections();
+      s.close(r);
+    }))).then(() => watchers.forEach(w => w.close())),
+  };
+}
+
+// gh api gives a pull request's head and base; the repository comes from origin's URL.
+function ghPulls(repo) {
+  const remote = git(repo, 'remote', 'get-url', 'origin');
+  const slug = (/github\.com[:/]([^/]+\/[^/.]+)/.exec(remote) || /\/git\/([^/]+\/[^/.]+)/.exec(remote) || [])[1];
+  if (!slug) throw new Error(`cannot tell the GitHub repository from origin (${remote})`);
+  const api = route => JSON.parse(execFileSync('gh', ['api', route], { cwd: repo, encoding: 'utf8' }));
+  const shape = p => ({ number: p.number, title: p.title, head: p.head.ref, base: p.base.ref });
+  return {
+    one: number => shape(api(`repos/${slug}/pulls/${number}`)),
+    open: () => api(`repos/${slug}/pulls?state=open&per_page=100`).map(shape).sort((a, b) => a.number - b.number),
+  };
+}
+
+async function main(argv) {
+  const repo = git(process.cwd(), 'rev-parse', '--show-toplevel');
+  const options = { repo, requests: [], log: message => console.log(message) };
+  let all = false;
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--prs') all = true;
+    else if (arg === '--host') options.host = argv[++i];
+    else if (arg === '--port') options.port = Number(argv[++i]);
+    else if (arg === '--no-fetch') options.fetch = false;
+    else if (arg === '--exact') options.exact = true;
+    else if (arg === '-h' || arg === '--help') {
+      console.log(fs.readFileSync(__filename, 'utf8').split('\n').slice(1, 22).map(l => l.replace(/^\/\/ ?/, '')).join('\n'));
+      return;
+    } else if (arg.startsWith('--')) throw new Error(`unknown option ${arg} (see --help)`);
+    else options.requests.push(arg);
+  }
+  let pulls;
+  const github = () => (pulls = pulls || ghPulls(repo));
+  options.prs = number => github().one(number);
+  if (all) {
+    const open = github().open();
+    options.requests.push('main', ...open.map(p => `#${p.number}`));
+    const byNumber = new Map(open.map(p => [p.number, p]));
+    options.prs = number => byNumber.get(number) || github().one(number);
+  }
+  if (!options.requests.length) options.requests.push('.');
+  const preview = await startPreview(options);
+  const host = options.host || '127.0.0.1';
+  const shown = host === '0.0.0.0' || host === '::' ? 'localhost' : host;
+  console.log(`Dashboard: http://${shown}:${preview.port}/`);
+  for (const b of preview.builds) console.log(`  ${b.label} (${b.info.short}): http://${shown}:${b.port}/resume/`);
+  if (shown === 'localhost' && host !== '127.0.0.1') {
+    for (const list of Object.values(os.networkInterfaces())) for (const i of list || []) {
+      if (i.family === 'IPv4' && !i.internal) console.log(`  on this network: http://${i.address}:${preview.port}/`);
+    }
+    console.log('Anyone on this network can open these builds while the preview runs.');
+  }
+  if (preview.builds.some(b => !b.sha)) console.log('The working tree reloads in open tabs after each render.');
+  console.log('Ctrl-C stops the preview.');
+}
+
+if (require.main === module) {
+  main(process.argv.slice(2)).catch(error => { console.error(`preview: ${error.message}`); process.exit(1); });
+}
+
+module.exports = { startPreview, locate };

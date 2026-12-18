@@ -13,6 +13,9 @@
 #   hc.sh compare <name> [--rev R] [options]  the same on the docs/ committed at R (default HEAD~1) and on docs/, and
 #                                             fails unless an expectation fails before and all pass after
 #   hc.sh serve [--host 0.0.0.0] [--port P] [--rev R]   serve a build for a phone or another computer to open
+#   hc.sh preview [. | <branch> | <commit> | #<pr> ...] [--prs] [--host 0.0.0.0] [--port P] [--no-fetch] [--exact]
+#                                             preview builds before they reach main: each at /resume/ on its own
+#                                             port, a dashboard to compare them side by side, Refresh to re-fetch
 #   hc.sh attest <file> "<device>" "<what you saw>"     add a capture from a real device to run <N>, with its hash
 #   hc.sh quick [pytest args]                 fast inner loop: Lua, Node and Python suites in parallel, no browsers;
 #                                             never stamps checks.ok (pass pytest args to pick tests instead)
@@ -143,6 +146,7 @@ case "${1:-}" in
     if [ "${1:-}" = --rev ]; then rev=$2; shift 2; fi
     node "$HERE/verify.cjs" --name "$name" --compare "$rev" --expect-fail-before "$@" ;;
   serve) shift; node "$HERE/verify.cjs" --serve "$@" ;;
+  preview) shift; node "$HERE/preview.cjs" "$@" ;;
   attest)
     [ $# -ge 4 ] && [ -f "$2" ] || { echo 'usage: hc.sh attest <file> "<device, OS, browser>" "<what you saw>"'; exit 2; }
     no_links "$3" "$4"
@@ -305,5 +309,5 @@ for line in open(sys.argv[1]):
     for pair in autoresearch.md:session-notes.md autoresearch.ideas.md:ideas-backlog.md autoresearch.jsonl:session-log.jsonl autoresearch.probes.jsonl:probe-log.jsonl; do
       if [ -f "$SNAP/${pair##*:}" ] && [ ! -f "${pair%%:*}" ]; then cp "$SNAP/${pair##*:}" "${pair%%:*}"; echo "restored ${pair%%:*}"; fi
     done ;;
-  *) sed -n '2,34p' "$0"; exit 2 ;;
+  *) sed -n '2,37p' "$0"; exit 2 ;;
 esac
