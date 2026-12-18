@@ -2265,7 +2265,11 @@ def test_home_studies_in_emergence_without_motion_script_or_screen(site):
         before = page.evaluate("document.querySelector('.emergence canvas').toDataURL()")
         page.emulate_media(forced_colors="active")
         page.wait_for_function("b => document.querySelector('.emergence canvas').toDataURL() !== b", arg=before)
+        # Turning them off again, still with reduced motion and the same colour scheme, redraws in the site's colours.
+        forced = page.evaluate("document.querySelector('.emergence canvas').toDataURL()")
         page.emulate_media(forced_colors="none")
+        page.wait_for_function("f => document.querySelector('.emergence canvas').toDataURL() !== f", arg=forced)
+        assert page.evaluate("document.querySelector('.emergence canvas').toDataURL()") == before
         page.emulate_media(media="print")
         expect(page.locator(".emergence-still img")).to_be_visible()
         expect(page.locator(".emergence canvas")).to_be_hidden()
