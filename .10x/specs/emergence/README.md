@@ -2,15 +2,17 @@
 
 **A closing figure for Jack Burleson’s portfolio**
 
-A visitor who has read the projects knows what Jack builds. Give them one last thing to discover before the contact links. A single simulated neuron draws a family of loops. Pull time back until the first spike appears. Now advance it slowly. The spike is a narrow mark in one view and a long excursion in the other.
+**The Eternal Return** pairs a question from Nietzsche with a drawing of the Lorenz system. Would you welcome every detail of your life happening again? Two paths trace familiar shapes. Their histories separate. The tension between exact repetition and a return to familiar territory is the point of the piece.
 
-![Between bursts, a simulated neuron plotted in phase space with its corresponding voltage trace](neuron-1280-dark.png)
+![The Eternal Return, two trajectories and their histories](lorenz-1280-dark.png)
 
 ## The decision
 
-I recommend **Between bursts** for the space between **Explore** and the footer. Preserve the introduction, featured projects, research links and contact routes. The question behind the piece is personal to this portfolio. How can a simple computational model produce behavior that looks so complex?
+Place one figure after **Explore** and before the contact links. Keep the introduction, projects and research links in their existing order. The [interactive proof](index.html) opens on Lorenz. Open the file locally from a checkout to use the portfolio fonts. The model picker, theme switch, Explore text and simulated footer provide review context only.
 
-The three studies below are alternatives. Publish one at a time. The study picker, theme switch and simulated footer in [the interactive proof](index.html) are for review only. Open the HTML file locally from a checkout. It needs no server, packages or network. The portfolio fonts load from the repository.
+**Scroll down** to draw the paths and back up to unwind them. On a screen that fits the entire preview, the finished drawing appears immediately. The standalone preview maps the available scroll distance from 25% to 100% of the simulation. On the site, that distance would be local to the figure entering view.
+
+**Move Time** with the pointer or arrow keys to take control. The markers and text alternative identify the current sample in each view. **Follow scroll** returns control to the page. Reduced motion and forced colors start with the complete drawing and leave time under manual control. No timer runs in the background.
 
 ## Three ways to see a system
 
@@ -20,37 +22,37 @@ The eye follows a fan of loops. The lower trace explains the shape. A burst of s
 
 [Light](neuron-1280-light.png) · [Phone](neuron-375-dark.png) · [Equations](neuron-1280-light-method.png)
 
-### II. Almost the same · Lorenz
+### II. The Eternal Return · Lorenz
 
 ![Two paths on the Lorenz attractor with a time strip showing their separation](lorenz-1280-light.png)
 
-The strongest study for explaining sensitivity to initial conditions. The starting x coordinates differ by one millionth. Compare the two colors in the strip at a quarter of the run and again near the end. The paths can occupy the same region of the drawing at different times. The strip makes their separation easier to see.
+The opening question paraphrases Friedrich Nietzsche’s *The Gay Science*, §341. The mathematical comparison illustrates sensitivity to initial conditions. The starting x coordinates differ by one millionth. Compare the two colors in the strip at a quarter of the run and again near the end. The paths can occupy the same region of the drawing at different times. The strip makes their separation easier to see.
 
-[Dark](lorenz-1280-dark.png) · [Phone](lorenz-375-light.png)
+[Halfway](lorenz-1280-dark-mid.png) · [Phone](lorenz-375-light.png)
 
-### III. The return · Rössler
+### III. A fold in time · Rössler
 
 ![A tilted view of the Rössler system reveals its folded spiral](rossler-1280-dark.png)
 
-The quietest composition. A single strand winds around an empty center. The oblique projection brings the fold into view. The unprojected x trace underneath lets a reader distinguish the shape of the drawing from the rhythm of the system.
+Try the [overhead view](rossler-1280-dark-overhead.png), then rotate **Tilt** from 0° to 90°. A single strand winds around an empty center. The oblique projection brings the fold into view. The unprojected x trace underneath lets a reader distinguish the shape of the drawing from the rhythm of the system.
 
 [Light](rossler-1280-light.png) · [Phone](rossler-375-dark.png)
 
 ## Visual language
 
-Use the page itself as the paper. Set the title in Newsreader, the short explanation in Inter and the equations in mathematical type. Keep the figure unboxed, with the existing footer rule as its lower edge. On phones, place the title and explanation above the artwork. The first view is complete and still. No animation starts when a visitor scrolls.
+Use the page itself as the paper. Set the title in Newsreader, the short explanation in Inter and the equations in mathematical type. Keep the figure unboxed, with the existing footer rule as its lower edge. On phones, place the title and explanation above the artwork. Leave the paths still whenever scrolling stops.
 
 Color carries information. Teal traces a trajectory. Pink picks out a sample or distinguishes the second Lorenz trajectory. Preserve the white and deep teal page backgrounds. The pale crossings and dark bundles come from overlapping samples. Their density depends on speed, projection and sampling, so the shading is qualitative.
 
 ## How the drawings are made
 
-The [source](index.html) integrates each system with fixed-step fourth-order Runge–Kutta. The time control reveals a prefix of the same sample array in both views. The plot bounds stay fixed over the entire run. Each axis is scaled independently for legibility. The upper views omit ticks deliberately and should not be used to measure angles or distances. Time is in model units after the warm-up.
+The [source](index.html) integrates each system with fixed-step fourth-order Runge–Kutta. The time control reveals a prefix of the same sample array in both views. The plot bounds stay fixed over the entire run and through rotation. Each axis is scaled independently for legibility. The upper views omit ticks deliberately and should not be used to measure angles or distances. Time is in model units after the warm-up.
 
 | Study | Initial state | Step | Warm-up | Shown duration | Sample stride | Horizontal, vertical |
 |---|---|---:|---:|---:|---:|---|
 | Hindmarsh–Rose | (−1, −5, 3) | 0.025 | 1,000 | 1,400 | 2 | z, x |
 | Lorenz | (1, 1, 1) and (1.000001, 1, 1) | 0.005 | 0 | 48 | 1 | x, z |
-| Rössler | (1, 0, 0) | 0.01 | 150 | 260 | 2 | x, 0.45y + 0.65z |
+| Rössler | (1, 0, 0) | 0.01 | 150 | 260 | 2 | x, y cos(α) + z sin(α), default α = 54° |
 
 The drawings are simulations. Only the first model represents a neuron. The other two illustrate nonlinear dynamics. The images do not establish that a particular run is chaotic, quantify a Lyapunov exponent or describe a person’s brain. In sensitive systems, small numerical differences can change later turns.
 
@@ -65,6 +67,6 @@ From the repository root, after agent setup, run the following to regenerate the
 node .10x/specs/emergence/check.cjs
 ```
 
-The check covers 375 and 1280 CSS pixels in both themes. It checks finite samples, counts, linked marker positions, slider keys, restoration of the full plot, equation disclosure, horizontal overflow and page errors. It checks rendering behavior, not scientific convergence.
+The check covers 375 and 1280 CSS pixels in both themes. It checks scroll reversal and manual override, reduced motion, projection changes, finite samples, linked marker positions, slider keys, exact canvas restoration, visible equations, horizontal overflow and page errors. It checks rendering behavior, not scientific convergence.
 
 Before publishing, integrate the selected piece with the real theme and footer, provide a static fallback and a text alternative for the time-dependent data, and check contrast, keyboard focus, forced colors, print and device performance. The prototype computes in the browser. A production build should defer work until the figure is near the viewport. Run the portfolio audit and real-browser gate against the integrated page. This proposal changes no page under docs/.
