@@ -43,7 +43,8 @@ def test_archive_shots_rewrites_evidence_paths_with_any_sed(tmp_path):
     """log keep archives a run's screenshots; the rewrite must work with BSD sed (macOS) as well as GNU sed."""
     assert ARCHIVE, 'hc.sh defines archive_shots()'
     shots, evid = tmp_path / '.hillclimb-shots', tmp_path / '.hillclimb-evidence'
-    shots.mkdir(); evid.mkdir()
+    shots.mkdir()
+    evid.mkdir()
     (shots / 'run-7-index-375-light.png').write_bytes(b'png')
     (shots / 'run-17-index-375-light.png').write_bytes(b'other run')
     (evid / 'run-7.md').write_text('![](.hillclimb-shots/run-7-index-375-light.png)\n.hillclimb-shots/run-17-x.png\n')
