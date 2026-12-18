@@ -2183,6 +2183,15 @@ def test_home_studies_in_emergence_draws_on_scroll_and_by_hand(site, width):
     try:
         page.goto(base)
         assert not _emergence_state(page)["live"], "the figure must not start before it nears the viewport"
+        # The 600 px margin is measured from the figure: the section's text can be inside it while the figure is not.
+        figure_top = page.evaluate("document.querySelector('.emergence-figure').getBoundingClientRect().top + scrollY")
+        section_top = page.evaluate("document.querySelector('.emergence').getBoundingClientRect().top + scrollY")
+        page.evaluate(f"window.scrollTo(0, {figure_top} - innerHeight - 700)")
+        text_in_margin = section_top < page.evaluate("scrollY + innerHeight + 600")
+        assert text_in_margin or width > 375, "on a phone the text above the figure must reach the margin first"
+        if text_in_margin:
+            page.wait_for_timeout(300)
+            assert not _emergence_state(page)["live"], "the section's text must not start the figure"
         page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
         page.wait_for_function("!document.querySelector('.emergence canvas').hidden")
         # The controls appear with the canvas, so the page grows; scroll to its new end.
@@ -2201,6 +2210,8 @@ def test_home_studies_in_emergence_draws_on_scroll_and_by_hand(site, width):
         slider.press("End")
         assert _emergence_state(page)["time"] == 100
         assert _emergence_state(page)["follow"] == "Follow scroll"
+        # The label names the action, so the button carries no pressed state that could contradict it.
+        assert page.locator(".emergence-follow").get_attribute("aria-pressed") is None
         assert page.evaluate("document.querySelector('.emergence canvas').toDataURL()") != drawn
         page.mouse.wheel(0, -200)
         page.wait_for_timeout(200)
@@ -2215,11 +2226,23 @@ def test_home_studies_in_emergence_draws_on_scroll_and_by_hand(site, width):
         expect(page.get_by_role("button", name="A fold in time")).to_have_attribute("aria-pressed", "true")
         before = page.evaluate("document.querySelector('.emergence canvas').toDataURL()")
         page.locator("#emergence-tilt").fill("0")
-        assert page.evaluate("document.querySelector('.emergence canvas').toDataURL()") != before
         expect(page.locator("#emergence-tilt-value")).to_have_text("0°")
+        # Tilt input is coalesced into the next animation frame, like scroll and resize.
+        page.wait_for_function("b => document.querySelector('.emergence canvas').toDataURL() !== b", arg=before)
+        # On paper the still is The Eternal Return, so another study prints its text without that figure.
+        page.emulate_media(media="print")
+        expect(page.locator(".emergence-figure")).to_be_hidden()
+        page.emulate_media(media="screen")
         page.get_by_role("button", name="Between bursts").click()
         assert _emergence_state(page)["title"] == "Between bursts"
         assert "Between bursts" in page.locator(".emergence canvas").get_attribute("aria-label")
+        page.emulate_media(media="print")
+        expect(page.locator(".emergence-figure")).to_be_hidden()
+        page.emulate_media(media="screen")
+        page.get_by_role("button", name="The Eternal Return").click()
+        page.emulate_media(media="print")
+        expect(page.locator(".emergence-still img")).to_be_visible()
+        page.emulate_media(media="screen")
         assert errors == []
     finally:
         page.close()
@@ -2238,6 +2261,11 @@ def test_home_studies_in_emergence_without_motion_script_or_screen(site):
         page.wait_for_timeout(100)
         assert _emergence_state(page)["time"] == 100
         expect(page.locator(".emergence-follow")).to_be_disabled()
+        # Reduced motion already counts as calm, so turning forced colours on must still redraw in system colours.
+        before = page.evaluate("document.querySelector('.emergence canvas').toDataURL()")
+        page.emulate_media(forced_colors="active")
+        page.wait_for_function("b => document.querySelector('.emergence canvas').toDataURL() !== b", arg=before)
+        page.emulate_media(forced_colors="none")
         page.emulate_media(media="print")
         expect(page.locator(".emergence-still img")).to_be_visible()
         expect(page.locator(".emergence canvas")).to_be_hidden()
@@ -2260,5 +2288,31 @@ def test_home_studies_in_emergence_without_motion_script_or_screen(site):
         page.reload()
         page.wait_for_function("document.querySelector('.emergence-still img').complete")
         assert page.evaluate("document.querySelector('.emergence-still img').currentSrc").endswith("eternal-return-light.svg")
+    finally:
+        context.close()
+
+
+def test_home_studies_in_emergence_still_and_picker_follow_theme_and_forced_colours(site):
+    """The still follows the site's theme toggle, not only the system preference, and the chosen study
+    stays marked when forced colours remove its shadow."""
+    browser, base = site
+    context = browser.new_context(viewport={"width": 1280, "height": 900}, color_scheme="light")
+    context.add_init_script("localStorage.setItem('theme', 'dark')")
+    page = context.new_page()
+    try:
+        page.goto(base)
+        # Load the still now, at the top of the page, before the live drawing would replace it.
+        page.evaluate("document.querySelector('.emergence-still img').loading = 'eager'")
+        src = "document.querySelector('.emergence-still img').currentSrc"
+        page.wait_for_function(f"{src}.endsWith('eternal-return-dark.svg')")
+        page.evaluate("document.documentElement.setAttribute('data-theme', 'light')")
+        page.wait_for_function(f"{src}.endsWith('eternal-return-light.svg')")
+        page.emulate_media(forced_colors="active")
+        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        page.wait_for_function("!document.querySelector('.emergence canvas').hidden")
+        pressed = page.get_by_role("button", name="The Eternal Return")
+        expect(pressed).to_have_attribute("aria-pressed", "true")
+        assert pressed.evaluate("b => getComputedStyle(b).textDecorationLine") == "underline"
+        assert page.get_by_role("button", name="A fold in time").evaluate("b => getComputedStyle(b).textDecorationLine") == "none"
     finally:
         context.close()
