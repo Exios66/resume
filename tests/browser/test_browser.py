@@ -2097,11 +2097,24 @@ def test_home_prediction_intervals(site, width):
         narrow = panel.get_by_role("radio", name="50%")
         expect(wide).to_be_checked()
         expect(panel.locator(".coverage")).to_have_text(re.compile("76% inside the 95% interval"), use_inner_text=True)
+        # One dot per percentage point: the 20-unit dot pattern makes 100 cells, and the shown
+        # readout path fills as many cells as its percentage (only the shown path is measurable).
+        cells = """p => {
+            const svg = p.querySelector('.coverage svg'), size = +svg.querySelector('#hits').getAttribute('width');
+            const [, , w, h] = svg.getAttribute('viewBox').split(' ').map(Number);
+            const shown = [...svg.querySelectorAll('path')].filter(e => getComputedStyle(e).display !== 'none');
+            let n = 0;
+            for (let y = size / 2; y < h; y += size) for (let x = size / 2; x < w; x += size)
+                n += shown[0].isPointInFill(new DOMPoint(x, y));
+            return [(w / size) * (h / size), shown.length, n];
+        }"""
+        assert panel.evaluate(cells) == [100, 1, 76]
         narrow.click()
         expect(narrow).to_be_checked()
         expect(panel.locator(".coverage")).to_have_text(re.compile("31% inside the 50% interval"), use_inner_text=True)
         expect(panel.locator("path.narrow-readout")).to_be_visible()
         expect(panel.locator("path.wide-readout")).to_be_hidden()
+        assert panel.evaluate(cells) == [100, 1, 31]
         narrow.press("ArrowLeft")
         expect(wide).to_be_checked()
         expect(panel.locator("path.wide-readout")).to_be_visible()
@@ -2135,7 +2148,17 @@ def test_home_forecast_focus_and_print_stay_legible(site):
 
 
 def test_home_research_questions_match_their_destinations():
-    """Each homepage research question must describe the study it links to."""
+    """Pin each homepage research question to the study it opens. The Alignment-Gym question once
+    asked about keeping users online, which is not what that study tests; re-check a pair when changing it."""
     html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
-    assert 'href="research.html#alignment-gym"><span>AI governance &amp; safety</span>Facing replacement' in html
-    assert "stay online" not in html
+    index = re.search(r'<nav class="field-index"[^>]*>(.*?)</nav>', html, re.S).group(1)
+    pairs = re.findall(r'<a href="([^"]+)"><span>[^<]*</span>([^<]+)</a>', index)
+    assert pairs == [
+        ("projects/neuron-atlas.html", "How do you steer a language model?"),
+        ("projects/digital-mailroom.html", "Which documents need a larger model?"),
+        ("research.html#cognitive-neuroscience-lab-uwparkside", "What can brain signals (EEG) reveal about mental workload?"),
+        ("projects/psychometric-digital-twin.html", "Can AI predict how people answer a survey?"),
+        ("research.html#alignment-gym", "Facing replacement, would an AI assistant use private facts as leverage?"),
+    ]
+    research = (ROOT / "research.qmd").read_text(encoding="utf-8")
+    assert "when it is about to be replaced, will it use what it knows about people as leverage?" in research
