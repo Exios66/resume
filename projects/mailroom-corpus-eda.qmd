@@ -1,8 +1,8 @@
 ---
-pagetitle: "Mailroom-Corpus-EDA — Jack J. Burleson"
+pagetitle: "Mailroom Corpus EDA — Jack J. Burleson"
 description: "The data engineering behind the mailroom dataset: 3,302 public documents, with identity, provenance, label separation and an audit of every published number."
 image: https://exios66.github.io/resume/assets/og/mailroom-corpus-eda.png
-image-alt: "Mailroom-Corpus-EDA project motif"
+image-alt: "Mailroom Corpus EDA project motif"
 ---
 
 ::: {.page}
@@ -13,7 +13,7 @@ image-alt: "Mailroom-Corpus-EDA project motif"
 [Case study](mailroom-corpus-eda.qmd){aria-current="page"} [Technical report](mailroom-corpus-eda/report.qmd) [Appendix](mailroom-corpus-eda/appendix.qmd) [Code](https://github.com/Exios66/Mailroom-Corpus-EDA) [Dataset](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset)
 :::
 
-# Mailroom-Corpus-EDA {.page-title}
+# Mailroom Corpus EDA {.page-title}
 
 [Data engineering · dataset build, audit & publishing]{.kicker}
 

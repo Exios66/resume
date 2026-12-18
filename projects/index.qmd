@@ -33,18 +33,18 @@ Pick one of 8,192 neurons in TinyStories and switch it off. Generate the same st
 ::: {.split}
 My capstone started with 3,302 public documents. I used them to study when a small classifier could sort incoming mail and when a larger model was worth the cost.
 
-- **The data.** [Mailroom-Corpus-EDA](mailroom-corpus-eda.qmd) builds the 3,302-document corpus behind Digital-Mailroom, which Mailroom-ML re-splits by document for training, with a record of where every label came from and labels kept out of the text a model reads.
-- **The design.** [Digital-Mailroom](digital-mailroom.qmd), my capstone with American Family Insurance, is designed to send each document to the cheapest step that can handle it, and scores the routing by fixed rules.
-- **The model.** [Mailroom-ML](mailroom-ml.qmd) trains a ModernBERT classifier whose calibrated confidence decides which documents can skip the LLM.
+- **The data.** [Mailroom Corpus EDA](mailroom-corpus-eda.qmd) builds the 3,302-document corpus behind Digital Mailroom, with a record of where every label came from and labels kept out of the text a model reads. Mailroom ML re-splits it by document for training.
+- **The design.** [Digital Mailroom](digital-mailroom.qmd), my capstone with American Family Insurance, is designed to send each document to the cheapest step that can handle it, and scores the routing by fixed rules.
+- **The model.** [Mailroom ML](mailroom-ml.qmd) trains a ModernBERT classifier whose calibrated confidence decides which documents can skip the LLM.
 - **The service.** [Mailroom Reloaded](mailroom-reloaded.qmd) rebuilds the design so that code, not a model, owns the control flow. A clean text document costs exactly two LLM calls.
-- **The no-training baseline.** [RVL-CDIP-Classifier](rvl-cdip-classifier.qmd) asks how far a general vision LLM gets on the standard benchmark with only a prompt, and what each page costs.
+- **The no-training baseline.** [RVL-CDIP Classifier](rvl-cdip-classifier.qmd) asks how far a general vision LLM gets on the standard benchmark with only a prompt, and what each page costs.
 :::
 
 {{< include ../partials/diagrams/_ecosystem.qmd >}}
 
 ::: {.cards .cards-wide}
 ::: {.card cover="digital-mailroom"}
-### [Digital-Mailroom](digital-mailroom.qmd)
+### [Digital Mailroom](digital-mailroom.qmd)
 [Document routing · capstone with American Family Insurance]{.kicker}
 
 For my capstone, I built five Python packages and one LangGraph pipeline to sort legal documents. I tested different prompts by comparing each answer with a known label.
@@ -53,7 +53,7 @@ For my capstone, I built five Python packages and one LangGraph pipeline to sort
 :::
 
 ::: {.card cover="mailroom-ml"}
-### [Mailroom-ML](mailroom-ml.qmd)
+### [Mailroom ML](mailroom-ml.qmd)
 [Document classification · confidence calibration]{.kicker}
 
 My classifier sorted 310 of 323 documents correctly. Only 126 met the confidence threshold I set for skipping a second review by a larger model.
@@ -71,7 +71,7 @@ For a document with clean text, one model call identifies the document type and 
 :::
 
 ::: {.card cover="rvl-cdip-classifier"}
-### [RVL-CDIP-Classifier](rvl-cdip-classifier.qmd)
+### [RVL-CDIP Classifier](rvl-cdip-classifier.qmd)
 [Scanned documents · prompt testing]{.kicker}
 
 I changed the instructions I gave a vision model and ran it again on the same 800 scans. It classified 665 pages correctly, up from 529.
@@ -118,7 +118,7 @@ I tested 60 trading strategies on 40 days of Bitcoin and Ether trades. Before tr
 
 ::: {.cards .cards-wide}
 ::: {.card cover="mailroom-corpus-eda"}
-### [Mailroom-Corpus-EDA](mailroom-corpus-eda.qmd)
+### [Mailroom Corpus EDA](mailroom-corpus-eda.qmd)
 [Training data · label quality]{.kicker}
 
 I assembled 3,302 documents for the mailroom projects. To check the contract labels, I verified that all 13,753 annotations still pointed to the right words after processing.
@@ -140,7 +140,7 @@ An early version is live. Search a route and replay flights recorded when the si
 
 ::: {.cards .cards-wide}
 ::: {.card cover="mapreduce-reloaded"}
-### [MapReduce-Reloaded](mapreduce-reloaded.qmd)
+### [MapReduce Reloaded](mapreduce-reloaded.qmd)
 [Distributed systems · Go & Python]{.kicker}
 
 I stopped workers in the middle of a job to test my Go implementation of MapReduce. The remaining workers still returned the right word count. Python workers are planned.

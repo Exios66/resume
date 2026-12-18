@@ -1535,7 +1535,7 @@ a:hover,
   .home .contact .chip { padding-inline: 0; }
 }
 
-/* ---------- Routing gate (Mailroom-ML report) ----------
+/* ---------- Routing gate (Mailroom ML report) ----------
    One dot per test document: filled took the fast path, hollow went to the LLM, and the
    --pop line is the confidence cutoff between them. The caption sits beside it on wide screens. */
 .gate { margin: 28px 0 32px; }
