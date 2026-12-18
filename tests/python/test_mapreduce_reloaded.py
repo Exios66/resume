@@ -1,4 +1,4 @@
-"""Regressions for the MapReduce-Reloaded case study.
+"""Regressions for the MapReduce Reloaded case study.
 
 Run from the repository root: python3 -m pytest -q tests/python/test_mapreduce_reloaded.py
 These checks read committed pages and assets; no render or network is needed beyond a built docs/.
@@ -167,7 +167,7 @@ class MapReduceReloadedTests(unittest.TestCase):
 
     def test_readme_links_the_published_case_study_once(self):
         readme = (checks.ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertEqual(readme.count(f"[MapReduce-Reloaded]({SITE_URL}{PAGE})"), 1)
+        self.assertEqual(readme.count(f"[MapReduce Reloaded]({SITE_URL}{PAGE})"), 1)
 
 
 if __name__ == "__main__":

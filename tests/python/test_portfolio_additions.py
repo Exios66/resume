@@ -298,7 +298,7 @@ class PortfolioAdditionTests(unittest.TestCase):
 
     def test_readme_links_each_new_project_to_its_published_case_study(self):
         readme = (checks.ROOT / "README.md").read_text(encoding="utf-8")
-        for label, slug in (("Mailroom-Corpus-EDA", "mailroom-corpus-eda"), ("AeroGlobe", "aeroglobe")):
+        for label, slug in (("Mailroom Corpus EDA", "mailroom-corpus-eda"), ("AeroGlobe", "aeroglobe")):
             with self.subTest(project=slug):
                 self.assertEqual(readme.count(f"[{label}]({SITE_URL}projects/{slug}.html)"), 1)
 
