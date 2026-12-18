@@ -22,9 +22,9 @@ The coursework covers statistical modeling; machine learning with transformer fi
 ### [Digital-Mailroom](projects/digital-mailroom.qmd)
 [Industry capstone · American Family Insurance · February – December 2026]{.kicker}
 
-The capstone asked how to cut the cost of AI inference while reading documents better. I built five Python packages and one LangGraph pipeline for routing, prompt experiments, deterministic scoring, and deployment, on a dataset assembled from public sources.
+I built a pipeline that sorts incoming documents. It is designed to save the most expensive model calls for harder cases. I tested it on documents I gathered from public sources.
 
-**Evidence.** On 1,000 labelled documents, the production sorter was billed $0.83 against $5.02 for Haiku 5.5, at 99.8% against 98.3% class accuracy. See the [dataset](projects/mailroom-corpus-eda.qmd) and the [classifier](projects/mailroom-ml.qmd) built for it.
+Sorting the same 1,000 documents cost $0.83 with Qwen and $5.02 with Haiku 5.5. Qwen classified 998 documents correctly. Haiku classified 983. See the [dataset](projects/mailroom-corpus-eda.qmd) and the [classifier](projects/mailroom-ml.qmd) built for it.
 :::
 :::
 
@@ -33,9 +33,9 @@ The capstone asked how to cut the cost of AI inference while reading documents b
 ### [Psychometric Digital Twin](projects/psychometric-digital-twin.qmd)
 [Behavioral ML research · PSYCH 755 · Summer 2026]{.kicker}
 
-Can an LLM, told who a survey respondent is, predict that person's own communication-apprehension scores? The study compares seven classical machine learning models against LLM personas on 241 respondents, with errors checked by demographic group.
+I used survey responses from 241 people to compare seven statistical and machine learning models with language models prompted to answer as individual respondents.
 
-**Evidence.** The personas did not beat simple baselines. On the group-discussion score (6–30 scale), the best persona's error pooled across tiers was 5.02 points. Always guessing the cohort mean gives 4.93, scored on the same people. Ridge regression reached 4.49 at its best tier under five-fold cross-validation. The [technical report](projects/psychometric-digital-twin/report.qmd) has every table.
+For group discussion anxiety, DeepSeek’s second prompt gave the best language model result. Its average error across levels of profile detail was 5.02 points. Using the group’s own average for every prediction gave a slightly smaller error of 4.93 points. The [technical report](projects/psychometric-digital-twin/report.qmd) compares all seven models.
 :::
 :::
 
@@ -44,9 +44,9 @@ Can an LLM, told who a survey respondent is, predict that person's own communica
 ### [MapReduce-Reloaded](projects/mapreduce-reloaded.qmd)
 [Distributed systems · CS 544 Honors · Fall 2026]{.kicker}
 
-A from-scratch Go rebuild of Google's MapReduce with a Python reference implementation, a shared gRPC contract, object storage, compression, fault tolerance, and a small-scale VM evaluation. The core is complete.
+I rebuilt Google’s MapReduce in Go and tested what happens when a worker stops mid-job. A separate Python implementation gave me a reference for checking the results.
 
-**Evidence.** Each of the paper's 23 features has its own test. Four workers counted the words in 1 GiB of text 3.7× faster than one, where the ideal is 4×. The [final report](https://github.com/Exios66/MapReduce-Reloaded/blob/6d93f33318a4d9195114ed59d7ad1343ce7d2c55/docs/report.md) links the raw results.
+On one virtual machine, four workers counted the words in 1 GiB of text 3.7× faster than a single worker. The [final report](https://github.com/Exios66/MapReduce-Reloaded/blob/6d93f33318a4d9195114ed59d7ad1343ce7d2c55/docs/report.md) links the raw results.
 :::
 :::
 

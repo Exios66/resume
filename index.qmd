@@ -40,7 +40,7 @@ I completed a Master of Science in Psychology: Data Science in Human Behavior at
 ### [Digital-Mailroom](projects/digital-mailroom.qmd)
 [Capstone · American Family Insurance]{.kicker}
 
-Five Python packages and one LangGraph pipeline that route legal documents to the cheapest step that can handle them. Prompt experiments are judged by fixed rules against known labels, not by another model, and the whole run repeats in Docker.
+Five Python packages and one LangGraph pipeline handle incoming legal documents. I built the tools to compare routing costs and check the results against known labels.
 
 [Version 0.10.0]{.tag .status}
 :::
@@ -49,21 +49,21 @@ Five Python packages and one LangGraph pipeline that route legal documents to th
 ### [Mailroom-ML](projects/mailroom-ml.qmd)
 [Training, evaluation & calibration]{.kicker}
 
-A ModernBERT classifier that calibrates its own confidence, answers the easy documents itself and passes the rest to an LLM. It serves on CPU through ONNX, with a Modal fallback, and a leak audit caught a label leak in my own training data.
+My classifier sorted 310 of 323 documents correctly. Only 126 met the confidence threshold I set for skipping a second review by a larger model.
 :::
 
 ::: {.card cover="neuron-atlas"}
 ### [Neuron Atlas](projects/neuron-atlas.qmd)
 [Interpretability · live browser model]{.kicker}
 
-Explore and steer all 8,192 neurons of TinyStories-8M in the browser, with random-direction controls and replayable findings. Larger Qwen studies are recorded offline.
+Pick one of 8,192 neurons in TinyStories and switch it off. Generate the same story again to see which words change.
 :::
 
 ::: {.card cover="telematics-risk"}
 ### [Telematics Risk Model](projects/telematics-risk.qmd)
 [Insurance pricing · GLMs & boosting]{.kicker}
 
-How far should driving data move a driver's price? With a boosted model, it lifts Gini, a score for ranking drivers by claim risk, from 0.28 to 0.74. Driving data alone gives 60% of that gain inside a model an insurer could file. Synthetic data.
+Hard braking predicted more claims in a simulation of 100,000 insurance policies. When I checked records from 354 drivers in Ireland, that pattern disappeared.
 
 [Version 1.0.0]{.tag .status}
 :::
