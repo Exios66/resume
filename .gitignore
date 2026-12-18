@@ -64,3 +64,5 @@ findings.best.tsv
 .hillclimb-evidence/
 .hillclimb-before/
 .worktrees/
+# Branch previews (scripts/hillclimb/preview.cjs): read-only snapshots of committed docs/
+.previews/

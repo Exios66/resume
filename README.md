@@ -101,7 +101,7 @@ Site pages stay at the paths that become their public URLs. Everything that supp
 │   ├── setup-agent.sh        # one-time environment setup
 │   ├── filters/              # Pandoc/Quarto Lua filters
 │   ├── build/                # post-render, motif, social-image and PDF generators
-│   └── hillclimb/            # audit, KPI, screenshot and translation-sweep tooling
+│   └── hillclimb/            # audit, KPI, screenshot, branch-preview and translation-sweep tooling
 ├── tests/
 │   ├── lua/                  # filter unit tests
 │   ├── node/                 # theme, script and built-page icon tests

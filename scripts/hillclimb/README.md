@@ -40,6 +40,10 @@ Render source changes with `"$QUARTO" render --quiet` before checks that read `d
 
 The complete gate runs Lua and Node tests plus Python/browser tests. Most browser assertions use Chromium. Firefox/WebKit have targeted mobile-chart cases and the recording matrix at 375 and 1280 px. Inspect current parametrization before claiming coverage; do not equate successful installation with a full browser matrix. Native Safari/iOS, Android, screen-reader sessions and physical international keyboards need their own evidence. The translation checks simulate a translator (`tests/browser/pseudo_translate.js`); they do not run Chrome's or Safari's own translation.
 
+## Preview builds by hand
+
+`hc.sh preview` serves the working tree, branches, commits or pull requests side by side, each at `/resume/` on its own port, with a dashboard to compare a page across them (`hc.sh preview --prs` for main plus every open pull request). See "Preview a branch before it reaches main" in `.github/BUILDING.md` for the staging tiers it supports. It is for looking, not proof: claims still need `hc.sh verify` or `hc.sh compare` records and tests.
+
 ## Evidence for an interaction or visual change
 
 ```sh

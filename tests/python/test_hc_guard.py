@@ -1,4 +1,5 @@
 """The hc.sh guard that keeps session links, trailers and tool footers out of experiment text."""
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -60,6 +61,8 @@ def test_archive_shots_rewrites_evidence_paths_with_any_sed(tmp_path):
     assert not list(evid.glob('*.tmp'))
 
 
+@pytest.mark.skipif(hasattr(os, 'geteuid') and os.geteuid() == 0,
+                    reason='root writes through read-only permissions, so the failure cannot be staged')
 @pytest.mark.parametrize('name', ['run-7.md', 'run-7.attest.jsonl'])
 def test_archive_shots_fails_loudly_when_evidence_cannot_be_rewritten(tmp_path, name):
     """A rewrite that fails must not report success or leave a temporary file beside the evidence."""

@@ -116,6 +116,28 @@ To refresh the site social image, run `.venv/bin/python scripts/build/make-og.py
 
 Review and merge procedure, partial-issue reporting and evidence requirements are in [AGENTS.md](../AGENTS.md). Current shipped state is in [status](../.10x/status.md) and [handoff](../.10x/handoff.md). The historical review record and actual screenshots are under `.10x/reviews/pr-review-followup/`.
 
+## Preview a branch before it reaches main
+
+Pages publishes `main:/docs` the moment a pull request lands, so review each build before it gets there. Larger work moves through three tiers:
+
+1. **Feature branch.** A pull request into a `staging/<topic>` branch, or straight into `main` for routine fixes. Its own review and checks apply.
+2. **Staging branch.** A pull request into `main`, collecting the feature work for one change to the site (for example `staging/studies-in-emergence`, #206). Do not merge it until the owner has seen the staged build.
+3. **Main.** Live on GitHub Pages after the squash merge.
+
+`scripts/hillclimb/hc.sh preview` serves any of those builds the way Pages serves `main`, at `/resume/` and with the real 404 page, from a read-only snapshot of the commit's `docs/`:
+
+```sh
+. .autoresearch-tools/env.sh
+scripts/hillclimb/hc.sh preview                                  # this checkout's docs/, reloading after each render
+scripts/hillclimb/hc.sh preview main staging/studies-in-emergence feature/emergence-gateway
+scripts/hillclimb/hc.sh preview --prs                            # main and every open pull request (needs gh)
+scripts/hillclimb/hc.sh preview '#207' --host 0.0.0.0             # one pull request, open on a phone on this network
+```
+
+The first line printed is a dashboard (default `http://127.0.0.1:4300/`) that lists each build with its branch, base and commit, and shows any page of every build side by side at a chosen width. Each build has its own port after the dashboard's, so a page's absolute `/resume/` links work as on Pages. **Refresh** fetches the branches again and swaps a new commit in on the same port; open tabs reload. Branches are fetched from `origin` before they are served (`--no-fetch` stays offline), and a pull request is fetched by number, so a branch on a fork works too. Snapshots live in `.previews/<commit>/` (gitignored); delete the folder to reclaim the space. Responses are never cached and honour Range requests, so Safari and iOS play the recordings. HTML gets a one-line reload script; `--exact` serves the committed bytes unchanged, for comparing hashes. Nothing is rendered: render the working tree first, and render and commit `docs/` on a branch before previewing it.
+
+`--host 0.0.0.0` exposes the builds to everyone on the local network for as long as the preview runs. A cloud session's ports are not reachable from your devices; there, run the preview from a local clone, or ask the session for screenshots and recordings (`hc.sh shot`, `hc.sh verify`).
+
 ## Visitor analytics
 
 The published site loads [Microsoft Clarity](https://clarity.microsoft.com) (free) for page views, time on page, scroll depth, heatmaps and recordings. To turn it on or change project, put the project ID (the code after `/tag/` in Clarity's setup snippet) in `<meta name="clarity-project" content="…">` in `partials/layout/head.html` and render. An empty value turns analytics off.
