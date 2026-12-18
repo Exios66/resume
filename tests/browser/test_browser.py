@@ -2333,15 +2333,73 @@ def test_emergence_gateway(site, width):
         expect(page.locator(".emergence-title")).to_have_text("Between bursts")
         page.locator('[data-run="math"]').click()
         expect(page.locator(".emergence-method math")).to_be_visible()
+        # Logging out returns to the Owlcot prompt in place, without a reload.
+        page.evaluate("window.stayed = true")
         rotation.press("Escape")
-        expect(page.locator(".login")).to_be_visible()
-        expect(page.locator(".emergence")).to_have_count(0)
+        expect(page.locator(".login")).to_be_focused()
+        expect(page.locator(".scope output")).to_contain_text("Connection to unlimited closed.")
+        expect(page.locator(".scope output")).to_contain_text("Last login:")
+        expect(page.locator(".field-controls")).to_be_hidden()
+        expect(page.locator(".emergence")).to_be_hidden()
+        expect(page.locator(".scope-copy .console")).to_be_visible()
+        assert page.evaluate("window.stayed") is True
+        command.fill("lorenz")
+        command.press("Enter")
+        expect(page.locator(".scope output")).to_contain_text("Locked.")
         page.locator(".login").click()
+        expect(page.locator(".emergence")).to_be_visible()
+        # The next session resumes the study the last one left open.
+        expect(page.locator(".field-nav strong")).to_have_text("Between bursts")
+        expect(page.locator(".emergence-title")).to_have_text("Between bursts")
+        command.fill("logout")
+        command.press("Enter")
+        expect(page.locator(".login")).to_be_visible()
+        page.locator(".login").click()
+        page.get_by_role("button", name="Next system").click()
         page.get_by_role("button", name="Next system").click()
         page.get_by_role("link", name="Explore this study").click()
         expect(page.locator(".emergence-title")).to_have_text("A fold in time")
         expect(page.locator("#emergence-tilt")).to_be_visible()
         assert not _emergence_state(page)["overflow"]
+        assert errors == []
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_terminal_logout_boots_down_to_the_owlcot_prompt(site, width):
+    """With motion, logging out plays the boot in reverse and lands on the login prompt, not a reload."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 850}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        page.evaluate("window.stayed = true")
+        page.locator(".login").click()
+        page.get_by_role("button", name="Skip intro").click()
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        page.get_by_role("button", name="Next system").click()
+        page.get_by_role("button", name="Log out").click()
+        shutdown = page.get_by_role("dialog", name="Shutting down Owlcot")
+        expect(shutdown).to_be_visible()
+        expect(shutdown.get_by_role("button", name="Skip")).to_be_visible()
+        expect(page.locator(".field-controls")).to_be_visible()
+        # The whole scene plays through to the prompt without errors.
+        expect(shutdown).to_have_count(0, timeout=9000)
+        expect(page.locator(".login")).to_be_focused()
+        expect(page.locator(".scope output")).to_contain_text("Connection to unlimited closed.")
+        expect(page.locator(".emergence")).to_be_hidden()
+        assert page.evaluate("window.stayed") is True
+        assert page.locator(".scope canvas").evaluate("c => c.style.backgroundImage") == ""
+        # Skip cuts the shutdown short, and a new session can start at once.
+        page.locator(".login").click()
+        page.get_by_role("button", name="Skip intro").click()
+        expect(page.locator(".field-nav strong")).to_have_text("A fold in time")
+        assert "sky-" in page.locator(".scope canvas").evaluate("c => c.style.backgroundImage")
+        page.get_by_role("button", name="Log out").click()
+        page.get_by_role("dialog", name="Shutting down Owlcot").get_by_role("button", name="Skip").click()
+        expect(page.locator(".scope output")).to_contain_text("Connection to unlimited closed.")
         assert errors == []
     finally:
         page.close()

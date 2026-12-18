@@ -72,6 +72,12 @@
   var scope = document.querySelector(".scope");
   if (!scope) return;
   scope.addEventListener("login", mount, { once: true });
+  scope.addEventListener("login", function () { reveal(true); });
+  scope.addEventListener("logout", function () { reveal(false); });
+  function reveal(open) {
+    var section = document.querySelector(".emergence");
+    if (section) section.hidden = !open;
+  }
   scope.dispatchEvent(new CustomEvent("models", { detail: api }));
   function mount() {
     var template = document.querySelector("#studies");

@@ -235,13 +235,48 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     render();
   }
 
-  function exit() {
-    location.replace(location.pathname);
+  // Log out in place: power the workstation down, then return to the login prompt.
+  let leaving = false, stamp = "";
+  async function exit() {
+    if (field.hidden || leaving || get("dialog")) return;
+    leaving = true;
+    const key = models.studies[index].key;
+    if (!calm.matches) {
+      warmRoom();
+      output.textContent = "Logging out…";
+      try {
+        await room.decode();
+      } catch {
+        return leave();
+      }
+      if (!calm.matches) return theatre("Shutting down Owlcot", "Skip", 5.6, shutdown(key), leave);
+    }
+    leave();
+  }
+
+  function leave() {
+    leaving = false;
+    root.dispatchEvent(new Event("logout"));
+    field.hidden = true;
+    copy.hidden = false;
+    canvas.setAttribute("aria-hidden", "true");
+    canvas.removeAttribute("role");
+    canvas.removeAttribute("aria-label");
+    // Restore the night the page opened on; the next login brings the sky back.
+    canvas.style.backgroundImage = "";
+    get("h1").after(terminal);
+    commands.replaceChildren(...locked[0]);
+    hints.replaceChildren(...locked[1]);
+    command.placeholder = "login";
+    output.textContent = "Connection to unlimited closed.\nLast login: " + stamp + " on ttys000. Type login to return.";
+    window.scrollTo({ top: 0, behavior: "instant" });
+    get(".login").focus({ preventScroll: true });
+    render();
   }
 
   get(".scope-exit").onclick = exit;
   root.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !field.hidden) exit();
+    if (event.key === "Escape" && !field.hidden && !get("dialog")) exit();
   });
   get(".field-nav button").onclick = () => select((index + 2) % 3);
   get(".field-nav button:last-child").onclick = () => select((index + 1) % 3);
@@ -267,6 +302,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   const output = get("output");
   const commands = get(".commands");
   const hints = get(".hints");
+  const locked = [[...commands.children], [...hints.children]];
   terminal.hidden = false;
 
   function hint(button) {
@@ -303,14 +339,35 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       opening = false;
     }
     if (calm.matches) return enter();
+    theatre("Starting Owlcot", "Skip intro", 5.3, boot, enter);
+  }
+
+  const smooth = v => {
+    const u = Math.max(0, Math.min(1, v));
+    return u * u * (3 - 2 * u);
+  };
+  let g;
+  function rect(x,y,w,h,color) {
+    g.fillStyle = color;
+    g.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h));
+  }
+  function label(text,x,y,size,color) {
+    g.font = "500 " + size + "px JetBrains Mono, monospace";
+    g.fillStyle = color;
+    g.fillText(text,x,y);
+  }
+
+  // Play a full-screen scene on the workstation plate, skippable at any point.
+  function theatre(name, skip, length, paint, done) {
     const dialog = document.createElement("dialog");
     dialog.className = "departure";
-    dialog.setAttribute("aria-label", "Starting Owlcot");
-    dialog.innerHTML = '<canvas aria-hidden="true"></canvas><button type="button">Skip intro</button>';
+    dialog.setAttribute("aria-label", name);
+    dialog.innerHTML = '<canvas aria-hidden="true"></canvas><button type="button"></button>';
+    dialog.querySelector("button").textContent = skip;
     root.append(dialog);
     dialog.showModal();
     const display = dialog.querySelector("canvas");
-    const g = display.getContext("2d");
+    g = display.getContext("2d");
     const beginning = performance.now();
     let request;
     function finish() {
@@ -318,29 +375,14 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       calm.removeEventListener("change", finish);
       dialog.close();
       dialog.remove();
-      enter();
+      done();
     }
     dialog.querySelector("button").onclick = finish;
     dialog.oncancel = event => { event.preventDefault(); finish(); };
     calm.addEventListener("change", finish);
-
-    const smooth = v => {
-      const u = Math.max(0, Math.min(1, v));
-      return u * u * (3 - 2 * u);
-    };
-    function rect(x,y,w,h,color) {
-      g.fillStyle = color;
-      g.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h));
-    }
-    function label(text,x,y,size,color) {
-      g.font = "500 " + size + "px JetBrains Mono, monospace";
-      g.fillStyle = color;
-      g.fillText(text,x,y);
-    }
-
     function scene(now) {
       const t = (now - beginning) / 1000;
-      if (t >= 5.3) return finish();
+      if (t >= length) return finish();
       const width = display.clientWidth, height = display.clientHeight;
       const ratio = Math.min(2, devicePixelRatio);
       const dw = Math.round(width*ratio), dh = Math.round(height*ratio);
@@ -348,82 +390,172 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         display.width = dw;
         display.height = dh;
       }
-      // Register both plates to the same curved display, measured in glass coordinates.
-      const iw = tall ? 405 : 1000, ih = tall ? 900 : 563;
-      const cx = tall ? 202 : 503, cy = tall ? 451 : 192;
-      const sx = tall ? 1.16 : 1.34, sy = tall ? 1.29 : 1.32;
-      const cover = Math.max(width/iw,height/ih);
-      const push = smooth((t-2.85)/2.44);
-      const end = Math.max(width/(sx*218),height/(sy*148));
-      const zoom = cover * (1 + .1*smooth(t/3.1)) * Math.pow(end/(cover*1.1),push);
-      const centerY = height/2 + Math.max(-height*.16,(cy-ih/2)*cover)*(1-push);
-      g.setTransform(ratio*zoom,0,0,ratio*zoom,dw/2,centerY*ratio);
-      g.imageSmoothingEnabled = true;
-      g.drawImage(room,-cx,-cy,iw,ih);
-      g.scale(sx,sy);
-      g.save();
-      g.beginPath();
-      g.moveTo(-108,-84);
-      g.bezierCurveTo(-75,-93,75,-93,108,-84);
-      g.quadraticCurveTo(124,-81,126,-62);
-      g.bezierCurveTo(131,-24,131,32,126,65);
-      g.quadraticCurveTo(124,84,106,87);
-      g.bezierCurveTo(55,92,-55,92,-106,87);
-      g.quadraticCurveTo(-124,84,-126,65);
-      g.bezierCurveTo(-131,25,-131,-24,-126,-62);
-      g.quadraticCurveTo(-124,-81,-108,-84);
-      g.clip();
-      const glass = g.createRadialGradient(0,0,0,0,0,125);
-      glass.addColorStop(0,"#113333aa");
-      glass.addColorStop(1,"#08192644");
-      rect(-130,-92,260,184,glass);
-      g.shadowColor = "#6dffbd99";
-      g.shadowBlur = 4;
-      // Fade the log while its progress bar separates into the pixels of the sky.
-      g.globalAlpha = 1 - smooth((t-1.95)/.83);
-      const lines = ["morningstar@unlimited:~$ login","[ OK ]  Owlcot / Hermes","[ OK ]  mounting local archive","[ OK ]  phosphor display ready"];
-      for (let n=0;n<lines.length;n++) {
-        if (t < 3.15) label(lines[n].slice(0,Math.max(0,Math.floor((t-.22*n)*110))),-111,-62+n*15,9,n ? "#acd9c8" : "#7bffae");
-      }
-      if (t > .86) {
-        const count = Math.min(24, Math.floor((t-.86)*23));
-        for (let n=0;n<24;n++) rect(-111+n*8,-6,7,8,"#2b4350");
-        label(Math.floor(count/24*100)+"%",85,2,9,"#d6f675");
-        g.shadowBlur = 0;
-        if (t > 1.95 && sky.naturalWidth) {
-          // Match the projection of the final frame to the viewport, including portrait screens.
-          g.globalAlpha = smooth((t-2.26)/1.48);
-          g.imageSmoothingEnabled = false;
-          const sw = Math.max(260*(1-push),width/(zoom*sx));
-          const sh = Math.max(184*(1-push),height/(zoom*sy));
-          g.drawImage(sky,-sw/2,-sh/2,sw,sh);
-        }
-        let bits = 183;
-        const next = () => (bits = bits*16807 % 2147483647) / 2147483647;
-        for (let n=0;n<count;n++) {
-          for (let j=0;j<16;j++) {
-            const u = smooth((t-1.98-n*.014-next()*.19)/1.13);
-            const bx = -111+n*8+(j%4)*1.75, by = -6+Math.floor(j/4)*2;
-            const dx = next()*256-128, dy = next()*178-89;
-            g.globalAlpha = 1 - smooth((u-.64)/.36);
-            const lift = Math.sin(u*Math.PI) * (n%2 ? 13 : -13);
-            rect(bx+(dx-bx)*u,by+(dy-by)*u+lift,2,2,u<.22 ? "#d6f675" : j%2 ? "#82ffde" : "#d0efff");
-          }
-        }
-      }
-      g.globalAlpha = 1-smooth((t-3.3)/1.3);
-      for (let j=-92;j<92;j+=3) rect(-130,j,260,1,"#0003");
-      g.restore();
+      paint(t, width, height, ratio);
       request = requestAnimationFrame(scene);
     }
     scene(beginning);
   }
 
+  // Register both plates to the same curved display, measured in glass coordinates.
+  // Push 0 frames the whole workstation; push 1 fills the viewport with the glass.
+  const iw = tall ? 405 : 1000, ih = tall ? 900 : 563;
+  const cx = tall ? 202 : 503, cy = tall ? 451 : 192;
+  const sx = tall ? 1.16 : 1.34, sy = tall ? 1.29 : 1.32;
+  function camera(width, height, ratio, push, drift) {
+    const cover = Math.max(width/iw,height/ih);
+    const end = Math.max(width/(sx*218),height/(sy*148));
+    const zoom = cover * (1 + .1*drift) * Math.pow(end/(cover*1.1),push);
+    const centerY = height/2 + Math.max(-height*.16,(cy-ih/2)*cover)*(1-push);
+    g.setTransform(ratio*zoom,0,0,ratio*zoom,Math.round(width*ratio)/2,centerY*ratio);
+    g.imageSmoothingEnabled = true;
+    g.shadowBlur = 0;
+    g.drawImage(room,-cx,-cy,iw,ih);
+    g.scale(sx,sy);
+    g.save();
+    g.beginPath();
+    g.moveTo(-108,-84);
+    g.bezierCurveTo(-75,-93,75,-93,108,-84);
+    g.quadraticCurveTo(124,-81,126,-62);
+    g.bezierCurveTo(131,-24,131,32,126,65);
+    g.quadraticCurveTo(124,84,106,87);
+    g.bezierCurveTo(55,92,-55,92,-106,87);
+    g.quadraticCurveTo(-124,84,-126,65);
+    g.bezierCurveTo(-131,25,-131,-24,-126,-62);
+    g.quadraticCurveTo(-124,-81,-108,-84);
+    g.clip();
+    const glass = g.createRadialGradient(0,0,0,0,0,125);
+    glass.addColorStop(0,"#113333aa");
+    glass.addColorStop(1,"#08192644");
+    rect(-130,-92,260,184,glass);
+    return zoom;
+  }
+
+  function boot(t, width, height, ratio) {
+    const push = smooth((t-2.85)/2.44);
+    const zoom = camera(width, height, ratio, push, smooth(t/3.1));
+    g.shadowColor = "#6dffbd99";
+    g.shadowBlur = 4;
+    // Fade the log while its progress bar separates into the pixels of the sky.
+    g.globalAlpha = 1 - smooth((t-1.95)/.83);
+    const lines = ["morningstar@unlimited:~$ login","[ OK ]  Owlcot / Hermes","[ OK ]  mounting local archive","[ OK ]  phosphor display ready"];
+    for (let n=0;n<lines.length;n++) {
+      if (t < 3.15) label(lines[n].slice(0,Math.max(0,Math.floor((t-.22*n)*110))),-111,-62+n*15,9,n ? "#acd9c8" : "#7bffae");
+    }
+    if (t > .86) {
+      const count = Math.min(24, Math.floor((t-.86)*23));
+      for (let n=0;n<24;n++) rect(-111+n*8,-6,7,8,"#2b4350");
+      label(Math.floor(count/24*100)+"%",85,2,9,"#d6f675");
+      g.shadowBlur = 0;
+      if (t > 1.95 && sky.naturalWidth) {
+        // Match the projection of the final frame to the viewport, including portrait screens.
+        g.globalAlpha = smooth((t-2.26)/1.48);
+        g.imageSmoothingEnabled = false;
+        const sw = Math.max(260*(1-push),width/(zoom*sx));
+        const sh = Math.max(184*(1-push),height/(zoom*sy));
+        g.drawImage(sky,-sw/2,-sh/2,sw,sh);
+      }
+      let bits = 183;
+      const next = () => (bits = bits*16807 % 2147483647) / 2147483647;
+      for (let n=0;n<count;n++) {
+        for (let j=0;j<16;j++) {
+          const u = smooth((t-1.98-n*.014-next()*.19)/1.13);
+          const bx = -111+n*8+(j%4)*1.75, by = -6+Math.floor(j/4)*2;
+          const dx = next()*256-128, dy = next()*178-89;
+          g.globalAlpha = 1 - smooth((u-.64)/.36);
+          const lift = Math.sin(u*Math.PI) * (n%2 ? 13 : -13);
+          rect(bx+(dx-bx)*u,by+(dy-by)*u+lift,2,2,u<.22 ? "#d6f675" : j%2 ? "#82ffde" : "#d0efff");
+        }
+      }
+    }
+    g.globalAlpha = 1-smooth((t-3.3)/1.3);
+    for (let j=-92;j<92;j+=3) rect(-130,j,260,1,"#0003");
+    g.restore();
+  }
+
+  // The boot in reverse: the view pixelates into the glass, the camera pulls back
+  // to the workstation, Owlcot logs its shutdown and the tube collapses to a line.
+  function shutdown(key) {
+    const shot = document.createElement("canvas");
+    const mosaic = document.createElement("canvas");
+    if (canvas.width && canvas.height) {
+      shot.width = canvas.width;
+      shot.height = canvas.height;
+      const s = shot.getContext("2d");
+      if (sky.naturalWidth) s.drawImage(sky,0,0,shot.width,shot.height);
+      s.drawImage(canvas,0,0);
+    }
+    const lines = ["morningstar@unlimited:~$ logout","[ OK ]  saved place: " + key,"[ OK ]  unmounting local archive","[ OK ]  Owlcot / Hermes asleep"];
+    return (t, width, height, ratio) => {
+      const push = 1 - smooth((t-.45)/1.9);
+      const zoom = camera(width, height, ratio, push, 1);
+      const veil = 1 - smooth((t-.9)/.9);
+      if (veil > 0 && shot.width) {
+        const block = 1 + 26*smooth(t/1.1);
+        mosaic.width = Math.max(4, Math.round(width/block));
+        mosaic.height = Math.max(3, Math.round(height/block));
+        mosaic.getContext("2d").drawImage(shot,0,0,mosaic.width,mosaic.height);
+        g.globalAlpha = veil;
+        g.imageSmoothingEnabled = false;
+        const sw = Math.max(260*(1-push),width/(zoom*sx));
+        const sh = Math.max(184*(1-push),height/(zoom*sy));
+        g.drawImage(mosaic,-sw/2,-sh/2,sw,sh);
+        g.imageSmoothingEnabled = true;
+      }
+      g.globalAlpha = 1;
+      g.shadowColor = "#6dffbd99";
+      g.shadowBlur = 4;
+      for (let n=0;n<lines.length;n++) {
+        label(lines[n].slice(0,Math.max(0,Math.floor((t-1.5-.42*n)*70))),-111,-62+n*15,9,n ? "#acd9c8" : "#7bffae");
+      }
+      if (t > 2) {
+        const count = Math.max(0, 24 - Math.floor((t-2)*14));
+        for (let n=0;n<24;n++) rect(-111+n*8,2,7,8,n < count ? "#d6f675" : "#2b4350");
+        label(Math.round(count/24*100)+"%",85,10,9,"#d6f675");
+      }
+      label("[ OK ]  phosphor display off".slice(0,Math.max(0,Math.floor((t-3.7)*70))),-111,30,9,"#acd9c8");
+      if (t > 2.2) {
+        const eyes = t > 3.95 ? "(-,-)" : "(O,O)";
+        [" ,_,", eyes, "(   )", '-"---"-'].forEach((row,n) => label(row,66 + (n === 3 ? -5 : 0),44+n*10,9,"#ffd596"));
+      }
+      g.shadowBlur = 0;
+      g.globalAlpha = smooth((t-.9)/1.2);
+      for (let j=-92;j<92;j+=3) rect(-130,j,260,1,"#0003");
+      // Power off: the picture squeezes to a bright line, the line to a point, then dark.
+      const off = smooth((t-4.3)/.35);
+      if (off > 0) {
+        g.globalAlpha = 1;
+        const half = Math.max(.8, 92*(1-off));
+        rect(-130,-92,260,92-half,"#071014");
+        rect(-130,half,260,92-half,"#071014");
+        if (off >= 1) {
+          rect(-130,-92,260,184,"#071014");
+          const reach = 130*(1-smooth((t-4.65)/.3));
+          g.globalAlpha = 1-smooth((t-4.9)/.25);
+          g.shadowColor = "#c9fff0";
+          g.shadowBlur = 6;
+          rect(-reach-1,-.8,reach*2+2,1.6,"#e8fff4");
+          g.shadowBlur = 0;
+        }
+      }
+      g.restore();
+      // Fade the room into the night of the login screen.
+      g.setTransform(1,0,0,1,0,0);
+      g.globalAlpha = smooth((t-5)/.55);
+      g.fillStyle = "#050913";
+      g.fillRect(0,0,g.canvas.width,g.canvas.height);
+      g.globalAlpha = 1;
+    };
+  }
+
   function enter() {
     if (copy.hidden) return;
     root.dispatchEvent(new Event("login"));
+    if (sky.naturalWidth) canvas.style.backgroundImage = "url(" + sky.src + ")";
     get(".field-controls a").href = "#emergence-heading";
-    select(models.DEFAULT_STUDY);
+    // Return to the study a previous session left open.
+    select(index);
+    const now = new Date();
+    stamp = now.toDateString().slice(0, 10) + " " + now.toTimeString().slice(0, 8);
     root.append(terminal);
     command.placeholder = "help";
     output.textContent = "Type ls to list the studies, or help for commands.";
