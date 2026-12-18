@@ -558,9 +558,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td class="num" style="text-align: right;" role="cell" data-label="Rows">3,302</td>
 <td role="cell" data-label="What changed">Label-only: built on the corporate relabel published as <code translate="no">corporate-</code><wbr><code translate="no">labels-</code><wbr><code translate="no">v9.</code><wbr><code translate="no">2.</code><wbr><code translate="no">1</code>, added presence codes for corporate entity fields, and routed the 152 merger agreements to <code translate="no">merger_</code><wbr><code translate="no">agreement_</code><wbr><code translate="no">specialist</code></td>
 </tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Revision">v9.3.1</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Rows">3,302</td>
+<td role="cell" data-label="What changed">Restored the Enron mail headers to the text of the 1,000 correspondence documents. Rows, identifiers and labels unchanged</td>
+</tr>
 </tbody>
 </table>
-<p>None of v9.1, v9.2 or v9.3 added or removed a document, or changed an identifier or any document text. The changelog records zero drift. The tables and counts in this report and its appendix are for <code translate="no">v9.2</code>.</p>
+<p>None of v9.1, v9.2 or v9.3 added or removed a document, or changed an identifier or any document text. The changelog records zero drift. v9.3.1, the current release, changes only the correspondence text, putting back the mail headers. The tables and counts in this report and its appendix are for <code translate="no">v9.2</code>.</p>
 <h3 id="an-audit-that-was-wrong">An audit that was wrong</h3>
 <p>After the v9.1 change moved the MAUD count to the ground-truth side, the integrity audit kept reading it from the blind metadata. It regenerated its report without error and printed a count-consistency result of 0 of 152. Nothing was wrong with the data. The audit was looking in the old place. The v9.2 revision reads the ground-truth count, restores the correct 152 of 152, and pins the case with a regression test.</p>
 <h2 id="tests">Tests</h2>

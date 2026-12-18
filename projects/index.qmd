@@ -123,7 +123,7 @@ Do the last few seconds of trading predict the next few? On 333 million Binance 
 
 The data work behind the mailroom projects: 3,302 documents assembled from public sources, with stable identifiers, a record of how each label was made, and labels kept out of the text a model reads. An audit pipeline checks every number it publishes, and once caught itself reporting a false failure.
 
-[Python]{.tag} [pandas]{.tag} [Hugging Face Hub]{.tag} [Provenance]{.tag}
+[Version 9.3.1]{.tag .status} [Python]{.tag} [pandas]{.tag} [Hugging Face Hub]{.tag} [Provenance]{.tag}
 :::
 
 ::: {.card cover="aeroglobe"}

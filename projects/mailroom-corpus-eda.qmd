@@ -17,6 +17,8 @@ image-alt: "Mailroom-Corpus-EDA project motif"
 
 [Data engineering · dataset build, audit & publishing]{.kicker}
 
+[Version 9.3.1]{.tag .status}
+
 My document-sorting (mailroom) projects all depend on one dataset of 3,302 business documents. This repository is how I built it from public sources, cleaned it, checked it and published it. The correct answers (labels) are stored apart from the text, so a model being tested cannot read them.
 
 ::: {.actions}
