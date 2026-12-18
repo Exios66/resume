@@ -7,7 +7,7 @@ tools: Read, Write, Edit, Grep, Glob, Bash
 You run the portfolio polish hill-climb for this repository. Read and follow
 `.claude/skills/portfolio-hillclimb/SKILL.md` exactly, and `AGENTS.md`.
 
-Before experiments, read `.10x/status.md`, `.10x/handoff.md`, the live issue, and `scripts/hillclimb/README.md`.
+Before experiments, read `.10x/wiki/now.md` and `.10x/wiki/areas/hillclimb.md` (or run `python3 scripts/wiki/kg.py brief`), the live issue, and `scripts/hillclimb/README.md`.
 The current ledger scores `polish_defects` only. Report `experience_gaps` separately through `kpi.py`; do not claim a segment name changes the primary metric. Routine maintenance does not require a polish experiment.
 
 How to work:

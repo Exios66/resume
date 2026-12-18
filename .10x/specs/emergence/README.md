@@ -4,7 +4,7 @@
 
 **The Eternal Return** pairs a question from Nietzsche with a drawing of the Lorenz system. Would you welcome every detail of your life happening again? Two paths trace familiar shapes. Their histories separate. The tension between exact repetition and a return to familiar territory is the point of the piece.
 
-![The Eternal Return, two trajectories and their histories](lorenz-1280-dark.png)
+![The Eternal Return, two trajectories and their histories](https://github.com/Exios66/resume/blob/ec2f3ac9714de683acebf11aa4fe99ecb9ecdd04/specs/emergence/lorenz-1280-dark.png?raw=true)
 
 ## The decision
 
@@ -20,23 +20,23 @@ Place one figure after **Explore** and before the contact links. Keep the introd
 
 The eye follows a fan of loops. The lower trace explains the shape. A burst of spikes produces a cluster of excursions, then the trace settles before firing again. Both pink points mark the same sample. Move the time slider back to the start and advance with the arrow keys. Open **Equations & method** for the three differential equations.
 
-[Light](neuron-1280-light.png) · [Phone](neuron-375-dark.png) · [Equations](neuron-1280-light-method.png)
+[Light](https://github.com/Exios66/resume/blob/ec2f3ac9714de683acebf11aa4fe99ecb9ecdd04/specs/emergence/neuron-1280-light.png) · [Phone](https://github.com/Exios66/resume/blob/ec2f3ac9714de683acebf11aa4fe99ecb9ecdd04/specs/emergence/neuron-375-dark.png) · [Equations](https://github.com/Exios66/resume/blob/ec2f3ac9714de683acebf11aa4fe99ecb9ecdd04/specs/emergence/neuron-1280-light-method.png)
 
 ### II. The Eternal Return · Lorenz
 
-![Two paths on the Lorenz attractor with a time strip showing their separation](lorenz-1280-light.png)
+![Two paths on the Lorenz attractor with a time strip showing their separation](https://github.com/Exios66/resume/blob/ec2f3ac9714de683acebf11aa4fe99ecb9ecdd04/specs/emergence/lorenz-1280-light.png?raw=true)
 
 The opening question paraphrases Friedrich Nietzsche’s *The Gay Science*, §341. The mathematical comparison illustrates sensitivity to initial conditions. The starting x coordinates differ by one millionth. Compare the two colors in the strip at a quarter of the run and again near the end. The paths can occupy the same region of the drawing at different times. The strip makes their separation easier to see.
 
-[Halfway](lorenz-1280-dark-mid.png) · [Phone](lorenz-375-light.png)
+[Halfway](https://github.com/Exios66/resume/blob/ec2f3ac9714de683acebf11aa4fe99ecb9ecdd04/specs/emergence/lorenz-1280-dark-mid.png) · [Phone](https://github.com/Exios66/resume/blob/ec2f3ac9714de683acebf11aa4fe99ecb9ecdd04/specs/emergence/lorenz-375-light.png)
 
 ### III. A fold in time · Rössler
 
-![A tilted view of the Rössler system reveals its folded spiral](rossler-1280-dark.png)
+![A tilted view of the Rössler system reveals its folded spiral](https://github.com/Exios66/resume/blob/ec2f3ac9714de683acebf11aa4fe99ecb9ecdd04/specs/emergence/rossler-1280-dark.png?raw=true)
 
-Try the [overhead view](rossler-1280-dark-overhead.png), then rotate **Tilt** from 0° to 90°. A single strand winds around an empty center. The oblique projection brings the fold into view. The unprojected x trace underneath lets a reader distinguish the shape of the drawing from the rhythm of the system.
+Try the [overhead view](https://github.com/Exios66/resume/blob/ec2f3ac9714de683acebf11aa4fe99ecb9ecdd04/specs/emergence/rossler-1280-dark-overhead.png), then rotate **Tilt** from 0° to 90°. A single strand winds around an empty center. The oblique projection brings the fold into view. The unprojected x trace underneath lets a reader distinguish the shape of the drawing from the rhythm of the system.
 
-[Light](rossler-1280-light.png) · [Phone](rossler-375-dark.png)
+[Light](https://github.com/Exios66/resume/blob/ec2f3ac9714de683acebf11aa4fe99ecb9ecdd04/specs/emergence/rossler-1280-light.png) · [Phone](https://github.com/Exios66/resume/blob/ec2f3ac9714de683acebf11aa4fe99ecb9ecdd04/specs/emergence/rossler-375-dark.png)
 
 ## Visual language
 
