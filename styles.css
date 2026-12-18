@@ -1644,3 +1644,52 @@ span[translate="no"] { display: contents; }
   .split > * { margin-top: 0; }
   .split > p + p { padding-left: 28px; border-left: 1px solid var(--rule); }
 }
+
+/* On phones, keep navigation close to the content and leave the card text a wide measure. */
+@media screen and (max-width: 720px) {
+  .site-header { margin-top: 6px; border-bottom: 1px solid var(--rule); }
+  .site-header + main .page { margin-top: 0; padding-top: 26px; }
+  .site-nav { justify-content: space-between; }
+  .page.gallery > .page-title { font-size: 2.3rem; }
+  .home .hero { padding-top: 10px; }
+  .home .role { margin-top: 14px; font-size: .94rem; line-height: 1.5; }
+  .home .lede { margin-top: 18px; }
+  .home .lede p { font-size: 1.1rem; line-height: 1.5; }
+  .home .hero .actions { margin-top: 20px; }
+  .home .contact { margin-top: 12px; column-gap: 18px; }
+  .home .contact .chip { padding-inline: 0; }
+  .home .contact span.chip { flex-basis: 100%; min-height: 28px; }
+  .home h2, .gallery h2 { margin-top: 36px; }
+  .gallery > .page-title + .rail h2, .gallery > .page-title + h2 { margin-top: 24px; }
+  .home .rail { margin-top: 28px; border-top: 1px solid var(--rule); }
+  .home .rail h2 { margin-top: 24px; }
+  .project-jump > button {
+    display: flex; width: 100%; align-items: center; justify-content: space-between;
+    padding: 10px 14px; min-height: 48px; border: 1px solid var(--rule);
+    background: var(--accent-soft); color: var(--accent); border-radius: 10px;
+    font: 600 .94rem/1.4 var(--sans); text-align: start; cursor: pointer;
+  }
+  .project-jump button::after {
+    content: ""; width: 8px; height: 8px; margin-inline: 10px 4px;
+    border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px);
+  }
+  .project-jump button[aria-expanded="true"]::after { transform: rotate(225deg); }
+  .project-jump button[aria-expanded="false"] + p { display: none; }
+  .project-jump button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .project-jump p { margin: 8px 0; }
+  .project-jump + .group-title { margin-top: 28px; }
+  .gallery .cards-wide { margin-top: 16px; }
+}
+.project-jump :where(button) { display: none; }
+@media screen and (max-width: 559px) {
+  .home .role.segs .seg { display: inline-block; }
+  .home .role.segs .seg:nth-child(2) .sep { display: inline; margin-inline: .25em; }
+  .home .role.segs .seg:last-child { display: block; }
+  .home .cards, .gallery .cards { grid-template-columns: minmax(0,1fr); gap: 18px; }
+  .card.has-cover { padding: 16px; }
+  .card.has-cover .card-cover { margin: -16px -16px 14px; }
+  .card.has-cover p { font-size: .95rem; line-height: 1.55; }
+  .card.has-cover .kicker { margin-bottom: 2px; }
+  .card.has-cover p:has(.tag) { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+  .card.has-cover .tag { margin: 0; padding-inline: 8px; }
+}

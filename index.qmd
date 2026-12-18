@@ -1,5 +1,5 @@
 ---
-pagetitle: "Jack J. Burleson — Machine Learning · Data Science · AI Engineering & Safety"
+pagetitle: "Jack J. Burleson — Machine Learning & Data Engineering"
 description: "Portfolio of Jack J. Burleson: document-intelligence pipelines, transformer fine-tuning, LLM evaluation, and behavioral machine learning."
 ---
 
@@ -11,13 +11,13 @@ description: "Portfolio of Jack J. Burleson: document-intelligence pipelines, tr
 [Machine Learning • Data Science • AI Engineering & Safety]{.role}
 
 ::: {.lede}
-I build AI systems that know when they are unsure, from the dataset to the deployed service. That means document pipelines that route each document to the cheapest step that can handle it, transformers calibrated so their confidence means something, and evaluations that hold up when someone checks.
+I build data pipelines and train models to sort legal documents. In my research, I study how people judge what a chatbot tells them, especially when it’s wrong.
 :::
 
 ::: {.contact}
 [Madison, WI · Open to relocation]{.chip}
-[linkedin.com/in/jackjburleson](https://www.linkedin.com/in/jackjburleson){.chip}
-[github.com/Exios66](https://github.com/Exios66){.chip}
+[LinkedIn](https://www.linkedin.com/in/jackjburleson){.chip}
+[GitHub](https://github.com/Exios66){.chip}
 :::
 
 ::: {.actions}
@@ -30,7 +30,7 @@ I build AI systems that know when they are unsure, from the dataset to the deplo
 ::: {.rail}
 ## Now
 
-I completed a Master of Science in Psychology: Data Science in Human Behavior at UW–Madison in December 2026. It is a psychology degree with a heavy concentration in data science, and it was my formal data science training. My capstone, **Digital-Mailroom**, was with American Family Insurance and asked a practical question: how do you cut the cost of AI inference while reading documents better, not worse? My part was the engineering: a pipeline that routes each document to the cheapest step that can handle it, and the scoring that shows whether the routing works.
+I earned my M.S. in Psychology: Data Science in Human Behavior at UW–Madison in December 2026. For my capstone with American Family Insurance, I built **Digital-Mailroom** to sort incoming documents and measure the cost of each routing decision.
 :::
 
 ## Featured projects
