@@ -1199,11 +1199,11 @@ a:hover,
 @media (forced-colors: active) { .site-footer .footer-links a:hover { text-decoration: underline; } }
 .home > p, .home > .more, .rail > p { max-width: 40rem; }
 .home h2 { margin-top: 88px; }
-.home .hero { display: grid; grid-template-columns: minmax(0, 1fr); padding: 32px 0 0; text-align: start; }
+.home .hero { display: grid; grid-template-columns: minmax(0, 1fr); padding: 32px 0 0; text-align: start; container-type: inline-size; }
 .home .hero > * { min-width: 0; }
 .home .hero .name {
-  font: 400 clamp(3rem, 1.6rem + 6vw, 6.25rem)/.95 var(--serif); font-optical-sizing: auto;
-  letter-spacing: -.035em; text-transform: none; text-wrap: balance;
+  font: 400 clamp(3rem, 1.6rem + 6vw, 6.25rem)/.92 var(--serif); font-size: 16cqi; font-optical-sizing: auto;
+  letter-spacing: -.045em; text-transform: none; text-wrap: balance;
 }
 .home .role { margin-top: 22px; font-size: 1.05rem; letter-spacing: 0; text-transform: none; }
 .home .hero .actions { justify-content: flex-start; margin-top: 30px; }
@@ -1211,7 +1211,16 @@ a:hover,
 .home .chip { max-width: 100%; padding-inline: 0 14px; white-space: normal; overflow-wrap: anywhere; background: none; box-shadow: none; }
 .home a.chip:is(:hover, :focus-visible) { background: none; box-shadow: none; text-decoration: underline; }
 @media (max-width: 560px) { .home .contact { gap: 0; } .home .chip { min-height: 44px; } }
-@media (min-width: 960px) { .home .hero { padding-top: 56px; } }
+@media (min-width: 960px) {
+  .home .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 16rem); column-gap: 72px; padding-top: 56px; }
+  .home .hero .name { grid-column: 1 / -1; line-height: .88; }
+  .home .hero > p:has(.role) { grid-column: 1; grid-row: 2; }
+  .home .role { margin-top: 36px; }
+  .home .hero .lede { grid-column: 1; grid-row: 3; }
+  .home .hero .actions { grid-column: 1; grid-row: 4; }
+  .home .contact { grid-column: 2; grid-row: 2 / span 3; align-self: start; flex-direction: column; align-items: flex-end; margin-top: 36px; }
+  .home .contact .chip { padding-inline: 0; }
+}
 .gate { margin: 28px 0 32px; }
 .gate-chart { display: block; width: 100%; max-width: 420px; height: auto; overflow: visible; }
 .gate-dot { fill: var(--accent); }
