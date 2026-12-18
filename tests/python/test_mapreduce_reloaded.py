@@ -54,7 +54,10 @@ class MapReduceReloadedTests(unittest.TestCase):
         self.assertIn("Core complete", text)
         self.assertNotIn("WIP", text)
         self.assertNotIn("In active development", text)
-        self.assertIn("LATE speculation, an eight-experiment VM evaluation and the final report are built", text)
+        self.assertIn("remaining workers still returned the right word count", text)
+        # The implementation details live in the case study, outside the short card.
+        study = (checks.DOCS / PAGE).read_text(encoding="utf-8")
+        self.assertIn("LATE speculation, an eight-experiment evaluation and the final report", study)
         self.assertIn("Python workers are planned", text)
 
     def test_group_reuses_an_existing_icon_and_the_sprite_is_unchanged(self):

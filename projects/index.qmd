@@ -7,7 +7,7 @@ description: "Case studies and reports in interpretability, document AI, insuran
 
 # Projects {.page-title}
 
-Most of this work comes back to one idea: a system is only as useful as its honesty about its own errors. It runs through document intelligence, insurance pricing, market microstructure, interpretability, data engineering, distributed systems, behavioral machine learning, LLM agent design and simulation. Each project has a short case study. Most also have a technical report with the experiment history, the metrics and the steps to reproduce the results, including the results that did not go my way.
+Each project links to a case study. For the experiments, data and code behind a result, look for the technical report or repository at the top of the study.
 
 <nav class="project-jump" aria-label="Project categories">
 
@@ -20,9 +20,9 @@ Most of this work comes back to one idea: a system is only as useful as its hone
 ::: {.cards .cards-wide}
 ::: {.card cover="neuron-atlas"}
 ### [Neuron Atlas](neuron-atlas.qmd)
-[Interpretability · live browser model with steering controls]{.kicker}
+[Interpretability · live browser model]{.kicker}
 
-An interactive map of all 8,192 neurons in a small story-writing language model (TinyStories). You can turn a neuron up or off while the model writes, compare the effect with matched random controls, and replay each finding. Larger Qwen models are explored as offline recordings, not live browser inference.
+Pick one of 8,192 neurons in TinyStories and switch it off mid-story. Replay the same prompt to see which words change.
 
 [TypeScript]{.tag} [Three.js]{.tag} [PyTorch]{.tag} [Interpretability]{.tag}
 :::
@@ -31,7 +31,7 @@ An interactive map of all 8,192 neurons in a small story-writing language model 
 ## Document intelligence {.group-title}
 
 ::: {.split}
-One question runs through five projects: how do you read and sort legal, insurance and other business documents accurately, at a cost you can defend? I followed it from raw public data to a deployable service, and each project answers one part of it.
+My capstone started with 3,302 public documents. I used them to study when a small classifier could sort incoming mail and when a larger model was worth the cost.
 
 - **The data.** [Mailroom-Corpus-EDA](mailroom-corpus-eda.qmd) builds the 3,302-document corpus behind Digital-Mailroom, which Mailroom-ML re-splits by document for training, with a record of where every label came from and labels kept out of the text a model reads.
 - **The design.** [Digital-Mailroom](digital-mailroom.qmd), my capstone with American Family Insurance, is designed to send each document to the cheapest step that can handle it, and scores the routing by fixed rules.
@@ -47,34 +47,34 @@ One question runs through five projects: how do you read and sort legal, insuran
 ### [Digital-Mailroom](digital-mailroom.qmd)
 [Document routing · capstone with American Family Insurance]{.kicker}
 
-The capstone design: a system that sorts incoming business documents and aims to send each one to the cheapest step that can handle it, keeping costlier model calls for the documents that need them. It is five Python packages and one LangGraph pipeline for document routing, prompt experiments, deterministic scoring, and deployment, trained and tested on a dataset I assembled from public sources.
+For my capstone, I built five Python packages and one LangGraph pipeline to sort legal documents. I tested different prompts by comparing each answer with a known label.
 
 [Version 0.10.0]{.tag .status} [LangGraph]{.tag} [Docker]{.tag} [Dataset design]{.tag}
 :::
 
 ::: {.card cover="mailroom-ml"}
 ### [Mailroom-ML](mailroom-ml.qmd)
-[Training, evaluation & calibration]{.kicker}
+[Document classification · confidence calibration]{.kicker}
 
-A ModernBERT text classifier that names a document's type and handles the easy documents quickly. Its confidence is calibrated to match how often it is right, so it knows when to pass a document to an LLM. The current release gets the type right on 95.98% of 323 test documents.
+My classifier sorted 310 of 323 documents correctly. Only 126 met the confidence threshold I set for skipping a second review by a larger model.
 
 [PyTorch]{.tag} [Calibration]{.tag} [ONNX]{.tag} [Modal]{.tag}
 :::
 
 ::: {.card cover="mailroom-reloaded"}
 ### [Mailroom Reloaded](mailroom-reloaded.qmd)
-[Agentic pipeline · deployable rebuild]{.kicker}
+[Document routing · decision logs]{.kicker}
 
-The mailroom as one service you can deploy. A deterministic driver runs CrewAI agents in a fixed order, escalates hard cases by fixed rules, and records every decision in an audit log.
+For a document with clean text, one model call identifies the document type and a second extracts the fields. I can replay both steps from the audit log.
 
 [Version 0.4.2]{.tag .status} [CrewAI Flows]{.tag} [FastAPI]{.tag} [OpenTelemetry]{.tag}
 :::
 
 ::: {.card cover="rvl-cdip-classifier"}
 ### [RVL-CDIP-Classifier](rvl-cdip-classifier.qmd)
-[Vision LLMs & prompt engineering]{.kicker}
+[Scanned documents · prompt testing]{.kicker}
 
-How far does a vision LLM get on scanned documents with only a prompt? 82.6% on a 1,120-page check slice not used for tuning (its overlap with the tuning pages is unchecked), against 99.4% on the 160 it was tuned on. The prompt alone adds 17 points on the same 800 pages, at about $0.0004 a page.
+I changed the instructions I gave a vision model and ran it again on the same 800 scans. It classified 665 pages correctly, up from 529.
 
 [Version 1.0.1]{.tag .status} [OpenRouter]{.tag} [Evaluation]{.tag} [Error analysis]{.tag}
 :::
@@ -85,17 +85,17 @@ How far does a vision LLM get on scanned documents with only a prompt? 82.6% on 
 ::: {.cards .cards-wide}
 ::: {.card cover="telematics-risk"}
 ### [Telematics Risk Model](telematics-risk.qmd)
-[Usage-based insurance · GLMs, boosting & credibility]{.kicker}
+[Usage-based auto insurance]{.kicker}
 
-How far should driving data (telematics) move a driver's price? Adding it, with a gradient-boosted model, lifts Gini, a 0-to-1 score for ranking drivers by claim risk, from 0.28 to 0.74. Telematics alone delivers 60% of that inside an explainable model (a GLM) an insurer could file with a regulator. The price tiers are credibility-weighted, capped, revenue-neutral and fairness-tested, on synthetic data.
+Hard braking predicted more claims in a simulation of 100,000 insurance policies. When I checked records from 354 drivers in Ireland, that pattern disappeared.
 
 [Version 1.0.0]{.tag .status} [GLMs]{.tag} [LightGBM]{.tag} [Credibility]{.tag} [Ratemaking]{.tag}
 :::
 ::: {.card cover="loss-ledger"}
 ### [Loss Ledger](loss-ledger.qmd)
-[Insurance reserving · SQL, dbt & DuckDB]{.kicker}
+[Insurance claims · reserve forecasts]{.kicker}
 
-Do actuarial reserve intervals mean what they say? A dbt warehouse on DuckDB rebuilds the standard chain-ladder reserve and its Mack uncertainty interval in SQL for 332 real US insurer books, then scores each against what was paid nine years later. The nominal 95% intervals caught 76% of outcomes (71–80%), and only 64% for the books where they were narrowest. A bootstrap interval built from simulated futures, planned in writing before its final scoring, caught 79% at 95%. By the interval score, which charges for width as well as misses, the two were not distinguishable.
+I tested 332 forecasts of how much insurers would pay over nine years, each for one insurer group and one line of business. The 95% prediction intervals covered just 76% of the actual totals.
 
 [Version 0.1.0]{.tag .status} [SQL]{.tag} [dbt]{.tag} [DuckDB]{.tag} [Reserving]{.tag} [Calibration]{.tag}
 :::
@@ -106,9 +106,9 @@ Do actuarial reserve intervals mean what they say? A dbt warehouse on DuckDB reb
 ::: {.cards .cards-wide}
 ::: {.card cover="crypto-signal-research"}
 ### [Crypto Signal Research](crypto-signal-research.qmd)
-[Market microstructure · pre-registered study]{.kicker}
+[Short-term price forecasts · Binance]{.kicker}
 
-Do the last few seconds of trading predict the next few? On 333 million Binance trades and 20 locked holdout days, yes: the rank correlation between predicted and actual 5-second spot returns is +0.17 for BTC and +0.19 for ETH. Is it worth trading? No: none of 60 pre-registered strategies beat a 10–20 bp taker cost.
+I tested 60 trading strategies on 40 days of Bitcoin and Ether trades. Before trading costs, 56 made money. After costs, none did.
 
 [Python]{.tag} [DuckDB]{.tag} [Walk-forward validation]{.tag} [Deflated Sharpe]{.tag}
 :::
@@ -119,18 +119,18 @@ Do the last few seconds of trading predict the next few? On 333 million Binance 
 ::: {.cards .cards-wide}
 ::: {.card cover="mailroom-corpus-eda"}
 ### [Mailroom-Corpus-EDA](mailroom-corpus-eda.qmd)
-[Data engineering · dataset build, audit & publishing]{.kicker}
+[Training data · label quality]{.kicker}
 
-The data work behind the mailroom projects: 3,302 documents assembled from public sources, with stable identifiers, a record of how each label was made, and labels kept out of the text a model reads. An audit pipeline checks every number it publishes, and once caught itself reporting a false failure.
+I assembled 3,302 documents for the mailroom projects. To check the contract labels, I verified that all 13,753 annotations still pointed to the right words after processing.
 
 [Version 9.3.1]{.tag .status} [Python]{.tag} [pandas]{.tag} [Hugging Face Hub]{.tag} [Provenance]{.tag}
 :::
 
 ::: {.card cover="aeroglobe"}
 ### [AeroGlobe](aeroglobe.qmd)
-[Flight data · 3D globe & static pipeline]{.kicker}
+[Flight data · interactive globe]{.kicker}
 
-A browser globe that replays flights from a static data pipeline, with no always-on server. An early version is live, with route search, a time-zone overlay and an in-browser logbook, and it plays back traffic recorded when the site was built. Full-day playback is planned for a real historical day, which is not on the live site yet.
+An early version is live. Search a route and replay flights recorded when the site was built. Full-day playback is planned but is not on the live site yet.
 
 [In active development]{.tag .status} [TypeScript]{.tag} [CesiumJS]{.tag} [React]{.tag} [Data pipeline]{.tag}
 :::
@@ -143,7 +143,7 @@ A browser globe that replays flights from a static data pipeline, with no always
 ### [MapReduce-Reloaded](mapreduce-reloaded.qmd)
 [Distributed systems · Go & Python]{.kicker}
 
-A from-scratch rebuild of Google's 2004 MapReduce, the system for running one job across many machines and surviving the ones that fail, with a Go cluster and a Python reference. Every feature in the paper has its own test, and S3 storage, compression, LATE speculation, an eight-experiment VM evaluation and the final report are built. Python workers are planned.
+I stopped workers in the middle of a job to test my Go implementation of MapReduce. The remaining workers still returned the right word count. Python workers are planned.
 
 [Core complete]{.tag .status} [Version 0.5.0]{.tag .status} [Go]{.tag} [Python]{.tag} [gRPC]{.tag} [Docker Compose]{.tag} [Fault tolerance]{.tag}
 :::
@@ -156,7 +156,7 @@ A from-scratch rebuild of Google's 2004 MapReduce, the system for running one jo
 ### [Psychometric Digital Twin](psychometric-digital-twin.qmd)
 [Behavioral ML research · UW–Madison]{.kicker}
 
-Can an LLM, told who a survey respondent is in the second person, predict that person's own scores on a questionnaire about communication anxiety? Seven classical models against LLM personas on 241 respondents, with error checked by demographic group. The personas did not beat simple baselines.
+I asked language models to predict how anxious 241 people felt in group discussions. Even the best prompt and model combination missed by more, on average, than a guess based on the survey mean.
 
 [Version 1.0.1]{.tag .status} [scikit-learn]{.tag} [XGBoost]{.tag} [SHAP]{.tag} [vLLM]{.tag}
 :::
@@ -169,7 +169,7 @@ Can an LLM, told who a survey respondent is in the second person, predict that p
 ### [The Neural Architecture of Truth and Deception](natd.qmd)
 [Cognitive neuroscience research · UW–Parkside]{.kicker}
 
-Nine participants each talked to two chatbots told either to help or to deceive. Exam scores rose after the helpful personas but not after the deceitful ones, and almost nobody flagged the deceit.
+In our pilot, nine people each spoke with two chatbots. Some bots had instructions to mislead them. Across 18 conversations, a participant flagged deception just once.
 
 [Version 0.1.9]{.tag .status} [Truth-Default Theory]{.tag} [Chatbot personas]{.tag} [Pilot study]{.tag}
 :::
@@ -180,27 +180,27 @@ Nine participants each talked to two chatbots told either to help or to deceive.
 ::: {.cards .cards-wide}
 ::: {.card cover="llm-personas"}
 ### [MORNINGSTAR](llm-personas.qmd)
-[Agent design · persona framework]{.kicker}
+[Engineering decisions · AI debate]{.kicker}
 
-A courtroom of LLM personas that argue, vote, and issue a written ruling on engineering decisions, plus a tamper-evident log library the runner does not call yet. One model plays every seat, and it has not yet been tested against a single-prompt baseline.
+One language model plays both sides of an engineering debate, casts the votes and writes the verdict. I haven’t tested whether that improves on a single prompt.
 
 [Version 0.0.4]{.tag .status} [Prompt design]{.tag} [Python]{.tag} [Hash chains]{.tag}
 :::
 
 ::: {.card cover="claims-desk-mcp"}
 ### [Claims Desk MCP](claims-desk-mcp.qmd)
-[Agent tooling · MCP server & tool-call eval]{.kicker}
+[Insurance claims · agent permissions]{.kicker}
 
-An MCP server for a fictional insurer's claims desk: role-based tools, status changes a person must confirm, and an audit trail. In a pre-registered 3,060-episode test, GPT-6 Luna matched Claude Haiku 5.5 within 8 points (97.1% against 99.0%) at an eighth of the cost per task.
+An AI assistant can check coverage and add notes at this fictional insurance desk. To change a claim’s status, it needs a person’s approval.
 
 [MCP]{.tag} [OAuth]{.tag} [Evaluation]{.tag} [OpenTelemetry]{.tag}
 :::
 
 ::: {.card cover="llm-island"}
 ### [LLM Island](llm-island.qmd)
-[Multi-agent simulation · group psychology sandbox]{.kicker}
+[Group behavior · simulated communities]{.kicker}
 
-A sandbox where LLM agents live in a simulated island town, built to study what happens between them: cohesion, scapegoating, rumour and exclusion. The simulator, its measures and 2,033 passing tests are built. No real-model experiment is published yet.
+I built a simulated town to study how rumors spread and who gets blamed. The town runs, but I haven’t published results from experiments with language models yet.
 
 [In active development]{.tag .status} [Version 0.1.0]{.tag .status} [Python]{.tag} [Multi-agent simulation]{.tag} [Chaos testing]{.tag}
 :::
@@ -213,7 +213,7 @@ A sandbox where LLM agents live in a simulated island town, built to study what 
 ### [Wave Laboratory](wave-laboratory.qmd)
 [Simulation & graphics · runs in the browser]{.kicker}
 
-A real-time 3D ocean you can experiment with in a browser. Published wave models, rogue waves, and ships that move in all six directions (such as heave, roll and pitch) run in a background thread and render with WebGL 2.
+Put a lifeboat and an aircraft carrier in the same sea. Change the wind, then compare how far each ship rolls and pitches.
 
 [Version 0.3.0]{.tag .status} [TypeScript]{.tag} [Three.js]{.tag} [Physics]{.tag} [Accessibility]{.tag}
 :::
@@ -222,7 +222,7 @@ A real-time 3D ocean you can experiment with in a browser. Published wave models
 ### [Langton's Ant](langtons-ant.qmd)
 [Simulation · runs in the browser]{.kicker}
 
-A simulator for Langton's ant, a two-rule program that ends up building an endless road, and other turmites on an unbounded grid, with 20 published machines and a colony mode where ants forage and fight through fading pheromone trails.
+Watch an ant follow two rules on a blank grid. After about 10,000 seemingly random steps, it starts building a diagonal road that repeats every 104 steps.
 
 [Version 0.1.0]{.tag .status} [TypeScript]{.tag} [Canvas2D]{.tag} [Cellular automata]{.tag} [Testing]{.tag}
 :::
@@ -231,7 +231,7 @@ A simulator for Langton's ant, a two-rule program that ends up building an endle
 ### [The Mandalay Bay](degen-llms.qmd)
 [Game systems · CLI, browser & pixel RPG]{.kicker}
 
-A satirical casino resort simulator: a Python command-line game, a browser terminal, and a Phaser overworld that share one save format. Play chips only.
+Play a hand from the command line, a browser terminal or a pixel art casino. All three versions share a save format. The chips have no cash value.
 
 [Python]{.tag} [JavaScript]{.tag} [Phaser]{.tag} [Testing]{.tag}
 :::
