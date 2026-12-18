@@ -9,6 +9,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
 from pathlib import Path
 import re
+import time
 from threading import Thread
 
 import pytest
@@ -2082,3 +2083,22 @@ def test_home_contact_links_print_their_addresses(site):
                                    use_inner_text=True)
     finally:
         page.close()
+
+
+@pytest.mark.parametrize("width", [320, 375, 430])
+def test_phone_project_categories_do_not_shift_the_cards(site, width):
+    """The category menu is in place before first paint, so the cards never jump up (CLS stays 0)."""
+    browser, base = site
+    context = browser.new_context(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+    context.add_init_script("""window.__cls = 0; new PerformanceObserver(l => { for (const e of l.getEntries())
+        if (!e.hadRecentInput) window.__cls += e.value; }).observe({type: 'layout-shift', buffered: true});""")
+    # A real network delivers the deferred site.js after first paint; a local server can beat it.
+    context.route("**/assets/js/site.js*", lambda route: (time.sleep(0.4), route.continue_()))
+    page = context.new_page()
+    try:
+        page.goto(base + "projects/index.html", wait_until="networkidle")
+        page.wait_for_timeout(500)
+        assert page.evaluate("window.__cls") < 0.01
+        expect(page.get_by_role("button", name="Browse by category")).to_have_count(1)
+    finally:
+        context.close()
