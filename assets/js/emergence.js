@@ -61,6 +61,15 @@
     return samples;
   }
 
+  // One integration per study, shared by the terminal's sky and the figure below it. Callers may retilt
+  // column 1 (tiltPaths) but never change the state columns 2–4 that the sky reads.
+  var memo = {};
+  function runs(i) {
+    var study = STUDIES[i];
+    if (!memo[study.key]) memo[study.key] = study.seeds.map(function (seed) { return integrate(study, seed); });
+    return memo[study.key];
+  }
+
   function tiltPaths(paths, degrees) {
     var a = degrees * Math.PI / 180;
     paths.forEach(function (path) { path.forEach(function (s) { s[1] = s[3] * Math.cos(a) + s[4] * Math.sin(a); }); });
@@ -83,7 +92,7 @@
     return strip ? [12 + 616 * index / (count - 1), 398 - 53 * norm(2)] : [12 + 616 * norm(0), 310 - 298 * norm(1)];
   }
 
-  var api = { studies: STUDIES, step: step, integrate: integrate, tiltPaths: tiltPaths, boundsOf: boundsOf, place: place, DEFAULT_STUDY: DEFAULT_STUDY };
+  var api = { studies: STUDIES, step: step, integrate: integrate, runs: runs, tiltPaths: tiltPaths, boundsOf: boundsOf, place: place, DEFAULT_STUDY: DEFAULT_STUDY };
   if (typeof module === "object" && module.exports) { module.exports = api; return; }
 
   var scope = document.querySelector(".scope");
@@ -124,7 +133,7 @@
   }
   stillTheme();
   new MutationObserver(stillTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  var cache = {}, study, paths, bounds, tilted = null, automatic = true, pending = false;
+  var study, paths, bounds, tilted = null, automatic = true, pending = false;
 
   function clamp(v) { return Math.min(1, Math.max(0, v)); }
 
@@ -217,8 +226,7 @@
     showStudy(i);
     // The terminal can name a study before the figure starts. Show its text now, and integrate only once the canvas is live.
     if (!live) return;
-    if (!cache[study.key]) cache[study.key] = study.seeds.map(function (seed) { return integrate(study, seed); });
-    paths = cache[study.key];
+    paths = runs(i);
     bounds = boundsOf(study, paths);
     sync();
   }
@@ -264,7 +272,10 @@
   // Watch the figure, not the section: on phones the study text above it would start the work early.
   if ("IntersectionObserver" in window) {
     var observer = new IntersectionObserver(function (entries) {
-      if (entries.some(function (e) { return e.isIntersecting; })) { observer.disconnect(); start(); }
+      if (!entries.some(function (e) { return e.isIntersecting; })) return;
+      observer.disconnect();
+      // Start in an idle moment: at login the figure can already be in range while the sky is still arriving.
+      if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 500 }); else start();
     }, { rootMargin: "600px 0px" });
     observer.observe(q(".emergence-figure"));
   } else {

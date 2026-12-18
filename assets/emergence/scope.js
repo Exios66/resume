@@ -11,6 +11,11 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   const command = get("#command");
   const calm = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
 
+  const smooth = v => {
+    const u = Math.max(0, Math.min(1, v));
+    return u * u * (3 - 2 * u);
+  };
+
   let index = models.DEFAULT_STUDY;
   let frame, drag;
   const cache = new Map();
@@ -19,8 +24,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   // Keep time order and use the same scales across both Lorenz trajectories.
   function portrait(i) {
     if (cache.has(i)) return cache.get(i);
-    const model = models.studies[i];
-    const paths = model.seeds.map(seed => models.integrate(model, seed));
+    const paths = models.runs(i);
     const axes = [[4, 2, 3], [2, 4, 3], [2, 3, 4]][i];
     const scales = axes.map(axis => {
       let lo = Infinity, hi = -Infinity;
@@ -49,7 +53,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
 
   let phase = 0, paused = false, visible = true;
   const motion = get(".motion");
-  function draw(progress = 1) {
+  function draw(progress = 1, moving = false) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     // Print hides the terminal, which collapses the canvas. Drawing then would call drawImage on a zero-size layer.
     if (!w || !h) return;
@@ -154,10 +158,16 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       ctx.strokeStyle = colour;
       ctx.lineWidth = 1.65;
       ctx.lineCap = "round";
-      // Trace forward in model time. Never join the last sample to the first.
+      // Trace forward in model time. Never join the last sample to the first: a light fades out as it
+      // reaches the end of the run and back in at its start, and the reveal's head fades the same way, so
+      // it hands over to the cycling lights without a jump. The three new lights ramp in after the reveal.
+      // A still view (paused, rotated or calm) keeps all four lights where they are.
       const lights = progress < 1 ? 1 : 4;
       for (let j=0;j<lights;j++) {
-        const pos = (progress < 1 ? progress : (phase/48+j/lights)%1) * count;
+        const at = progress < 1 ? progress : (phase/48+j/lights)%1;
+        const fade = !moving ? 1 : progress < 1 ? smooth((1-at)/.012) : smooth(Math.min(at, 1-at)/.012) * (j ? smooth(phase/.9) : 1);
+        if (!fade) continue;
+        const pos = at * count;
         const end = Math.floor(pos);
         const a = path[end], b = path[Math.min(end+1,count)];
         const px = a[0]+(b[0]-a[0])*(pos-end);
@@ -165,7 +175,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         for (let n=0;n<12;n++) {
           const hi = end-n*5;
           if (hi<=0) break;
-          ctx.globalAlpha = (1-n/12)**2 * .8;
+          ctx.globalAlpha = (1-n/12)**2 * .8 * fade;
           ctx.beginPath();
           if (!n) ctx.moveTo(px,py);
           for (let z=hi;z>=Math.max(0,hi-5);z--) ctx.lineTo(...path[z]);
@@ -176,7 +186,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         glow.addColorStop(.16,colour);
         glow.addColorStop(.4,colour+"50");
         glow.addColorStop(1,colour+"00");
-        ctx.globalAlpha = .9;
+        ctx.globalAlpha = .9 * fade;
         ctx.fillStyle = glow;
         ctx.fillRect(px-13,py-13,26,26);
       }
@@ -189,10 +199,13 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   function tick(now) {
     frame = 0;
     const moving = !field.hidden && !calm.matches && !paused && visible;
-    const progress = moving && duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1;
+    // The reveal clock starts on its first painted frame, so work done before it never eats into the reveal.
+    if (moving && duration && !start) start = now;
+    // Ease in and out: the run falls in from its first sample and settles on its last loops.
+    const progress = moving && duration ? smooth((now - start) / duration) : 1;
     if (moving && progress === 1) phase += Math.min(48, now - last) / 1000;
     last = now;
-    draw(progress);
+    draw(progress, moving);
     if (moving) frame = requestAnimationFrame(tick);
   }
 
@@ -230,8 +243,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     }
     phase = 0;
     last = 0;
-    start = performance.now();
+    start = 0;
     duration = entering ? 3700 : 2400;
+    // Integrate before the clock starts (a first visit to the neuron takes tens of milliseconds).
+    portrait(i);
     render();
   }
 
@@ -256,6 +271,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
 
   function leave() {
     leaving = false;
+    root.classList.remove("arriving");
     root.dispatchEvent(new Event("logout"));
     field.hidden = true;
     copy.hidden = false;
@@ -340,12 +356,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     }
     if (calm.matches) return enter();
     theatre("Starting Owlcot", "Skip intro", 5.3, boot, enter);
+    // Integrate the study while the log types, so the hand-over to the sky does not stall.
+    setTimeout(() => portrait(index), 120);
   }
 
-  const smooth = v => {
-    const u = Math.max(0, Math.min(1, v));
-    return u * u * (3 - 2 * u);
-  };
   let g;
   function rect(x,y,w,h,color) {
     g.fillStyle = color;
@@ -390,7 +404,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         display.width = dw;
         display.height = dh;
       }
-      paint(t, width, height, ratio);
+      // A scene may end itself early, once nothing on screen would change before its last frame.
+      if (paint(t, width, height, ratio)) return finish();
       request = requestAnimationFrame(scene);
     }
     scene(beginning);
@@ -398,14 +413,18 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
 
   // Register both plates to the same curved display, measured in glass coordinates.
   // Push 0 frames the whole workstation; push 1 fills the viewport with the glass.
+  // filled says whether the last frame's glass covered the viewport, bezel and corners included.
   const iw = tall ? 405 : 1000, ih = tall ? 900 : 563;
   const cx = tall ? 202 : 503, cy = tall ? 451 : 192;
   const sx = tall ? 1.16 : 1.34, sy = tall ? 1.29 : 1.32;
+  let filled = false;
   function camera(width, height, ratio, push, drift) {
     const cover = Math.max(width/iw,height/ih);
     const end = Math.max(width/(sx*218),height/(sy*148));
     const zoom = cover * (1 + .1*drift) * Math.pow(end/(cover*1.1),push);
     const centerY = height/2 + Math.max(-height*.16,(cy-ih/2)*cover)*(1-push);
+    // The largest rectangle inside the glass outline below runs ±118 across and from −78 to 80 down.
+    filled = zoom*sx*118 >= width/2 && centerY - zoom*sy*78 <= 0 && centerY + zoom*sy*80 >= height;
     g.setTransform(ratio*zoom,0,0,ratio*zoom,Math.round(width*ratio)/2,centerY*ratio);
     g.imageSmoothingEnabled = true;
     g.shadowBlur = 0;
@@ -467,9 +486,11 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         }
       }
     }
-    g.globalAlpha = 1-smooth((t-3.3)/1.3);
+    g.globalAlpha = 1-smooth((t-3.2)/1.1);
     for (let j=-92;j<92;j+=3) rect(-130,j,260,1,"#0003");
     g.restore();
+    // Hand over once the sky fills the screen: the rest of the push would only enlarge a still picture.
+    return t >= 4.3 && filled;
   }
 
   // The boot in reverse: the view pixelates into the glass, the camera pulls back
@@ -547,10 +568,18 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     };
   }
 
+  let arrival;
   function enter() {
     if (copy.hidden) return;
     root.dispatchEvent(new Event("login"));
     if (sky.naturalWidth) canvas.style.backgroundImage = "url(" + sky.src + ")";
+    // The orbit arrives first; the title and controls settle in behind it (scope.css, "arriving").
+    // A control that already shows keyboard focus is never held back.
+    if (!calm.matches) {
+      root.classList.add("arriving");
+      clearTimeout(arrival);
+      arrival = setTimeout(() => root.classList.remove("arriving"), 2200);
+    }
     get(".field-controls a").href = "#emergence-heading";
     // Return to the study a previous session left open.
     select(index);

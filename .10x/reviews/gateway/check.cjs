@@ -54,8 +54,39 @@ async function check(engine) {
   }
 }
 
+// The boot-down: log out with motion and land on the prompt, in place, with no page errors.
+async function bootDown(engine) {
+  const browser = await engine.launch();
+  try {
+    for (const width of [375, 1280]) {
+      const page = await browser.newPage({ viewport: { width, height: 850 }, reducedMotion: "no-preference" });
+      const errors = [];
+      page.on("pageerror", error => errors.push(error.message));
+      await page.goto("http://127.0.0.1:8769/resume/emergence.html");
+      await page.evaluate(() => { window.stayed = true; });
+      await page.click(".login");
+      await page.click(".departure button");
+      await page.waitForSelector(".field-controls:not([hidden])");
+      await page.click(".scope-exit");
+      await page.waitForSelector(".departure");
+      await page.waitForSelector(".departure", { state: "detached", timeout: 12000 });
+      assert.match(await page.textContent(".scope output"), /Connection to unlimited closed/);
+      assert.equal(await page.evaluate(() => window.stayed), true);
+      assert.equal(await page.evaluate(() => document.activeElement.matches(".login")), true);
+      assert.deepEqual(errors, []);
+      await page.close();
+      console.log(engine.name(), width, "boot-down");
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
 (async () => {
   for (const engine of [chromium, webkit, firefox]) {
-    if (!process.argv[2] || process.argv[2] === engine.name()) await check(engine);
+    if (!process.argv[2] || process.argv[2] === engine.name()) {
+      await check(engine);
+      await bootDown(engine);
+    }
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });

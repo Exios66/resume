@@ -2272,7 +2272,11 @@ def test_terminal_studies_in_emergence_without_motion_script_or_screen(site):
         before = page.evaluate("document.querySelector('.emergence canvas').toDataURL()")
         page.emulate_media(forced_colors="active")
         page.wait_for_function("b => document.querySelector('.emergence canvas').toDataURL() !== b", arg=before)
+        # Turning them off again, still with reduced motion and the same colour scheme, redraws in the site's colours.
+        forced = page.evaluate("document.querySelector('.emergence canvas').toDataURL()")
         page.emulate_media(forced_colors="none")
+        page.wait_for_function("f => document.querySelector('.emergence canvas').toDataURL() !== f", arg=forced)
+        assert page.evaluate("document.querySelector('.emergence canvas').toDataURL()") == before
         page.emulate_media(media="print")
         expect(page.locator(".emergence-still img")).to_be_visible()
         expect(page.locator(".emergence canvas")).to_be_hidden()
@@ -2316,6 +2320,9 @@ def test_emergence_gateway(site, width):
         command.fill("login")
         command.press("Enter")
         expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        # Reduced motion has no arrival: the title and controls are there at once.
+        expect(page.locator(".scope")).not_to_have_class(re.compile(r"\barriving\b"))
+        assert page.locator(".field-nav strong").evaluate("e => getComputedStyle(e).opacity") == "1"
         rotation = page.get_by_role("slider", name="Rotate trajectory")
         canvas = page.locator(".scope canvas")
         before = canvas.evaluate("c => c.toDataURL()")
@@ -2400,6 +2407,39 @@ def test_terminal_logout_boots_down_to_the_owlcot_prompt(site, width):
         page.get_by_role("button", name="Log out").click()
         page.get_by_role("dialog", name="Shutting down Owlcot").get_by_role("button", name="Skip").click()
         expect(page.locator(".scope output")).to_contain_text("Connection to unlimited closed.")
+        assert errors == []
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width,height", [(1280, 800), (375, 812)])
+def test_owlcot_arrival_hands_over_without_a_pause(site, width, height):
+    """The boot ends once the sky fills the screen, not after a fixed 5.3 s; then the orbit arrives first and
+    the title and controls settle in behind it, except a control that already shows keyboard focus."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        command = page.locator("#command")
+        command.fill("login")
+        command.press("Enter")
+        expect(page.get_by_role("dialog", name="Starting Owlcot")).to_be_visible()
+        opened = page.evaluate("performance.now()")
+        page.wait_for_function("!document.querySelector('.departure')", polling="raf", timeout=9000)
+        lasted = page.evaluate("performance.now()") - opened
+        # A landscape screen is filled by the glass at about 4.5 s; a phone needs most of the push.
+        assert lasted < (5000 if width > height else 5600), lasted
+        state = page.evaluate("""() => ({
+            arriving: document.querySelector('.scope').classList.contains('arriving'),
+            title: +getComputedStyle(document.querySelector('.field-nav strong')).opacity,
+            exit: +getComputedStyle(document.querySelector('.scope-exit')).opacity,
+            focused: document.activeElement.matches('.scope-exit:focus-visible')})""")
+        assert state["arriving"] and state["title"] < 0.5, state
+        assert state["focused"] and state["exit"] == 1, state
+        expect(page.locator(".scope")).not_to_have_class(re.compile(r"\barriving\b"), timeout=3000)
+        assert page.locator(".field-nav strong").evaluate("e => getComputedStyle(e).opacity") == "1"
         assert errors == []
     finally:
         page.close()

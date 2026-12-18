@@ -9,13 +9,16 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   const angle = get("input[type=range]");
   const command = get("#command");
   const calm = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
+  const smooth = v => {
+    const u = Math.max(0, Math.min(1, v));
+    return u * u * (3 - 2 * u);
+  };
   let index = models.DEFAULT_STUDY;
   let frame, drag;
   const cache = new Map();
   function portrait(i) {
     if (cache.has(i)) return cache.get(i);
-    const model = models.studies[i];
-    const paths = model.seeds.map(seed => models.integrate(model, seed));
+    const paths = models.runs(i);
     const axes = [[4, 2, 3], [2, 4, 3], [2, 3, 4]][i];
     const scales = axes.map(axis => {
       let lo = Infinity, hi = -Infinity;
@@ -42,7 +45,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   window.addEventListener("resize", () => { if (sky.src) loadSky(); });
   let phase = 0, paused = false, visible = true;
   const motion = get(".motion");
-  function draw(progress = 1) {
+  function draw(progress = 1, moving = false) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     const ratio = Math.min(devicePixelRatio, 2);
@@ -145,7 +148,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       ctx.lineCap = "round";
       const lights = progress < 1 ? 1 : 4;
       for (let j=0;j<lights;j++) {
-        const pos = (progress < 1 ? progress : (phase/48+j/lights)%1) * count;
+        const at = progress < 1 ? progress : (phase/48+j/lights)%1;
+        const fade = !moving ? 1 : progress < 1 ? smooth((1-at)/.012) : smooth(Math.min(at, 1-at)/.012) * (j ? smooth(phase/.9) : 1);
+        if (!fade) continue;
+        const pos = at * count;
         const end = Math.floor(pos);
         const a = path[end], b = path[Math.min(end+1,count)];
         const px = a[0]+(b[0]-a[0])*(pos-end);
@@ -153,7 +159,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         for (let n=0;n<12;n++) {
           const hi = end-n*5;
           if (hi<=0) break;
-          ctx.globalAlpha = (1-n/12)**2 * .8;
+          ctx.globalAlpha = (1-n/12)**2 * .8 * fade;
           ctx.beginPath();
           if (!n) ctx.moveTo(px,py);
           for (let z=hi;z>=Math.max(0,hi-5);z--) ctx.lineTo(...path[z]);
@@ -164,7 +170,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         glow.addColorStop(.16,colour);
         glow.addColorStop(.4,colour+"50");
         glow.addColorStop(1,colour+"00");
-        ctx.globalAlpha = .9;
+        ctx.globalAlpha = .9 * fade;
         ctx.fillStyle = glow;
         ctx.fillRect(px-13,py-13,26,26);
       }
@@ -176,10 +182,11 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   function tick(now) {
     frame = 0;
     const moving = !field.hidden && !calm.matches && !paused && visible;
-    const progress = moving && duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1;
+    if (moving && duration && !start) start = now;
+    const progress = moving && duration ? smooth((now - start) / duration) : 1;
     if (moving && progress === 1) phase += Math.min(48, now - last) / 1000;
     last = now;
-    draw(progress);
+    draw(progress, moving);
     if (moving) frame = requestAnimationFrame(tick);
   }
   function render() {
@@ -215,8 +222,9 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     }
     phase = 0;
     last = 0;
-    start = performance.now();
+    start = 0;
     duration = entering ? 3700 : 2400;
+    portrait(i);
     render();
   }
   let leaving = false, stamp = "";
@@ -238,6 +246,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   }
   function leave() {
     leaving = false;
+    root.classList.remove("arriving");
     root.dispatchEvent(new Event("logout"));
     field.hidden = true;
     copy.hidden = false;
@@ -317,11 +326,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     }
     if (calm.matches) return enter();
     theatre("Starting Owlcot", "Skip intro", 5.3, boot, enter);
+    setTimeout(() => portrait(index), 120);
   }
-  const smooth = v => {
-    const u = Math.max(0, Math.min(1, v));
-    return u * u * (3 - 2 * u);
-  };
   let g;
   function rect(x,y,w,h,color) {
     g.fillStyle = color;
@@ -364,7 +370,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         display.width = dw;
         display.height = dh;
       }
-      paint(t, width, height, ratio);
+      if (paint(t, width, height, ratio)) return finish();
       request = requestAnimationFrame(scene);
     }
     scene(beginning);
@@ -372,11 +378,13 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   const iw = tall ? 405 : 1000, ih = tall ? 900 : 563;
   const cx = tall ? 202 : 503, cy = tall ? 451 : 192;
   const sx = tall ? 1.16 : 1.34, sy = tall ? 1.29 : 1.32;
+  let filled = false;
   function camera(width, height, ratio, push, drift) {
     const cover = Math.max(width/iw,height/ih);
     const end = Math.max(width/(sx*218),height/(sy*148));
     const zoom = cover * (1 + .1*drift) * Math.pow(end/(cover*1.1),push);
     const centerY = height/2 + Math.max(-height*.16,(cy-ih/2)*cover)*(1-push);
+    filled = zoom*sx*118 >= width/2 && centerY - zoom*sy*78 <= 0 && centerY + zoom*sy*80 >= height;
     g.setTransform(ratio*zoom,0,0,ratio*zoom,Math.round(width*ratio)/2,centerY*ratio);
     g.imageSmoothingEnabled = true;
     g.shadowBlur = 0;
@@ -435,9 +443,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         }
       }
     }
-    g.globalAlpha = 1-smooth((t-3.3)/1.3);
+    g.globalAlpha = 1-smooth((t-3.2)/1.1);
     for (let j=-92;j<92;j+=3) rect(-130,j,260,1,"#0003");
     g.restore();
+    return t >= 4.3 && filled;
   }
   function shutdown(key) {
     const shot = document.createElement("canvas");
@@ -509,10 +518,16 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       g.globalAlpha = 1;
     };
   }
+  let arrival;
   function enter() {
     if (copy.hidden) return;
     root.dispatchEvent(new Event("login"));
     if (sky.naturalWidth) canvas.style.backgroundImage = "url(" + sky.src + ")";
+    if (!calm.matches) {
+      root.classList.add("arriving");
+      clearTimeout(arrival);
+      arrival = setTimeout(() => root.classList.remove("arriving"), 2200);
+    }
     get(".field-controls a").href = "#emergence-heading";
     select(index);
     const now = new Date();
