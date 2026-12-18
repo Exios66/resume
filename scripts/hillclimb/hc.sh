@@ -49,6 +49,19 @@ metrics() {
   python3 -c 'import json;d=json.load(open("audit.details.json"))["details"];print("non-zero:",{k:v for k,v in d.items() if v} or "none")'
 }
 
+# Copy run N's screenshots to the tracked archive and point its evidence at the copies. Uses a temporary
+# file: in-place sed takes different arguments in GNU and BSD sed (macOS read the script as a suffix).
+archive_shots() {
+  local run=$1 f
+  ls "$SHOTS"/run-"$run"-* >/dev/null 2>&1 || return 0
+  mkdir -p "$SNAP/screenshots"; cp "$SHOTS"/run-"$run"-* "$SNAP/screenshots/"
+  for f in "$EVID/run-$run.md" "$EVID/run-$run.attest.jsonl"; do
+    [ -f "$f" ] || continue
+    sed "s#$SHOTS/run-$run-#$SNAP/screenshots/run-$run-#g" "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+  done
+  echo "archived $(ls "$SHOTS"/run-"$run"-* | wc -l | tr -d ' ') screenshot(s) to $SNAP/screenshots/ (commit them with hc.sh snapshot)"
+}
+
 # Quarto rewrites every <lastmod> on each render. Keep docs/sitemap.xml unless its pages changed.
 settle_sitemap() {
   if [ "$(git show HEAD:docs/sitemap.xml 2>/dev/null | grep -o '<loc>[^<]*' | sort)" = \
@@ -260,13 +273,7 @@ for line in open(sys.argv[1]):
     shift; ledger log "$@"
     # A kept run's screenshots and device captures are archived where a fresh clone can see them, and its
     # record cites those tracked copies (identical bytes, so the recorded hashes still hold).
-    if [ "$status" = keep ] && ls "$SHOTS"/run-"$run"-* >/dev/null 2>&1; then
-      mkdir -p "$SNAP/screenshots"; cp "$SHOTS"/run-"$run"-* "$SNAP/screenshots/"
-      for f in "$EVID/run-$run.md" "$EVID/run-$run.attest.jsonl"; do
-        [ -f "$f" ] && sed -i "s#$SHOTS/run-$run-#$SNAP/screenshots/run-$run-#g" "$f"
-      done
-      echo "archived $(ls "$SHOTS"/run-"$run"-* | wc -l) screenshot(s) to $SNAP/screenshots/ (commit them with hc.sh snapshot)"
-    fi ;;
+    if [ "$status" = keep ]; then archive_shots "$run"; fi ;;
   discard)
     git checkout -- docs 2>/dev/null || true
     git revert --no-edit HEAD >/dev/null
