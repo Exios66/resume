@@ -472,6 +472,13 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
 .diagram .d-arrow.d-accent { stroke: var(--accent); }
 .diagram .d-arrow.d-muted { stroke: var(--muted); }
 .diagram .d-pop { fill: var(--pop); stroke: none; }
+.diagram .d-yes { fill: var(--chart-1); stroke: none; }
+.diagram .d-judge { fill: var(--chart-2); stroke: none; }
+.diagram .d-no { fill: none; stroke: var(--pop); stroke-width: 2.4; stroke-linecap: round; }
+.diagram .d-abs { fill: none; stroke: var(--muted); stroke-width: 2.4; stroke-linecap: round; }
+.diagram .d-empty { fill: var(--muted); stroke: none; opacity: .5; }
+.diagram .d-rule { fill: none; stroke: var(--rule); stroke-width: 1; }
+@media (forced-colors: active) { .diagram .d-yes, .diagram .d-judge, .diagram .d-empty { fill: CanvasText; } .diagram .d-no, .diagram .d-abs, .diagram .d-rule { stroke: CanvasText; } }
 @media (forced-colors: active) { .diagram .d-pop { fill: CanvasText; } }
 .diagram marker path { fill: currentColor; fill: context-stroke; stroke: none; }
 .diagram figcaption { margin-top: 10px; position: sticky; left: 0; }

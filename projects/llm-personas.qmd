@@ -72,6 +72,8 @@ What I can say is what it produced. The repository now exports its court record 
 
 The export also records each member's vote, so it shows who disagrees.
 
+{{< include ../partials/diagrams/_llm-personas-ledger.qmd >}}
+
 ::: {.chart kind="bars" title="Votes cast on the winning side, by standing member (%)" label="Member" value="On the winning side (%)" unit="%" min="0" max="100" summary="Share of each standing member's votes that matched the outcome: Architect, Engineer and Counsel 100%, Debugger 92%, Prophet 82%. Full counts in the table below."}
 | Member | Votes cast | On the winning side | On the winning side (%) |
 | --- | ---: | ---: | ---: |
