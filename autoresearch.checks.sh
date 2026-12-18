@@ -21,6 +21,9 @@ python3 scripts/build/check_versions.py
 
 echo "Python and browser tests (Chromium, Firefox and WebKit)"
 # Honor PLAYWRIGHT_BROWSERS_PATH when set; otherwise use the cache setup verified.
-RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q -x tests
+# One pytest worker per CPU (pytest-xdist); CHECKS_WORKERS=N sets the count, 0 runs in one process.
+workers="${CHECKS_WORKERS:-auto}"
+if [ "$workers" = "0" ]; then parallel=(-p no:xdist); else parallel=(-n "$workers"); fi
+RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q -x "${parallel[@]}" tests
 
 echo "All checks passed."

@@ -33,8 +33,7 @@ Run these after sourcing the environment. Add narrowly required regressions when
 | Verification runner and evidence checker | `RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/python/test_verify_tooling.py` |
 | Fast inner loop: Lua, Node and every Python suite except the browser suite, on one worker per CPU (about 15 s; not the gate, never stamps `checks.ok`) | `scripts/hillclimb/hc.sh quick` |
 | Chosen tests in parallel, browser tests included | `RUN_BROWSER_TESTS=1 scripts/hillclimb/hc.sh quick tests/browser -k chart` (any pytest arguments) |
-| Whole Python and browser suite in parallel (about 2 minutes on 4 CPUs against 4.5 serially) | `RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q -x -n auto tests` |
-| Complete correctness gate after a source render | `bash autoresearch.checks.sh` |
+| Complete correctness gate after a source render (pytest on one worker per CPU, about 2 minutes on 4 CPUs; `CHECKS_WORKERS=0` runs it in one process) | `bash autoresearch.checks.sh` |
 | Documentation only | Inspect links/commands against current source, then `git diff --check` |
 
 Render source changes with `"$QUARTO" render --quiet` before checks that read `docs/`. Never hand-edit generated HTML, cache keys or the search index. Inspect sitemap changes: restore timestamp-only churn only when the URL set is unchanged. Keep genuine URL additions/removals.
