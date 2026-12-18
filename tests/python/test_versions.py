@@ -38,7 +38,8 @@ def test_manifest_version_prefers_package_json_then_pyproject_project_table():
 
 def test_every_project_on_the_site_passes_against_recorded_release_tags():
     """Offline replay of the live check with the tags seen on 1 December 2026 (psych755-jjb on 15 December;
-    telematics-risk, wave-laboratory, insurance-sql and Mailroom-Corpus-EDA on 17 December)."""
+    telematics-risk, wave-laboratory, insurance-sql and Mailroom-Corpus-EDA on 17 December; mailroom-ml and LLM_Viz
+    on 18 December)."""
     tags = {
         "LLM-Mailroom-Services/Digital-Mailroom": ["v0.9.1", "v0.10.0"], "Exios66/LLM_Personas": ["v0.0.4"],
         "Exios66/mailroom-reloaded": ["v0.4.2"], "Exios66/MapReduce-Reloaded": ["v0.5.0"],
@@ -46,6 +47,7 @@ def test_every_project_on_the_site_passes_against_recorded_release_tags():
         "Exios66/RVL-CDIP-Classifier": ["v1.0.1"], "Exios66/wave-laboratory": ["v0.2.0", "v0.3.0"],
         "Exios66/Mailroom-Corpus-EDA": ["v9.3.1"],
         "Exios66/telematics-risk": ["v1.0.0"], "Exios66/insurance-sql": ["v0.1.0"],
+        "LLM-Mailroom-Services/mailroom-ml": ["v0.3.0", "v0.3.1"], "Exios66/LLM_Viz": ["v1.0.0"],
     }
     def tags_of(url):
         return tags.get(url.removeprefix("https://github.com/"), [])
@@ -61,9 +63,14 @@ def test_a_newer_release_or_a_missing_tag_fails():
     assert any("newest release" in p and "0.6.0" in p for p in problems)
     def released(url):
         return ["v2.0.0"]
-    # Neuron Atlas has no release and shows no version (Telematics did until its 1.0.0 tag was added)
-    _, problems = cv.check(slugs={"neuron-atlas"}, tags_of=released, manifest_of=lambda url: None)
+    # Aeroglobe has no release and shows no version (Neuron Atlas and Mailroom-ML did until their 1.0.0 and
+    # 0.3.1 tags were added)
+    _, problems = cv.check(slugs={"aeroglobe"}, tags_of=released, manifest_of=lambda url: None)
     assert any("shows no version" in p for p in problems)
+    # A featured project behind its release fails on the case study and both cards
+    _, problems = cv.check(slugs={"neuron-atlas"}, tags_of=released, manifest_of=lambda url: None)
+    assert sorted(p.split(" shows ")[0] for p in problems) == [
+        "neuron-atlas: case study", "neuron-atlas: home page card", "neuron-atlas: projects card"]
 
 
 def test_a_featured_project_shows_its_version_on_the_home_page_card(monkeypatch, tmp_path):
