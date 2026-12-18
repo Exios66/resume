@@ -57,7 +57,9 @@ archive_shots() {
   mkdir -p "$SNAP/screenshots"; cp "$SHOTS"/run-"$run"-* "$SNAP/screenshots/"
   for f in "$EVID/run-$run.md" "$EVID/run-$run.attest.jsonl"; do
     [ -f "$f" ] || continue
-    sed "s#$SHOTS/run-$run-#$SNAP/screenshots/run-$run-#g" "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+    if ! sed "s#$SHOTS/run-$run-#$SNAP/screenshots/run-$run-#g" "$f" > "$f.tmp" || ! mv "$f.tmp" "$f"; then
+      rm -f "$f.tmp"; echo "FAILED: could not point $f at the archived screenshots; it still cites $SHOTS/"; return 1
+    fi
   done
   echo "archived $(ls "$SHOTS"/run-"$run"-* | wc -l | tr -d ' ') screenshot(s) to $SNAP/screenshots/ (commit them with hc.sh snapshot)"
 }

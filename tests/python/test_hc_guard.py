@@ -60,6 +60,28 @@ def test_archive_shots_rewrites_evidence_paths_with_any_sed(tmp_path):
     assert not list(evid.glob('*.tmp'))
 
 
+@pytest.mark.parametrize('name', ['run-7.md', 'run-7.attest.jsonl'])
+def test_archive_shots_fails_loudly_when_evidence_cannot_be_rewritten(tmp_path, name):
+    """A rewrite that fails must not report success or leave a temporary file beside the evidence."""
+    shots, evid = tmp_path / '.hillclimb-shots', tmp_path / '.hillclimb-evidence'
+    shots.mkdir()
+    evid.mkdir()
+    (shots / 'run-7-index-375-light.png').write_bytes(b'png')
+    record = evid / name
+    record.write_text('.hillclimb-shots/run-7-index-375-light.png\n')
+    record.chmod(0)  # sed cannot read it
+    try:
+        run = subprocess.run(['bash', '-c', 'set -euo pipefail; SNAP=.autoresearch EVID=.hillclimb-evidence '
+                              'SHOTS=.hillclimb-shots; ' + ARCHIVE.group(0) + 'archive_shots 7'],
+                             cwd=tmp_path, capture_output=True, text=True)
+    finally:
+        record.chmod(0o644)
+    assert run.returncode != 0
+    assert 'FAILED' in run.stdout and 'screenshot(s) to' not in run.stdout
+    assert record.read_text() == '.hillclimb-shots/run-7-index-375-light.png\n'
+    assert not list(evid.glob('*.tmp'))
+
+
 def test_hillclimb_shell_avoids_gnu_only_in_place_sed():
     for script in (ROOT / 'scripts').rglob('*.sh'):
         assert not re.search(r'\bsed\s+-i\b', script.read_text()), f'{script}: sed -i differs between GNU and BSD'
