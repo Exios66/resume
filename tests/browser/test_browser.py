@@ -2082,3 +2082,30 @@ def test_home_contact_links_print_their_addresses(site):
                                    use_inner_text=True)
     finally:
         page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_home_prediction_intervals(site, width):
+    """The Loss Ledger graphic uses one dot per percentage point, with no JS dependency."""
+    browser, base = site
+    context = browser.new_context(viewport={"width": width, "height": 900}, java_script_enabled=False)
+    page = context.new_page()
+    try:
+        page.goto(base + "index.html")
+        panel = page.locator(".forecast")
+        wide = panel.get_by_role("radio", name="95%")
+        narrow = panel.get_by_role("radio", name="50%")
+        expect(wide).to_be_checked()
+        expect(panel.locator(".coverage")).to_have_text(re.compile("76% inside the 95% interval"), use_inner_text=True)
+        narrow.click()
+        expect(narrow).to_be_checked()
+        expect(panel.locator(".coverage")).to_have_text(re.compile("31% inside the 50% interval"), use_inner_text=True)
+        expect(panel.locator("path.narrow-readout")).to_be_visible()
+        expect(panel.locator("path.wide-readout")).to_be_hidden()
+        narrow.press("ArrowLeft")
+        expect(wide).to_be_checked()
+        expect(panel.locator("path.wide-readout")).to_be_visible()
+        panel.get_by_role("link").click()
+        expect(page).to_have_url(base + "projects/loss-ledger.html")
+    finally:
+        context.close()
