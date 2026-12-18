@@ -108,7 +108,16 @@
   var follow = q(".emergence-follow");
   var calm = window.matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
   var forced = window.matchMedia("(forced-colors: active)");
-  var cache = {}, study, paths, bounds, automatic = true, pending = false;
+  // tilted is the angle the Rössler samples currently hold, so tilt input is applied once per frame.
+  // The still's dark source follows the site theme toggle, then the system; paper always gets the light still.
+  var darkStill = q(".emergence-still source");
+  function stillTheme() {
+    var set = document.documentElement.getAttribute("data-theme");
+    darkStill.media = set === "dark" ? "screen" : set === "light" ? "not all" : "screen and (prefers-color-scheme: dark)";
+  }
+  stillTheme();
+  new MutationObserver(stillTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  var cache = {}, study, paths, bounds, tilted = null, automatic = true, pending = false;
 
   function clamp(v) { return Math.min(1, Math.max(0, v)); }
 
@@ -127,8 +136,8 @@
     var off = calm.matches;
     follow.disabled = off;
     follow.textContent = off ? "Manual time · motion off" : automatic ? "Pause scroll drawing" : "Follow scroll";
-    follow.setAttribute("aria-pressed", String(!off && !automatic));
     if (automatic) time.value = off ? 100 : Math.round(25 + 75 * scrollProgress());
+    if (study.key === "rossler" && tilted !== tilt.value) { tiltPaths(paths, Number(tilt.value)); tilted = tilt.value; }
     draw();
   }
 
@@ -181,8 +190,11 @@
     return "<mtr><mtd><mover><mi>" + name + "</mi><mo>˙</mo></mover></mtd><mtd><mo>=</mo></mtd><mtd><mtext>" + expression + "</mtext></mtd></mtr>";
   }
 
-  function choose(i) {
+  var live = false;
+  function showStudy(i) {
     study = STUDIES[i];
+    // Print shows the still of The Eternal Return only while that study is chosen (styles.css).
+    section.setAttribute("data-study", study.key);
     buttons.forEach(function (b, j) { b.setAttribute("aria-pressed", String(i === j)); });
     q(".emergence-series").textContent = study.series;
     q(".emergence-title").textContent = study.title;
@@ -192,16 +204,29 @@
     q(".emergence-method mtable").innerHTML = study.equations.map(function (e, j) { return mathRow("xyz"[j], e); }).join("");
     q(".emergence figcaption").textContent = study.caption;
     tiltRow.hidden = study.key !== "rossler";
+  }
+
+  function choose(i) {
+    showStudy(i);
+    // The terminal can name a study before the figure starts. Show its text now, and integrate only once the canvas is live.
+    if (!live) return;
     if (!cache[study.key]) cache[study.key] = study.seeds.map(function (seed) { return integrate(study, seed); });
     paths = cache[study.key];
-    if (study.key === "rossler") tiltPaths(paths, Number(tilt.value));
     bounds = boundsOf(study, paths);
     sync();
   }
 
+  // The terminal sets data-study on the scope. The picker stays hidden until the figure starts, so a command
+  // such as "open neuron" would otherwise leave the study text on The Eternal Return.
+  new MutationObserver(function () {
+    var i = Number(scope.dataset.study);
+    if (scope.dataset.study !== undefined && i >= 0 && i < STUDIES.length) choose(i);
+  }).observe(scope, { attributes: true, attributeFilter: ["data-study"] });
+
   function manual() { automatic = false; sync(); }
 
   function start() {
+    live = true;
     still.hidden = true;
     canvas.hidden = false;
     controls.hidden = false;
@@ -214,13 +239,14 @@
     });
     tilt.addEventListener("input", function () {
       tiltOut.textContent = tilt.value + "°";
-      tiltPaths(paths, Number(tilt.value));
-      draw();
+      schedule();
     });
     follow.addEventListener("click", function () { automatic = !automatic; sync(); });
     window.addEventListener("scroll", function () { if (automatic && !calm.matches) schedule(); }, { passive: true });
     window.addEventListener("resize", schedule);
     calm.addEventListener("change", sync);
+    // calm already covers forced colours, so with reduced motion on it would not fire; redraw in the new colours.
+    forced.addEventListener("change", schedule);
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", schedule);
     new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     tiltOut.textContent = tilt.value + "°";
@@ -228,11 +254,12 @@
   }
 
   // Integrate only when the figure is within a screen or so of the viewport: nothing runs for readers who never get there.
+  // Watch the figure, not the section: on phones the study text above it would start the work early.
   if ("IntersectionObserver" in window) {
     var observer = new IntersectionObserver(function (entries) {
       if (entries.some(function (e) { return e.isIntersecting; })) { observer.disconnect(); start(); }
     }, { rootMargin: "600px 0px" });
-    observer.observe(section);
+    observer.observe(q(".emergence-figure"));
   } else {
     start();
   }

@@ -89,7 +89,14 @@
   var follow = q(".emergence-follow");
   var calm = window.matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
   var forced = window.matchMedia("(forced-colors: active)");
-  var cache = {}, study, paths, bounds, automatic = true, pending = false;
+  var darkStill = q(".emergence-still source");
+  function stillTheme() {
+    var set = document.documentElement.getAttribute("data-theme");
+    darkStill.media = set === "dark" ? "screen" : set === "light" ? "not all" : "screen and (prefers-color-scheme: dark)";
+  }
+  stillTheme();
+  new MutationObserver(stillTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  var cache = {}, study, paths, bounds, tilted = null, automatic = true, pending = false;
   function clamp(v) { return Math.min(1, Math.max(0, v)); }
   function scrollProgress() {
     var rect = canvas.getBoundingClientRect(), top = rect.top + window.scrollY;
@@ -102,8 +109,8 @@
     var off = calm.matches;
     follow.disabled = off;
     follow.textContent = off ? "Manual time · motion off" : automatic ? "Pause scroll drawing" : "Follow scroll";
-    follow.setAttribute("aria-pressed", String(!off && !automatic));
     if (automatic) time.value = off ? 100 : Math.round(25 + 75 * scrollProgress());
+    if (study.key === "rossler" && tilted !== tilt.value) { tiltPaths(paths, Number(tilt.value)); tilted = tilt.value; }
     draw();
   }
   function schedule() {
@@ -151,8 +158,10 @@
   function mathRow(name, expression) {
     return "<mtr><mtd><mover><mi>" + name + "</mi><mo>˙</mo></mover></mtd><mtd><mo>=</mo></mtd><mtd><mtext>" + expression + "</mtext></mtd></mtr>";
   }
-  function choose(i) {
+  var live = false;
+  function showStudy(i) {
     study = STUDIES[i];
+    section.setAttribute("data-study", study.key);
     buttons.forEach(function (b, j) { b.setAttribute("aria-pressed", String(i === j)); });
     q(".emergence-series").textContent = study.series;
     q(".emergence-title").textContent = study.title;
@@ -162,14 +171,22 @@
     q(".emergence-method mtable").innerHTML = study.equations.map(function (e, j) { return mathRow("xyz"[j], e); }).join("");
     q(".emergence figcaption").textContent = study.caption;
     tiltRow.hidden = study.key !== "rossler";
+  }
+  function choose(i) {
+    showStudy(i);
+    if (!live) return;
     if (!cache[study.key]) cache[study.key] = study.seeds.map(function (seed) { return integrate(study, seed); });
     paths = cache[study.key];
-    if (study.key === "rossler") tiltPaths(paths, Number(tilt.value));
     bounds = boundsOf(study, paths);
     sync();
   }
+  new MutationObserver(function () {
+    var i = Number(scope.dataset.study);
+    if (scope.dataset.study !== undefined && i >= 0 && i < STUDIES.length) choose(i);
+  }).observe(scope, { attributes: true, attributeFilter: ["data-study"] });
   function manual() { automatic = false; sync(); }
   function start() {
+    live = true;
     still.hidden = true;
     canvas.hidden = false;
     controls.hidden = false;
@@ -182,13 +199,13 @@
     });
     tilt.addEventListener("input", function () {
       tiltOut.textContent = tilt.value + "°";
-      tiltPaths(paths, Number(tilt.value));
-      draw();
+      schedule();
     });
     follow.addEventListener("click", function () { automatic = !automatic; sync(); });
     window.addEventListener("scroll", function () { if (automatic && !calm.matches) schedule(); }, { passive: true });
     window.addEventListener("resize", schedule);
     calm.addEventListener("change", sync);
+    forced.addEventListener("change", schedule);
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", schedule);
     new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     tiltOut.textContent = tilt.value + "°";
@@ -198,7 +215,7 @@
     var observer = new IntersectionObserver(function (entries) {
       if (entries.some(function (e) { return e.isIntersecting; })) { observer.disconnect(); start(); }
     }, { rootMargin: "600px 0px" });
-    observer.observe(section);
+    observer.observe(q(".emergence-figure"));
   } else {
     start();
   }

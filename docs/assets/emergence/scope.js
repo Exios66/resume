@@ -44,6 +44,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   const motion = get(".motion");
   function draw(progress = 1) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
     const ratio = Math.min(devicePixelRatio, 2);
     if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
       canvas.width = Math.round(w * ratio);

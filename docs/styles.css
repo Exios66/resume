@@ -1422,6 +1422,9 @@ span[translate="no"] { display: contents; }
 }
 .emergence-studies button:hover { color: var(--ink); }
 .emergence-studies button[aria-pressed="true"] { color: var(--accent); box-shadow: inset 0 -2px currentColor; }
+@media (forced-colors: active) {
+  .emergence-studies button[aria-pressed="true"] { text-decoration: underline 2px; text-underline-offset: 8px; }
+}
 .emergence :is(button, input, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
 .emergence-body { display: grid; gap: 20px; margin-top: 32px; }
 @media (min-width: 880px) {
@@ -1448,6 +1451,7 @@ span[translate="no"] { display: contents; }
   .emergence { break-inside: avoid; }
   .emergence :is(canvas, .emergence-controls, .emergence-studies) { display: none !important; }
   .emergence .emergence-still { display: block !important; }
+  .emergence[data-study]:not([data-study="lorenz"]) .emergence-figure { display: none !important; }
 }
 @media screen and (max-width: 559px) {
   .emergence-studies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 14px; }
