@@ -1403,8 +1403,12 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
 .card-cover circle.cv-cut { fill: none; }
 .card-cover .cv-grid { stroke: currentColor; stroke-width: 1; stroke-opacity: .09; vector-effect: non-scaling-stroke; }
 .card-cover .cv-tick { stroke: var(--paper); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
-/* A card alone on a wide row would get a very tall band, so its cover sits beside the text instead. */
-@media (min-width: 960px) {
+/* A card alone on a wide row would get a very tall cover band, so its cover sits beside the text instead.
+   That covers a lone card from tablet width up, and the last card of an odd set while its grid has two
+   columns. The grid's own width decides that (the cards-wide container): two 300px columns and a 20px gap
+   fit from 620px, three from 940px, whatever the viewport or page padding. */
+.cards-wide { container: cards / inline-size; }
+@media (min-width: 721px) {
   .cards-wide > .card.has-cover:only-child { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 40px; align-content: center; padding: 28px 40px 28px 0; }
   .cards-wide > .card.has-cover:only-child > * { grid-column: 2; }
   .cards-wide > .card.has-cover:only-child > .card-cover {
@@ -1414,6 +1418,18 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
     display: flex; align-items: center;
   }
   .cards-wide > .card.has-cover:only-child > .card-cover svg { height: auto; aspect-ratio: 8 / 3; }
+}
+@container cards (min-width: 620px) and (max-width: 939.98px) {
+  .cards-wide > .card.has-cover:nth-child(odd):last-child { grid-column: 1 / -1; }
+  .cards-wide > .card.has-cover:nth-child(odd):last-child { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); column-gap: 40px; align-content: center; padding: 28px 40px 28px 0; }
+  .cards-wide > .card.has-cover:nth-child(odd):last-child > * { grid-column: 2; }
+  .cards-wide > .card.has-cover:nth-child(odd):last-child > .card-cover {
+    grid-column: 1; grid-row: 1 / span 12; aspect-ratio: auto; margin: -28px 0;
+    border-radius: 15px 0 0 15px; border-bottom: 0; border-right: 1px solid var(--rule);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent-soft) 70%, var(--paper)), var(--paper));
+    display: flex; align-items: center;
+  }
+  .cards-wide > .card.has-cover:nth-child(odd):last-child > .card-cover svg { height: auto; aspect-ratio: 8 / 3; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .card-cover { position: relative; }
