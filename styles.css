@@ -1629,5 +1629,4 @@ span[translate="no"] { display: contents; }
   .split { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
   .split > * { margin-top: 0; }
   .split > p + p { padding-left: 28px; border-left: 1px solid var(--rule); }
-  .split-note > p + p { color: var(--muted); font-size: .875rem; }
 }
