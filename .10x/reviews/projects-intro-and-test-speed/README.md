@@ -24,7 +24,9 @@ it, and nothing else on the page moved. They show only public site content.
 | `test_chart_evidence_linking_uses_every_source_row`, 4 cases serial | 47 s | 16 s |
 | `test_hover_and_focus_states_…`, 3 cases serial | 25 s | 13 s |
 
-All runs: 510 passed, 2,251 subtests passed. Mutations made in `docs/` and reverted, each failing
-the changed test: a row linked one off, an empty readout value, a focused mark ring equal to the
-linked ring, and a forced `.theme-toggle:hover` rotation (fails the reduced-motion and
-forced-colours cases; the allowed control passes).
+Results per run: the serial and parallel whole-suite runs had 510 passed and 2,251 subtests passed.
+`hc.sh quick` had 331 passed, 16 skipped (opt-in browser checks in `tests/python` that need
+`RUN_BROWSER_TESTS=1`) and 2,251 subtests passed. The focused chart and hover rows ran only their own cases (4 passed and 3 passed).
+Mutations made in `docs/` and reverted, each failing the changed test: a row linked one off, an empty
+readout value, a focused mark ring equal to the linked ring, and a forced `.theme-toggle:hover`
+rotation (fails the reduced-motion and forced-colours cases; the allowed control passes).

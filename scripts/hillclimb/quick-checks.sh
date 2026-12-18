@@ -9,10 +9,11 @@ cd "$(dirname "$0")/../.."
 QUARTO_BIN="${QUARTO:-$(command -v quarto || echo /opt/quarto/quarto-1.10.19/bin/quarto)}"
 QUARTO_DIR="$(dirname "$(readlink -f "$QUARTO_BIN")")"
 PANDOC="$(ls "$QUARTO_DIR"/tools/*/pandoc 2>/dev/null | head -1)"
-LUA="$(command -v lua || echo "$PANDOC lua")"
+# A function, not a string, so a Quarto path with spaces stays one argument.
+run_lua() { if command -v lua >/dev/null; then lua "$@"; else "$PANDOC" lua "$@"; fi; }
 
-$LUA tests/lua/test_site.lua >/dev/null
-$LUA tests/lua/test_charts.lua >/dev/null
+run_lua tests/lua/test_site.lua >/dev/null
+run_lua tests/lua/test_charts.lua >/dev/null
 node --test tests/node/theme.test.cjs tests/node/icons.test.cjs >/dev/null
 echo "Lua and Node tests passed"
 

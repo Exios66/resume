@@ -1,0 +1,86 @@
+"""hc.sh quick and scripts/hillclimb/quick-checks.sh: the fast inner loop, run against stub tools."""
+from pathlib import Path
+import os
+import shutil
+import subprocess
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+SEP = '\x1f'
+STUB = '#!{bash}\nprintf "%s{sep}" "$@" >> "{log}"; printf "\\n" >> "{log}"\nexit "${{STUB_STATUS_{name}:-0}}"\n'
+
+
+def stub(path, name, log):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(STUB.format(bash=shutil.which('bash'), sep=SEP, log=log, name=name))
+    path.chmod(0o755)
+
+
+def calls(log):
+    return [line.split(SEP)[:-1] for line in log.read_text().splitlines()] if log.exists() else []
+
+
+@pytest.fixture
+def checkout(tmp_path):
+    """A checkout whose path has a space, with stub node, Python and Quarto's bundled Pandoc, and no
+    standalone lua on PATH, so the Pandoc route is the one exercised."""
+    root = tmp_path / 'my checkout'
+    (root / 'scripts/hillclimb').mkdir(parents=True)
+    shutil.copy(ROOT / 'scripts/hillclimb/quick-checks.sh', root / 'scripts/hillclimb/quick-checks.sh')
+    logs = tmp_path / 'logs'
+    logs.mkdir()
+    quarto = root / 'quarto tools/bin/quarto'
+    stub(quarto, 'quarto', logs / 'quarto')
+    stub(root / 'quarto tools/bin/tools/x86_64/pandoc', 'pandoc', logs / 'pandoc')
+    stub(root / '.venv/bin/python', 'python', logs / 'python')
+    bin_dir = tmp_path / 'bin'
+    stub(bin_dir / 'node', 'node', logs / 'node')
+    for tool in ('dirname', 'readlink', 'ls', 'head'):
+        (bin_dir / tool).symlink_to(shutil.which(tool))
+    env = {'PATH': str(bin_dir), 'QUARTO': str(quarto), 'HOME': str(tmp_path)}
+    return root, logs, env
+
+
+def run_quick(checkout, *args, **env):
+    root, logs, base = checkout
+    return subprocess.run([shutil.which('bash'), str(root / 'scripts/hillclimb/quick-checks.sh'), *args],
+                          capture_output=True, text=True, env={**base, **env})
+
+
+def test_quick_runs_lua_node_and_python_without_browsers(checkout):
+    result = run_quick(checkout)
+    assert result.returncode == 0, result.stderr
+    _, logs, _ = checkout
+    assert calls(logs / 'pandoc') == [['lua', 'tests/lua/test_site.lua'], ['lua', 'tests/lua/test_charts.lua']]
+    assert calls(logs / 'node') == [['--test', 'tests/node/theme.test.cjs', 'tests/node/icons.test.cjs']]
+    assert calls(logs / 'python') == [['-m', 'pytest', '-q', '-x', '-n', 'auto', 'tests', '--ignore=tests/browser']]
+    assert 'Not the gate' in result.stdout
+
+
+def test_quick_takes_a_worker_count_and_forwards_pytest_arguments(checkout):
+    assert run_quick(checkout, 'tests/browser', '-k', 'chart or hover', CHECKS_WORKERS='3').returncode == 0
+    _, logs, _ = checkout
+    assert calls(logs / 'python') == [['-m', 'pytest', '-q', '-x', '-n', '3', 'tests/browser', '-k', 'chart or hover']]
+
+
+@pytest.mark.parametrize('failing', ['pandoc', 'node', 'python'])
+def test_quick_fails_when_any_suite_fails(checkout, failing):
+    result = run_quick(checkout, **{f'STUB_STATUS_{failing}': '1'})
+    assert result.returncode != 0
+    assert 'Quick checks passed' not in result.stdout
+
+
+@pytest.mark.parametrize('status', [0, 3])
+def test_hc_quick_dispatches_forwards_arguments_and_never_stamps_checks(tmp_path, status):
+    root = tmp_path / 'my checkout'
+    (root / 'scripts/hillclimb').mkdir(parents=True)
+    shutil.copy(ROOT / 'scripts/hillclimb/hc.sh', root / 'scripts/hillclimb/hc.sh')
+    log = tmp_path / 'quick.log'
+    stub(root / 'scripts/hillclimb/quick-checks.sh', 'quick', log)
+    subprocess.run(['git', 'init', '-q', str(root)], check=True)
+    result = subprocess.run(['bash', str(root / 'scripts/hillclimb/hc.sh'), 'quick', '-k', 'a b'], cwd=root,
+                            capture_output=True, text=True, env={**os.environ, 'STUB_STATUS_quick': str(status)})
+    assert result.returncode == status, result.stderr
+    assert calls(log) == [['-k', 'a b']]
+    assert not (root / 'checks.ok').exists()

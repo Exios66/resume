@@ -1079,11 +1079,12 @@ def test_chart_evidence_linking_uses_every_source_row(site, width, theme):
                     if record["others"]:
                         assert record["focusVisible"], record
                         assert record["ring"] != record["otherRing"], record
-                # Reverse direction: keyboard focus in the table selects all its marks,
+                # Reverse direction: keyboard focus in the table selects all its marks and no others,
                 # including every replicate in a benchmark-strip panel.
                 for index, selected in enumerate(walk["rows"]):
+                    expected = [int(m["source"]) for m in walk["marks"] if int(m["source"]) == index + 1]
                     assert selected, index
-                    assert all(row == index + 1 for row in selected), (index, selected)
+                    assert selected == expected, (index, selected, expected)
                 page.emulate_media(media="print")
                 expect(readout).to_be_hidden()
                 expect(table).to_be_visible()
