@@ -372,6 +372,7 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
   .actions .btn { flex: 1 1 calc(50% - 5px); padding-inline: 14px; }
   .actions .btn.primary { flex: 1 1 100%; }
 }
+.print-only, span.print-only[translate] { display: none; }
 @media print {
   @page { size: letter; margin: .45in .5in; }
   @page resume { size: letter; margin: .4in .5in; }
@@ -388,6 +389,8 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
   .skip-link, .site-header, .site-footer, .actions, .footer,
   .page-toc, .project-pager, .site-search, .search-suggest, .search-results, #search-status { display: none; }
   .chip { padding: 0 2px; background: none; }
+  .print-only, span.print-only[translate] { display: inline; }
+  .contact a.chip:has(.print-only) { display: block; }
   .contact { gap: 0 10px; margin-top: 10px; }
   .hero .name { font-size: 24pt; font-variation-settings: "wght" 600; }
   .role { letter-spacing: .06em; }

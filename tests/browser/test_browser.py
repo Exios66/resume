@@ -2065,3 +2065,20 @@ def test_phone_project_categories(site, width):
             expect(page.locator("#insurance-pricing")).to_be_in_viewport()
         finally:
             page.close()
+
+
+def test_home_contact_links_print_their_addresses(site):
+    """The chips read LinkedIn and GitHub on screen; a printed copy needs the addresses."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812})
+    try:
+        page.goto(base)
+        links = page.locator(".home .contact a.chip")
+        expect(links).to_have_text(["LinkedIn", "GitHub"], use_inner_text=True)
+        expect(page.locator(".home .contact").get_by_role("link", name="LinkedIn", exact=True)).to_be_visible()
+        expect(page.locator(".home .contact").get_by_role("link", name="GitHub", exact=True)).to_be_visible()
+        page.emulate_media(media="print")
+        expect(links).to_have_text(["LinkedIn: linkedin.com/in/jackjburleson", "GitHub: github.com/Exios66"],
+                                   use_inner_text=True)
+    finally:
+        page.close()

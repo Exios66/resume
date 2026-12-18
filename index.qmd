@@ -16,8 +16,8 @@ I build data pipelines and train models to sort legal documents. In my research,
 
 ::: {.contact}
 [Madison, WI · Open to relocation]{.chip}
-[LinkedIn](https://www.linkedin.com/in/jackjburleson){.chip}
-[GitHub](https://github.com/Exios66){.chip}
+[LinkedIn[: linkedin.com/in/jackjburleson]{.print-only translate="no"}](https://www.linkedin.com/in/jackjburleson){.chip}
+[GitHub[: github.com/Exios66]{.print-only translate="no"}](https://github.com/Exios66){.chip}
 :::
 
 ::: {.actions}

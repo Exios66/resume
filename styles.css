@@ -466,6 +466,8 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
 }
 
 /* ---------- Print ---------- */
+/* Text for paper only, such as a profile address behind a short on-screen link label. */
+.print-only, span.print-only[translate] { display: none; }
 @media print {
   @page { size: letter; margin: .45in .5in; }
   @page resume { size: letter; margin: .4in .5in; }
@@ -487,6 +489,9 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
   .skip-link, .site-header, .site-footer, .actions, .footer,
   .page-toc, .project-pager, .site-search, .search-suggest, .search-results, #search-status { display: none; }
   .chip { padding: 0 2px; background: none; }
+  /* On screen the profile chips say "LinkedIn" and "GitHub"; paper has no link to follow, so print the address. */
+  .print-only, span.print-only[translate] { display: inline; }
+  .contact a.chip:has(.print-only) { display: block; }
   .contact { gap: 0 10px; margin-top: 10px; }
   .hero .name { font-size: 24pt; font-variation-settings: "wght" 600; }
   .role { letter-spacing: .06em; }
@@ -1515,7 +1520,8 @@ a:hover,
 .home .contact { order: 1; justify-content: flex-start; gap: 4px 0; margin-top: 18px; }
 .home .chip { max-width: 100%; padding-inline: 0 14px; white-space: normal; overflow-wrap: anywhere; background: none; box-shadow: none; }
 .home a.chip:is(:hover, :focus-visible) { background: none; box-shadow: none; text-decoration: underline; }
-/* Phones stack the contact details as a list; every row is 44px, so links are thumb-sized and the rhythm is even. */
+/* Phones: every contact link is 44px, so it is thumb-sized. Below 721px the location line becomes a compact
+   28px caption above the links (see the phone block near the end); it is text, not a target. */
 @media (max-width: 560px) { .home .contact { gap: 0; } .home .chip { min-height: 44px; } }
 @media (min-width: 960px) {
   .home .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 16rem); column-gap: 72px; padding-top: 56px; }
