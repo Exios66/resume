@@ -17,6 +17,8 @@ image-alt: "Mailroom-ML project motif"
 
 [ML training, evaluation & calibration]{.kicker}
 
+[Version 0.3.1]{.tag .status}
+
 A model that reads legal and insurance documents, names each one's type and says how sure it is, so the easy documents can skip an expensive LLM. It is ModernBERT, a mid-sized text model, fine-tuned as a classifier. Its confidence is calibrated: when it says it is 90% sure, it should be right about nine times in ten. A leak audit also caught a label leak in my own training data.
 
 ## At a glance

@@ -24,7 +24,7 @@ Each project links to a case study. For the experiments, data and code behind a 
 
 Pick one of 8,192 neurons in TinyStories and switch it off. Generate the same story again to see which words change.
 
-[TypeScript]{.tag} [Three.js]{.tag} [PyTorch]{.tag} [Interpretability]{.tag}
+[Version 1.0.0]{.tag .status} [TypeScript]{.tag} [Three.js]{.tag} [PyTorch]{.tag} [Interpretability]{.tag}
 :::
 :::
 
@@ -58,7 +58,7 @@ For my capstone, I built five Python packages and one LangGraph pipeline to sort
 
 My classifier sorted 310 of 323 documents correctly. Only 126 met the confidence threshold I set for skipping a second review by a larger model.
 
-[PyTorch]{.tag} [Calibration]{.tag} [ONNX]{.tag} [Modal]{.tag}
+[Version 0.3.1]{.tag .status} [PyTorch]{.tag} [Calibration]{.tag} [ONNX]{.tag} [Modal]{.tag}
 :::
 
 ::: {.card cover="mailroom-reloaded"}
