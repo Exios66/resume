@@ -38,12 +38,13 @@ def test_manifest_version_prefers_package_json_then_pyproject_project_table():
 
 def test_every_project_on_the_site_passes_against_recorded_release_tags():
     """Offline replay of the live check with the tags seen on 1 December 2026 (psych755-jjb on 15 December;
-    telematics-risk, wave-laboratory and insurance-sql on 17 December)."""
+    telematics-risk, wave-laboratory, insurance-sql and Mailroom-Corpus-EDA on 17 December)."""
     tags = {
         "LLM-Mailroom-Services/Digital-Mailroom": ["v0.9.1", "v0.10.0"], "Exios66/LLM_Personas": ["v0.0.4"],
         "Exios66/mailroom-reloaded": ["v0.4.2"], "Exios66/MapReduce-Reloaded": ["v0.5.0"],
         "Exios66/truth-deception-architecture": ["v0.1.9", "v0.19"], "Exios66/psych755-jjb": ["v1.0.0", "v1.0.1"],
         "Exios66/RVL-CDIP-Classifier": ["v1.0.1"], "Exios66/wave-laboratory": ["v0.2.0", "v0.3.0"],
+        "Exios66/Mailroom-Corpus-EDA": ["v9.3.1"],
         "Exios66/telematics-risk": ["v1.0.0"], "Exios66/insurance-sql": ["v0.1.0"],
     }
     def tags_of(url):
