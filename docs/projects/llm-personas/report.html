@@ -125,7 +125,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </script>
 
 
-<link rel="stylesheet" href="../../styles.css?v=a0656e8abf">
+<link rel="stylesheet" href="../../styles.css?v=c04a6466e7">
 <meta property="og:title" content="MORNINGSTAR: technical report — Jack J. Burleson">
 <meta property="og:description" content="Court structure, voting rules, runner design, test counts, limits and a proposed evaluation for MORNINGSTAR, a persona framework with no published evaluation.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/llm-personas.png">
@@ -173,7 +173,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">LLM agent design</span><span class="seg"> <span class="sep">·</span> prompt architecture</span></span></span></span></p>
 <nav class="page-toc" aria-label="On this page"><p class="toc-label">On this page</p><ul><li><a href="#summary">Summary</a></li><li><a href="#system-and-data">System and data</a></li><li><a href="#iteration-history">Iteration history</a></li><li><a href="#results">Results</a></li><li><a href="#reproducibility">Reproducibility</a></li><li><a href="#engineering-quality">Engineering quality</a></li><li><a href="#limitations-and-next-steps">Limitations and next steps</a></li></ul></nav>
 <h2 id="summary">Summary</h2>
-<p><span translate="no">MORNINGSTAR</span> is a deliberative persona framework in the repository LLM_Personas. It runs decisions about architecture, implementation and debugging as courtroom proceedings: a triage step, a cast with fixed roles, arguments, a rule-bound vote and a written ruling. It is mostly prompt and persona markdown, about 54,000 lines, plus a Python layer of about 5,700 lines at c5e0164 (about 7,100 on <code translate="no">main</code> in December 2026). The version is 0.0.4. The repository has been MIT-licensed since 11 December 2026 (07e0851).</p>
+<p><span translate="no">MORNINGSTAR</span> is a deliberative persona framework in the repository LLM_Personas. It runs decisions about architecture, implementation and debugging as courtroom proceedings: a triage step, a cast with fixed roles, arguments, a rule-bound vote and a written ruling. It is mostly prompt and persona markdown, about 20,000 lines outside the archive at 7ac992f, plus a Python layer of about 7,300 lines (about 5,700 at c5e0164). Earlier counts of about 54,000 markdown lines included a generated copy of the documentation, which the repository no longer commits. The version is 0.0.4. The repository has been MIT-licensed since 11 December 2026 (07e0851).</p>
 <p>One point matters more than the rest. The runner makes one model call that plays every seat. It is not a multi-model system. There is also no evaluation: no baseline and no comparison with a single prompt. This report describes the design and the evidence that it runs, and it publishes no quality claim.</p>
 <h2 id="system-and-data">System and data</h2>
 <h3 id="the-cast-and-the-rules">The cast and the rules</h3>
@@ -226,9 +226,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>A valid deliberation needs the judge, at least 3 voting members including the Prophet, and the scribe. There are 27 expert domains in <code translate="no">courtroom/domains/experts.yaml</code> (25 can be called as witnesses or seated as specialists; 2 are advisory only), each with a scope, heuristics, signature questions and a stated failure mode.</p>
 <p><strong>Feasibility triage.</strong> Matters are rated F0 to F5. F3 and above must be deliberated, F4 requires a transcript and F5 a full record. There are four proceeding types: standard, expedited, special-interest hearing (testimony and findings, no final vote) and contempt hearing. At c5e0164, <code translate="no">courtroom/RULES.md</code> named F0 “Trivial”, while <code translate="no">core/MFAF.md</code> named it “Infrastructural”, a currently impossible idea that reveals a missing capability. At b731f9b both call it “Trivial”, and a test checks every document that defines the scale.</p>
 <p><strong>Voting.</strong> A yes vote counts +1, no counts -1, abstain 0, and a recused member is excluded. A motion passes if yes votes exceed no votes. Votes are cast in a canonical order, and the tally must match the individual votes. When votes are tied, the rules say the Prophet loses first, then specialists lose by recency of seating (most recent first), and the judge breaks any remaining tie. The ruling has five parts: Decision, Vote, Rationale, Risk and Dissent.</p>
-<p><strong>Commands.</strong> <code translate="no">/morningstar</code>, <code translate="no">/update</code> and <code translate="no">/end</code> open, checkpoint and close a session. <code translate="no">/aegis</code> calls a security-focused agent. <code translate="no">/summon &lt;domain&gt;-expert</code>, <code translate="no">/seat &lt;domain&gt;-specialist</code>, <code translate="no">/dismiss</code>, <code translate="no">/sme status</code> and <code translate="no">/sme domains</code> manage experts.</p>
+<p><strong>Commands.</strong> <code translate="no">/morningstar</code>, <code translate="no">/update</code> and <code translate="no">/end</code> open, checkpoint and close a session. <code translate="no">/summon &lt;domain&gt;-expert</code>, <code translate="no">/seat &lt;domain&gt;-specialist</code>, <code translate="no">/dismiss</code>, <code translate="no">/sme status</code> and <code translate="no">/sme domains</code> manage experts. An <code translate="no">/aegis</code> security agent and the other companion personas were moved to the repository’s archive in December 2026.</p>
 <h3 id="two-ways-to-run-it">Two ways to run it</h3>
-<p>First, five Cursor agent definitions in <code translate="no">.cursor/agents/</code> (four are also under <code translate="no">agents/</code>), where the model reads the persona files and follows the procedure over a conversation.</p>
+<p>First, a court agent for Cursor, <code translate="no">agents/morningstar.md</code> (linked into <code translate="no">.cursor/agents/</code> beside a court-reporter agent), where the model reads the persona files and follows the procedure over a conversation.</p>
 <p>Second, <code translate="no">litigation/run.py</code>. It loads a summary of session state, builds a system prompt and a user prompt from the framework files, and calls <code translate="no">provider.complete</code> once (around lines 277 to 297). The response is the whole transcript: arguments, vote and ruling, all written by one model. This is a design choice. It keeps cost low and works with small local models. The limitation is that the personas are not independent. A vote among them is one model agreeing or disagreeing with itself.</p>
 <p>The prompt assembler has nine <code translate="no">include_*</code> toggles (best practices, checklists, domain experts, MFAF, personalities, procedures, rules, spectators and templates) to cut context size. The runner caps <code translate="no">max_tokens</code> at 32,768. Providers sit behind a base class and a factory: Ollama, LM Studio or any OpenAI-compatible server, and OpenRouter. The CLI offers the four proceeding types as <code translate="no">standard</code>, <code translate="no">expedited</code>, <code translate="no">special_inquiry</code> and <code translate="no">contempt</code>.</p>
 <h3 id="what-the-prompt-contains">What the prompt contains</h3>
@@ -248,7 +248,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd" role="row">
 <td role="cell" data-label="Item"><code translate="no">state/</code><wbr><code translate="no">current.</code><wbr><code translate="no">md</code></td>
-<td role="cell" data-label="What it does">Session state, validated against <code translate="no">core/</code><wbr><code translate="no">state-</code><wbr><code translate="no">schema.</code><wbr><code translate="no">md</code></td>
+<td role="cell" data-label="What it does">Session state, validated against <code translate="no">framework/</code><wbr><code translate="no">core/</code><wbr><code translate="no">state-</code><wbr><code translate="no">schema.</code><wbr><code translate="no">md</code></td>
 </tr>
 <tr class="even" role="row">
 <td role="cell" data-label="Item">Case IDs</td>
@@ -302,15 +302,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <p>I found no call from <code translate="no">litigation/run.py</code> into this package. The executive layer is a library with tests, not yet a step in the runner.</p>
 <h3 id="web-interface">Web interface</h3>
-<p><code translate="no">index.html</code> is a live UI. It stores an OpenRouter key in the browser’s <code translate="no">localStorage</code>, which is convenient and exposes the key to anything running on that page. The Express proxy <code translate="no">backend/server.js</code> keeps the key in a server environment variable instead. The two are alternatives, and the trade-off is real.</p>
+<p><code translate="no">web/index.html</code> is a live UI. It stores an OpenRouter key in the browser’s <code translate="no">localStorage</code>, which is convenient and exposes the key to anything running on that page. The Express proxy <code translate="no">web/backend/server.js</code> keeps the key in a server environment variable instead. The two are alternatives, and the trade-off is real.</p>
 <h2 id="iteration-history">Iteration history</h2>
-<p>The changelog runs from 2026-02-15 to 2026-07-25. The changelog and metrics file are my evidence; I did not use commit history, because the clone I read has a single commit.</p>
+<p>The changelog runs from 2026-02-15 to 2026-12-18. The changelog and metrics file are my evidence; I did not use commit history, because the clone I read has a single commit.</p>
 <div class="timeline">
 <ul>
 <li><strong>2026-02-15</strong> — Infrastructure, a framework enhancement analysis (which added the state validation schema), a spectators file and an Aegis security subagent.</li>
 <li><strong>2026-02-17</strong> — The expert registry grew by 15 domains, to 27, after a bench trial on the question.</li>
 <li><strong>2026-02-19</strong> — A case naming and numbering format, and an executive branch with a log, override proofs, a watchdog and a consensus protocol.</li>
 <li><strong>2026-07-25</strong> — A docket of four proceedings: agentic production mutation controls, open-weight model export controls, agent-authored legal filings and agentic cyber attribution. The last was a special-interest hearing, so it produced findings and no vote.</li>
+<li><strong>2026-12-11 to 2026-12-18</strong> — The repository took the MIT licence (07e0851), and a hardening pass fixed latent bugs (228d0d7, below). The court-record export followed (b731f9b). A restructure for publication then moved framework files under <code translate="no">framework/</code>, the web UI under <code translate="no">web/</code>, and one manual into <code translate="no">docs/</code>. The companion personas and nine records outside the court’s purpose moved to <code translate="no">archive/</code>. No ruling changed.</li>
 </ul>
 </div>
 <h2 id="results">Results</h2>
@@ -383,9 +384,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td role="cell" data-label="Test functions by grep">85 <code translate="no">def test_</code> in 17 files</td>
 <td role="cell" data-label="Run">Full suite, Python 3.13 with pytest and PyYAML</td>
 </tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Commit">7ac992f</td>
+<td role="cell" data-label="pytest">123 collected, 123 passed</td>
+<td role="cell" data-label="Test functions by grep">115 <code translate="no">def test_</code> in 19 files</td>
+<td role="cell" data-label="Run">Full suite, Python 3.14 with pytest and PyYAML</td>
+</tr>
 </tbody>
 </table>
-<p>The counts differ because parametrised tests expand at collection. At b731f9b I ran the whole suite once on Linux, so the pass rate is from one run, not CI. The files cover the judicial log, override proof, watchdog, consensus, prompt assembler, runner, transcript viewers, court reporter and the portfolio export.</p>
+<p>The counts differ because parametrised tests expand at collection. At b731f9b I ran the whole suite once on Linux and at 7ac992f once on macOS, so each pass rate is from one local run, not CI. The files cover the judicial log, override proof, watchdog, consensus, prompt assembler, runner, transcript viewers, court reporter, the portfolio export, and the repository’s own presentation: links, file paths and the boundary of the archive.</p>
 <h3 id="hardening-pass-at-b731f9b">Hardening pass at b731f9b</h3>
 <p>Before publishing the export, the repository was audited for latent bugs on a branch, merged into <code translate="no">main</code> on 11 December 2026 (228d0d7). Each fix has a regression test. The fixes relevant to this report:</p>
 <ul>
