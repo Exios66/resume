@@ -20,7 +20,7 @@
     },
     {
       "id": "status-notes-match-reality",
-      "description": "Notes under .10x/ must not call work merged, deployed or live before it is, and a number quoted there must match the change.",
+      "description": "Notes under .10x/ (the agent wiki, metrics, specs) must not call work merged, deployed or live before it is, a number quoted there must match the change, and no screenshots, recordings or logs may be committed there (they go to the evidence branch).",
       "files": [".10x/**"],
       "scope": ["pr"]
     }
