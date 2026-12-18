@@ -92,7 +92,7 @@ The changelog runs from 2026-02-15 to 2026-12-18. The changelog and metrics file
 - **2026-02-17** — The expert registry grew by 15 domains, to 27, after a bench trial on the question.
 - **2026-02-19** — A case naming and numbering format, and an executive branch with a log, override proofs, a watchdog and a consensus protocol.
 - **2026-07-25** — A docket of four proceedings: agentic production mutation controls, open-weight model export controls, agent-authored legal filings and agentic cyber attribution. The last was a special-interest hearing, so it produced findings and no vote.
-- **2026-12-11 to 2026-12-18** — A hardening pass (below), the MIT licence and the court-record export, then a restructure for publication: framework files under `framework/`, the web UI under `web/`, one manual in `docs/`, and the companion personas and nine records outside the court's purpose moved to `archive/`. No ruling changed.
+- **2026-12-11 to 2026-12-18** — A hardening pass (below) added the MIT licence and the court-record export. A restructure for publication then moved framework files under `framework/`, the web UI under `web/`, and one manual into `docs/`. The companion personas and nine records outside the court's purpose moved to `archive/`. No ruling changed.
 :::
 
 ## Results

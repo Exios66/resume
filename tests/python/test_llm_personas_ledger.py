@@ -16,13 +16,31 @@ class LedgerTests(unittest.TestCase):
     def count(self, cls):
         return len(re.findall(rf'<(?:circle|path) class="{cls}"', self.svg))
 
+    def row_totals(self):
+        yes = no = abstain = 0
+        for tally in re.findall(r'font-weight="600"(?: class="d-accent")?>(\d+-\d+-\d+)', self.svg):
+            y, n, a = (int(part) for part in tally.split("-"))
+            yes += y
+            no += n
+            abstain += a
+        return yes, no, abstain
+
     def test_marks_match_the_export_totals(self):
-        # The export at b731f9b: 63 votes, 56 yes (one of them the Judge's), 6 no, 1 abstention.
+        # The export at b731f9b: 63 ballots, 56 yes (one of them the Judge's), 6 no, 1 abstention.
         self.assertEqual(self.count("d-yes") + self.count("d-judge"), 56)
         self.assertEqual(self.count("d-judge"), 1)
         self.assertEqual(self.count("d-no"), 6)
         self.assertEqual(self.count("d-abs"), 1)
-        self.assertIn("Of 63 votes, 56 are yes, 6 are no and 1 is an abstention.", self.svg)
+        self.assertIn("The record holds 63 ballots: 56 yes, 6 no and 1 abstention.", self.svg)
+
+    def test_judge_marks_are_diamonds_and_row_tallies_count_the_double_vote(self):
+        # Forced colours paint yes and Judge marks the same CanvasText, so the Judge needs its own shape.
+        self.assertEqual(len(re.findall(r'<path class="(?:d-key )?d-judge"', self.svg)), 2)
+        self.assertNotIn('<circle class="d-judge"', self.svg)
+        self.assertNotIn('<circle class="d-key d-judge"', self.svg)
+        # Printed row tallies count the Judge twice, so they sum to 57 yes rather than 56 ballots.
+        self.assertEqual(self.row_totals(), (57, 6, 1))
+        self.assertIn("the printed rows add to 57 yes, 6 no and 1 abstention.", self.svg)
 
     def test_one_row_per_ruling_and_the_rejection_is_marked(self):
         self.assertEqual(len(re.findall(r'<text x="8" y=', self.svg)), 13)
