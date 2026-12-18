@@ -2102,3 +2102,31 @@ def test_phone_project_categories_do_not_shift_the_cards(site, width):
         expect(page.get_by_role("button", name="Browse by category")).to_have_count(1)
     finally:
         context.close()
+
+
+@pytest.mark.parametrize("width", [768, 900, 980, 1280])
+def test_cards_alone_on_a_row_put_the_cover_beside_the_text(site, width):
+    """A lone card, or the last of three while the grid has two columns, spans its row with the cover at the side."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+    try:
+        page.goto(base + "projects/index.html")
+        page.evaluate("document.fonts.ready")
+        rows = page.evaluate("""() => [...document.querySelectorAll('.gallery .cards-wide')].map(grid => {
+            const cards = [...grid.children], box = el => el.getBoundingClientRect();
+            const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(c => parseFloat(c) > 0).length;
+            return cards.map((card, i) => {
+                const cover = card.querySelector('.card-cover'), title = card.querySelector('h3');
+                return { alone: cards.length === 1 || (i === cards.length - 1 && cards.length % columns === 1),
+                         full: Math.abs(box(card).width - box(grid).width) < 2,
+                         beside: box(cover).right <= box(title).left + 1 && box(cover).top < box(title).bottom,
+                         id: card.id };
+            });
+        }).flat()""")
+        for card in rows:
+            if card["alone"]:
+                assert card["full"] and card["beside"], card
+            else:
+                assert not card["beside"], card
+    finally:
+        page.close()
