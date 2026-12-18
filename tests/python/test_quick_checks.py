@@ -84,3 +84,40 @@ def test_hc_quick_dispatches_forwards_arguments_and_never_stamps_checks(tmp_path
     assert result.returncode == status, result.stderr
     assert calls(log) == [['-k', 'a b']]
     assert not (root / 'checks.ok').exists()
+
+
+def hc_checkout(tmp_path):
+    root = tmp_path / 'my checkout'
+    (root / 'scripts/hillclimb').mkdir(parents=True)
+    shutil.copy(ROOT / 'scripts/hillclimb/hc.sh', root / 'scripts/hillclimb/hc.sh')
+    subprocess.run(['git', 'init', '-q', str(root)], check=True)
+    return root
+
+
+FAKE_PYTHON = '#!{bash}\ncase "$*" in *"$MISSING_MODULE"*) echo "No module named $MISSING_MODULE" >&2; exit 1 ;; esac\n'
+
+
+@pytest.mark.parametrize('module', ['pytest', 'xdist', 'playwright', 'pypdf'])
+def test_doctor_reports_a_missing_test_module(tmp_path, module):
+    """doctor names the virtualenv line MISSING and fails when one test package will not import.
+    node is a stub, so no browser is launched."""
+    root = hc_checkout(tmp_path)
+    python = root / '.venv/bin/python'
+    python.parent.mkdir(parents=True)
+    python.write_text(FAKE_PYTHON.format(bash=shutil.which('bash')))
+    python.chmod(0o755)
+    stub(tmp_path / 'bin/node', 'node', tmp_path / 'node.log')
+    env = {**os.environ, 'PATH': f'{tmp_path / "bin"}:{os.environ["PATH"]}', 'MISSING_MODULE': module}
+    result = subprocess.run(['bash', str(root / 'scripts/hillclimb/hc.sh'), 'doctor'], cwd=root,
+                            capture_output=True, text=True, env=env)
+    assert result.returncode == 1
+    assert 'MISSING .venv with pytest + xdist + playwright + pypdf' in result.stdout
+    assert 'All tools present.' not in result.stdout
+
+
+def test_unknown_subcommand_prints_usage_and_fails(tmp_path):
+    root = hc_checkout(tmp_path)
+    result = subprocess.run(['bash', str(root / 'scripts/hillclimb/hc.sh'), 'no-such-command'], cwd=root,
+                            capture_output=True, text=True)
+    assert result.returncode == 2
+    assert 'hc.sh quick' in result.stdout and 'hc.sh doctor' in result.stdout

@@ -7,9 +7,7 @@ description: "Case studies and reports in interpretability, document AI, insuran
 
 # Projects {.page-title}
 
-::: {.split}
 Most of this work comes back to one idea: a system is only as useful as its honesty about its own errors. It runs through document intelligence, insurance pricing, market microstructure, interpretability, data engineering, distributed systems, behavioral machine learning, LLM agent design and simulation. Each project has a short case study. Most also have a technical report with the experiment history, the metrics and the steps to reproduce the results, including the results that did not go my way.
-:::
 
 <nav class="project-jump" aria-label="Project categories">
 

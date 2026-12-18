@@ -3,7 +3,9 @@
 ## Projects intro
 
 The note on when each project was checked, and what outlined tags mean, is removed from
-`projects/index.qmd` with its `.split-note` style. Captures of `projects/index.html` after the
+`projects/index.qmd` with its `.split-note` style. The intro, now one paragraph, also leaves the
+two-column `.split` grid (a review suggestion), so it runs at the prose measure: 629 px wide at
+1280 px instead of 576 px beside an empty column. Captures of `projects/index.html` after the
 change (Chromium, `hc.sh shot`, 900 px tall):
 
 | | 375 px | 1280 px |
