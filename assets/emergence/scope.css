@@ -141,3 +141,19 @@
   .scope .field-nav strong { color: #fff6de; }
   .scope > .console { padding-inline: max(5%, (100vw - 960px)/2); }
 }
+
+body:has(.departure[open]) { overflow: hidden; }
+.scope dialog.departure {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  background: #050913;
+}
+.scope .departure canvas { z-index: 0; image-rendering: pixelated; }
+.scope .departure button { position: absolute; right: 16px; top: max(16px, env(safe-area-inset-top)); }

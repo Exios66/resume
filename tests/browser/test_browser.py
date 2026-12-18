@@ -2183,6 +2183,8 @@ def test_terminal_studies_in_emergence_draws_on_scroll_and_by_hand(site, width):
     try:
         page.goto(base + "emergence.html")
         page.locator(".login").click()
+        expect(page.locator(".emergence")).to_have_count(0)
+        page.get_by_role("button", name="Skip intro").click()
         page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
         page.wait_for_function("!document.querySelector('.emergence canvas').hidden")
         # The controls appear with the canvas, so the page grows; scroll to its new end.
@@ -2319,6 +2321,9 @@ def test_observation_motion_and_pause(site):
         page.goto(base + "emergence.html")
         page.locator(".login").click()
         canvas = page.locator(".scope canvas")
+        expect(page.locator(".departure")).to_be_visible()
+        expect(page.locator(".emergence")).to_have_count(0)
+        expect(page.locator(".departure")).to_have_count(0, timeout=10000)
         page.wait_for_timeout(2100)
         assert canvas.bounding_box()["height"] >= 812
         initial = canvas.evaluate("c => c.toDataURL()")

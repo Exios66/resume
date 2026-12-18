@@ -23,6 +23,15 @@ async function check(engine) {
         await shot("terminal");
         assert.equal(await page.locator(".emergence").count(), 0);
         await page.click(".login");
+        await page.waitForSelector(".departure");
+        await page.waitForTimeout(1460);
+        await shot("boot");
+        await page.waitForTimeout(1280);
+        await shot("transfer");
+        assert.equal(await page.locator(".emergence").count(), 0);
+        await page.waitForTimeout(1050);
+        await shot("portal");
+        await page.waitForSelector(".departure", {state:"detached"});
         await page.waitForTimeout(720);
         await shot("warp");
         await page.waitForTimeout(1280);

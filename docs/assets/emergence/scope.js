@@ -289,6 +289,149 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   commands.onpointerleave = () => hint(document.activeElement);
   commands.addEventListener("focusout", () => hint(null));
   function login() {
+    if (copy.hidden || get("dialog")) return;
+    if (calm.matches) return enter();
+    const dialog = document.createElement("dialog");
+    dialog.className = "departure";
+    dialog.setAttribute("aria-label", "Starting Owlcot");
+    dialog.innerHTML = '<canvas aria-hidden="true"></canvas><button type="button">Skip intro</button>';
+    root.append(dialog);
+    dialog.showModal();
+    const display = dialog.querySelector("canvas");
+    const g = display.getContext("2d");
+    const beginning = performance.now();
+    let request;
+    function finish() {
+      cancelAnimationFrame(request);
+      calm.removeEventListener("change", finish);
+      dialog.close();
+      dialog.remove();
+      enter();
+    }
+    dialog.querySelector("button").onclick = finish;
+    dialog.oncancel = event => { event.preventDefault(); finish(); };
+    calm.addEventListener("change", finish);
+    const smooth = v => {
+      const u = Math.max(0, Math.min(1, v));
+      return u * u * (3 - 2 * u);
+    };
+    function rect(x,y,w,h,color) {
+      g.fillStyle = color;
+      g.fillRect(Math.round(x),Math.round(y),Math.ceil(w),Math.ceil(h));
+    }
+    function shade(x,y,w,h,top,bottom) {
+      const gradient = g.createLinearGradient(x,y,x,y+h);
+      gradient.addColorStop(0,top);
+      gradient.addColorStop(1,bottom);
+      rect(x,y,w,h,gradient);
+    }
+    function label(text,x,y,size,color) {
+      g.font = "bold " + size + "px monospace";
+      g.fillStyle = color;
+      g.fillText(text,x,y);
+    }
+    function scene(now) {
+      const t = (now - beginning) / 1000;
+      if (t >= 5.3) return finish();
+      const width = display.clientWidth, height = display.clientHeight;
+      const unit = Math.min(width / 354, height / 405);
+      const pixel = 1 + Math.floor(7 * smooth((t-3.3)/.85) * (1-smooth((t-4.2)/.95)));
+      display.width = Math.ceil(width / unit / pixel);
+      display.height = Math.ceil(height / unit / pixel);
+      const w = display.width * pixel, h = display.height * pixel;
+      const zoom = 1 + (Math.max(w/233,h/157)-1) * smooth((t-3.6)/1.68);
+      g.translate(display.width/2, display.height/2);
+      g.scale(zoom/pixel,zoom/pixel);
+      g.translate(0,-28 * (1-smooth((t-3.6)/1.6)));
+      let seed = 483;
+      const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+      shade(-w,-h,2*w,h+180,"#040617","#283359");
+      for (let n = 0; n < w*h/160; n++) {
+        rect(rand()*w-w/2,rand()*h-h/2-30,1,1,n%6 ? "#445284" : "#c6d8fd");
+      }
+      for (let x = -w; x < w; x+=12) {
+        const base = 175-rand()*90;
+        for (let k=0;k<60;k++) rect(x-k*.52,base-248+k*4,k+1,5,"#0c1020");
+      }
+      for (let x=-w;x<w;x+=242) rect(x,-h,10,h+180,"#1c1520");
+      for (let x=-w/2; x < -w*.23; x+=24) {
+        shade(x,-h,24,h+180,"#281726","#874835");
+        rect(x,-h,6,h+180,"#1d111d66");
+        rect(x+20,-h,3,h+180,"#ffa86226");
+      }
+      shade(-w,136,2*w,h,"#bd7440","#281119");
+      for (let i=0;i<480;i++) rect(rand()*w-w/2,137+rand()*h,rand()*100,1,"#26101930");
+      rect(-172,142,344,49,"#261218b0");
+      rect(-152,-111,304,263,"#2e1d21");
+      shade(-150,-115,300,260,"#e2b886","#95633f");
+      rect(-148,-115,296,3,"#ffdda2");
+      rect(-150,-111,4,252,"#f1c089");
+      rect(146,-111,4,254,"#6a4231");
+      shade(-139,-101,278,202,"#55382a","#f1bf84");
+      rect(-134,-96,268,192,"#1c171c");
+      g.save();
+      g.beginPath();
+      g.roundRect(-129,-91,258,182,22);
+      g.clip();
+      shade(-130,-92,260,184,"#060c13","#12252b");
+      g.globalAlpha = 1 - smooth((t-1.95)/.83);
+      const lines = ["morningstar@unlimited:~$ login","[ OK ]  Owlcot / Hermes","[ OK ]  mounting local archive","[ OK ]  phosphor display ready"];
+      for (let n=0;n<lines.length;n++) {
+        if (t < 3.15) label(lines[n].slice(0,Math.max(0,Math.floor((t-.22*n)*110))),-111,-62+n*15,9,n ? "#acd9c8" : "#7bffae");
+      }
+      if (t > .86) {
+        const count = Math.min(24, Math.floor((t-.86)*23));
+        for (let n=0;n<24;n++) rect(-111+n*8,-6,7,8,"#2b4350");
+        label(Math.floor(count/24*100)+"%",85,2,9,"#d6f675");
+        if (t > 1.95) {
+          paintSky(width,height,rand);
+          g.globalAlpha = smooth((t-2.26)/1.48);
+          g.imageSmoothingEnabled = false;
+          const end = Math.max(w/233,h/157);
+          const sw = 260 + (w/end - 260)*smooth((t-3.6)/1.68);
+          const sh = 184 + (h/end - 184)*smooth((t-3.6)/1.68);
+          g.drawImage(sky,-sw/2,-sh/2,sw,sh);
+        }
+        let bits = 183;
+        const next = () => (bits = bits*16807 % 2147483647) / 2147483647;
+        for (let n=0;n<count;n++) {
+          for (let j=0;j<16;j++) {
+            const u = smooth((t-1.98-n*.014-next()*.19)/1.13);
+            const bx = -111+n*8+(j%4)*1.75, by = -6+Math.floor(j/4)*2;
+            const dx = next()*256-128, dy = next()*178-89;
+            g.globalAlpha = 1 - smooth((u-.64)/.36);
+            const lift = Math.sin(u*Math.PI) * (n%2 ? 13 : -13);
+            rect(bx+(dx-bx)*u,by+(dy-by)*u+lift,2,2,u<.22 ? "#d6f675" : j%2 ? "#82ffde" : "#d0efff");
+          }
+        }
+      }
+      g.globalAlpha = 1-smooth((t-3.3)/1.3);
+      for (let j=-92;j<92;j+=3) rect(-130,j,260,1,"#0003");
+      g.restore();
+      rect(-131,114,8,5,"#b5ff9a");
+      for(let i=0;i<14;i++) rect(-114+i*5,110,2,17,"#54342b");
+      rect(34,110,98,16,"#e6ad72");
+      rect(35,110,96,13,"#44292a");
+      rect(40,113,85,4,"#120f1c");
+      rect(-161,151,322,37,"#4e2d27");
+      for(let j=0;j<4;j++) {
+        const step = 18+j*.6;
+        for(let i=0;i<16;i++) {
+          const x = (i-8)*step, y=150+j*9;
+          rect(x,y,step-1,8,"#8e5738");
+          rect(x+1,y,step-3,5,i===15 ? "#d57243" : "#efc08b");
+          rect(x+4,y+1,3,1,"#643e32");
+        }
+      }
+      rect(-61,177,110,6,"#ffce94");
+      g.resetTransform();
+      g.globalAlpha = smooth((t-3.24)/.62)*(1-smooth((t-4)/.9));
+      rect(0,0,display.width,display.height,"#14cc9970");
+      request = requestAnimationFrame(scene);
+    }
+    scene(beginning);
+  }
+  function enter() {
     if (copy.hidden) return;
     root.dispatchEvent(new Event("login"));
     get(".field-controls a").href = "#emergence-heading";
