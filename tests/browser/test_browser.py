@@ -2162,3 +2162,103 @@ def test_home_research_questions_match_their_destinations():
     ]
     research = (ROOT / "research.qmd").read_text(encoding="utf-8")
     assert "when it is about to be replaced, will it use what it knows about people as leverage?" in research
+
+
+def _emergence_state(page):
+    return page.evaluate("""() => { const s = document.querySelector('.emergence'), q = x => s.querySelector(x);
+        return {live: !q('canvas').hidden, still: !q('.emergence-still').hidden, picker: !q('.emergence-studies').hidden,
+                time: +q('#emergence-time').value, title: q('.emergence-title').textContent,
+                credit: !q('.emergence-credit').hidden, tilt: !q('#emergence-tilt').closest('label').hidden,
+                follow: q('.emergence-follow').textContent, overflow: document.documentElement.scrollWidth > innerWidth}; }""")
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_home_studies_in_emergence_draws_on_scroll_and_by_hand(site, width):
+    """The closing figure swaps its still for a live drawing near the viewport, follows scroll from a quarter
+    of the run to the whole, hands time to the slider, and switches between its three studies."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 900})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    try:
+        page.goto(base)
+        assert not _emergence_state(page)["live"], "the figure must not start before it nears the viewport"
+        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        page.wait_for_function("!document.querySelector('.emergence canvas').hidden")
+        # The controls appear with the canvas, so the page grows; scroll to its new end.
+        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        page.wait_for_function("+document.querySelector('#emergence-time').value === 100")
+        state = _emergence_state(page)
+        assert state["live"] and not state["still"] and state["picker"] and not state["overflow"]
+        assert state["title"] == "The Eternal Return" and state["credit"] and not state["tilt"]
+        top = page.evaluate("document.querySelector('.emergence canvas').getBoundingClientRect().top + scrollY")
+        page.evaluate(f"window.scrollTo(0, {top} - innerHeight + 10)")
+        page.wait_for_function("+document.querySelector('#emergence-time').value < 40")
+        assert _emergence_state(page)["time"] >= 25
+        drawn = page.evaluate("document.querySelector('.emergence canvas').toDataURL()")
+        slider = page.locator("#emergence-time")
+        slider.focus()
+        slider.press("End")
+        assert _emergence_state(page)["time"] == 100
+        assert _emergence_state(page)["follow"] == "Follow scroll"
+        assert page.evaluate("document.querySelector('.emergence canvas').toDataURL()") != drawn
+        page.mouse.wheel(0, -200)
+        page.wait_for_timeout(200)
+        assert _emergence_state(page)["time"] == 100, "manual time must ignore scrolling"
+        page.get_by_role("button", name="Follow scroll").click()
+        expect(page.locator(".emergence-follow")).to_have_text("Pause scroll drawing")
+        page.evaluate(f"window.scrollTo(0, {top} - innerHeight + 10)")
+        page.wait_for_function("+document.querySelector('#emergence-time').value < 40")
+        page.get_by_role("button", name="A fold in time").click()
+        state = _emergence_state(page)
+        assert state["title"] == "A fold in time" and state["tilt"] and not state["credit"]
+        expect(page.get_by_role("button", name="A fold in time")).to_have_attribute("aria-pressed", "true")
+        before = page.evaluate("document.querySelector('.emergence canvas').toDataURL()")
+        page.locator("#emergence-tilt").fill("0")
+        assert page.evaluate("document.querySelector('.emergence canvas').toDataURL()") != before
+        expect(page.locator("#emergence-tilt-value")).to_have_text("0°")
+        page.get_by_role("button", name="Between bursts").click()
+        assert _emergence_state(page)["title"] == "Between bursts"
+        assert "Between bursts" in page.locator(".emergence canvas").get_attribute("aria-label")
+        assert errors == []
+    finally:
+        page.close()
+
+
+def test_home_studies_in_emergence_without_motion_script_or_screen(site):
+    """Reduced motion shows the whole run under manual control; without JavaScript, and on paper,
+    the still of The Eternal Return stands in for the canvas and its controls."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+    try:
+        page.goto(base)
+        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        page.wait_for_function("!document.querySelector('.emergence canvas').hidden")
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_timeout(100)
+        assert _emergence_state(page)["time"] == 100
+        expect(page.locator(".emergence-follow")).to_be_disabled()
+        page.emulate_media(media="print")
+        expect(page.locator(".emergence-still img")).to_be_visible()
+        expect(page.locator(".emergence canvas")).to_be_hidden()
+        expect(page.locator(".emergence-controls")).to_be_hidden()
+    finally:
+        page.close()
+    context = browser.new_context(viewport={"width": 1280, "height": 900}, java_script_enabled=False, color_scheme="dark")
+    page = context.new_page()
+    try:
+        page.goto(base)
+        still = page.locator(".emergence-still img")
+        still.scroll_into_view_if_needed()
+        expect(still).to_be_visible()
+        page.wait_for_function("document.querySelector('.emergence-still img').naturalWidth > 0")
+        assert page.evaluate("document.querySelector('.emergence-still img').currentSrc").endswith("eternal-return-dark.svg")
+        for hidden in (".emergence canvas", ".emergence-controls", ".emergence-studies"):
+            expect(page.locator(hidden)).to_be_hidden()
+        expect(page.locator(".emergence-title")).to_have_text("The Eternal Return")
+        page.emulate_media(media="print")
+        page.reload()
+        page.wait_for_function("document.querySelector('.emergence-still img').complete")
+        assert page.evaluate("document.querySelector('.emergence-still img').currentSrc").endswith("eternal-return-light.svg")
+    finally:
+        context.close()

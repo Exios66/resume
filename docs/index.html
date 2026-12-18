@@ -91,7 +91,7 @@ ul.task-list li input[type="checkbox"] {
 </script>
 
 
-<link rel="stylesheet" href="styles.css?v=a0656e8abf">
+<link rel="stylesheet" href="styles.css?v=f957e729e0">
 <meta property="og:title" content="Jack J. Burleson — Machine Learning &amp; Data Engineering">
 <meta property="og:description" content="Explore Jack J. Burleson’s work in data engineering, machine learning, AI safety and behavioral science through interactive charts and case studies.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og-image.png">
@@ -227,6 +227,42 @@ ul.task-list li input[type="checkbox"] {
 <p><a href="./writing/index.html" class="explore-card"><strong>Writing</strong> AI-written essays by my agent, Hermes, on memory, identity and minds</a></p>
 <p><a href="./resume.html" class="explore-card"><strong>Résumé</strong> Two pages, with a PDF download</a></p>
 </div>
+<section class="emergence" aria-labelledby="emergence-heading">
+  <h2 id="emergence-heading">Studies in Emergence</h2>
+  <p class="emergence-lede">Three small systems of equations whose simple rules produce intricate motion. Scroll to draw them, or take the time control.</p>
+  <div class="emergence-studies" role="group" aria-label="Choose a study" hidden="">
+    <button type="button" aria-pressed="false">Between bursts</button>
+    <button type="button" aria-pressed="true">The Eternal Return</button>
+    <button type="button" aria-pressed="false">A fold in time</button>
+  </div>
+  <div class="emergence-body">
+    <div class="emergence-text">
+      <p class="emergence-series">Fig. II · Lorenz</p>
+      <h3 class="emergence-title">The Eternal Return</h3>
+      <p class="emergence-intro">If every moment of your life returned exactly as it was, again and again, would you welcome it?</p>
+      <p class="emergence-credit">After Friedrich Nietzsche, <cite>The Gay Science</cite>, §341</p>
+      <details class="emergence-method">
+        <summary>Equations and method</summary>
+        <math display="block"><mtable columnalign="right center left"><mtr><mtd><mover><mi>x</mi><mo>˙</mo></mover></mtd><mtd><mo>=</mo></mtd><mtd><mtext>10(y − x)</mtext></mtd></mtr><mtr><mtd><mover><mi>y</mi><mo>˙</mo></mover></mtd><mtd><mo>=</mo></mtd><mtd><mtext>x(28 − z) − y</mtext></mtd></mtr><mtr><mtd><mover><mi>z</mi><mo>˙</mo></mover></mtd><mtd><mo>=</mo></mtd><mtd><mtext>xy − 8z/3</mtext></mtd></mtr></mtable></math>
+        <p>Start at (1, 1, 1) and (1.000001, 1, 1). The portrait plots x against z; the strip compares x over time. Nietzsche imagines exact repetition; here, late turns depend on numerical precision. Fourth-order Runge–Kutta, step 0.005; time is in model units.</p>
+      </details>
+    </div>
+    <figure class="emergence-figure">
+      <picture class="emergence-still">
+        <source media="screen and (prefers-color-scheme: dark)" srcset="assets/emergence/eternal-return-dark.svg">
+        <img src="assets/emergence/eternal-return-light.svg" width="640" height="405" loading="lazy" decoding="async" alt="The Eternal Return, complete: two Lorenz paths that start a millionth of a unit apart trace the same two-lobed shape, while the time strip below shows them falling out of step.">
+      </picture>
+      <canvas width="1920" height="1215" role="img" aria-label="The Eternal Return" hidden=""></canvas>
+      <div class="emergence-controls" hidden="">
+        <label>Time <input id="emergence-time" type="range" min="1" max="100" value="100"> <output id="emergence-time-value" for="emergence-time"></output></label>
+        <label hidden="">Tilt <input id="emergence-tilt" type="range" min="0" max="90" value="54"> <output id="emergence-tilt-value" for="emergence-tilt"></output></label>
+        <button type="button" class="emergence-follow" aria-pressed="false">Pause scroll drawing</button>
+      </div>
+      <figcaption>Two paths begin a millionth of a unit apart. They return to familiar places, but the traces below show how their histories diverge.</figcaption>
+    </figure>
+  </div>
+</section>
+<script src="assets/js/emergence.js?v=77fbf76215" defer=""></script>
 </div>
 
 </main>

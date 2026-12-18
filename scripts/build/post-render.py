@@ -111,9 +111,9 @@ def add_og_url_pages():
             page.write_text(fixed, encoding="utf-8")
 
 
-CACHE_BUSTED = ("styles.css", "assets/js/site.js")
+CACHE_BUSTED = ("styles.css", "assets/js/site.js", "assets/js/emergence.js")
 CSS_COMMENT = re.compile(r"/\*.*?\*/", re.S)
-# site.js comments each start their own line (and the file has no template literals), so only whole-line
+# site.js and emergence.js comments each start their own line (and the file has no template literals), so only whole-line
 # comments are dropped; a "//" inside a string or regular expression is never at the start of a line.
 JS_COMMENT = re.compile(r"^[ \t]*(?://[^\n]*|/\*.*?\*/[ \t]*)\n", re.S | re.M)
 
