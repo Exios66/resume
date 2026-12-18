@@ -22,7 +22,7 @@ Each project links to a case study. For the experiments, data and code behind a 
 ### [Neuron Atlas](neuron-atlas.qmd)
 [Interpretability · live browser model]{.kicker}
 
-Pick one of 8,192 neurons in TinyStories and switch it off mid-story. Replay the same prompt to see which words change.
+Pick one of 8,192 neurons in TinyStories and switch it off. Generate the same story again to see which words change.
 
 [TypeScript]{.tag} [Three.js]{.tag} [PyTorch]{.tag} [Interpretability]{.tag}
 :::

@@ -56,7 +56,7 @@ My classifier sorted 310 of 323 documents correctly. Only 126 met the confidence
 ### [Neuron Atlas](projects/neuron-atlas.qmd)
 [Interpretability · live browser model]{.kicker}
 
-Pick one of 8,192 neurons in TinyStories and switch it off mid-story. Replay the same prompt to see which words change.
+Pick one of 8,192 neurons in TinyStories and switch it off. Generate the same story again to see which words change.
 :::
 
 ::: {.card cover="telematics-risk"}

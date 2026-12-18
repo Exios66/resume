@@ -38,6 +38,10 @@ const examples = ['telematics-risk-model','loss-ledger','crypto-signal-research'
             if(card.id==='loss-ledger') assert.match(card.copy,/332.*one insurer group and one line of business.*95%.*76%/);
             if(count===3&&card.id==='psychometric-digital-twin')
               assert.match(card.copy,/DeepSeek.*second prompt.*across levels of profile detail.*5.02/);
+            // CodeRabbit on 2544b9e: a neuron edit applies to the next generation, and routing is a design goal.
+            if(card.href.includes('neuron-atlas')) assert.match(card.copy,/switch it off\. Generate the same story again/);
+            if(count===3&&card.href.includes('digital-mailroom.')) assert.match(card.copy,/designed to save the most expensive model calls/);
+            assert.doesNotMatch(card.copy,/mid-story|reserves the most expensive/);
             if(card.id==='crypto-signal-research') assert.match(card.copy,/60.*40 days.*56.*none/);
           });
           if(engine===chromium){

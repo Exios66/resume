@@ -22,7 +22,7 @@ The coursework covers statistical modeling; machine learning with transformer fi
 ### [Digital-Mailroom](projects/digital-mailroom.qmd)
 [Industry capstone · American Family Insurance · February – December 2026]{.kicker}
 
-I built a pipeline that sorts incoming documents and reserves the most expensive model calls for harder cases. I tested it on documents I gathered from public sources.
+I built a pipeline that sorts incoming documents. It is designed to save the most expensive model calls for harder cases. I tested it on documents I gathered from public sources.
 
 Sorting the same 1,000 documents cost $0.83 with Qwen and $5.02 with Haiku 5.5. Qwen classified 998 documents correctly. Haiku classified 983. See the [dataset](projects/mailroom-corpus-eda.qmd) and the [classifier](projects/mailroom-ml.qmd) built for it.
 :::
