@@ -2,6 +2,19 @@
   "use strict";
   var doc = document;
   var root = doc.documentElement;
+  var categories = doc.querySelector('.project-jump p');
+  if (categories) {
+    var picker = doc.createElement('button');
+    picker.type = 'button';
+    picker.textContent = 'Browse by category';
+    categories.id = 'project-categories';
+    picker.setAttribute('aria-controls', categories.id);
+    picker.setAttribute('aria-expanded', 'false');
+    categories.before(picker);
+    picker.addEventListener('click', function () {
+      picker.setAttribute('aria-expanded', String(picker.getAttribute('aria-expanded') !== 'true'));
+    });
+  }
   (function () {
     var meta = doc.querySelector('meta[name="clarity-project"]');
     var id = meta ? meta.getAttribute('content') : '';

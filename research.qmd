@@ -12,9 +12,9 @@ description: "Graduate research at UW–Madison on document AI, LLM personas and
 [M.S. in Psychology: [Data Science in Human Behavior]{.degree-field} · August 2025 – December 2026 · GPA 3.85]{.kicker}
 
 ::: {.split}
-I completed the Master of Science in Psychology: Data Science in Human Behavior in December 2026. It is a psychology degree with a heavy concentration in data science: roughly 95% of the coursework is data science and data engineering. It was my formal data science training, pairing the behavioral science of my undergraduate degree with the computer science toolchain.
+Roughly 95% of my psychology master’s coursework was in data science and data engineering. I studied statistical modeling, trained transformers and built distributed systems.
 
-The coursework covers statistical modeling; machine learning with transformer fine-tuning and LLM evaluation; and large-scale data systems with Spark, SQL, Parquet, Docker, and gRPC services. The three studies below each have a public write-up with the method, the numbers and the limits.
+These three studies cover document routing, survey prediction and fault tolerance. Each links to the methods, results and limitations.
 :::
 
 ::: {.cards .cards-wide}

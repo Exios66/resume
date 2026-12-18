@@ -1,0 +1,1108 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-230-switch",
+ "created": "2026-12-18T05:02:07.192Z",
+ "commit": "e71315c3535fda76169aaf613ada40d9e0acb0f2",
+ "dirty": false,
+ "host": {
+  "platform": "darwin",
+  "release": "25.3.0",
+  "arch": "arm64",
+  "node": "22.14.0",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-230-switch",
+  "--pages",
+  "index.html",
+  "--engines",
+  "chromium,firefox,webkit",
+  "--steps",
+  "/tmp/portfolio-switch.json",
+  "--expect",
+  "count:#narrow:checked + label min == 1",
+  "--expect",
+  "count:.coverage .wide-readout max == 0",
+  "--expect",
+  "text:.narrow-readout strong all == 31%",
+  "--expect",
+  "overflow max <= 0",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "index.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium",
+   "firefox",
+   "webkit"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": [
+   {
+    "action": "click",
+    "selector": "#narrow"
+   }
+  ]
+ },
+ "sources": [
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/index.html": "d3d55e3543ae4b69cba5c468273f5edde1f099b0127783609cf9ff89278134b3",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=582e75ca1b": "582e75ca1bcbd08643b8e88cc8cf982070b7d229159b88e32088b327b31640a8",
+    "/resume/assets/js/site.js?v=7884fb48c0": "7884fb48c0e7522d51bae0a8fac7368ddaa7eb0195a7fe4b0f9c275e047d890c"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:49533/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:#narrow:checked + label": {
+     "values": [
+      1
+     ]
+    },
+    "count:.coverage .wide-readout": {
+     "values": [
+      0
+     ]
+    },
+    "text:.narrow-readout strong": {
+     "values": [
+      "31%"
+     ],
+     "items": [
+      "strong \"31%\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:#narrow:checked + label min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "count:.coverage .wide-readout max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "text:.narrow-readout strong all == 31%",
+     "actual": [
+      "31%"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:49533/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:#narrow:checked + label": {
+     "values": [
+      1
+     ]
+    },
+    "count:.coverage .wide-readout": {
+     "values": [
+      0
+     ]
+    },
+    "text:.narrow-readout strong": {
+     "values": [
+      "31%"
+     ],
+     "items": [
+      "strong \"31%\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:#narrow:checked + label min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "count:.coverage .wide-readout max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "text:.narrow-readout strong all == 31%",
+     "actual": [
+      "31%"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:49533/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:#narrow:checked + label": {
+     "values": [
+      1
+     ]
+    },
+    "count:.coverage .wide-readout": {
+     "values": [
+      0
+     ]
+    },
+    "text:.narrow-readout strong": {
+     "values": [
+      "31%"
+     ],
+     "items": [
+      "strong \"31%\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:#narrow:checked + label min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "count:.coverage .wide-readout max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "text:.narrow-readout strong all == 31%",
+     "actual": [
+      "31%"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:49533/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:#narrow:checked + label": {
+     "values": [
+      1
+     ]
+    },
+    "count:.coverage .wide-readout": {
+     "values": [
+      0
+     ]
+    },
+    "text:.narrow-readout strong": {
+     "values": [
+      "31%"
+     ],
+     "items": [
+      "strong \"31%\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:#narrow:checked + label min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "count:.coverage .wide-readout max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "text:.narrow-readout strong all == 31%",
+     "actual": [
+      "31%"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:49533/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:#narrow:checked + label": {
+     "values": [
+      1
+     ]
+    },
+    "count:.coverage .wide-readout": {
+     "values": [
+      0
+     ]
+    },
+    "text:.narrow-readout strong": {
+     "values": [
+      "31%"
+     ],
+     "items": [
+      "strong \"31%\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:#narrow:checked + label min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "count:.coverage .wide-readout max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "text:.narrow-readout strong all == 31%",
+     "actual": [
+      "31%"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:49533/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:#narrow:checked + label": {
+     "values": [
+      1
+     ]
+    },
+    "count:.coverage .wide-readout": {
+     "values": [
+      0
+     ]
+    },
+    "text:.narrow-readout strong": {
+     "values": [
+      "31%"
+     ],
+     "items": [
+      "strong \"31%\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:#narrow:checked + label min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "count:.coverage .wide-readout max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "text:.narrow-readout strong all == 31%",
+     "actual": [
+      "31%"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:49533/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:#narrow:checked + label": {
+     "values": [
+      1
+     ]
+    },
+    "count:.coverage .wide-readout": {
+     "values": [
+      0
+     ]
+    },
+    "text:.narrow-readout strong": {
+     "values": [
+      "31%"
+     ],
+     "items": [
+      "strong \"31%\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:#narrow:checked + label min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "count:.coverage .wide-readout max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "text:.narrow-readout strong all == 31%",
+     "actual": [
+      "31%"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:49533/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:#narrow:checked + label": {
+     "values": [
+      1
+     ]
+    },
+    "count:.coverage .wide-readout": {
+     "values": [
+      0
+     ]
+    },
+    "text:.narrow-readout strong": {
+     "values": [
+      "31%"
+     ],
+     "items": [
+      "strong \"31%\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:#narrow:checked + label min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "count:.coverage .wide-readout max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "text:.narrow-readout strong all == 31%",
+     "actual": [
+      "31%"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:49533/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:#narrow:checked + label": {
+     "values": [
+      1
+     ]
+    },
+    "count:.coverage .wide-readout": {
+     "values": [
+      0
+     ]
+    },
+    "text:.narrow-readout strong": {
+     "values": [
+      "31%"
+     ],
+     "items": [
+      "strong \"31%\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:#narrow:checked + label min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "count:.coverage .wide-readout max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "text:.narrow-readout strong all == 31%",
+     "actual": [
+      "31%"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:49533/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:#narrow:checked + label": {
+     "values": [
+      1
+     ]
+    },
+    "count:.coverage .wide-readout": {
+     "values": [
+      0
+     ]
+    },
+    "text:.narrow-readout strong": {
+     "values": [
+      "31%"
+     ],
+     "items": [
+      "strong \"31%\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:#narrow:checked + label min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "count:.coverage .wide-readout max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "text:.narrow-readout strong all == 31%",
+     "actual": [
+      "31%"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:49533/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:#narrow:checked + label": {
+     "values": [
+      1
+     ]
+    },
+    "count:.coverage .wide-readout": {
+     "values": [
+      0
+     ]
+    },
+    "text:.narrow-readout strong": {
+     "values": [
+      "31%"
+     ],
+     "items": [
+      "strong \"31%\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:#narrow:checked + label min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "count:.coverage .wide-readout max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "text:.narrow-readout strong all == 31%",
+     "actual": [
+      "31%"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:49533/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "count:#narrow:checked + label": {
+     "values": [
+      1
+     ]
+    },
+    "count:.coverage .wide-readout": {
+     "values": [
+      0
+     ]
+    },
+    "text:.narrow-readout strong": {
+     "values": [
+      "31%"
+     ],
+     "items": [
+      "strong \"31%\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "count:#narrow:checked + label min == 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "count:.coverage .wide-readout max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "text:.narrow-readout strong all == 31%",
+     "actual": [
+      "31%"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 12,
+  "expectations": 60,
+  "failed": 0,
+  "ok": true
+ }
+}

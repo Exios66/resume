@@ -111,6 +111,10 @@ def test_every_page_layout_and_resources(site, width, theme):
             expect(page.get_by_role("heading", level=1)).to_have_count(1)
             # The 404 page is not a section of the site, so no nav item is current there.
             expect(page.locator('.site-nav [aria-current="page"]')).to_have_count(0 if path == "404.html" else 1)
+            picker = page.get_by_role("button", name="Browse by category")
+            if picker.is_visible():
+                picker.click()
+                expect(page.locator(".project-jump a").first).to_be_visible()
             failures = page.evaluate("""() => {
               const failures = [];
               if (document.documentElement.scrollWidth > innerWidth + 1) failures.push('page overflow');
@@ -154,6 +158,7 @@ def test_project_navigation_theme_and_keyboard(site):
         page.reload()
         expect(page.locator("html")).to_have_attribute("data-theme", "dark")
         page.get_by_role("link", name="All projects", exact=True).click()
+        page.get_by_role("button", name="Browse by category").click()
         page.get_by_role("link", name="Document AI", exact=True).click()
         expect(page).to_have_url(base + "projects/index.html#document-intelligence")
         for width in (375, 768, 1280):
@@ -2025,3 +2030,55 @@ def test_clarity_counts_links_opened_with_the_middle_button(site):
             "outbound_linkedin", "resume_pdf_download"]
     finally:
         context.close()
+
+
+@pytest.mark.parametrize("width", [320, 375, 430])
+def test_phone_project_categories(site, width):
+    browser, base = site
+    for scripts in (True, False):
+        page = browser.new_page(viewport={"width": width, "height": 812},
+                                java_script_enabled=scripts, reduced_motion="reduce")
+        try:
+            page.goto(base + "projects/index.html")
+            page.evaluate("document.fonts.ready")
+            categories = page.locator(".project-jump a")
+            expect(categories).to_have_count(10)
+            picker = page.get_by_role("button", name="Browse by category")
+            if scripts:
+                expect(picker).to_have_attribute("aria-expanded", "false")
+                expect(categories.first).to_be_hidden()
+                assert page.locator("#neuron-atlas h3").bounding_box()["y"] < 650
+                picker.press("Enter")
+                expect(picker).to_have_attribute("aria-expanded", "true")
+                picker.press("Space")
+                expect(categories.first).to_be_hidden()
+                page.set_viewport_size({"width": 1280, "height": 812})
+                expect(picker).to_be_hidden()
+                expect(categories.first).to_be_visible()
+                page.set_viewport_size({"width": width, "height": 812})
+                picker.click()
+            for link in categories.all():
+                expect(link).to_be_visible()
+                assert link.bounding_box()["height"] >= 44
+            page.get_by_role("link", name="Insurance", exact=True).click()
+            expect(page).to_have_url(base + "projects/index.html#insurance-pricing")
+            expect(page.locator("#insurance-pricing")).to_be_in_viewport()
+        finally:
+            page.close()
+
+
+def test_home_contact_links_print_their_addresses(site):
+    """The chips read LinkedIn and GitHub on screen; a printed copy needs the addresses."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812})
+    try:
+        page.goto(base)
+        links = page.locator(".home .contact a.chip")
+        expect(links).to_have_text(["LinkedIn", "GitHub"], use_inner_text=True)
+        expect(page.locator(".home .contact").get_by_role("link", name="LinkedIn", exact=True)).to_be_visible()
+        expect(page.locator(".home .contact").get_by_role("link", name="GitHub", exact=True)).to_be_visible()
+        page.emulate_media(media="print")
+        expect(links).to_have_text(["LinkedIn: linkedin.com/in/jackjburleson", "GitHub: github.com/Exios66"],
+                                   use_inner_text=True)
+    finally:
+        page.close()

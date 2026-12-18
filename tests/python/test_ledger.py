@@ -83,6 +83,21 @@ class LedgerSession(unittest.TestCase):
         self.assertIsNone(crash["metric"])
         self.assertEqual(crash["metrics"], {})
 
+    def test_crash_without_the_scored_metric_logs_in_a_segment_with_history(self):
+        """A crash after three scored runs has no score; confidence must skip it, not sort None."""
+        self.out(ledger.cmd_segment, "experience", "--metric", "excellence_gaps")
+        for gaps in (7, 6, 6):
+            self.write_run_log(polish_defects=0, excellence_gaps=gaps)
+            self.out(ledger.cmd_log, "keep", f"scored {gaps}")
+        self.write_run_log(polish_defects=0, gz_home=9926)  # the audit died before excellence_gaps
+        self.out(ledger.cmd_log, "crash", "excellence audit timed out")
+        crash = self.records()[-1]
+        self.assertEqual((crash["status"], crash["metric"], crash["confidence"]), ("crash", None, None))
+        self.assertEqual(crash["metrics"]["gz_home"], 9926)
+        self.write_run_log(polish_defects=0, excellence_gaps=5)
+        self.out(ledger.cmd_log, "keep", "scored after the crash")
+        self.assertEqual(self.records()[-1]["confidence"], ledger.confidence([7, 6, 6, 5]))
+
     def test_segment_option_and_status_use_the_segment_metric(self):
         with self.assertRaises(SystemExit) as bad:
             self.out(ledger.cmd_segment, "experience", "--primary", "experience_gaps")
