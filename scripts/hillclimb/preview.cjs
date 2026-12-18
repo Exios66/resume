@@ -70,8 +70,14 @@ function resolve(repo, build, fetch) {
   }
   const name = build.branch;
   if (fetch && /^[\w./-]+$/.test(name) && !/^[0-9a-f]{7,40}$/.test(name)) {
-    if (tryGit(repo, 'fetch', '--quiet', 'origin', `+refs/heads/${name}:refs/remotes/origin/${name}`) !== null) {
+    // Only a branch origin does not have falls through to local refs. Any other failure (network, auth) is an
+    // error: an old origin/<branch> would otherwise pass for the pushed build.
+    try {
+      git(repo, 'fetch', '--quiet', 'origin', `+refs/heads/${name}:refs/remotes/origin/${name}`);
       return git(repo, 'rev-parse', '--verify', `refs/remotes/origin/${name}^{commit}`);
+    } catch (error) {
+      const said = String(error.stderr || error.message);
+      if (!/couldn't find remote ref/i.test(said)) throw new Error(`could not fetch ${name} from origin: ${said.trim()}`);
     }
   }
   for (const candidate of [`refs/remotes/origin/${name}`, `refs/heads/${name}`, name]) {
@@ -89,7 +95,9 @@ function snapshot(repo, sha) {
     fs.rmSync(partial, { recursive: true, force: true });
     fs.mkdirSync(partial, { recursive: true });
     if (!tryGit(repo, 'ls-tree', '-d', sha, 'docs')) throw new Error(`${sha.slice(0, 8)} has no docs/ to serve`);
-    execFileSync('bash', ['-c', 'git archive "$1" docs | tar -x -C "$2"', 'archive', sha, partial], { cwd: repo });
+    execFileSync('bash', ['-c', 'set -o pipefail; git archive "$1" docs | tar -x -C "$2"', 'archive', sha, partial],
+      { cwd: repo, stdio: ['ignore', 'ignore', 'pipe'] });
+    if (!fs.existsSync(path.join(partial, 'docs'))) throw new Error(`${sha.slice(0, 8)}: git archive wrote no docs/`);
     fs.rmSync(dir, { recursive: true, force: true });
     fs.renameSync(partial, dir);
   }
@@ -102,16 +110,28 @@ function commitInfo(repo, sha) {
   return { sha, short: sha.slice(0, 8), subject, date };
 }
 
-// Map a request path to a file under root, or null. Pages serves docs/ at /resume/.
+// Map a request path to a file under root, or null. Pages serves docs/ at /resume/. A folder asked for without
+// its trailing slash gives { redirect }, as Pages does, so the page's relative links resolve against the folder.
 function locate(root, url) {
   let pathname;
   try { pathname = decodeURIComponent(new URL(url, 'http://x').pathname); } catch { return null; }
   if (!pathname.startsWith('/resume/')) return null;
+  const inside = file => file === root || file.startsWith(root + path.sep);
   let file = path.resolve(root, '.' + pathname.slice('/resume'.length));
-  if (file !== root && !file.startsWith(root + path.sep)) return null;
+  if (!inside(file)) return null;
   try {
-    if (fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
-    return fs.statSync(file).isFile() ? file : null;
+    // Follow symlinks before deciding: a link in a build's docs/ must not reach a file outside it.
+    const real = fs.realpathSync(file);
+    const top = fs.realpathSync(root);
+    if (real !== top && !real.startsWith(top + path.sep)) return null;
+    if (fs.statSync(real).isDirectory()) {
+      if (!pathname.endsWith('/')) return { redirect: `${encodeURI(pathname)}/` };
+      file = path.join(real, 'index.html');
+      const page = fs.realpathSync(file);
+      if (!page.startsWith(top + path.sep)) return null;
+      return fs.statSync(page).isFile() ? page : null;
+    }
+    return fs.statSync(real).isFile() ? real : null;
   } catch { return null; }
 }
 
@@ -120,7 +140,8 @@ function send(req, res, file, status, inject) {
   const headers = { 'Content-Type': type, 'Cache-Control': 'no-store', 'Accept-Ranges': 'bytes' };
   if (inject && type.startsWith('text/html')) {
     let html = fs.readFileSync(file, 'utf8');
-    const at = html.toLowerCase().lastIndexOf('</body>');
+    // Search the markup itself: lowercasing can change a string's length (İ) and shift the index.
+    const at = [...html.matchAll(/<\/body\s*>/gi)].map(m => m.index).pop() ?? -1;
     html = at < 0 ? html + RELOAD : html.slice(0, at) + RELOAD + html.slice(at);
     const body = Buffer.from(html);
     res.writeHead(status, { ...headers, 'Content-Length': body.length });
@@ -159,6 +180,11 @@ function serveBuild(build, host, port, inject) {
     const pathname = req.url.split(/[?#]/)[0];
     if (pathname === '/' || pathname === '/resume') { res.writeHead(302, { Location: '/resume/' }); return res.end(); }
     const file = locate(build.root, req.url);
+    if (file && file.redirect) {
+      const query = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+      res.writeHead(301, { Location: file.redirect + query, 'Cache-Control': 'no-store' });
+      return res.end();
+    }
     if (file) return send(req, res, file, 200, inject);
     const missing = path.join(build.root, '404.html');
     if (fs.existsSync(missing)) return send(req, res, missing, 404, inject);
@@ -182,7 +208,7 @@ function widths(width) {
   return [...new Set([320, 375, 768, 1024, 1280, 1440, width])].sort((a, b) => a - b);
 }
 
-function dashboard(builds, hostname, query) {
+function dashboard(builds, hostname, query, problems = []) {
   const page = (query.get('page') || '').replace(/^\/+/, '');
   const width = Math.round(Math.min(1920, Math.max(280, Number(query.get('width')) || 375)));
   const at = b => `http://${hostname}:${b.port}/resume/`;
@@ -205,14 +231,31 @@ th a{display:inline-flex;align-items:center;min-height:44px}
 form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:20px 0}label{display:grid;gap:4px}
 input,select,button{font:inherit;padding:8px 10px;min-height:44px;color:inherit;background:var(--paper);border:1px solid var(--muted);border-radius:4px}button{cursor:pointer}a{color:var(--accent)}code{font-size:13px}
 .compare{display:flex;gap:16px;overflow-x:auto;align-items:start}figure{margin:0}figcaption{margin-bottom:6px}
+.problem{margin:20px 0 0;padding:4px 14px;border:2px solid #b3261e;background:var(--paper)}@media (prefers-color-scheme:dark){.problem{border-color:#f2b8b5}}
 iframe{height:80vh;border:1px solid var(--rule);background:#fff}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 </style></head><body><h1>Preview builds</h1>
 <p>Each build is served at <code>/resume/</code> on its own port, as GitHub Pages serves main. Refresh fetches the branches again.</p>
 <div class="builds" role="region" aria-label="Builds" tabindex="0"><table><thead><tr><th scope="col">Build</th><th scope="col">Branch</th><th scope="col">Commit</th><th scope="col">Last commit</th><th scope="col">Committed</th></tr></thead><tbody>${rows}</tbody></table></div>
+${problems.length ? `<div class="problem" role="alert"><p>The last refresh failed, so these builds still show their earlier commit:</p><ul>${problems.map(p => `<li>${escape(p)}</li>`).join('')}</ul></div>` : ''}
 <form method="post" action="/refresh"><button>Refresh</button></form>
 <form method="get" action="/"><label>Page <input name="page" value="${escape(page)}" placeholder="emergence.html"></label>
 <label>Width <select name="width">${widths(width).map(w => `<option${w === width ? ' selected' : ''}>${w}</option>`).join('')}</select></label>
 <button>Compare side by side</button></form><div class="compare">${frames}</div></body></html>`;
+}
+
+// The newest modification time and the file count under a folder: a render changes one or the other.
+function newest(dir) {
+  let latest = 0;
+  let count = 0;
+  const walk = folder => {
+    for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+      const full = path.join(folder, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else { count += 1; latest = Math.max(latest, fs.statSync(full).mtimeMs); }
+    }
+  };
+  try { walk(dir); } catch { /* a render can remove files mid-walk; the next poll sees the result */ }
+  return `${latest}:${count}`;
 }
 
 async function startPreview({ repo, requests = ['.'], host = '127.0.0.1', port = 4300, fetch = true, exact = false,
@@ -232,24 +275,41 @@ async function startPreview({ repo, requests = ['.'], host = '127.0.0.1', port =
   const watchers = [];
   for (const build of builds.filter(b => !b.sha)) {
     let timer;
+    const changed = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => { build.version = String(Date.now()); build.notify(); }, 250);
+    };
     try {
-      watchers.push(fs.watch(build.root, { recursive: true }, () => {
-        clearTimeout(timer);
-        timer = setTimeout(() => { build.version = String(Date.now()); build.notify(); }, 250);
-      }));
-    } catch (error) { log(`live reload is off for ${build.root}: ${error.message}`); }
+      const watcher = fs.watch(build.root, { recursive: true }, changed);
+      watchers.push({ close: () => watcher.close() });
+    } catch (error) {
+      // Node before 20 cannot watch a folder tree on Linux; compare the tree's newest change once a second instead.
+      log(`watching ${build.root} by polling (${error.code || error.message})`);
+      let last = newest(build.root);
+      const poll = setInterval(() => { const now = newest(build.root); if (now !== last) { last = now; changed(); } }, 1000);
+      watchers.push({ close: () => clearInterval(poll) });
+    }
   }
 
+  // Each build refreshes on its own, so one failure leaves the others current; failures are kept for the dashboard.
+  const problems = [];
   async function refresh() {
+    problems.length = 0;
     for (const build of builds.filter(b => b.sha)) {
-      const sha = resolve(repo, build, fetch);
-      if (sha === build.sha) continue;
-      build.root = snapshot(repo, sha);
-      build.sha = build.version = sha;
-      build.info = commitInfo(repo, sha);
-      build.notify();
-      log(`${build.label} is now ${sha.slice(0, 8)}`);
+      try {
+        const sha = resolve(repo, build, fetch);
+        if (sha === build.sha) continue;
+        build.root = snapshot(repo, sha);
+        build.sha = build.version = sha;
+        build.info = commitInfo(repo, sha);
+        build.notify();
+        log(`${build.label} is now ${sha.slice(0, 8)}`);
+      } catch (error) {
+        problems.push(`${build.label}: ${error.message.split('\n')[0]}`);
+        log(`refresh failed for ${build.label}: ${error.message}`);
+      }
     }
+    if (problems.length) throw new Error(problems.join('; '));
   }
 
   const board = http.createServer(async (req, res) => {
@@ -258,14 +318,14 @@ async function startPreview({ repo, requests = ['.'], host = '127.0.0.1', port =
       // A form on this dashboard posts here; refuse a page from another origin that tries to.
       const origin = req.headers.origin;
       if (origin && origin !== `http://${req.headers.host}`) { res.writeHead(403); return res.end(); }
-      try { await refresh(); } catch (error) { log(`refresh failed: ${error.message}`); }
+      try { await refresh(); } catch { /* listed on the dashboard the redirect opens */ }
       res.writeHead(303, { Location: '/' });
       return res.end();
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { Allow: 'GET, HEAD, POST' }); return res.end(); }
     if (url.pathname !== '/') { res.writeHead(404); return res.end(); }
     const hostname = (req.headers.host || 'localhost').replace(/:\d+$/, '');
-    const body = Buffer.from(dashboard(builds, hostname, url.searchParams));
+    const body = Buffer.from(dashboard(builds, hostname, url.searchParams, problems));
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': body.length });
     res.end(req.method === 'HEAD' ? undefined : body);
   });
@@ -284,13 +344,21 @@ async function startPreview({ repo, requests = ['.'], host = '127.0.0.1', port =
 // gh api gives a pull request's head and base; the repository comes from origin's URL.
 function ghPulls(repo) {
   const remote = git(repo, 'remote', 'get-url', 'origin');
-  const slug = (/github\.com[:/]([^/]+\/[^/.]+)/.exec(remote) || /\/git\/([^/]+\/[^/.]+)/.exec(remote) || [])[1];
+  const slug = (/(?:github\.com[:/]|\/git\/)([^/]+\/[^/]+?)(?:\.git)?\/?$/.exec(remote) || [])[1];
   if (!slug) throw new Error(`cannot tell the GitHub repository from origin (${remote})`);
   const api = route => JSON.parse(execFileSync('gh', ['api', route], { cwd: repo, encoding: 'utf8' }));
   const shape = p => ({ number: p.number, title: p.title, head: p.head.ref, base: p.base.ref });
   return {
     one: number => shape(api(`repos/${slug}/pulls/${number}`)),
-    open: () => api(`repos/${slug}/pulls?state=open&per_page=100`).map(shape).sort((a, b) => a.number - b.number),
+    open: () => {
+      const all = [];
+      for (let page = 1; ; page++) {
+        const batch = api(`repos/${slug}/pulls?state=open&per_page=100&page=${page}`);
+        all.push(...batch);
+        if (batch.length < 100) break;
+      }
+      return all.map(shape).sort((a, b) => a.number - b.number);
+    },
   };
 }
 
@@ -340,4 +408,4 @@ if (require.main === module) {
   main(process.argv.slice(2)).catch(error => { console.error(`preview: ${error.message}`); process.exit(1); });
 }
 
-module.exports = { startPreview, locate };
+module.exports = { startPreview, locate, ghPulls };

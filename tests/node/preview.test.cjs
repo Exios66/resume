@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
-const { startPreview } = require("../../scripts/hillclimb/preview.cjs");
+const { startPreview, ghPulls } = require("../../scripts/hillclimb/preview.cjs");
 
 function repository(t) {
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), "preview-"));
@@ -184,5 +184,113 @@ test("hc.sh preview --prs serves main and every open pull request that gh lists"
   const board = (await get(/^Dashboard: (\S+)$/m.exec(out)[1])).body;
   assert.match(board, /#7 Staging work/);
   assert.match(board, /into main/);
-  assert.deepEqual(fs.readFileSync(calls, "utf8").trim().split("\n"), ["api repos/example/site/pulls?state=open&per_page=100"]);
+  assert.deepEqual(fs.readFileSync(calls, "utf8").trim().split("\n"), ["api repos/example/site/pulls?state=open&per_page=100&page=1"]);
+});
+
+test("symlinks cannot reach outside docs/, and folders redirect to their trailing slash as on Pages", async (t) => {
+  const { repo, git, write } = repository(t);
+  fs.symlinkSync("../secret.txt", path.join(repo, "docs", "leak.txt"));
+  fs.symlinkSync(path.join(repo, "secret.txt"), path.join(repo, "docs", "absolute.txt"));
+  fs.symlinkSync("..", path.join(repo, "docs", "up"));
+  write("docs/projects/index.html", "<html><body><h1>projects</h1></body></html>");
+  git("add", "-A");
+  git("commit", "-q", "-m", "Links");
+  const preview = await startPreview({ repo, requests: ["main", "."], port: 0, fetch: false });
+  t.after(() => preview.close());
+  for (const build of preview.builds) {
+    const base = `http://127.0.0.1:${build.port}/resume/`;
+    for (const leak of ["leak.txt", "absolute.txt", "up/secret.txt", "up/"]) {
+      const res = await get(base + leak);
+      assert.doesNotMatch(res.body, /outside docs/, `${build.label} ${leak}`);
+      // The working tree has the links themselves. A snapshot has what tar made of them: some tars keep a link
+      // that leaves the folder, others save it as a file holding the link's text.
+      if (!build.sha) assert.equal(res.status, 404, `${build.label} ${leak}`);
+    }
+    const bare = await get(base + "projects?view=1");
+    assert.equal(bare.status, 301);
+    assert.equal(bare.headers.get("location"), "/resume/projects/?view=1");
+    assert.match((await get(base + "projects/")).body, /<h1>projects<\/h1>/);
+  }
+});
+
+test("the reload script lands before </body> whatever the page's characters", async (t) => {
+  const { repo, write } = repository(t);
+  write("docs/dotted.html", "<html><body><p>İİİİ</p></BODY ></html>");
+  const preview = await startPreview({ repo, requests: ["."], port: 0, fetch: false });
+  t.after(() => preview.close());
+  const page = (await get(`http://127.0.0.1:${preview.builds[0].port}/resume/dotted.html`)).body;
+  assert.match(page, /^<html><body><p>İİİİ<\/p><script>\/\* preview reload \*\/.*<\/script><\/BODY ><\/html>$/);
+});
+
+test("a failed fetch is an error, not the last commit that was fetched; refresh failures reach the dashboard", async (t) => {
+  const { repo, git } = repository(t);
+  const remote = fs.mkdtempSync(path.join(os.tmpdir(), "preview-origin-"));
+  t.after(() => fs.rmSync(remote, { recursive: true, force: true }));
+  execFileSync("git", ["clone", "-q", "--bare", repo, path.join(remote, "site.git")]);
+  git("remote", "add", "origin", path.join(remote, "site.git"));
+  git("branch", "local-only", "staging");
+
+  // A branch origin lacks falls back to the local branch; one origin has is fetched.
+  const preview = await startPreview({ repo, requests: ["staging", "local-only"], port: 0 });
+  t.after(() => preview.close());
+  assert.equal(preview.builds[1].sha, git("rev-parse", "local-only"));
+  const board = `http://127.0.0.1:${preview.port}/`;
+  assert.doesNotMatch((await get(board)).body, /role="alert"/);
+
+  // With origin unreachable, the old origin/staging must not pass for the pushed build.
+  fs.renameSync(path.join(remote, "site.git"), path.join(remote, "moved.git"));
+  await assert.rejects(startPreview({ repo, requests: ["staging"], port: 0 }), /could not fetch staging from origin/);
+  assert.equal((await fetch(board + "refresh", { method: "POST", redirect: "manual" })).status, 303);
+  const failed = (await get(board)).body;
+  assert.match(failed, /<div class="problem" role="alert">/);
+  assert.match(failed, /<li>staging: could not fetch staging from origin/);
+  // Without origin there is no telling whether local-only is still local only, so it is reported too.
+  assert.match(failed, /<li>local-only: could not fetch local-only from origin/);
+  assert.equal(preview.builds[0].sha, git("rev-parse", "staging"));
+
+  fs.renameSync(path.join(remote, "moved.git"), path.join(remote, "site.git"));
+  await fetch(board + "refresh", { method: "POST", redirect: "manual" });
+  assert.doesNotMatch((await get(board)).body, /role="alert"/);
+});
+
+test("--prs reads every page of open pull requests and keeps dots in the repository name", (t) => {
+  const { repo, git } = repository(t);
+  git("remote", "add", "origin", "git@github.com:example/my.site.git");
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), "preview-gh-"));
+  t.after(() => fs.rmSync(bin, { recursive: true, force: true }));
+  const pull = (n) => ({ number: n, title: `Pull ${n}`, head: { ref: `b${n}` }, base: { ref: "main" } });
+  fs.writeFileSync(path.join(bin, "first.json"), JSON.stringify(Array.from({ length: 100 }, (_, i) => pull(200 - i))));
+  fs.writeFileSync(path.join(bin, "second.json"), JSON.stringify([pull(3)]));
+  fs.writeFileSync(path.join(bin, "gh"), [
+    "#!/bin/sh",
+    'case "$2" in',
+    `  "repos/example/my.site/pulls?state=open&per_page=100&page=1") cat '${bin}/first.json' ;;`,
+    `  "repos/example/my.site/pulls?state=open&per_page=100&page=2") cat '${bin}/second.json' ;;`,
+    "  *) echo \"unexpected gh $*\" >&2; exit 1 ;;",
+    "esac",
+  ].join("\n"), { mode: 0o755 });
+  const saved = process.env.PATH;
+  process.env.PATH = `${bin}${path.delimiter}${saved}`;
+  t.after(() => { process.env.PATH = saved; });
+  const open = ghPulls(repo).open();
+  assert.equal(open.length, 101);
+  assert.deepEqual(open[0], { number: 3, title: "Pull 3", head: "b3", base: "main" });
+  assert.equal(open.at(-1).number, 200);
+});
+
+test("live reload still works where a folder tree cannot be watched (Node before 20 on Linux)", async (t) => {
+  const { repo, write } = repository(t);
+  t.mock.method(fs, "watch", () => { throw Object.assign(new Error("no recursive watch"), { code: "ERR_FEATURE_UNAVAILABLE_ON_PLATFORM" }); });
+  const logged = [];
+  const preview = await startPreview({ repo, requests: ["."], port: 0, fetch: false, log: (m) => logged.push(m) });
+  t.after(() => preview.close());
+  assert.match(logged.join("\n"), /by polling \(ERR_FEATURE_UNAVAILABLE_ON_PLATFORM\)/);
+  const controller = new AbortController();
+  t.after(() => controller.abort());
+  const res = await fetch(`http://127.0.0.1:${preview.builds[0].port}/__preview/events`, { signal: controller.signal });
+  const reader = res.body.getReader();
+  const first = new TextDecoder().decode((await reader.read()).value);
+  write("docs/projects/new.html", "<html><body>new page in a subfolder</body></html>");
+  const next = new TextDecoder().decode((await reader.read()).value);
+  assert.notEqual(next, first);
 });
