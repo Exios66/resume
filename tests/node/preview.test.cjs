@@ -47,7 +47,14 @@ test("each branch is served at /resume/ from its own commit, beside the dashboar
   assert.match(page.body, /<h1>main<\/h1>/);
   assert.equal(page.headers.get("cache-control"), "no-store");
   assert.match((await get(staging)).body, /<h1>staging<\/h1>/);
-  assert.equal((await get(main.replace("/resume/", "/"))).headers.get("location"), "/resume/");
+  const root = await get(main.replace("/resume/", "/"));
+  assert.equal(root.headers.get("location"), "/resume/");
+  // Redirects and refusals are never cached either, on the builds and on the dashboard.
+  assert.equal(root.headers.get("cache-control"), "no-store");
+  assert.equal((await fetch(main, { method: "POST" })).headers.get("cache-control"), "no-store");
+  for (const reply of [await get(`http://127.0.0.1:${preview.port}/elsewhere`), await fetch(`http://127.0.0.1:${preview.port}/`, { method: "PUT" })]) {
+    assert.equal(reply.headers.get("cache-control"), "no-store");
+  }
 
   // Missing pages get Pages' 404 page with a 404 status; nothing outside docs/ is reachable.
   const missing = await get(main + "nowhere.html");

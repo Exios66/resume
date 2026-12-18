@@ -170,6 +170,7 @@ function send(req, res, file, status, inject) {
 function serveBuild(build, host, port, inject) {
   const clients = new Set();
   const server = http.createServer((req, res) => {
+    res.setHeader('Cache-Control', 'no-store');   // every answer, redirects and errors included
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { Allow: 'GET, HEAD' }); return res.end(); }
     if (req.url === '/__preview/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
@@ -313,6 +314,7 @@ async function startPreview({ repo, requests = ['.'], host = '127.0.0.1', port =
   }
 
   const board = http.createServer(async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
     const url = new URL(req.url, 'http://x');
     if (req.method === 'POST' && url.pathname === '/refresh') {
       // A form on this dashboard posts here; refuse a page from another origin that tries to.
