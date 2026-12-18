@@ -1,0 +1,27 @@
+test_every_page_has_one_analytics_id_and_the_privacy_note (__main__.AnalyticsTests.test_every_page_has_one_analytics_id_and_the_privacy_note) ... ok
+test_every_project_page_has_the_expected_previous_and_next (__main__.ProjectPagerTests.test_every_project_page_has_the_expected_previous_and_next) ... ok
+test_every_page_is_in_the_sitemap_once (__main__.RenderingIntegrityTests.test_every_page_is_in_the_sitemap_once) ... ok
+test_no_page_has_duplicate_ids (__main__.RenderingIntegrityTests.test_no_page_has_duplicate_ids) ... ok
+test_no_rendered_page_leaks_source_paths_or_todo (__main__.RenderingIntegrityTests.test_no_rendered_page_leaks_source_paths_or_todo) ... ok
+test_reports_and_appendices_have_a_contents_list_that_resolves (__main__.ReportContentsTests.test_reports_and_appendices_have_a_contents_list_that_resolves) ... ok
+test_block_boundaries_keep_words_apart (__main__.SearchBodyTests.test_block_boundaries_keep_words_apart) ... ok
+test_label_separators_become_semicolons_in_flat_text (__main__.SearchBodyTests.test_label_separators_become_semicolons_in_flat_text) ... ok
+test_markup_is_stripped_but_escaped_tag_text_stays (__main__.SearchBodyTests.test_markup_is_stripped_but_escaped_tag_text_stays) ... ok
+test_print_only_copy_of_the_role_line_is_indexed_once (__main__.SearchBodyTests.test_print_only_copy_of_the_role_line_is_indexed_once) ... ok
+test_valueless_class_attribute_does_not_crash (__main__.SearchBodyTests.test_valueless_class_attribute_does_not_crash) ... ok
+test_search_index_covers_every_public_page_once (__main__.SearchTests.test_search_index_covers_every_public_page_once) ... ok
+test_search_page_has_a_form_status_and_results_container (__main__.SearchTests.test_search_page_has_a_form_status_and_results_container) ... ok
+test_claims_desk_confirms_status_changes_not_every_write (__main__.SourceClaimTests.test_claims_desk_confirms_status_changes_not_every_write) ... ok
+test_crypto_page_explains_the_missing_prereg_tag (__main__.SourceClaimTests.test_crypto_page_explains_the_missing_prereg_tag) ... ok
+test_mandalay_bay_cli_shares_a_save_format_not_a_wallet (__main__.SourceClaimTests.test_mandalay_bay_cli_shares_a_save_format_not_a_wallet) ... ok
+test_rvl_case_study_and_report_state_the_same_scoring_rule (__main__.SourceClaimTests.test_rvl_case_study_and_report_state_the_same_scoring_rule) ... ok
+test_rvl_check_slices_are_not_called_unseen_or_untouched_by_tuning (__main__.SourceClaimTests.test_rvl_check_slices_are_not_called_unseen_or_untouched_by_tuning) ... ok
+test_code_and_drawn_text_are_marked_untranslatable (__main__.TranslationReadinessTests.test_code_and_drawn_text_are_marked_untranslatable) ... ok
+test_every_page_declares_english (__main__.TranslationReadinessTests.test_every_page_declares_english) ... ok
+test_project_titles_are_kept_as_written (__main__.TranslationReadinessTests.test_project_titles_are_kept_as_written) ... ok
+test_stylesheet_writes_no_words (__main__.TranslationReadinessTests.test_stylesheet_writes_no_words) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 0.577s
+
+OK

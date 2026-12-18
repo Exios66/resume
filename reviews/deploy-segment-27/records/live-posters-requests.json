@@ -1,0 +1,694 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "live-posters-requests",
+ "created": "2026-12-15T10:12:24.401Z",
+ "commit": "e5d776e57c22d7f35631f694fdd20154154c9352",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1782",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "live-posters-requests",
+  "--url",
+  "https://exios66.github.io/resume/",
+  "--pages",
+  "projects/mapreduce-reloaded.html,projects/langtons-ant.html",
+  "--widths",
+  "375,1280",
+  "--themes",
+  "light,dark",
+  "--steps",
+  "/tmp/claude-0/s/948038352311/scratchpad/steps-227.json",
+  "--expect",
+  "js:[...document.querySelectorAll('figure.clip video')].filter(v => v.offsetParent).map(v => v.readyState >= 1 && !v.error) all == true",
+  "--expect",
+  "js:performance.getEntriesByType('resource').filter(e => e.responseStatus >= 400).length max == 0",
+  "--expect",
+  "failed count <= 1",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/mapreduce-reloaded.html",
+   "projects/langtons-ant.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": [
+   {
+    "action": "scroll",
+    "selector": "figure.clip"
+   },
+   {
+    "action": "wait",
+    "ms": 2000
+   }
+  ]
+ },
+ "sources": [
+  {
+   "label": "live",
+   "kind": "url",
+   "path": null,
+   "url": "https://exios66.github.io/resume/",
+   "rev": null,
+   "documents": {
+    "/resume/projects/mapreduce-reloaded.html": "b84a62b5287da4bc55ff16805f6e1cb395f4c406e51bba644da2c6f65457d00f",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=59aefdb883": "59aefdb88397c43c3f21b0cefbc390c3ecc9da1a4dfb0975adf16e503ea4b71c",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/assets/js/site.js?v=60dcf006c6": "60dcf006c6aea3300028206d7b7a4c62965b1ed3c417a6753d2db55e93749b12",
+    "/resume/projects/langtons-ant.html": "0f6aacfebf0c629ed6cb9c44c3397eeb8b96f66a8758e1db2afef9b73e3b7a26"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "https://exios66.github.io/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('figure.clip video')].filter(v => v.offsetParent).map(v => v.readyState >= 1 && !v.error)": {
+     "values": [
+      true
+     ]
+    },
+    "js:performance.getEntriesByType('resource').filter(e => e.responseStatus >= 400).length": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "https://exios66.github.io/resume/assets/media/mapreduce-status-light.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('figure.clip video')].filter(v => v.offsetParent).map(v => v.readyState >= 1 && !v.error) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e => e.responseStatus >= 400).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/langtons-ant.html",
+   "url": "https://exios66.github.io/resume/projects/langtons-ant.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('figure.clip video')].filter(v => v.offsetParent).map(v => v.readyState >= 1 && !v.error)": {
+     "values": [
+      true
+     ]
+    },
+    "js:performance.getEntriesByType('resource').filter(e => e.responseStatus >= 400).length": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "https://exios66.github.io/resume/assets/media/langtons-ant-highway.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('figure.clip video')].filter(v => v.offsetParent).map(v => v.readyState >= 1 && !v.error) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e => e.responseStatus >= 400).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "https://exios66.github.io/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('figure.clip video')].filter(v => v.offsetParent).map(v => v.readyState >= 1 && !v.error)": {
+     "values": [
+      true
+     ]
+    },
+    "js:performance.getEntriesByType('resource').filter(e => e.responseStatus >= 400).length": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "https://exios66.github.io/resume/assets/media/mapreduce-status-dark.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('figure.clip video')].filter(v => v.offsetParent).map(v => v.readyState >= 1 && !v.error) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e => e.responseStatus >= 400).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/langtons-ant.html",
+   "url": "https://exios66.github.io/resume/projects/langtons-ant.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('figure.clip video')].filter(v => v.offsetParent).map(v => v.readyState >= 1 && !v.error)": {
+     "values": [
+      true
+     ]
+    },
+    "js:performance.getEntriesByType('resource').filter(e => e.responseStatus >= 400).length": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "https://exios66.github.io/resume/assets/media/langtons-ant-highway.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('figure.clip video')].filter(v => v.offsetParent).map(v => v.readyState >= 1 && !v.error) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e => e.responseStatus >= 400).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "https://exios66.github.io/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('figure.clip video')].filter(v => v.offsetParent).map(v => v.readyState >= 1 && !v.error)": {
+     "values": [
+      true
+     ]
+    },
+    "js:performance.getEntriesByType('resource').filter(e => e.responseStatus >= 400).length": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "https://exios66.github.io/resume/assets/media/mapreduce-status-light.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('figure.clip video')].filter(v => v.offsetParent).map(v => v.readyState >= 1 && !v.error) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e => e.responseStatus >= 400).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/langtons-ant.html",
+   "url": "https://exios66.github.io/resume/projects/langtons-ant.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('figure.clip video')].filter(v => v.offsetParent).map(v => v.readyState >= 1 && !v.error)": {
+     "values": [
+      true
+     ]
+    },
+    "js:performance.getEntriesByType('resource').filter(e => e.responseStatus >= 400).length": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "https://exios66.github.io/resume/assets/media/langtons-ant-highway.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('figure.clip video')].filter(v => v.offsetParent).map(v => v.readyState >= 1 && !v.error) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e => e.responseStatus >= 400).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/mapreduce-reloaded.html",
+   "url": "https://exios66.github.io/resume/projects/mapreduce-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('figure.clip video')].filter(v => v.offsetParent).map(v => v.readyState >= 1 && !v.error)": {
+     "values": [
+      true
+     ]
+    },
+    "js:performance.getEntriesByType('resource').filter(e => e.responseStatus >= 400).length": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "https://exios66.github.io/resume/assets/media/mapreduce-status-dark.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('figure.clip video')].filter(v => v.offsetParent).map(v => v.readyState >= 1 && !v.error) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e => e.responseStatus >= 400).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/langtons-ant.html",
+   "url": "https://exios66.github.io/resume/projects/langtons-ant.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:[...document.querySelectorAll('figure.clip video')].filter(v => v.offsetParent).map(v => v.readyState >= 1 && !v.error)": {
+     "values": [
+      true
+     ]
+    },
+    "js:performance.getEntriesByType('resource').filter(e => e.responseStatus >= 400).length": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": [
+      "https://exios66.github.io/resume/assets/media/langtons-ant-highway.mp4 (net::ERR_ABORTED)"
+     ]
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:[...document.querySelectorAll('figure.clip video')].filter(v => v.offsetParent).map(v => v.readyState >= 1 && !v.error) all == true",
+     "actual": [
+      true
+     ],
+     "pass": true
+    },
+    {
+     "expect": "js:performance.getEntriesByType('resource').filter(e => e.responseStatus >= 400).length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count <= 1",
+     "actual": 1,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 8,
+  "expectations": 32,
+  "failed": 0,
+  "ok": true
+ }
+}

@@ -1,0 +1,872 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "loss-ledger-pr-case-study",
+ "created": "2026-12-17T03:02:30.667Z",
+ "commit": "d2296d075eba7f89463f87f686dc606e41ccebd1",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v2771",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "loss-ledger-pr-case-study",
+  "--pages",
+  "projects/loss-ledger.html",
+  "--widths",
+  "375,1280",
+  "--engines",
+  "chromium,firefox,webkit",
+  "--expect",
+  "overflow max <= 0",
+  "--expect",
+  "errors count == 0",
+  "--expect",
+  "count:.chart svg min >= 1",
+  "--shots"
+ ],
+ "options": {
+  "pages": [
+   "projects/loss-ledger.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium",
+   "firefox",
+   "webkit"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/loss-ledger.html": "f93b5eccb1f12fc561cf61c0b49cad5dd716695f7fb24aed793d77522ab7fbd2",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=f1e6cc16cb": "f1e6cc16cb830810057dc012d24e4e37d9846af502442c62712d340938d83171",
+    "/resume/assets/js/site.js?v=60dcf006c6": "60dcf006c6aea3300028206d7b7a4c62965b1ed3c417a6753d2db55e93749b12"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/loss-ledger.html",
+   "url": "http://127.0.0.1:46609/resume/projects/loss-ledger.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:.chart svg": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.chart svg min >= 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-case-study-after-chromium-projects_loss_ledger-375-light-01.png",
+     "sha256": "848ffe0e980a34376cac128a0f0d073e35e302f4e34c19e1a1eb39dccee30a38"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/loss-ledger.html",
+   "url": "http://127.0.0.1:46609/resume/projects/loss-ledger.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:.chart svg": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.chart svg min >= 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-case-study-after-chromium-projects_loss_ledger-375-dark-01.png",
+     "sha256": "da6d5db17452899300a941ab990619114fa83463a89a94a5e79b1729bfedc478"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/loss-ledger.html",
+   "url": "http://127.0.0.1:46609/resume/projects/loss-ledger.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:.chart svg": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.chart svg min >= 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-case-study-after-chromium-projects_loss_ledger-1280-light-01.png",
+     "sha256": "8f5ed882cdf42132a97968b6e95b3e374755c531f6376e14a69fd9fb8fb3cf5b"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/loss-ledger.html",
+   "url": "http://127.0.0.1:46609/resume/projects/loss-ledger.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:.chart svg": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.chart svg min >= 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-case-study-after-chromium-projects_loss_ledger-1280-dark-01.png",
+     "sha256": "74bb59e1d239ce1384e94672793658dd87dac2040d4dbd5ef72983be241eabe8"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/loss-ledger.html",
+   "url": "http://127.0.0.1:46609/resume/projects/loss-ledger.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:.chart svg": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.chart svg min >= 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-case-study-after-firefox-projects_loss_ledger-375-light-01.png",
+     "sha256": "a5a700a49d1266dafbf27d7ebf649f4dcc5135e2598e0ef94ff3c4fe3218ae8c"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/loss-ledger.html",
+   "url": "http://127.0.0.1:46609/resume/projects/loss-ledger.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:.chart svg": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.chart svg min >= 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-case-study-after-firefox-projects_loss_ledger-375-dark-01.png",
+     "sha256": "f71448f2d067b7b8a887a2c0450137a05e99a8dbe05545d18eb04b64aab0201a"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/loss-ledger.html",
+   "url": "http://127.0.0.1:46609/resume/projects/loss-ledger.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:.chart svg": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.chart svg min >= 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-case-study-after-firefox-projects_loss_ledger-1280-light-01.png",
+     "sha256": "2a2f36b40b531541d0403988f19c293c6c7ef75b79a7b61ddd11d5dbcc4e7dda"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/loss-ledger.html",
+   "url": "http://127.0.0.1:46609/resume/projects/loss-ledger.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:.chart svg": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.chart svg min >= 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-case-study-after-firefox-projects_loss_ledger-1280-dark-01.png",
+     "sha256": "bd04ae119f37586f18549c31d913e1d3fdc35adb36f360ab7ae996c63ec7e113"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/loss-ledger.html",
+   "url": "http://127.0.0.1:46609/resume/projects/loss-ledger.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:.chart svg": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.chart svg min >= 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-case-study-after-webkit-projects_loss_ledger-375-light-01.png",
+     "sha256": "8b6822ce53a58a3b9f51bf19396caec479a45fca4d294a8b05899a3d610d9430"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/loss-ledger.html",
+   "url": "http://127.0.0.1:46609/resume/projects/loss-ledger.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:.chart svg": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.chart svg min >= 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-case-study-after-webkit-projects_loss_ledger-375-dark-01.png",
+     "sha256": "28e47b0e9ed59009c595a5a2589b47d0a9b762120d833b5cd4f31c2d03fc9f3e"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/loss-ledger.html",
+   "url": "http://127.0.0.1:46609/resume/projects/loss-ledger.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:.chart svg": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.chart svg min >= 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-case-study-after-webkit-projects_loss_ledger-1280-light-01.png",
+     "sha256": "e225b74c9012f07e68f244997e29492cf863f784a8fce75bb493912ba862a71b"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/loss-ledger.html",
+   "url": "http://127.0.0.1:46609/resume/projects/loss-ledger.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:.chart svg": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.chart svg min >= 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-case-study-after-webkit-projects_loss_ledger-1280-dark-01.png",
+     "sha256": "661eeab637c970b79bfc519ba5ff7843091941f65f40d39b9a49c1b7a97e2244"
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "cases": 12,
+  "expectations": 36,
+  "failed": 0,
+  "ok": true
+ }
+}

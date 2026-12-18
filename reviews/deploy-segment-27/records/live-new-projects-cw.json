@@ -1,0 +1,2363 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "live-new-projects-cw",
+ "created": "2026-12-15T10:00:41.104Z",
+ "commit": "6cb6af7f1772881709c3a50d2f2e79b664fb150f",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1782",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "live-new-projects-cw",
+  "--url",
+  "https://exios66.github.io/resume/",
+  "--engines",
+  "chromium,webkit",
+  "--pages",
+  "projects/crypto-signal-research.html,projects/claims-desk-mcp.html,projects/index.html,projects/rvl-cdip-classifier.html",
+  "--widths",
+  "375,1280",
+  "--themes",
+  "light,dark",
+  "--shots",
+  "--expect",
+  "overflow max == 0",
+  "--expect",
+  "errors count == 0",
+  "--expect",
+  "failed count == 0",
+  "--expect",
+  "count:h1 max == 1"
+ ],
+ "options": {
+  "pages": [
+   "projects/crypto-signal-research.html",
+   "projects/claims-desk-mcp.html",
+   "projects/index.html",
+   "projects/rvl-cdip-classifier.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium",
+   "webkit"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "live",
+   "kind": "url",
+   "path": null,
+   "url": "https://exios66.github.io/resume/",
+   "rev": null,
+   "documents": {
+    "/resume/projects/crypto-signal-research.html": "83ab3fa375802ae8fb229d96c65828a308bc244d839610b93b1a8e0f496fc2b9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=59aefdb883": "59aefdb88397c43c3f21b0cefbc390c3ecc9da1a4dfb0975adf16e503ea4b71c",
+    "/resume/assets/js/site.js?v=60dcf006c6": "60dcf006c6aea3300028206d7b7a4c62965b1ed3c417a6753d2db55e93749b12",
+    "/resume/projects/claims-desk-mcp.html": "bf35ad340c969182d43a2a2f47666a0cce0a1e2ad5f15ded6ad63d92f21c5d0b",
+    "/resume/projects/index.html": "8603994a6a68b750de932f433552546a3360e70c5d4692ebacdd3702a87a82bb",
+    "/resume/projects/rvl-cdip-classifier.html": "779fd445d10e2593088ef17d03e35e042652fbd41f4c85e560eadc4cad598a80"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/crypto-signal-research.html",
+   "url": "https://exios66.github.io/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-chromium-projects_crypto_signal_research-375-light-01.png",
+     "sha256": "84de7bd612f3010a7cfecf38304d495628d937eb1766a227961214c579812179"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "https://exios66.github.io/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-chromium-projects_claims_desk_mcp-375-light-01.png",
+     "sha256": "85d0a98872d9ca266661e09c2cc840f1bb7d293a6da8e296f8ce8bd4f0564119"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "https://exios66.github.io/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-chromium-projects_index-375-light-01.png",
+     "sha256": "06b9a8021ee938eb172f4212cf98b928e63fb29bd6d9a0341543f618621549d7"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "https://exios66.github.io/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-chromium-projects_rvl_cdip_classifier-375-light-01.png",
+     "sha256": "5967b4106122a780a956f5db8d9823c7c787be8708e8ed5a88533cea59036660"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/crypto-signal-research.html",
+   "url": "https://exios66.github.io/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-chromium-projects_crypto_signal_research-375-dark-01.png",
+     "sha256": "d43370c9bba8536a181f5c2ba5d7bf081b93f904bb21e88577f79d06e6431140"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "https://exios66.github.io/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-chromium-projects_claims_desk_mcp-375-dark-01.png",
+     "sha256": "d49984c35c67d01743d52f48c311af0379c97ef650bd437592ce2bf707cae156"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "https://exios66.github.io/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-chromium-projects_index-375-dark-01.png",
+     "sha256": "bfe7dba80479525c26089e4fa3f701ae2b5bced43ec75d6c3288f5a9e161525b"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "https://exios66.github.io/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-chromium-projects_rvl_cdip_classifier-375-dark-01.png",
+     "sha256": "1a3a349a25784b8a9090957579929671c080b80aae8c4743b69818c32214b1e2"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/crypto-signal-research.html",
+   "url": "https://exios66.github.io/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-chromium-projects_crypto_signal_research-1280-light-01.png",
+     "sha256": "576497e8086105c9ee9ace9a840879e2875834067c586fc1ba83733401183429"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "https://exios66.github.io/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-chromium-projects_claims_desk_mcp-1280-light-01.png",
+     "sha256": "4cb092cabf45e5c1a5caa5dbd3fe53d2ca6afe845160c8e51bb328fabcbab823"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "https://exios66.github.io/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-chromium-projects_index-1280-light-01.png",
+     "sha256": "61814fe7c9516c5df22fda70e36d5b8ab4de1f394c023cf504e23a51d01fb4a6"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "https://exios66.github.io/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-chromium-projects_rvl_cdip_classifier-1280-light-01.png",
+     "sha256": "1372bae871b02ccf126a5f8866ccef6c14786320a296afe9cf1fd94db902d501"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/crypto-signal-research.html",
+   "url": "https://exios66.github.io/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-chromium-projects_crypto_signal_research-1280-dark-01.png",
+     "sha256": "4955a0671dc024e0e7b22300e70fe57c1d5098b6517fc928988ecfc340cc5d68"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "https://exios66.github.io/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-chromium-projects_claims_desk_mcp-1280-dark-01.png",
+     "sha256": "f29c1b442bcdc0388c87dc68b5eb4274c959e1a288af38afa9535044ac1dc909"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "https://exios66.github.io/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-chromium-projects_index-1280-dark-01.png",
+     "sha256": "f76274d30ceb34d80e1bf8b4943f06a42cd0e2a757b977de158db1fbe08646ee"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "https://exios66.github.io/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-chromium-projects_rvl_cdip_classifier-1280-dark-01.png",
+     "sha256": "6f5d52f8a10216630f44d6def573a3623d38bc2d9177276c9cc2ee8b33a1b845"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/crypto-signal-research.html",
+   "url": "https://exios66.github.io/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-webkit-projects_crypto_signal_research-375-light-01.png",
+     "sha256": "79778cbfe71c9968562ffa32ec37b058463b52c8851814320a157a6601327a93"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "https://exios66.github.io/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-webkit-projects_claims_desk_mcp-375-light-01.png",
+     "sha256": "1327664479da3b8c6c0c7a4fd85372f6ddc0ef45b8b6d920e5dc6cafa53f2fe0"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "https://exios66.github.io/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-webkit-projects_index-375-light-01.png",
+     "sha256": "df0586bbafe41e8816d577b52505078d14590d4fd95d2e9a06f4e748ac0529e5"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "https://exios66.github.io/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-webkit-projects_rvl_cdip_classifier-375-light-01.png",
+     "sha256": "7c622f3dcc567227d5a3b1104fad8bc7a5114bc1a454e52dae78d2f2170869e8"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/crypto-signal-research.html",
+   "url": "https://exios66.github.io/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-webkit-projects_crypto_signal_research-375-dark-01.png",
+     "sha256": "d85c2394dd0247ec8a36c2561915d226baf6f841fc87f619e7d573a011026e61"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "https://exios66.github.io/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-webkit-projects_claims_desk_mcp-375-dark-01.png",
+     "sha256": "49501b2a0540198761d84afc72f3561e91c29681103b20ddd85217b84f605408"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "https://exios66.github.io/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-webkit-projects_index-375-dark-01.png",
+     "sha256": "16bf2134d45dd7c5ac78adada034f569875ef4c50369e97aa9d3e3d1fac761ba"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "https://exios66.github.io/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-webkit-projects_rvl_cdip_classifier-375-dark-01.png",
+     "sha256": "6ddde1b1d20834930d52ea03b91fb181c40f07b44d5c65aa346fd5e17c22b02c"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/crypto-signal-research.html",
+   "url": "https://exios66.github.io/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-webkit-projects_crypto_signal_research-1280-light-01.png",
+     "sha256": "983c63041010691c6eb0ed28f9e63177752e211dc6b4a0741388832edafb8103"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "https://exios66.github.io/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-webkit-projects_claims_desk_mcp-1280-light-01.png",
+     "sha256": "7d9ab0fe13d0d0d05bfc6f723a67bbeb5a0042923b36fd006c14b7e120a04ab5"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "https://exios66.github.io/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-webkit-projects_index-1280-light-01.png",
+     "sha256": "de43bbcd6acb2507baaabe571bf73b5e8236283ecf37d32767c2060b48bd1187"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "https://exios66.github.io/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-webkit-projects_rvl_cdip_classifier-1280-light-01.png",
+     "sha256": "8960b30b754e4f6aee434f0e1f4ee078b5f71007ab0d7a2ae993260f32ab5bad"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/crypto-signal-research.html",
+   "url": "https://exios66.github.io/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-webkit-projects_crypto_signal_research-1280-dark-01.png",
+     "sha256": "1d240e853f802b0e283f8d20ee7cf2d92ced490d4e5306bff4e6778aebd416d0"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "https://exios66.github.io/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-webkit-projects_claims_desk_mcp-1280-dark-01.png",
+     "sha256": "017876591eca5d97eea204512faa121bb3581a8237afcadbb8e368df2b44774f"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "https://exios66.github.io/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-webkit-projects_index-1280-dark-01.png",
+     "sha256": "4f074bb6badc738f1ad127f6e989834f9317796afe8cb63d41c298444672954f"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "https://exios66.github.io/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/live-new-projects-cw-live-webkit-projects_rvl_cdip_classifier-1280-dark-01.png",
+     "sha256": "00d717722df8151a03ce67a994f1459ae9f84af0e5f18245dc9a92c33f5f5e99"
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "cases": 32,
+  "expectations": 128,
+  "failed": 0,
+  "ok": true
+ }
+}

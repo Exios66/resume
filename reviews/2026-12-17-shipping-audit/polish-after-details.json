@@ -1,0 +1,27 @@
+{
+ "details": {
+  "crushed table cells": 0,
+  "tables wider than screen": 0,
+  "broken images": 0,
+  "console or network errors": 0,
+  "tap targets < 24px": 0,
+  "text < 12px": 0,
+  "stacked table caption below reading width": 0,
+  "numbered research citation navigation": 0,
+  "report contents column alignment": 0,
+  "report contents touch targets < 44px": 0,
+  "SVG figures with text < 12px": 0,
+  "invisible focusable controls": 0,
+  "separator starts a line": 0,
+  "separator ends a line": 0,
+  "heading ends with a one-word line": 0,
+  "chart source and return navigation": 0,
+  "chart focus linked to full source row": 0,
+  "heading level skips": 0,
+  "screen navigation visible in print": 0,
+  "MapReduce evidence coverage": 0,
+  "search results missing destination types": 0,
+  "search type filtering": 0
+ },
+ "axeIds": {}
+}

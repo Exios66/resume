@@ -1,0 +1,1224 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "deployed-firefox-4pages",
+ "created": "2026-12-15T10:11:39.140Z",
+ "commit": "e5d776e57c22d7f35631f694fdd20154154c9352",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1782",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "deployed-firefox-4pages",
+  "--engines",
+  "firefox",
+  "--pages",
+  "projects/crypto-signal-research.html,projects/claims-desk-mcp.html,projects/index.html,projects/rvl-cdip-classifier.html",
+  "--widths",
+  "375,1280",
+  "--themes",
+  "light,dark",
+  "--shots",
+  "--expect",
+  "overflow max == 0",
+  "--expect",
+  "errors count == 0",
+  "--expect",
+  "failed count == 0",
+  "--expect",
+  "count:h1 max == 1"
+ ],
+ "options": {
+  "pages": [
+   "projects/crypto-signal-research.html",
+   "projects/claims-desk-mcp.html",
+   "projects/index.html",
+   "projects/rvl-cdip-classifier.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "firefox"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/crypto-signal-research.html": "83ab3fa375802ae8fb229d96c65828a308bc244d839610b93b1a8e0f496fc2b9",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=59aefdb883": "59aefdb88397c43c3f21b0cefbc390c3ecc9da1a4dfb0975adf16e503ea4b71c",
+    "/resume/assets/js/site.js?v=60dcf006c6": "60dcf006c6aea3300028206d7b7a4c62965b1ed3c417a6753d2db55e93749b12",
+    "/resume/projects/claims-desk-mcp.html": "bf35ad340c969182d43a2a2f47666a0cce0a1e2ad5f15ded6ad63d92f21c5d0b",
+    "/resume/projects/index.html": "8603994a6a68b750de932f433552546a3360e70c5d4692ebacdd3702a87a82bb",
+    "/resume/projects/rvl-cdip-classifier.html": "779fd445d10e2593088ef17d03e35e042652fbd41f4c85e560eadc4cad598a80"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/crypto-signal-research.html",
+   "url": "http://127.0.0.1:40515/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/deployed-firefox-4pages-after-firefox-projects_crypto_signal_research-375-light-01.png",
+     "sha256": "e382e1136ad2b6565c0f6b3107437e3c8ccab6db528f77ba325078ae1e62e303"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "http://127.0.0.1:40515/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/deployed-firefox-4pages-after-firefox-projects_claims_desk_mcp-375-light-01.png",
+     "sha256": "53dc9ec0a31344796c211fbb13ef0e979a5eaa81134cad1f663600213f595898"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:40515/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/deployed-firefox-4pages-after-firefox-projects_index-375-light-01.png",
+     "sha256": "a963bbec74e3e36e1247878180c7e243b6ed46ed68b621bba4ea46f733952d20"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:40515/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/deployed-firefox-4pages-after-firefox-projects_rvl_cdip_classifier-375-light-01.png",
+     "sha256": "8fac9f73519891b6b8a6e32a9fa0f56cc54db3df37cbd0719a66c8b6223975e0"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/crypto-signal-research.html",
+   "url": "http://127.0.0.1:40515/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/deployed-firefox-4pages-after-firefox-projects_crypto_signal_research-375-dark-01.png",
+     "sha256": "bc7f6993ea03ded9acd97817bc90bac5f1279ec307f83e94e1e94924486fd279"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "http://127.0.0.1:40515/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/deployed-firefox-4pages-after-firefox-projects_claims_desk_mcp-375-dark-01.png",
+     "sha256": "841e9e13c8403c130b46f2c8a63ac61c63c0f7a64c3c18505debc9111c1010b0"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:40515/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/deployed-firefox-4pages-after-firefox-projects_index-375-dark-01.png",
+     "sha256": "6daede01bfa76d3e5c87643be8391dcdcd4d543b535e47d92ebd26cd008f5e36"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:40515/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/deployed-firefox-4pages-after-firefox-projects_rvl_cdip_classifier-375-dark-01.png",
+     "sha256": "fcadd1117247985b37487142896f7e3ea1640222177bb3ae2480cb9e881a91aa"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/crypto-signal-research.html",
+   "url": "http://127.0.0.1:40515/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/deployed-firefox-4pages-after-firefox-projects_crypto_signal_research-1280-light-01.png",
+     "sha256": "9d64b6049b8c673ff8a6128583c75cc5f44f5c95a53caa3e23152a84e050c631"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "http://127.0.0.1:40515/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/deployed-firefox-4pages-after-firefox-projects_claims_desk_mcp-1280-light-01.png",
+     "sha256": "9815ee8942b3424e2fc89a4084ecbca7eb6160475c8f3a82b67b3b70c5d2d892"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:40515/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/deployed-firefox-4pages-after-firefox-projects_index-1280-light-01.png",
+     "sha256": "3391d4de2308ea127cacae7c72d052a49732e5d26a9ed07f7d976cafb945bfcf"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:40515/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/deployed-firefox-4pages-after-firefox-projects_rvl_cdip_classifier-1280-light-01.png",
+     "sha256": "8612f8816ea474c9e88989ffbcad1df635bc0d46fc760ec8f17b39c644447d71"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/crypto-signal-research.html",
+   "url": "http://127.0.0.1:40515/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/deployed-firefox-4pages-after-firefox-projects_crypto_signal_research-1280-dark-01.png",
+     "sha256": "39e334c3132c8d0c788346f84559c2bebb2f75aa160bd7e0c68a67ae90638a4d"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "http://127.0.0.1:40515/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/deployed-firefox-4pages-after-firefox-projects_claims_desk_mcp-1280-dark-01.png",
+     "sha256": "4179b103f3828139f17166360a58e8a6c602d5504783ddfbe3df317b3b518316"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:40515/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/deployed-firefox-4pages-after-firefox-projects_index-1280-dark-01.png",
+     "sha256": "c7bfbb5b4b69d1317b0ce64bf34fe2fc2b31425a7564da64851f37fbafb1e6fe"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:40515/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/deployed-firefox-4pages-after-firefox-projects_rvl_cdip_classifier-1280-dark-01.png",
+     "sha256": "f91f4b23f52f3c3cdbc927845b8e4509f43d3d4b9fd78b94f8e61d821a8043c8"
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "cases": 16,
+  "expectations": 64,
+  "failed": 0,
+  "ok": true
+ }
+}

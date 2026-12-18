@@ -1,0 +1,2081 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "live-new-projects",
+ "created": "2026-12-15T09:58:40.290Z",
+ "commit": "6cb6af7f1772881709c3a50d2f2e79b664fb150f",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1782",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "live-new-projects",
+  "--url",
+  "https://exios66.github.io/resume/",
+  "--engines",
+  "chromium,firefox,webkit",
+  "--pages",
+  "projects/crypto-signal-research.html,projects/claims-desk-mcp.html,projects/index.html",
+  "--widths",
+  "375,1280",
+  "--themes",
+  "light,dark",
+  "--expect",
+  "overflow max == 0",
+  "--expect",
+  "errors count == 0",
+  "--expect",
+  "failed count == 0",
+  "--expect",
+  "count:h1 max == 1"
+ ],
+ "options": {
+  "pages": [
+   "projects/crypto-signal-research.html",
+   "projects/claims-desk-mcp.html",
+   "projects/index.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium",
+   "firefox",
+   "webkit"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "live",
+   "kind": "url",
+   "path": null,
+   "url": "https://exios66.github.io/resume/",
+   "rev": null,
+   "documents": {
+    "/resume/projects/crypto-signal-research.html": "83ab3fa375802ae8fb229d96c65828a308bc244d839610b93b1a8e0f496fc2b9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=59aefdb883": "59aefdb88397c43c3f21b0cefbc390c3ecc9da1a4dfb0975adf16e503ea4b71c",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/assets/js/site.js?v=60dcf006c6": "60dcf006c6aea3300028206d7b7a4c62965b1ed3c417a6753d2db55e93749b12",
+    "/resume/projects/claims-desk-mcp.html": "bf35ad340c969182d43a2a2f47666a0cce0a1e2ad5f15ded6ad63d92f21c5d0b",
+    "/resume/projects/index.html": "8603994a6a68b750de932f433552546a3360e70c5d4692ebacdd3702a87a82bb"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/crypto-signal-research.html",
+   "url": "https://exios66.github.io/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "https://exios66.github.io/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "https://exios66.github.io/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/crypto-signal-research.html",
+   "url": "https://exios66.github.io/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "https://exios66.github.io/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "https://exios66.github.io/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/crypto-signal-research.html",
+   "url": "https://exios66.github.io/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "https://exios66.github.io/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "https://exios66.github.io/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/crypto-signal-research.html",
+   "url": "https://exios66.github.io/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "https://exios66.github.io/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "https://exios66.github.io/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/crypto-signal-research.html",
+   "url": "https://exios66.github.io/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "crash": "page.goto: SEC_ERROR_UNKNOWN_ISSUER",
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "errors count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "failed count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "pass": false,
+     "actual": "crash"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "https://exios66.github.io/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "crash": "page.goto: SEC_ERROR_UNKNOWN_ISSUER",
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "errors count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "failed count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "pass": false,
+     "actual": "crash"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "https://exios66.github.io/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "crash": "page.goto: SEC_ERROR_UNKNOWN_ISSUER",
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "errors count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "failed count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "pass": false,
+     "actual": "crash"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/crypto-signal-research.html",
+   "url": "https://exios66.github.io/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "crash": "page.goto: SEC_ERROR_UNKNOWN_ISSUER",
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "errors count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "failed count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "pass": false,
+     "actual": "crash"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "https://exios66.github.io/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "crash": "page.goto: SEC_ERROR_UNKNOWN_ISSUER",
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "errors count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "failed count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "pass": false,
+     "actual": "crash"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "https://exios66.github.io/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "crash": "page.goto: SEC_ERROR_UNKNOWN_ISSUER",
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "errors count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "failed count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "pass": false,
+     "actual": "crash"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/crypto-signal-research.html",
+   "url": "https://exios66.github.io/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "crash": "page.goto: SEC_ERROR_UNKNOWN_ISSUER",
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "errors count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "failed count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "pass": false,
+     "actual": "crash"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "https://exios66.github.io/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "crash": "page.goto: SEC_ERROR_UNKNOWN_ISSUER",
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "errors count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "failed count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "pass": false,
+     "actual": "crash"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "https://exios66.github.io/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "crash": "page.goto: SEC_ERROR_UNKNOWN_ISSUER",
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "errors count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "failed count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "pass": false,
+     "actual": "crash"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/crypto-signal-research.html",
+   "url": "https://exios66.github.io/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "crash": "page.goto: SEC_ERROR_UNKNOWN_ISSUER",
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "errors count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "failed count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "pass": false,
+     "actual": "crash"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "https://exios66.github.io/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "crash": "page.goto: SEC_ERROR_UNKNOWN_ISSUER",
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "errors count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "failed count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "pass": false,
+     "actual": "crash"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "https://exios66.github.io/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "crash": "page.goto: SEC_ERROR_UNKNOWN_ISSUER",
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "errors count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "failed count == 0",
+     "pass": false,
+     "actual": "crash"
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "pass": false,
+     "actual": "crash"
+    }
+   ]
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/crypto-signal-research.html",
+   "url": "https://exios66.github.io/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "https://exios66.github.io/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "https://exios66.github.io/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/crypto-signal-research.html",
+   "url": "https://exios66.github.io/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "https://exios66.github.io/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "https://exios66.github.io/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/crypto-signal-research.html",
+   "url": "https://exios66.github.io/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "https://exios66.github.io/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "https://exios66.github.io/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/crypto-signal-research.html",
+   "url": "https://exios66.github.io/resume/projects/crypto-signal-research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/claims-desk-mcp.html",
+   "url": "https://exios66.github.io/resume/projects/claims-desk-mcp.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "live",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "https://exios66.github.io/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "count:h1": {
+     "values": [
+      1
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "overflow max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "failed count == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:h1 max == 1",
+     "actual": 1,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 36,
+  "expectations": 144,
+  "failed": 60,
+  "ok": false
+ }
+}

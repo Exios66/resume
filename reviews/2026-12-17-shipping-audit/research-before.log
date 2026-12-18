@@ -1,0 +1,66 @@
+..F..F                                                                   [100%]
+=================================== FAILURES ===================================
+_______ test_research_coursework_keeps_body_text_prominence[light-1280] ________
+
+site = (<Browser type=<BrowserType name=chromium executable_path=/Users/morningstar/Library/Caches/ms-playwright/chromium-124...Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing> version=156.0.8078.4>, 'http://127.0.0.1:62806/docs/')
+width = 1280, theme = 'light'
+
+    @pytest.mark.parametrize("width", [375, 768, 1280])
+    @pytest.mark.parametrize("theme", ["light", "dark"])
+    def test_research_coursework_keeps_body_text_prominence(site, width, theme):
+        """Qualifications are body copy; only the project audit note is secondary."""
+        browser, base = site
+        context = browser.new_context(viewport={"width": width, "height": 900},
+                                      color_scheme=theme, reduced_motion="reduce")
+        page = context.new_page()
+        try:
+            page.goto(base + "research.html")
+            styles = page.locator(".split > p").evaluate_all("""ps => ps.map(p => {
+                const s = getComputedStyle(p);
+                return {size: s.fontSize, color: s.color};
+            })""")
+            assert len(styles) == 2
+>           assert styles[1] == styles[0], "Coursework must remain as readable as the degree paragraph"
+E           AssertionError: Coursework must remain as readable as the degree paragraph
+E           assert {'size': '14p...(66, 81, 84)'} == {'size': '17p...(16, 37, 42)'}
+E
+E             Differing items:
+E             {'size': '14px'} != {'size': '17px'}
+E             {'color': 'rgb(66, 81, 84)'} != {'color': 'rgb(16, 37, 42)'}
+E             Use -v to get more diff
+
+tests/browser/test_browser.py:71: AssertionError
+________ test_research_coursework_keeps_body_text_prominence[dark-1280] ________
+
+site = (<Browser type=<BrowserType name=chromium executable_path=/Users/morningstar/Library/Caches/ms-playwright/chromium-124...Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing> version=156.0.8078.4>, 'http://127.0.0.1:62806/docs/')
+width = 1280, theme = 'dark'
+
+    @pytest.mark.parametrize("width", [375, 768, 1280])
+    @pytest.mark.parametrize("theme", ["light", "dark"])
+    def test_research_coursework_keeps_body_text_prominence(site, width, theme):
+        """Qualifications are body copy; only the project audit note is secondary."""
+        browser, base = site
+        context = browser.new_context(viewport={"width": width, "height": 900},
+                                      color_scheme=theme, reduced_motion="reduce")
+        page = context.new_page()
+        try:
+            page.goto(base + "research.html")
+            styles = page.locator(".split > p").evaluate_all("""ps => ps.map(p => {
+                const s = getComputedStyle(p);
+                return {size: s.fontSize, color: s.color};
+            })""")
+            assert len(styles) == 2
+>           assert styles[1] == styles[0], "Coursework must remain as readable as the degree paragraph"
+E           AssertionError: Coursework must remain as readable as the degree paragraph
+E           assert {'size': '14p...3, 199, 200)'} == {'size': '17p...0, 237, 239)'}
+E
+E             Differing items:
+E             {'size': '14px'} != {'size': '17px'}
+E             {'color': 'rgb(183, 199, 200)'} != {'color': 'rgb(230, 237, 239)'}
+E             Use -v to get more diff
+
+tests/browser/test_browser.py:71: AssertionError
+=========================== short test summary info ============================
+FAILED tests/browser/test_browser.py::test_research_coursework_keeps_body_text_prominence[light-1280]
+FAILED tests/browser/test_browser.py::test_research_coursework_keeps_body_text_prominence[dark-1280]
+2 failed, 4 passed, 157 deselected in 2.09s

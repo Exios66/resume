@@ -1,0 +1,1465 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "loss-ledger-pr-home",
+ "created": "2026-12-17T03:02:49.222Z",
+ "commit": "d2296d075eba7f89463f87f686dc606e41ccebd1",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v2771",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "loss-ledger-pr-home",
+  "--pages",
+  "index.html",
+  "--widths",
+  "375,720,1280",
+  "--engines",
+  "chromium,firefox,webkit",
+  "--expect",
+  "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})() max <= 2",
+  "--expect",
+  "count:.home .cards .tag.status min >= 2",
+  "--expect",
+  "overflow max <= 0",
+  "--expect",
+  "errors count == 0",
+  "--shots",
+  "--at",
+  ".cards"
+ ],
+ "options": {
+  "pages": [
+   "index.html"
+  ],
+  "widths": [
+   375,
+   720,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium",
+   "firefox",
+   "webkit"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/index.html": "9b5327f8e1f96aacc8b1cb8c0586d0deb5f1e6cfabc883e800168eaa5d44ab1b",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=f1e6cc16cb": "f1e6cc16cb830810057dc012d24e4e37d9846af502442c62712d340938d83171",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/assets/js/site.js?v=60dcf006c6": "60dcf006c6aea3300028206d7b7a4c62965b1ed3c417a6753d2db55e93749b12"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:41293/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})()": {
+     "values": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "count:.home .cards .tag.status": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})() max <= 2",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.home .cards .tag.status min >= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-home-after-chromium-index-375-light-01.png",
+     "sha256": "82bca2e638c5c5fba7810b97becd6cd94ca489f7bce51f292bd8c6fa5da240a8"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:41293/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})()": {
+     "values": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "count:.home .cards .tag.status": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})() max <= 2",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.home .cards .tag.status min >= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-home-after-chromium-index-375-dark-01.png",
+     "sha256": "010e7c153e5130abdcaa0b84ead517ff0f9a0c34221c5d7de53df2d3b4fac5c3"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "720",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:41293/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 720,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})()": {
+     "values": [
+      0,
+      0
+     ]
+    },
+    "count:.home .cards .tag.status": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})() max <= 2",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.home .cards .tag.status min >= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-home-after-chromium-index-720-light-01.png",
+     "sha256": "786f87be7a3b75abf9883e171e20216ca14b9f201c31913fb67be085bacd43be"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "720",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:41293/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 720,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})()": {
+     "values": [
+      0,
+      0
+     ]
+    },
+    "count:.home .cards .tag.status": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})() max <= 2",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.home .cards .tag.status min >= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-home-after-chromium-index-720-dark-01.png",
+     "sha256": "bed6c355fbace47d86b7572d22e23460578dc0300aff6f43ccf40badd72672be"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:41293/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})()": {
+     "values": [
+      0,
+      0
+     ]
+    },
+    "count:.home .cards .tag.status": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})() max <= 2",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.home .cards .tag.status min >= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-home-after-chromium-index-1280-light-01.png",
+     "sha256": "994adcd1dd47cb661dd3dc4cd58b464979ddcf67879a2255bbcd02f914610b60"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:41293/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})()": {
+     "values": [
+      0,
+      0
+     ]
+    },
+    "count:.home .cards .tag.status": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})() max <= 2",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.home .cards .tag.status min >= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-home-after-chromium-index-1280-dark-01.png",
+     "sha256": "b4ff649f77418657f76aad532171000ea4917ec7f5440c00f705e1a66f0a9aea"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:41293/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})()": {
+     "values": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "count:.home .cards .tag.status": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})() max <= 2",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.home .cards .tag.status min >= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-home-after-firefox-index-375-light-01.png",
+     "sha256": "f327917defd78859faee22a0b0760427b3785c5b0837055456958322030cdbd7"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:41293/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})()": {
+     "values": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "count:.home .cards .tag.status": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})() max <= 2",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.home .cards .tag.status min >= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-home-after-firefox-index-375-dark-01.png",
+     "sha256": "98d212f6446f29315d2b7ff28a3a091c0f42b16c888218f75559dd2128eb89e4"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "720",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:41293/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 720,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})()": {
+     "values": [
+      0,
+      0
+     ]
+    },
+    "count:.home .cards .tag.status": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})() max <= 2",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.home .cards .tag.status min >= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-home-after-firefox-index-720-light-01.png",
+     "sha256": "b01035844f1862e278f3458a81c206a98faa849b8e3c1f05afe005c483da91b3"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "720",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:41293/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 720,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})()": {
+     "values": [
+      0,
+      0
+     ]
+    },
+    "count:.home .cards .tag.status": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})() max <= 2",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.home .cards .tag.status min >= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-home-after-firefox-index-720-dark-01.png",
+     "sha256": "e674d14e0b9c7cb610508d5ba16bbe477dd0a1cb17e4247dc2c5aa2db990563f"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:41293/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})()": {
+     "values": [
+      0,
+      0
+     ]
+    },
+    "count:.home .cards .tag.status": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})() max <= 2",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.home .cards .tag.status min >= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-home-after-firefox-index-1280-light-01.png",
+     "sha256": "0e4762a8e5cd48d1bf2fda1004ebd7a498895c667373e8ef1f995a3588fd4e0c"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:41293/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})()": {
+     "values": [
+      0,
+      0
+     ]
+    },
+    "count:.home .cards .tag.status": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})() max <= 2",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.home .cards .tag.status min >= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-home-after-firefox-index-1280-dark-01.png",
+     "sha256": "3d4a7912d10bdf98a49c6be6c5f6a11748f006d7fa9eb34dc6e523169543482c"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:41293/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})()": {
+     "values": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "count:.home .cards .tag.status": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})() max <= 2",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.home .cards .tag.status min >= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-home-after-webkit-index-375-light-01.png",
+     "sha256": "4edab78f343283f9b6a46c9f02ca38ec210967c4103c1227d7b735abc7759f66"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:41293/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})()": {
+     "values": [
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "count:.home .cards .tag.status": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})() max <= 2",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.home .cards .tag.status min >= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-home-after-webkit-index-375-dark-01.png",
+     "sha256": "7edb14b8ef14f7efd3ba777632be0bff0cdbd9b670930ec06ce77ade23c5ef0d"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "720",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:41293/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 720,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})()": {
+     "values": [
+      0,
+      0
+     ]
+    },
+    "count:.home .cards .tag.status": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})() max <= 2",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.home .cards .tag.status min >= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-home-after-webkit-index-720-light-01.png",
+     "sha256": "8d74a58adea0a33e51377c373c8ca5b8a233607affd7e011e06a0b689838db6f"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "720",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:41293/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 720,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})()": {
+     "values": [
+      0,
+      0
+     ]
+    },
+    "count:.home .cards .tag.status": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})() max <= 2",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.home .cards .tag.status min >= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-home-after-webkit-index-720-dark-01.png",
+     "sha256": "43f0d9ee0b870e7e95e33dbc80f86d18103a605132b2cdb0e0818f51770746aa"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "index.html",
+   "url": "http://127.0.0.1:41293/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})()": {
+     "values": [
+      0,
+      0
+     ]
+    },
+    "count:.home .cards .tag.status": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})() max <= 2",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.home .cards .tag.status min >= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-home-after-webkit-index-1280-light-01.png",
+     "sha256": "9509513248f341ab10ade0a1816d3c5bb4fb0b21599cd4fbe7e7053e120dc1e8"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "index.html",
+   "url": "http://127.0.0.1:41293/resume/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})()": {
+     "values": [
+      0,
+      0
+     ]
+    },
+    "count:.home .cards .tag.status": {
+     "values": [
+      2
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g={};for(const c of document.querySelectorAll(\".home .cards > .card\")){const r=c.getBoundingClientRect();const k=Math.round(r.top/60);(g[k]=g[k]||[]).push(r.height)}return Object.values(g).map(a=>Math.max(...a)-Math.min(...a))})() max <= 2",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "count:.home .cards .tag.status min >= 2",
+     "actual": 2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/loss-ledger-pr-home-after-webkit-index-1280-dark-01.png",
+     "sha256": "d593aee99edf814ba8d2804e4d8d3ad9cf18988c226d9aba0f74daa3799d2d9c"
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "cases": 18,
+  "expectations": 72,
+  "failed": 0,
+  "ok": true
+ }
+}

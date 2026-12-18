@@ -1,0 +1,27 @@
+METRIC excellence_gaps=7
+METRIC contrast_pages=0
+METRIC target_pages=0
+METRIC small_text_pages=0
+METRIC measure_pages=3
+METRIC sentence_pages=0
+METRIC heavy_pages=0
+METRIC slow_pages=0
+METRIC snippet_pages=4
+METRIC engine_pages=0
+METRIC contrast_items=0
+METRIC target_items=0
+METRIC small_text_items=0
+METRIC measure_items=4
+METRIC sentence_items=0
+METRIC heavy_items=0
+METRIC slow_items=0
+METRIC snippet_items=4
+METRIC engine_items=0
+METRIC excellence_s=6
+INFO measure_pages projects/mailroom-ml.html: p 43 cpl
+INFO measure_pages projects/mapreduce-reloaded.html: p 42 cpl
+INFO measure_pages projects/wave-laboratory/report.html: p 45 cpl
+INFO snippet_pages index.html: title 76 chars
+INFO snippet_pages projects/natd.html: title 65 chars
+INFO snippet_pages projects/natd/report.html: title 83 chars
+INFO snippet_pages projects/psychometric-digital-twin/report.html: title 62 chars
