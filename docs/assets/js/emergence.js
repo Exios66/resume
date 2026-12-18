@@ -69,6 +69,16 @@
   }
   var api = { studies: STUDIES, step: step, integrate: integrate, tiltPaths: tiltPaths, boundsOf: boundsOf, place: place, DEFAULT_STUDY: DEFAULT_STUDY };
   if (typeof module === "object" && module.exports) { module.exports = api; return; }
+  var scope = document.querySelector(".scope");
+  if (!scope) return;
+  scope.addEventListener("login", mount, { once: true });
+  scope.dispatchEvent(new CustomEvent("models", { detail: api }));
+  function mount() {
+    var template = document.querySelector("#studies");
+    template.replaceWith(template.content);
+    startDrawing();
+  }
+  function startDrawing() {
   var section = document.querySelector(".emergence");
   if (!section || !section.querySelector("canvas").getContext) return;
   var q = function (s) { return section.querySelector(s); };
@@ -182,7 +192,7 @@
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", schedule);
     new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     tiltOut.textContent = tilt.value + "°";
-    choose(DEFAULT_STUDY);
+    choose(Number(scope.dataset.study || DEFAULT_STUDY));
   }
   if ("IntersectionObserver" in window) {
     var observer = new IntersectionObserver(function (entries) {
@@ -191,5 +201,6 @@
     observer.observe(section);
   } else {
     start();
+  }
   }
 })();

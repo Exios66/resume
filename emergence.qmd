@@ -1,0 +1,53 @@
+---
+pagetitle: "Owlcot Terminal — Jack J. Burleson"
+description: "Log in to Jack J. Burleson’s interactive terminal, a tribute to Hermes and the Owlcot journal."
+css: assets/emergence/scope.css
+---
+
+::: {.page .home .observatory}
+
+```{=html}
+<div class="scope">
+  <div class="scope-bar"><span class="host">morningstar@unlimited</span><span>~/</span><a href="index.html">Exit ↗</a></div>
+  <div class="scope-screen">
+    <canvas aria-hidden="true"></canvas>
+    <div class="scope-copy">
+      <div class="boot"><span class="owl" aria-hidden="true">  ,_,<br> (O,O)<br> (   )<br>-"---"-</span><div><span>[ OK ]</span> <a href="https://exios66.github.io/owlcot/">Owlcot</a> · Hermes<br><span>[ OK ]</span> Terminal ready</div></div>
+      <h1>Owlcot</h1>
+      <div class="console" hidden>
+      <form>
+        <label for="command">morningstar@unlimited<span>:~$</span></label>
+        <input id="command" placeholder="login" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" aria-label="Terminal command">
+        <button aria-label="Run command">↵</button>
+      </form>
+      <output role="status">Type help for a hint.</output>
+      <div class="commands">
+        <button type="button" class="login" data-run="login" aria-describedby="tip-login">Log in →</button>
+        <button type="button" data-run="help" aria-describedby="tip-help">help</button>
+      </div>
+      <div class="hints">
+        <span id="tip-login" role="tooltip">Start a local session. No password needed.</span>
+        <span id="tip-help" role="tooltip">Show available commands.</span>
+      </div>
+      </div>
+      <noscript>Enable JavaScript to start the terminal.</noscript>
+    </div>
+    <div class="field-controls" hidden>
+      <button type="button" class="scope-exit">← Log out</button>
+      <div class="field-nav">
+        <button type="button" aria-label="Previous system">←</button>
+        <div aria-live="polite"><span></span><strong></strong></div>
+        <button type="button" aria-label="Next system">→</button>
+      </div>
+      <label>Rotate <input type="range" min="-180" max="180" value="0" aria-label="Rotate trajectory"></label>
+      <small>Each axis is scaled separately.</small>
+      <a>Explore this study ↓</a>
+    </div>
+  </div>
+</div>
+<script defer src="assets/emergence/scope.js"></script>
+```
+
+{{< include partials/emergence/_studies.qmd >}}
+
+:::

@@ -109,8 +109,8 @@ def test_every_page_layout_and_resources(site, width, theme):
             page.evaluate("document.fonts.ready")
             expect(page.locator("main")).to_have_count(1)
             expect(page.get_by_role("heading", level=1)).to_have_count(1)
-            # The 404 page is not a section of the site, so no nav item is current there.
-            expect(page.locator('.site-nav [aria-current="page"]')).to_have_count(0 if path == "404.html" else 1)
+            # Standalone pages are outside the main navigation, so no nav item is current there.
+            expect(page.locator('.site-nav [aria-current="page"]')).to_have_count(0 if path in ("404.html", "emergence.html") else 1)
             picker = page.get_by_role("button", name="Browse by category")
             if picker.is_visible():
                 picker.click()
@@ -2173,7 +2173,7 @@ def _emergence_state(page):
 
 
 @pytest.mark.parametrize("width", [375, 1280])
-def test_home_studies_in_emergence_draws_on_scroll_and_by_hand(site, width):
+def test_terminal_studies_in_emergence_draws_on_scroll_and_by_hand(site, width):
     """The closing figure swaps its still for a live drawing near the viewport, follows scroll from a quarter
     of the run to the whole, hands time to the slider, and switches between its three studies."""
     browser, base = site
@@ -2181,8 +2181,8 @@ def test_home_studies_in_emergence_draws_on_scroll_and_by_hand(site, width):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     try:
-        page.goto(base)
-        assert not _emergence_state(page)["live"], "the figure must not start before it nears the viewport"
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
         page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
         page.wait_for_function("!document.querySelector('.emergence canvas').hidden")
         # The controls appear with the canvas, so the page grows; scroll to its new end.
@@ -2225,13 +2225,13 @@ def test_home_studies_in_emergence_draws_on_scroll_and_by_hand(site, width):
         page.close()
 
 
-def test_home_studies_in_emergence_without_motion_script_or_screen(site):
-    """Reduced motion shows the whole run under manual control; without JavaScript, and on paper,
-    the still of The Eternal Return stands in for the canvas and its controls."""
+def test_terminal_studies_in_emergence_without_motion_script_or_screen(site):
+    """Reduced motion gives manual control. Print uses the still. No script leaves the terminal locked."""
     browser, base = site
     page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
     try:
-        page.goto(base)
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
         page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
         page.wait_for_function("!document.querySelector('.emergence canvas').hidden")
         page.evaluate("window.scrollTo(0, 0)")
@@ -2247,18 +2247,66 @@ def test_home_studies_in_emergence_without_motion_script_or_screen(site):
     context = browser.new_context(viewport={"width": 1280, "height": 900}, java_script_enabled=False, color_scheme="dark")
     page = context.new_page()
     try:
-        page.goto(base)
-        still = page.locator(".emergence-still img")
-        still.scroll_into_view_if_needed()
-        expect(still).to_be_visible()
-        page.wait_for_function("document.querySelector('.emergence-still img').naturalWidth > 0")
-        assert page.evaluate("document.querySelector('.emergence-still img').currentSrc").endswith("eternal-return-dark.svg")
-        for hidden in (".emergence canvas", ".emergence-controls", ".emergence-studies"):
-            expect(page.locator(hidden)).to_be_hidden()
-        expect(page.locator(".emergence-title")).to_have_text("The Eternal Return")
+        page.goto(base + "emergence.html#emergence-heading")
+        expect(page.locator(".emergence")).to_have_count(0)
+        expect(page.locator(".scope")).to_be_visible()
         page.emulate_media(media="print")
-        page.reload()
-        page.wait_for_function("document.querySelector('.emergence-still img').complete")
-        assert page.evaluate("document.querySelector('.emergence-still img').currentSrc").endswith("eternal-return-light.svg")
+        expect(page.locator(".emergence")).to_have_count(0)
     finally:
         context.close()
+
+
+@pytest.mark.parametrize("width", [320, 375, 1280])
+def test_emergence_gateway(site, width):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 850}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base)
+        expect(page.locator(".emergence")).to_have_count(0)
+        page.get_by_role("link", name="Open the Owlcot terminal").click()
+        expect(page.locator(".emergence")).to_have_count(0)
+        expect(page.locator(".scope form label")).to_have_text("morningstar@unlimited:~$")
+        command = page.locator("#command")
+        page.locator('[data-run="help"]').focus()
+        expect(page.locator("#tip-help")).to_be_visible()
+        command.fill("help")
+        command.press("Enter")
+        expect(page.locator(".scope output")).to_contain_text("Type login")
+        command.fill("lorenz")
+        command.press("Enter")
+        expect(page.locator(".scope output")).to_contain_text("Type login")
+        expect(page.locator(".emergence")).to_have_count(0)
+        command.fill("login")
+        command.press("Enter")
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        rotation = page.get_by_role("slider", name="Rotate trajectory")
+        canvas = page.locator(".scope canvas")
+        before = canvas.evaluate("c => c.toDataURL()")
+        rotation.press("ArrowRight")
+        expect(rotation).to_have_value("1")
+        assert canvas.evaluate("c => c.toDataURL()") != before
+        for name, reply in [("help", "open neuron"), ("ls", "Between bursts"),
+                            ("rotate 181", "Unknown"), ("rotate 45", "45°")]:
+            command.fill(name)
+            command.press("Enter")
+            expect(page.locator(".scope output")).to_contain_text(reply)
+        expect(rotation).to_have_value("45")
+        command.fill("open neuron")
+        command.press("Enter")
+        expect(page.locator(".emergence-title")).to_have_text("Between bursts")
+        page.locator('[data-run="math"]').click()
+        expect(page.locator(".emergence-method math")).to_be_visible()
+        rotation.press("Escape")
+        expect(page.locator(".login")).to_be_visible()
+        expect(page.locator(".emergence")).to_have_count(0)
+        page.locator(".login").click()
+        page.get_by_role("button", name="Next system").click()
+        page.get_by_role("link", name="Explore this study").click()
+        expect(page.locator(".emergence-title")).to_have_text("A fold in time")
+        expect(page.locator("#emergence-tilt")).to_be_visible()
+        assert not _emergence_state(page)["overflow"]
+        assert errors == []
+    finally:
+        page.close()

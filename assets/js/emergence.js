@@ -1,4 +1,4 @@
-// Studies in Emergence: the homepage's closing figure. Three small systems of differential equations,
+// Studies in Emergence: the terminal's observation view. Three small systems of differential equations,
 // integrated in the browser with fourth-order Runge–Kutta and drawn on a canvas as the reader scrolls.
 // The page ships a still SVG of The Eternal Return for readers without JavaScript and for print;
 // this script swaps in the live drawing only when the figure comes near the viewport.
@@ -86,6 +86,18 @@
   var api = { studies: STUDIES, step: step, integrate: integrate, tiltPaths: tiltPaths, boundsOf: boundsOf, place: place, DEFAULT_STUDY: DEFAULT_STUDY };
   if (typeof module === "object" && module.exports) { module.exports = api; return; }
 
+  var scope = document.querySelector(".scope");
+  if (!scope) return;
+  scope.addEventListener("login", mount, { once: true });
+  scope.dispatchEvent(new CustomEvent("models", { detail: api }));
+
+  function mount() {
+    var template = document.querySelector("#studies");
+    template.replaceWith(template.content);
+    startDrawing();
+  }
+
+  function startDrawing() {
   var section = document.querySelector(".emergence");
   if (!section || !section.querySelector("canvas").getContext) return;
   var q = function (s) { return section.querySelector(s); };
@@ -212,7 +224,7 @@
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", schedule);
     new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     tiltOut.textContent = tilt.value + "°";
-    choose(DEFAULT_STUDY);
+    choose(Number(scope.dataset.study || DEFAULT_STUDY));
   }
 
   // Integrate only when the figure is within a screen or so of the viewport: nothing runs for readers who never get there.
@@ -223,5 +235,6 @@
     observer.observe(section);
   } else {
     start();
+  }
   }
 })();
