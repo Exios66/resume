@@ -30,8 +30,7 @@
 .scope canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
 .scope-copy { padding: 6% 0 7% 6%; width: 46%; }
 .scope .owl { white-space: pre; line-height: 1.1; color: #ffb86c; }
-.scope h1 { margin: 42px 0; font: 450 clamp(3rem,6.4vw,5.5rem)/.97 var(--serif); color: #fffaf0; letter-spacing: -.04em; }
-.scope h1 { color: #ffcb8a; }
+.scope h1 { margin: 42px 0; font: 450 clamp(3rem,6.4vw,5.5rem)/.97 var(--serif); color: #ffcb8a; letter-spacing: -.04em; }
 .scope form { border-bottom: 1px solid #566270; }
 .scope form span { color: #8bd9fc; }
 .scope input { min-width: 0; flex: 1; font: inherit; color: white; background: transparent; border: none; height: 44px; caret-color: #ffb86c; accent-color: #ffc386; }
@@ -59,7 +58,7 @@
 .field-nav strong { display: block; font: 450 clamp(1.6rem,4vw,2.6rem)/1.2 var(--serif); }
 .field-controls label { max-width: 340px; margin: auto; }
 .field-controls a { display: inline-block; }
-.scope-screen:has(.scope-copy[hidden]) canvas { cursor: grab; touch-action: pan-y; }
+.scope-screen:has(.scope-copy[hidden]) canvas { cursor: grab; touch-action: pan-y; background-size: 100% 100%; image-rendering: pixelated; }
 @media (prefers-reduced-motion: no-preference) {
   .boot div { animation: scope-boot .65s steps(2) both; }
   @keyframes scope-boot { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
@@ -68,8 +67,6 @@
   .scope-copy { width: auto; padding: 28px 6% 105px; }
   .scope h1 { margin: 28px 0; font-size: clamp(2.65rem,12vw,4.6rem); }
   .scope-bar span:not(.host) { display: none; }
-  .scope .commands { gap: 6px; }
-  .scope .commands button { flex: 1; padding-inline: 6px; }
   .scope form { gap: 4px; }
   .scope .boot { gap: 8px; }
   .observatory .scope { font-size: .875rem; margin-inline: -10px; }
@@ -103,11 +100,6 @@
   background: repeating-linear-gradient(transparent 0 2px, #0001 2px 3px);
   box-shadow: inset 0 0 42px #0005;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .field-controls:not([hidden]) { animation: arrive 1.8s both; }
-  @keyframes arrive { 0%, 55% { opacity: 0; } 100% { opacity: 1; } }
-}
-
 .scope > .console { padding: 10px 5% 24px; border-top: 1px solid #29323e; background: #0c131c; }
 .scope .commands { gap: 8px; }
 .scope .commands button { flex: none; padding: 0 12px; }
@@ -157,3 +149,15 @@ body:has(.departure[open]) { overflow: hidden; }
 }
 .scope .departure canvas { z-index: 0; image-rendering: pixelated; }
 .scope .departure button { position: absolute; right: 16px; top: max(16px, env(safe-area-inset-top)); }
+
+@media (forced-colors: active) {
+  .scope .field-controls :is(.field-nav, label, small, a), .scope .field-controls button,
+  .scope .scope-copy, .scope .field-nav :is(strong, span) {
+    color: CanvasText;
+    background: Canvas;
+    text-shadow: none;
+  }
+  .scope .field-controls button { border: 1px solid ButtonText; }
+  .scope .field-controls a { color: LinkText; text-decoration: underline; }
+  .scope-screen::after { display: none; }
+}

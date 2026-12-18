@@ -9,7 +9,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   const field = get(".field-controls");
   const angle = get("input[type=range]");
   const command = get("#command");
-  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const calm = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
 
   let index = models.DEFAULT_STUDY;
   let frame, drag;
@@ -35,65 +35,17 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     return points;
   }
 
-  // Low-resolution sky texture. Sample the gas at several scales, then quantize
-  // brightness to a small palette. The background never changes the model data.
-  const sky = document.createElement("canvas");
-  function paintSky(w, h, random) {
-    const width = Math.round(w / 3), height = Math.round(h / 3);
-    if (sky.width === width && sky.height === height) return;
-    sky.width = width;
-    sky.height = height;
-    const g = sky.getContext("2d");
-    const grid = Float32Array.from({ length: 65536 }, random);
-    function noise(u, v) {
-      const i = Math.floor(u), j = Math.floor(v);
-      const a = u - i, b = v - j;
-      const at = (x, y) => grid[(x & 255) + 256 * (y & 255)];
-      return (1 - b) * ((1 - a) * at(i,j) + a * at(i+1,j)) +
-        b * ((1 - a) * at(i,j+1) + a * at(i+1,j+1));
-    }
-    const violet = ["#030410","#080925","#121139","#251750","#402273","#643394","#ac509f","#ed95be"];
-    const blue = ["#030410","#060c28","#101b42","#132e61","#19467a","#216999","#5cabce","#c5f4ff"];
-    for (let j = 0; j < height; j++) {
-      for (let i = 0; i < width; i++) {
-        const u = i / width, v = j / height;
-        const a = i / 50, b = j / 50;
-        const gas = .48 * noise(a,b) + .28 * noise(a*2,b*2) +
-          .15 * noise(a*5,b*5) + .09 * noise(a*11,b*11);
-        const band = Math.abs(v - .76 + .68 * u + .35 * (noise(a*.55,b*.55) - .5));
-        const halo = Math.min(1, Math.hypot((u-.5)*3, (v-.4)*2));
-        const light = (gas * 12 - 2.9 - 10 * band + random() * 1.3) * (.26 + halo);
-        const palette = u + .6 * noise(a*.43,b*.43) > .79 ? violet : blue;
-        g.fillStyle = palette[Math.min(7, Math.max(0, Math.floor(light)))];
-        g.fillRect(i,j,1,1);
-      }
-    }
-    for (let i = 0; i < width * height / 65; i++) {
-      const px = Math.floor(random()*width), py = Math.floor(random()*height);
-      g.fillStyle = ["#525487","#8088ba","#435e8f","#f5d8eb"][i%4];
-      g.fillRect(px,py,1,1);
-      if (i%61 === 0) {
-        g.fillRect(px-1,py,3,1);
-        g.fillRect(px,py-1,1,3);
-        g.fillStyle = "white";
-        g.fillRect(px,py,1,1);
-      }
-    }
-    // An oblique ring passes behind the far hemisphere and in front of the near one.
-    const r = Math.max(6, Math.floor(Math.min(width,height) * .053));
-    const cx = Math.floor(width*.83), cy = Math.floor(height*.19);
-    for (let y = -2*r; y <= 2*r; y++) for (let x = -3*r; x <= 3*r; x++) {
-      const d = Math.hypot(x,y) / r, row = .4*x + y;
-      const ring = Math.hypot(x-.4*y, row*4.8) / r;
-      if (ring > 1.62 && ring < 2.45 && (d > 1 || row > 0)) {
-        g.fillStyle = ring < 1.85 ? "#f7b581" : ring < 2.12 ? "#683167" : "#bd6690";
-      } else if (d <= 1) {
-        const light = Math.sqrt(1 - d*d)*.55 - (x+y)*.48/r + .1*Math.cos(row);
-        g.fillStyle = ["#140d31","#38194e","#6d2f68","#b55277","#fa936f","#ffe2a3"][Math.max(0,Math.min(5,Math.floor(light*5)))];
-      } else continue;
-      g.fillRect(cx+x,cy+y,1,1);
-    }
+  const sky = new Image();
+  const layer = document.createElement("canvas");
+  const ink = layer.getContext("2d");
+  function loadSky() {
+    const aspect = innerWidth < innerHeight ? "tall" : "wide";
+    if (sky.dataset.aspect === aspect) return;
+    sky.dataset.aspect = aspect;
+    sky.src = "assets/emergence/sky-" + aspect + ".webp";
   }
+  sky.onload = () => { canvas.style.backgroundImage = "url(" + sky.src + ")"; };
+  window.addEventListener("resize", () => { if (sky.src) loadSky(); });
 
   let phase = 0, paused = false, visible = true;
   const motion = get(".motion");
@@ -156,53 +108,75 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       return;
     }
     ctx.globalAlpha = 1;
-    paintSky(w, h, random);
-    ctx.imageSmoothingEnabled = false;
-    ctx.drawImage(sky, 0, 0, w, h);
-    ctx.globalCompositeOperation = "lighter";
-    if (progress < 1) {
-      for (let n = 0; n < 950; n++) {
-        const theta = random() * 2 * Math.PI;
-        const distance = (random() ** 2 + .01) * Math.max(w, h) * progress;
-        const dx = Math.cos(theta) * distance, dy = Math.sin(theta) * distance;
-        ctx.strokeStyle = n % 4 ? "#91edff" : "#ffd498";
-        ctx.globalAlpha = Math.sin(progress * Math.PI) * random();
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.moveTo(x + dx, y + dy);
-        ctx.lineTo(x + dx * 1.25, y + dy * 1.25);
-        ctx.stroke();
-      }
+    // Leave the projected orbit in a persistent layer. The only moving marks
+    // after the reveal are the leading samples and their short fading wakes.
+    const projection = [w,h,ratio,index,angle.value,size].join("/");
+    if (projection !== layer.key || progress < layer.progress) {
+      layer.key = projection;
+      layer.width = canvas.width;
+      layer.height = canvas.height;
+      ink.setTransform(ratio,0,0,ratio,0,0);
+      ink.lineJoin = "round";
+      ink.globalCompositeOperation = "lighter";
+      const yaw = Number(angle.value) * Math.PI / 180;
+      const cos = Math.cos(yaw), sin = Math.sin(yaw);
+      layer.paths = portrait(index).map(path => path.map(([a,b,c]) => {
+        const depth = a*sin+c*cos;
+        const scale = size * (1 + depth*.17);
+        return [x+(a*cos-c*sin)*scale, y-(b*.88+depth*.14)*scale];
+      }));
+      layer.progress = 0;
     }
-    const yaw = .55 * Math.sin(phase * .32) + Number(angle.value) * Math.PI / 180 + (1 - progress) * 1.4;
-    const cos = Math.cos(yaw), sin = Math.sin(yaw);
-    portrait(index).forEach((path, k) => {
-      const color = k ? "#ffa967" : "#5bdeff";
-      ctx.fillStyle = ctx.strokeStyle = color;
-      ctx.beginPath();
-      const stride = Math.max(1, Math.floor(path.length / 4500));
-      for (let n = 0; n < path.length; n += stride) {
-        const [a, b, c] = path[n];
-        const depth = a * sin + c * cos;
-        const scale = size * (1 + depth * .17) * (.04 + .96 * (1 - (1-progress) ** 2));
-        const px = x + (a * cos - c * sin) * scale;
-        const py = y - (b * .88 + depth * .14) * scale;
-        ctx.lineTo(px, py);
-        const pulse = (n / path.length * 12 - phase * .6 + 100) % 1;
-        if (pulse < .044) {
-          ctx.globalAlpha = 1 - pulse / .044;
-          ctx.fillRect(px-1,py-1,3,3);
+    const colours = ["#66edff","#ffae70"];
+    layer.paths.forEach((path,k) => {
+      const from = Math.floor(layer.progress * (path.length-1));
+      const end = Math.floor(progress * (path.length-1));
+      if (end <= from) return;
+      ink.strokeStyle = colours[k];
+      ink.beginPath();
+      ink.moveTo(...path[from]);
+      for (let n=from+1;n<=end;n++) ink.lineTo(...path[n]);
+      ink.globalAlpha = .38;
+      ink.lineWidth = .85;
+      ink.stroke();
+      ink.globalAlpha = .035;
+      ink.lineWidth = 4;
+      ink.stroke();
+    });
+    layer.progress = progress;
+    ctx.drawImage(layer,0,0,w,h);
+    ctx.globalCompositeOperation = "lighter";
+    layer.paths.forEach((path,k) => {
+      const colour = colours[k];
+      const count = path.length-1;
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = 1.65;
+      ctx.lineCap = "round";
+      // Trace forward in model time. Never join the last sample to the first.
+      const lights = progress < 1 ? 1 : 4;
+      for (let j=0;j<lights;j++) {
+        const pos = (progress < 1 ? progress : (phase/48+j/lights)%1) * count;
+        const end = Math.floor(pos);
+        const a = path[end], b = path[Math.min(end+1,count)];
+        const px = a[0]+(b[0]-a[0])*(pos-end);
+        const py = a[1]+(b[1]-a[1])*(pos-end);
+        for (let n=0;n<12;n++) {
+          const hi = end-n*5;
+          if (hi<=0) break;
+          ctx.globalAlpha = (1-n/12)**2 * .8;
+          ctx.beginPath();
+          if (!n) ctx.moveTo(px,py);
+          for (let z=hi;z>=Math.max(0,hi-5);z--) ctx.lineTo(...path[z]);
+          ctx.stroke();
         }
-        if (n % 2 === 0) {
-          ctx.globalAlpha = .13 + random() * .34;
-          const spread = 1 + random() ** 4 * size * (.055 + (1 - progress) * .48);
-          ctx.fillRect(px + (random() - .5) * spread, py + (random() - .5) * spread, 1.25, 1.25);
-        }
-      }
-      for (const [width, opacity] of [[6, .035], [1, .48]]) {
-        ctx.globalAlpha = opacity;
-        ctx.lineWidth = width;
-        ctx.stroke();
+        const glow = ctx.createRadialGradient(px,py,0,px,py,13);
+        glow.addColorStop(0,"#fff");
+        glow.addColorStop(.16,colour);
+        glow.addColorStop(.4,colour+"50");
+        glow.addColorStop(1,colour+"00");
+        ctx.globalAlpha = .9;
+        ctx.fillStyle = glow;
+        ctx.fillRect(px-13,py-13,26,26);
       }
     });
     ctx.globalAlpha = 1;
@@ -213,13 +187,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   function tick(now) {
     frame = 0;
     const moving = !field.hidden && !calm.matches && !paused && visible;
-    if (moving && last && now - last < 1000 / 30) {
-      frame = requestAnimationFrame(tick);
-      return;
-    }
-    if (moving) phase += Math.min(64, now - last) / 1000;
+    const progress = moving && duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1;
+    if (moving && progress === 1) phase += Math.min(48, now - last) / 1000;
     last = now;
-    draw(moving && duration ? Math.min(1, Math.max(0, (now - start) / duration)) : 1);
+    draw(progress);
     if (moving) frame = requestAnimationFrame(tick);
   }
 
@@ -258,7 +229,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     phase = 0;
     last = 0;
     start = performance.now();
-    duration = entering ? 1850 : 750;
+    duration = entering ? 3700 : 2400;
     render();
   }
 
@@ -310,6 +281,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   // The screen is the camera's destination. No study is mounted during the boot.
   function login() {
     if (copy.hidden || get("dialog")) return;
+    loadSky();
     if (calm.matches) return enter();
     const dialog = document.createElement("dialog");
     dialog.className = "departure";
@@ -394,7 +366,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       rect(-134,-96,268,192,"#1c171c");
       g.save();
       g.beginPath();
-      g.roundRect(-129,-91,258,182,22);
+      if (g.roundRect) g.roundRect(-129,-91,258,182,22);
+      else g.rect(-129,-91,258,182);
       g.clip();
       shade(-130,-92,260,184,"#060c13","#12252b");
       // Fade the log while its progress bar separates into the pixels of the sky.
@@ -407,9 +380,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         const count = Math.min(24, Math.floor((t-.86)*23));
         for (let n=0;n<24;n++) rect(-111+n*8,-6,7,8,"#2b4350");
         label(Math.floor(count/24*100)+"%",85,2,9,"#d6f675");
-        if (t > 1.95) {
+        if (t > 1.95 && sky.naturalWidth) {
           // Match the projection of the final frame to the viewport, including portrait screens.
-          paintSky(width,height,rand);
           g.globalAlpha = smooth((t-2.26)/1.48);
           g.imageSmoothingEnabled = false;
           const end = Math.max(w/233,h/157);

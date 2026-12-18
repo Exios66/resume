@@ -2318,13 +2318,15 @@ def test_observation_motion_and_pause(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="no-preference")
     try:
+        # Older embedded browsers can draw a square CRT but lack roundRect.
+        page.add_init_script("delete CanvasRenderingContext2D.prototype.roundRect")
         page.goto(base + "emergence.html")
         page.locator(".login").click()
         canvas = page.locator(".scope canvas")
         expect(page.locator(".departure")).to_be_visible()
         expect(page.locator(".emergence")).to_have_count(0)
         expect(page.locator(".departure")).to_have_count(0, timeout=10000)
-        page.wait_for_timeout(2100)
+        page.wait_for_timeout(3900)
         assert canvas.bounding_box()["height"] >= 812
         initial = canvas.evaluate("c => c.toDataURL()")
         page.wait_for_function("initial => document.querySelector('.scope canvas').toDataURL() !== initial", arg=initial)
@@ -2336,5 +2338,20 @@ def test_observation_motion_and_pause(site):
         page.wait_for_function("stopped => document.querySelector('.scope canvas').toDataURL() !== stopped", arg=stopped)
         page.emulate_media(reduced_motion="reduce")
         expect(page.locator(".motion")).to_be_hidden()
+    finally:
+        page.close()
+
+
+def test_terminal_forced_colors(site):
+    browser, base = site
+    page = browser.new_page(forced_colors="active", reduced_motion="no-preference")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        expect(page.locator(".departure")).to_have_count(0)
+        expect(page.locator(".field-nav")).to_be_visible()
+        expect(page.locator(".motion")).to_be_hidden()
+        assert page.locator(".field-nav").evaluate(
+            "el => getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)'")
     finally:
         page.close()

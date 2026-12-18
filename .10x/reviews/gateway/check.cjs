@@ -33,8 +33,8 @@ async function check(engine) {
         await shot("portal");
         await page.waitForSelector(".departure", {state:"detached"});
         await page.waitForTimeout(720);
-        await shot("warp");
-        await page.waitForTimeout(1280);
+        await shot("trace");
+        await page.waitForTimeout(3200);
         await shot("lorenz");
         await page.click('[data-run="help"]');
         await page.locator('[data-run="neuron"]').focus();
