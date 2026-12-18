@@ -2104,7 +2104,7 @@ def test_phone_project_categories_do_not_shift_the_cards(site, width):
         context.close()
 
 
-@pytest.mark.parametrize("width", [768, 900, 980, 1280])
+@pytest.mark.parametrize("width", [721, 768, 900, 986, 990, 998, 1280])
 def test_cards_alone_on_a_row_put_the_cover_beside_the_text(site, width):
     """A lone card, or the last of three while the grid has two columns, spans its row with the cover at the side."""
     browser, base = site
