@@ -1497,14 +1497,18 @@ a:hover,
 
 /* ---------- Home ----------
    The page runs the full frame; prose keeps a reading measure. The hero is the name,
-   what I do and how to reach me, left-aligned, with nothing competing beside it. */
+   what I do and how to reach me, left-aligned, with nothing competing beside it. On wide
+   screens the name is set to the width of the frame, and the contact details take the
+   column beside the lede instead of trailing under the actions. */
 .home > p, .home > .more, .rail > p { max-width: 40rem; }
 .home h2 { margin-top: 88px; }
-.home .hero { display: grid; grid-template-columns: minmax(0, 1fr); padding: 32px 0 0; text-align: start; }
+.home .hero { display: grid; grid-template-columns: minmax(0, 1fr); padding: 32px 0 0; text-align: start; container-type: inline-size; }
 .home .hero > * { min-width: 0; }
+/* The name is set to the width of the column at every size: about 6.15 em of Newsreader at this
+   tracking, so 16cqi leaves a hair of slack. A wider fallback font wraps (balanced), never overflows. */
 .home .hero .name {
-  font: 400 clamp(3rem, 1.6rem + 6vw, 6.25rem)/.95 var(--serif); font-optical-sizing: auto;
-  letter-spacing: -.035em; text-transform: none; text-wrap: balance;
+  font: 400 clamp(3rem, 1.6rem + 6vw, 6.25rem)/.92 var(--serif); font-size: 16cqi; font-optical-sizing: auto;
+  letter-spacing: -.045em; text-transform: none; text-wrap: balance;
 }
 .home .role { margin-top: 22px; font-size: 1.05rem; letter-spacing: 0; text-transform: none; }
 .home .hero .actions { justify-content: flex-start; margin-top: 30px; }
@@ -1513,7 +1517,17 @@ a:hover,
 .home a.chip:is(:hover, :focus-visible) { background: none; box-shadow: none; text-decoration: underline; }
 /* Phones stack the contact details as a list; every row is 44px, so links are thumb-sized and the rhythm is even. */
 @media (max-width: 560px) { .home .contact { gap: 0; } .home .chip { min-height: 44px; } }
-@media (min-width: 960px) { .home .hero { padding-top: 56px; } }
+@media (min-width: 960px) {
+  .home .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 16rem); column-gap: 72px; padding-top: 56px; }
+  .home .hero .name { grid-column: 1 / -1; line-height: .88; }
+  .home .hero > p:has(.role) { grid-column: 1; grid-row: 2; }
+  .home .role { margin-top: 36px; }
+  .home .hero .lede { grid-column: 1; grid-row: 3; }
+  .home .hero .actions { grid-column: 1; grid-row: 4; }
+  /* Flush right, so the column ends where the name does. */
+  .home .contact { grid-column: 2; grid-row: 2 / span 3; align-self: start; flex-direction: column; align-items: flex-end; margin-top: 36px; }
+  .home .contact .chip { padding-inline: 0; }
+}
 
 /* ---------- Routing gate (Mailroom-ML report) ----------
    One dot per test document: filled took the fast path, hollow went to the LLM, and the
@@ -1629,5 +1643,4 @@ span[translate="no"] { display: contents; }
   .split { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
   .split > * { margin-top: 0; }
   .split > p + p { padding-left: 28px; border-left: 1px solid var(--rule); }
-  .split-note > p + p { color: var(--muted); font-size: .875rem; }
 }

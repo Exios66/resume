@@ -43,6 +43,11 @@ elif name in ('python','python3'):
  elif args[:3]==['-m','pip','check']:sys.exit(0 if (state/'dependencies').exists() else 1)
  elif args[:3]==['-m','playwright','install']:
   for engine in args[3:]:(state/('python-'+engine)).touch()
+ elif args[:1]==['-c'] and args[1].startswith('import '):
+  # The import check: a module named in SETUP_TEST_IMPORT_FAIL is missing although pip check passed.
+  missing=os.environ.get('SETUP_TEST_IMPORT_FAIL')
+  if missing and missing in re.split(r'[ ,]+',args[1]):print('ModuleNotFoundError: '+missing,file=sys.stderr);sys.exit(1)
+  sys.exit(0 if (state/'dependencies').exists() else 1)
  elif 'importlib.metadata' in ' '.join(args):print('1.64.1')
  elif 'sync_playwright' in ' '.join(args):
   engines=re.findall(r'p\.(chromium|firefox|webkit)', ' '.join(args))
@@ -135,6 +140,18 @@ def test_pip_failure_stops_before_readiness(setup_tree):
     env['SETUP_TEST_PIP_FAIL'] = '1'
     result = run_setup(root, env)
     assert result.returncode != 0
+    assert 'All tools present.' not in result.stdout
+    assert not (root / '.autoresearch-tools/env.sh').exists()
+
+
+@pytest.mark.parametrize('module', ['pytest', 'xdist', 'playwright', 'pypdf'])
+def test_missing_test_module_stops_before_readiness(setup_tree, module):
+    """pip check can pass while a pinned module still fails to import; setup must stop there."""
+    root, env = setup_tree
+    env['SETUP_TEST_IMPORT_FAIL'] = module
+    result = run_setup(root, env)
+    assert result.returncode != 0
+    assert 'ModuleNotFoundError: ' + module in result.stderr
     assert 'All tools present.' not in result.stdout
     assert not (root / '.autoresearch-tools/env.sh').exists()
 

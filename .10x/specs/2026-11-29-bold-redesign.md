@@ -62,3 +62,13 @@ not upper-cased. The résumé keeps its document conventions on screen and in pr
 - A data chart in the hero: tried, then moved to the Mailroom-ML report (see above).
 - A diamond before every heading and a gradient bar over a paper card: decoration with no information.
 - Hover sheens, pointer glows and gradient borders on every card: SaaS-kit tells.
+
+## 2026-12-18: the name set to the frame
+
+The owner asked again for a bold, distinctive UI that fits the site. A calibration plot beside the
+name was considered and dropped: it repeats the rejected hero chart. Instead the bold thing stays the
+type, pushed further. The name is sized to the width of its column at every width (`16cqi`, Newsreader
+at -.045em, one line from 320 to 1280 px in Chromium, Firefox and WebKit; a wider fallback font wraps
+rather than overflowing). From 960 px the contact details move into a flush-right column beside the
+lede, ending where the name ends, and the actions stay under the lede. No new colour, motion or
+picture. Evidence: `.10x/reviews/home-hero-type/`.

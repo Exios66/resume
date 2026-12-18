@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Draw the project cover motifs in partials/covers/.
 
-Run from the repository root: python3 scripts/build/make-covers.py
+Run from the repository root: python3 scripts/build/make-covers.py [output folder]
+(default partials/covers/; tests write to a temporary folder and compare)
 Each motif pictures a project's subject. None of them plots data. They draw with shared classes
 (cv-*) that styles.css colours from the theme, so they carry no colours and no ids.
 
@@ -19,6 +20,7 @@ something only that project has (check the idea against the project's own case s
 import math
 import pathlib
 import random
+import sys
 
 W, H = 320, 120
 OUT = pathlib.Path(__file__).resolve().parent.parent.parent / "partials" / "covers"
@@ -627,9 +629,10 @@ MOTIFS = {
 }
 
 if __name__ == "__main__":
-    OUT.mkdir(parents=True, exist_ok=True)
+    out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else OUT
+    out.mkdir(parents=True, exist_ok=True)
     for slug, draw in MOTIFS.items():
         body = draw()
-        (OUT / f"{slug}.svg").write_text(
+        (out / f"{slug}.svg").write_text(
             f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice" focusable="false">{body}</svg>\n')
         print(f"{slug}.svg {len(body)} bytes")
