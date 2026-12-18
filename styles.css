@@ -1723,7 +1723,7 @@ span[translate="no"] { display: contents; }
   border-radius: 24px; border: 1px solid #91aaa9; cursor: pointer; font-weight: 600;
 }
 .forecast input:checked + label { background: #83efcf; color: #09282e; border-color: transparent; }
-.forecast input:focus-visible + label { outline: 3px solid currentColor; outline-offset: 4px; outline-color: white; }
+.forecast input:focus-visible + label, .forecast a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 .coverage { margin-top: 24px; font-variant-numeric: tabular-nums; }
 .coverage strong { font: 450 3rem/1 var(--serif); margin-right: 6px; vertical-align: middle; }
 .coverage svg { display: block; width: 100%; margin-top: 14px; }
@@ -1748,6 +1748,8 @@ span[translate="no"] { display: contents; }
   .coverage svg { forced-color-adjust: none; background: #09282e; }
 }
 @media print {
+  /* Paper has no dark panel behind the forecast, so its text takes the page's ink. */
   .forecast { background: none; padding: 0; }
+  .forecast, .home .forecast h2, .forecast p, .forecast .field-label, .forecast a, .forecast a:hover, .coverage strong { color: #111; }
   .forecast label, .forecast legend, .coverage svg, .field-key { display: none; }
 }

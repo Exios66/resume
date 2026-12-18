@@ -32,7 +32,7 @@ I build data pipelines and machine learning systems. My research starts with a q
   <div class="forecast">
     <div class="field-label">Loss Ledger / Insurance</div>
     <h2>How often did the prediction hold?</h2>
-    <p>I compared nine years of actual payouts with forecast ranges for 332 insurance books. Pick a range to see how often it held.</p>
+    <p>I compared nine years of actual payouts with forecast ranges for 332 insurance books, each one insurer group in one line of business. Pick a range to see how often it held.</p>
     <fieldset>
       <legend>Prediction interval</legend>
       <input id="wide" type="radio" name="interval" checked><label for="wide">95%</label>
@@ -58,9 +58,9 @@ I build data pipelines and machine learning systems. My research starts with a q
     <div class="field-label">Research by discipline</div>
     <a href="projects/neuron-atlas.html"><span>Data visualization &amp; ML</span>How do you steer a language model?</a>
     <a href="projects/digital-mailroom.html"><span>Data engineering</span>Which documents need a larger model?</a>
-    <a href="research.html#cognitive-neuroscience-lab-uwparkside"><span>Computational neuroscience</span>What can EEG reveal about mental workload?</a>
+    <a href="research.html#cognitive-neuroscience-lab-uwparkside"><span>Computational neuroscience</span>What can brain signals (EEG) reveal about mental workload?</a>
     <a href="projects/psychometric-digital-twin.html"><span>Behavioral modeling</span>Can AI predict how people answer a survey?</a>
-    <a href="research.html#alignment-gym"><span>AI governance &amp; safety</span>Would an AI assistant pressure its users to stay online?</a>
+    <a href="research.html#alignment-gym"><span>AI governance &amp; safety</span>Facing replacement, would an AI assistant use private facts as leverage?</a>
   </nav>
 </div>
 ```

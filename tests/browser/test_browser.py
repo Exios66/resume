@@ -2109,3 +2109,33 @@ def test_home_prediction_intervals(site, width):
         expect(page).to_have_url(base + "projects/loss-ledger.html")
     finally:
         context.close()
+
+
+def test_home_forecast_focus_and_print_stay_legible(site):
+    """The forecast panel is dark on screen: its link focus ring must be light, and on paper,
+    where the panel loses its background, every line of its text must print dark."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    try:
+        page.goto(base + "index.html")
+        link = page.locator(".forecast a")
+        link.focus()
+        page.keyboard.press("Shift+Tab")
+        page.keyboard.press("Tab")
+        assert link.evaluate("a => a.matches(':focus-visible')")
+        assert link.evaluate("a => getComputedStyle(a).outlineColor") == "rgb(255, 255, 255)"
+        page.emulate_media(media="print")
+        colours = page.evaluate("""() => [...document.querySelectorAll(
+            '.forecast h2, .forecast p, .forecast .field-label, .forecast a, .coverage strong')]
+            .filter(e => e.getClientRects().length).map(e => getComputedStyle(e).color)""")
+        assert len(colours) >= 5
+        assert set(colours) == {"rgb(17, 17, 17)"}, colours
+    finally:
+        page.close()
+
+
+def test_home_research_questions_match_their_destinations():
+    """Each homepage research question must describe the study it links to."""
+    html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    assert 'href="research.html#alignment-gym"><span>AI governance &amp; safety</span>Facing replacement' in html
+    assert "stay online" not in html
