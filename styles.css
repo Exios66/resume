@@ -1699,3 +1699,57 @@ span[translate="no"] { display: contents; }
   .card.has-cover p:has(.tag) { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
   .card.has-cover .tag { margin: 0; padding-inline: 8px; }
 }
+/* Home prediction explorer and topic links */
+.fieldwork {
+  display: grid; gap: 36px; margin-top: 48px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.field-label, .field-index span, .forecast legend, .field-key {
+  font: 550 .9rem/1.5 var(--sans);
+}
+.field-label { letter-spacing: .09em; text-transform: uppercase; }
+.forecast {
+  background: radial-gradient(ellipse at top right, #12464b, transparent 65%), #09282e;
+  color: #fff; padding: clamp(22px, 4vw, 46px); border-radius: 24px;
+}
+.forecast .field-label, .forecast a, .forecast a:hover, .coverage strong { color: #83efcf; }
+.home .forecast h2 { color: inherit; margin: 24px 0 14px; font: 450 clamp(2rem, 3.6vw, 3rem)/1.04 var(--serif); text-wrap: balance; }
+.forecast p { margin: 0; color: #e0eeed; }
+.forecast fieldset { border: 0; margin: 24px 0 12px; padding: 0; min-width: 0; }
+.forecast legend { padding: 0; margin-bottom: 8px; }
+.forecast input { position: absolute; opacity: 0; width: 76px; height: 44px; margin: 0; cursor: pointer; }
+.forecast label {
+  display: inline-grid; place-items: center; min-height: 44px; width: 76px;
+  border-radius: 24px; border: 1px solid #91aaa9; cursor: pointer; font-weight: 600;
+}
+.forecast input:checked + label { background: #83efcf; color: #09282e; border-color: transparent; }
+.forecast input:focus-visible + label, .forecast a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+.coverage { margin-top: 24px; font-variant-numeric: tabular-nums; }
+.coverage strong { font: 450 3rem/1 var(--serif); margin-right: 6px; vertical-align: middle; }
+.coverage svg { display: block; width: 100%; margin-top: 14px; }
+#wide:checked ~ .coverage .narrow-readout, #narrow:checked ~ .coverage .wide-readout { display: none; }
+.field-key { color: #c4d9d9; font-weight: 400; }
+.forecast a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; }
+.field-index { display: grid; align-content: space-between; }
+.field-index .field-label { color: var(--muted); padding-bottom: 16px; }
+.field-index a {
+  display: block; position: relative; padding: 22px 32px 22px 0; border-top: 1px solid var(--rule);
+  text-decoration: none; font: 450 clamp(1.45rem, 2.2vw, 1.9rem)/1.14 var(--serif); color: var(--ink);
+}
+.field-index span { display: block; color: var(--accent); margin-bottom: 8px; }
+.field-index a::after { content: '↗'; position: absolute; right: 2px; top: 22px; font: 1.25rem var(--sans); }
+.field-index a:is(:hover,:focus-visible) { color: var(--accent); text-decoration: underline; }
+@media (min-width: 880px) {
+  .fieldwork { grid-template-columns: 1.1fr 1fr; gap: 6%; margin-top: 64px; }
+  .field-index { padding-top: 16px; }
+}
+@media (forced-colors: active) {
+  .forecast input:checked + label { border: 4px double Highlight; }
+  .coverage svg { forced-color-adjust: none; background: #09282e; }
+}
+@media print {
+  /* Paper has no dark panel behind the forecast, so its text takes the page's ink. */
+  .forecast { background: none; padding: 0; }
+  .forecast, .home .forecast h2, .forecast p, .forecast .field-label, .forecast a, .forecast a:hover, .coverage strong { color: #111; }
+  .forecast label, .forecast legend, .coverage svg, .field-key { display: none; }
+}

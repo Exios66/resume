@@ -2082,3 +2082,83 @@ def test_home_contact_links_print_their_addresses(site):
                                    use_inner_text=True)
     finally:
         page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_home_prediction_intervals(site, width):
+    """The Loss Ledger graphic uses one dot per percentage point, with no JS dependency."""
+    browser, base = site
+    context = browser.new_context(viewport={"width": width, "height": 900}, java_script_enabled=False)
+    page = context.new_page()
+    try:
+        page.goto(base + "index.html")
+        panel = page.locator(".forecast")
+        wide = panel.get_by_role("radio", name="95%")
+        narrow = panel.get_by_role("radio", name="50%")
+        expect(wide).to_be_checked()
+        expect(panel.locator(".coverage")).to_have_text(re.compile("76% inside the 95% interval"), use_inner_text=True)
+        # One dot per percentage point: the 20-unit dot pattern makes 100 cells, and the shown
+        # readout path fills as many cells as its percentage (only the shown path is measurable).
+        cells = """p => {
+            const svg = p.querySelector('.coverage svg'), size = +svg.querySelector('#hits').getAttribute('width');
+            const [, , w, h] = svg.getAttribute('viewBox').split(' ').map(Number);
+            const shown = [...svg.querySelectorAll('path')].filter(e => getComputedStyle(e).display !== 'none');
+            let n = 0;
+            for (let y = size / 2; y < h; y += size) for (let x = size / 2; x < w; x += size)
+                n += shown[0].isPointInFill(new DOMPoint(x, y));
+            return [(w / size) * (h / size), shown.length, n];
+        }"""
+        assert panel.evaluate(cells) == [100, 1, 76]
+        narrow.click()
+        expect(narrow).to_be_checked()
+        expect(panel.locator(".coverage")).to_have_text(re.compile("31% inside the 50% interval"), use_inner_text=True)
+        expect(panel.locator("path.narrow-readout")).to_be_visible()
+        expect(panel.locator("path.wide-readout")).to_be_hidden()
+        assert panel.evaluate(cells) == [100, 1, 31]
+        narrow.press("ArrowLeft")
+        expect(wide).to_be_checked()
+        expect(panel.locator("path.wide-readout")).to_be_visible()
+        panel.get_by_role("link").click()
+        expect(page).to_have_url(base + "projects/loss-ledger.html")
+    finally:
+        context.close()
+
+
+def test_home_forecast_focus_and_print_stay_legible(site):
+    """The forecast panel is dark on screen: its link focus ring must be light, and on paper,
+    where the panel loses its background, every line of its text must print dark."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    try:
+        page.goto(base + "index.html")
+        link = page.locator(".forecast a")
+        link.focus()
+        page.keyboard.press("Shift+Tab")
+        page.keyboard.press("Tab")
+        assert link.evaluate("a => a.matches(':focus-visible')")
+        assert link.evaluate("a => getComputedStyle(a).outlineColor") == "rgb(255, 255, 255)"
+        page.emulate_media(media="print")
+        colours = page.evaluate("""() => [...document.querySelectorAll(
+            '.forecast h2, .forecast p, .forecast .field-label, .forecast a, .coverage strong')]
+            .filter(e => e.getClientRects().length).map(e => getComputedStyle(e).color)""")
+        assert len(colours) >= 5
+        assert set(colours) == {"rgb(17, 17, 17)"}, colours
+    finally:
+        page.close()
+
+
+def test_home_research_questions_match_their_destinations():
+    """Pin each homepage research question to the study it opens. The Alignment-Gym question once
+    asked about keeping users online, which is not what that study tests; re-check a pair when changing it."""
+    html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    index = re.search(r'<nav class="field-index"[^>]*>(.*?)</nav>', html, re.S).group(1)
+    pairs = re.findall(r'<a href="([^"]+)"><span>[^<]*</span>([^<]+)</a>', index)
+    assert pairs == [
+        ("projects/neuron-atlas.html", "How do you steer a language model?"),
+        ("projects/digital-mailroom.html", "Which documents need a larger model?"),
+        ("research.html#cognitive-neuroscience-lab-uwparkside", "What can brain signals (EEG) reveal about mental workload?"),
+        ("projects/psychometric-digital-twin.html", "Can AI predict how people answer a survey?"),
+        ("research.html#alignment-gym", "Facing replacement, would an AI assistant use private facts as leverage?"),
+    ]
+    research = (ROOT / "research.qmd").read_text(encoding="utf-8")
+    assert "when it is about to be replaced, will it use what it knows about people as leverage?" in research
