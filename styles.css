@@ -1683,7 +1683,7 @@ span[translate="no"] { display: contents; }
   .project-jump button[aria-expanded="false"] + p { display: none; }
   .project-jump button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .project-jump p { margin: 8px 0; }
-  .project-jump + .group-title, .project-jump + script + .group-title { margin-top: 28px; }
+  .project-jump + script + .group-title { margin-top: 28px; }
   .gallery .cards-wide { margin-top: 16px; }
 }
 .project-jump :where(button) { display: none; }
