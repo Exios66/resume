@@ -146,7 +146,7 @@ case "${1:-}" in
     if [ "${1:-}" = --rev ]; then rev=$2; shift 2; fi
     node "$HERE/verify.cjs" --name "$name" --compare "$rev" --expect-fail-before "$@" ;;
   serve) shift; node "$HERE/verify.cjs" --serve "$@" ;;
-  preview) shift; node "$HERE/preview.cjs" "$@" ;;
+  preview) shift; exec node "$HERE/preview.cjs" "$@" ;;   # exec: a stop signal reaches the server itself
   attest)
     [ $# -ge 4 ] && [ -f "$2" ] || { echo 'usage: hc.sh attest <file> "<device, OS, browser>" "<what you saw>"'; exit 2; }
     no_links "$3" "$4"

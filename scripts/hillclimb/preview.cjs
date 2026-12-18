@@ -177,9 +177,14 @@ function escape(text) {
   return String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
 
+// The width list always holds the width the frames are drawn at, so the select shows what is on screen.
+function widths(width) {
+  return [...new Set([320, 375, 768, 1024, 1280, 1440, width])].sort((a, b) => a - b);
+}
+
 function dashboard(builds, hostname, query) {
   const page = (query.get('page') || '').replace(/^\/+/, '');
-  const width = Math.min(1920, Math.max(280, Number(query.get('width')) || 375));
+  const width = Math.round(Math.min(1920, Math.max(280, Number(query.get('width')) || 375)));
   const at = b => `http://${hostname}:${b.port}/resume/`;
   const rows = builds.map(b => `<tr><th scope="row"><a href="${escape(at(b) + page)}">${escape(b.label)}</a></th>` +
     `<td>${escape(b.base ? `into ${b.base}` : b.branch || '')}</td><td><code>${escape(b.info.short)}</code></td>` +
@@ -189,18 +194,24 @@ function dashboard(builds, hostname, query) {
     `style="width:${width}px" loading="lazy"></iframe></figure>`).join('') : '';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Preview builds</title><style>
-body{font:15px/1.5 system-ui,sans-serif;margin:24px;color:#14202b;background:#f6f8fa}
-table{border-collapse:collapse;width:100%;background:#fff}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d5dde5;vertical-align:top}
+:root{color-scheme:light dark;--bg:#f3f6f5;--paper:#fff;--ink:#10252a;--muted:#425154;--rule:#dce5e4;--accent:#0b575f}
+@media (prefers-color-scheme:dark){:root{--bg:#0d262b;--paper:#071a1e;--ink:#e6edef;--muted:#b7c7c8;--rule:#1d3a40;--accent:#7cd1d9}}
+body{font:15px/1.5 system-ui,sans-serif;margin:24px;color:var(--ink);background:var(--bg)}
+@media (max-width:480px){body{margin:16px}}
+.builds{overflow-x:auto;background:var(--paper);border:1px solid var(--rule)}
+table{border-collapse:collapse;width:100%;min-width:40rem}th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--rule);vertical-align:top;overflow-wrap:break-word}
+thead th,td code,td:last-child{white-space:nowrap}thead th{color:var(--muted);font-weight:600}tbody tr:last-child>*{border-bottom:0}
+th a{display:inline-flex;align-items:center;min-height:44px}
 form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:20px 0}label{display:grid;gap:4px}
-input,select,button{font:inherit;padding:8px 10px;min-height:44px}a{color:#0b5cad}code{font-size:13px}
+input,select,button{font:inherit;padding:8px 10px;min-height:44px;color:inherit;background:var(--paper);border:1px solid var(--muted);border-radius:4px}button{cursor:pointer}a{color:var(--accent)}code{font-size:13px}
 .compare{display:flex;gap:16px;overflow-x:auto;align-items:start}figure{margin:0}figcaption{margin-bottom:6px}
-iframe{height:80vh;border:1px solid #aab7c4;background:#fff}:focus-visible{outline:3px solid #0b5cad;outline-offset:2px}
+iframe{height:80vh;border:1px solid var(--rule);background:#fff}:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 </style></head><body><h1>Preview builds</h1>
 <p>Each build is served at <code>/resume/</code> on its own port, as GitHub Pages serves main. Refresh fetches the branches again.</p>
-<table><thead><tr><th scope="col">Build</th><th scope="col">Branch</th><th scope="col">Commit</th><th scope="col">Last commit</th><th scope="col">Committed</th></tr></thead><tbody>${rows}</tbody></table>
+<div class="builds" role="region" aria-label="Builds" tabindex="0"><table><thead><tr><th scope="col">Build</th><th scope="col">Branch</th><th scope="col">Commit</th><th scope="col">Last commit</th><th scope="col">Committed</th></tr></thead><tbody>${rows}</tbody></table></div>
 <form method="post" action="/refresh"><button>Refresh</button></form>
 <form method="get" action="/"><label>Page <input name="page" value="${escape(page)}" placeholder="emergence.html"></label>
-<label>Width <select name="width">${[320, 375, 768, 1024, 1280, 1440].map(w => `<option${w === width ? ' selected' : ''}>${w}</option>`).join('')}</select></label>
+<label>Width <select name="width">${widths(width).map(w => `<option${w === width ? ' selected' : ''}>${w}</option>`).join('')}</select></label>
 <button>Compare side by side</button></form><div class="compare">${frames}</div></body></html>`;
 }
 
