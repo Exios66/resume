@@ -30,6 +30,22 @@ def playwright():
 
 
 @pytest.fixture(scope="module")
+def engines(playwright):
+    """One browser per engine per test worker, launched on first use. Tests open their own
+    context, so they stay isolated without paying a browser launch each."""
+    launched = {}
+
+    def get(name):
+        if name not in launched:
+            launched[name] = getattr(playwright, name).launch()
+        return launched[name]
+
+    yield get
+    for browser in launched.values():
+        browser.close()
+
+
+@pytest.fixture(scope="module")
 def site(playwright):
     class QuietHandler(SimpleHTTPRequestHandler):
         def log_message(self, *_):
@@ -437,10 +453,10 @@ def test_report_charts_fit_print_from_mobile(site):
 
 
 @pytest.mark.parametrize("engine", ["firefox", "webkit"])
-def test_mobile_report_charts_in_other_engines(site, playwright, engine):
+def test_mobile_report_charts_in_other_engines(site, engines, engine):
     _, base = site
-    browser = getattr(playwright, engine).launch()
-    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+    context = engines(engine).new_context(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+    page = context.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
@@ -459,7 +475,7 @@ def test_mobile_report_charts_in_other_engines(site, playwright, engine):
             page.wait_for_function("el => el.scrollLeft > 0", arg=chart.element_handle())
         assert not errors
     finally:
-        browser.close()
+        context.close()
 
 
 @pytest.mark.parametrize("scheme,stored", [("light", None), ("dark", None), ("light", "dark"), ("dark", "light")])
@@ -980,18 +996,39 @@ def test_chart_source_round_trip_without_script(site, width, theme):
         context.close()
 
 
-RING_LOOK = ("el => { const s = getComputedStyle(el.querySelector('.hit'));"
-             " return [s.stroke, s.strokeWidth, s.strokeDasharray].join(' '); }")
-
-
-def assert_focus_reads_apart(figure, mark):
-    """The focused mark must read apart from the other marks of its row, which are linked too
-    (a benchmark strip has several replicates per row)."""
-    others = figure.locator(".mark.is-linked:not(:focus)")
-    if others.count():
-        # Fail rather than skip if focus is not visible, so the ring comparison always runs.
-        assert mark.evaluate("el => el.matches(':focus-visible')")
-        assert mark.evaluate(RING_LOOK) != others.first.evaluate(RING_LOOK)
+EVIDENCE_WALK = r"""(figure, table) => {
+    const clean = text => text.split(/\s+/).filter(Boolean).join(' ');
+    const ring = el => { const s = getComputedStyle(el.querySelector('.hit'));
+                         return [s.stroke, s.strokeWidth, s.strokeDasharray].join(' '); };
+    const readout = figure.querySelector('.chart-readout');
+    const rows = [...table.querySelectorAll('tbody tr')];
+    const marks = [...figure.querySelectorAll('.mark')].map(mark => {
+        const row = rows[Number(mark.getAttribute('data-source-row')) - 1];
+        mark.focus();
+        const values = readout.querySelector('dl');
+        const box = values ? values.getBoundingClientRect() : null;
+        const others = [...figure.querySelectorAll('.mark.is-linked:not(:focus)')];
+        return {
+            source: mark.getAttribute('data-source-row'),
+            tipLabel: mark.getAttribute('data-tip-label'),
+            cells: [...row.querySelectorAll('td')].map(td => clean(td.textContent)),
+            rowLinked: row.classList.contains('is-linked'),
+            idle: readout.classList.contains('is-idle'),
+            valuesVisible: !!box && box.width > 0 && box.height > 0 && getComputedStyle(values).visibility !== 'hidden',
+            text: clean(readout.textContent),
+            rowOutline: getComputedStyle(row).outlineWidth,
+            others: others.length,
+            focusVisible: mark.matches(':focus-visible'),
+            ring: others.length ? ring(mark) : null,
+            otherRing: others.length ? ring(others[0]) : null,
+        };
+    });
+    const selected = rows.map(row => {
+        row.focus();
+        return [...figure.querySelectorAll('.mark.is-linked')].map(m => Number(m.getAttribute('data-source-row')));
+    });
+    return {marks, rows: selected};
+}"""
 
 
 @pytest.mark.parametrize("width,theme", [(375, "light"), (375, "dark"), (1280, "light"), (1280, "dark")])
@@ -1021,26 +1058,32 @@ def test_chart_evidence_linking_uses_every_source_row(site, width, theme):
                 table = page.locator(figure.locator(".chart-tools a").get_attribute("href"))
                 rows = table.locator("tbody tr")
                 readout = figure.locator(".chart-readout")
-                for mark in figure.locator(".mark").all():
-                    index = int(mark.get_attribute("data-source-row")) - 1
-                    row = rows.nth(index)
-                    cells = [" ".join(text.split()) for text in row.locator("td").all_text_contents()]
-                    assert mark.get_attribute("data-tip-label").startswith(cells[0])
-                    mark.focus()
-                    expect(row).to_have_class(re.compile(r"\bis-linked\b"))
-                    expect(readout).not_to_have_class(re.compile(r"\bis-idle\b"))
-                    expect(readout.locator("dl")).to_be_visible()
+                # Walk every mark, then every table row, in one round trip per figure. The walk calls
+                # each element's focus(), as Playwright's focus() does, and site.js links the row, the
+                # marks and the readout in that same synchronous focus handler, so each record holds
+                # the settled state.
+                walk = figure.evaluate(EVIDENCE_WALK, table.element_handle())
+                assert walk["marks"], "a chart without marks"
+                for record in walk["marks"]:
+                    cells = record["cells"]
+                    assert record["tipLabel"].startswith(cells[0]), record
+                    assert record["rowLinked"], record
+                    assert not record["idle"], record
+                    assert record["valuesVisible"], record
                     for text in cells:
-                        expect(readout).to_contain_text(text)
-                    assert row.evaluate("el => getComputedStyle(el).outlineWidth") == "2px"
-                    assert_focus_reads_apart(figure, mark)
+                        assert text in record["text"], (text, record["text"])
+                    assert record["rowOutline"] == "2px", record
+                    # The focused mark must read apart from the other marks of its row, which are
+                    # linked too (a benchmark strip has several replicates per row). Fail rather
+                    # than skip if focus is not visible, so the ring comparison always runs.
+                    if record["others"]:
+                        assert record["focusVisible"], record
+                        assert record["ring"] != record["otherRing"], record
                 # Reverse direction: keyboard focus in the table selects all its marks,
                 # including every replicate in a benchmark-strip panel.
-                for index in range(rows.count()):
-                    rows.nth(index).focus()
-                    selected = figure.locator(".mark.is-linked")
-                    assert selected.count() > 0
-                    assert all(int(m.get_attribute("data-source-row")) == index + 1 for m in selected.all())
+                for index, selected in enumerate(walk["rows"]):
+                    assert selected, index
+                    assert all(row == index + 1 for row in selected), (index, selected)
                 page.emulate_media(media="print")
                 expect(readout).to_be_hidden()
                 expect(table).to_be_visible()
@@ -1209,11 +1252,11 @@ def test_unavailable_script_does_not_advertise_search_shortcut(site):
 
 @pytest.mark.parametrize("engine", ["chromium", "firefox", "webkit"])
 @pytest.mark.parametrize("width", [375, 1280])
-def test_recording_respects_visibility_motion_and_manual_pause(site, playwright, engine, width):
+def test_recording_respects_visibility_motion_and_manual_pause(site, engines, engine, width):
     """Exercise actual media events, observer thresholds, and live motion changes."""
     _, base = site
-    browser = getattr(playwright, engine).launch()
-    page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="no-preference")
+    context = engines(engine).new_context(viewport={"width": width, "height": 900}, reduced_motion="no-preference")
+    page = context.new_page()
     try:
         page.goto(base + 'projects/mapreduce-reloaded.html')
         video = page.locator('video.clip-light')
@@ -1256,7 +1299,7 @@ def test_recording_respects_visibility_motion_and_manual_pause(site, playwright,
         video.evaluate('el => el.play()')
         page.wait_for_function("!document.querySelector('video').paused")
     finally:
-        browser.close()
+        context.close()
 
 
 def test_split_table_code_reads_as_one_token(site):
@@ -1501,15 +1544,14 @@ TRANSLATED_CHECKS = """() => {
 @pytest.mark.parametrize("engine", ["chromium", "firefox", "webkit"])
 @pytest.mark.parametrize("lang", ["de", "ar", "zh"])
 @pytest.mark.parametrize("width", [320, 1280])
-def test_translated_pages_keep_layout_names_and_code(site, playwright, engine, lang, width):
+def test_translated_pages_keep_layout_names_and_code(site, engines, engine, lang, width):
     """A browser translator rewrites text in place; layout, names, code and drawings must survive.
 
     Simulated translation (tests/browser/pseudo_translate.js): language-shaped pseudo-text,
     not a real translator. German is long with compounds, Chinese is short, Arabic is RTL.
     """
     _, base = site
-    browser = getattr(playwright, engine).launch()
-    context = browser.new_context(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+    context = engines(engine).new_context(viewport={"width": width, "height": 900}, reduced_motion="reduce")
     context.add_init_script(TRANSLATE)
     page = context.new_page()
     try:
@@ -1547,7 +1589,6 @@ def test_translated_pages_keep_layout_names_and_code(site, playwright, engine, l
             assert abs(edge) <= 3, edge
     finally:
         context.close()
-        browser.close()
 
 
 CLIP_FIXTURE = """<html lang="de"><body style="margin:8px;font:16px sans-serif"><main>
@@ -1660,6 +1701,14 @@ HOVER_MOVES = [  # (page, hover or keyboard focus, trigger, what moves, pseudo-e
 ]
 
 
+# Resolves once the element's own running, finite transitions and animations (its pseudo-elements'
+# included) have finished, so the transform read next is the settled value.
+SETTLE_ANIMATIONS = """el => Promise.all(document.getAnimations()
+    .filter(a => a.effect && a.effect.target === el && a.playState === 'running'
+                 && a.effect.getComputedTiming().endTime !== Infinity)
+    .map(a => a.finished.catch(() => {})))"""
+
+
 @pytest.mark.parametrize("condition", ["reduced-motion", "forced-colours", "allowed"])
 def test_hover_and_focus_states_do_not_move_under_reduced_motion_or_forced_colours(site, condition):
     """Hover keeps its colour and shadow, but nothing lifts, turns, slides or zooms for a reader who asked
@@ -1686,7 +1735,8 @@ def test_hover_and_focus_states_do_not_move_under_reduced_motion_or_forced_colou
                 page.keyboard.press("Shift")
                 control.focus()
                 assert control.evaluate("el => el.matches(':focus-visible')"), (how, trigger)
-            page.wait_for_timeout(450)
+            # Wait for the target's transitions to finish rather than a fixed delay.
+            page.locator(target).first.evaluate(SETTLE_ANIMATIONS)
             moved[f"{path} {how} {target}{pseudo or ''}"] = page.locator(target).first.evaluate(
                 "(el, pseudo) => getComputedStyle(el, pseudo).transform", pseudo)
             control.evaluate("el => el.blur()")

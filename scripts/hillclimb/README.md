@@ -31,6 +31,9 @@ Run these after sourcing the environment. Add narrowly required regressions when
 | Browser translation (layout, names, code) on four pages, three engines | `RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/browser/test_browser.py -k translated_pages` |
 | Browser translation on every page (about 1,900 page views, several minutes) | `node scripts/hillclimb/translation-sweep.cjs` (`--engines`, `--widths`, `--langs`, `--pages` narrow it) |
 | Verification runner and evidence checker | `RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/python/test_verify_tooling.py` |
+| Fast inner loop: Lua, Node and every Python suite except the browser suite, on one worker per CPU (about 15 s; not the gate, never stamps `checks.ok`) | `scripts/hillclimb/hc.sh quick` |
+| Chosen tests in parallel, browser tests included | `RUN_BROWSER_TESTS=1 scripts/hillclimb/hc.sh quick tests/browser -k chart` (any pytest arguments) |
+| Whole Python and browser suite in parallel (about 2 minutes on 4 CPUs against 4.5 serially) | `RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q -x -n auto tests` |
 | Complete correctness gate after a source render | `bash autoresearch.checks.sh` |
 | Documentation only | Inspect links/commands against current source, then `git diff --check` |
 

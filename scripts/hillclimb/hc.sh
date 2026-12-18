@@ -14,6 +14,8 @@
 #                                             fails unless an expectation fails before and all pass after
 #   hc.sh serve [--host 0.0.0.0] [--port P] [--rev R]   serve a build for a phone or another computer to open
 #   hc.sh attest <file> "<device>" "<what you saw>"     add a capture from a real device to run <N>, with its hash
+#   hc.sh quick [pytest args]                 fast inner loop: Lua, Node and Python suites in parallel, no browsers;
+#                                             never stamps checks.ok (pass pytest args to pick tests instead)
 #   hc.sh checks                              correctness gate; on success stamps the commit in checks.ok
 #   hc.sh evidence ["<visual review notes>"]  write .hillclimb-evidence/run-<N>.md for the current experiment
 #   hc.sh log <status> "<what>" ['<asi>']     append the run to autoresearch.jsonl (keep is refused without evidence)
@@ -81,7 +83,7 @@ case "${1:-}" in
     check "node 18+" "node -e 'process.exit(+process.versions.node.split(\".\")[0] >= 18 ? 0 : 1)'" "install Node.js 18 or newer"
     check "npm (axe-core install)" "command -v npm" "comes with Node.js"
     check "python3" "command -v python3" "install Python 3.10+"
-    check ".venv with pytest + playwright + pypdf" ".venv/bin/python -c 'import pytest, playwright, pypdf'" "python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt (see .github/BUILDING.md)"
+    check ".venv with pytest + xdist + playwright + pypdf" ".venv/bin/python -c 'import pytest, xdist, playwright, pypdf'" "python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt (see .github/BUILDING.md)"
     check "node playwright" "node -e 'require(\"playwright\")'" "npm install --no-save playwright (match the Python playwright version)"
     for engine in chromium firefox webkit; do
       check "node $engine" "node -e 'require(\"playwright\").$engine.launch().then(b=>b.close())'" "npx playwright install $engine, or set PLAYWRIGHT_BROWSERS_PATH to preinstalled browsers"
@@ -144,6 +146,7 @@ print(json.dumps({"file": path, "sha256": hashlib.sha256(open(path, "rb").read()
 PY
     echo "attested $dest for run $run" ;;
   verify-evidence) shift; python3 "$HERE/evidence_check.py" "$@" ;;
+  quick) shift; bash "$HERE/quick-checks.sh" "$@" ;;
   checks)
     rm -f checks.ok
     if bash autoresearch.checks.sh > checks.log 2>&1; then
@@ -293,5 +296,5 @@ for line in open(sys.argv[1]):
     for pair in autoresearch.md:session-notes.md autoresearch.ideas.md:ideas-backlog.md autoresearch.jsonl:session-log.jsonl autoresearch.probes.jsonl:probe-log.jsonl; do
       if [ -f "$SNAP/${pair##*:}" ] && [ ! -f "${pair%%:*}" ]; then cp "$SNAP/${pair##*:}" "${pair%%:*}"; echo "restored ${pair%%:*}"; fi
     done ;;
-  *) sed -n '2,31p' "$0"; exit 2 ;;
+  *) sed -n '2,34p' "$0"; exit 2 ;;
 esac

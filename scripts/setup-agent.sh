@@ -83,7 +83,7 @@ main() {
   [ -x .venv/bin/python ] || python3 -m venv .venv
   .venv/bin/python -m pip install --quiet --disable-pip-version-check -r requirements-test.txt
   .venv/bin/python -m pip check
-  .venv/bin/python -c 'import pytest, playwright, pypdf'
+  .venv/bin/python -c 'import pytest, xdist, playwright, pypdf'
   playwright_version="$(.venv/bin/python -c 'from importlib.metadata import version; print(version("playwright"))')"
   node_version="$(node -p 'require("playwright/package.json").version' 2>/dev/null || true)"
   if [ "$node_version" != "$playwright_version" ]; then
