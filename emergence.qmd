@@ -1,0 +1,91 @@
+---
+pagetitle: "Owlcot Terminal — Jack J. Burleson"
+description: "Log in to Jack J. Burleson’s interactive terminal, a tribute to Hermes and the Owlcot journal."
+css: assets/emergence/scope.css
+---
+
+::: {.page .home .observatory}
+
+```{=html}
+<div class="scope">
+  <div class="scope-bar"><span class="host">morningstar@unlimited</span><span>~/</span><a href="index.html">Exit ↗</a></div>
+  <div class="scope-screen">
+    <canvas aria-hidden="true"></canvas>
+    <div class="scope-copy">
+      <div class="boot"><span class="owl" aria-hidden="true">  ,_,<br> (O,O)<br> (   )<br>-"---"-</span><div><span>[ OK ]</span> <a href="https://exios66.github.io/owlcot/">Owlcot</a> · Hermes<br><span>[ OK ]</span> Terminal ready</div></div>
+      <h1>Owlcot</h1>
+      <div class="console" hidden>
+      <form>
+        <label for="command">morningstar@unlimited<span>:~$</span></label>
+        <input id="command" placeholder="login" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" aria-label="Terminal command">
+        <button aria-label="Run command">↵</button>
+      </form>
+      <output role="status">Type help for a hint.</output>
+      <div class="commands">
+        <button type="button" class="login" data-run="login" aria-describedby="tip-login">Log in →</button>
+        <button type="button" data-run="help" aria-describedby="tip-help">help</button>
+      </div>
+      <div class="hints">
+        <span id="tip-login" role="tooltip">Start a local session. No password needed.</span>
+        <span id="tip-help" role="tooltip">Show available commands.</span>
+      </div>
+      </div>
+      <noscript>Enable JavaScript to start the terminal.</noscript>
+    </div>
+    <div class="field-controls" hidden>
+      <div class="flight"><button type="button" class="scope-exit">← Log out</button>
+        <button type="button" class="museum-entry">Museum</button>
+        <button type="button" class="motion">Pause motion</button></div>
+      <div class="field-nav">
+        <button type="button" aria-label="Previous system">←</button>
+        <div aria-live="polite"><span></span><strong></strong></div>
+        <button type="button" aria-label="Next system">→</button>
+      </div>
+      <label>Rotate <input type="range" min="-180" max="180" value="0" aria-label="Rotate trajectory"></label>
+      <small>Each axis is scaled separately.</small>
+      <a>Explore this study ↓</a>
+    </div>
+  </div>
+</div>
+<dialog class="rotunda" aria-label="Museum of Emergence">
+  <canvas aria-label="First-person view of a six-bay Roman rotunda. Drag to turn or use the arrow buttons." role="img"></canvas>
+  <div class="gallery-top">
+    <button class="leave">← Sky</button>
+    <span class="museum-name">Museum of Emergence</span>
+    <select class="quality" aria-label="Render quality" title="Auto adjusts detail while moving. UHD favors detail over frame rate.">
+      <option value="auto">Auto</option>
+      <option value="uhd">UHD</option>
+    </select>
+    <button class="aquarium">Aquarium</button>
+    <button class="garden">Garden</button>
+    <button class="plan" aria-pressed="false">Map</button>
+    <button class="walk" aria-pressed="false">Free walk</button>
+    <button class="pause-reef" hidden>Pause</button>
+  </div>
+  <div class="gallery-base">
+    <div class="placard" aria-live="polite">
+      <span class="ordinal"></span> <span class="collection"></span>
+      <strong></strong>
+      <div class="caption"></div>
+    </div>
+    <div class="gallery-nav">
+      <button aria-label="Previous exhibit">←</button>
+      <button data-walk="left" aria-label="Turn left">↶</button>
+      <button data-walk="up" aria-label="Walk forward">↑</button>
+      <button data-walk="down" aria-label="Walk backward">↓</button>
+      <button data-walk="right" aria-label="Turn right">↷</button>
+      <button class="approach">Step closer ↑</button>
+      <button class="enter-room">Enter room</button>
+      <a hidden>Case study ↗</a>
+      <button class="observe" hidden>Open study</button>
+      <button class="species" hidden aria-label="Identify the next species">Identify</button>
+      <button aria-label="Next exhibit">→</button>
+    </div>
+  </div>
+</dialog>
+<script defer src="assets/emergence/scope.js"></script>
+```
+
+{{< include partials/emergence/_studies.qmd >}}
+
+:::

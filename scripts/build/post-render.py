@@ -111,9 +111,9 @@ def add_og_url_pages():
             page.write_text(fixed, encoding="utf-8")
 
 
-CACHE_BUSTED = ("styles.css", "assets/js/site.js")
+CACHE_BUSTED = ("styles.css", "assets/js/site.js", "assets/js/emergence.js", "assets/emergence/scope.js", "assets/emergence/scope.css")
 CSS_COMMENT = re.compile(r"/\*.*?\*/", re.S)
-# site.js comments each start their own line (and the file has no template literals), so only whole-line
+# site.js and emergence.js comments each start their own line (and the file has no template literals), so only whole-line
 # comments are dropped; a "//" inside a string or regular expression is never at the start of a line.
 JS_COMMENT = re.compile(r"^[ \t]*(?://[^\n]*|/\*.*?\*/[ \t]*)\n", re.S | re.M)
 
@@ -249,6 +249,8 @@ def build_search_index():
         description = re.search(r'<meta name="description" content="([^"]*)"', source)
         main = re.search(r'<main id="main">(.*?)</main>', source, re.S)
         body_source = main.group(1) if main else source
+        # Inert templates contain content available only after entering the terminal.
+        body_source = re.sub(r"<template\b[^>]*>.*?</template>", "", body_source, flags=re.S)
         headings = " ".join(plain_text(h) for h in re.findall(r"<h[23][^>]*>(.*?)</h[23]>", body_source, re.S))
         entries.append({
             "u": rel,

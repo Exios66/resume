@@ -1,0 +1,184 @@
+// Studies in Emergence: the math behind the homepage figure, and the committed still that stands in for it.
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const { execFileSync } = require("node:child_process");
+const emergence = require("../../assets/js/emergence.js");
+
+const ROOT = path.resolve(__dirname, "..", "..");
+
+test("each study integrates to finite samples of the documented length", () => {
+  const counts = { neuron: [28001], lorenz: [9601, 9601], rossler: [13001] };
+  for (const study of emergence.studies) {
+    const runs = study.seeds.map((seed) => emergence.integrate(study, seed));
+    assert.deepEqual(runs.map((r) => r.length), counts[study.key], study.key);
+    assert.ok(runs.every((r) => r.every((s) => s.length === 5 && s.every(Number.isFinite))), study.key);
+  }
+});
+
+test("the two Lorenz paths start a millionth apart, stay close early and separate later", () => {
+  const study = emergence.studies.find((s) => s.key === "lorenz");
+  const [a, b] = study.seeds.map((seed) => emergence.integrate(study, seed));
+  const gap = (i) => Math.abs(a[i][2] - b[i][2]);
+  assert.ok(gap(1000) < 1e-3, "close at t = 5");
+  assert.ok(gap(a.length - 1) > 1, "apart by the end");
+});
+
+test("tilting the Rössler view moves the portrait but not the strip's trace", () => {
+  const study = emergence.studies.find((s) => s.key === "rossler");
+  const runs = study.seeds.map((seed) => emergence.integrate(study, seed));
+  const x = runs[0].map((s) => s[2]);
+  emergence.tiltPaths(runs, 0);
+  const flat = runs[0][500][1];
+  emergence.tiltPaths(runs, 90);
+  assert.notEqual(runs[0][500][1], flat);
+  assert.equal(runs[0][500][1].toFixed(9), runs[0][500][4].toFixed(9));
+  assert.deepEqual(runs[0].map((s) => s[2]), x);
+  assert.deepEqual(emergence.boundsOf(study, runs)[1], [-12, 26]);
+});
+
+test("every sample lands inside the 640 × 405 drawing", () => {
+  for (const study of emergence.studies) {
+    const runs = study.seeds.map((seed) => emergence.integrate(study, seed));
+    const bounds = emergence.boundsOf(study, runs);
+    for (const strip of [false, true]) {
+      for (const run of runs) {
+        run.forEach((s, j) => {
+          const [x, y] = emergence.place(s, j, run.length, bounds, strip);
+          assert.ok(x >= 11.99 && x <= 628.01 && y >= 11.99 && y <= 398.01, `${study.key} ${x},${y}`);
+        });
+      }
+    }
+  }
+});
+
+test("the committed still matches the generator", () => {
+  execFileSync("node", [path.join(ROOT, "scripts/build/make-emergence-still.cjs"), "--check"], { stdio: "pipe" });
+});
+
+test("the terminal's sky and the figure share one integration per study", () => {
+  emergence.studies.forEach((study, i) => {
+    const shared = emergence.runs(i);
+    assert.equal(emergence.runs(i), shared, study.key + " is integrated once");
+    assert.deepEqual(shared, study.seeds.map((seed) => emergence.integrate(study, seed)));
+  });
+});
+
+test("aquarium trim stops at the glass", async () => {
+  const { interior } = await import("../../assets/emergence/rooms.js");
+  const mesh = interior(6);
+  const trim = [];
+  for (let i = 0; i < mesh.length; i += 4) {
+    if (mesh[i+3] === 0 && mesh[i+2] === 12 && Math.abs(Math.abs(mesh[i])-6400) === 22) trim.push(mesh[i+1]);
+  }
+  assert.equal(Math.min(...trim), -7000);
+  assert.equal(Math.max(...trim), 0);
+});
+
+test("the species guide lists every inhabitant in draw order", async () => {
+  const { species, counts, total, aquarium } = await import("../../assets/emergence/reef.js");
+  assert.deepEqual(species.map(s => s[0]), ["Whale shark", "Shark sucker", "Reef manta",
+    "Hawksbill turtle", "Japanese sardine", "Yellowtail fusilier"]);
+  assert.deepEqual(counts, [2, 4, 2, 2, 140, 44]);
+  assert.equal(aquarium(0).length, total*8);
+  for (const [name, latin, , note] of species) assert.ok(latin.includes(" ") && note.endsWith("."), name);
+});
+
+test("every animal faces, pitches and leans along the path it actually swims", async () => {
+  const { aquarium, total } = await import("../../assets/emergence/reef.js");
+  for (const t of [0, 37.3, 211.9, 640.2]) {
+    const a = aquarium(t), b = aquarium(t+.01);
+    for (let i = 0; i < total; i++) {
+      const o = i*8, d = [0,1,2].map(k => b[o+k]-a[o+k]);
+      const flat = Math.hypot(d[0], d[1]), speed = Math.hypot(...d);
+      const along = d[0]*Math.cos(a[o+4]) + d[1]*Math.sin(a[o+4]);
+      assert.ok(along > .985*flat, `heading of animal ${i} at ${t}`);
+      assert.ok(Math.abs(Math.atan2(d[2], flat) - a[o+6]) < .08, `pitch of animal ${i} at ${t}`);
+      assert.ok(speed > .001 && speed < .02, `animal ${i} moves at a calm pace at ${t}`);
+      assert.ok(Math.abs(a[o+7]) <= .6, `bank of animal ${i}`);
+    }
+  }
+});
+
+test("large animals keep clear of each other, the reef and the tank walls", async () => {
+  const { aquarium } = await import("../../assets/emergence/reef.js");
+  // Points on each animal in its own frame: snout to tail, dorsal and caudal tips, fin tips.
+  const shark = [[2.2,0,0],[1,0,.5],[-1,0,.36],[-.98,0,.99],[-3.3,0,1.12],[-3,0,-.63],[-.8,1.38,-.62],[-.8,-1.38,-.62],[.6,0,-.45]];
+  // Wingtips at the full height of the wing wave in the shader (.34).
+  const manta = [[.86,0,0],[-.3,1.9,.34],[-.3,-1.9,.34],[-.3,1.9,-.34],[-.3,-1.9,-.34],[-1.9,0,0],[0,0,.2],[0,0,-.2]];
+  const turtle = [[.93,0,0],[-.8,0,0],[-.06,1.06,.45],[-.06,-1.06,.45],[-.06,1.06,-.45],[-.06,-1.06,-.45],[0,0,.27]];
+  // The shader's attitude order: bank about the body axis, pitch, then heading.
+  const place = (p, o, local) => local.map(([x,y0,z0]) => {
+    const s = p[o+3], h = p[o+4], q = p[o+6], r = p[o+7];
+    const y = y0*Math.cos(r)-z0*Math.sin(r), z = y0*Math.sin(r)+z0*Math.cos(r);
+    const fx = x*Math.cos(q)-z*Math.sin(q), fz = x*Math.sin(q)+z*Math.cos(q);
+    return [p[o]+s*(fx*Math.cos(h)-y*Math.sin(h)), p[o+1]+s*(fx*Math.sin(h)+y*Math.cos(h)), p[o+2]+s*fz];
+  });
+  for (let t = 0; t < 1200; t += .7) {
+    const p = aquarium(t);
+    const bodies = [[0,shark],[1,shark],[6,manta],[7,manta],[8,turtle],[9,turtle]].map(([i,shape]) => place(p, i*8, shape));
+    for (const [k, points] of bodies.entries()) for (const [x,y,z] of points) {
+      assert.ok(Math.abs(x) < 13.8 && y > .3 && y < 14.85 && z < 7.1, `body ${k} inside the tank at ${t}: ${[x,y,z]}`);
+      // Above the reef: rock and coral rise toward the side walls.
+      assert.ok(z > -.5+.115*Math.abs(x), `body ${k} clears the reef at ${t}: ${[x,y,z]}`);
+    }
+    for (let a = 0; a < bodies.length; a++) for (let b = a+1; b < bodies.length; b++) {
+      let near = Infinity;
+      for (const u of bodies[a]) for (const v of bodies[b]) near = Math.min(near, Math.hypot(u[0]-v[0], u[1]-v[1], u[2]-v[2]));
+      assert.ok(near > .35, `bodies ${a} and ${b} touch at ${t}`);
+    }
+  }
+});
+
+test("fish stay inside the water and the shadow casters follow their animals", async () => {
+  const { aquarium, casters, total } = await import("../../assets/emergence/reef.js");
+  for (const t of [0, 90, 400, 999]) {
+    const p = aquarium(t);
+    for (let i = 10; i < total; i++)
+      assert.ok(Math.abs(p[i*8]) < 13.5 && p[i*8+1] > .5 && p[i*8+1] < 14.5 && p[i*8+2] > 0 && p[i*8+2] < 7, `fish ${i} at ${t}`);
+    const c = casters(p);
+    assert.equal(c.length, 9*8);
+    for (const [k, animal] of [[0,0],[2,1],[4,6],[5,7],[6,8],[7,9]].entries())
+      assert.ok(Math.hypot(c[animal[0]*8]-p[animal[1]*8], c[animal[0]*8+1]-p[animal[1]*8+1]) < 1, `caster ${k}`);
+    for (let k = 0; k < 9; k++) assert.ok(c[k*8+4] > 0 && c[k*8+5] > 0 && c[k*8+6] > 0 && c[k*8+6] < 1);
+  }
+});
+
+test("animal meshes carry smooth unit normals that agree with their surfaces", async () => {
+  const { models } = await import("../../assets/emergence/reef.js");
+  for (const [name, mesh] of [["shark", models.whaleShark()], ["manta", models.manta()], ["turtle", models.turtle()],
+    ["sardine", models.fish("sardine")], ["fusilier", models.fish("fusilier")], ["remora", models.fish("remora")]]) {
+    assert.equal(mesh.length % 21, 0, name + " is whole triangles");
+    // Weighted by area, which is what a viewer sees.
+    let faces = 0, agree = 0, outward = 0, inward = 0;
+    for (let i = 0; i < mesh.length; i += 21) {
+      const v = [0,7,14].map(k => [mesh[i+k], mesh[i+k+1], mesh[i+k+2]]);
+      const e1 = v[1].map((c,k) => c-v[0][k]), e2 = v[2].map((c,k) => c-v[0][k]);
+      const f = [e1[1]*e2[2]-e1[2]*e2[1], e1[2]*e2[0]-e1[0]*e2[2], e1[0]*e2[1]-e1[1]*e2[0]];
+      const area = Math.hypot(...f);
+      for (const k of [0,7,14]) assert.ok(Math.abs(Math.hypot(mesh[i+k+4], mesh[i+k+5], mesh[i+k+6]) - 1) < 1e-4, name + " normal length");
+      if (area < 1e-7) continue;
+      faces += area;
+      // Smooth normals stay close to the face; one winding means none were flipped inward.
+      const d = [0,7,14].map(k => (f[0]*mesh[i+k+4]+f[1]*mesh[i+k+5]+f[2]*mesh[i+k+6])/area);
+      if (d.every(x => Math.abs(x) > .3)) agree += area;
+      if (d.every(x => x > 0)) outward += area;
+      if (d.every(x => x < 0)) inward += area;
+    }
+    assert.ok(agree/faces > .97, `${name}: ${(100*agree/faces).toFixed(1)}% of faces match their normals`);
+    // Mixed faces count for neither side.
+    const wound = Math.max(outward, inward)/faces;
+    assert.ok(wound > .97, `${name}: winding agrees with normals on ${(100*wound).toFixed(1)}%`);
+  }
+});
+
+test("welded animal meshes draw exactly the original triangles with fewer vertices", async () => {
+  const { models, weld } = await import("../../assets/emergence/reef.js");
+  for (const mesh of [models.whaleShark(), models.manta(), models.turtle(), models.fish("sardine")]) {
+    const { vertices, index } = weld(mesh);
+    assert.equal(index.length * 7, mesh.length);
+    assert.ok(vertices.length * 4 < mesh.length, "each welded vertex serves more than four triangle corners on average");
+    for (let i = 0; i < index.length; i++)
+      for (let q = 0; q < 7; q++) assert.equal(vertices[index[i]*7+q], mesh[i*7+q]);
+  }
+});

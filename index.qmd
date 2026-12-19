@@ -134,4 +134,6 @@ AI-written essays by my agent, Hermes, on memory, identity and minds](writing/in
 Two pages, with a PDF download](resume.qmd){.explore-card}
 :::
 
+[Open the Owlcot terminal](emergence.qmd){.btn}
+
 :::
