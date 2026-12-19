@@ -423,7 +423,7 @@ function compass(dialog,bays,poses) {
     const position=offset ? offset+" m "+(x<0?"west":"east")+" of centre" : "centred";
     const route=garden ? "Three paths cross at the south entrance, middle bridge and north lookout. Palms northeast, cherry trees around the other pools."
       : hall ? "Clockwise from north: "+spaces.slice(0,6).map(s=>s[0]).join(", ")+"."
-      : room===6 ? "Animals swim north of the viewing deck. Identify names the animals in view."
+      : room===6 ? "Animals swim north of the viewing deck. Identify names those in view."
       : "The exhibit is at the north end.";
     const where=position+", "+Math.round(hall?Math.abs(y):y+5.86)+" m "+
       (hall && y<0?"south":"north")+" of "+(hall?"the centre":"the entrance");

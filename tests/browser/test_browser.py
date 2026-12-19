@@ -2771,8 +2771,10 @@ def test_museum_rooms_and_living_collections(site):
         dialog = page.locator(".rotunda")
         expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
         dialog.locator(".plan").click()
+        # A pool tap is ignored while the rooms load (the buttons are disabled then too), so wait for them.
+        expect(dialog.locator(".walk")).to_be_enabled(timeout=20000)
         dialog.locator("canvas").click(position={"x": 187, "y": 344})
-        expect(dialog).to_have_attribute("data-space", "6")
+        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
         page.evaluate("""() => {
           const gl=document.querySelector('.walk-view').getContext('webgl2');
           const program=gl.getParameter(gl.CURRENT_PROGRAM);
@@ -2781,8 +2783,12 @@ def test_museum_rooms_and_living_collections(site):
         assert page.evaluate("uniform('hall')") == 6
         assert page.evaluate("uniform('clockTime')") == 0
         paused = dialog.locator(".walk-view").screenshot()
+        # The controls fade after 6 s still (by design); moving the pointer brings them back,
+        # as it would for a visitor, so a slow run cannot click into the faded bar.
+        dialog.locator(".walk-view").hover(position={"x": 40, "y": 40})
         page.get_by_role("button", name="Play aquarium").click()
         page.wait_for_function("uniform('clockTime') > .2")
+        dialog.locator(".walk-view").hover(position={"x": 60, "y": 60})
         page.get_by_role("button", name="Pause aquarium").click()
         assert dialog.locator(".walk-view").screenshot() != paused
         stopped = page.evaluate("uniform('clockTime')")

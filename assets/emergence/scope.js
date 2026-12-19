@@ -254,7 +254,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       museum();
     } catch {
       gallery.close();
-      output.textContent = "Museum unavailable. Try again after reloading.";
+      output.textContent = "Museum unavailable. Reload to try again.";
       output.scrollIntoView({ block: "center" });
     }
   }
@@ -422,12 +422,12 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   const ok = (text, rest = "") => '<div><span>[ <b>OK</b> ]</span> ' + text + (rest && ' <span class="dim">' + rest + "</span>") + "</div>";
   const morningstar = {
     h1: "Morningstar Unlimited",
-    tagline: "dawn edition · the studies and the museum, lit by the morning star",
+    tagline: "dawn edition · studies in emergence",
     boot: '<div class="bar" aria-hidden="true">[<b>' + "█".repeat(30) + "</b>] 100%</div>" +
       ok("Morningstar Unlimited", "— museum of emergence") +
       ok('mounting <span class="path">/studies</span>', "(3 systems)") +
       ok("raising the morning star", "[dawn]"),
-    motd: '<p><b>morningstar unlimited</b> <span class="dim">—</span> unlocked. welcome back.</p><p>booting the museum · <kbd>skip intro</kbd> goes straight in</p>',
+    motd: '<p><b>morningstar unlimited</b> <span class="dim">—</span> unlocked.</p><p>booting the museum…</p>',
     host: "morningstar@unlimited", label: "morningstar@unlimited:<span>~</span>$", theme: "dawn"
   };
   let bootLines = [];
@@ -446,7 +446,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   }
   const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
   async function unlock() {
-    output.textContent = "[ OK ] key accepted · welcome back, morningstar\n[ OK ] unlocking Morningstar Unlimited…";
+    output.textContent = "[ OK ] welcome back, morningstar\n[ OK ] unlocking Morningstar Unlimited…";
     // The login chips have done their work; the title card is the thing to watch, so bring it into view.
     commands.replaceChildren();
     hints.replaceChildren();
@@ -749,17 +749,17 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     stamp = now.toDateString().slice(0, 10) + " " + now.toTimeString().slice(0, 8);
     root.append(terminal);
     command.placeholder = "help";
-    output.textContent = "Type ls to list the studies, or help for commands.";
+    output.textContent = "Type ls for the studies or help for commands.";
     commands.replaceChildren();
     hints.replaceChildren();
     const shortcuts = [
-      ["help", "Show the command guide."],
-      ["museum", "Walk through the rotunda."],
-      ["ls", "List study names and their short commands."],
+      ["help", "List the commands."],
+      ["museum", "Enter the museum."],
+      ["ls", "List the studies."],
       ...models.studies.map(study => [study.key, "Open " + study.title + "."]),
-      ["rotate 45", "Set the viewing angle to 45 degrees."],
-      ["math", "Read the equations for the current study."],
-      ["logout", "Return to the Owlcot login prompt."]
+      ["rotate 45", "Turn the view to 45°."],
+      ["math", "Show this study’s equations."],
+      ["logout", "Log out and return to Owlcot."]
     ];
     for (const [name, description] of shortcuts) {
       const button = document.createElement("button");
@@ -784,7 +784,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     if (field.hidden) {
       if (name === "login") return login();
       output.textContent = (name === "help" ? "" : "Locked. ") +
-        "Type login and press Enter to step through the terminal. No password needed.";
+        "Type login to begin. No password needed.";
       return;
     }
     if (name === "museum") return visit();
@@ -796,7 +796,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     } else if (name === "ls") {
       output.textContent = models.studies.map(study => study.key + "  /  " + study.title).join("\n");
     } else if (name === "help") {
-      output.textContent = "museum  Enter the rotunda\nls  List studies\nopen <name>  Try open neuron, or just neuron\nrotate <degrees>  Set the angle from −180 to 180\nmath  Open equations and method\nlogout  Return to the terminal";
+      output.textContent = "museum  enter the museum\nls  list the studies\nopen <name>  open a study, e.g. open neuron\nrotate <degrees>  set the angle, −180 to 180\nmath  show the equations\nlogout  return to Owlcot";
     } else if (name === "logout") {
       exit();
     } else if (name === "math") {
@@ -810,7 +810,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       output.textContent = "Viewing angle " + angle.value + "°";
       canvas.scrollIntoView({ block: "center" });
     } else {
-      output.textContent = "Unknown command or argument. Type help for usage.";
+      output.textContent = "Unknown command. Type help for commands.";
     }
   }
 

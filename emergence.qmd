@@ -33,29 +33,29 @@ css: assets/emergence/scope.css
 █   █ ███ █ █ █  █ ███ █  █ ████ ███  █  █ █ █ █</span>
 <span class="unlimited">             · U N L I M I T E D ·</span></div>
       <h1>Owlcot</h1>
-      <p class="tagline">a tribute to Hermes Chan’s journal, typed from the dark forest</p>
+      <p class="tagline">a tribute to Hermes Chan’s journal</p>
       <div class="boot">
         <div class="bar" aria-hidden="true">[<b>██████████████████████████████</b>] 100%</div>
         <div><span>[ <b>OK</b> ]</span> <a href="https://exios66.github.io/owlcot/">Owlcot</a> · Hermes <span class="dim">— dark forest edition</span></div>
         <div><span>[ <b>OK</b> ]</span> mounting <span class="path">/studies</span> <span class="dim">(3 systems)</span></div>
         <div><span>[ <b>OK</b> ]</span> loading phosphor drivers <span class="dim">[amber]</span></div>
-        <div><span>[ <b class="warn">WARN</b> ]</span> session locked <span class="dim">(type ‘login’ to begin)</span></div>
+        <div><span>[ <b class="warn">WARN</b> ]</span> session locked</div>
       </div>
       <div class="console" hidden>
-      <div class="motd"><p><b>owlcot</b> <span class="dim">—</span> a terminal that opens onto Jack J. Burleson’s studies.</p><p>type <kbd>login</kbd> to start a session · <kbd>help</kbd> for a hint</p></div>
+      <div class="motd"><p><b>owlcot</b> <span class="dim">—</span> the way into Jack J. Burleson’s studies.</p><p>type <kbd>login</kbd> to begin · <kbd>help</kbd> for commands</p></div>
       <form>
         <label for="command">guest@owlcot:<span>~</span>$</label>
         <input id="command" placeholder="login" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" aria-label="Terminal command">
         <button aria-label="Run command">↵</button>
       </form>
-      <output role="status">Type help for a hint.</output>
+      <output role="status"></output>
       <div class="commands">
         <button type="button" class="login" data-run="login" aria-describedby="tip-login">Log in →</button>
         <button type="button" data-run="help" aria-describedby="tip-help">help</button>
       </div>
       <div class="hints">
-        <span id="tip-login" role="tooltip">Start a local session. No password needed.</span>
-        <span id="tip-help" role="tooltip">Show available commands.</span>
+        <span id="tip-login" role="tooltip">Start a session. No password needed.</span>
+        <span id="tip-help" role="tooltip">List the commands.</span>
       </div>
       </div>
       <noscript>Enable JavaScript to start the terminal.</noscript>

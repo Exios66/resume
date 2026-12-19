@@ -316,7 +316,7 @@ const paths = {
 
 export const species = [
   ["Whale shark", "Rhincodon typus", 2, "The largest fish alive. It filters plankton through gill pads and cruises at walking pace."],
-  ["Shark sucker", "Echeneis naucrates", 4, "Remoras ride under the sharks on a suction disc that grew from a dorsal fin."],
+  ["Shark sucker", "Echeneis naucrates", 4, "Remoras ride under the sharks on a suction disc that evolved from a dorsal fin."],
   ["Reef manta", "Mobula alfredi", 2, "Mantas fly with a wave that runs out along each wing. The shoulder marks are unique to each animal."],
   ["Hawksbill turtle", "Eretmochelys imbricata", 2, "Overlapping amber scutes and a narrow beak for reaching into the reef."],
   ["Japanese sardine", "Sardinops melanostictus", 140, "The bait ball mills in one direction and opens around larger animals."],
