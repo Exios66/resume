@@ -140,11 +140,13 @@ export function createAmbience(ctx) {
         tone("sine", 110.4, second);
         second.connect(hum);
         hum.connect(out);
+        // Every bubble shares one soft lid, built once with the bed.
+        this.lid = filter("lowpass", 2400);
+        this.lid.connect(out);
       },
       every: [1.2, 5],
       event(out, at) {
-        const lid = filter("lowpass", 2400);
-        lid.connect(out);
+        const lid = this.lid;
         const count = 1+random()*4|0;
         for (let k = 0; k < count; k++) {
           const f = 260+random()*520, t = at+k*(.05+random()*.11);

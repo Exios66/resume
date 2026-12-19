@@ -240,3 +240,35 @@ test("whale sharks, mantas and turtles never swim through the swaying kelp", asy
       }
   }
 });
+
+test("ambient events release their nodes: bubbles share one filter, however long the visit", async () => {
+  const { createAmbience } = await import("../../assets/emergence/ambience.js");
+  // A minimal Web Audio stand-in that counts the nodes the ambience creates.
+  const made = {};
+  const param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {} });
+  const node = kind => {
+    made[kind] = (made[kind] || 0) + 1;
+    return { gain: param(), frequency: param(), Q: param(), playbackRate: param(), type: "", buffer: null, loop: false,
+      connect(to) { return to; }, start() {}, stop() {} };
+  };
+  const ctx = { sampleRate: 8000, currentTime: 0, destination: node("destination"),
+    createGain: () => node("gain"), createBiquadFilter: () => node("filter"), createOscillator: () => node("oscillator"),
+    createBufferSource: () => node("source"), createConvolver: () => node("convolver"),
+    createBuffer: (c, n) => ({ getChannelData: () => new Float32Array(n), copyToChannel() {} }),
+    resume() {}, suspend() {} };
+  const timers = [];
+  const saved = { document: globalThis.document, setInterval: globalThis.setInterval, clearInterval: globalThis.clearInterval };
+  globalThis.document = { hidden: false, addEventListener() {} };
+  globalThis.setInterval = fn => timers.push(fn);
+  globalThis.clearInterval = () => {};
+  try {
+    const ambience = createAmbience(ctx);
+    ambience.play("aquarium");
+    const tick = timers.at(-1), built = made.filter;
+    for (let s = 0; s < 600; s += .25) { ctx.currentTime = s; tick(); }
+    assert.equal(made.filter, built, "ten minutes of bubbles add no filters");
+    assert.ok(made.oscillator > 200, "bubbles kept rising");
+  } finally {
+    Object.assign(globalThis, saved);
+  }
+});
