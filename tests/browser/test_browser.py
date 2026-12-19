@@ -2686,7 +2686,8 @@ def test_rotunda_walk(site, width):
         }""")
         assert not any(url.endswith(("walk.js", "rotunda.bin")) for url in requests)
         page.locator(".walk").click()
-        expect(page.locator(".walk-view")).to_be_visible()
+        # The 3D load compiles shaders in a software renderer; under a parallel suite it can pass 5 s.
+        expect(page.locator(".walk-view")).to_be_visible(timeout=20000)
         assert any(url.endswith("rotunda.bin") for url in requests)
         # Read the actual camera uniform used to draw the room.
         page.evaluate("""() => {
@@ -3126,5 +3127,167 @@ def test_walk_reopen_and_second_pointer(site):
         page.mouse.up()
         assert page.evaluate("heading()") > .2
         assert not errors
+    finally:
+        page.close()
+
+
+def _open_museum(page, base):
+    page.goto(base + "emergence.html")
+    page.locator(".login").click()
+    page.locator(".museum-entry").click()
+    dialog = page.locator(".rotunda")
+    expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+    return dialog
+
+
+def test_museum_map_names_and_aquarium_label(site):
+    """The map renames the canvas while it shows, and the Aquarium label opens the tank like its pool."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        canvas = dialog.locator("canvas").first
+        first_person = canvas.get_attribute("aria-label")
+        dialog.locator(".plan").click()
+        expect(canvas).to_have_attribute("aria-label", re.compile(r"^Floor plan of the rotunda"))
+        dialog.locator(".plan").click()
+        expect(canvas).to_have_attribute("aria-label", first_person)
+        dialog.locator(".plan").click()
+        # The label's centre, from the plan's own layout (rotunda.js floorPlan), in CSS pixels.
+        x, y = canvas.evaluate("""c => {
+          const w = c.width, h = c.height, size = Math.min(w*.88, h*.57), unit = Math.min(w/375, h/800);
+          const font = Math.round(Math.min(18*unit, size*.039)), k = c.clientWidth/w, r = c.getBoundingClientRect();
+          return [r.left + w/2*k, r.top + (h*.43 + size*.136 - font*.35)*k];
+        }""")
+        page.mouse.click(x, y)
+        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+    finally:
+        page.close()
+
+
+def test_aquarium_drag_release_keys_and_failed_target(site):
+    """A drag out and back is not a tap; a key released on Render quality stops the walk; a render
+    target that fails after entry returns the visitor to the guide."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        expect(dialog.locator(".pause-reef")).to_have_text("Play")
+        page.evaluate("""() => {
+          const gl = document.querySelector('.walk-view').getContext('webgl2');
+          const program = gl.getParameter(gl.CURRENT_PROGRAM);
+          window.camera = () => Array.from(gl.getUniform(program, gl.getUniformLocation(program, 'eye')));
+        }""")
+        # The nearest visible animal at the paused opening pose.
+        spot = page.evaluate("""async () => {
+          const { aquarium } = await import('./assets/emergence/reef.js');
+          const p = aquarium(0), c = document.querySelector('.walk-view').getBoundingClientRect();
+          const f = Math.min(c.width*1.64, c.height*1.16);
+          let best;
+          for (let i = 0; i < p.length/8; i++) {
+            const o = i*8, z = p[o+1]+4.4, x = p[o]*f/c.width/z, y = (p[o+2]-1.8)*f/c.height/z+.07;
+            if (z < .6 || Math.abs(x) > .6 || Math.abs(y) > .6) continue;
+            if (!best || z < best.z) best = { z, x: c.left+(1+x)/2*c.width, y: c.top+(1-y)/2*c.height };
+          }
+          return best;
+        }""")
+        assert spot, "an animal is in view at the opening pose"
+        page.mouse.move(spot["x"], spot["y"])
+        page.mouse.down()
+        page.mouse.move(spot["x"] + 100, spot["y"], steps=5)
+        page.mouse.move(spot["x"], spot["y"], steps=5)
+        page.mouse.up()
+        expect(dialog.locator(".collection")).not_to_have_text("Species guide")
+        # Out and back leaves the heading where it was, so a plain tap on the same spot names the animal.
+        assert abs(page.evaluate("camera()[2]")) < 1e-6
+        page.mouse.click(spot["x"], spot["y"])
+        expect(dialog.locator(".collection")).to_have_text("Species guide")
+        # Hold W, move focus to Render quality, release: the camera must stop.
+        page.keyboard.down("w")
+        page.wait_for_function("camera()[1] > -4.3")
+        dialog.locator(".quality").focus()
+        page.keyboard.up("w")
+        page.wait_for_timeout(100)
+        held = page.evaluate("camera()[1]")
+        page.wait_for_timeout(400)
+        assert page.evaluate("camera()[1]") == held < -1, "the walk stops when W is released on the select"
+        # An incomplete UHD target after a good entry falls back to the guide.
+        page.evaluate("""() => {
+          const gl = document.querySelector('.walk-view').getContext('webgl2');
+          gl.checkFramebufferStatus = () => 0;
+        }""")
+        dialog.locator(".quality").select_option("uhd")
+        expect(dialog.locator(".walk")).to_have_text("Walk offline")
+        expect(dialog.locator(".caption")).to_have_text("3D unavailable. Explore with the map or arrows.")
+        expect(dialog.locator(".walk-view")).to_be_hidden()
+        assert not errors
+    finally:
+        page.close()
+
+
+def test_museum_sound_marker_and_short_caption(site):
+    """Sound shows its pressed state without colour, and a short landscape screen keeps the caption."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 820, "height": 420}, reduced_motion="reduce")
+    try:
+        page.emulate_media(forced_colors="active")
+        dialog = _open_museum(page, base)
+        expect(dialog.locator(".caption")).to_be_visible()
+        sound = dialog.locator(".sound")
+        assert "underline" not in sound.evaluate("b => getComputedStyle(b).textDecorationLine")
+        sound.click()
+        expect(sound).to_have_attribute("aria-pressed", "true")
+        assert "underline" in sound.evaluate("b => getComputedStyle(b).textDecorationLine")
+        sound.click()
+    finally:
+        page.close()
+
+
+def test_museum_close_up_clears_while_loading(site):
+    """Moving to an uncached close-up clears the previous exhibit and its tap target."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    held = []
+    try:
+        page.route("**/plinth1.webp", lambda route: held.append(route))
+        dialog = _open_museum(page, base)
+        dialog.locator(".approach").click()
+        expect(dialog.locator(".caption")).to_contain_text("Lorenz")
+        page.wait_for_function("document.querySelector('.rotunda canvas').getContext('2d').getImageData(640,300,1,1).data[0] !== 9")
+        dialog.locator(".gallery-nav button").last.click()
+        expect(dialog.locator(".caption")).to_have_text("Lighting the gallery…")
+        pixel = dialog.locator("canvas").first.evaluate("c => Array.from(c.getContext('2d').getImageData(c.width/2,c.height*.4,1,1).data)")
+        assert pixel == [9, 14, 33, 255], pixel
+        assert held, "the next close-up was requested"
+        held[0].continue_()
+    finally:
+        page.close()
+
+
+def test_sky_rotation_keeps_its_first_pointer(site):
+    """A second finger neither turns the sky nor ends the first finger's drag."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        slider = page.get_by_role("slider", name="Rotate trajectory")
+        expect(slider).to_be_visible()
+        box = page.locator(".field canvas, canvas.field, .scope canvas").first.bounding_box()
+        x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 3
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.locator(".field canvas, canvas.field, .scope canvas").first.evaluate("""c => {
+          for (const [type, clientX] of [['pointerdown', 40], ['pointermove', 900], ['lostpointercapture', 900]])
+            c.dispatchEvent(new PointerEvent(type, {pointerId: 99, clientX, isPrimary: false, bubbles: true}));
+        }""")
+        assert slider.input_value() == "0"
+        page.mouse.move(x + 120, y, steps=4)
+        page.mouse.up()
+        assert int(float(slider.input_value())) != 0, "the first pointer still turns the sky"
     finally:
         page.close()

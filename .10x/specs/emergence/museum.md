@@ -2,7 +2,7 @@
 
 [Progress and review in #211](https://github.com/Exios66/resume/pull/211) · [Build instructions](../../../.github/BUILDING.md#museum-of-emergence) · [Capture set](../../reviews/museum/)
 
-A visitor starts at the old monitor, opens a local Owlcot session, and explores a museum of experiments and project case studies. The six exhibits share a central hall. Each opens a dedicated 3D space. The map center opens the grand aquarium and a separate path leads to the glass garden. A visitor who cannot use 3D can still reach every destination.
+A visitor starts at the old monitor, opens a local Owlcot session, and explores a museum of experiments and project case studies. The six exhibits share a central hall. Each opens a dedicated 3D space. The map center opens the grand aquarium and a separate path leads to the glass garden. A visitor who cannot use 3D can still reach every study and case study through the guide; the aquarium and garden need WebGL 2.
 
 ## Checkpoint ledger
 

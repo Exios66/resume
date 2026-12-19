@@ -12,10 +12,17 @@ when the state changes; move anything that shipped to one line in [History](hist
 
 ## Main
 
-`main` is `5162e370` (#205), deployed by GitHub Pages from `main:/docs` to
-https://exios66.github.io/resume/. Recent merges, all on 19 December: #205 professional project
-titles, #204 MORNINGSTAR refresh and vote ledger, #203 tablet covers beside the text, #202 phone
-card jump fix. This wiki (#210) lands after them.
+`main` is `5f8640e8` (#209), deployed by GitHub Pages from `main:/docs` to
+https://exios66.github.io/resume/. Recent merges, all on 19 December: #209 Mailroom-ML 0.3.1 and
+Neuron Atlas 1.0.0, #210 this wiki, #205 professional project titles.
+
+## Staging
+
+`staging/studies-in-emergence` (#206, targets `main`) now holds every other open line of work:
+the Owlcot terminal and Museum of Emergence (#207, #211–#215), the side-by-side preview (#208),
+the owner job-search hill-climb (#177), and the museum review fixes (this branch). The public site
+has no museum entrance until #206 merges: on staging it is Home → Explore → **Open the Owlcot
+terminal** → log in → **Museum** (or type `museum`).
 
 ## Numbers on main
 
@@ -32,17 +39,14 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #206 | Staging: Studies in Emergence on Home, with #207's Owlcot terminal gateway merged into it | targets `main`; owner inspects before production |
-| #208 | Side-by-side preview of branches and pull requests | open |
-| #209 | Mailroom-ML 0.3.1 and Neuron Atlas 1.0.0 | updated cards, case studies and replication results in this revision |
-| #177 | Hill-climb owner job-search list | long-running, conflicts |
+| #206 | Staging: Studies in Emergence, the Owlcot terminal and museum, preview tool, #177's hill-climb | targets `main`; owner inspects before production |
 
-None of these is authorized to merge without the owner's word. Merge order and method: [Workflow](workflow.md).
+#206 is not authorized to merge without the owner's word. Merge order and method: [Workflow](workflow.md).
 
 ## Next steps
 
 - Owner decisions: [Owner](owner.md) lists what is waiting (Clarity ID, #71 employment, cover signoff).
-- Studies in Emergence: owner reviews #206 and #207 on staging, then decides on production. See
+- Studies in Emergence: owner reviews #206 on staging, then decides on production. See
   [Studies in Emergence](areas/emergence.md).
 - Loss Ledger M3b: when insurance-sql lands reported-incurred chain-ladder, BF and Cape Cod, re-pin the
   page and extend `scripts/content/loss_ledger_numbers.py` ([Projects](projects.md)).

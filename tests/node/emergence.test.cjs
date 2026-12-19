@@ -322,3 +322,34 @@ test("the garden crossings join all three paths without letting visitors enter t
   assert.equal(mesh.length%12,0);
   assert.ok(mesh.every(Number.isFinite));
 });
+
+test("the UHD buffer never exceeds its pixel budget after rounding", async () => {
+  const { bufferSize } = await import("../../assets/emergence/walk.js");
+  for (const [cw, ch] of [[1600, 1000], [1920, 1080], [1280, 800], [1366, 1024], [375, 812]]) {
+    const factor = Math.min(3840/Math.max(cw, ch), Math.sqrt(8294400/(cw*ch)));
+    const [w, h] = bufferSize(cw, ch, factor);
+    assert.ok(w*h <= 8294400, `${cw}×${ch} gives ${w}×${h}`);
+    assert.ok(w >= Math.floor(cw*factor) && h >= Math.floor(ch*factor), `${cw}×${ch} keeps full size`);
+  }
+  assert.deepEqual(bufferSize(1920, 1080, 2), [3840, 2160]);
+  // 1600×1000 rounded up to 3643×2277 (8,295,111 pixels) before the fix.
+  assert.deepEqual(bufferSize(1600, 1000, Math.sqrt(8294400/1.6e6)), [3642, 2276]);
+});
+
+test("a lobby wall hides the animals it stands in front of", async () => {
+  const { throughGlass } = await import("../../assets/emergence/walk.js");
+  const { aquarium, counts } = await import("../../assets/emergence/reef.js");
+  const poses = aquarium(0), manta = counts[0] + counts[1];
+  const corner = { x: -6.04, y: -5.85 };
+  // The reviewer's case: from the west corner the left manta lies behind the side wall.
+  const left = [manta, manta + 1].reduce((a, b) => poses[a*8] < poses[b*8] ? a : b);
+  assert.equal(throughGlass(corner, poses[left*8], poses[left*8+1], poses[left*8+2]), false);
+  // From the entrance most of the tank is in view through the glass.
+  const entrance = { x: 0, y: -4.4 };
+  let seen = 0;
+  for (let i = 0; i < poses.length/8; i++) seen += throughGlass(entrance, poses[i*8], poses[i*8+1], poses[i*8+2]);
+  assert.ok(seen > .8*poses.length/8, `${seen} of ${poses.length/8} visible from the entrance`);
+  // Below the sill or behind the camera is never visible.
+  assert.equal(throughGlass(entrance, 0, 3, -2), false);
+  assert.equal(throughGlass(entrance, 0, -5, 1.8), false);
+});

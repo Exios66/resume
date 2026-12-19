@@ -175,12 +175,7 @@ function floorPlan(ctx, tiles, index, near) {
     ctx.stroke();
   }
   const distance = near ? r*.55 : -r*.48;
-  visitor.forEach((row,j) => [...row].forEach((pixel,i) => {
-    if (pixel === " ") return;
-    ctx.fillStyle = palette[pixel];
-    ctx.fillRect(Math.round(cx+distance*dx)+(i-5)*scale,
-      Math.round(cy+distance*dy)+(j-7)*scale,scale,scale);
-  }));
+  const vx = Math.round(cx+distance*dx), vy = Math.round(cy+distance*dy);
   // Label each stop and put the garden gate inside the plan, apart from
   // the central aquarium. Keep hit testing in drawing-buffer coordinates.
   const unit=Math.min(width/375,height/800);
@@ -193,21 +188,31 @@ function floorPlan(ctx, tiles, index, near) {
     ctx.strokeText(text,x,y);
     ctx.fillText(text,x,y);
   }
+  const gate={x:cx+r*.65,y:cy,w:size*.29,h:size*.13};
+  ctx.fillStyle="#134038";
+  ctx.fillRect(gate.x-gate.w/2,gate.y-gate.h/2,gate.w,gate.h);
+  ctx.strokeStyle="#64b89b";ctx.lineWidth=2*unit;
+  ctx.strokeRect(gate.x-gate.w/2,gate.y-gate.h/2,gate.w,gate.h);
+  // The visitor stands on the plan above the gate panel, under the text labels.
+  visitor.forEach((row,j) => [...row].forEach((pixel,i) => {
+    if (pixel === " ") return;
+    ctx.fillStyle = palette[pixel];
+    ctx.fillRect(vx+(i-5)*scale,vy+(j-7)*scale,scale,scale);
+  }));
+  ctx.strokeStyle="#081223";ctx.lineWidth=Math.max(3,unit*4);
   tiles.forEach((_,i)=>{
     const a=i*turn;
     const above=i===1 || i===5;
     const offset=(i===index?.161:.127)*(above?-1:1);
     tag(spaces[i][0],cx+r*Math.sin(a),cy-r*Math.cos(a)+size*offset,i===index?"#ffe2a0":"#e0eeff");
   });
-  const gate={x:cx+r*.65,y:cy,w:size*.29,h:size*.13};
-  ctx.fillStyle="#134038";
-  ctx.fillRect(gate.x-gate.w/2,gate.y-gate.h/2,gate.w,gate.h);
-  ctx.strokeStyle="#64b89b";ctx.lineWidth=2*unit;
-  ctx.strokeRect(gate.x-gate.w/2,gate.y-gate.h/2,gate.w,gate.h);
   ctx.strokeStyle="#071d20";ctx.lineWidth=3*unit;
   tag("✿ Garden",gate.x,gate.y+size*.014,"#ffceda");
+  const font=Math.round(Math.min(18*unit,size*.039)), pool={x:cx,y:cy+size*.136-font*.35,
+    w:ctx.measureText("Aquarium").width+font,h:font*1.6};
   tag("Aquarium",cx,cy+size*.136,"#a8f6ff");
-  return { cx,cy,r,gate };
+  const figure={x:vx+.5*scale,y:vy,w:11*scale,h:14*scale};
+  return { cx,cy,r,gate,pool,figure };
 }
 
 export function createGallery(dialog, studies, portrait, observe) {
@@ -385,6 +390,10 @@ export function createGallery(dialog, studies, portrait, observe) {
       paint();
     } else if (!rooms[view()]) {
       const requested = view();
+      // Clear the previous exhibit and its hit targets so nothing stale can be tapped.
+      targets.length = 0;
+      ctx.fillStyle = "#090e21";
+      ctx.fillRect(0,0,canvas.width,canvas.height);
       find(".caption").textContent = "Lighting the gallery…";
       if (pending[view()]) return;
       pending[view()] = panorama(near ? "plinth"+(index || "") : "atrium").then(source => {
@@ -416,10 +425,13 @@ export function createGallery(dialog, studies, portrait, observe) {
       tick(start);
     }
   }
+  const panoramaName = canvas.getAttribute("aria-label");
   plan.onclick = () => {
     map = !map;
     plan.textContent = map ? "View" : "Map";
     plan.setAttribute("aria-pressed", String(map));
+    canvas.setAttribute("aria-label", map ? "Floor plan of the rotunda: six exhibit rooms around the aquarium pool, "+
+      "with the garden gate to the east. Tap a room, the pool or the gate." : panoramaName);
     show();
   };
   step.onclick = () => move(0, !near);
@@ -455,8 +467,13 @@ export function createGallery(dialog, studies, portrait, observe) {
     if (map) {
       const x = px-layout.cx, y = py-layout.cy;
       const d = Math.hypot(x,y)/layout.r;
-      const gate=layout.gate;
-      if (Math.abs(px-gate.x)<gate.w/2 && Math.abs(py-gate.y)<gate.h/2 && !walkButton.disabled) visit(7);
+      const within = box => Math.abs(px-box.x)<box.w/2 && Math.abs(py-box.y)<box.h/2;
+      // Labels sit on top and open their space: the Aquarium label works like its pool.
+      // The visitor stands above the gate panel, so a tap on it selects the room
+      // behind it rather than the garden.
+      const onVisitor = within(layout.figure);
+      if (within(layout.pool) && !walkButton.disabled) visit(6);
+      else if (!onVisitor && within(layout.gate) && !walkButton.disabled) visit(7);
       else if (d < .27 && !walkButton.disabled) visit(6);
       else if (d < .45) move(0);
       else if (d < 1.4) move(Math.round(Math.atan2(x,-y)/turn)-index,true);
@@ -489,7 +506,7 @@ export function createGallery(dialog, studies, portrait, observe) {
       return;
     }
     context ??= new Context();
-    context.resume();
+    if (!document.hidden) context.resume();
     ambienceReady ??= import("./ambience.js").then(({createAmbience}) => {
       ambience = createAmbience(context);
       if (sounding() && dialog.open) ambience.play(space());

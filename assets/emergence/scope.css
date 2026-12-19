@@ -236,6 +236,7 @@ html:has(.rotunda[open]) { overflow: hidden; }
 }
 .rotunda .gallery-nav button:is(:first-child,:last-child,[data-walk]) { font-size: 20px; padding: 6px 10px; }
 .rotunda :is(.observe,a,.enter-room,.walk[aria-pressed="true"],.sound[aria-pressed="true"]) { color: #151925; background: var(--brass); border-color: var(--brass); }
+.rotunda .sound[aria-pressed="true"] { text-decoration: underline 2px; text-underline-offset: 4px; } /* a marker forced colours keep */
 .rotunda :is(button,a):hover { background: #fff0c7; border-color: #fff0c7; color: #081426; }
 .rotunda :focus-visible { outline: 3px solid #a9faff; outline-offset: 3px; }
 .rotunda :disabled { opacity: .72; cursor: wait; }
@@ -279,7 +280,9 @@ html:has(.rotunda[open]) { overflow: hidden; }
   .gallery-top, .gallery-base { padding: 6px 12px; flex-direction: row; gap: 6px; text-align: left; }
   .gallery-base { align-items: flex-end; padding-top: 40px; }
   .placard strong { font-size: 24px; }
-  .ordinal,.collection,.caption,.museum-name { display: none; }
+  .ordinal,.collection,.museum-name { display: none; }
+  /* The caption stays: it carries the exhibit note and the way on when 3D fails. */
+  .caption { font-size: 13px; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
   .gallery-top .leave { margin-right: auto; }
 }
 @media print { .rotunda[open] { display: none; } }
