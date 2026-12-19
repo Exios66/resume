@@ -205,7 +205,7 @@
 }
 @media (max-width: 800px) {
   .scope-copy { width: auto; padding: 24px 5% 105px; }
-  .scope-bar { gap: 12px; font-size: .72rem; padding-inline: 10px; }
+  .scope-bar { gap: 12px; font-size: .8125rem; padding-inline: 10px; }
   .scope-bar span:not(.host), .scope-bar .clock { display: none; }
   .scope-bar a { margin-left: auto; }
   .scope form { gap: 4px; }
@@ -417,7 +417,7 @@ html:has(.rotunda[open]) { overflow: hidden; }
   background-color: #0a142585; border-color: #ffffff38; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 .rotunda:is([data-space="6"],[data-space="7"]) .placard strong { font-size: clamp(22px,2.3vw,32px); margin: 3px 0 1px; }
-.rotunda:is([data-space="6"],[data-space="7"]) :is(.ordinal,.collection) { font-size: 11px; }
+.rotunda:is([data-space="6"],[data-space="7"]) :is(.ordinal,.collection) { font-size: 13px; }
 .rotunda:is([data-space="6"],[data-space="7"]) .caption { font-size: 14px; }
 @media (min-width: 761px) and (min-height: 551px) {
   .rotunda:is([data-space="6"],[data-space="7"]) .compass:not([aria-expanded="true"]) { width: 84px; height: 84px; }

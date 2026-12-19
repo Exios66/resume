@@ -353,6 +353,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
 
   function leave() {
     leaving = false;
+    retire();
     morning(false);
     root.classList.remove("arriving");
     root.dispatchEvent(new Event("logout"));
@@ -458,7 +459,17 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     render();
   }
   const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
-  async function unlock() {
+  // Each login attempt has a number. A failed image or a logout retires the attempt, so its pending
+  // steps can neither bring Morningstar back over a locked Owlcot nor touch a later attempt's meter.
+  let attempt = 0;
+  function retire() {
+    attempt++;
+    root.classList.remove("unlocking");
+    sync.hidden = true;
+    sync.classList.remove("done");
+    dawnRise = 1;
+  }
+  async function unlock(id) {
     output.textContent = "[ OK ] welcome back, morningstar\n[ OK ] unlocking Morningstar Unlimited…";
     // The login chips have done their work; the title card is the thing to watch, so bring it into view.
     commands.replaceChildren();
@@ -466,10 +477,11 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: "start", behavior: "smooth" });
     root.classList.add("unlocking");
     await pause(620);
+    if (id !== attempt) return;
     dawnRise = 0;
     morning(true);
-    await dawnSync();
-    root.classList.remove("unlocking");
+    await dawnSync(id);
+    if (id === attempt) root.classList.remove("unlocking");
   }
   // A short held beat after the unlock: the morning star rises out of the pines while a meter
   // aligns the terminal to it, then the monitor boots. It always ends, so the boot is never held up.
@@ -478,8 +490,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   sync.setAttribute("aria-hidden", "true");
   sync.hidden = true;
   swap.boot.after(sync);
-  function dawnSync(ms = 2300) {
+  let syncOwner = 0;
+  function dawnSync(id, ms = 2300) {
     const cells = 18, start = performance.now();
+    syncOwner = id;
     sync.innerHTML = '<div><span class="mark">✦</span> aligning to the morning star</div>' +
       '<div class="meter">[<b></b><i></i>] <span class="pct"></span></div>' +
       '<div class="dim">lumen <b class="lumen"></b> · venus <b class="venus"></b></div>';
@@ -490,15 +504,24 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       const finish = () => {
         if (ended) return;
         ended = true;
+        if (syncOwner !== id) return resolve();
         dawnRise = 1;
         draw();
         sync.classList.add("done");
-        setTimeout(() => { sync.hidden = true; sync.classList.remove("done"); resolve(); }, 420);
+        setTimeout(() => {
+          if (syncOwner === id) {
+            sync.hidden = true;
+            sync.classList.remove("done");
+          }
+          resolve();
+        }, 420);
       };
       // A hidden tab pauses animation frames, so a timer makes sure the beat still ends.
       setTimeout(finish, ms + 400);
       function step(now) {
         if (ended) return;
+        // Reduced motion switched on mid-beat, or the attempt was retired: settle at once.
+        if (calm.matches || id !== attempt) return finish();
         const t = Math.min(1, (now - start) / ms);
         // The meter steps like a terminal's while the star eases up beneath it.
         const p = Math.round(100 * (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) / 2) * 2;
@@ -527,14 +550,17 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     }
     opening = true;
     warmRoom();
+    const id = ++attempt;
     try {
-      await Promise.all([unlock(), room.decode()]);
+      await Promise.all([unlock(id), room.decode()]);
     } catch {
+      retire();
       morning(true);
       return enter();
     } finally {
       opening = false;
     }
+    if (id !== attempt) return;
     if (calm.matches) return enter();
     theatre("Starting Morningstar Unlimited", "Skip intro", 5.3, boot, enter);
     // Integrate the study while the log types, so the hand-over to the sky does not stall.

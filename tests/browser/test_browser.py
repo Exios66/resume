@@ -3168,6 +3168,9 @@ def test_owlcot_terminal_uses_the_owlcot_tui_design(site, width):
             exit_link = page.locator(".scope-bar a").bounding_box()
             assert exit_link["x"] + exit_link["width"] > bar["x"] + bar["width"] - 40, "Exit sits at the right end"
         assert page.locator(".scope-bar a").bounding_box()["height"] >= 44
+        # The status bar is visible text: at least the 13 px monospace floor on a phone (.10x/metrics.md).
+        if width < 800:
+            assert page.locator(".scope-bar .host").evaluate("e => parseFloat(getComputedStyle(e).fontSize)") >= 13
         # The canvas forest is Owlcot's green-black treeline with amber fireflies.
         page.wait_for_timeout(300)
         forest = page.locator(".scope-screen > canvas").evaluate("""c => {
@@ -3363,6 +3366,7 @@ def test_living_rooms_keep_the_view_open(site, width):
                 shade: alpha(css('.gallery-base').backgroundImage), button: alpha(css('.gallery-nav [data-walk="up"]').backgroundColor) };
             }""")
             assert look["name"] == "hidden", look
+            assert dialog.locator(".collection").evaluate("e => parseFloat(getComputedStyle(e).fontSize)") >= 13
             assert look["title"] <= 32, look
             assert look["share"] <= (.43 if width < 600 else .34), look
             assert look["shade"] <= .8 and look["button"] <= .6, look
@@ -3407,6 +3411,55 @@ def test_terminal_captions_stay_short(site):
             command.press("Enter")
             expect(output).to_have_text(reply)
             assert max(output.evaluate(lines)) <= 48, output.text_content()
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("turned_on", ["reduced-motion", "forced-colours"])
+def test_dawn_beat_settles_when_motion_preferences_change(site, turned_on):
+    """Turning on reduced motion or forced colours during the dawn beat stops it at once: the star
+    stops moving, the meter goes and the session opens without the monitor."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="no-preference")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.wait_for_function("parseInt(document.querySelector('.dawn-sync .pct')?.textContent) >= 4")
+        page.emulate_media(reduced_motion="reduce" if turned_on == "reduced-motion" else "no-preference",
+                           forced_colors="active" if turned_on == "forced-colours" else "none")
+        expect(page.locator(".dawn-sync")).to_be_hidden(timeout=1000)
+        canvas = page.locator(".scope-screen > canvas")
+        still = canvas.evaluate("c => c.toDataURL()")
+        page.wait_for_timeout(300)
+        assert canvas.evaluate("c => c.toDataURL()") == still, "the star stops rising"
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        assert page.locator(".departure").count() == 0
+    finally:
+        page.close()
+
+
+def test_failed_room_image_cannot_unlock_after_logout(site):
+    """If the workstation image fails, login opens the session at once; logging out straight away must
+    leave Owlcot locked even after the retired unlock's delay would have ended."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.route("**/workstation-*.webp", lambda route: route.abort())
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.get_by_role("button", name="Log out").click()
+        expect(page.locator(".scope-bar .host")).to_have_text("guest@owlcot")
+        page.wait_for_timeout(3500)
+        scope = page.locator(".scope")
+        assert scope.get_attribute("data-tui") is None
+        expect(scope).not_to_have_class(re.compile(r"\bunlocking\b"))
+        expect(page.locator(".scope-bar .host")).to_have_text("guest@owlcot")
+        expect(page.locator(".scope form label")).to_have_text("guest@owlcot:~$")
+        expect(page.locator(".owl-card")).to_be_visible()
+        expect(page.locator(".dawn-sync")).to_be_hidden()
+        assert not errors, errors
     finally:
         page.close()
 
