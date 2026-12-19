@@ -64,3 +64,6 @@ findings.best.tsv
 .hillclimb-evidence/
 .hillclimb-before/
 .worktrees/
+
+# Review evidence captured locally; publish it with scripts/evidence/publish.py (never commit it)
+.10x/evidence/
