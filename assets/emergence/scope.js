@@ -478,7 +478,9 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     return zoom;
   }
 
-  function boot(t, width, height, ratio) {
+  let handover = 5.29;
+  function boot(t, width, height, ratio, plate = sky) {
+    const reversing = plate !== sky;
     const push = smooth((t-2.85)/2.44);
     const zoom = camera(width, height, ratio, push, smooth(t/3.1));
     g.shadowColor = "#6dffbd99";
@@ -487,20 +489,20 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     g.globalAlpha = 1 - smooth((t-1.95)/.83);
     const lines = ["morningstar@unlimited:~$ login","[ OK ]  Owlcot / Hermes","[ OK ]  mounting local archive","[ OK ]  phosphor display ready"];
     for (let n=0;n<lines.length;n++) {
-      if (t < 3.15) label(lines[n].slice(0,Math.max(0,Math.floor((t-.22*n)*110))),-111,-62+n*15,9,n ? "#acd9c8" : "#7bffae");
+      if (!reversing && t < 3.15) label(lines[n].slice(0,Math.max(0,Math.floor((t-.22*n)*110))),-111,-62+n*15,9,n ? "#acd9c8" : "#7bffae");
     }
     if (t > .86) {
       const count = Math.min(24, Math.floor((t-.86)*23));
       for (let n=0;n<24;n++) rect(-111+n*8,-6,7,8,"#2b4350");
       label(Math.floor(count/24*100)+"%",85,2,9,"#d6f675");
       g.shadowBlur = 0;
-      if (t > 1.95 && sky.naturalWidth) {
+      if (t > 1.95 && (reversing || sky.naturalWidth)) {
         // Match the projection of the final frame to the viewport, including portrait screens.
         g.globalAlpha = smooth((t-2.26)/1.48);
         g.imageSmoothingEnabled = false;
         const sw = Math.max(260*(1-push),width/(zoom*sx));
         const sh = Math.max(184*(1-push),height/(zoom*sy));
-        g.drawImage(sky,-sw/2,-sh/2,sw,sh);
+        g.drawImage(plate,-sw/2,-sh/2,sw,sh);
       }
       let bits = 183;
       const next = () => (bits = bits*16807 % 2147483647) / 2147483647;
@@ -519,6 +521,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     for (let j=-92;j<92;j+=3) rect(-130,j,260,1,"#0003");
     g.restore();
     // Hand over once the sky fills the screen: the rest of the push would only enlarge a still picture.
+    if (!reversing) handover = t >= 4.3 && filled ? t : 5.29;
     return t >= 4.3 && filled;
   }
 
@@ -526,7 +529,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   // to the workstation, Owlcot logs its shutdown and the tube collapses to a line.
   function shutdown(key) {
     const shot = document.createElement("canvas");
-    const mosaic = document.createElement("canvas");
+    const end = filled ? handover : 5.29;
     if (canvas.width && canvas.height) {
       shot.width = canvas.width;
       shot.height = canvas.height;
@@ -536,31 +539,20 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     }
     const lines = ["morningstar@unlimited:~$ logout","[ OK ]  saved place: " + key,"[ OK ]  unmounting local archive","[ OK ]  Owlcot / Hermes asleep"];
     return (t, width, height, ratio) => {
-      const push = 1 - smooth((t-.45)/1.9);
-      const zoom = camera(width, height, ratio, push, 1);
-      const veil = 1 - smooth((t-.9)/.9);
-      if (veil > 0 && shot.width) {
-        const block = 1 + 26*smooth(t/1.1);
-        mosaic.width = Math.max(4, Math.round(width/block));
-        mosaic.height = Math.max(3, Math.round(height/block));
-        mosaic.getContext("2d").drawImage(shot,0,0,mosaic.width,mosaic.height);
-        g.globalAlpha = veil;
-        g.imageSmoothingEnabled = false;
-        const sw = Math.max(260*(1-push),width/(zoom*sx));
-        const sh = Math.max(184*(1-push),height/(zoom*sy));
-        g.drawImage(mosaic,-sw/2,-sh/2,sw,sh);
-        g.imageSmoothingEnabled = true;
-      }
+      // Retrace the same camera, mask and seeded particles to the full bar.
+      // Use the current sky so the chosen study survives the first frame.
+      if (t < 2) return void boot(end+(1.96-end)*t/2,width,height,ratio,shot);
+      camera(width,height,ratio,0,smooth(Math.max(0,1.96-(t-2))/3.1));
       g.globalAlpha = 1;
       g.shadowColor = "#6dffbd99";
       g.shadowBlur = 4;
       for (let n=0;n<lines.length;n++) {
-        label(lines[n].slice(0,Math.max(0,Math.floor((t-1.5-.42*n)*70))),-111,-62+n*15,9,n ? "#acd9c8" : "#7bffae");
+        label(lines[n].slice(0,Math.max(0,Math.floor((t-2-.32*n)*70))),-111,-62+n*15,9,n ? "#acd9c8" : "#7bffae");
       }
-      if (t > 2) {
+      if (t >= 2) {
         const count = Math.max(0, 24 - Math.floor((t-2)*14));
-        for (let n=0;n<24;n++) rect(-111+n*8,2,7,8,n < count ? "#d6f675" : "#2b4350");
-        label(Math.round(count/24*100)+"%",85,10,9,"#d6f675");
+        for (let n=0;n<24;n++) rect(-111+n*8,-6,7,8,n < count ? "#d6f675" : "#2b4350");
+        label(Math.round(count/24*100)+"%",85,2,9,"#d6f675");
       }
       label("[ OK ]  phosphor display off".slice(0,Math.max(0,Math.floor((t-3.7)*70))),-111,30,9,"#acd9c8");
       if (t > 2.2) {

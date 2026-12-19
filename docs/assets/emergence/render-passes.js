@@ -111,7 +111,19 @@ vec3 waterAt(vec3 world, float t) {
 }
 vec3 waterSurface(vec3 world, float t) {
   vec3 water = waterAt(world,t);
-  if (world.z>6.99) water += vec3(.12,.34,.27)*smoothstep(.36,.84,noise(world.xy*vec2(1.3,2.6)+t*.32));
+  if (world.z>6.99) {
+    // Two crossing swells refract the surface highlights. Fade the fine
+    // ripples with distance and blend the waterline into the far wall.
+    vec2 p=world.xy*vec2(.92,1.75);
+    float swell=noise(p*.84+vec2(t*.19,-t*.32));
+    vec2 uv=p+vec2(swell,sin(p.x*1.6+t*.6)*.23);
+    float ripple=noise(uv*4.7+vec2(-t*.41,t*.33));
+    float lace=caustic(uv*1.48,t);
+    float glint=smoothstep(.63,.88,.53*swell+.47*ripple);
+    float edge=1.-smoothstep(12.,14.,max(abs(world.x),world.y));
+    water+=edge*(vec3(.08,.26,.29)*(swell-.45)+
+      vec3(.51,.84,.81)*(.38*lace+.56*glint+.14*ripple));
+  }
   if (world.z<-1.1) water += vec3(.1,.3,.32)*caustic(world.xy*1.3,t)*.6;
   // Marine snow on a 3D grid, so no flat wall lines it up into rows.
   vec3 q = world*13.+vec3(sin(world.y*.7+t*.11)*2.,0.,t*.5), f = fract(q)-.5, c = floor(q);

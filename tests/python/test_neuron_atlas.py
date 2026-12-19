@@ -8,7 +8,8 @@ from test_portfolio_additions import ContentParser
 PAGE = checks.DOCS / "projects/neuron-atlas.html"
 CODE = "https://github.com/Exios66/LLM_Viz"
 LIVE = "https://exios66.github.io/LLM_Viz/"
-REVISION = "a58000861b424280158cea728cf7b29edaf385d1"
+REVISION = "a58000861b424280158cea728cf7b29edaf385d1"  # first review; the lead screenshot was taken here
+RELEASE = "baf40e1020b80f8f0db0ed7e165ad866af45d129"  # v1.0.0, the version the page and cards show
 
 
 def test_project_is_discoverable_and_uses_the_branch_project_not_a_different_repo():
@@ -19,6 +20,7 @@ def test_project_is_discoverable_and_uses_the_branch_project_not_a_different_rep
     hrefs = [checks.attr(a, "href") for tag, a, _ in parser.elements if tag == "a"]
     assert CODE in hrefs and LIVE in hrefs
     assert f"{CODE}/tree/{REVISION}" in hrefs
+    assert f"{CODE}/tree/{RELEASE}" in hrefs and f"{CODE}/tree/{RELEASE}/docs/research" in hrefs
     assert f"{CODE}/tree/neuron-atlas" in hrefs
     nav = next(a for tag, a, _ in parser.elements if "project-nav" in checks.classes(a))
     assert [checks.attr(a, "href") for tag, a in parser.children(nav)
@@ -31,7 +33,9 @@ def test_metrics_keep_live_and_recorded_models_and_null_comparison_separate():
     parser = ContentParser(PAGE)
     text = " ".join(t for t, _ in parser.text_fragments)
     for claim in ("8,192", "2,048", "41", "recorded data", "do not run live",
-                  "47 of 48", "not a corrected significance test", "6 November 2026"):
+                  "47 of 48", "not a corrected significance test", "6 November 2026",
+                  # v1.0.0 validated the sweep: 41 is within chance (about 32); replication is the evidence
+                  "18 December 2026", "release 1.0.0", "about 32", "about 2.5", "88%"):
         assert claim in text
     assert not (checks.DOCS / "projects/neuron-atlas/report.html").exists()
 

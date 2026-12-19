@@ -116,7 +116,23 @@ void main() {
     base+=vec3(.12,.096,.08)*(1.-smoothstep(.002,.035,vein));
   }
   if(material==12) base*=.56+.64*noise(p*vec2(26.,1.3));
-  if(material==11) base+=vec3(.1,.52,.49)*smoothstep(.53,.87,grain.r);
+  if(material==11 && hall==3) {
+    // Analytic gradient of the two model wave fields in rooms.js.
+    float a=cos(dot(world.xy,vec2(2.,.7)));
+    float b=sin(dot(world.xy,vec2(1.,3.)));
+    float c=cos(world.x-world.y);
+    vec2 slope=vec2(1.08*a-.24*b+.38*c,.378*a-.72*b-.38*c);
+    vec2 uv=world.xy*vec2(.63,1.4)+slope*.12;
+    vec2 ripple=texture(grains,uv*.73).rg-.5;
+    n=normalize(vec3(-slope+.32*ripple,1.));
+    vec3 ray=normalize(vec3(eye.xy,1.8)-world);
+    float grazing=pow(1.-max(0.,dot(n,ray)),3.);
+    float foam=smoothstep(.69,1.04,world.z+.39*ripple.x);
+    float sun=pow(max(0.,dot(reflect(-ray,n),normalize(vec3(0.,1.,.34)))),72.);
+    base=mix(vec3(.012,.13,.26),vec3(.04,.70,.73),smoothstep(-.9,1.,world.z));
+    base+=vec3(.28,.52,.66)*grazing+vec3(.21,.67,.63)*caustic(uv,0.)*.42;
+    base=mix(base,vec3(.83,1.,.97),foam)+vec3(1.,.84,.48)*sun;
+  } else if(material==11) base+=vec3(.1,.52,.49)*smoothstep(.53,.87,grain.r);
   if(material>=13) base*=.71+.47*grain.g;
   if (hall==6 && world.y>.1 && (material==0 || material==8 || material>=13)) {
     // Coral polyps and the soft ridges of sponges.

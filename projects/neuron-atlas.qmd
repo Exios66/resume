@@ -19,6 +19,8 @@ resources:
 
 [Mechanistic interpretability · interactive visualization & evaluation]{.kicker}
 
+[Version 1.0.0]{.tag .status}
+
 ![The TinyStories atlas and steering inspector for layer 4, neuron 803.](neuron-atlas/figures/steering-studio.jpg){.fig fig-alt="Neuron Atlas in a dark theme: a Three.js map of stacked model layers beside the inspector for layer 4 neuron 803. Its steering tab has a story prompt, a push-strength slider and random-direction controls. The inspector ranks this neuron first of 8,192 on the recorded theme score." width="100%" srcset="neuron-atlas/figures/steering-studio-720w.webp 720w, neuron-atlas/figures/steering-studio-1080w.webp 1080w, neuron-atlas/figures/steering-studio-1440w.webp 1440w, neuron-atlas/figures/steering-studio.jpg 2880w" sizes="(max-width: 720px) calc(100vw - 40px), 720px"}
 
 Push one neuron and watch the story change. A language model is built from thousands of small units called neurons. Neuron Atlas maps the neurons of a small story-writing model, lets you turn one up while the model writes (steering), and compares the effect with random pushes of the same size. The goal is not just an interesting picture: it is a finding someone else can inspect and replay.
@@ -37,11 +39,11 @@ Push one neuron and watch the story change. A language model is built from thous
 [2,048]{.stat-value} [random pushes used as controls, 256 in each layer, to show what a push does by chance]{.stat-label}
 :::
 ::: {.stat}
-[41]{.stat-value} [neurons, about 0.5%, scored higher on the story-theme test than every random control in their layer]{.stat-label}
+[41]{.stat-value} [neurons, about 0.5%, scored higher on the story-theme test than every random control in their layer, close to the 32 that chance alone would give]{.stat-label}
 :::
 :::
 
-In short, a random push produced a story theme about as often as a push on a real neuron (78% against 75%), so a striking example proves little. Only 41 of 8,192 neurons beat every random control in their layer.
+In short, a random push produced a story theme about as often as a push on a real neuron (78% against 75%), so a striking example proves little. Only 41 of 8,192 neurons beat every random control in their layer, and chance alone would give about 32. The evidence is replication: on unseen prompts, 21 of those 41 still beat 95% of fresh random controls, where chance would give about 2.5.
 
 ## The problem
 
@@ -59,7 +61,7 @@ The steering-first method builds on [neuron-explorer](https://github.com/lyramak
 
 ## What the controls changed
 
-The original sweep's naive repeated-word test found a theme in 75% of neurons and 78% of random directions. Only 41 of 8,192 neurons (about 0.5%) outscored every control in their own layer. A compelling story alone is not evidence of a distinctive neuron.
+The original sweep's naive repeated-word test found a theme in 75% of neurons and 78% of random directions. Only 41 of 8,192 neurons (about 0.5%) outscored every control in their own layer. That count is itself within chance: if neurons behaved exactly like random directions, about 32 would pass. A compelling story alone is not evidence of a distinctive neuron.
 
 ::: {.chart kind="bars" title="The naive theme test could not tell neurons from random directions" label="Pushed along" value="Found a theme" unit="%" min="0" max="100"}
 | Pushed along | Found a theme |
@@ -68,7 +70,7 @@ The original sweep's naive repeated-word test found a theme in 75% of neurons an
 | A matched random direction | 78% |
 :::
 
-For example, [L4 N803, “Run and hide”](https://exios66.github.io/LLM_Viz/#/findings/run-and-hide), changes a sunny scene into a threat followed by flight. That is a useful description of the recorded text, not proof that the neuron represents a single human concept. The later robustness study reports that 21 of the original 41 still beat 95% of fresh random directions on 12 unseen prompts with sampling.
+For example, [L4 N803, “Run and hide”](https://exios66.github.io/LLM_Viz/#/findings/run-and-hide), changes a sunny scene into a threat followed by flight. That is a useful description of the recorded text, not proof that the neuron represents a single human concept. On unseen prompts it replicates only partly: it beats 88% of fresh random directions, below the 95% bar. The robustness study is what separates real neurons from lucky ones. On 12 unseen prompts (greedy decoding on all 12, sampling on 3 of them), 21 of the 41 still beat 95% of fresh random directions, where chance would give about 2.5.
 
 ## Limits and reproducibility
 
@@ -78,7 +80,7 @@ For example, [L4 N803, “Run and hide”](https://exios66.github.io/LLM_Viz/#/f
 
 The upstream runtime verification reports exact replay of all 16 curated neuron cards, but only 47 of 48 sampled sweep rollouts: near-tied float32 logits can change greedy decoding. The model, corpus and code also have separate license terms.
 
-The project began on the [neuron-atlas branch](https://github.com/Exios66/LLM_Viz/tree/neuron-atlas); `main` also holds the recorded-model studies. The [research reports](https://github.com/Exios66/LLM_Viz/tree/a58000861b424280158cea728cf7b29edaf385d1/docs/research) and the live site's [Method page](https://exios66.github.io/LLM_Viz/#/method) give the methods, findings and limitations. This page was reviewed on 6 November 2026 against [revision a580008](https://github.com/Exios66/LLM_Viz/tree/a58000861b424280158cea728cf7b29edaf385d1). Later changes on `main`, up to 16 December 2026 ([7d15c18](https://github.com/Exios66/LLM_Viz/tree/7d15c18a5bd8), 7390b87 and af3e344), add tests, documentation, lint fixes and a development-server security update. The findings still describe the current code.
+The project began on the [neuron-atlas branch](https://github.com/Exios66/LLM_Viz/tree/neuron-atlas); `main` also holds the recorded-model studies. The [research reports](https://github.com/Exios66/LLM_Viz/tree/baf40e1020b80f8f0db0ed7e165ad866af45d129/docs/research) and the live site's [Method page](https://exios66.github.io/LLM_Viz/#/method) give the methods, findings and limitations. This page was first reviewed on 6 November 2026 against [revision a580008](https://github.com/Exios66/LLM_Viz/tree/a58000861b424280158cea728cf7b29edaf385d1), where the screenshot above was taken. It was reviewed again on 18 December 2026 against [release 1.0.0](https://github.com/Exios66/LLM_Viz/tree/baf40e1020b80f8f0db0ed7e165ad866af45d129) (commit baf40e1), the first tagged release. That release checked every published number against the committed data and now gives each count beside its chance expectation, which this page follows.
 
 ## What I learned
 
