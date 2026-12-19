@@ -3372,6 +3372,44 @@ def test_living_rooms_keep_the_view_open(site, width):
     finally:
         page.close()
 
+
+def test_terminal_captions_stay_short(site):
+    """The terminal's captions are short, plain and exact: tagline, motd, boot log, tips, replies,
+    the unlock lines and the dawn motd, with no reply line running past 48 characters."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812})
+    lines = "e => e.textContent.split('\\n').map(l => l.trim().length)"
+    try:
+        page.goto(base + "emergence.html")
+        expect(page.locator(".tagline")).to_have_text("a tribute to Hermes Chan’s journal")
+        expect(page.locator(".motd")).to_have_text(
+            "owlcot — the way into Jack J. Burleson’s studies.type login to begin · help for commands")
+        expect(page.locator(".scope .boot > div").last).to_have_text("[ WARN ] session locked")
+        expect(page.locator("#tip-login")).to_have_text("Start a session. No password needed.")
+        expect(page.locator("#tip-help")).to_have_text("List the commands.")
+        output, command = page.locator(".scope output"), page.locator("#command")
+        for name, reply in [("help", "Type login to begin. No password needed."),
+                            ("lorenz", "Locked. Type login to begin. No password needed.")]:
+            command.fill(name)
+            command.press("Enter")
+            expect(output).to_have_text(reply)
+        command.fill("login")
+        command.press("Enter")
+        expect(output).to_have_text("[ OK ] welcome back, morningstar\n[ OK ] unlocking Morningstar Unlimited…")
+        expect(page.locator(".tagline")).to_have_text("dawn edition · studies in emergence")
+        expect(page.locator(".motd")).to_have_text("morningstar unlimited — unlocked.booting the museum…")
+        page.get_by_role("button", name="Skip intro").click()
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        for name, reply in [("help", "museum  enter the museum\nls  list the studies\nopen <name>  open a study, e.g. open neuron\n"
+                                     "rotate <degrees>  set the angle, −180 to 180\nmath  show the equations\nlogout  return to Owlcot"),
+                            ("xyzzy", "Unknown command. Type help for commands.")]:
+            command.fill(name)
+            command.press("Enter")
+            expect(output).to_have_text(reply)
+            assert max(output.evaluate(lines)) <= 48, output.text_content()
+    finally:
+        page.close()
+
 def _open_museum(page, base):
     page.goto(base + "emergence.html")
     page.locator(".login").click()
