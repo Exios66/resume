@@ -38,7 +38,7 @@
 .scope-bar .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 7px var(--green), 0 0 2px var(--green); }
 .scope-bar .pwd + .meta { margin-left: auto; }
 .scope-bar a, .field-controls a { color: var(--amber); padding: 12px 0; }
-.scope-bar a { text-decoration: underline dotted #ffb86c66; text-underline-offset: 4px; }
+.scope-bar a { text-decoration: underline dotted #ffb86c66; text-underline-offset: 4px; display: inline-flex; align-items: center; min-height: 44px; margin-block: -5px; }
 .scope-bar a:hover { color: var(--amber-bright); text-shadow: 0 0 10px #ffb86cb3; }
 .scope form label { color: var(--green); font-weight: 600; text-shadow: 0 0 10px #4ade8080; white-space: nowrap; }
 .scope .boot b { color: var(--green); font-weight: 600; text-shadow: 0 0 4px #4ade804d; }
@@ -246,6 +246,8 @@ body:has(.departure[open]) { overflow: hidden; }
 .scope .departure button { position: absolute; right: 16px; top: max(16px, env(safe-area-inset-top)); }
 
 @media (forced-colors: active) {
+  /* Forced colours drop the scanlines and flicker, so the bar stops claiming the CRT is on. */
+  .scope-bar .crt { display: none; }
   .scope .field-controls :is(.field-nav, label, small, a), .scope .field-controls button,
   .scope .scope-copy, .scope .field-nav :is(strong, span) {
     color: CanvasText;

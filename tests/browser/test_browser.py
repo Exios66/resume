@@ -3155,6 +3155,54 @@ def test_owlcot_terminal_uses_the_owlcot_tui_design(site, width):
             bar = page.locator(".scope-bar").bounding_box()
             exit_link = page.locator(".scope-bar a").bounding_box()
             assert exit_link["x"] + exit_link["width"] > bar["x"] + bar["width"] - 40, "Exit sits at the right end"
+        assert page.locator(".scope-bar a").bounding_box()["height"] >= 44
+        # The canvas forest is Owlcot's green-black treeline with amber fireflies.
+        page.wait_for_timeout(300)
+        forest = page.locator(".scope-screen > canvas").evaluate("""c => {
+          const d = c.getContext('2d').getImageData(0, Math.round(c.height*.6), c.width, Math.round(c.height*.4)).data;
+          let green = 0, blue = 0, amber = 0;
+          for (let i = 0; i < d.length; i += 4) {
+            const [r, g, b, a] = [d[i], d[i+1], d[i+2], d[i+3]];
+            if (a > 200 && r + g + b > 30 && r + g + b < 200) g > b && g > r ? green++ : b > g && blue++;
+            if (a > 60 && r > 150 && r > g && g > b + 30) amber++;
+          }
+          return { green, blue, amber };
+        }""")
+        assert forest["green"] > 10 * max(1, forest["blue"]) and forest["amber"] > 0, forest
+        page.emulate_media(forced_colors="active")
+        expect(page.locator(".scope-bar .crt")).to_be_hidden()
+    finally:
+        page.close()
+
+
+def test_owlcot_login_boot_continues_the_terminal_lines_and_colours(site):
+    """After login the CRT types the page's own boot lines in Owlcot's colours: a green prompt with a
+    cyan path, green OK tags and warm text, not a different set of words."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800})
+    page.add_init_script("""(() => {
+      window.drawn = [];
+      const fillText = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) {
+        if (this.canvas.closest && this.canvas.closest('.departure')) window.drawn.push([String(text), this.fillStyle]);
+        return fillText.call(this, text, ...rest);
+      };
+    })()""")
+    try:
+        page.goto(base + "emergence.html")
+        lines = page.locator(".scope .boot > div:not(.bar)").evaluate_all(
+            "els => els.map(e => e.textContent.replace(/\\s+/g, ' ').trim())")
+        ok = [line[6:] for line in lines if line.startswith("[ OK ]")]
+        assert ok and ok[0] == " Owlcot · Hermes — dark forest edition", lines
+        page.locator(".login").click()
+        page.wait_for_function("last => drawn.some(([t]) => t === last)", arg=ok[-1], timeout=8000)
+        drawn = page.evaluate("drawn")
+        full = {text for text, _ in drawn}
+        colour = {text: fill for text, fill in drawn}
+        for rest in ok:
+            assert rest in full and colour[rest] == "#d8d4ce", (rest, sorted(full)[:40])
+        assert colour.get("OK") == "#4ade80"
+        assert colour.get("~") == "#67e8f9" and colour.get("morningstar@unlimited:") == "#4ade80"
     finally:
         page.close()
 

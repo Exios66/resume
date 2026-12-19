@@ -376,12 +376,16 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     g.fillText(text,x,y);
   }
   const tui = { prompt: "#4ade80", ok: "#4ade80", text: "#d8d4ce", dim: "#8a93a1", amber: "#ffb86c", bright: "#ffd09b", cyan: "#67e8f9", faint: "#2a303c" };
+  const user = "morningstar@unlimited:";
   function logLine(line, shown, x, y) {
     const typed = line.slice(0, Math.max(0, shown));
     if (!typed) return;
-    if (!line.startsWith("[ OK ]")) return label(typed, x, y, 9, tui.prompt);
     g.font = "500 9px JetBrains Mono, monospace";
-    const parts = [["[ ", tui.dim], ["OK", tui.ok], [" ]", tui.dim], [line.slice(6), tui.text]];
+    const parts = line.startsWith(user + "~$")
+      ? [[user, tui.prompt], ["~", tui.cyan], ["$", tui.prompt], [line.slice(user.length + 2), tui.text]]
+      : line.startsWith("[ OK ]")
+        ? [["[ ", tui.dim], ["OK", tui.ok], [" ]", tui.dim], [line.slice(6), tui.text]]
+        : [[line, tui.text]];
     let at = x, left = typed.length;
     for (const [part, color] of parts) {
       if (left <= 0) break;
@@ -475,7 +479,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     g.shadowColor = "#ffb86c66";
     g.shadowBlur = 4;
     g.globalAlpha = 1 - smooth((t-1.95)/.83);
-    const lines = ["morningstar@unlimited:~$ login","[ OK ] Owlcot / Hermes — dark forest edition","[ OK ] mounting /studies (3 systems)","[ OK ] loading phosphor drivers [amber]"];
+    const lines = ["morningstar@unlimited:~$ login","[ OK ] Owlcot · Hermes — dark forest edition","[ OK ] mounting /studies (3 systems)","[ OK ] loading phosphor drivers [amber]"];
     for (let n=0;n<lines.length;n++) {
       if (!reversing && t < 3.15) logLine(lines[n],Math.floor((t-.22*n)*110),-111,-62+n*15);
     }
@@ -519,7 +523,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       if (sky.naturalWidth) s.drawImage(sky,0,0,shot.width,shot.height);
       s.drawImage(canvas,0,0);
     }
-    const lines = ["morningstar@unlimited:~$ logout","[ OK ] saved place: " + key,"[ OK ] unmounting /studies","[ OK ] Owlcot / Hermes asleep"];
+    const lines = ["morningstar@unlimited:~$ logout","[ OK ] saved place: " + key,"[ OK ] unmounting /studies","[ OK ] Owlcot · Hermes asleep"];
     return (t, width, height, ratio) => {
       end ??= handover?.width === width && handover.height === height ? handover.t : 5.29;
       if (t < 2) return void boot(end+(1.96-end)*t/2,width,height,ratio,shot);
