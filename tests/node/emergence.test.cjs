@@ -308,3 +308,17 @@ test("Tide hall resolves both wave fields up to the pier without crossing it", a
   }
   assert.equal(samples,2*98*90*6);
 });
+
+test("the garden crossings join all three paths without letting visitors enter the ponds", async () => {
+  const { gardenPath, gardenCrossings, interior } = await import("../../assets/emergence/rooms.js");
+  for (const y of gardenCrossings)
+    for (let i=-60;i<=60;i++) assert.ok(gardenPath(i/10,y));
+  for (const x of [-6,0,6])
+    for (let i=-45;i<=75;i++) assert.ok(gardenPath(x,i/10));
+  for (const x of [-3.35,3.35])
+    for (const y of [-1.5,4.5]) assert.ok(!gardenPath(x,y));
+  for (const [x,y] of [[0,8.3],[0,-6],[7.1,1.5],[-7.1,1.5]]) assert.ok(!gardenPath(x,y));
+  const mesh=interior(7);
+  assert.equal(mesh.length%12,0);
+  assert.ok(mesh.every(Number.isFinite));
+});

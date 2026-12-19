@@ -2827,11 +2827,15 @@ def test_aquarium_species_guide_and_observing(site, width):
             dialog.locator(".species").click()
             names.append(dialog.locator("strong").text_content())
         assert sorted(names) == sorted(visible), names
+        portrait = dialog.locator(".field-art")
+        expect(portrait).to_be_visible()
+        first_frame = portrait.evaluate("c => c.toDataURL()")
         # Light shafts, caustics and marine snow move with the clock even though the reef is cached.
         dialog.locator(".pause-reef").click()
         still = dialog.locator(".walk-view").screenshot()
         page.wait_for_function("uniform('clockTime') > %f" % (clock + .5))
         assert dialog.locator(".walk-view").screenshot() != still
+        page.wait_for_function("first => document.querySelector('.field-art').toDataURL() !== first", arg=first_frame)
         # Observing: no input for six seconds fades the controls; a key brings them back.
         page.mouse.move(2, 2)
         page.wait_for_function("document.querySelector('.rotunda').classList.contains('observing')", timeout=9000)
@@ -2845,6 +2849,7 @@ def test_aquarium_species_guide_and_observing(site, width):
         page.keyboard.up("ArrowLeft")
         dialog.locator(".species").click()
         expect(dialog.locator("strong")).to_have_text("No animals in view")
+        expect(portrait).to_be_hidden()
         dialog.locator(".walk").click()
         expect(dialog.locator(".species")).to_be_hidden()
         assert not errors

@@ -187,3 +187,15 @@ git diff --check
 - [x] Double sampling along both wave axes. Use the height gradient to shade the crests, with fine ripples, foam, grazing reflections and sunlight. The aquarium uses moving interference patterns at the surface. Tide hall remains a still model of the wave field.
 - [x] Retrace the recorded camera handover and deterministic particle paths on logout. Preserve the selected sky, shutdown text and CRT collapse. The [warp probe](../../reviews/museum/warp.cjs) checks the start and end scales and monotonic pullback at 375 and 1280 px.
 - [ ] Before production, check actual phone GPUs, sustained frame times, orientation changes mid-warp and screen readers. Keep the museum on staging until approved.
+
+## Living collections · Cherry grove and reef
+
+[Recording and 48 review frames](https://github.com/Exios66/resume/tree/ca85005491bccd6883991a179424085a32e0223f/reviews/cherry-garden) · [Route and playback assertions](../../reviews/museum/living.cjs) · [Recorder](../../reviews/museum/swim.cjs)
+
+- [x] Keep all 194 swimmers in their six existing instanced batches. Refine the whale shark's head, fins and markings, the manta's eyes and trailing edges, the hawksbill's shell and beak, and the three fish profiles. Bind patterns to rest coordinates. Check normals, welding, paths and spacing.
+- [x] Use the selected individual's stroke phase for its illustrated Identify card. Play and Pause share the same time source as the water and animals. Check that the portrait changes during playback and stays still on pause. Only species in view participate in the cycle.
+- [x] Replace the single aisle with a central promenade and two outer walks linked by three crossings. Frame four lily pools with bamboo, arching palms, flowering borders and weeping cherries. Check both banks, crossings, pond exclusion and the north lookout.
+- [x] Label the museum plan and add a direct garden gate. Give the walk an expandable local chart with position and facing. Reuse camera coordinates and collision limits. Refresh the overhead aquarium positions at eight samples per second using the rendered poses. Expanding the chart preserves the walk. Returning to the guided panorama still changes camera mode.
+- [ ] Check mobile GPU heat, screen readers and physical touch input before a production release. Keep the route tests and images current if the paths or species order change.
+
+Run the scripts from the repository root with the agent environment loaded, the rendered site served on port 8729 and SHOTS pointing to an existing directory outside docs. The recording is silent. Use a machine with Metal for the illustrated walkthrough.
