@@ -225,7 +225,7 @@ html:has(.rotunda[open]) { overflow: hidden; }
   cursor: pointer; min-width: 44px; min-height: 46px; border-radius: 8px;
 }
 .rotunda .gallery-nav button:is(:first-child,:last-child,[data-walk]) { font-size: 20px; padding: 6px 10px; }
-.rotunda :is(.observe,a,.enter-room,.walk[aria-pressed="true"]) { color: #151925; background: var(--brass); border-color: var(--brass); }
+.rotunda :is(.observe,a,.enter-room,.walk[aria-pressed="true"],.sound[aria-pressed="true"]) { color: #151925; background: var(--brass); border-color: var(--brass); }
 .rotunda :is(button,a):hover { background: #fff0c7; border-color: #fff0c7; color: #081426; }
 .rotunda :focus-visible { outline: 3px solid #a9faff; outline-offset: 3px; }
 .rotunda :disabled { opacity: .72; cursor: wait; }
@@ -297,6 +297,7 @@ html:has(.rotunda[open]) { overflow: hidden; }
 }
 @media (max-width: 500px) {
   .rotunda .quality { position: absolute; right: 10px; top: 66px; min-height: 44px; }
+  .rotunda .gallery-top .sound { position: absolute; left: 10px; top: 66px; padding-inline: 10px; }
 }
 @media (max-height: 510px) and (min-width: 501px) {
   .rotunda .quality { min-width: 62px; padding: 0 3px; }

@@ -443,5 +443,42 @@ export function createGallery(dialog, studies, portrait, observe) {
   };
   canvas.onpointercancel = () => { drag = null; yaw = 0; paint(); };
   new ResizeObserver(paint).observe(canvas);
-  return show;
+  // Ambient sound is off until pressed. The audio context starts inside the
+  // press itself, which every browser accepts as permission to play; the
+  // generator loads on first use. Closing the museum silences it, and the
+  // choice carries over when the museum opens again.
+  const sound = find(".sound");
+  let ambience, ambienceReady, context;
+  const space = () => ({6:"aquarium",7:"garden"})[dialog.dataset.space] ?? "hall";
+  const sounding = () => sound.getAttribute("aria-pressed") === "true";
+  function listen() {
+    if (!sounding()) return;
+    if (ambience) return ambience.play(space());
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) {
+      sound.setAttribute("aria-pressed","false");
+      sound.disabled = true;
+      return;
+    }
+    context ??= new Context();
+    context.resume();
+    ambienceReady ??= import("./ambience.js").then(({createAmbience}) => {
+      ambience = createAmbience(context);
+      if (sounding() && dialog.open) ambience.play(space());
+    }).catch(() => {
+      sound.setAttribute("aria-pressed","false");
+      sound.disabled = true;
+    });
+  }
+  sound.onclick = () => {
+    sound.setAttribute("aria-pressed",String(!sounding()));
+    if (sounding()) listen();
+    else ambience?.stop();
+  };
+  new MutationObserver(() => ambience?.scene(space())).observe(dialog,{attributes:true,attributeFilter:["data-space"]});
+  dialog.addEventListener("close",() => ambience?.stop());
+  return () => {
+    show();
+    listen();
+  };
 }

@@ -47,7 +47,7 @@ function builder() {
   }
   // A fin as a thin airfoil loft from a root chord to a tip. Its leading and
   // trailing edges follow quadratic curves that meet at the tip.
-  function fin(le, te, thick, material, steps = 9, segments = 8) {
+  function fin(le, te, thick, material, steps = 9, segments = 8, shape = a => [cos(a), sin(a)*(1+.35*cos(a))]) {
     const sections = [];
     for (let i=0;i<=steps;i++) {
       const t = i/steps;
@@ -58,7 +58,7 @@ function builder() {
       const width = i===steps ? .002 : thick*(1-t)**.65+.003;
       sections.push({c:center, u:i===steps ? mul(chord,.05) : chord, v:mul(across,width)});
     }
-    loft(sections, segments, material, a => [cos(a), sin(a)*(1+.35*cos(a))]);
+    loft(sections, segments, material, shape);
   }
   function ellipsoid(center, radii, material, steps = 8, segments = 12) {
     const sections = [];
@@ -218,6 +218,71 @@ const oval = (cx,cy,ax,ay,dir=1) => loop(a => [cx+ax*cos(dir*a), cy+ay*sin(dir*a
 const wrap = a => ((a+PI)%tau+tau)%tau-PI;
 const H = (i,k) => { const v = sin(i*127.1+k*311.7)*43758.5453; return v-Math.floor(v); };
 
+// Giant kelp: a slender stipe with alternating blades, each buoyed at its base
+// by a gas bladder. The stipe is built one unit tall and the shader stretches
+// it to each plant's height; a blade keeps its size and rides its anchor.
+const kelpFirst = .16, kelpStep = .07;
+export const kelpBlades = Array.from({length:12}, (_,k) => ({
+  at: kelpFirst+kelpStep*k, turn: k*2.4, length: .36+.18*H(k,21), rise: .8+.35*H(k,22)
+}));
+// A blade's section crowds its points toward the edges, so its broad faces
+// carry the blade's own normal instead of a rounded, tube-like gradient.
+const flat = a => [Math.sign(cos(a))*abs(cos(a))**.2, sin(a)];
+// A light plant, for devices that cannot keep the frame rate, keeps every
+// other blade and drops the bladders.
+function kelp(light = false) {
+  const b = builder();
+  const rows = light ? 4 : 10;
+  b.loft(Array.from({length:rows}, (_,i) => {
+    const t = i/(rows-1), r = .015-.007*t;
+    return {c:[0,0,t], u:[r,0,0], v:[0,r,0]};
+  }), light ? 5 : 6, 24);
+  kelpBlades.forEach(({at,turn,length,rise},k) => {
+    if (light && k%2 === 0) return;
+    const out = [cos(turn),sin(turn),0], side = [-sin(turn),cos(turn),0];
+    const dir = add(mul(out,cos(rise)),[0,0,sin(rise)]);
+    const base = add([0,0,at],mul(out,.04)), tip = add(base,mul(dir,length));
+    // The blade widens past its bladder, then narrows to a point; it droops a little.
+    const mid = add(add(base,mul(dir,length*.5)),[0,0,-.03]);
+    b.fin([add(base,mul(side,.012)),add(mid,mul(side,.12)),tip],
+      [add(base,mul(side,-.012)),add(mid,mul(side,-.12)),tip], .004, 32+2*k, 6, 6, flat);
+    if (!light) b.ellipsoid(add([0,0,at],mul(out,.024)), [.022,.017,.017], 33+2*k, 3, 5);
+  });
+  return b.mesh();
+}
+
+// Rest-pose kelp for the static sun shadow, in the rooms' format (millimetres
+// and a material). Material 16 casts a shadow but is never drawn to the screen.
+export function kelpShadow(strands) {
+  const data = [];
+  const put = p => data.push(p[0]*1000, p[1]*1000, p[2]*1000, 16);
+  const quad = (a,b,c,d) => { put(a); put(b); put(c); put(a); put(c); put(d); };
+  for (const [x,y,z,height,heading] of strands) {
+    const turn = v => [x+v[0]*cos(heading)-v[1]*sin(heading), y+v[0]*sin(heading)+v[1]*cos(heading), z+v[2]];
+    for (let i=0;i<6;i++) {
+      const lo = [0,0,height*i/6], hi = [0,0,height*(i+1)/6];
+      quad(turn(add(lo,[-.012,0,0])), turn(add(hi,[-.012,0,0])), turn(add(hi,[.012,0,0])), turn(add(lo,[.012,0,0])));
+      quad(turn(add(lo,[0,-.012,0])), turn(add(hi,[0,-.012,0])), turn(add(hi,[0,.012,0])), turn(add(lo,[0,.012,0])));
+    }
+    for (const {at,turn:a,length,rise} of kelpBlades) {
+      const out = [cos(a),sin(a),0], side = mul([-sin(a),cos(a),0],.065);
+      const base = add([0,0,at*height],mul(out,.04));
+      const mid = add(base,add(mul(out,cos(rise)*length*.5),[0,0,sin(rise)*length*.5-.03]));
+      const tip = add(base,add(mul(out,cos(rise)*length),[0,0,sin(rise)*length]));
+      quad(turn(base), turn(add(mid,side)), turn(tip), turn(sub(mid,side)));
+    }
+  }
+  return new Float32Array(data);
+}
+
+// Plants on the reef: holdfast x, y, z, height, heading and sway phase. A swell
+// runs across the bed, so neighbours move together and far plants lag behind.
+// Heights are compressed so every crown stays below the lowest whale shark
+// and turtle passes, whichever way the swell bends it.
+export function kelpBed(strands) {
+  return strands.map(([x,y,height,k]) => [x, y, -.8, .8+(height-.8)*.55, tau*H(x*13+k,23), -.42*x-.25*y+1.3*H(y*7+k,24)]);
+}
+
 // Tank interior: x ±13.9, y 0.05 to 14.95, z −1.2 to 7.15. The viewing glass is y = 0.
 // Each large animal keeps a height band or a region of its own, so paths never
 // cross bodies; schools part around everything bigger than them.
@@ -340,6 +405,7 @@ layout(location=3) in vec3 surface;
 uniform vec4 eye;
 uniform vec2 scale;
 uniform int chosen;
+uniform float clockTime;
 out vec3 world, local, turn, rest;
 flat out int material, picked;
 // Bank about the body axis, pitch the nose, then turn to the heading.
@@ -356,6 +422,28 @@ void main() {
   vec3 p = local, n = surface;
   float beat = motion.y;
   picked = gl_InstanceID == chosen ? 1 : 0;
+  if (material >= 24) {
+    // Kelp. pose: holdfast and height; motion: heading and the swell's phase.
+    float height = pose.w, anchor = material >= 32 ? ${kelpFirst}+${kelpStep}*float((material-32)/2) : 0.;
+    p.z += (height-1.)*(material >= 32 ? anchor : p.z);
+    vec4 yaw = vec4(motion.x,0.,0.,0.);
+    vec3 at = attitude(p,yaw);
+    // Two slow swells bend each plant from its holdfast, more toward the crown.
+    float u = clamp(at.z/height,0.,1.2), g = pow(u,1.6);
+    float a = clockTime*.55+motion.y-1.8*u, b = clockTime*.31+1.7*motion.y+.9-1.1*u;
+    vec2 c = vec2(.11,.05)*sin(a)+vec2(-.03,.07)*sin(b);
+    vec2 dc = -1.8*vec2(.11,.05)*cos(a)-1.1*vec2(-.03,.07)*cos(b);
+    vec2 shift = height*g*c, slope = 1.6*pow(u,.6)*c+g*dc;
+    // Blades also flutter about their bladders.
+    if (material >= 32) {
+      float reach = length(at.xy), f = float(material);
+      shift += .05*reach*vec2(sin(clockTime*1.1+motion.y*2.+f), cos(clockTime*.83+motion.y+f*1.3));
+    }
+    world = pose.xyz+at+vec3(shift,0.);
+    vec3 m = attitude(n,yaw);
+    // The bend shears x and y with height; its inverse transpose tilts the normal.
+    turn = vec3(m.xy, m.z-dot(slope,m.xy));
+  } else {
   if (material == 17) {
     // A wave runs out along each wing and back toward the tail.
     float q = abs(p.y)/1.9, side = sign(p.y);
@@ -390,6 +478,7 @@ void main() {
   }
   world = pose.xyz+pose.w*attitude(p,motion);
   turn = attitude(n,motion);
+  }
   vec2 delta = world.xy-eye.xy;
   float z = dot(delta, eye.zw);
   vec2 view = vec2(dot(delta,vec2(eye.w,-eye.z)), world.z-1.8);
@@ -460,6 +549,15 @@ vec3 eyeOf(vec3 p, vec3 c, float x, float z, float r) {
 vec3 skin(vec3 p, vec3 b, out float gloss, out float silver) {
   gloss = .35;
   silver = 0.;
+  if (material >= 24) {
+    // Giant kelp: an olive stipe, glossy bladders and golden, corrugated blades.
+    gloss = .3;
+    if (material == 24) return vec3(.3,.21,.07)*(.8+.4*noise(vec2(p.z*40.,p.x*90.)));
+    if (material % 2 == 1) { gloss = .9; return vec3(.62,.46,.14); }
+    float ridge = .5+.5*sin(dot(p,vec3(1.,1.,1.4))*150.+3.*noise(p.xy*30.));
+    vec3 c = mix(vec3(.5,.34,.08), vec3(.78,.6,.2), noise(p.xy*21.+p.z*13.));
+    return c*(.84+.2*ridge);
+  }
   if (material == 16) return sharkSkin(p,b);
   if (material == 17) { gloss = .3; return mantaSkin(p,b); }
   if (material == 18) { gloss = 1.; return vec3(.008,.01,.014); }
@@ -545,6 +643,8 @@ vec3 creature() {
     // Mirror-like scales flash as a fish turns its flank toward the light.
     rgb = mix(rgb, sky*(.75+.35*sun+ca), silver*(.5+.5*pow(1.-max(dot(N,V),0.),2.)));
   }
+  // A thin blade glows gold where the sun shines through it from behind.
+  if (material >= 32 && material % 2 == 0) rgb += albedo*tint*sun*vec3(1.,.82,.36)*max(0.,-dot(N,L))*1.2;
   float rim = pow(1.-clamp(dot(N,V),0.,1.),3.);
   rgb += rim*vec3(.02,.14,.2)*.7;
   // The guide's chosen animal: a warm rim and a slow, gentle glow.
@@ -605,6 +705,31 @@ export function shoal(gl, scene) {
     first += counts[k];
     return model;
   });
+  // Kelp has its own instances: one per plant, fixed once the room is built.
+  const beds = gl.createBuffer();
+  const forest = [false,true].map(light => {
+    const {vertices, index} = weld(kelp(light));
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0,4,gl.FLOAT,false,28,0);
+    gl.enableVertexAttribArray(3);
+    gl.vertexAttribPointer(3,3,gl.FLOAT,false,28,16);
+    // The light bed reads every other plant: a doubled instance stride.
+    gl.bindBuffer(gl.ARRAY_BUFFER,beds);
+    for (const loc of [1,2]) {
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc,4,gl.FLOAT,false,light ? 64 : 32,(loc-1)*16);
+      gl.vertexAttribDivisor(loc,1);
+    }
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return {vao, count:index.length};
+  });
+  let plants = 0;
   gl.bindBuffer(gl.ARRAY_BUFFER,null);
   let poses, uploaded;
   // Shadows and the draw use the same moment; compute it once.
@@ -617,13 +742,19 @@ export function shoal(gl, scene) {
     }
     return poses;
   };
-  const draw = (t, view, zoom, pick, shadows) => {
+  const draw = (t, view, zoom, pick, shadows, light = false) => {
     at(t);
     gl.useProgram(program);
     gl.uniform4f(eye,...view);
     gl.uniform2f(scale,...zoom);
     gl.uniform1f(clock,t);
     gl.uniform4fv(shade,shadows);
+    if (plants) {
+      const {vao, count} = forest[light ? 1 : 0];
+      gl.uniform1i(chosen,-1);
+      gl.bindVertexArray(vao);
+      gl.drawElementsInstanced(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0,light ? Math.ceil(plants/2) : plants);
+    }
     models.forEach(({vao, count, type, first},k) => {
       gl.uniform1i(chosen, pick>=first && pick<first+counts[k] ? pick-first : -1);
       gl.bindVertexArray(vao);
@@ -631,6 +762,15 @@ export function shoal(gl, scene) {
     });
     gl.bindVertexArray(null);
     gl.useProgram(scene);
+  };
+  // Plant the room's kelp; returns its rest pose for the static shadow map.
+  draw.plant = strands => {
+    const bed = kelpBed(strands);
+    gl.bindBuffer(gl.ARRAY_BUFFER,beds);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(bed.flatMap(b => [...b,0,0])),gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER,null);
+    plants = bed.length;
+    return kelpShadow(bed);
   };
   draw.at = at;
   draw.poses = () => poses || aquarium(0);
@@ -657,4 +797,4 @@ export function casters(poses) {
   return out;
 }
 
-export const models = { whaleShark, manta, turtle, fish };
+export const models = { whaleShark, manta, turtle, fish, kelp };

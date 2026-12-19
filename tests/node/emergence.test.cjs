@@ -147,7 +147,8 @@ test("fish stay inside the water and the shadow casters follow their animals", a
 test("animal meshes carry smooth unit normals that agree with their surfaces", async () => {
   const { models } = await import("../../assets/emergence/reef.js");
   for (const [name, mesh] of [["shark", models.whaleShark()], ["manta", models.manta()], ["turtle", models.turtle()],
-    ["sardine", models.fish("sardine")], ["fusilier", models.fish("fusilier")], ["remora", models.fish("remora")]]) {
+    ["sardine", models.fish("sardine")], ["fusilier", models.fish("fusilier")], ["remora", models.fish("remora")],
+    ["kelp", models.kelp()], ["light kelp", models.kelp(true)]]) {
     assert.equal(mesh.length % 21, 0, name + " is whole triangles");
     // Weighted by area, which is what a viewer sees.
     let faces = 0, agree = 0, outward = 0, inward = 0;
@@ -174,11 +175,68 @@ test("animal meshes carry smooth unit normals that agree with their surfaces", a
 
 test("welded animal meshes draw exactly the original triangles with fewer vertices", async () => {
   const { models, weld } = await import("../../assets/emergence/reef.js");
-  for (const mesh of [models.whaleShark(), models.manta(), models.turtle(), models.fish("sardine")]) {
+  for (const mesh of [models.whaleShark(), models.manta(), models.turtle(), models.fish("sardine"), models.kelp()]) {
     const { vertices, index } = weld(mesh);
     assert.equal(index.length * 7, mesh.length);
     assert.ok(vertices.length * 4 < mesh.length, "each welded vertex serves more than four triangle corners on average");
     for (let i = 0; i < index.length; i++)
       for (let q = 0; q < 7; q++) assert.equal(vertices[index[i]*7+q], mesh[i*7+q]);
+  }
+});
+
+test("the aquarium's kelp is planted as swaying plants, not baked into the reef", async () => {
+  const { interior } = await import("../../assets/emergence/rooms.js");
+  const { models, kelpBed, kelpBlades, kelpShadow } = await import("../../assets/emergence/reef.js");
+  const strands = [];
+  interior(6, null, strands);
+  assert.equal(strands.length, 172);
+  const bed = kelpBed(strands);
+  for (const [x, y, z, height, heading, phase] of bed) {
+    assert.ok(Math.abs(x) > 3 && Math.abs(x) < 11 && y > 1.2 && y < 7.3 && z === -.8, `holdfast on the reef at ${x}, ${y}`);
+    assert.ok(height >= .8 && height <= 2.05 && Number.isFinite(heading) && Number.isFinite(phase));
+  }
+  // Stipe (24), then a blade and a bladder per anchor (32+2k, 33+2k); the shader derives anchors from k.
+  const mesh = models.kelp(), used = new Set();
+  for (let i = 3; i < mesh.length; i += 7) used.add(mesh[i]);
+  assert.deepEqual([...used].sort((a,b) => a-b), [24, ...kelpBlades.flatMap((_,k) => [32+2*k, 33+2*k])]);
+  kelpBlades.forEach(({at}, k) => assert.ok(Math.abs(at - (.16+.07*k)) < 1e-9, `blade ${k} anchor`));
+  // The rest pose casts the static sun shadow and is never drawn to the screen.
+  const shade = kelpShadow(bed);
+  assert.equal(shade.length, bed.length * (6*12 + kelpBlades.length*6) * 4);
+  for (let i = 3; i < shade.length; i += 4) assert.equal(shade[i], 16);
+  // Rooms without kelp list none.
+  const none = [];
+  interior(7, null, none);
+  assert.equal(none.length, 0);
+});
+
+test("whale sharks, mantas and turtles never swim through the swaying kelp", async () => {
+  const { interior } = await import("../../assets/emergence/rooms.js");
+  const { aquarium, kelpBed, kelpBlades } = await import("../../assets/emergence/reef.js");
+  const strands = [];
+  interior(6, null, strands);
+  const bed = kelpBed(strands);
+  // The shader bends a plant by at most .197 of its height at the crown, and
+  // blades reach .04 + length out from the stipe and flutter by .05 of that.
+  const reach = Math.max(...kelpBlades.map(b => .04 + b.length*Math.cos(b.rise)));
+  const rise = Math.max(...kelpBlades.map(b => b.at - 1 + b.length*Math.sin(b.rise)));
+  const shark = [[2.2,0,0],[1,0,.5],[-1,0,.36],[-.98,0,.99],[-3.3,0,1.12],[-3,0,-.63],[-.8,1.38,-.62],[-.8,-1.38,-.62],[.6,0,-.45]];
+  const manta = [[.86,0,0],[-.3,1.9,.34],[-.3,-1.9,.34],[-.3,1.9,-.34],[-.3,-1.9,-.34],[-1.9,0,0],[0,0,.2],[0,0,-.2]];
+  const turtle = [[.93,0,0],[-.8,0,0],[-.06,1.06,.45],[-.06,-1.06,.45],[-.06,1.06,-.45],[-.06,-1.06,-.45],[0,0,.27]];
+  const place = (p, o, local) => local.map(([x,y0,z0]) => {
+    const s = p[o+3], h = p[o+4], q = p[o+6], r = p[o+7];
+    const y = y0*Math.cos(r)-z0*Math.sin(r), z = y0*Math.sin(r)+z0*Math.cos(r);
+    const fx = x*Math.cos(q)-z*Math.sin(q), fz = x*Math.sin(q)+z*Math.cos(q);
+    return [p[o]+s*(fx*Math.cos(h)-y*Math.sin(h)), p[o+1]+s*(fx*Math.sin(h)+y*Math.cos(h)), p[o+2]+s*fz];
+  });
+  for (let t = 0; t < 1200; t += .7) {
+    const p = aquarium(t);
+    for (const [i, shape] of [[0,shark],[1,shark],[6,manta],[7,manta],[8,turtle],[9,turtle]])
+      for (const [x,y,z] of place(p, i*8, shape)) for (const [kx,ky,kz,height] of bed) {
+        if (z > kz + height*(1+Math.max(0,rise)) + .1) continue;
+        const u = Math.min(1, Math.max(0, (z-kz)/height));
+        const r = reach*1.05 + .197*height*u**1.6 + .1;
+        assert.ok(Math.hypot(x-kx, y-ky) > r, `animal ${i} clears the kelp at ${kx.toFixed(2)}, ${ky.toFixed(2)} at ${t}`);
+      }
   }
 });

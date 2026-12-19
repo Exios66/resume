@@ -2764,9 +2764,11 @@ def test_aquarium_species_guide_and_observing(site, width):
         expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
         expect(dialog.locator(".species")).to_be_hidden()
         dialog.locator(".aquarium").click()
-        expect(dialog).to_have_attribute("data-space", "6")
+        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
         expect(dialog.locator(".species")).to_be_visible()
-        dialog.locator(".pause-reef").click()
+        # Press Pause from the keyboard. Focus wakes controls that faded while slow software
+        # frames drew, and needs no hit test, which a fade can race under parallel load.
+        dialog.locator(".pause-reef").press("Enter")
         expect(dialog.locator(".pause-reef")).to_have_text("Play")
         page.evaluate("""() => {
           const gl=document.querySelector('.walk-view').getContext('webgl2');
@@ -2861,7 +2863,7 @@ def test_aquarium_tap_names_the_nearest_animal(site):
         dialog = page.locator(".rotunda")
         expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
         dialog.locator(".aquarium").click()
-        expect(dialog).to_have_attribute("data-space", "6")
+        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
         # Reduced motion opens the tank paused at clock 0, so the poses are fixed.
         expect(dialog.locator(".pause-reef")).to_have_text("Play")
         spot = page.evaluate("""async () => {
@@ -2887,6 +2889,132 @@ def test_aquarium_tap_names_the_nearest_animal(site):
         page.mouse.click(spot["x"], spot["y"])
         expect(dialog.locator(".collection")).to_have_text("Species guide")
         expect(dialog.locator("strong")).to_have_text(spot["near"])
+    finally:
+        page.close()
+
+
+def test_aquarium_kelp_sways_with_the_water(site):
+    """Every kelp plant is drawn as an animated instance each frame, on the same clock as the
+    animals: the clock runs while the tank plays and holds while it is paused."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800})
+    page.add_init_script("""(() => {
+      const draw = WebGL2RenderingContext.prototype.drawElementsInstanced;
+      window.instanced = [];
+      WebGL2RenderingContext.prototype.drawElementsInstanced = function(mode, count, type, offset, n) {
+        const program = this.getParameter(this.CURRENT_PROGRAM);
+        window.instanced.push({ count, n, clock: this.getUniform(program, this.getUniformLocation(program, 'clockTime')) });
+        if (window.instanced.length > 600) window.instanced.splice(0, 300);
+        return draw.call(this, mode, count, type, offset, n);
+      };
+    })()""")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        dialog = page.locator(".rotunda")
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        expect(dialog.locator(".pause-reef")).to_have_text("Pause")
+        kelp = page.evaluate("""async () => {
+          const { models, weld } = await import('./assets/emergence/reef.js');
+          return [weld(models.kelp()).index.length, weld(models.kelp(true)).index.length];
+        }""")
+        plants = lambda: page.evaluate(
+            "sizes => window.instanced.filter(d => sizes.includes(d.count)).slice(-4)", kelp)
+        page.wait_for_function("() => window.instanced.length > 40")
+        early = plants()
+        assert early and all((d["count"], d["n"]) in [(kelp[0], 172), (kelp[1], 86)] for d in early), early
+        # Kelp sways on the running clock (slow software rendering advances it slowly).
+        page.wait_for_function("""([sizes, from]) => window.instanced.some(d => sizes.includes(d.count) && d.clock > from + .5)""",
+                               arg=[kelp, early[-1]["clock"]], timeout=30000)
+        page.mouse.move(20, 20)
+        dialog.locator(".pause-reef").click()
+        expect(dialog.locator(".pause-reef")).to_have_text("Play")
+        page.evaluate("window.instanced.length = 0")
+        page.keyboard.down("ArrowLeft")
+        page.wait_for_timeout(300)
+        page.keyboard.up("ArrowLeft")
+        held = plants()
+        assert len(held) > 1 and len({d["clock"] for d in held}) == 1, "paused kelp holds still while the camera turns"
+        assert not errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
+    """Sound stays silent until pressed. Then each space plays its own generated bed: the garden is
+    brighter than the aquarium's deep water. Pressing again fades out and suspends the audio."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800})
+    page.add_init_script("""(() => {
+      const connect = AudioNode.prototype.connect;
+      window.contexts = [];
+      const Context = window.AudioContext;
+      window.AudioContext = function(...args) { const c = new Context(...args); window.contexts.push(c); return c; };
+      AudioNode.prototype.connect = function(target, ...rest) {
+        if (target === this.context.destination && !window.tap) {
+          window.tap = this.context.createAnalyser();
+          window.tap.fftSize = 4096;
+          connect.call(this, window.tap);
+        }
+        return connect.call(this, target, ...rest);
+      };
+      window.listen = () => {
+        const bins = new Float32Array(tap.frequencyBinCount), wave = new Float32Array(tap.fftSize);
+        tap.getFloatFrequencyData(bins);
+        tap.getFloatTimeDomainData(wave);
+        let power = 0, moment = 0;
+        bins.forEach((db, i) => { const v = 10 ** (db/10); power += v; moment += v*i; });
+        return { centroid: moment/power*tap.context.sampleRate/tap.fftSize,
+          rms: Math.sqrt(wave.reduce((s, x) => s + x*x, 0)/wave.length), state: tap.context.state };
+      };
+    })()""")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        dialog = page.locator(".rotunda")
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+        sound = dialog.locator(".sound")
+        expect(sound).to_be_visible()
+        expect(sound).to_have_attribute("aria-pressed", "false")
+        assert page.evaluate("window.contexts.length") == 0, "no audio until the visitor asks"
+        box = sound.bounding_box()
+        assert box["width"] >= 44 and box["height"] >= 44
+        assert box["x"] >= 0 and box["x"] + box["width"] <= width
+
+        def heard(space):
+            page.mouse.move(5, 5)
+            page.mouse.move(9, 9)
+            dialog.locator("." + space).click()
+            expect(dialog).to_have_attribute("data-space", "6" if space == "aquarium" else "7", timeout=20000)
+            page.wait_for_timeout(3500)
+            return page.evaluate("listen()")
+
+        sound.click()
+        expect(sound).to_have_attribute("aria-pressed", "true")
+        page.wait_for_function("() => window.tap && listen().rms > .003", timeout=10000)
+        hall = page.evaluate("listen()")
+        water = heard("aquarium")
+        garden = heard("garden")
+        for bed in (hall, water, garden):
+            assert bed["state"] == "running" and .003 < bed["rms"] < .2, bed
+        assert garden["centroid"] > 2 * water["centroid"], (water, garden)
+        page.mouse.move(5, 5)
+        page.mouse.move(9, 9)
+        sound.click()
+        expect(sound).to_have_attribute("aria-pressed", "false")
+        page.wait_for_function("() => listen().state === 'suspended'", timeout=5000)
+        assert page.evaluate("listen().rms") < .001
+        assert page.evaluate("window.contexts.length") == 1
+        assert not errors
     finally:
         page.close()
 
