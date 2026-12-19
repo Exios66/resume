@@ -15,6 +15,7 @@ A check means implemented and exercised on the branch. Only the release section 
 | C · Continuous walk | fd872362 | The camera translates between arbitrary positions on a bounded floor. Test actual shader coordinates, forward clearance, strafing, turning and exit in test_rotunda_walk. |
 | D · Recovery | fd872362 | Block the mesh request and open AeroGlobe from the map with test_rotunda_walk_fallback. |
 | F · Fidelity and frame rate | This checkpoint | Shadow-mapped lighting, a cached reef pass, three instanced animal batches, sharper Blender panoramas and an Auto/UHD quality control. See test_rotunda_walk (UHD buffer 3840×2160) and the [frame-time script](../../reviews/museum/fps.cjs). |
+| G · Living aquarium and shadows | feature/museum-lifelike-aquarium | Smooth-shaded, skinned creature models with deformation and soft shadows; species guide; observing mode; softer filtered shadows in every room. See test_aquarium_species_guide_and_observing at 375 and 1280, the aquarium tests in tests/node/emergence.test.cjs and the [aquarium capture script](../../reviews/museum/aquarium-life.cjs). |
 | E · Review | [Walkthrough](../../reviews/museum/walk.cjs) and PR checks | Record head-specific results on #211. Local verification and hosted checks are separate. |
 
 ## Completed work
@@ -57,12 +58,12 @@ In the guide, select a medallion or step closer. In Free walk, use W/S or up/dow
 | Tide hall | A wooden pier cuts through two illustrative wave fields with ribs, deck lights and a sail. This scene is separate from the validated project simulator. |
 | Spiral pavilion | A rising helix surrounds the Rössler trace. The steps are architectural, with walking confined to the ground floor. |
 | The lattice | A black and white path winds visually through a stepped grid to a mosaic of cells after 11,000 ant steps. |
-| Grand aquarium | A dark viewing lobby, broad tank window, reef shelf and open water give two whale sharks, three rays and 94 smaller fish room to swim. |
+| Grand aquarium | A dark viewing lobby, broad tank window, reef shelf and open water give two whale sharks with remoras, two reef mantas, two hawksbill turtles, a sardine bait ball and a fusilier stream (194 animals) room to swim. |
 | Glass garden | A planted aisle passes pools, bamboo, flowering trees, ground cover and low lanterns beneath a curved glasshouse frame. |
 
 ### Living collections and limits
 
-The aquarium takes inspiration from the wide viewing panel and open swimming space of [Okinawa Churaumi Aquarium’s Kuroshio Sea](https://churaumi.okinawa/en/area/the-kuroshio/kuroshio/). The geometry, markings, reef and motion are original. The sharks use station-based body profiles, paired fins, asymmetric tails, gill slits and a spot pattern attached to local coordinates. Rays flex their wings. The smaller fish follow coordinated paths. This is an animated habitat with scripted swimming, not a biological simulation.
+The aquarium takes inspiration from the wide viewing panel and open swimming space of [Okinawa Churaumi Aquarium’s Kuroshio Sea](https://churaumi.okinawa/en/area/the-kuroshio/kuroshio/). The geometry, markings, reef and motion are original. This is an animated habitat with scripted swimming, not a biological simulation.
 
 The aquarium starts still under reduced motion or forced colors. Play and Pause control its clock. Other rooms redraw on input. The walkable areas have individual ground-level boundaries. The new interiors need WebGL 2. The guided map, panoramas, study controls and case studies remain available without it.
 
@@ -88,6 +89,29 @@ Frame timing in headless Chromium on SwiftShader (software rendering, 1280×800,
 | Glass garden | 51.5 / 33.4 / 420×263 | 54.3 / 33.3 / 352×220 |
 
 Three project rooms trade some frame rate for up to 3× the pixels while turning. Real GPU timing on phones is still open below.
+
+## Living aquarium and shadow checkpoint
+
+- [x] Model every animal as a smooth-shaded mesh with per-vertex normals. The whale shark uses 46 lofted body stations with ridges, keels, paired fins, eyes and a crescent tail. The mantas, turtles, remoras, sardines and fusiliers each have their own profile. Tests check that the normals are unit length and agree with the faces they bound.
+- [x] Deform the models in the vertex shader. Fish bodies move in a travelling wave and the normals turn with it. Manta wings ripple from root to tip. Turtle flippers hinge in a slow power stroke. Each animal banks into its turns and pitches with its depth.
+- [x] Shade the animals with procedural skins attached to their own coordinates. The whale sharks have checkerboard stripes and spots, the mantas shoulder marks and belly spots, and the hawksbills tortoiseshell scutes. The sardines are mirror-silver and the fusiliers blue and yellow. Caustics, wrap lighting, wet highlights, backscatter, absorption and distance fog all follow the path through the water. A 4×4 ordered dither keeps the pixel-art tone.
+- [x] Keep the motion calm and plausible. Paths are resampled by arc length, so each animal swims at a steady speed. Heading follows the path, and bank stays within 0.6 rad. Large animals never meet or cross the reef over 20 minutes of simulated time. Remoras ride their host's path. The bait ball mills, and both shoals part around passing sharks. The first view on arrival shows a whale shark passing the glass.
+- [x] Cache the reef once per camera pose, then redraw the water over it each frame: light shafts, marine snow on a 3D grid and floor caustics. Large animals cast soft analytic shadows on the reef and floor; their penumbra widens with depth. These replaced a second depth pass that stalled software renderers for 44 s on entry.
+- [x] Filter every room's sun shadow with a rotated four-tap kernel and a normal offset. Fit the aquarium's light frame to the tank, not the gallery.
+- [x] Weld each animal mesh into indexed geometry with one vertex array per species. The GPU shades 45,988 vertices a frame instead of 245,328, with identical triangles (tests/node/emergence.test.cjs).
+- [x] Under **Auto**, a playing aquarium seen from a still camera starts at full density. It steps down only when the median of 12 frames exceeds 21 ms, and the lower setting becomes a ceiling. A paused view always draws at full density.
+- [x] **Identify** cycles through the six species and highlights the nearest visible animal. Tapping an animal names it. After six seconds without input the controls fade so visitors can watch the tank. Pointer, key, wheel or keyboard focus brings them back; reduced motion turns off the fade transition.
+
+Frame timing with the [frame-time script](../../reviews/museum/fps.cjs), 1280×800, Auto quality, holding a turn (the aquarium playing with the camera still). Before is staging at 1320063f, which had 99 simpler animals and no water redraw.
+
+| Space | Apple M2 (Metal), before → after | SwiftShader, before → after |
+|---|---|---|
+| Rotunda | 60 → 60 FPS at 1280×800 | 50.6 → 48.7–56.7 |
+| Project rooms 0–5 | 60 → 60 FPS at 1280×800 | 53.4–60 → 47.8–60 |
+| Grand aquarium (playing) | 60 → 60 FPS at 1280×800; 60 FPS under UHD at 3643×2277 | 60 at 1280×800 → 34.5 at 759×474 (adaptive) |
+| Glass garden | 60 → 60 FPS at 1280×800; 60 FPS under UHD at 3643×2277 | 56.7 → 45.9–53.9 |
+
+The M2 numbers come from headed Chromium with ANGLE Metal; the frame rate is capped by the 60 Hz display. Software rendering is a lower bound, not a device measurement. Phones are still unmeasured.
 
 ## How the 3D walk works
 

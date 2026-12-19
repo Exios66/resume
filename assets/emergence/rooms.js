@@ -10,7 +10,7 @@ export const spaces = [
   ["Tide hall", "Cross the pier between two model wave fields."],
   ["Spiral pavilion", "Look through the rising helix at the Rössler attractor."],
   ["The lattice", "Trace the ant’s highway through a tiled canyon."],
-  ["Grand aquarium", "Whale sharks, rays and shoals in a digital reef."],
+  ["Grand aquarium", "Whale sharks, mantas, turtles and shoals in a living reef."],
   ["Glass garden", "Follow the path through bamboo and flowering trees."]
 ];
 

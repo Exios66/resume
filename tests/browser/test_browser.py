@@ -2748,6 +2748,149 @@ def test_museum_rooms_and_living_collections(site):
         page.close()
 
 
+@pytest.mark.parametrize("width", [375, 1280])
+def test_aquarium_species_guide_and_observing(site, width):
+    """Tapping an animal names its species and lights its rim; Identify steps through every species;
+    the open water keeps moving while the camera holds still; idling fades the controls, input returns them."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        dialog = page.locator(".rotunda")
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+        expect(dialog.locator(".species")).to_be_hidden()
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6")
+        expect(dialog.locator(".species")).to_be_visible()
+        dialog.locator(".pause-reef").click()
+        expect(dialog.locator(".pause-reef")).to_have_text("Play")
+        page.evaluate("""() => {
+          const gl=document.querySelector('.walk-view').getContext('webgl2');
+          const program=gl.getParameter(gl.CURRENT_PROGRAM);
+          window.uniform=name=>gl.getUniform(program,gl.getUniformLocation(program,name));
+        }""")
+        clock = page.evaluate("uniform('clockTime')")
+        # Project every animal from the same pose data and camera the walk uses, then
+        # tap the first large animal well inside the view that nothing nearer covers.
+        at = page.evaluate("""async clock => {
+          const { aquarium, counts, species } = await import('./assets/emergence/reef.js');
+          const p = aquarium(clock), c = document.querySelector('.walk-view').getBoundingClientRect();
+          const f = Math.min(c.width*1.64, c.height*1.16), reach = [2.6,.55,1.7,.9,.55,.55];
+          const group = i => { let k = 0; while (i >= counts[k]) i -= counts[k++]; return k; };
+          const view = i => {
+            const o = i*8, z = p[o+1]+4.4, x = p[o]*f/c.width/z, y = (p[o+2]-1.8)*f/c.height/z+.07;
+            return { z, nx: x, ny: y, x: c.left+(1+x)/2*c.width, y: c.top+(1-y)/2*c.height,
+              r: Math.max(16, reach[group(i)]*p[o+3]*f/c.width/z*c.width/2) };
+          };
+          const all = Array.from({length: p.length/8}, (_, i) => view(i));
+          for (const i of [0,1,8,9,6,7]) {
+            const a = all[i];
+            if (Math.abs(a.nx) > .8 || Math.abs(a.ny) > .8) continue;
+            // The tap below drifts 12 px down before release, and the release point picks.
+            if (a.r < 20 || all.some((o, j) => j !== i && o.z > .6 && o.z < a.z && Math.hypot(o.x-a.x, o.y-a.y-12) < o.r)) continue;
+            const [name, latin] = species[group(i)];
+            return { name, latin, x: a.x, y: a.y };
+          }
+        }""", clock)
+        # A tap that drifts vertically still counts: only sideways movement turns the view.
+        page.mouse.move(at["x"], at["y"])
+        page.mouse.down()
+        page.mouse.move(at["x"], at["y"]+12)
+        page.mouse.up()
+        expect(dialog.locator("strong")).to_have_text(at["name"])
+        expect(dialog.locator(".collection")).to_have_text("Species guide")
+        expect(dialog.locator(".caption")).to_contain_text(at["latin"])
+        # Identify visits every species with an animal in view, each exactly once per cycle.
+        visible = set(page.evaluate("""async clock => {
+          const { aquarium, counts, species } = await import('./assets/emergence/reef.js');
+          const p = aquarium(clock), c = document.querySelector('.walk-view').getBoundingClientRect();
+          const f = Math.min(c.width*1.64, c.height*1.16), names = [];
+          let first = 0;
+          counts.forEach((n, k) => {
+            for (let i = first; i < first+n; i++) {
+              const o = i*8, z = p[o+1]+4.4, x = p[o]*f/c.width/z, y = (p[o+2]-1.8)*f/c.height/z+.07;
+              if (z >= .6 && Math.abs(x) <= 1 && Math.abs(y) <= 1) { names.push(species[k][0]); break; }
+            }
+            first += n;
+          });
+          return names;
+        }""", clock))
+        assert len(visible) >= 4
+        names = []
+        for _ in range(len(visible)):
+            dialog.locator(".species").click()
+            names.append(dialog.locator("strong").text_content())
+        assert sorted(names) == sorted(visible), names
+        # Light shafts, caustics and marine snow move with the clock even though the reef is cached.
+        dialog.locator(".pause-reef").click()
+        still = dialog.locator(".walk-view").screenshot()
+        page.wait_for_function("uniform('clockTime') > %f" % (clock + .5))
+        assert dialog.locator(".walk-view").screenshot() != still
+        # Observing: no input for six seconds fades the controls; a key brings them back.
+        page.mouse.move(2, 2)
+        page.wait_for_function("document.querySelector('.rotunda').classList.contains('observing')", timeout=9000)
+        page.wait_for_timeout(1000)
+        assert float(dialog.locator(".gallery-top").evaluate("e => getComputedStyle(e).opacity")) < .05
+        page.keyboard.press("Shift")
+        expect(dialog).not_to_have_class(re.compile("observing"))
+        # Facing back into the lobby, Identify says so instead of doing nothing.
+        page.keyboard.down("ArrowLeft")
+        page.wait_for_function("uniform('eye')[3] < -.95")
+        page.keyboard.up("ArrowLeft")
+        dialog.locator(".species").click()
+        expect(dialog.locator("strong")).to_have_text("No animals in view")
+        dialog.locator(".walk").click()
+        expect(dialog.locator(".species")).to_be_hidden()
+        assert not errors
+    finally:
+        page.close()
+
+
+def test_aquarium_tap_names_the_nearest_animal(site):
+    """Where two animals overlap on screen, a tap names the one in front."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        dialog = page.locator(".rotunda")
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6")
+        # Reduced motion opens the tank paused at clock 0, so the poses are fixed.
+        expect(dialog.locator(".pause-reef")).to_have_text("Play")
+        spot = page.evaluate("""async () => {
+          const { aquarium, counts, species } = await import('./assets/emergence/reef.js');
+          const p = aquarium(0), c = document.querySelector('.walk-view').getBoundingClientRect();
+          const f = Math.min(c.width*1.64, c.height*1.16), reach = [2.6,.55,1.7,.9,.55,.55];
+          const group = i => { let k = 0; while (i >= counts[k]) i -= counts[k++]; return k; };
+          const seen = [];
+          for (let i = 0; i < p.length/8; i++) {
+            const o = i*8, z = p[o+1]+4.4, x = p[o]*f/c.width/z, y = (p[o+2]-1.8)*f/c.height/z+.07;
+            if (z < .6 || Math.abs(x) > .9 || Math.abs(y) > .9) continue;
+            seen.push({ i, z, k: group(i), x: c.left+(1+x)/2*c.width, y: c.top+(1-y)/2*c.height,
+              r: Math.max(16, reach[group(i)]*p[o+3]*f/c.width/z*c.width/2) });
+          }
+          // A farther animal of another species whose centre lies inside a nearer one.
+          // Tapping that centre, the nearer animal covers the point and must win.
+          for (const far of seen) for (const near of seen)
+            if (near.z < far.z - .5 && near.k !== far.k && Math.hypot(far.x-near.x, far.y-near.y) < near.r*.8
+                && seen.every(o => o.z >= near.z || Math.hypot(far.x-o.x, far.y-o.y) >= o.r))
+              return { x: far.x, y: far.y, near: species[near.k][0], far: species[far.k][0] };
+        }""")
+        assert spot, "the opening view has overlapping animals"
+        page.mouse.click(spot["x"], spot["y"])
+        expect(dialog.locator(".collection")).to_have_text("Species guide")
+        expect(dialog.locator("strong")).to_have_text(spot["near"])
+    finally:
+        page.close()
+
+
 def test_walk_reopen_and_second_pointer(site):
     browser, base = site
     page = browser.new_page(reduced_motion="reduce")

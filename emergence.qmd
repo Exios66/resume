@@ -78,6 +78,7 @@ css: assets/emergence/scope.css
       <button class="enter-room">Enter room</button>
       <a hidden>Case study ↗</a>
       <button class="observe" hidden>Open study</button>
+      <button class="species" hidden aria-label="Identify the next species">Identify</button>
       <button aria-label="Next exhibit">→</button>
     </div>
   </div>
