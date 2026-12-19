@@ -64,7 +64,7 @@ browser_launch_hint() {
 }
 
 main() {
-  local root tools env_file node_major playwright_version node_version
+  local root tools env_file node_major node_minor playwright_version node_version
   local env_quarto quarto asset strip archive_spec pandoc_bin probe probe_result candidate
   root="$(git rev-parse --show-toplevel)"
   cd "$root"
@@ -75,8 +75,10 @@ main() {
   for tool in git node npm python3; do
     command -v "$tool" >/dev/null || { say "missing $tool; install it and rerun" >&2; return 1; }
   done
-  node_major="$(node -p 'process.versions.node.split(".")[0]')"
-  [ "$node_major" -ge 18 ] || { say 'Node 18+ is required' >&2; return 1; }
+  # 22.12 loads the site's ES module assets in the Node tests without a package.json (module syntax detection).
+  IFS=. read -r node_major node_minor _ <<<"$(node -p 'process.versions.node')"
+  [ "$node_major" -gt 22 ] || { [ "$node_major" -eq 22 ] && [ "${node_minor:-0}" -ge 12 ]; } ||
+    { say 'Node 22.12+ is required' >&2; return 1; }
 
   # Synchronize existing environments too: pytest/playwright imports alone do not
   # establish that pypdf or the required package versions are available.

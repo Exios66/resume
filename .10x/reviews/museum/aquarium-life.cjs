@@ -29,6 +29,8 @@ const engines = (process.env.ENGINES || "chromium").split(",");
         await page.waitForFunction(() => uniform("clockTime") > 2.5, null, {timeout:60000});
         const shot = s => page.screenshot({path:`${out}/${name}-${w}-${s}.png`});
         await shot("playing");
+        // The controls may already have faded (pointer-events: none); a move over the view brings them back.
+        await page.locator(".walk-view").hover({force:true});
         await page.locator(".species").click();
         await page.waitForTimeout(400);
         await shot("guide");

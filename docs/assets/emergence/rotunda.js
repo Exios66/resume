@@ -386,6 +386,10 @@ export function createGallery(dialog, studies, portrait, observe) {
     } else if (!rooms[view()]) {
       const requested = view();
       find(".caption").textContent = "Lighting the gallery…";
+      // Clear the previous exhibit and its hit targets while this one loads or if it fails.
+      targets.length = 0;
+      ctx.fillStyle = "#090e21";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
       if (pending[view()]) return;
       pending[view()] = panorama(near ? "plinth"+(index || "") : "atrium").then(source => {
         // Release other close-ups, especially their UHD projection buffers.
@@ -416,10 +420,13 @@ export function createGallery(dialog, studies, portrait, observe) {
       tick(start);
     }
   }
+  const views = [canvas.getAttribute("aria-label"),
+    "Floor plan of the rotunda: six exhibits around the central aquarium, with the garden gate. Select an exhibit, the aquarium or the garden."];
   plan.onclick = () => {
     map = !map;
     plan.textContent = map ? "View" : "Map";
     plan.setAttribute("aria-pressed", String(map));
+    canvas.setAttribute("aria-label", views[Number(map)]);
     show();
   };
   step.onclick = () => move(0, !near);

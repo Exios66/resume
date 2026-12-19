@@ -1,6 +1,6 @@
 import { portraitCard } from "./field-guide.js";
 import { compile, sunlight, waterLight, frames, shadowPass, reefPass } from "./render-passes.js";
-import { interior, gardenPath, gardenCrossings, spaces } from "./rooms.js";
+import { interior, gardenPath, gardenCrossings, spaces, tankVisible } from "./rooms.js";
 import { shoal, species, counts, casters } from "./reef.js";
 
 const vertex = `#version 300 es
@@ -177,6 +177,16 @@ void main() {
   // In the aquarium, alpha tells the composite how much a face looks up.
   color=vec4(floor(min(rgb,vec3(1.))*48.+.5)/48.,hall==6 ? .2+.8*max(n.z,0.) : 1.);
 }`;
+// Round to whole pixels, then keep the drawing buffer within 3840×2160 pixels of area.
+export function bufferSize(cw, ch, factor) {
+  let w=Math.max(1,Math.round(cw*factor)), h=Math.max(1,Math.round(ch*factor));
+  if (w*h>8294400) {
+    w=Math.max(1,Math.floor(cw*factor));
+    h=Math.max(1,Math.floor(ch*factor));
+  }
+  return [w,h];
+}
+
 async function renderer(canvas, tiles, portrait, signal) {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
   if (!gl) throw Error("WebGL 2 unavailable");
@@ -271,7 +281,7 @@ async function renderer(canvas, tiles, portrait, signal) {
   const wing = gl.createBuffer();
   let loaded = -1, count = 0;
   const quality = document.querySelector(".rotunda .quality");
-  let pixels=420, timing=0, samples=0, lastRoom, ceiling=1920, watch=3840, recent=[], light=false;
+  let pixels=420, timing=0, samples=0, lastRoom, ceiling=1920, watch=3840, recent=[], sampled="", light=false;
   const maxSide = Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
   const draw = (x,y,angle,room,time,moving,elapsed,swimming) => {
     const cw=canvas.clientWidth, ch=canvas.clientHeight;
@@ -293,6 +303,12 @@ async function renderer(canvas, tiles, portrait, signal) {
     // A slower setting becomes the ceiling, so the view does not pulse.
     // The median ignores a single hitch such as garbage collection.
     if (auto && !moving && swimming && elapsed>0) {
+      // Each elapsed time measured the previous frame. Compare frames drawn at one size only.
+      const size=canvas.width+"x"+canvas.height;
+      if (sampled!==size) {
+        recent.length=0;
+        sampled=size;
+      }
       recent.push(elapsed);
       // Four frames that all miss 20 FPS are evidence enough; otherwise wait for 12.
       if (recent.length===12 || (recent.length===4 && Math.min(...recent)>.05)) {
@@ -309,6 +325,7 @@ async function renderer(canvas, tiles, portrait, signal) {
         recent.length=0;
       }
     } else if (auto && moving && elapsed>0) {
+      recent.length=0;
       timing+=elapsed;
       if (++samples===12) {
         const average=timing/samples;
@@ -320,11 +337,14 @@ async function renderer(canvas, tiles, portrait, signal) {
         if (average<.0176) pixels=Math.min(ceiling,Math.round(pixels*1.16));
         timing=samples=0;
       }
-    } else timing=samples=0;
+    } else {
+      timing=samples=0;
+      recent.length=0;
+    }
     const cap=auto ? (moving ? pixels : swimming ? watch : 3840) : 3840;
     const density=auto ? Math.min(2,devicePixelRatio) : 3840/Math.max(cw,ch);
     const factor=Math.min(density,cap/Math.max(cw,ch),Math.sqrt(8294400/(cw*ch)),maxSide/Math.max(cw,ch));
-    const w=Math.max(1,Math.round(cw*factor)), h=Math.max(1,Math.round(ch*factor));
+    const [w,h]=bufferSize(cw,ch,factor);
     if (w!==canvas.width || h!==canvas.height) {
       canvas.width=w;
       canvas.height=h;
@@ -368,7 +388,7 @@ async function renderer(canvas, tiles, portrait, signal) {
     if (room===6) {
       const shade=casters(swim.at(time));
       reef(w,h,[x,y,angle].join(","),render,camera,zoom,time,shade);
-      swim(time,camera,zoom,picked,shade,light);
+      swim(time,camera,zoom,picked,shade,auto && light);
       return;
     }
     if (room>=0) return render();
@@ -520,6 +540,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     const dx = poses[o]-v.x, dy = poses[o+1]-v.y;
     const z = dx*Math.sin(v.angle)+dy*Math.cos(v.angle);
     if (z < .6) return null;
+    // An animal behind the lobby wall, sill or lintel is drawn hidden, so it cannot be chosen either.
+    if (room === 6 && !tankVisible(v.x,v.y,poses[o],poses[o+1],poses[o+2])) return null;
     const nx = (dx*Math.cos(v.angle)-dy*Math.sin(v.angle))*v.sx/z;
     const ny = (poses[o+2]-1.8)*v.sy/z+.07;
     if (Math.abs(nx) > 1 || Math.abs(ny) > 1) return null;
@@ -567,15 +589,22 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (paused) paint();
   };
   // Standing still in the aquarium fades the controls; any input brings them back.
+  // Held movement counts as input, and its release starts a full idle interval.
   function wake() {
     dialog.classList.remove("observing");
     clearTimeout(idle);
-    if (active && room === 6) idle = setTimeout(() => dialog.classList.add("observing"), 6000);
+    if (active && room === 6) idle = setTimeout(() => keys.size || pointers.size || drag ? wake() : dialog.classList.add("observing"), 6000);
   }
-  for (const type of ["pointerdown","pointermove","keydown","focusin","wheel"]) dialog.addEventListener(type, wake, {passive:true});
+  for (const type of ["pointerdown","pointermove","pointerup","keydown","keyup","focusin","wheel"]) dialog.addEventListener(type, wake, {passive:true});
   function paint(dt=0) {
     if (!active) return;
-    draw(x,y,angle,room,time,keys.size || pointers.size || drag,dt,room===6 && !paused);
+    try {
+      draw(x,y,angle,room,time,keys.size || pointers.size || drag,dt,room===6 && !paused);
+    } catch (error) {
+      // Quality changes, resizes and frames paint outside visit(), so route their failures to the same fallback.
+      console.warn("Unable to draw the 3D galleries",error);
+      return unavailable();
+    }
     locator.draw(room,x,y,angle,room===6?Math.floor(time*8):0);
     card(guide,selected<0?0:draw.poses()[selected*8+5]);
     if (room >= 0) return;
@@ -632,9 +661,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   const controls = { ArrowUp:"up", ArrowDown:"down", ArrowLeft:"left", ArrowRight:"right",
     KeyW:"up", KeyS:"down", KeyA:"a", KeyD:"d" };
   function keyboard(e) {
-    if (e.target.tagName==="SELECT" || !active || !Object.hasOwn(controls,e.code)) return;
+    if (!Object.hasOwn(controls,e.code)) return;
+    // A key released after focus moved to Render quality must still stop the walk.
     if (e.type === "keyup") keys.delete(controls[e.code]);
-    else if (!e.metaKey && !e.ctrlKey && !e.altKey) {
+    else if (e.target.tagName!=="SELECT" && active && !e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
       keys.add(controls[e.code]);
       start();
@@ -643,11 +673,16 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   dialog.addEventListener("keydown",keyboard);
   dialog.addEventListener("keyup",keyboard);
   window.addEventListener("blur",clear);
+  // Blur cancels the frame that would restore the stationary resolution, so draw it on return.
+  function resume() {
+    syncMotion();
+    if (active && !frame && dialog.open && !document.hidden) paint();
+  }
   document.addEventListener("visibilitychange",() => {
     clear();
-    if (!document.hidden) syncMotion();
+    if (!document.hidden) resume();
   });
-  window.addEventListener("focus",syncMotion);
+  window.addEventListener("focus",resume);
   for (const button of dialog.querySelectorAll("[data-walk]")) {
     button.onpointerdown = e => {
       button.setPointerCapture(e.pointerId);
@@ -665,16 +700,23 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   canvas.onpointerdown = e => {
     if (drag || !e.isPrimary) return;
     canvas.setPointerCapture(e.pointerId);
-    drag = { id:e.pointerId, x:e.clientX, from:[e.clientX,e.clientY] };
+    drag = { id:e.pointerId, x:e.clientX, from:[e.clientX,e.clientY], across:0, down:0 };
   };
   canvas.onpointerup = e => {
     // Only sideways movement turns the view, so a tap tolerates more vertical
     // drift, and a finger more than a mouse.
-    const across = Math.abs(e.clientX-drag?.from[0]), down = Math.abs(e.clientY-drag?.from[1]);
+    // Use the farthest the pointer went, so a drag out and back is not a tap.
+    if (drag?.id === e.pointerId) stretch(e);
+    const across = drag?.across, down = drag?.down;
     if (room === 6 && drag?.id === e.pointerId && across < (e.pointerType === "touch" ? 10 : 6) && down < 24) pick(e);
   };
+  function stretch(e) {
+    drag.across = Math.max(drag.across,Math.abs(e.clientX-drag.from[0]));
+    drag.down = Math.max(drag.down,Math.abs(e.clientY-drag.from[1]));
+  }
   canvas.onpointermove = e => {
     if (drag?.id !== e.pointerId) return;
+    stretch(e);
     angle += (drag.x-e.clientX)*3/canvas.clientWidth;
     drag.x = e.clientX;
     start();

@@ -322,3 +322,42 @@ test("the garden crossings join all three paths without letting visitors enter t
   assert.equal(mesh.length%12,0);
   assert.ok(mesh.every(Number.isFinite));
 });
+
+test("the aquarium window hides animals behind the lobby walls, sill and lintel", async () => {
+  const { interior, tankVisible } = await import("../../assets/emergence/rooms.js");
+  const { aquarium } = await import("../../assets/emergence/reef.js");
+  // The test's limits are the faces interior(6) actually builds, in millimetres.
+  const mesh = interior(6);
+  const has = match => { for (let i=0; i<mesh.length; i+=4) if (match(mesh[i],mesh[i+1],mesh[i+2])) return true; return false; };
+  assert.ok(has((x,y) => Math.abs(Math.abs(x)-6390) < 1 && y < -100), "lobby wall inner face");
+  assert.ok(has((x,y,z) => Math.abs(z-260) < 1 && Math.abs(Math.abs(y)-325) < 1), "sill top");
+  assert.ok(has((x,y,z) => Math.abs(z-6340) < 1 && Math.abs(Math.abs(y)-450) < 1), "lintel underside");
+  // Review case: from the lobby's west corner the left manta at clock 0 is behind the wall.
+  const p = aquarium(0), manta = 6*8;
+  assert.equal(tankVisible(-6.04,-5.85,p[manta],p[manta+1],p[manta+2]), false);
+  assert.equal(tankVisible(0,-4.4,p[manta],p[manta+1],p[manta+2]), true);
+  assert.equal(tankVisible(0,-4.4,0,5,2), true);
+  assert.equal(tankVisible(0,-4.4,0,3,-1.1), false, "under the sill");
+  assert.equal(tankVisible(0,-.9,0,.6,7.1), false, "above the lintel, looking up from the rail");
+});
+
+test("the walk's drawing buffer stays within 3840×2160 pixels after rounding", async () => {
+  const { bufferSize } = await import("../../assets/emergence/walk.js");
+  for (const [cw,ch] of [[1600,1000],[1920,1080],[1000,1600],[1366,768],[2560,1080]]) {
+    const factor = Math.min(3840/Math.max(cw,ch), Math.sqrt(8294400/(cw*ch)));
+    const [w,h] = bufferSize(cw,ch,factor);
+    assert.ok(w*h <= 8294400, `${cw}×${ch} gives ${w}×${h}`);
+    assert.ok(w >= Math.floor(cw*factor) && h >= Math.floor(ch*factor));
+  }
+  assert.deepEqual(bufferSize(1920,1080,2), [3840,2160]);
+  assert.deepEqual(bufferSize(1600,1000,Math.sqrt(8294400/1.6e6)), [3642,2276]);
+});
+
+test("no shader calls smoothstep with reversed edges, which GLSL ES 3.00 leaves undefined", () => {
+  const fs = require("node:fs");
+  const folder = path.join(ROOT, "assets/emergence");
+  for (const name of fs.readdirSync(folder).filter(n => n.endsWith(".js"))) {
+    for (const [, a, b] of fs.readFileSync(path.join(folder, name), "utf8").matchAll(/smoothstep\(\s*(-?[\d.]+)\s*,\s*(-?[\d.]+)/g))
+      assert.ok(+a < +b, `${name}: smoothstep(${a},${b},…)`);
+  }
+});

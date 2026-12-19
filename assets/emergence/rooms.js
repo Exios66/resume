@@ -22,6 +22,17 @@ export function gardenPath(x,y) {
     (Math.abs(x)<1.75 || Math.abs(x)>5.03 || gardenCrossings.some(v=>Math.abs(y-v)<.94));
 }
 
+// The aquarium is seen through one window: between the lobby's side walls
+// (inner faces at x = ±6.39 up to y = 0), above the sill (top 0.26, y ±0.325)
+// and below the lintel (bottom 6.34, y ±0.45), the boxes interior(6) builds.
+// The sight line's height changes monotonically, so test each face's ends.
+export function tankVisible(x, y, ax, ay, az, eye = 1.8) {
+  if (ay <= .45 || y >= -.45) return true;
+  const at = face => { const t = (face-y)/(ay-y); return [x+(ax-x)*t, eye+(az-eye)*t]; };
+  if (Math.abs(at(0)[0]) >= 6.39) return false;
+  return [-.325, .325].every(face => at(face)[1] > .26) && [-.45, .45].every(face => at(face)[1] < 6.34);
+}
+
 export function interior(id, portrait, kelp = []) {
   let seed = 59;
   const random = () => (seed = (seed*16807)%2147483647)/2147483647;

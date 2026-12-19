@@ -219,7 +219,10 @@ export function createAmbience(ctx) {
     play(name) {
       playing = true;
       scene(name);
-      ctx.resume();
+      // The tab may have been hidden while this module loaded, after the press resumed the context.
+      // Match the current visibility now; visibilitychange resumes it when the visitor returns.
+      if (document.hidden) ctx.suspend();
+      else ctx.resume();
       master.gain.setTargetAtTime(1.8, ctx.currentTime, .4);
       clearInterval(timer);
       timer = setInterval(tick, 250);

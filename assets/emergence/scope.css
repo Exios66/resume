@@ -251,6 +251,8 @@ html:has(.rotunda[open]) { overflow: hidden; }
 .rotunda.observing :is(.gallery-top,.gallery-base):not(:has(:focus-visible)) { opacity: 0; }
 .rotunda.observing :is(.gallery-top,.gallery-base):not(:has(:focus-visible)) :is(button,a,select) { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .rotunda :is(.gallery-top,.gallery-base) { transition: none; } }
+/* Forced colors drop the brass fill that marks Sound, Map and Free walk as on; an underline keeps it visible. */
+@media (forced-colors: active) { .rotunda [aria-pressed="true"] { text-decoration: underline 3px; text-underline-offset: 4px; } }
 @media(max-width: 1020px) {
   .gallery-base { flex-direction: column; text-align: center; align-items: center; gap: 14px; padding-block: 78px max(20px,env(safe-area-inset-bottom)); }
   .placard { max-width: 56ch; }
@@ -279,7 +281,9 @@ html:has(.rotunda[open]) { overflow: hidden; }
   .gallery-top, .gallery-base { padding: 6px 12px; flex-direction: row; gap: 6px; text-align: left; }
   .gallery-base { align-items: flex-end; padding-top: 40px; }
   .placard strong { font-size: 24px; }
-  .ordinal,.collection,.caption,.museum-name { display: none; }
+  /* The caption names the exhibit and says how to continue when 3D fails, so it stays, compact. */
+  .caption { font-size: 13px; line-height: 1.3; }
+  .ordinal,.collection,.museum-name { display: none; }
   .gallery-top .leave { margin-right: auto; }
 }
 @media print { .rotunda[open] { display: none; } }

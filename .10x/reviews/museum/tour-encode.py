@@ -17,9 +17,11 @@ meta = json.loads((out / "chapters.json").read_text())
 start = frames[0]["t"]
 
 with open(out / "frames.txt", "w") as f:
+    # A 1 ms input time base keeps frames 16.7 ms apart distinct; at the default 25 fps
+    # FFmpeg rounds neighbours to one timestamp and fps=60 drops the earlier image.
     for a, b in zip(frames, frames[1:] + [{"t": meta["end"]}]):
-        f.write(f"file '{a['file']}'\nduration {max(.001, b['t'] - a['t']):.6f}\n")
-    f.write(f"file '{frames[-1]['file']}'\n")
+        f.write(f"file '{a['file']}'\noption framerate 1000\nduration {max(.001, b['t'] - a['t']):.6f}\n")
+    f.write(f"file '{frames[-1]['file']}'\noption framerate 1000\n")
 
 # Chapter titles are PNGs rendered by tour-labels.cjs (this ffmpeg may lack drawtext).
 subprocess.run(["node", str(pathlib.Path(__file__).with_name("tour-labels.cjs")), str(out)], check=True)

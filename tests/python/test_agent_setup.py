@@ -20,7 +20,7 @@ with (state/'calls').open('a') as f:f.write(name+' '+repr(args)+'\n')
 if name=='git': print(root)
 elif name=='uname': print(os.environ.get('SETUP_TEST_OS','Darwin') if args==['-s'] else os.environ.get('SETUP_TEST_ARCH','arm64'))
 elif name=='node':
- if 'process.versions' in ' '.join(args):print('22')
+ if 'process.versions' in ' '.join(args):print(os.environ.get('SETUP_TEST_NODE','22.12.0'))
  elif 'package.json' in ' '.join(args):print((state/'node-version').read_text() if (state/'node-version').exists() else '1.65.0')
  else:
   engines=re.findall(r'pw\.(chromium|firefox|webkit)', ' '.join(args))
@@ -133,6 +133,16 @@ def test_existing_venv_stale_cache_and_sourced_locale_are_repaired(setup_tree):
                             'env-test', str(root / '.autoresearch-tools/env.sh')],
                            env=env, capture_output=True, text=True, check=True)
     assert check.stdout.splitlines() == ['1.10.19', 'C']
+
+
+@pytest.mark.parametrize("version, ok", [("22.6.0", False), ("20.19.0", False), ("22.12.0", True), ("24.0.0", True)])
+def test_node_without_module_syntax_detection_is_rejected(setup_tree, version, ok):
+    # The Node tests import the site's ES module assets, which needs module syntax detection (22.12+).
+    root, env = setup_tree
+    env["SETUP_TEST_NODE"] = version
+    result = run_setup(root, env)
+    assert (result.returncode == 0) is ok, result.stdout + result.stderr
+    assert ("Node 22.12+ is required" in result.stderr) is not ok
 
 
 def test_pip_failure_stops_before_readiness(setup_tree):
