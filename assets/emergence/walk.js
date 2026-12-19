@@ -410,6 +410,13 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       }
       if (best >= 0) return choose(best);
     }
+    // Nothing swims in front of the camera, for example when facing the lobby.
+    guide = -1;
+    draw.choose(-1);
+    dialog.querySelector(".collection").textContent = "Species guide";
+    dialog.querySelector("strong").textContent = "No animals in view";
+    dialog.querySelector(".caption").textContent = "Turn toward the glass, then press Identify again.";
+    if (paused) paint();
   };
   // Standing still in the aquarium fades the controls; any input brings them back.
   function wake() {
@@ -511,7 +518,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     drag = { id:e.pointerId, x:e.clientX, from:[e.clientX,e.clientY] };
   };
   canvas.onpointerup = e => {
-    if (room === 6 && drag?.id === e.pointerId && Math.hypot(e.clientX-drag.from[0], e.clientY-drag.from[1]) < 6) pick(e);
+    // Only sideways movement turns the view, so a tap tolerates more vertical
+    // drift, and a finger more than a mouse.
+    const across = Math.abs(e.clientX-drag?.from[0]), down = Math.abs(e.clientY-drag?.from[1]);
+    if (room === 6 && drag?.id === e.pointerId && across < (e.pointerType === "touch" ? 10 : 6) && down < 24) pick(e);
   };
   canvas.onpointermove = e => {
     if (drag?.id !== e.pointerId) return;

@@ -2788,7 +2788,11 @@ def test_aquarium_species_guide_and_observing(site, width):
               return { name, latin, x: c.left+(1+x)/2*c.width, y: c.top+(1-y)/2*c.height };
           }
         }""", clock)
-        page.mouse.click(at["x"], at["y"])
+        # A tap that drifts vertically still counts: only sideways movement turns the view.
+        page.mouse.move(at["x"], at["y"])
+        page.mouse.down()
+        page.mouse.move(at["x"], at["y"]+12)
+        page.mouse.up()
         expect(dialog.locator("strong")).to_have_text(at["name"])
         expect(dialog.locator(".collection")).to_have_text("Species guide")
         expect(dialog.locator(".caption")).to_contain_text(at["latin"])
@@ -2811,6 +2815,12 @@ def test_aquarium_species_guide_and_observing(site, width):
         assert float(dialog.locator(".gallery-top").evaluate("e => getComputedStyle(e).opacity")) < .05
         page.keyboard.press("Shift")
         expect(dialog).not_to_have_class(re.compile("observing"))
+        # Facing back into the lobby, Identify says so instead of doing nothing.
+        page.keyboard.down("ArrowLeft")
+        page.wait_for_function("uniform('eye')[3] < -.95")
+        page.keyboard.up("ArrowLeft")
+        dialog.locator(".species").click()
+        expect(dialog.locator("strong")).to_have_text("No animals in view")
         dialog.locator(".walk").click()
         expect(dialog.locator(".species")).to_be_hidden()
         assert not errors
