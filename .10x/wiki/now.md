@@ -18,9 +18,10 @@ Neuron Atlas 1.0.0, #210 this wiki, #205 professional project titles.
 
 ## Staging
 
-`staging/studies-in-emergence` (#206, targets `main`) now holds every other open line of work:
-the Owlcot terminal and Museum of Emergence (#207, #211–#215), the side-by-side preview (#208),
-the owner job-search hill-climb (#177), and the museum review fixes (this branch). The public site
+`staging/studies-in-emergence` (#206, targets `main`) holds every other open line of work:
+the Owlcot terminal and Museum of Emergence (#207, #211–#215), the side-by-side preview (#208)
+and the owner job-search hill-climb (#177). The museum review fixes (#216) are proposed for staging
+and join it when #216 merges. The public site
 has no museum entrance until #206 merges: on staging it is Home → Explore → **Open the Owlcot
 terminal** → log in → **Museum** (or type `museum`).
 
