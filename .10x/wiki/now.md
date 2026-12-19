@@ -22,7 +22,8 @@ Neuron Atlas 1.0.0, #210 this wiki, #205 professional project titles.
 the Owlcot terminal and Museum of Emergence (#207, #211–#215), the side-by-side preview (#208)
 the owner job-search hill-climb (#177) and the museum review fixes (#216, merged into staging). The Owlcot terminal
 entry point is being restyled in the real Owlcot TUI design, and logging in now unlocks the Morningstar
-Unlimited TUI (dawn palette, its own boot and shutdown) before the museum (#217, targets staging). The public site
+Unlimited TUI (dawn palette, a held dawn beat with the star rising, its own boot and shutdown) before the
+museum; the aquarium and garden keep a light overlay that fades when still (#217, targets staging). The public site
 has no museum entrance until #206 merges: on staging it is Home → Explore → **Open the Owlcot
 terminal** → log in → **Museum** (or type `museum`).
 

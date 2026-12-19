@@ -3293,6 +3293,85 @@ def test_login_unlocks_morningstar_unlimited_before_the_boot(site, width):
         page.close()
 
 
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_morningstar_unlock_holds_a_dawn_beat_before_the_boot(site, width):
+    """After the unlock the page holds a short animated beat: the morning star rises out of the pines,
+    a light runs across the banner and an alignment meter fills before the monitor boots."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 812})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    # The brightest pixel in the right half of the sky is the star; its row falls as it rises.
+    star = """c => {
+      const x0 = Math.round(c.width*.5), d = c.getContext('2d').getImageData(x0, 0, c.width - x0, c.height).data;
+      let best = -1, row = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const v = d[i] + d[i+1] + d[i+2];
+        if (d[i+3] > 200 && v > best) { best = v; row = Math.floor(i / 4 / (c.width - x0)); }
+      }
+      return row;
+    }"""
+    try:
+        page.goto(base + "emergence.html")
+        sync = page.locator(".dawn-sync")
+        expect(sync).to_be_hidden()
+        page.locator(".login").click()
+        expect(sync).to_be_visible()
+        unlocked = time.monotonic()
+        expect(sync).to_contain_text("aligning to the morning star")
+        assert page.locator(".star-card .banner").evaluate(
+            "b => b.getAnimations().some(a => a.animationName === 'banner-shine')")
+        canvas = page.locator(".scope-screen > canvas")
+        page.wait_for_function("parseInt(document.querySelector('.dawn-sync .pct').textContent) >= 10")
+        low, first = canvas.evaluate(star), int(sync.locator(".pct").text_content().rstrip("%"))
+        page.wait_for_function("parseInt(document.querySelector('.dawn-sync .pct').textContent) >= 90")
+        high, later = canvas.evaluate(star), int(sync.locator(".pct").text_content().rstrip("%"))
+        assert later > first and high < low, (first, later, low, high)
+        assert page.locator(".departure").count() == 0, "the monitor waits for the beat"
+        sync_box, copy = sync.bounding_box(), page.locator(".scope-copy").bounding_box()
+        assert sync_box["x"] + sync_box["width"] <= copy["x"] + copy["width"] + 1, (sync_box, copy)
+        expect(sync.locator(".venus")).to_have_text("risen", timeout=3000)
+        page.wait_for_selector(".departure", timeout=5000)
+        assert time.monotonic() - unlocked >= 2, "the beat is held, not flashed"
+        expect(sync).to_be_hidden()
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_living_rooms_keep_the_view_open(site, width):
+    """In the aquarium and the garden the overlay stays light: no repeated museum title, a compact
+    placard, translucent buttons and a short shade, and both rooms fade the controls when still."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 812}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        if width > 1020:
+            expect(dialog.locator(".museum-name")).to_be_visible()
+        expect(dialog.locator(".aquarium")).to_be_enabled(timeout=20000)
+        for room, space in ((".aquarium", "6"), (".garden", "7")):
+            dialog.locator(room).click()
+            expect(dialog).to_have_attribute("data-space", space, timeout=20000)
+            page.mouse.move(width / 2, 400)
+            look = dialog.evaluate("""d => {
+              const box = s => d.querySelector(s).getBoundingClientRect(), css = s => getComputedStyle(d.querySelector(s));
+              const alpha = c => { const m = c.match(/rgba?\\(([^)]+)\\)/g) || []; return Math.max(0, ...m.map(x => { const v = x.slice(x.indexOf('(')+1, -1).split(','); return v.length > 3 ? +v[3] : 1; })); };
+              return { name: css('.museum-name').visibility, title: parseFloat(css('.placard strong').fontSize),
+                share: (box('.gallery-top').height + box('.gallery-base').height) / innerHeight,
+                shade: alpha(css('.gallery-base').backgroundImage), button: alpha(css('.gallery-nav [data-walk="up"]').backgroundColor) };
+            }""")
+            assert look["name"] == "hidden", look
+            assert look["title"] <= 32, look
+            assert look["share"] <= (.43 if width < 600 else .34), look
+            assert look["shade"] <= .8 and look["button"] <= .6, look
+            page.wait_for_function("document.querySelector('.rotunda').classList.contains('observing')", timeout=9000)
+            page.mouse.move(width / 2 + 10, 420)
+            expect(dialog).not_to_have_class(re.compile(r"\bobserving\b"))
+    finally:
+        page.close()
+
 def _open_museum(page, base):
     page.goto(base + "emergence.html")
     page.locator(".login").click()

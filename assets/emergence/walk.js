@@ -593,13 +593,13 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     dialog.querySelector(".caption").textContent = "Turn toward the glass, then press Identify again.";
     if (paused) paint();
   };
-  // Standing still in the aquarium fades the controls; any input brings them back.
+  // Standing still in the aquarium or the garden fades the controls; any input brings them back.
   function wake() {
     dialog.classList.remove("observing");
     clearTimeout(idle);
-    if (active && room === 6) idle = setTimeout(() => {
+    if (active && room >= 6) idle = setTimeout(() => {
       if (!keys.size && !pointers.size && !drag) dialog.classList.add("observing");
-    }, 6000);
+    }, 5000);
   }
   for (const type of ["pointerdown","pointermove","pointerup","lostpointercapture","keydown","keyup","focusin","wheel"]) dialog.addEventListener(type, wake, {passive:true});
   function paint(dt=0) {

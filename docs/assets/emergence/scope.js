@@ -43,7 +43,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   }
   sky.onload = () => { if (!field.hidden) canvas.style.backgroundImage = "url(" + sky.src + ")"; };
   window.addEventListener("resize", () => { if (sky.src) loadSky(); });
-  let phase = 0, paused = false, visible = true;
+  let phase = 0, paused = false, visible = true, dawnRise = 1;
   const motion = get(".motion");
   function draw(progress = 1, moving = false) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -72,9 +72,19 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       const mx = w * (small ? .83 : .74);
       const card = get(dawn ? ".star-card" : ".owl-card");
       const my = small ? card.offsetTop + (dawn ? 30 : card.offsetHeight / 2) : h * .31;
-      const radius = Math.min(w * .078, 57);
+      const radius = Math.min(w * .078, 57), base = my, full = radius;
       ctx.globalAlpha = 1;
       if (dawn) {
+        const lift = 1 - (1 - dawnRise) ** 3;
+        const glow = ctx.createLinearGradient(0, h * .4, 0, h);
+        glow.addColorStop(0, "#f9a8d400");
+        glow.addColorStop(.62, "#f9a8d41f");
+        glow.addColorStop(1, "#fde68a38");
+        ctx.globalAlpha = lift;
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, h * .4, w, h * .6);
+        ctx.globalAlpha = .35 + .65 * lift;
+        const my = base + (1 - lift) * Math.min(h * .34, 240), radius = full * (.6 + .4 * lift);
         const halo = ctx.createRadialGradient(mx, my, 0, mx, my, radius * 2.2);
         halo.addColorStop(0, "#fff6d6");
         halo.addColorStop(.08, "#fde68acc");
@@ -94,6 +104,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         ctx.beginPath();
         ctx.arc(mx, my, Math.max(2.5, radius * .07), 0, 2 * Math.PI);
         ctx.fill();
+        ctx.globalAlpha = 1;
       } else {
       ctx.fillStyle = "#ffd596";
       ctx.shadowColor = "#ffb867";
@@ -408,9 +419,51 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: "start", behavior: "smooth" });
     root.classList.add("unlocking");
     await pause(620);
+    dawnRise = 0;
     morning(true);
-    await pause(1700);
+    await dawnSync();
     root.classList.remove("unlocking");
+  }
+  const sync = document.createElement("div");
+  sync.className = "dawn-sync";
+  sync.setAttribute("aria-hidden", "true");
+  sync.hidden = true;
+  swap.boot.after(sync);
+  function dawnSync(ms = 2300) {
+    const cells = 18, start = performance.now();
+    sync.innerHTML = '<div><span class="mark">✦</span> aligning to the morning star</div>' +
+      '<div class="meter">[<b></b><i></i>] <span class="pct"></span></div>' +
+      '<div class="dim">lumen <b class="lumen"></b> · venus <b class="venus"></b></div>';
+    const [bar, rest, pct, lumen, venus] = ["b", "i", ".pct", ".lumen", ".venus"].map(s => sync.querySelector(s));
+    sync.hidden = false;
+    return new Promise(resolve => {
+      let ended = false;
+      const finish = () => {
+        if (ended) return;
+        ended = true;
+        dawnRise = 1;
+        draw();
+        sync.classList.add("done");
+        setTimeout(() => { sync.hidden = true; sync.classList.remove("done"); resolve(); }, 420);
+      };
+      setTimeout(finish, ms + 400);
+      function step(now) {
+        if (ended) return;
+        const t = Math.min(1, (now - start) / ms);
+        const p = Math.round(100 * (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) / 2) * 2;
+        const filled = Math.round(cells * p / 100);
+        bar.textContent = "█".repeat(filled);
+        rest.textContent = "░".repeat(cells - filled);
+        pct.textContent = p + "%";
+        lumen.textContent = p + "%";
+        venus.textContent = p < 40 ? "low" : p < 100 ? "rising" : "risen";
+        dawnRise = t;
+        draw();
+        if (t < 1) requestAnimationFrame(step);
+        else finish();
+      }
+      requestAnimationFrame(step);
+    });
   }
   let opening = false;
   async function login() {

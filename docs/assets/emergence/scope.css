@@ -122,6 +122,13 @@
 .scope form button { border: none; background: none; font-size: 1.3rem; color: var(--fg-dim); }
 .scope :is(a,input,button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .scope output { display: block; color: var(--fg-dim); margin: 14px 0 12px; }
+.scope .dawn-sync { margin: 2px 0 14px; color: var(--fg); font-size: .95em; line-height: 1.7; }
+.scope .dawn-sync .mark { display: inline-block; color: var(--accent-bright); text-shadow: 0 0 10px var(--accent); }
+.scope .dawn-sync .meter { white-space: nowrap; }
+.scope .dawn-sync .meter b { font-weight: inherit; color: var(--accent); text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent); }
+.scope .dawn-sync .meter i { font-style: normal; color: var(--fg-faint); }
+.scope .dawn-sync .pct { color: var(--ok); }
+.scope .dawn-sync .dim b { font-weight: inherit; color: var(--path); }
 .scope .commands { flex-wrap: wrap; }
 .scope .field-controls { text-align: center; padding: 22px 5%; }
 .scope-exit { display: block; }
@@ -169,6 +176,20 @@
   @keyframes tui-sweep { from { background-position: 0 -30%; } to { background-position: 0 130%; } }
   @keyframes star-rise { from { opacity: 0; filter: brightness(3) blur(2px); } }
   @keyframes star-twinkle { 50% { transform: scale(1.35) rotate(45deg); text-shadow: 0 0 10px #fde68a, 0 0 26px #f9a8d4; } }
+  .scope.unlocking[data-tui="morningstar"] .star-card .banner {
+    background-image: linear-gradient(100deg, transparent 40%, #fffbeb 50%, transparent 60%), linear-gradient(180deg, #fde68a 8%, #f9a8d4 52%, #c4b5fd 96%);
+    background-size: 260% 100%, 100% 100%; background-repeat: no-repeat;
+    animation: star-rise 1.1s ease-out both, banner-shine 1.7s .6s ease-in-out both;
+  }
+  .scope.unlocking[data-tui="morningstar"] .star-card .star { animation: star-flare 2.4s ease-out both; }
+  .scope.unlocking .dawn-sync > div { animation: sync-in .4s ease-out both; }
+  .scope.unlocking .dawn-sync > div:nth-child(2) { animation-delay: .14s; }
+  .scope.unlocking .dawn-sync > div:nth-child(3) { animation-delay: .28s; }
+  .scope.unlocking .dawn-sync .mark { animation: star-twinkle 1.6s ease-in-out infinite; }
+  .scope .dawn-sync.done { opacity: 0; transition: opacity .4s; }
+  @keyframes banner-shine { from { background-position: 100% 0, 0 0; } to { background-position: 0 0, 0 0; } }
+  @keyframes star-flare { 0% { color: var(--fg-faint); } 55% { color: var(--accent-bright); text-shadow: 0 0 12px var(--accent); } }
+  @keyframes sync-in { from { opacity: 0; transform: translateY(5px); } }
 }
 @media (max-width: 800px) {
   .scope-copy { width: auto; padding: 24px 5% 105px; }
@@ -359,6 +380,19 @@ html:has(.rotunda[open]) { overflow: hidden; }
 .rotunda.observing :is(.gallery-top,.gallery-base):not(:has(:focus-visible)) { opacity: 0; }
 .rotunda.observing :is(.gallery-top,.gallery-base):not(:has(:focus-visible)) :is(button,a,select) { pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .rotunda :is(.gallery-top,.gallery-base) { transition: none; } }
+.rotunda:is([data-space="6"],[data-space="7"]) .gallery-top { background: linear-gradient(#0308176b, transparent); padding-bottom: 24px; }
+.rotunda:is([data-space="6"],[data-space="7"]) .gallery-base { background: linear-gradient(transparent, #050a1899 50%, #050a18c4); padding-top: 44px; }
+.rotunda:is([data-space="6"],[data-space="7"]) .museum-name { visibility: hidden; }
+.rotunda:is([data-space="6"],[data-space="7"]) :where(button:not([aria-pressed="true"]):not(:hover), a:not(:hover)),
+.rotunda:is([data-space="6"],[data-space="7"]) select.quality {
+  background-color: #0a142585; border-color: #ffffff38; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.rotunda:is([data-space="6"],[data-space="7"]) .placard strong { font-size: clamp(22px,2.3vw,32px); margin: 3px 0 1px; }
+.rotunda:is([data-space="6"],[data-space="7"]) :is(.ordinal,.collection) { font-size: 11px; }
+.rotunda:is([data-space="6"],[data-space="7"]) .caption { font-size: 14px; }
+@media (min-width: 761px) and (min-height: 551px) {
+  .rotunda:is([data-space="6"],[data-space="7"]) .compass:not([aria-expanded="true"]) { width: 84px; height: 84px; }
+}
 @media(max-width: 1020px) {
   .gallery-base { flex-direction: column; text-align: center; align-items: center; gap: 14px; padding-block: 78px max(20px,env(safe-area-inset-bottom)); }
   .placard { max-width: 56ch; }
