@@ -140,9 +140,10 @@ local NARROW_W = 256
 local NARROW = { stack = 0 }
 
 --- Room a value label needs beside a mark, from the longest formatted value.
-local function label_room(list, spec, signed)
+-- @param dp table|nil Decimal places per value, as the labels are drawn ("100.0%", not "100%").
+local function label_room(list, spec, signed, dp)
   local longest = 0
-  for _, v in ipairs(list) do longest = math.max(longest, utf8.len(vfmt(spec, v, signed))) end
+  for i, v in ipairs(list) do longest = math.max(longest, utf8.len(vfmt(spec, v, signed, dp and dp[i]))) end
   return longest * 7.5 + 14
 end
 
@@ -410,7 +411,7 @@ function DRAW.bars(spec, rows)
   local dp_lo, dp_hi = lows and places(rows, spec.lower), lows and places(rows, spec.upper)
   local sx = linear(lo, hi, gutter + (lo < 0 and LABEL_ROOM or 0), width - RIGHT)
   if stack > 0 then
-    local room = label_room(vals, spec, signed)
+    local room = label_room(vals, spec, signed, dp)
     gutter = 14
     local left, right = scale_ends(width, lo < 0 and room or gutter, width - room)
     sx = linear(lo, hi, left, right)
