@@ -2087,7 +2087,7 @@ def test_home_contact_links_print_their_addresses(site):
 
 @pytest.mark.parametrize("width", [320, 375, 430])
 def test_phone_project_categories_do_not_shift_the_cards(site, width):
-    """The category menu is in place before first paint, so the cards never jump up (CLS stays 0)."""
+    """The category menu is in place before first paint, so the cards do not jump up (CLS stays under 0.01)."""
     browser, base = site
     context = browser.new_context(viewport={"width": width, "height": 900}, reduced_motion="reduce")
     context.add_init_script("""window.__cls = 0; new PerformanceObserver(l => { for (const e of l.getEntries())
