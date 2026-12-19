@@ -5,7 +5,8 @@
       "exclude_files": [
         "docs/*",
         ".autoresearch/*",
-        ".10x/reviews/*/shots/*",
+        ".10x/evidence/*",
+        ".10x/archive/*",
         "assets/og/*",
         "assets/fonts/*",
         "partials/covers/*.svg",

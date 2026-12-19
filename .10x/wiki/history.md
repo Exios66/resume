@@ -1,0 +1,52 @@
+---
+title: History
+summary: One line per shipped change or milestone, newest first. Full narrative is in .10x/archive/.
+tags: [history]
+updated: 2026-12-19
+---
+
+# History
+
+Newest first. Add one line when a change ships; the detail belongs in the pull request and its
+evidence. Long-form notes up to 19 December 2026 are in
+[status](../archive/status-2026.md) and [handoff](../archive/handoff-2026.md).
+
+| Date | PR or run | What shipped |
+| --- | --- | --- |
+| 2026-12-19 | #210 | Agent wiki and knowledge graph; review evidence moved to the `evidence` branch |
+| 2026-12-19 | #205 | Professional titles for the five repository-named projects: `experience_gaps` 5 → 0 |
+| 2026-12-19 | #204 | MORNINGSTAR case study refreshed for the LLM_Personas restructure, with a vote ledger |
+| 2026-12-19 | #203 | Project cards alone on a tablet row put the cover beside the text |
+| 2026-12-19 | #202 | Projects cards no longer jump on phones; three search titles fit |
+| 2026-12-18 | #198 | Forecast accuracy and five research questions on Home |
+| 2026-12-18 | #199 | Studies in Emergence proposal (spec only, nothing published) |
+| 2026-12-18 | #201 | The work in the first screen on phones |
+| 2026-12-18 | #200 | Project cards rewritten around what each piece of work showed |
+| 2026-12-17 | #197 | Projects verification note removed; local test time cut |
+| 2026-12-17 | #196 | Research body text matched; shipping review gaps closed |
+| 2026-12-17 | #195 | Agent session setup; squash-only merges |
+| 2026-12-17 | #194 | Loss Ledger M3a: Mack against the ODP bootstrap, pinned to insurance-sql `39603c6` |
+| 2026-12-17 | audit | PRs #184–#195 audited; 142 of 142 deployed files match `c0c4773e` |
+| 2026-12-16 | #192 | Clarity analytics (off until an ID), `og:url`, accuracy sweep against 18 repositories |
+| 2026-12-16 | #193 | Loss Ledger case study; current project versions shown |
+| 2026-12-15 | #191 | Home features the four strongest projects |
+| 2026-12-15 | #190 | Claims Desk cards: confirmation claim corrected |
+| 2026-12-15 | #189 | Owner answers: Avis job, featured projects, LLM Island, Alignment-Gym notes |
+| 2026-12-15 | #188 | Gallery layout: full 1120 px frame, wide solo cards, home rails |
+| 2026-12-15 | #187 | Degree completed: one wording everywhere, graduate research cards |
+| 2026-12-15 | #186 | Plain-language sweep of all 17 case studies; budgets +2,000 gz |
+| 2026-12-15 | #184 | Segment 27 (excellence 134 → 6), Crypto Signal Research, Claims Desk MCP, RVL slice wording |
+| 2026-12-10 | runs 212–214 | Motif life on all 15 covers |
+| 2026-12-09 | #181 | Runs 208–211: count-up, view transitions, forced-colour stillness, motion matrix |
+| 2026-12-02 | run 207 | Digital-Mailroom "What sorting costs" |
+| 2026-12-01 | runs 202–206 | Excellence bar introduced (214 → 126); AAA tokens; brand teal and fuchsia; release tags |
+| 2026-12-01 | #176–#178 | Telematics Risk Model; Mailroom-ML selective-risk relabel; segment 24 |
+| 2026-11-29 | #174 | Segment 23: type scale 19 → 11 sizes, dead Quarto script pruned, MORNINGSTAR court record |
+| 2026-11-28 | runs 106–116 | Adaptive loop (`hc.sh probe`, `hc.sh next`); comment-free published CSS and JS |
+| 2026-11-26 | #168 | Content-truth pass against every repository; translation readiness |
+| 2026-11-25 | #144, #160–#165 | Phone charts, two-row phone header, craft keeps |
+| 2026-11-19 | run 73 | Per-project social cards: `experience_gaps` 19 → 5 |
+| 2026-11-12 | #146–#148 | Course tags, hosted RVL study, real lead captures and image loading (#119) |
+| 2026-11-11 | #138–#142, #145 | Copy, chart labels, metric guidance, responsive fixes, Research reorder |
+| 2026-11-10 | #129–#135 | JSON-LD, transfer budgets, three-engine setup, slash search, MapReduce recording |
+| 2026-11-10 | #116 | Motif system and covers (`experience_gaps` baseline 125) |

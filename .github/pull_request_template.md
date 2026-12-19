@@ -29,7 +29,7 @@ A screenshot supports a row. It never replaces an assertion for behaviour.
 
 <!--
 Required for any change to layout, styling, motion, figures, covers or controls.
-Drag images or a recording into the PR, or link committed files outside docs/ (`.10x/reviews/<task>/` or `.autoresearch/screenshots/`).
+Capture into the gitignored `.10x/evidence/<task>/`, run `python3 scripts/evidence/publish.py .10x/evidence/<task> --push`, and paste the permalinks it prints; or drag images or a recording into the PR. Never commit captures to the source branch (`.10x/wiki/evidence.md`).
 Name each capture by page, width, theme and state. Open every capture and check it shows no private data before sharing it.
 -->
 
@@ -90,4 +90,4 @@ _None._
 
 - Start with: _the file or behaviour that carries the most risk_
 - Generated, no line-by-line review needed: _`docs/`, `partials/covers/*.svg`, `assets/og/*.png`, `.autoresearch/`_
-- Hand-off docs: [ ] `.10x/status.md` and `.10x/handoff.md` updated  [ ] `README.md` or `.github/BUILDING.md` updated if commands or layout changed  [ ] not needed
+- Hand-off docs: [ ] `.10x/wiki/` updated (`now.md` rewritten, a `history.md` line, `kg.py check` passes)  [ ] `README.md` or `.github/BUILDING.md` updated if commands or layout changed  [ ] not needed
