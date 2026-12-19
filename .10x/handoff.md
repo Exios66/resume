@@ -1,6 +1,6 @@
 # Handoff
 
-Museum checkpoint on [#211](https://github.com/Exios66/resume/pull/211), stacked on #207. Guided gallery in 19b9cd6b and continuous Blender walk in fd872362. [Plan, checks and remaining work](specs/emergence/museum.md). Branch work only. Physical device checks, merge and deployment remain open.
+Museum checkpoint on [#211](https://github.com/Exios66/resume/pull/211), stacked on #207. Guided gallery in 19b9cd6b and continuous Blender walk in fd872362. The environment checkpoint adds six project rooms, a glass garden and a central aquarium. The live version gate still reports the two projects tracked in #209. [Plan, checks and remaining work](specs/emergence/museum.md). Branch work only. Physical device checks, merge and deployment remain open.
 
 ## Recent shipping audit (17 December 2026, follow-up branch)
 

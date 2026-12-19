@@ -2,7 +2,7 @@
 
 [Progress and review in #211](https://github.com/Exios66/resume/pull/211) · [Build instructions](../../../.github/BUILDING.md#museum-of-emergence) · [Capture set](../../reviews/museum/)
 
-A visitor starts at the old monitor, opens a local Owlcot session, and explores a museum of experiments and project case studies. The guided views, floor plan and continuous walk all use the same six exhibits. A visitor who cannot use 3D can still reach every destination.
+A visitor starts at the old monitor, opens a local Owlcot session, and explores a museum of experiments and project case studies. The six exhibits share a central hall. Each opens a dedicated 3D space. The map center opens the grand aquarium and a separate path leads to the glass garden. A visitor who cannot use 3D can still reach every destination.
 
 ## Checkpoint ledger
 
@@ -22,7 +22,7 @@ A check means implemented and exercised on the branch. Only the release section 
 - [x] Build a Roman rotunda in Blender with fluted columns, radial brass inlays, six Art Deco bays and a central lantern. Bake an atrium and plinth panorama. Quantize the images and use nearest-neighbor pixel scaling.
 - [x] Derive study medallions from the actual normalized trajectories. Give project exhibits distinct motifs and direct links to full case studies. Keep the guide usable by keyboard, pointer and touch.
 - [x] Add a top-down plan, visitor sprite and selectable plinths. Match the guided camera and floor plan by bay and distance.
-- [x] Export indexed geometry from the same Blender mesh. Load the 318,724-byte mesh and WebGL 2 renderer only on Free walk.
+- [x] Export indexed geometry from the same Blender mesh. Load the 408,348-byte mesh and WebGL 2 renderer only when a 3D view is requested.
 - [x] Add continuous forward, backward, lateral and turning inputs, pointer drag, on-screen hold controls, time-based speed, collision limits, and automatic proximity prompts. Clear held input on blur, visibility changes and exit.
 - [x] Return to the guided tour with End walk, to the sky with Escape, and to a live study or full case study from the relevant display. Retain the guided route on a failed mesh request.
 - [x] Capture the tour, map, walk and nearby exhibit at 375 and 1280 pixels under both system themes. Exercise the approach, study and exit in Chromium, Firefox and WebKit. These are desktop browsers with emulated viewports.
@@ -38,12 +38,37 @@ A check means implemented and exercised on the branch. Only the release section 
 | 5 | A fold in time | Rössler, index 2 |
 | 6 | Langton’s Ant | projects/langtons-ant.html |
 
-In the guide, select a medallion or step closer. In Free walk, use W/S or up/down to walk, A/D to strafe, left/right to turn, or drag to look. Hold the on-screen arrows on touch devices. Approach and face the object to reveal the action. The sky retains rotation, time controls, equations and study details. The map represents the guided stops. End walk returns to the last selected display, without saving an exact camera pose.
+In the guide, select a medallion or step closer. In Free walk, use W/S or up/down to walk, A/D to strafe, left/right to turn, or drag to look. Hold the on-screen arrows on touch devices. Approach and face the object to reveal the action. The sky retains rotation, time controls, equations and study details. The map represents the guided stops and the central tank. End walk returns to the last selected display, without saving an exact camera pose.
+
+## Environment checkpoint
+
+- [x] Replace the checker floor and plain colonnade with a Blender compass floor, recessed murals, lamps, marble, patterned brass and inset light. Use the portfolio’s Newsreader, Inter and JetBrains Mono typography for the collection labels and controls.
+- [x] Give each project a walkable room. Choose **Enter room** from a selected exhibit. Use the project or study action inside it. **Hall** returns to the guided exhibit and Escape returns to the sky.
+- [x] Open **Aquarium** from the header or the pool at the center of the map. **Garden** changes to the conservatory. Hold arrows to move or turn, use WASD to move and strafe, or drag to look around.
+- [x] Keep the guide functional if the mesh fails. Cancel a load when the dialog closes. Ignore a second pointer while a drag is active. See test_walk_reopen_and_second_pointer and test_rotunda_walk_fallback.
+- [x] Test room identity, project routes, aquarium play and pause, and the central map route with test_museum_rooms_and_living_collections. Check the visible states with the [capture script](../../reviews/museum/spaces.cjs).
+
+| Destination | Spatial design and connection to the work |
+|---|---|
+| Twin orbits | Paired brass vaults frame a luminous section of the Lorenz trajectory. A star field replaces the masonry backdrop. |
+| Flight deck | A runway leads toward a wire globe with intersecting geographic and orbital lines. The routes are illustrative. |
+| Axon grove | Forked fibers surround a three-dimensional section of the Hindmarsh–Rose trajectory. |
+| Tide hall | A wooden pier cuts through two illustrative wave fields with ribs, deck lights and a sail. This scene is separate from the validated project simulator. |
+| Spiral pavilion | A rising helix surrounds the Rössler trace. The steps are architectural, with walking confined to the ground floor. |
+| The lattice | A black and white path winds visually through a stepped grid to a mosaic of cells after 11,000 ant steps. |
+| Grand aquarium | A dark viewing lobby, broad tank window, reef shelf and open water give two whale sharks, three rays and 94 smaller fish room to swim. |
+| Glass garden | A planted aisle passes pools, bamboo, flowering trees, ground cover and low lanterns beneath a curved glasshouse frame. |
+
+### Living collections and limits
+
+The aquarium takes inspiration from the wide viewing panel and open swimming space of [Okinawa Churaumi Aquarium’s Kuroshio Sea](https://churaumi.okinawa/en/area/the-kuroshio/kuroshio/). The geometry, markings, reef and motion are original. The sharks use station-based body profiles, paired fins, asymmetric tails, gill slits and a spot pattern attached to local coordinates. Rays flex their wings. The smaller fish follow coordinated paths. This is an animated habitat with scripted swimming, not a biological simulation.
+
+The aquarium starts still under reduced motion or forced colors. Play and Pause control its clock. Other rooms redraw on input. The walkable areas have individual ground-level boundaries. The new interiors need WebGL 2. The guided map, panoramas, study controls and case studies remain available without it.
 
 ## How the 3D walk works
 
 1. The generator writes a little-endian vertex count, four signed 16-bit values per vertex (millimeter XYZ and palette index), then 16-bit triangle indices. Regenerate with the pinned Blender environment when changing architecture. Update all three assets together for a geometry change.
-2. The walk module draws depth-tested triangles and the same exhibit tiles as the guide. The camera starts facing its selected bay at eye height 1.8. Walking speed is 2.7 units per second, turn speed 1.85 radians per second. Diagonal input is normalized. Cap frame time at 50 ms to limit jumps after a stall.
+2. The walk module draws depth-tested triangles and the same exhibit tiles as the guide. The camera starts facing its selected bay at eye height 1.8. Walking speed is 2.7 units per second, turn speed 1.85 radians per second. Diagonal input is normalized. Limit catch-up to 150 ms and collision substeps to 40 ms. During movement, lower the drawing resolution to limit GPU work.
 3. Keep the camera within 5.65 units of the center and at least 1.82 units from every plinth center. Axis-by-axis movement allows sliding. Display an action within 3.2 units when the facing dot product exceeds 0.92. This is level-floor movement with yaw, without flight, jumping or pitch.
 4. The default guided view avoids WebGL. The walk requests frames during input, redraws on resize and returns to the guide if setup fails or the context is lost. No server, account, location data or external 3D service is required.
 
@@ -55,12 +80,12 @@ From the repository root, source the agent environment. Run the commands below a
 . .autoresearch-tools/env.sh
 scripts/hillclimb/hc.sh doctor
 "$QUARTO" render emergence.qmd
-RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/browser -k rotunda
+RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/browser -k 'rotunda or museum_rooms or walk_reopen'
 RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/browser -n 4
 node --test tests/node/emergence.test.cjs
 .venv/bin/python -m http.server 8729 --bind 127.0.0.1 -d docs
 # In a second shell with the same environment
-node .10x/reviews/museum/walk.cjs
+node .10x/reviews/museum/spaces.cjs
 git diff --check
 ```
 
@@ -77,6 +102,6 @@ git diff --check
 ### Later expansion, separate from the first release
 
 - [ ] Give the floor plan a live position and heading. Preserve the exact camera coordinates across guide and map changes. Verify return within one movement step and reject stale poses outside the floor.
-- [ ] Prototype a second room with a doorway and return path. Extract stable exhibit IDs, room transforms, spawn points and collision bounds before exceeding six bays. Test every doorway in both directions and ensure the guide reaches each room without WebGL.
+- [ ] Extend the current button transitions into continuous doorway crossings. Extract stable exhibit IDs, room transforms and saved spawn points before exceeding six bays. Test both directions and add static room previews for visitors without WebGL.
 - [ ] Add new exhibits only with a verified destination, a source for each result, a distinct tile, an accessible caption and a route back. Keep quantitative results on the source case study unless an automated comparison checks the gallery copy.
 - [ ] Compare the new room against the first on low-power hardware. Attach fresh screenshots, measurements and regression results to its own PR before enabling the doorway.

@@ -2671,3 +2671,108 @@ def test_rotunda_walk_fallback(site):
         expect(page.locator(".rotunda a")).to_have_attribute("href", "projects/aeroglobe.html")
     finally:
         page.close()
+
+
+def test_museum_rooms_and_living_collections(site):
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        assert page.locator(".boot a").bounding_box()["height"] >= 44
+        page.emulate_media(media="print")
+        expect(page.locator(".scope h1")).to_be_visible()
+        page.emulate_media(media="screen")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        dialog = page.locator(".rotunda")
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+        dialog.locator(".plan").click()
+        dialog.locator("canvas").click(position={"x": 187, "y": 344})
+        expect(dialog).to_have_attribute("data-space", "6")
+        page.evaluate("""() => {
+          const gl=document.querySelector('.walk-view').getContext('webgl2');
+          const program=gl.getParameter(gl.CURRENT_PROGRAM);
+          window.uniform=name=>gl.getUniform(program,gl.getUniformLocation(program,name));
+        }""")
+        assert page.evaluate("uniform('hall')") == 6
+        assert page.evaluate("uniform('clockTime')") == 0
+        paused = dialog.locator(".walk-view").screenshot()
+        page.get_by_role("button", name="Play aquarium").click()
+        page.wait_for_function("uniform('clockTime') > .2")
+        page.get_by_role("button", name="Pause aquarium").click()
+        assert dialog.locator(".walk-view").screenshot() != paused
+        stopped = page.evaluate("uniform('clockTime')")
+        page.wait_for_timeout(150)
+        assert page.evaluate("uniform('clockTime')") == stopped
+        dialog.locator(".garden").click()
+        expect(dialog.locator("strong")).to_have_text("Glass garden")
+        assert page.evaluate("uniform('hall')") == 7
+        expect(dialog.locator(".pause-reef")).to_be_hidden()
+        dialog.locator(".walk").click()
+        dialog.locator(".plan").click()
+        for i, title in enumerate(["Twin orbits", "Flight deck", "Axon grove",
+                                   "Tide hall", "Spiral pavilion", "The lattice"]):
+            dialog.locator(".enter-room").click()
+            expect(dialog.locator("strong")).to_have_text(title)
+            assert page.evaluate("uniform('hall')") == i
+            if i % 2:
+                slug = ["aeroglobe", "wave-laboratory", "langtons-ant"][i//2]
+                expect(dialog.locator("a")).to_have_attribute("href", f"projects/{slug}.html")
+            else:
+                expect(dialog.locator(".observe")).to_be_visible()
+            dialog.locator(".walk").click()
+            page.keyboard.press("ArrowRight")
+        assert not errors
+    finally:
+        page.close()
+
+
+def test_walk_reopen_and_second_pointer(site):
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        # Simulate a transport which delivers a stale response after cancellation.
+        page.evaluate("""() => {
+          const original = window.fetch;
+          window.fetch = async (input,init) => {
+            if (!String(input).endsWith('rotunda.bin')) return original(input,init);
+            window.fetch = original;
+            await new Promise(resolve => {window.releaseMesh = resolve;});
+            return original(input);
+          };
+        }""")
+        page.locator(".walk").click()
+        page.wait_for_function("!!window.releaseMesh")
+        page.keyboard.press("Escape")
+        page.locator(".museum-entry").click()
+        with page.expect_response("**/rotunda.bin"):
+            page.evaluate("releaseMesh()")
+        expect(page.locator(".walk")).to_be_enabled()
+        expect(page.locator(".rotunda")).not_to_have_class(re.compile(r"\bwalking\b"))
+        page.locator(".walk").click()
+        expect(page.locator(".walk-view")).to_be_visible()
+        page.evaluate("""() => {
+          const gl = document.querySelector('.walk-view').getContext('webgl2');
+          const program = gl.getParameter(gl.CURRENT_PROGRAM);
+          window.heading=()=>gl.getUniform(program,gl.getUniformLocation(program,'eye'))[2];
+        }""")
+        page.mouse.move(610, 310)
+        page.mouse.down()
+        page.locator(".walk-view").evaluate("""c => {
+          for (const type of ['pointerdown','pointermove','lostpointercapture'])
+            c.dispatchEvent(new PointerEvent(type, {pointerId: 99, clientX: 920, isPrimary: false}));
+        }""")
+        assert page.evaluate("heading()") == 0
+        page.mouse.move(470, 310)
+        page.mouse.up()
+        assert page.evaluate("heading()") > .2
+        assert not errors
+    finally:
+        page.close()
