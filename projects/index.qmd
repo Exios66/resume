@@ -117,7 +117,7 @@ Hard braking predicted more claims in a simulation of 100,000 insurance policies
 ### [Loss Ledger](loss-ledger.qmd)
 [Insurance claims · reserve forecasts]{.kicker}
 
-I tested 332 forecasts of how much insurers would pay over nine years, each for one insurer group and one line of business. The 95% prediction intervals covered just 76% of the actual totals.
+I tested 332 forecasts of how much insurers would pay over nine years, each for one insurer group and one line of business. The 95% prediction intervals covered just 76% of the actual totals. A method anchored to premium came closer, at 90%, but still scored worse than chain-ladder on most books.
 
 [Version 0.1.0]{.tag .status} [SQL]{.tag} [dbt]{.tag} [DuckDB]{.tag} [Reserving]{.tag} [Calibration]{.tag}
 :::
