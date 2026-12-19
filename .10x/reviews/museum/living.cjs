@@ -19,6 +19,8 @@ const out=process.env.SHOTS;
       await click(".login");await click(".museum-entry");
       await p.waitForFunction(()=>document.querySelector(".caption").textContent.startsWith("Drag"));
       await click(".plan");await shot("map");
+      await p.keyboard.press("ArrowRight");await shot("flight-map");
+      await p.keyboard.press("ArrowLeft");
       await p.locator(".rotunda canvas").click({position:{x:width/2+Math.min(width*.88,456)*.38*.65,y:344}});
       await p.locator('[data-space="7"]').waitFor();
       const description=()=>p.locator(".compass").getAttribute("aria-description");

@@ -400,7 +400,9 @@ export function interior(id, portrait, kelp = []) {
       cherry(s*7.99,6,3.9,-s*.4);
       for(let i=0;i<200;i++) {
         const x=s*(.22+random()*1.77),y=random()*13-5;
-        tri([x,y,.022],[x+.06,y,.023],[x,y+.087,.022],i%3?13:8);
+        // Follow the raised north extension and the central stone paving.
+        const z=y>7?.005:0;
+        tri([x,y,z],[x+.06,y,z+.002],[x,y+.087,z],i%3?13:8);
       }
     }
     // A specimen at the end of the central promenade.

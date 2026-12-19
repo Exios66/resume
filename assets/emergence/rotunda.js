@@ -195,7 +195,9 @@ function floorPlan(ctx, tiles, index, near) {
   }
   tiles.forEach((_,i)=>{
     const a=i*turn;
-    tag(spaces[i][0],cx+r*Math.sin(a),cy-r*Math.cos(a)+size*(i===index?.161:.127),i===index?"#ffe2a0":"#e0eeff");
+    const above=i===1 || i===5;
+    const offset=(i===index?.161:.127)*(above?-1:1);
+    tag(spaces[i][0],cx+r*Math.sin(a),cy-r*Math.cos(a)+size*offset,i===index?"#ffe2a0":"#e0eeff");
   });
   const gate={x:cx+r*.65,y:cy,w:size*.29,h:size*.13};
   ctx.fillStyle="#134038";

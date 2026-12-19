@@ -491,10 +491,16 @@ void main() {
     // Fish bend behind a stiff head. x: head, y: body length, z: amplitude, w: wavenumber.
     vec4 k = material == 16 ? vec4(1.,3.7,.21,1.15) : material == 21 ? vec4(.2,.8,.05,6.) : vec4(.22,.82,.085,6.3);
     // Fin tips feather without opening seams at the shoulder.
-    float span = material==16 ? max(0.,abs(p.y)-.54) : 3.*max(0.,abs(p.y)-.071);
-    float feather = material==16 ? .114*sin(beat*.76+p.x) : .09*sin(beat*.61+p.x*5.);
+    float gain = material==16 ? 1. : 3.;
+    float span = gain*max(0.,abs(p.y)-(material==16 ? .54 : .071));
+    float frequency = material==16 ? 1. : 5.;
+    float phase = beat*(material==16 ? .76 : .61)+p.x*frequency;
+    float amplitude = material==16 ? .114 : .09;
+    float feather = amplitude*sin(phase);
     p.z += span*feather;
-    n.y -= sign(p.y)*feather*n.z*(span>0. ? 1. : 0.);
+    // Inverse transpose of the feather displacement in both surface axes.
+    n.x -= span*frequency*amplitude*cos(phase)*n.z;
+    if(span>0.) n.y -= sign(p.y)*gain*feather*n.z;
     float d = max(0.,k.x-p.x)/k.y;
     float sway = k.z*d*d, ph = beat+k.w*p.x;
     float slope = -2.*k.z*d/k.y*sin(ph)+sway*k.w*cos(ph);
