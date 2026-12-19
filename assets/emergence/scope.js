@@ -70,19 +70,45 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     const size = Math.min(w * .78, get(".field-nav").offsetTop - 68);
     let seed = 743;
     const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    ctx.fillStyle = "#d2f9ff";
+    const dawn = root.dataset.tui === "morningstar";
+    ctx.fillStyle = dawn ? "#ece4ff" : "#d2f9ff";
     for (let n = 0; field.hidden && n < w * h / 420; n++) {
       const r = .35 + random() ** 5 * 1.6;
       ctx.globalAlpha = random() * .54;
       ctx.fillRect(random() * w, random() * h, r, r);
     }
     if (field.hidden) {
-      // A crescent above the pines, in the same dark forest as the journal.
+      // Locked: a crescent above the pines, in the same dark forest as the journal.
+      // Unlocked: the morning star rises in its place over a violet treeline at dawn.
       const small = matchMedia("(max-width: 800px)").matches;
       const mx = w * (small ? .83 : .74);
-      const my = small ? get(".title-card").offsetTop + get(".title-card").offsetHeight / 2 : h * .31;
+      const card = get(dawn ? ".star-card" : ".owl-card");
+      // On a phone the light sits beside its title card: the owl level with the banner, the star level with its ASCII twin.
+      const my = small ? card.offsetTop + (dawn ? 30 : card.offsetHeight / 2) : h * .31;
       const radius = Math.min(w * .078, 57);
       ctx.globalAlpha = 1;
+      if (dawn) {
+        const halo = ctx.createRadialGradient(mx, my, 0, mx, my, radius * 2.2);
+        halo.addColorStop(0, "#fff6d6");
+        halo.addColorStop(.08, "#fde68acc");
+        halo.addColorStop(.3, "#f9a8d433");
+        halo.addColorStop(1, "#f9a8d400");
+        ctx.fillStyle = halo;
+        ctx.fillRect(mx - radius * 2.2, my - radius * 2.2, radius * 4.4, radius * 4.4);
+        // A four-pointed flare, longer across than down, as a bright star reads through glass.
+        for (const [dx, dy, reach] of [[1, 0, 2], [0, 1, 1.35]]) {
+          const ray = ctx.createLinearGradient(mx - dx * radius * reach, my - dy * radius * reach, mx + dx * radius * reach, my + dy * radius * reach);
+          ray.addColorStop(0, "#fde68a00");
+          ray.addColorStop(.5, "#fff8e1");
+          ray.addColorStop(1, "#fde68a00");
+          ctx.fillStyle = ray;
+          ctx.fillRect(mx - (dx ? radius * reach : 1), my - (dy ? radius * reach : 1), dx ? radius * reach * 2 : 2, dy ? radius * reach * 2 : 2);
+        }
+        ctx.fillStyle = "#fffbeb";
+        ctx.beginPath();
+        ctx.arc(mx, my, Math.max(2.5, radius * .07), 0, 2 * Math.PI);
+        ctx.fill();
+      } else {
       ctx.fillStyle = "#ffd596";
       ctx.shadowColor = "#ffb867";
       ctx.shadowBlur = 22;
@@ -92,10 +118,11 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       const shift = radius * .64 / Math.SQRT2;
       ctx.arc(mx + shift, my - shift, radius, diagonal - Math.PI + cut, diagonal - Math.PI - cut, true);
       ctx.fill();
+      }
       ctx.shadowBlur = 0;
       for (let layer = 0; layer < 4; layer++) {
-        // Owlcot's dark forest: green-black pines, nearest darkest.
-        ctx.fillStyle = ["#1a2b22", "#14221a", "#0e1712", "#070b09"][layer];
+        // Owlcot's dark forest: green-black pines, nearest darkest; at dawn the same pines turn violet.
+        ctx.fillStyle = (dawn ? ["#2c2152", "#221943", "#181032", "#0b0719"] : ["#1a2b22", "#14221a", "#0e1712", "#070b09"])[layer];
         for (let j = 0; j < w + 70; j += 5 + random() * 11) {
           const rise = small ? .19 : .13 + .5 * Math.max(0, (j / w - .3) / .7);
           const height = h * rise * (1 - layer * .19) * (.58 + random() * .42);
@@ -113,11 +140,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
           ctx.fill();
         }
       }
-      // Fireflies drift among the pines, as in the journal's treeline.
-      ctx.fillStyle = "#ffb86c";
-      ctx.shadowColor = "#ffb86c";
+      // Fireflies drift among the pines, as in the journal's treeline; at dawn they are gold and rose motes.
       ctx.shadowBlur = 7;
       for (let n = 0; n < Math.round(w / 70); n++) {
+        ctx.fillStyle = ctx.shadowColor = dawn ? (n % 2 ? "#fde68a" : "#f9a8d4") : "#ffb86c";
         ctx.globalAlpha = .35 + random() * .55;
         ctx.beginPath();
         ctx.arc(random() * w, h * (.62 + random() * .34), .9 + random() * .8, 0, 2 * Math.PI);
@@ -307,13 +333,14 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       } catch {
         return leave();
       }
-      if (!calm.matches) return theatre("Shutting down Owlcot", "Skip", 5.6, shutdown(key), leave);
+      if (!calm.matches) return theatre("Shutting down Morningstar Unlimited", "Skip", 5.6, shutdown(key), leave);
     }
     leave();
   }
 
   function leave() {
     leaving = false;
+    morning(false);
     root.classList.remove("arriving");
     root.dispatchEvent(new Event("logout"));
     delete root.dataset.study;
@@ -384,23 +411,73 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   }
   root.addEventListener("pointerover", warmRoom, { once: true });
   command.addEventListener("focus", warmRoom);
+  // Logging in unlocks Morningstar Unlimited: the Owlcot shell hands over to the session it guards.
+  // The page's title card, palette, host, boot log and horizon change in place, then the monitor
+  // boots the same lines. Logging out locks it again and Owlcot takes the watch back.
+  const swap = {
+    h1: get(".scope-copy h1"), tagline: get(".tagline"), boot: get(".scope .boot"), motd: get(".motd"),
+    host: get(".scope-bar .host").lastChild, label: get("form label"), theme: get(".scope-bar .theme b")
+  };
+  const owlcot = Object.fromEntries(Object.entries(swap).map(([k, el]) => [k, k === "host" || k === "h1" || k === "theme" ? el.textContent : el.innerHTML]));
+  const ok = (text, rest = "") => '<div><span>[ <b>OK</b> ]</span> ' + text + (rest && ' <span class="dim">' + rest + "</span>") + "</div>";
+  const morningstar = {
+    h1: "Morningstar Unlimited",
+    tagline: "dawn edition · the studies and the museum, lit by the morning star",
+    boot: '<div class="bar" aria-hidden="true">[<b>' + "█".repeat(30) + "</b>] 100%</div>" +
+      ok("Morningstar Unlimited", "— museum of emergence") +
+      ok('mounting <span class="path">/studies</span>', "(3 systems)") +
+      ok("raising the morning star", "[dawn]"),
+    motd: '<p><b>morningstar unlimited</b> <span class="dim">—</span> unlocked. welcome back.</p><p>booting the museum · <kbd>skip intro</kbd> goes straight in</p>',
+    host: "morningstar@unlimited", label: "morningstar@unlimited:<span>~</span>$", theme: "dawn"
+  };
+  let bootLines = [];
+  function morning(on) {
+    const set = on ? morningstar : owlcot;
+    if (on) root.dataset.tui = "morningstar";
+    else delete root.dataset.tui;
+    for (const [k, el] of Object.entries(swap)) {
+      if (k === "host" || k === "h1" || k === "theme") el.textContent = set[k];
+      else el.innerHTML = set[k];
+    }
+    tui = on ? starTui : owlTui;
+    bootLines = [user + "~$ enter museum", ...[...swap.boot.children].filter(line => !line.matches(".bar"))
+      .map(line => line.textContent.replace(/\s+/g, " ").trim())];
+    render();
+  }
+  const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+  async function unlock() {
+    output.textContent = "[ OK ] key accepted · welcome back, morningstar\n[ OK ] unlocking Morningstar Unlimited…";
+    // The login chips have done their work; the title card is the thing to watch, so bring it into view.
+    commands.replaceChildren();
+    hints.replaceChildren();
+    if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: "start", behavior: "smooth" });
+    root.classList.add("unlocking");
+    await pause(620);
+    morning(true);
+    await pause(1700);
+    root.classList.remove("unlocking");
+  }
+
   let opening = false;
   async function login() {
     if (copy.hidden || opening || get("dialog")) return;
     loadSky();
-    if (calm.matches) return enter();
+    if (calm.matches) {
+      morning(true);
+      return enter();
+    }
     opening = true;
     warmRoom();
-    output.textContent = "Starting Owlcot…";
     try {
-      await room.decode();
+      await Promise.all([unlock(), room.decode()]);
     } catch {
+      morning(true);
       return enter();
     } finally {
       opening = false;
     }
     if (calm.matches) return enter();
-    theatre("Starting Owlcot", "Skip intro", 5.3, boot, enter);
+    theatre("Starting Morningstar Unlimited", "Skip intro", 5.3, boot, enter);
     // Integrate the study while the log types, so the hand-over to the sky does not stall.
     setTimeout(() => portrait(index), 120);
   }
@@ -415,8 +492,13 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     g.fillStyle = color;
     g.fillText(text,x,y);
   }
-  // Owlcot's palette on the monitor: a green prompt, green OK, warm text, amber progress.
-  const tui = { prompt: "#4ade80", ok: "#4ade80", text: "#d8d4ce", dim: "#8a93a1", amber: "#ffb86c", bright: "#ffd09b", cyan: "#67e8f9", faint: "#2a303c" };
+  // The monitor's palettes. Owlcot: a green prompt, green OK, warm text, amber progress.
+  // Morningstar Unlimited: a violet prompt, gold OK and path, rose progress, violet glass.
+  const owlTui = { prompt: "#4ade80", ok: "#4ade80", text: "#d8d4ce", dim: "#8a93a1", accent: "#ffb86c", bright: "#ffd09b",
+    path: "#67e8f9", spark: "#67e8f9", faint: "#2a303c", glow: "#ffb86c66", glass: ["#1a140ccc", "#05070966"] };
+  const starTui = { prompt: "#c4b5fd", ok: "#fcd34d", text: "#eee8f8", dim: "#a49cc2", accent: "#f9a8d4", bright: "#fde68a",
+    path: "#fde68a", spark: "#c4b5fd", faint: "#2f2852", glow: "#f9a8d466", glass: ["#1b1035cc", "#07051a66"] };
+  let tui = owlTui;
   // One log line, typed to `shown` characters, coloured as on the page: a green prompt with a cyan
   // path and the command in the text colour; "[ OK ]" in green, the rest in the text colour.
   const user = "morningstar@unlimited:";
@@ -429,7 +511,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     const size = Math.min(9, 9 * (glassRight - x) / g.measureText(line).width);
     g.font = "500 " + size + "px JetBrains Mono, monospace";
     const parts = line.startsWith(user + "~$")
-      ? [[user, tui.prompt], ["~", tui.cyan], ["$", tui.prompt], [line.slice(user.length + 2), tui.text]]
+      ? [[user, tui.prompt], ["~", tui.path], ["$", tui.prompt], [line.slice(user.length + 2), tui.text]]
       : line.startsWith("[ OK ]")
         ? [["[ ", tui.dim], ["OK", tui.ok], [" ]", tui.dim], [line.slice(6), tui.text]]
         : [[line, tui.text]];
@@ -442,11 +524,11 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       left -= part.length;
     }
   }
-  // The journal's progress bar: [█████░░░░] in amber, its percentage dimmed.
+  // The journal's progress bar: [█████░░░░] in the accent, its percentage dimmed.
   // The filled cells of the login bar are its particles, so it can draw empty cells with any percentage.
   function progress(filled, x, y, shown = filled) {
     label("[", x - 6, y + 8, 9, tui.dim);
-    for (let n = 0; n < 24; n++) rect(x + n*8, y, 7, 8, n < filled ? tui.amber : tui.faint);
+    for (let n = 0; n < 24; n++) rect(x + n*8, y, 7, 8, n < filled ? tui.accent : tui.faint);
     label("]", x + 192, y + 8, 9, tui.dim);
     label(Math.floor(shown/24*100) + "%", x + 202, y + 8, 9, tui.dim);
   }
@@ -522,10 +604,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     g.bezierCurveTo(-131,25,-131,-24,-126,-62);
     g.quadraticCurveTo(-124,-81,-108,-84);
     g.clip();
-    // Owlcot's warm black glass, a faint amber bloom at the centre.
+    // The session's glass: Owlcot's warm black with an amber bloom, or Morningstar's violet night.
     const glass = g.createRadialGradient(0,0,0,0,0,125);
-    glass.addColorStop(0,"#1a140ccc");
-    glass.addColorStop(1,"#05070966");
+    glass.addColorStop(0,tui.glass[0]);
+    glass.addColorStop(1,tui.glass[1]);
     rect(-130,-92,260,184,glass);
     return zoom;
   }
@@ -535,11 +617,11 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     const reversing = plate !== sky;
     const push = smooth((t-2.85)/2.44);
     const zoom = camera(width, height, ratio, push, smooth(t/3.1));
-    g.shadowColor = "#ffb86c66";
+    g.shadowColor = tui.glow;
     g.shadowBlur = 4;
     // Fade the log while its progress bar separates into the pixels of the sky.
     g.globalAlpha = 1 - smooth((t-1.95)/.83);
-    const lines = ["morningstar@unlimited:~$ login","[ OK ] Owlcot · Hermes — dark forest edition","[ OK ] mounting /studies (3 systems)","[ OK ] loading phosphor drivers [amber]"];
+    const lines = bootLines;
     for (let n=0;n<lines.length;n++) {
       if (!reversing && t < 3.15) logLine(lines[n],Math.floor((t-.22*n)*110),-111,-62+n*15);
     }
@@ -564,7 +646,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
           const dx = next()*256-128, dy = next()*178-89;
           g.globalAlpha = 1 - smooth((u-.64)/.36);
           const lift = Math.sin(u*Math.PI) * (n%2 ? 13 : -13);
-          rect(bx+(dx-bx)*u,by+(dy-by)*u+lift,2,2,u<.22 ? tui.amber : j%2 ? tui.bright : tui.cyan);
+          rect(bx+(dx-bx)*u,by+(dy-by)*u+lift,2,2,u<.22 ? tui.accent : j%2 ? tui.bright : tui.spark);
         }
       }
     }
@@ -588,7 +670,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       if (sky.naturalWidth) s.drawImage(sky,0,0,shot.width,shot.height);
       s.drawImage(canvas,0,0);
     }
-    const lines = ["morningstar@unlimited:~$ logout","[ OK ] saved place: " + key,"[ OK ] unmounting /studies","[ OK ] Owlcot · Hermes asleep"];
+    const lines = ["morningstar@unlimited:~$ logout","[ OK ] saved place: " + key,"[ OK ] unmounting /studies","[ OK ] Morningstar Unlimited locked"];
     return (t, width, height, ratio) => {
       // Retrace the same camera, mask and seeded particles to the full bar.
       // Use the current sky so the chosen study survives the first frame.
@@ -598,16 +680,17 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       if (t < 2) return void boot(end+(1.96-end)*t/2,width,height,ratio,shot);
       camera(width,height,ratio,0,smooth(Math.max(0,1.96-(t-2))/3.1));
       g.globalAlpha = 1;
-      g.shadowColor = "#ffb86c66";
+      g.shadowColor = tui.glow;
       g.shadowBlur = 4;
       for (let n=0;n<lines.length;n++) {
         logLine(lines[n],Math.floor((t-2-.32*n)*70),-111,-62+n*15);
       }
       if (t >= 2) progress(Math.max(0, 24 - Math.floor((t-2)*14)), -111, -6);
-      logLine("[ OK ] phosphor display off",Math.floor((t-3.7)*70),-111,30);
+      logLine("[ OK ] returning to Owlcot",Math.floor((t-3.7)*70),-111,30);
+      // Owlcot's owl takes the watch back, in its own amber, and falls asleep as the tube goes dark.
       if (t > 2.2) {
         const eyes = t > 3.95 ? "(-,-)" : "(O,O)";
-        [" ,_,", eyes, "(   )", '-"---"-'].forEach((row,n) => label(row,66 + (n === 3 ? -5 : 0),44+n*10,9,n === 1 ? tui.amber : tui.text));
+        [" ,_,", eyes, "(   )", '-"---"-'].forEach((row,n) => label(row,66 + (n === 3 ? -5 : 0),44+n*10,9,n === 1 ? owlTui.accent : owlTui.text));
       }
       g.shadowBlur = 0;
       g.globalAlpha = smooth((t-.9)/1.2);
