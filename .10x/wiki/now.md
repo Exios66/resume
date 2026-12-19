@@ -12,7 +12,7 @@ when the state changes; move anything that shipped to one line in [History](hist
 
 ## Main
 
-`main` is `5f8640e8` (#209), deployed by GitHub Pages from `main:/docs` to
+`main` is `d6743914` (#218, Loss Ledger benchmarks), deployed by GitHub Pages from `main:/docs` to
 https://exios66.github.io/resume/. Recent merges, all on 19 December: #209 Mailroom-ML 0.3.1 and
 Neuron Atlas 1.0.0, #210 this wiki, #205 professional project titles.
 
@@ -21,9 +21,9 @@ Neuron Atlas 1.0.0, #210 this wiki, #205 professional project titles.
 `staging/studies-in-emergence` (#206, targets `main`) holds every other open line of work:
 the Owlcot terminal and Museum of Emergence (#207, #211–#215), the side-by-side preview (#208),
 the owner job-search hill-climb (#177) and the museum review fixes (#216, merged into staging). The Owlcot terminal
-entry point is being restyled in the real Owlcot TUI design, and logging in now unlocks the Morningstar
+entry point was restyled in the real Owlcot TUI design, and logging in now unlocks the Morningstar
 Unlimited TUI (dawn palette, a held dawn beat with the star rising, its own boot and shutdown) before the
-museum; the aquarium and garden keep a light overlay that fades when still (#217, targets staging). The public site
+museum; the aquarium and garden keep a light overlay that fades when still (#217, merged into staging). The public site
 has no museum entrance until #206 merges: on staging it is Home → Explore → **Open the Owlcot
 terminal** → log in → **Museum** (or type `museum`).
 
@@ -52,8 +52,6 @@ See [Quality bars](quality-bars.md) for what each counts.
 - Owner decisions: [Owner](owner.md) lists what is waiting (Clarity ID, #71 employment, cover signoff).
 - Studies in Emergence: owner reviews #206 on staging, then decides on production. See
   [Studies in Emergence](areas/emergence.md).
-- Loss Ledger M3b: when insurance-sql lands reported-incurred chain-ladder, BF and Cape Cod, re-pin the
-  page and extend `scripts/content/loss_ledger_numbers.py` ([Projects](projects.md)).
 - Next hill-climb segment: fix the measure bar for nested lists (MapReduce artefact) at a segment
   boundary ([Hill-climb](areas/hillclimb.md)).
 - In-flight branches that still add files under `.10x/reviews/` must publish them with
