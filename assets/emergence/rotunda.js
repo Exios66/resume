@@ -173,8 +173,65 @@ export function createGallery(dialog, studies, portrait, observe) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
   let animation;
   let index = 0, near = false, yaw = 0, drag;
+  const walkButton = find(".walk");
+  let walk, walking = false, target;
+  function updateWalk(i) {
+    if (target === i) return;
+    target = i;
+    if (i >= 0) {
+      index = i;
+      near = true;
+      show();
+    } else {
+      open.hidden = link.hidden = true;
+      find(".ordinal").textContent = "";
+      find(".collection").textContent = "The Rotunda";
+      find("strong").textContent = "Free walk";
+      find(".caption").textContent = "Hold arrows or WASD to move · Drag to look";
+    }
+  }
+  function leaveWalk() {
+    if (!walking) return;
+    walking = false;
+    walk.exit();
+    canvas.hidden = false;
+    dialog.classList.remove("walking");
+    walkButton.setAttribute("aria-pressed","false");
+    walkButton.textContent = "Free walk";
+    show();
+  }
+  function unavailable() {
+    leaveWalk();
+    walkButton.disabled = true;
+    walkButton.textContent = "Walk offline";
+    find(".caption").textContent = "3D unavailable. Explore with the map or arrows.";
+  }
+  walkButton.onclick = async () => {
+    if (walking) return leaveWalk();
+    walkButton.disabled = true;
+    walkButton.textContent = "Loading…";
+    try {
+      const { createWalk } = await import("./walk.js");
+      walk ??= await createWalk(dialog,tiles,updateWalk,unavailable);
+      walkButton.disabled = false;
+      walkButton.textContent = "Free walk";
+      if (!dialog.open) return;
+      cancelAnimationFrame(animation);
+      walking = true;
+      target = undefined;
+      canvas.hidden = true;
+      dialog.classList.add("walking");
+      walkButton.setAttribute("aria-pressed","true");
+      walkButton.textContent = "End walk";
+      walkButton.focus();
+      walk.enter(index,near);
+    } catch {
+      unavailable();
+    }
+  };
+  dialog.addEventListener("close",leaveWalk);
   function paint() {
-    if (!dialog.open || (!map && !rooms[+near]) || !canvas.clientWidth || !canvas.clientHeight) return;
+    if (walking || !dialog.open || (!map && !rooms[+near]) || !canvas.clientWidth || !canvas.clientHeight) return;
     const scale = Math.max(2, canvas.clientWidth/540, canvas.clientHeight/360);
     const w = canvas.width = Math.round(canvas.clientWidth/scale);
     const h = canvas.height = Math.round(canvas.clientHeight/scale);
@@ -213,6 +270,7 @@ export function createGallery(dialog, studies, portrait, observe) {
     open.hidden = !near || !!item.slug;
     if (item.slug) link.href = "projects/"+item.slug+".html";
     else link.removeAttribute("href");
+    if (walking) return;
     if (map) {
       if (!near) find(".caption").textContent = "Choose a medallion or use the arrows";
       paint();
@@ -222,9 +280,9 @@ export function createGallery(dialog, studies, portrait, observe) {
       if (pending[+near]) return;
       pending[+near] = panorama(near ? "plinth" : "atrium").then(source => {
         rooms[+requested] = source;
-        if (!map && requested === near) show();
+        if (!walking && !map && requested === near) show();
       }).catch(() => {
-        if (!map && requested === near) find(".caption").textContent = "View unavailable. Use the buttons to explore.";
+        if (!walking && !map && requested === near) find(".caption").textContent = "View unavailable. Use the buttons to explore.";
       }).finally(() => { pending[+requested] = null; });
     } else paint();
   }
@@ -257,7 +315,7 @@ export function createGallery(dialog, studies, portrait, observe) {
   find(".gallery-nav button:first-child").onclick = () => move(-1, near);
   find(".gallery-nav button:last-child").onclick = () => move(1, near);
   dialog.onkeydown = event => {
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (walking || event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.key;
     if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(key)) return;
     event.preventDefault();

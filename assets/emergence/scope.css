@@ -231,3 +231,17 @@ html:has(.rotunda[open]) { overflow: hidden; }
   .caption { font-size: 12px; }
 }
 @media print { .rotunda[open] { display: none; } }
+
+.rotunda:not(.walking) [data-walk], .rotunda.walking .gallery-nav button:is(:first-child,:last-child,.approach),
+.rotunda.walking .plan, .rotunda [hidden] { display: none; }
+.rotunda [data-walk] { touch-action: none; user-select: none; }
+.rotunda.walking .walk { background: #ffdb92; color: #17182a; }
+.rotunda.walking .gallery-nav :is(a,.observe) { order: -1; }
+@media (max-width: 480px) {
+  .rotunda.walking .gallery-nav { max-width: 260px; margin: auto; }
+  .rotunda.walking .gallery-nav :is(a,.observe) { flex-basis: 100%; }
+}
+.rotunda.walking .gallery-base { background: linear-gradient(transparent, #070a18e8 25%); padding-top: 54px; }
+@media (max-height: 480px) {
+  .rotunda.walking .gallery-base { padding-top: 25px; }
+}

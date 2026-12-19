@@ -2604,3 +2604,70 @@ def test_rotunda(site, width):
         assert not errors
     finally:
         page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_rotunda_walk(site, width):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="reduce")
+    requests = []
+    page.on("request", lambda request: requests.append(request.url))
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        expect(page.locator(".caption").filter(has_text="Drag to turn")).to_be_visible()
+        assert not any(url.endswith(("walk.js", "rotunda.bin")) for url in requests)
+        page.locator(".walk").click()
+        expect(page.locator(".walk-view")).to_be_visible()
+        assert any(url.endswith("rotunda.bin") for url in requests)
+        # Read the actual camera uniform used to draw the room.
+        page.evaluate("""() => {
+          const gl = document.querySelector('.walk-view').getContext('webgl2');
+          const program = gl.getParameter(gl.CURRENT_PROGRAM);
+          const eye = gl.getUniformLocation(program, 'eye');
+          window.camera = () => Array.from(gl.getUniform(program, eye));
+        }""")
+        assert page.evaluate("camera()") == [0, 0, 0, 1]
+        page.keyboard.down("w")
+        page.wait_for_function("camera()[1] > 0 && camera()[1] < 2")
+        expect(page.locator(".observe")).to_be_visible()
+        page.wait_for_function("camera()[1] > 3.44")
+        page.wait_for_timeout(250)
+        page.keyboard.up("w")
+        assert 3.44 < page.evaluate("camera()[1]") <= 3.581
+        page.keyboard.down("a")
+        page.wait_for_function("camera()[0] < -.25")
+        page.keyboard.up("a")
+        page.locator('[data-walk="right"]').hover()
+        page.mouse.down()
+        page.wait_for_function("camera()[2] > .85")
+        page.mouse.up()
+        expect(page.locator(".observe")).to_be_hidden()
+        page.keyboard.press("Escape")
+        expect(page.locator(".museum-entry")).to_be_visible()
+        page.locator(".museum-entry").click()
+        expect(page.locator(".walk-view")).to_be_hidden()
+        page.locator(".observe").click()
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+    finally:
+        page.close()
+
+
+def test_rotunda_walk_fallback(site):
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    try:
+        page.route("**/rotunda.bin", lambda route: route.abort())
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        page.locator(".walk").click()
+        expect(page.locator(".walk")).to_be_disabled()
+        expect(page.locator(".walk")).to_have_text("Walk offline")
+        page.locator(".plan").click()
+        page.keyboard.press("ArrowRight")
+        page.keyboard.press("ArrowUp")
+        expect(page.locator(".rotunda a")).to_have_attribute("href", "projects/aeroglobe.html")
+    finally:
+        page.close()

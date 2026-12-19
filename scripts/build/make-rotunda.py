@@ -1,5 +1,7 @@
 """Bake the six matching gallery bays. Python 3.11, bpy 4.3, numpy 1.26, Pillow."""
 import math
+import struct
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -112,6 +114,23 @@ for mat in palette:
     mesh.materials.append(mat)
 mesh.polygons.foreach_set('material_index', materials)
 scene.collection.objects.link(bpy.data.objects.new('Gallery', mesh))
+# Indexed triangles for the optional real-time walk. Prisms do not share
+# vertices across materials, so one palette index per vertex is sufficient.
+mesh.calc_loop_triangles()
+assert len(mesh.vertices) < 65536
+with Path('assets/emergence/rotunda.bin').open('wb') as out:
+    out.write(struct.pack('<I', len(mesh.vertices)))
+    colors = [0] * len(mesh.vertices)
+    for face in mesh.polygons:
+        for vertex in face.vertices:
+            colors[vertex] = face.material_index
+    for v in mesh.vertices:
+        out.write(struct.pack('<4h', *(round(c*1000) for c in v.co), colors[v.index]))
+    for tri in mesh.loop_triangles:
+        out.write(struct.pack('<3H', *tri.vertices))
+if '--mesh-only' in sys.argv:
+    sys.exit(0)
+
 bpy.ops.object.camera_add(rotation=(pi/2,0,0))
 scene.camera = bpy.context.object
 scene.camera.data.type = 'PANO'
