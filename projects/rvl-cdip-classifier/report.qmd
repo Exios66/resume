@@ -54,7 +54,7 @@ Prompts run from v0, a short baseline, to v19, a variant that tells each call to
 - **v11** — estimate-versus-bill rule for budget and invoice. *98.7% (156/158).*
 - **v11.8** — form-versus-budget and memo-versus-letter fixes for the three remaining misses. *99.4% (157/158).*
 - **v16** — v11.9 plus two worked examples. *96.2% on the tuning slice, 83.8% and 79.4% on two fresh slices.*
-- **v19** — vote preamble added to v18.1. *96.9% (155/160, counting one failed call as a miss).*
+- **v19** — vote preamble added to v18.1. *96.9% (155/160, counting one failed call as a miss; 155 of the 159 completed rows is 97.5%).*
 :::
 
 Two things stand out. The v10 jump (+6.4 points over v9's 91.1%) came from writing rules for every v9 miss, which is tuning in the strict sense. And the last steps to 99.4% fixed three named images. I also kept a harder 56-row evaluation set made from earlier failures, where v11.8 scored 18 of 56 (32.1%), below v11.7's 20 of 56. I fixed one trade-off and introduced others, so I stopped treating the 160-image slice as evidence of generalization.

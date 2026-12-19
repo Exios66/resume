@@ -27,11 +27,12 @@ class DigitalMailroomPackageCountTests(unittest.TestCase):
     def test_case_study_resume_and_diagram_say_five(self):
         study = visible_text(checks.DOCS / "projects/digital-mailroom.html")
         # The diagram now draws the pipeline's data flow, so the package count lives in the prose.
-        for text in ("Python packages: entity extraction", "split the work into five packages",
-                     "Five Python packages covering"):
+        # The five named packages come from the Digital-Mailroom README's core-package table (d3520da).
+        for text in ("Python packages: routing pipeline, scoring engine", "split the work into five packages",
+                     "Five Python packages: the LangGraph routing pipeline"):
             self.assertIn(text, study)
-        self.assertRegex(study, r"\b5 Python packages: entity extraction|\b5\s+Python packages\b")
-        self.assertIn("5 Python packages addressing document-intelligence problems", visible_text(checks.DOCS / "resume.html"))
+        self.assertRegex(study, r"\b5 Python packages: routing pipeline|\b5\s+Python packages\b")
+        self.assertIn("5 Python packages for document-intelligence problems", visible_text(checks.DOCS / "resume.html"))
 
     def test_readme_and_both_project_cards_say_five_packages(self):
         readme = (checks.ROOT / "README.md").read_text(encoding="utf-8")

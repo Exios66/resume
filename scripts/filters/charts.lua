@@ -140,9 +140,10 @@ local NARROW_W = 256
 local NARROW = { stack = 0 }
 
 --- Room a value label needs beside a mark, from the longest formatted value.
-local function label_room(list, spec, signed)
+-- @param dp table|nil Decimal places per value, as the labels are drawn ("100.0%", not "100%").
+local function label_room(list, spec, signed, dp)
   local longest = 0
-  for _, v in ipairs(list) do longest = math.max(longest, utf8.len(vfmt(spec, v, signed))) end
+  for i, v in ipairs(list) do longest = math.max(longest, utf8.len(vfmt(spec, v, signed, dp and dp[i]))) end
   return longest * 7.5 + 14
 end
 
@@ -410,7 +411,7 @@ function DRAW.bars(spec, rows)
   local dp_lo, dp_hi = lows and places(rows, spec.lower), lows and places(rows, spec.upper)
   local sx = linear(lo, hi, gutter + (lo < 0 and LABEL_ROOM or 0), width - RIGHT)
   if stack > 0 then
-    local room = label_room(vals, spec, signed)
+    local room = label_room(vals, spec, signed, dp)
     gutter = 14
     local left, right = scale_ends(width, lo < 0 and room or gutter, width - room)
     sx = linear(lo, hi, left, right)
@@ -610,14 +611,17 @@ function DRAW.interval(spec, rows)
   if requested_lo > lo or requested_hi < hi then fail(spec, "interval axis must include zero and all bounds") end
   if spec.max and requested_hi == requested_lo then fail(spec, "interval axis needs a positive span") end
   local ticks = M.nice_ticks(requested_lo, requested_hi, 4)
-  -- Nice ticks may expand inferred ends, but authored bounds define the axis.
-  if spec.min then ticks[1] = requested_lo end
+  -- Nice ticks may expand inferred ends, but authored bounds define the axis. An authored end close to
+  -- its neighbouring nice tick replaces that tick, so the two labels cannot collide (zero keeps its line).
+  local step = #ticks > 1 and ticks[2] - ticks[1] or 0
+  if spec.min then
+    ticks[1] = requested_lo
+    if #ticks > 2 and ticks[2] - requested_lo < step * 0.6 then table.remove(ticks, 2) end
+  end
   if spec.max then
     while #ticks > 1 and ticks[#ticks] > requested_hi + 1e-9 do ticks[#ticks] = nil end
     if ticks[#ticks] < requested_hi - 1e-9 then
-      -- An authored end close to the last nice tick replaces it, so the two labels cannot collide.
-      local step = #ticks > 1 and ticks[2] - ticks[1] or 0
-      if #ticks > 1 and requested_hi - ticks[#ticks] < step * 0.6 and ticks[#ticks] ~= 0 then ticks[#ticks] = nil end
+      if #ticks > 1 and requested_hi - ticks[#ticks] < step * 0.6 then ticks[#ticks] = nil end
       ticks[#ticks + 1] = requested_hi
     end
   end

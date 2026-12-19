@@ -14,6 +14,8 @@ description: "Explore Jack J. Burleson’s work in data engineering, machine lea
 I build data pipelines and machine learning systems. My research starts with a question from psychology. How do we tell when a person or a model is too confident?
 :::
 
+[Open to full-time machine learning, data science and AI safety roles starting January 2027.]{.availability}
+
 ::: {.contact}
 [Madison, WI · Open to relocation]{.chip}
 [LinkedIn[: linkedin.com/in/jackjburleson]{.print-only translate="no"}](https://www.linkedin.com/in/jackjburleson){.chip}

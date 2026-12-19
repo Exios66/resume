@@ -110,8 +110,11 @@ def test_every_page_layout_and_resources(site, width, theme):
             page.evaluate("document.fonts.ready")
             expect(page.locator("main")).to_have_count(1)
             expect(page.get_by_role("heading", level=1)).to_have_count(1)
-            # Standalone pages are outside the main navigation, so no nav item is current there.
-            expect(page.locator('.site-nav [aria-current="page"]')).to_have_count(0 if path in ("404.html", "emergence.html") else 1)
+            # Standalone pages are outside the main navigation, so no nav item is current there. Writing sits in the
+            # footer rather than the menu, so its pages mark the footer link instead.
+            writing = path.startswith("writing/")
+            expect(page.locator('.site-nav [aria-current="page"]')).to_have_count(0 if path in ("404.html", "emergence.html") or writing else 1)
+            expect(page.locator('.site-footer [aria-current="page"]')).to_have_count(1 if writing else 0)
             picker = page.get_by_role("button", name="Browse by category")
             if picker.is_visible():
                 picker.click()
@@ -171,7 +174,7 @@ def test_project_navigation_theme_and_keyboard(site):
               const target = document.getElementById('document-intelligence').getBoundingClientRect();
               return getComputedStyle(header).position !== 'sticky' || target.top >= header.getBoundingClientRect().bottom;
             }""")
-        page.get_by_role("link", name="Simulations", exact=True).click()
+        page.get_by_role("link", name="Side projects", exact=True).click()
         expect(page.locator("#wave-laboratory.card")).to_have_css("opacity", "1")
     finally:
         context.close()
@@ -432,7 +435,8 @@ def test_mobile_report_charts_are_scrollable_by_keyboard(site):
     try:
         page.goto(base + "projects/mailroom-ml/report.html")
         charts = page.locator(".chart-scroll")
-        expect(charts).to_have_count(6)
+        # Five Arm B figures are themed charts now; the coverage chart is still a saved image.
+        expect(charts).to_have_count(1)
         for chart in charts.all():
             assert chart.get_attribute("aria-label")
             assert chart.evaluate("el => el.scrollWidth > el.clientWidth")
@@ -468,7 +472,8 @@ def test_mobile_report_charts_in_other_engines(site, engines, engine):
     try:
         page.goto(base + "projects/mailroom-ml/report.html")
         charts = page.locator(".chart-scroll")
-        expect(charts).to_have_count(6)
+        # Five Arm B figures are themed charts now; the coverage chart is still a saved image.
+        expect(charts).to_have_count(1)
         for chart in charts.all():
             image = chart.locator("img")
             image.scroll_into_view_if_needed()
@@ -571,7 +576,7 @@ def test_mailroom_accessible_link_names_and_print_action(site):
                                 exact=True)).to_have_count(0)
         page.goto(base + "resume.html")
         page.evaluate("window.printCalls = 0; window.print = () => window.printCalls++")
-        page.get_by_role("link", name="Print", exact=True).click()
+        page.get_by_role("button", name="Print", exact=True).click()
         assert page.evaluate("window.printCalls") >= 1
         assert not page.url.endswith("#")
     finally:
@@ -1438,7 +1443,7 @@ def test_phone_header_takes_two_rows(site, width):
         assert layout["titleRight"] + 4 <= layout["searchLeft"], layout
         assert layout["right"] <= width - 15, layout
         assert layout["small"] == 0 and layout["overflow"] <= 0, layout
-        assert layout["labels"][:6] == ["About", "Projects", "Research", "Writing", "Résumé", "Search"], layout
+        assert layout["labels"][:5] == ["About", "Projects", "Research", "Résumé", "Search"], layout
         expect(page.locator(".site-title")).to_have_attribute("href", re.compile(r"index\.html$"))
     finally:
         page.close()

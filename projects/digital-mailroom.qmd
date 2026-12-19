@@ -25,7 +25,7 @@ A system that reads incoming business documents, decides what each one is, pulls
 
 ::: {.stats}
 ::: {.stat}
-[5]{.stat-value} [Python packages: entity extraction, classification, routing, scalable workflows]{.stat-label}
+[5]{.stat-value} [Python packages: routing pipeline, scoring engine, test sandbox, trace visualizer, corpus analysis]{.stat-label}
 :::
 ::: {.stat}
 [1]{.stat-value} [LangGraph pipeline joining document routing, prompt experiments, rule-based scoring, data and deployment]{.stat-label}
@@ -56,7 +56,7 @@ I split the work into five packages so each part can be tested and swapped on it
 
 ## What I built
 
-- **Five Python packages** covering entity extraction, classification, routing and scalable workflows.
+- **Five Python packages:** the LangGraph routing pipeline, a scoring engine for every metric, a local and GPU test sandbox, a pixel-art trace visualizer, and the corpus analysis.
 - **One LangGraph pipeline** that joins legal-document routing, prompt experiments, deterministic scoring, dataset management and deployment.
 - **Prompt experiments and deterministic scoring**, so prompt choices are judged by fixed rules against known labels instead of by another model.
 - **Dataset management** for the public-source dataset described below.
@@ -155,7 +155,7 @@ Numbers come from the comparison report at [`b878486`](https://github.com/Exios6
 
 The capstone ran from February to December 2026. Its results are published here as each one is finished. The sorter comparison above is the first, and other experiments are still in development and testing. The classifier work that feeds the pipeline is public too:
 
-- [Mailroom ML](mailroom-ml.qmd): the ModernBERT classifier, its calibration and its routing gate. The full numbers are in its [technical report](mailroom-ml/report.qmd).
+- [Mailroom ML](mailroom-ml.qmd): the ModernBERT classifier, its calibration and its routing gate. The case study has the current M9c results; its [technical report](mailroom-ml/report.qmd) has the earlier runs in full.
 - [Mailroom Reloaded](mailroom-reloaded.qmd): a related pipeline that uses that classifier as its first stage.
 - [RVL-CDIP classifier study](rvl-cdip-classifier.qmd): a prompt-and-model study on a 16-class public document benchmark, with cost projections.
 
