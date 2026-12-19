@@ -224,8 +224,8 @@ const H = (i,k) => { const v = sin(i*127.1+k*311.7)*43758.5453; return v-Math.fl
 const paths = {
   sharks: [{path:squircle(0,7.6,8.6,4.5), speed:.62, z:2.75, lift:.12, size:1.14},
            {path:squircle(0,8.1,10.6,5.1), speed:.55, z:5.3, lift:.1, size:.97}],
-  mantas: [{path:oval(-5.4,8.2,3,2.4), speed:.5, z:6.55, size:.86},
-           {path:oval(5.6,7.8,2.8,2.2,-1), speed:.46, z:6.5, size:.8}],
+  mantas: [{path:oval(-5.4,8.2,3,2.4), speed:.5, z:6.25, size:.86},
+           {path:oval(5.6,7.8,2.8,2.2,-1), speed:.46, z:6.2, size:.8}],
   turtles: [{path:oval(-3,7.6,2.4,1.5), speed:.32, z:3, size:.9},
             {path:oval(3.2,7.9,2.1,1.3,-1), speed:.29, z:4.4, size:.82}],
   stream: loop(a => [6.2*cos(a), 8+3*sin(a)*(1+.15*cos(2*a))])

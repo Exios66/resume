@@ -104,10 +104,13 @@ test("large animals keep clear of each other, the reef and the tank walls", asyn
   const { aquarium } = await import("../../assets/emergence/reef.js");
   // Points on each animal in its own frame: snout to tail, dorsal and caudal tips, fin tips.
   const shark = [[2.2,0,0],[1,0,.5],[-1,0,.36],[-.98,0,.99],[-3.3,0,1.12],[-3,0,-.63],[-.8,1.38,-.62],[-.8,-1.38,-.62],[.6,0,-.45]];
-  const manta = [[.86,0,0],[-.3,1.9,.3],[-.3,-1.9,.3],[-.3,1.9,-.3],[-.3,-1.9,-.3],[-1.9,0,0],[0,0,.2],[0,0,-.2]];
+  // Wingtips at the full height of the wing wave in the shader (.34).
+  const manta = [[.86,0,0],[-.3,1.9,.34],[-.3,-1.9,.34],[-.3,1.9,-.34],[-.3,-1.9,-.34],[-1.9,0,0],[0,0,.2],[0,0,-.2]];
   const turtle = [[.93,0,0],[-.8,0,0],[-.06,1.06,.45],[-.06,-1.06,.45],[-.06,1.06,-.45],[-.06,-1.06,-.45],[0,0,.27]];
-  const place = (p, o, local) => local.map(([x,y,z]) => {
-    const s = p[o+3], h = p[o+4], q = p[o+6];
+  // The shader's attitude order: bank about the body axis, pitch, then heading.
+  const place = (p, o, local) => local.map(([x,y0,z0]) => {
+    const s = p[o+3], h = p[o+4], q = p[o+6], r = p[o+7];
+    const y = y0*Math.cos(r)-z0*Math.sin(r), z = y0*Math.sin(r)+z0*Math.cos(r);
     const fx = x*Math.cos(q)-z*Math.sin(q), fz = x*Math.sin(q)+z*Math.cos(q);
     return [p[o]+s*(fx*Math.cos(h)-y*Math.sin(h)), p[o+1]+s*(fx*Math.sin(h)+y*Math.cos(h)), p[o+2]+s*fz];
   });

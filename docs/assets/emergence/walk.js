@@ -375,7 +375,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     const nx = (dx*Math.cos(v.angle)-dy*Math.sin(v.angle))*v.sx/z;
     const ny = (poses[o+2]-1.8)*v.sy/z+.07;
     if (Math.abs(nx) > 1 || Math.abs(ny) > 1) return null;
-    return { x:rect.left+(nx+1)/2*rect.width, y:rect.top+(1-ny)/2*rect.height,
+    return { z, x:rect.left+(nx+1)/2*rect.width, y:rect.top+(1-ny)/2*rect.height,
       r:Math.max(16,reach[groupOf(i)]*poses[o+3]*v.sx/z*rect.width/2) };
   }
   function choose(i) {
@@ -389,12 +389,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   function pick(e) {
     const poses = draw.poses(), rect = canvas.getBoundingClientRect();
-    let best = -1, score = 1;
+    // Of the animals under the finger, the nearest one is the one you see.
+    let best = -1, depth = Infinity;
     for (let i=0;i<poses.length/8;i++) {
       const at = project(i,poses,rect);
-      if (!at) continue;
-      const d = Math.hypot(at.x-e.clientX, at.y-e.clientY)/at.r;
-      if (d < score) { score = d; best = i; }
+      if (at && at.z < depth && Math.hypot(at.x-e.clientX, at.y-e.clientY) < at.r) { depth = at.z; best = i; }
     }
     if (best >= 0) choose(best);
   }
