@@ -43,6 +43,16 @@ class BrowserTestCase(unittest.TestCase):
 
 
 class PostRenderTests(unittest.TestCase):
+    def test_quarto_whitespace_preserves_authored_content(self):
+        clean = POST["clean_quarto_whitespace"]
+        style = "<style>\n/* Default styles provided by pandoc. */\np {} \t\n</style>"
+        script = '<script id="quarto-html-after-body">\n  tooltip.show();   \n</script>'
+        authored = "<style>p {}  \n</style><pre>sample  \n</pre><script>let s = `a  \nb`;</script>"
+        expected = style.replace(" \t\n", "\n") + authored + script.replace("   \n", "\n")
+        self.assertEqual(clean(style + authored + script), expected)
+        self.assertEqual(clean(expected), expected)
+        self.assertEqual(clean(authored), authored)
+
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)

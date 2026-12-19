@@ -494,12 +494,25 @@ def drop_inert_link_restore(text):
     return edit_after_body(text, lambda body: EXTERNAL_LINK_RESTORE.sub("", body, count=1))
 
 
+PANDOC_STYLE = re.compile(r"<style>\s*/\* Default styles provided by pandoc\..*?</style>", re.S)
+
+
+def clean_quarto_whitespace(text):
+    """Trim generated boilerplate only. Authored samples can depend on trailing spaces."""
+    def trim(block):
+        return re.sub(r"[ \t]+(?=\n)", "", block)
+
+    text = PANDOC_STYLE.sub(lambda m: trim(m.group()), text, count=1)
+    return edit_after_body(text, trim)
+
+
 def drop_unused_tooltip_pages():
     """Drop the tooltip, tabset, highlighting, annotation and link-restore code a page does not use."""
     for page in DOCS.rglob("*.html"):
         text = page.read_text(encoding="utf-8")
         fixed = drop_unused_highlighting(drop_unused_tabs(drop_unused_tooltips(text)))
         fixed = drop_inert_link_restore(drop_unused_annotations(fixed))
+        fixed = clean_quarto_whitespace(fixed)
         if fixed != text:
             page.write_text(fixed, encoding="utf-8")
 
