@@ -1,4 +1,5 @@
 ```{=html}
+<template id="studies">
 <section class="emergence" aria-labelledby="emergence-heading">
   <h2 id="emergence-heading">Studies in Emergence</h2>
   <p class="emergence-lede">Three small systems of equations whose simple rules produce intricate motion. Scroll to draw them, or take the time control.</p>
@@ -34,5 +35,6 @@
     </figure>
   </div>
 </section>
+</template>
 <script src="assets/js/emergence.js" defer></script>
 ```

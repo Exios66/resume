@@ -1,4 +1,4 @@
-// Studies in Emergence: the homepage's closing figure. Three small systems of differential equations,
+// Studies in Emergence: the terminal's observation view. Three small systems of differential equations,
 // integrated in the browser with fourth-order Runge–Kutta and drawn on a canvas as the reader scrolls.
 // The page ships a still SVG of The Eternal Return for readers without JavaScript and for print;
 // this script swaps in the live drawing only when the figure comes near the viewport.
@@ -61,6 +61,15 @@
     return samples;
   }
 
+  // One integration per study, shared by the terminal's sky and the figure below it. Callers may retilt
+  // column 1 (tiltPaths) but never change the state columns 2–4 that the sky reads.
+  var memo = {};
+  function runs(i) {
+    var study = STUDIES[i];
+    if (!memo[study.key]) memo[study.key] = study.seeds.map(function (seed) { return integrate(study, seed); });
+    return memo[study.key];
+  }
+
   function tiltPaths(paths, degrees) {
     var a = degrees * Math.PI / 180;
     paths.forEach(function (path) { path.forEach(function (s) { s[1] = s[3] * Math.cos(a) + s[4] * Math.sin(a); }); });
@@ -83,9 +92,28 @@
     return strip ? [12 + 616 * index / (count - 1), 398 - 53 * norm(2)] : [12 + 616 * norm(0), 310 - 298 * norm(1)];
   }
 
-  var api = { studies: STUDIES, step: step, integrate: integrate, tiltPaths: tiltPaths, boundsOf: boundsOf, place: place, DEFAULT_STUDY: DEFAULT_STUDY };
+  var api = { studies: STUDIES, step: step, integrate: integrate, runs: runs, tiltPaths: tiltPaths, boundsOf: boundsOf, place: place, DEFAULT_STUDY: DEFAULT_STUDY };
   if (typeof module === "object" && module.exports) { module.exports = api; return; }
 
+  var scope = document.querySelector(".scope");
+  if (!scope) return;
+  scope.addEventListener("login", mount, { once: true });
+  // Logging out hides the studies again; the next login reveals them as left.
+  scope.addEventListener("login", function () { reveal(true); });
+  scope.addEventListener("logout", function () { reveal(false); });
+  function reveal(open) {
+    var section = document.querySelector(".emergence");
+    if (section) section.hidden = !open;
+  }
+  scope.dispatchEvent(new CustomEvent("models", { detail: api }));
+
+  function mount() {
+    var template = document.querySelector("#studies");
+    template.replaceWith(template.content);
+    startDrawing();
+  }
+
+  function startDrawing() {
   var section = document.querySelector(".emergence");
   if (!section || !section.querySelector("canvas").getContext) return;
   var q = function (s) { return section.querySelector(s); };
@@ -105,7 +133,7 @@
   }
   stillTheme();
   new MutationObserver(stillTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  var cache = {}, study, paths, bounds, tilted = null, automatic = true, pending = false;
+  var study, paths, bounds, tilted = null, automatic = true, pending = false;
 
   function clamp(v) { return Math.min(1, Math.max(0, v)); }
 
@@ -178,7 +206,8 @@
     return "<mtr><mtd><mover><mi>" + name + "</mi><mo>˙</mo></mover></mtd><mtd><mo>=</mo></mtd><mtd><mtext>" + expression + "</mtext></mtd></mtr>";
   }
 
-  function choose(i) {
+  var live = false;
+  function showStudy(i) {
     study = STUDIES[i];
     // Print shows the still of The Eternal Return only while that study is chosen (styles.css).
     section.setAttribute("data-study", study.key);
@@ -191,15 +220,28 @@
     q(".emergence-method mtable").innerHTML = study.equations.map(function (e, j) { return mathRow("xyz"[j], e); }).join("");
     q(".emergence figcaption").textContent = study.caption;
     tiltRow.hidden = study.key !== "rossler";
-    if (!cache[study.key]) cache[study.key] = study.seeds.map(function (seed) { return integrate(study, seed); });
-    paths = cache[study.key];
+  }
+
+  function choose(i) {
+    showStudy(i);
+    // The terminal can name a study before the figure starts. Show its text now, and integrate only once the canvas is live.
+    if (!live) return;
+    paths = runs(i);
     bounds = boundsOf(study, paths);
     sync();
   }
 
+  // The terminal sets data-study on the scope. The picker stays hidden until the figure starts, so a command
+  // such as "open neuron" would otherwise leave the study text on The Eternal Return.
+  new MutationObserver(function () {
+    var i = Number(scope.dataset.study);
+    if (scope.dataset.study !== undefined && i >= 0 && i < STUDIES.length) choose(i);
+  }).observe(scope, { attributes: true, attributeFilter: ["data-study"] });
+
   function manual() { automatic = false; sync(); }
 
   function start() {
+    live = true;
     still.hidden = true;
     canvas.hidden = false;
     controls.hidden = false;
@@ -223,17 +265,21 @@
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", schedule);
     new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     tiltOut.textContent = tilt.value + "°";
-    choose(DEFAULT_STUDY);
+    choose(Number(scope.dataset.study || DEFAULT_STUDY));
   }
 
   // Integrate only when the figure is within a screen or so of the viewport: nothing runs for readers who never get there.
   // Watch the figure, not the section: on phones the study text above it would start the work early.
   if ("IntersectionObserver" in window) {
     var observer = new IntersectionObserver(function (entries) {
-      if (entries.some(function (e) { return e.isIntersecting; })) { observer.disconnect(); start(); }
+      if (!entries.some(function (e) { return e.isIntersecting; })) return;
+      observer.disconnect();
+      // Start in an idle moment: at login the figure can already be in range while the sky is still arriving.
+      if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 500 }); else start();
     }, { rootMargin: "600px 0px" });
     observer.observe(q(".emergence-figure"));
   } else {
     start();
+  }
   }
 })();

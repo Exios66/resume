@@ -1,0 +1,179 @@
+.observatory .scope {
+  color-scheme: dark;
+  font: 400 .92rem/1.5 var(--mono);
+  background: #060910;
+  color: #d8e1ea;
+  border: 1px solid #394655;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px #0002;
+}
+.scope-bar, .scope form, .scope .boot, .scope .commands, .field-nav, .field-controls label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.scope-bar {
+  padding: 0 4%;
+  background: linear-gradient(#161e28,#0e151e);
+  border-bottom: 1px solid #29323e;
+  color: #abbccd;
+}
+.scope-bar a, .field-controls a { color: #aef1ff; padding: 14px 0; }
+.scope-bar .host, .scope form label, .scope .boot div span { color: #74efa4; }
+.scope-bar a:last-child { margin-left: auto; }
+.scope-screen {
+  isolation: isolate;
+  position: relative;
+  background: radial-gradient(ellipse at 71% 44%, #10263b 0%, transparent 57%);
+}
+.scope canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.scope-copy { padding: 6% 0 7% 6%; width: 46%; }
+.scope .owl { white-space: pre; line-height: 1.1; color: #ffb86c; }
+.scope h1 { margin: 42px 0; font: 450 clamp(3rem,6.4vw,5.5rem)/.97 var(--serif); color: #ffcb8a; letter-spacing: -.04em; }
+.scope form { border-bottom: 1px solid #566270; }
+.scope form span { color: #8bd9fc; }
+.scope input { min-width: 0; flex: 1; font: inherit; color: white; background: transparent; border: none; height: 44px; caret-color: #ffb86c; accent-color: #ffc386; }
+.scope input::placeholder { color: #a8b8c8; }
+.scope button {
+  background: #132330;
+  border: 1px solid #415966;
+  color: #aef1ff;
+  font: inherit;
+  border-radius: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  padding: 0 14px;
+}
+.scope button:hover, .scope .commands .login { color: #09131c; background: #aef1ff; }
+.scope form button { border: none; background: none; font-size: 1.3rem; }
+.scope :is(a,input,button):focus-visible { outline: 2px solid #ffcb8a; outline-offset: 2px; }
+.scope output { display: block; color: #b8c6d6; margin: 18px 0 12px; }
+.scope .commands { flex-wrap: wrap; }
+.scope .field-controls { text-align: center; padding: 22px 5%; }
+.scope-exit { display: block; }
+.field-nav { justify-content: space-between; margin: clamp(260px,45vh,510px) auto 12px; max-width: 540px; }
+.field-nav span { color: #ffcb8a; }
+.field-nav strong { display: block; font: 450 clamp(1.6rem,4vw,2.6rem)/1.2 var(--serif); }
+.field-controls label { max-width: 340px; margin: auto; }
+.field-controls a { display: inline-block; }
+.scope-screen:has(.scope-copy[hidden]) canvas { cursor: grab; touch-action: pan-y; background-size: 100% 100%; image-rendering: pixelated; }
+@media (prefers-reduced-motion: no-preference) {
+  .boot div { animation: scope-boot .65s steps(2) both; }
+  @keyframes scope-boot { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+}
+@media (max-width: 800px) {
+  .scope-copy { width: auto; padding: 28px 6% 105px; }
+  .scope h1 { margin: 28px 0; font-size: clamp(2.65rem,12vw,4.6rem); }
+  .scope-bar span:not(.host) { display: none; }
+  .scope form { gap: 4px; }
+  .scope .boot { gap: 8px; }
+  .observatory .scope { font-size: .875rem; margin-inline: -10px; }
+  .scope .field-controls { padding-inline: 4%; }
+  .field-nav { gap: 4px; }
+}
+@media print { .observatory .scope { display: none; } }
+.scope .field-controls { pointer-events: none; }
+.scope .field-controls :is(button, a, label) { pointer-events: auto; }
+@media (max-width: 480px), (min-width: 801px) and (max-width: 1000px) {
+  .scope form { flex-wrap: wrap; }
+  .scope form label { width: 100%; }
+  .scope-bar { flex-wrap: wrap; gap: 0 8px; }
+  .scope-bar a { padding-block: 12px; }
+}
+.scope .boot a { color: #aef1ff; text-decoration: underline; }
+.scope .field-controls small { display: block; font-size: .875rem; color: #bbcada; }
+.scope:not(:has(.console:not([hidden]))) .boot { display: none; }
+@media (max-width: 360px) {
+  .scope-bar { padding-inline: 2%; }
+  .scope .boot { flex-wrap: wrap; }
+}
+.scope-copy { text-shadow: 0 1px 5px #060910; }
+.scope .commands button.login { flex: none; padding-inline: 25px; }
+.scope-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 2px, #0001 2px 3px);
+  box-shadow: inset 0 0 42px #0005;
+}
+.scope > .console { padding: 10px 5% 24px; border-top: 1px solid #29323e; background: #0c131c; }
+.scope .commands { gap: 8px; }
+.scope .commands button { flex: none; padding: 0 12px; }
+.scope .hints { min-height: 2.1em; color: #ffcb8a; padding-top: 8px; }
+.hints [role=tooltip] { display: none; }
+.hints [role=tooltip].active { display: block; }
+.scope .console output { white-space: pre-line; }
+.scope .commands button:focus-visible { outline-offset: 1px; }
+@media screen {
+  body:has(.scope[data-study]) .site-header, .scope[data-study] .scope-bar { display: none; }
+  body:has(.scope[data-study]) .page.observatory { margin-top: 0; padding-top: 0; }
+  .observatory .scope[data-study] {
+    margin-inline: calc(50% - 50vw);
+    border: 0;
+    border-radius: 0;
+  }
+  .scope .flight { display: flex; justify-content: space-between; }
+  .scope .field-controls {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    padding: 18px 4% 12px;
+    text-shadow: 0 2px 6px #030410;
+    position: relative;
+  }
+  .scope .field-controls::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(transparent 60%, #030410cc 85%);
+  }
+  .scope .field-nav { margin: auto auto 6px; width: min(100%, 620px); padding-top: 0; }
+  .field-controls .flight { margin-bottom: 285px; }
+  .scope .field-controls label { margin: 0 auto; width: min(100%, 340px); }
+  .scope .field-controls button { border-radius: 2px; background: #080a20dd; border-color: #6473a0; }
+  .scope .field-controls button:hover { color: white; background: #402273; }
+  .scope .field-nav strong { color: #fff6de; }
+  .scope > .console { padding-inline: max(5%, (100vw - 960px)/2); }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .scope.arriving .field-controls::before { animation: scope-arrive .9s .3s both; }
+  .scope.arriving .field-nav strong { animation: scope-arrive-title .8s .7s cubic-bezier(.2,.7,.2,1) both; }
+  .scope.arriving .field-nav span { animation: scope-arrive .6s .85s both; }
+  .scope.arriving .field-nav button { animation: scope-arrive .6s 1s both; }
+  .scope.arriving .field-controls :is(label, small, a) { animation: scope-arrive .6s 1.05s both; }
+  .scope.arriving .flight button { animation: scope-arrive .6s 1.15s both; }
+  .scope.arriving .field-controls :is(label:has(:focus-visible), :focus-visible) { animation: none; }
+  @keyframes scope-arrive { from { opacity: 0; } }
+  @keyframes scope-arrive-title { from { opacity: 0; transform: translateY(5px); } }
+}
+body:has(.departure[open]) { overflow: hidden; }
+.scope dialog.departure {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  background: #050913;
+}
+.scope .departure canvas { z-index: 0; }
+.scope .departure button { position: absolute; right: 16px; top: max(16px, env(safe-area-inset-top)); }
+@media (forced-colors: active) {
+  .scope .field-controls :is(.field-nav, label, small, a), .scope .field-controls button,
+  .scope .scope-copy, .scope .field-nav :is(strong, span) {
+    color: CanvasText;
+    background: Canvas;
+    text-shadow: none;
+  }
+  .scope .field-controls button { border: 1px solid ButtonText; }
+  .scope .field-controls a { color: LinkText; text-decoration: underline; }
+  .scope-screen::after { display: none; }
+}

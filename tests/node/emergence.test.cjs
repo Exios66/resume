@@ -55,3 +55,11 @@ test("every sample lands inside the 640 × 405 drawing", () => {
 test("the committed still matches the generator", () => {
   execFileSync("node", [path.join(ROOT, "scripts/build/make-emergence-still.cjs"), "--check"], { stdio: "pipe" });
 });
+
+test("the terminal's sky and the figure share one integration per study", () => {
+  emergence.studies.forEach((study, i) => {
+    const shared = emergence.runs(i);
+    assert.equal(emergence.runs(i), shared, study.key + " is integrated once");
+    assert.deepEqual(shared, study.seeds.map((seed) => emergence.integrate(study, seed)));
+  });
+});

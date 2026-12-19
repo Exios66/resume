@@ -109,8 +109,8 @@ def test_every_page_layout_and_resources(site, width, theme):
             page.evaluate("document.fonts.ready")
             expect(page.locator("main")).to_have_count(1)
             expect(page.get_by_role("heading", level=1)).to_have_count(1)
-            # The 404 page is not a section of the site, so no nav item is current there.
-            expect(page.locator('.site-nav [aria-current="page"]')).to_have_count(0 if path == "404.html" else 1)
+            # Standalone pages are outside the main navigation, so no nav item is current there.
+            expect(page.locator('.site-nav [aria-current="page"]')).to_have_count(0 if path in ("404.html", "emergence.html") else 1)
             picker = page.get_by_role("button", name="Browse by category")
             if picker.is_visible():
                 picker.click()
@@ -2173,7 +2173,7 @@ def _emergence_state(page):
 
 
 @pytest.mark.parametrize("width", [375, 1280])
-def test_home_studies_in_emergence_draws_on_scroll_and_by_hand(site, width):
+def test_terminal_studies_in_emergence_draws_on_scroll_and_by_hand(site, width):
     """The closing figure swaps its still for a live drawing near the viewport, follows scroll from a quarter
     of the run to the whole, hands time to the slider, and switches between its three studies."""
     browser, base = site
@@ -2181,15 +2181,22 @@ def test_home_studies_in_emergence_draws_on_scroll_and_by_hand(site, width):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     try:
-        page.goto(base)
-        assert not _emergence_state(page)["live"], "the figure must not start before it nears the viewport"
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        expect(page.locator(".emergence")).to_have_count(0)
+        page.get_by_role("button", name="Skip intro").click()
+        page.evaluate("window.scrollTo(0, 0)")
         # The 600 px margin is measured from the figure: the section's text can be inside it while the figure is not.
         figure_top = page.evaluate("document.querySelector('.emergence-figure').getBoundingClientRect().top + scrollY")
         section_top = page.evaluate("document.querySelector('.emergence').getBoundingClientRect().top + scrollY")
+        figure_near = figure_top < page.evaluate("scrollY + innerHeight + 600")
+        if not figure_near:
+            assert not _emergence_state(page)["live"], "the figure must not start before it nears the viewport"
         page.evaluate(f"window.scrollTo(0, {figure_top} - innerHeight - 700)")
         text_in_margin = section_top < page.evaluate("scrollY + innerHeight + 600")
+        figure_near = page.evaluate("document.querySelector('.emergence-figure').getBoundingClientRect().top") < page.evaluate("innerHeight + 600")
         assert text_in_margin or width > 375, "on a phone the text above the figure must reach the margin first"
-        if text_in_margin:
+        if text_in_margin and not figure_near:
             page.wait_for_timeout(300)
             assert not _emergence_state(page)["live"], "the section's text must not start the figure"
         page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
@@ -2248,13 +2255,13 @@ def test_home_studies_in_emergence_draws_on_scroll_and_by_hand(site, width):
         page.close()
 
 
-def test_home_studies_in_emergence_without_motion_script_or_screen(site):
-    """Reduced motion shows the whole run under manual control; without JavaScript, and on paper,
-    the still of The Eternal Return stands in for the canvas and its controls."""
+def test_terminal_studies_in_emergence_without_motion_script_or_screen(site):
+    """Reduced motion gives manual control. Print uses the still. No script leaves the terminal locked."""
     browser, base = site
     page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
     try:
-        page.goto(base)
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
         page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
         page.wait_for_function("!document.querySelector('.emergence canvas').hidden")
         page.evaluate("window.scrollTo(0, 0)")
@@ -2279,33 +2286,250 @@ def test_home_studies_in_emergence_without_motion_script_or_screen(site):
     context = browser.new_context(viewport={"width": 1280, "height": 900}, java_script_enabled=False, color_scheme="dark")
     page = context.new_page()
     try:
-        page.goto(base)
-        still = page.locator(".emergence-still img")
-        still.scroll_into_view_if_needed()
-        expect(still).to_be_visible()
-        page.wait_for_function("document.querySelector('.emergence-still img').naturalWidth > 0")
-        assert page.evaluate("document.querySelector('.emergence-still img').currentSrc").endswith("eternal-return-dark.svg")
-        for hidden in (".emergence canvas", ".emergence-controls", ".emergence-studies"):
-            expect(page.locator(hidden)).to_be_hidden()
-        expect(page.locator(".emergence-title")).to_have_text("The Eternal Return")
+        page.goto(base + "emergence.html#emergence-heading")
+        expect(page.locator(".emergence")).to_have_count(0)
+        expect(page.locator(".scope")).to_be_visible()
         page.emulate_media(media="print")
-        page.reload()
-        page.wait_for_function("document.querySelector('.emergence-still img').complete")
-        assert page.evaluate("document.querySelector('.emergence-still img').currentSrc").endswith("eternal-return-light.svg")
+        expect(page.locator(".emergence")).to_have_count(0)
     finally:
         context.close()
 
 
-def test_home_studies_in_emergence_still_and_picker_follow_theme_and_forced_colours(site):
-    """The still follows the site's theme toggle, not only the system preference, and the chosen study
-    stays marked when forced colours remove its shadow."""
+@pytest.mark.parametrize("width", [320, 375, 1280])
+def test_emergence_gateway(site, width):
     browser, base = site
-    context = browser.new_context(viewport={"width": 1280, "height": 900}, color_scheme="light")
+    page = browser.new_page(viewport={"width": width, "height": 850}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base)
+        expect(page.locator(".emergence")).to_have_count(0)
+        page.get_by_role("link", name="Open the Owlcot terminal").click()
+        expect(page.locator(".emergence")).to_have_count(0)
+        expect(page.locator(".scope form label")).to_have_text("morningstar@unlimited:~$")
+        command = page.locator("#command")
+        page.locator('[data-run="help"]').focus()
+        expect(page.locator("#tip-help")).to_be_visible()
+        command.fill("help")
+        command.press("Enter")
+        expect(page.locator(".scope output")).to_contain_text("Type login")
+        command.fill("lorenz")
+        command.press("Enter")
+        expect(page.locator(".scope output")).to_contain_text("Type login")
+        expect(page.locator(".emergence")).to_have_count(0)
+        command.fill("login")
+        command.press("Enter")
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        # Reduced motion has no arrival: the title and controls are there at once.
+        expect(page.locator(".scope")).not_to_have_class(re.compile(r"\barriving\b"))
+        assert page.locator(".field-nav strong").evaluate("e => getComputedStyle(e).opacity") == "1"
+        rotation = page.get_by_role("slider", name="Rotate trajectory")
+        canvas = page.locator(".scope canvas")
+        before = canvas.evaluate("c => c.toDataURL()")
+        rotation.press("ArrowRight")
+        expect(rotation).to_have_value("1")
+        assert canvas.evaluate("c => c.toDataURL()") != before
+        for name, reply in [("help", "open neuron"), ("ls", "Between bursts"),
+                            ("rotate 181", "Unknown"), ("rotate 45", "45°")]:
+            command.fill(name)
+            command.press("Enter")
+            expect(page.locator(".scope output")).to_contain_text(reply)
+        expect(rotation).to_have_value("45")
+        command.fill("open neuron")
+        command.press("Enter")
+        expect(page.locator(".emergence-title")).to_have_text("Between bursts")
+        page.locator('[data-run="math"]').click()
+        expect(page.locator(".emergence-method math")).to_be_visible()
+        # Logging out returns to the Owlcot prompt in place, without a reload.
+        page.evaluate("window.stayed = true")
+        rotation.press("Escape")
+        expect(page.locator(".login")).to_be_focused()
+        expect(page.locator(".scope output")).to_contain_text("Connection to unlimited closed.")
+        expect(page.locator(".scope output")).to_contain_text("Last login:")
+        expect(page.locator(".field-controls")).to_be_hidden()
+        expect(page.locator(".emergence")).to_be_hidden()
+        expect(page.locator(".scope-copy .console")).to_be_visible()
+        assert page.evaluate("window.stayed") is True
+        command.fill("lorenz")
+        command.press("Enter")
+        expect(page.locator(".scope output")).to_contain_text("Locked.")
+        page.locator(".login").click()
+        expect(page.locator(".emergence")).to_be_visible()
+        # The next session resumes the study the last one left open.
+        expect(page.locator(".field-nav strong")).to_have_text("Between bursts")
+        expect(page.locator(".emergence-title")).to_have_text("Between bursts")
+        command.fill("logout")
+        command.press("Enter")
+        expect(page.locator(".login")).to_be_visible()
+        page.locator(".login").click()
+        page.get_by_role("button", name="Next system").click()
+        page.get_by_role("button", name="Next system").click()
+        page.get_by_role("link", name="Explore this study").click()
+        expect(page.locator(".emergence-title")).to_have_text("A fold in time")
+        expect(page.locator("#emergence-tilt")).to_be_visible()
+        assert not _emergence_state(page)["overflow"]
+        assert errors == []
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_terminal_logout_boots_down_to_the_owlcot_prompt(site, width):
+    """With motion, logging out plays the boot in reverse and lands on the login prompt, not a reload."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 850}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        page.evaluate("window.stayed = true")
+        page.locator(".login").click()
+        page.get_by_role("button", name="Skip intro").click()
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        page.get_by_role("button", name="Next system").click()
+        page.get_by_role("button", name="Log out").click()
+        shutdown = page.get_by_role("dialog", name="Shutting down Owlcot")
+        expect(shutdown).to_be_visible()
+        expect(shutdown.get_by_role("button", name="Skip")).to_be_visible()
+        expect(page.locator(".field-controls")).to_be_visible()
+        # The whole scene plays through to the prompt without errors.
+        expect(shutdown).to_have_count(0, timeout=9000)
+        expect(page.locator(".login")).to_be_focused()
+        expect(page.locator(".scope output")).to_contain_text("Connection to unlimited closed.")
+        expect(page.locator(".emergence")).to_be_hidden()
+        assert page.evaluate("window.stayed") is True
+        assert page.locator(".scope canvas").evaluate("c => c.style.backgroundImage") == ""
+        # Skip cuts the shutdown short, and a new session can start at once.
+        page.locator(".login").click()
+        page.get_by_role("button", name="Skip intro").click()
+        expect(page.locator(".field-nav strong")).to_have_text("A fold in time")
+        assert "sky-" in page.locator(".scope canvas").evaluate("c => c.style.backgroundImage")
+        page.get_by_role("button", name="Log out").click()
+        page.get_by_role("dialog", name="Shutting down Owlcot").get_by_role("button", name="Skip").click()
+        expect(page.locator(".scope output")).to_contain_text("Connection to unlimited closed.")
+        assert errors == []
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width,height", [(1280, 800), (375, 812)])
+def test_owlcot_arrival_hands_over_without_a_pause(site, width, height):
+    """The boot ends once the sky fills the screen, not after a fixed 5.3 s; then the orbit arrives first and
+    the title and controls settle in behind it, except a control that already shows keyboard focus."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        command = page.locator("#command")
+        command.fill("login")
+        command.press("Enter")
+        expect(page.get_by_role("dialog", name="Starting Owlcot")).to_be_visible()
+        opened = page.evaluate("performance.now()")
+        page.wait_for_function("!document.querySelector('.departure')", polling="raf", timeout=9000)
+        lasted = page.evaluate("performance.now()") - opened
+        # A landscape screen is filled by the glass at about 4.5 s; a phone needs most of the push.
+        assert lasted < (5000 if width > height else 5600), lasted
+        state = page.evaluate("""() => ({
+            arriving: document.querySelector('.scope').classList.contains('arriving'),
+            title: +getComputedStyle(document.querySelector('.field-nav strong')).opacity,
+            exit: +getComputedStyle(document.querySelector('.scope-exit')).opacity,
+            focused: document.activeElement.matches('.scope-exit:focus-visible')})""")
+        assert state["arriving"] and state["title"] < 0.5, state
+        assert state["focused"] and state["exit"] == 1, state
+        expect(page.locator(".scope")).not_to_have_class(re.compile(r"\barriving\b"), timeout=3000)
+        assert page.locator(".field-nav strong").evaluate("e => getComputedStyle(e).opacity") == "1"
+        assert errors == []
+    finally:
+        page.close()
+
+
+def test_owlcot_obeys_reduced_motion_even_without_a_change_event(site):
+    # A frame that reads the media query before the browser's change check updates its copy of the value, and the
+    # change event is then never sent. Withhold the event outright: the animation loop must still notice.
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="no-preference")
+    try:
+        page.add_init_script("""(() => {
+            const add = MediaQueryList.prototype.addEventListener;
+            MediaQueryList.prototype.addEventListener = function (type, ...rest) {
+                if (type === "change" && this.media.includes("prefers-reduced-motion")) return;
+                return add.call(this, type, ...rest);
+            };
+        })()""")
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        expect(page.locator(".departure")).to_be_visible()
+        expect(page.locator(".departure")).to_have_count(0, timeout=10000)
+        canvas = page.locator(".scope canvas")
+        initial = canvas.evaluate("c => c.toDataURL()")
+        page.wait_for_function("initial => document.querySelector('.scope canvas').toDataURL() !== initial", arg=initial)
+        expect(page.get_by_role("button", name="Pause motion")).to_be_visible()
+        page.emulate_media(reduced_motion="reduce")
+        expect(page.locator(".motion")).to_be_hidden()
+        still = canvas.evaluate("c => c.toDataURL()")
+        page.wait_for_timeout(200)
+        assert canvas.evaluate("c => c.toDataURL()") == still
+    finally:
+        page.close()
+
+
+def test_observation_motion_and_pause(site):
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="no-preference")
+    try:
+        # The curved glass uses standard paths even when roundRect is unavailable.
+        page.add_init_script("delete CanvasRenderingContext2D.prototype.roundRect")
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        canvas = page.locator(".scope canvas")
+        expect(page.locator(".departure")).to_be_visible()
+        expect(page.locator(".emergence")).to_have_count(0)
+        expect(page.locator(".departure")).to_have_count(0, timeout=10000)
+        page.wait_for_timeout(3900)
+        assert canvas.bounding_box()["height"] >= 812
+        initial = canvas.evaluate("c => c.toDataURL()")
+        page.wait_for_function("initial => document.querySelector('.scope canvas').toDataURL() !== initial", arg=initial)
+        page.get_by_role("button", name="Pause motion").click()
+        stopped = canvas.evaluate("c => c.toDataURL()")
+        page.wait_for_timeout(180)
+        assert canvas.evaluate("c => c.toDataURL()") == stopped
+        page.get_by_role("button", name="Play motion").click()
+        page.wait_for_function("stopped => document.querySelector('.scope canvas').toDataURL() !== stopped", arg=stopped)
+        page.emulate_media(reduced_motion="reduce")
+        expect(page.locator(".motion")).to_be_hidden()
+    finally:
+        page.close()
+
+
+def test_terminal_forced_colors(site):
+    browser, base = site
+    page = browser.new_page(forced_colors="active", reduced_motion="no-preference")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        expect(page.locator(".departure")).to_have_count(0)
+        expect(page.locator(".field-nav")).to_be_visible()
+        expect(page.locator(".motion")).to_be_hidden()
+        assert page.locator(".field-nav").evaluate(
+            "el => getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)'")
+    finally:
+        page.close()
+
+
+def test_terminal_studies_in_emergence_still_and_picker_follow_theme_and_forced_colours(site):
+    """After login, the still follows the site's theme toggle, and the chosen study stays marked
+    when forced colours remove its shadow."""
+    browser, base = site
+    context = browser.new_context(viewport={"width": 1280, "height": 900}, color_scheme="light", reduced_motion="reduce")
     context.add_init_script("localStorage.setItem('theme', 'dark')")
     page = context.new_page()
     try:
-        page.goto(base)
-        # Load the still now, at the top of the page, before the live drawing would replace it.
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        expect(page.locator(".emergence")).to_have_count(1)
+        # Load the still now, before the live drawing would replace it.
         page.evaluate("document.querySelector('.emergence-still img').loading = 'eager'")
         src = "document.querySelector('.emergence-still img').currentSrc"
         page.wait_for_function(f"{src}.endsWith('eternal-return-dark.svg')")

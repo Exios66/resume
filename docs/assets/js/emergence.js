@@ -50,6 +50,12 @@
     }
     return samples;
   }
+  var memo = {};
+  function runs(i) {
+    var study = STUDIES[i];
+    if (!memo[study.key]) memo[study.key] = study.seeds.map(function (seed) { return integrate(study, seed); });
+    return memo[study.key];
+  }
   function tiltPaths(paths, degrees) {
     var a = degrees * Math.PI / 180;
     paths.forEach(function (path) { path.forEach(function (s) { s[1] = s[3] * Math.cos(a) + s[4] * Math.sin(a); }); });
@@ -67,8 +73,24 @@
     var norm = function (j) { return (sample[j] - bounds[j][0]) / (bounds[j][1] - bounds[j][0]); };
     return strip ? [12 + 616 * index / (count - 1), 398 - 53 * norm(2)] : [12 + 616 * norm(0), 310 - 298 * norm(1)];
   }
-  var api = { studies: STUDIES, step: step, integrate: integrate, tiltPaths: tiltPaths, boundsOf: boundsOf, place: place, DEFAULT_STUDY: DEFAULT_STUDY };
+  var api = { studies: STUDIES, step: step, integrate: integrate, runs: runs, tiltPaths: tiltPaths, boundsOf: boundsOf, place: place, DEFAULT_STUDY: DEFAULT_STUDY };
   if (typeof module === "object" && module.exports) { module.exports = api; return; }
+  var scope = document.querySelector(".scope");
+  if (!scope) return;
+  scope.addEventListener("login", mount, { once: true });
+  scope.addEventListener("login", function () { reveal(true); });
+  scope.addEventListener("logout", function () { reveal(false); });
+  function reveal(open) {
+    var section = document.querySelector(".emergence");
+    if (section) section.hidden = !open;
+  }
+  scope.dispatchEvent(new CustomEvent("models", { detail: api }));
+  function mount() {
+    var template = document.querySelector("#studies");
+    template.replaceWith(template.content);
+    startDrawing();
+  }
+  function startDrawing() {
   var section = document.querySelector(".emergence");
   if (!section || !section.querySelector("canvas").getContext) return;
   var q = function (s) { return section.querySelector(s); };
@@ -86,7 +108,7 @@
   }
   stillTheme();
   new MutationObserver(stillTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  var cache = {}, study, paths, bounds, tilted = null, automatic = true, pending = false;
+  var study, paths, bounds, tilted = null, automatic = true, pending = false;
   function clamp(v) { return Math.min(1, Math.max(0, v)); }
   function scrollProgress() {
     var rect = canvas.getBoundingClientRect(), top = rect.top + window.scrollY;
@@ -148,7 +170,8 @@
   function mathRow(name, expression) {
     return "<mtr><mtd><mover><mi>" + name + "</mi><mo>˙</mo></mover></mtd><mtd><mo>=</mo></mtd><mtd><mtext>" + expression + "</mtext></mtd></mtr>";
   }
-  function choose(i) {
+  var live = false;
+  function showStudy(i) {
     study = STUDIES[i];
     section.setAttribute("data-study", study.key);
     buttons.forEach(function (b, j) { b.setAttribute("aria-pressed", String(i === j)); });
@@ -160,13 +183,21 @@
     q(".emergence-method mtable").innerHTML = study.equations.map(function (e, j) { return mathRow("xyz"[j], e); }).join("");
     q(".emergence figcaption").textContent = study.caption;
     tiltRow.hidden = study.key !== "rossler";
-    if (!cache[study.key]) cache[study.key] = study.seeds.map(function (seed) { return integrate(study, seed); });
-    paths = cache[study.key];
+  }
+  function choose(i) {
+    showStudy(i);
+    if (!live) return;
+    paths = runs(i);
     bounds = boundsOf(study, paths);
     sync();
   }
+  new MutationObserver(function () {
+    var i = Number(scope.dataset.study);
+    if (scope.dataset.study !== undefined && i >= 0 && i < STUDIES.length) choose(i);
+  }).observe(scope, { attributes: true, attributeFilter: ["data-study"] });
   function manual() { automatic = false; sync(); }
   function start() {
+    live = true;
     still.hidden = true;
     canvas.hidden = false;
     controls.hidden = false;
@@ -189,14 +220,17 @@
     window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", schedule);
     new MutationObserver(schedule).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     tiltOut.textContent = tilt.value + "°";
-    choose(DEFAULT_STUDY);
+    choose(Number(scope.dataset.study || DEFAULT_STUDY));
   }
   if ("IntersectionObserver" in window) {
     var observer = new IntersectionObserver(function (entries) {
-      if (entries.some(function (e) { return e.isIntersecting; })) { observer.disconnect(); start(); }
+      if (!entries.some(function (e) { return e.isIntersecting; })) return;
+      observer.disconnect();
+      if (window.requestIdleCallback) window.requestIdleCallback(start, { timeout: 500 }); else start();
     }, { rootMargin: "600px 0px" });
     observer.observe(q(".emergence-figure"));
   } else {
     start();
+  }
   }
 })();
