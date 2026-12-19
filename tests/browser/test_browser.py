@@ -3131,6 +3131,34 @@ def test_walk_reopen_and_second_pointer(site):
         page.close()
 
 
+@pytest.mark.parametrize("width", [375, 1280])
+def test_owlcot_terminal_uses_the_owlcot_tui_design(site, width):
+    """The entry terminal wears Owlcot's own TUI: amber glowing OWLCOT banner under the owl, green OK
+    tags, an amber motd rule, a live clock on wide screens, and the heading stays in the terminal."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 812}, reduced_motion="reduce")
+    try:
+        page.goto(base + "emergence.html")
+        assert page.locator("#title-block-header h1").count() == 0
+        expect(page.locator(".scope-copy h1")).to_have_text("Owlcot")
+        banner = page.locator(".title-card .banner")
+        expect(banner).to_be_visible()
+        style = banner.evaluate("e => { const c = getComputedStyle(e); return [c.color, c.textShadow, c.fontFamily]; }")
+        assert style[0] == "rgb(255, 184, 108)" and "255, 184, 108" in style[1] and "JetBrains" in style[2], style
+        card, copy = page.locator(".title-card").bounding_box(), page.locator(".scope-copy").bounding_box()
+        assert card["x"] + card["width"] <= copy["x"] + copy["width"] + 1, (card, copy)
+        assert page.locator(".boot > div:nth-child(2) b").evaluate("e => getComputedStyle(e).color") == "rgb(74, 222, 128)"
+        assert page.locator(".motd").evaluate("e => getComputedStyle(e).borderLeftColor") == "rgb(255, 184, 108)"
+        assert page.locator("label[for=command]").evaluate("e => getComputedStyle(e).color") == "rgb(74, 222, 128)"
+        if width == 1280:
+            expect(page.locator(".scope-bar .clock")).to_have_text(re.compile(r"^\d\d:\d\d:\d\d$"))
+            bar = page.locator(".scope-bar").bounding_box()
+            exit_link = page.locator(".scope-bar a").bounding_box()
+            assert exit_link["x"] + exit_link["width"] > bar["x"] + bar["width"] - 40, "Exit sits at the right end"
+    finally:
+        page.close()
+
+
 def _open_museum(page, base):
     page.goto(base + "emergence.html")
     page.locator(".login").click()

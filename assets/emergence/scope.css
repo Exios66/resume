@@ -1,55 +1,104 @@
+/* The Owlcot TUI (exios66.github.io/owlcot): its palette, phosphor glow and CRT. */
 .observatory .scope {
+  --bg-deep: #050709; --bg: #0a0d11; --bg-soft: #0e1217; --bg-elev: #131820;
+  --fg: #d8d4ce; --fg-dim: #8a93a1; --fg-faint: #2a303c; --border: #1d2530;
+  --amber: #ffb86c; --amber-bright: #ffd09b; --green: #4ade80; --cyan: #67e8f9; --yellow: #facc15;
   color-scheme: dark;
-  font: 400 .92rem/1.5 var(--mono);
-  background: #060910;
-  color: #d8e1ea;
-  border: 1px solid #394655;
-  border-radius: 16px;
+  font: 400 .92rem/1.55 var(--mono);
+  background: var(--bg-deep);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
   overflow: hidden;
-  box-shadow: 0 20px 60px #0002;
+  box-shadow: 0 20px 60px #0004, 0 0 0 1px #ffb86c0d;
 }
 .scope-bar, .scope form, .scope .boot, .scope .commands, .field-nav, .field-controls label {
   display: flex;
   align-items: center;
   gap: 12px;
 }
+/* Status bar: host with a pulsing dot, then settings in amber, a clock and the way out. */
 .scope-bar {
-  padding: 0 4%;
-  background: linear-gradient(#161e28,#0e151e);
-  border-bottom: 1px solid #29323e;
-  color: #abbccd;
+  position: relative;
+  padding: 0 16px;
+  gap: 18px;
+  background: linear-gradient(var(--bg-elev), var(--bg-soft) 40%, var(--bg));
+  border-bottom: 1px solid var(--border);
+  color: var(--fg-dim);
+  font-size: .78rem;
+  letter-spacing: .02em;
+  white-space: nowrap;
 }
-.scope-bar a, .field-controls a { color: #aef1ff; padding: 14px 0; }
-.scope-bar .host, .scope form label, .scope .boot div span { color: #74efa4; }
-.scope-bar a:last-child { margin-left: auto; }
+.scope-bar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+  background: linear-gradient(90deg, transparent, #ffb86c26 30%, #ffb86c26 70%, transparent);
+}
+.scope-bar b { color: var(--amber); font-weight: 600; text-shadow: 0 0 6px #ffb86c4d; }
+.scope-bar .host { display: inline-flex; align-items: center; gap: 6px; }
+.scope-bar .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 7px var(--green), 0 0 2px var(--green); }
+.scope-bar .pwd + .meta { margin-left: auto; }
+.scope-bar a, .field-controls a { color: var(--amber); padding: 12px 0; }
+.scope-bar a { text-decoration: underline dotted #ffb86c66; text-underline-offset: 4px; }
+.scope-bar a:hover { color: var(--amber-bright); text-shadow: 0 0 10px #ffb86cb3; }
+.scope form label { color: var(--green); font-weight: 600; text-shadow: 0 0 10px #4ade8080; white-space: nowrap; }
+.scope .boot b { color: var(--green); font-weight: 600; text-shadow: 0 0 4px #4ade804d; }
+.scope .boot b.warn { color: var(--yellow); text-shadow: 0 0 4px #facc154d; }
+.scope .boot .bar b { color: var(--amber); font-weight: 400; text-shadow: 0 0 6px #ffb86c55; }
+.scope .boot .path { color: var(--cyan); text-shadow: 0 0 4px #67e8f940; }
+.scope .dim { color: var(--fg-dim); }
 .scope-screen {
   isolation: isolate;
   position: relative;
-  background: radial-gradient(ellipse at 71% 44%, #10263b 0%, transparent 57%);
+  background:
+    radial-gradient(ellipse 80% 50% at top, #ffb86c0a, transparent 70%),
+    radial-gradient(ellipse 60% 40% at bottom, #67e8f905, transparent 70%),
+    var(--bg-deep);
 }
 .scope canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-.scope-copy { padding: 6% 0 7% 6%; width: 46%; }
-.scope .owl { white-space: pre; line-height: 1.1; color: #ffb86c; }
-.scope h1 { margin: 42px 0; font: 450 clamp(3rem,6.4vw,5.5rem)/.97 var(--serif); color: #ffcb8a; letter-spacing: -.04em; }
-.scope form { border-bottom: 1px solid #566270; }
-.scope form span { color: #8bd9fc; }
-.scope input { min-width: 0; flex: 1; font: inherit; color: white; background: transparent; border: none; height: 44px; caret-color: #ffb86c; accent-color: #ffc386; }
-.scope input::placeholder { color: #a8b8c8; }
+.scope-copy { padding: 5% 0 7% 5%; width: 50%; }
+/* Title card: the resident owl perched on the block-lettered OWLCOT banner. */
+.scope h1 { margin: 0 0 6px; font: inherit; }
+.scope .title-card { display: block; white-space: pre; font: 400 1em/1.15 var(--mono); width: max-content; margin-bottom: 12px; }
+.scope .title-card .owl { color: var(--fg); }
+.scope .title-card .owl i { font-style: normal; color: var(--amber); text-shadow: 0 0 10px #ffb86ccc; }
+.scope .title-card .banner { display: inline-block; margin-top: 2px; color: var(--amber); text-shadow: 0 0 16px #ffb86c66, 0 0 2px #ffb86c99; }
+.scope .title-card + h1 { position: absolute; margin: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.scope .tagline { margin: 0 0 14px; padding-bottom: 8px; color: var(--fg-dim); position: relative; }
+.scope .tagline::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, #ffb86c26, transparent 80%); }
+.scope .boot { display: block; color: var(--fg-dim); font-size: .95em; }
+.scope .boot > div { padding: 1px 0; }
+/* Message of the day: amber-edged card, as in the journal's shell. */
+.scope .motd {
+  margin: 14px 0 12px; padding: 10px 14px; position: relative;
+  border: 1px solid var(--border); border-left: 3px solid var(--amber); border-radius: 0 4px 4px 0;
+  background: linear-gradient(135deg, #ffb86c0a, #ffb86c03);
+}
+.scope .motd p { margin: 3px 0; }
+.scope .motd b { color: var(--amber); font-weight: 600; text-shadow: 0 0 8px #ffb86c55; }
+.scope .motd kbd { font: inherit; color: var(--green); background: none; border: 0; padding: 0; text-shadow: 0 0 4px #4ade804d; }
+.scope > .console .motd { display: none; }
+.scope form { position: relative; border-top: 1px solid var(--border); border-bottom: 0; padding-top: 4px; }
+.scope form::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, #ffb86c1a 20%, #ffb86c1a 80%, transparent); }
+.scope form label span { color: var(--cyan); text-shadow: 0 0 8px #67e8f973; }
+.scope input { min-width: 0; flex: 1; font: inherit; color: var(--fg); background: transparent; border: none; height: 44px; caret-color: var(--amber); accent-color: var(--amber); }
+.scope input::placeholder { color: var(--fg-dim); }
 .scope button {
-  background: #132330;
-  border: 1px solid #415966;
-  color: #aef1ff;
+  background: #0a0d10;
+  border: 1px solid #ffb86c99;
+  color: var(--amber);
   font: inherit;
-  border-radius: 6px;
+  border-radius: 4px;
   min-height: 44px;
   min-width: 44px;
   cursor: pointer;
   padding: 0 14px;
 }
-.scope button:hover, .scope .commands .login { color: #09131c; background: #aef1ff; }
-.scope form button { border: none; background: none; font-size: 1.3rem; }
-.scope :is(a,input,button):focus-visible { outline: 2px solid #ffcb8a; outline-offset: 2px; }
-.scope output { display: block; color: #b8c6d6; margin: 18px 0 12px; }
+.scope button:hover { color: var(--amber-bright); background: #ffb86c1f; border-color: var(--amber); text-shadow: 0 0 8px #ffb86c99; }
+.scope .commands .login { color: #0d1117; background: var(--amber); border-color: var(--amber); box-shadow: 0 0 14px #ffb86c40; }
+.scope .commands .login:hover { color: #0d1117; background: var(--amber-bright); text-shadow: none; }
+.scope form button { border: none; background: none; font-size: 1.3rem; color: var(--fg-dim); }
+.scope :is(a,input,button):focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.scope output { display: block; color: var(--fg-dim); margin: 14px 0 12px; }
 .scope .commands { flex-wrap: wrap; }
 .scope .field-controls { text-align: center; padding: 22px 5%; }
 .scope-exit { display: block; }
@@ -59,14 +108,30 @@
 .field-controls label { max-width: 340px; margin: auto; }
 .field-controls a { display: inline-block; }
 .scope-screen:has(.scope-copy[hidden]) canvas { cursor: grab; touch-action: pan-y; background-size: 100% 100%; image-rendering: pixelated; }
+/* The boot log types in line by line, the banner powers up, the status dot breathes and the tube flickers. */
 @media (prefers-reduced-motion: no-preference) {
-  .boot div { animation: scope-boot .65s steps(2) both; }
-  @keyframes scope-boot { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+  .scope .title-card .banner { animation: owl-banner .9s ease-out both; }
+  .scope .boot > div { animation: owl-line .16s ease-out both; }
+  .scope .boot > div:nth-child(2) { animation-delay: .35s; }
+  .scope .boot > div:nth-child(3) { animation-delay: .43s; }
+  .scope .boot > div:nth-child(4) { animation-delay: .5s; }
+  .scope .boot > div:nth-child(5) { animation-delay: .56s; }
+  .scope .boot .bar b { display: inline-block; animation: owl-bar .32s steps(8) both; }
+  .scope-bar .dot { animation: owl-pulse 2.4s ease-in-out infinite; }
+  .scope .title-card .owl i { display: inline-block; animation: owl-blink 4.6s ease-in-out infinite; }
+  .scope-screen::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: #ffb86c04; animation: owl-flicker 7s infinite; }
+  @keyframes owl-banner { from { opacity: 0; filter: brightness(3); } }
+  @keyframes owl-line { from { opacity: 0; transform: translateY(3px); } }
+  @keyframes owl-bar { from { clip-path: inset(0 100% 0 0); } }
+  @keyframes owl-pulse { 50% { opacity: .45; transform: scale(.82); box-shadow: 0 0 3px var(--green); } }
+  @keyframes owl-blink { 0%, 44%, 48%, 100% { transform: scaleY(1); } 46% { transform: scaleY(.1); } }
+  @keyframes owl-flicker { 0%, 94%, 96%, 98%, 100% { opacity: 1; } 95% { opacity: .5; } 97% { opacity: .8; } }
 }
 @media (max-width: 800px) {
-  .scope-copy { width: auto; padding: 28px 6% 105px; }
-  .scope h1 { margin: 28px 0; font-size: clamp(2.65rem,12vw,4.6rem); }
-  .scope-bar span:not(.host) { display: none; }
+  .scope-copy { width: auto; padding: 24px 5% 105px; }
+  .scope-bar { gap: 12px; font-size: .72rem; padding-inline: 10px; }
+  .scope-bar span:not(.host), .scope-bar .clock { display: none; }
+  .scope-bar a { margin-left: auto; }
   .scope form { gap: 4px; }
   .scope .boot { gap: 8px; }
   .observatory .scope { font-size: .875rem; margin-inline: -10px; }
@@ -82,27 +147,30 @@
   .scope-bar a { padding-block: 12px; }
 }
 
-.scope .boot a { color: #aef1ff; text-decoration: underline; display: inline-flex; align-items: center; min-height: 44px; }
-.scope .field-controls small { display: block; font-size: .875rem; color: #bbcada; }
+.scope .boot a { color: var(--amber); text-decoration: underline dotted #ffb86c88; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; margin-block: -11px; }
+.scope .field-controls small { display: block; font-size: .875rem; color: #c3c8cf; }
 .scope:not(:has(.console:not([hidden]))) .boot { display: none; }
 @media (max-width: 360px) {
   .scope-bar { padding-inline: 2%; }
   .scope .boot { flex-wrap: wrap; }
 }
-.scope-copy { text-shadow: 0 1px 5px #060910; }
+.scope-copy { text-shadow: 0 1px 5px #050709; }
 .scope .commands button.login { flex: none; padding-inline: 25px; }
 .scope-screen::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: repeating-linear-gradient(transparent 0 2px, #0001 2px 3px);
-  box-shadow: inset 0 0 42px #0005;
+  /* Owlcot's CRT: scanlines over a vignette. */
+  background:
+    repeating-linear-gradient(transparent 0 2px, #0000004d 3px 4px),
+    radial-gradient(ellipse 110% 100% at center, transparent 45%, #00000099 100%);
+  opacity: .55;
 }
-.scope > .console { padding: 10px 5% 24px; border-top: 1px solid #29323e; background: #0c131c; }
+.scope > .console { padding: 10px 5% 24px; border-top: 1px solid var(--border); background: var(--bg); }
 .scope .commands { gap: 8px; }
 .scope .commands button { flex: none; padding: 0 12px; }
-.scope .hints { min-height: 2.1em; color: #ffcb8a; padding-top: 8px; }
+.scope .hints { min-height: 2.1em; color: var(--amber); padding-top: 8px; }
 .hints [role=tooltip] { display: none; }
 .hints [role=tooltip].active { display: block; }
 .scope .console output { white-space: pre-line; }
@@ -136,8 +204,8 @@
   .scope .field-nav { margin: auto auto 6px; width: min(100%, 620px); padding-top: 0; }
   .field-controls .flight { margin-bottom: 285px; }
   .scope .field-controls label { margin: 0 auto; width: min(100%, 340px); }
-  .scope .field-controls button { border-radius: 2px; background: #080a20dd; border-color: #6473a0; }
-  .scope .field-controls button:hover { color: white; background: #402273; }
+  .scope .field-controls button { border-radius: 4px; background: #0a0d10dd; border-color: #ffb86c80; color: var(--fg); }
+  .scope .field-controls button:hover { color: var(--amber-bright); background: #1a140ddd; border-color: var(--amber); }
   .scope .field-nav strong { color: #fff6de; }
   .scope > .console { padding-inline: max(5%, (100vw - 960px)/2); }
 }
@@ -157,6 +225,11 @@
 }
 
 body:has(.departure[open]) { overflow: hidden; }
+/* The login scene opens from the terminal's own black, so the cut into the monitor reads as one shot. */
+@media (prefers-reduced-motion: no-preference) {
+  .scope dialog.departure[open] { animation: owl-handoff .4s ease-out both; }
+  @keyframes owl-handoff { from { opacity: 0; } }
+}
 .scope dialog.departure {
   position: fixed;
   inset: 0;
@@ -167,7 +240,7 @@ body:has(.departure[open]) { overflow: hidden; }
   padding: 0;
   border: 0;
   margin: 0;
-  background: #050913;
+  background: #050709;
 }
 .scope .departure canvas { z-index: 0; }
 .scope .departure button { position: absolute; right: 16px; top: max(16px, env(safe-area-inset-top)); }
@@ -181,18 +254,21 @@ body:has(.departure[open]) { overflow: hidden; }
   }
   .scope .field-controls button { border: 1px solid ButtonText; }
   .scope .field-controls a { color: LinkText; text-decoration: underline; }
-  .scope-screen::after { display: none; }
+  .scope-screen::after, .scope-screen::before { display: none; }
+  .scope .title-card .banner, .scope .title-card .owl i, .scope-bar b, .scope .boot b { color: CanvasText; text-shadow: none; }
 }
 
 /* The museum stays in the terminal's night palette in either site theme. */
 .scope .flight { flex-wrap: wrap; gap: 4px; }
-.scope .flight .museum-entry { color: #ffdc94; border-color: #bf9458; }
+.scope .flight .museum-entry { color: var(--amber); border-color: var(--amber); text-shadow: 0 0 8px #ffb86c66; }
 @media print {
   .observatory .scope, .scope .scope-screen, .scope .scope-copy {
     display: block !important; background: none; border: 0; box-shadow: none;
     min-height: 0; width: auto; padding: 0; text-shadow: none;
   }
-  .scope .scope-copy h1 { color: black; font-size: 24pt; margin: 0 0 12pt; }
+  .scope .scope-copy h1 { color: black; font: 600 24pt/1.2 var(--serif); margin: 0 0 12pt; }
+  .scope .title-card { display: none; }
+  .scope .title-card + h1 { position: static; width: auto; height: auto; clip-path: none; }
   .scope .scope-bar, .scope .scope-screen > :not(.scope-copy),
   .scope .scope-copy > :not(h1), .scope .console, .scope-screen::after { display: none !important; }
 }

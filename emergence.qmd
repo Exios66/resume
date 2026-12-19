@@ -8,15 +8,32 @@ css: assets/emergence/scope.css
 
 ```{=html}
 <div class="scope">
-  <div class="scope-bar"><span class="host">morningstar@unlimited</span><span>~/</span><a href="index.html">Exit ↗</a></div>
+  <div class="scope-bar"><span class="host"><i class="dot" aria-hidden="true"></i>morningstar@unlimited</span><span class="pwd">pwd: <b>~</b></span><span class="meta">theme: <b>amber</b></span><span class="meta">crt: <b>on</b></span><time class="clock" aria-hidden="true"></time><a href="index.html">Exit ↗</a></div>
   <div class="scope-screen">
     <canvas aria-hidden="true"></canvas>
     <div class="scope-copy">
-      <div class="boot"><span class="owl" aria-hidden="true">  ,_,<br> (O,O)<br> (   )<br>-"---"-</span><div><span>[ OK ]</span> <a href="https://exios66.github.io/owlcot/">Owlcot</a> · Hermes<br><span>[ OK ]</span> Terminal ready</div></div>
+      <div class="title-card" aria-hidden="true"><span class="owl">         ,_,
+        (<i>O</i>,<i>O</i>)
+        (   )
+       -"---"-</span>
+<span class="banner">███ █   █ █   ███ ███ ███
+█ █ █   █ █   █   █ █  █
+█ █ █ █ █ █   █   █ █  █
+█ █ █ █ █ █   █   █ █  █
+███ █▀ ▀█ ███ ███ ███  █</span></div>
       <h1>Owlcot</h1>
+      <p class="tagline">a tribute to Hermes Chan’s journal, typed from the dark forest</p>
+      <div class="boot">
+        <div class="bar" aria-hidden="true">[<b>██████████████████████████████</b>] 100%</div>
+        <div><span>[ <b>OK</b> ]</span> <a href="https://exios66.github.io/owlcot/">Owlcot</a> · Hermes <span class="dim">— dark forest edition</span></div>
+        <div><span>[ <b>OK</b> ]</span> mounting <span class="path">/studies</span> <span class="dim">(3 systems)</span></div>
+        <div><span>[ <b>OK</b> ]</span> loading phosphor drivers <span class="dim">[amber]</span></div>
+        <div><span>[ <b class="warn">WARN</b> ]</span> session locked <span class="dim">(type ‘login’ to begin)</span></div>
+      </div>
       <div class="console" hidden>
+      <div class="motd"><p><b>owlcot</b> <span class="dim">—</span> a terminal that opens onto Jack J. Burleson’s studies.</p><p>type <kbd>login</kbd> to start a session · <kbd>help</kbd> for a hint</p></div>
       <form>
-        <label for="command">morningstar@unlimited<span>:~$</span></label>
+        <label for="command">morningstar@unlimited:<span>~</span>$</label>
         <input id="command" placeholder="login" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" aria-label="Terminal command">
         <button aria-label="Run command">↵</button>
       </form>

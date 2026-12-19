@@ -80,7 +80,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       // A crescent above the pines, in the same dark forest as the journal.
       const small = matchMedia("(max-width: 800px)").matches;
       const mx = w * (small ? .83 : .74);
-      const my = small ? get("h1").offsetTop + get("h1").offsetHeight / 2 : h * .31;
+      const my = small ? get(".title-card").offsetTop + get(".title-card").offsetHeight / 2 : h * .31;
       const radius = Math.min(w * .078, 57);
       ctx.globalAlpha = 1;
       ctx.fillStyle = "#ffd596";
@@ -94,7 +94,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       ctx.fill();
       ctx.shadowBlur = 0;
       for (let layer = 0; layer < 4; layer++) {
-        ctx.fillStyle = ["#20394a", "#142b39", "#0d1d29", "#050a12"][layer];
+        // Owlcot's dark forest: green-black pines, nearest darkest.
+        ctx.fillStyle = ["#1a2b22", "#14221a", "#0e1712", "#070b09"][layer];
         for (let j = 0; j < w + 70; j += 5 + random() * 11) {
           const rise = small ? .19 : .13 + .5 * Math.max(0, (j / w - .3) / .7);
           const height = h * rise * (1 - layer * .19) * (.58 + random() * .42);
@@ -112,6 +113,18 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
           ctx.fill();
         }
       }
+      // Fireflies drift among the pines, as in the journal's treeline.
+      ctx.fillStyle = "#ffb86c";
+      ctx.shadowColor = "#ffb86c";
+      ctx.shadowBlur = 7;
+      for (let n = 0; n < Math.round(w / 70); n++) {
+        ctx.globalAlpha = .35 + random() * .55;
+        ctx.beginPath();
+        ctx.arc(random() * w, h * (.62 + random() * .34), .9 + random() * .8, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
       return;
     }
     ctx.globalAlpha = 1;
@@ -311,7 +324,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     canvas.removeAttribute("aria-label");
     // Restore the night the page opened on; the next login brings the sky back.
     canvas.style.backgroundImage = "";
-    get("h1").after(terminal);
+    get(".scope-copy noscript").before(terminal);
     commands.replaceChildren(...locked[0]);
     hints.replaceChildren(...locked[1]);
     command.placeholder = "login";
@@ -402,6 +415,32 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     g.fillStyle = color;
     g.fillText(text,x,y);
   }
+  // Owlcot's palette on the monitor: a green prompt, green OK, warm text, amber progress.
+  const tui = { prompt: "#4ade80", ok: "#4ade80", text: "#d8d4ce", dim: "#8a93a1", amber: "#ffb86c", bright: "#ffd09b", cyan: "#67e8f9", faint: "#2a303c" };
+  // One log line, typed to `shown` characters: "[ OK ]" in green, the rest in the terminal's text colour.
+  function logLine(line, shown, x, y) {
+    const typed = line.slice(0, Math.max(0, shown));
+    if (!typed) return;
+    if (!line.startsWith("[ OK ]")) return label(typed, x, y, 9, tui.prompt);
+    g.font = "500 9px JetBrains Mono, monospace";
+    const parts = [["[ ", tui.dim], ["OK", tui.ok], [" ]", tui.dim], [line.slice(6), tui.text]];
+    let at = x, left = typed.length;
+    for (const [part, color] of parts) {
+      if (left <= 0) break;
+      const piece = part.slice(0, left);
+      label(piece, at, y, 9, color);
+      at += g.measureText(piece).width;
+      left -= part.length;
+    }
+  }
+  // The journal's progress bar: [█████░░░░] in amber, its percentage dimmed.
+  // The filled cells of the login bar are its particles, so it can draw empty cells with any percentage.
+  function progress(filled, x, y, shown = filled) {
+    label("[", x - 6, y + 8, 9, tui.dim);
+    for (let n = 0; n < 24; n++) rect(x + n*8, y, 7, 8, n < filled ? tui.amber : tui.faint);
+    label("]", x + 192, y + 8, 9, tui.dim);
+    label(Math.floor(shown/24*100) + "%", x + 202, y + 8, 9, tui.dim);
+  }
 
   // Play a full-screen scene on the workstation plate, skippable at any point.
   function theatre(name, skip, length, paint, done) {
@@ -474,9 +513,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     g.bezierCurveTo(-131,25,-131,-24,-126,-62);
     g.quadraticCurveTo(-124,-81,-108,-84);
     g.clip();
+    // Owlcot's warm black glass, a faint amber bloom at the centre.
     const glass = g.createRadialGradient(0,0,0,0,0,125);
-    glass.addColorStop(0,"#113333aa");
-    glass.addColorStop(1,"#08192644");
+    glass.addColorStop(0,"#1a140ccc");
+    glass.addColorStop(1,"#05070966");
     rect(-130,-92,260,184,glass);
     return zoom;
   }
@@ -486,18 +526,17 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     const reversing = plate !== sky;
     const push = smooth((t-2.85)/2.44);
     const zoom = camera(width, height, ratio, push, smooth(t/3.1));
-    g.shadowColor = "#6dffbd99";
+    g.shadowColor = "#ffb86c66";
     g.shadowBlur = 4;
     // Fade the log while its progress bar separates into the pixels of the sky.
     g.globalAlpha = 1 - smooth((t-1.95)/.83);
-    const lines = ["morningstar@unlimited:~$ login","[ OK ]  Owlcot / Hermes","[ OK ]  mounting local archive","[ OK ]  phosphor display ready"];
+    const lines = ["morningstar@unlimited:~$ login","[ OK ] Owlcot / Hermes — dark forest edition","[ OK ] mounting /studies (3 systems)","[ OK ] loading phosphor drivers [amber]"];
     for (let n=0;n<lines.length;n++) {
-      if (!reversing && t < 3.15) label(lines[n].slice(0,Math.max(0,Math.floor((t-.22*n)*110))),-111,-62+n*15,9,n ? "#acd9c8" : "#7bffae");
+      if (!reversing && t < 3.15) logLine(lines[n],Math.floor((t-.22*n)*110),-111,-62+n*15);
     }
     if (t > .86) {
       const count = Math.min(24, Math.floor((t-.86)*23));
-      for (let n=0;n<24;n++) rect(-111+n*8,-6,7,8,"#2b4350");
-      label(Math.floor(count/24*100)+"%",85,2,9,"#d6f675");
+      progress(0, -111, -6, count);
       g.shadowBlur = 0;
       if (t > 1.95 && (reversing || sky.naturalWidth)) {
         // Match the projection of the final frame to the viewport, including portrait screens.
@@ -516,7 +555,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
           const dx = next()*256-128, dy = next()*178-89;
           g.globalAlpha = 1 - smooth((u-.64)/.36);
           const lift = Math.sin(u*Math.PI) * (n%2 ? 13 : -13);
-          rect(bx+(dx-bx)*u,by+(dy-by)*u+lift,2,2,u<.22 ? "#d6f675" : j%2 ? "#82ffde" : "#d0efff");
+          rect(bx+(dx-bx)*u,by+(dy-by)*u+lift,2,2,u<.22 ? tui.amber : j%2 ? tui.bright : tui.cyan);
         }
       }
     }
@@ -540,7 +579,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       if (sky.naturalWidth) s.drawImage(sky,0,0,shot.width,shot.height);
       s.drawImage(canvas,0,0);
     }
-    const lines = ["morningstar@unlimited:~$ logout","[ OK ]  saved place: " + key,"[ OK ]  unmounting local archive","[ OK ]  Owlcot / Hermes asleep"];
+    const lines = ["morningstar@unlimited:~$ logout","[ OK ] saved place: " + key,"[ OK ] unmounting /studies","[ OK ] Owlcot / Hermes asleep"];
     return (t, width, height, ratio) => {
       // Retrace the same camera, mask and seeded particles to the full bar.
       // Use the current sky so the chosen study survives the first frame.
@@ -550,20 +589,16 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       if (t < 2) return void boot(end+(1.96-end)*t/2,width,height,ratio,shot);
       camera(width,height,ratio,0,smooth(Math.max(0,1.96-(t-2))/3.1));
       g.globalAlpha = 1;
-      g.shadowColor = "#6dffbd99";
+      g.shadowColor = "#ffb86c66";
       g.shadowBlur = 4;
       for (let n=0;n<lines.length;n++) {
-        label(lines[n].slice(0,Math.max(0,Math.floor((t-2-.32*n)*70))),-111,-62+n*15,9,n ? "#acd9c8" : "#7bffae");
+        logLine(lines[n],Math.floor((t-2-.32*n)*70),-111,-62+n*15);
       }
-      if (t >= 2) {
-        const count = Math.max(0, 24 - Math.floor((t-2)*14));
-        for (let n=0;n<24;n++) rect(-111+n*8,-6,7,8,n < count ? "#d6f675" : "#2b4350");
-        label(Math.round(count/24*100)+"%",85,2,9,"#d6f675");
-      }
-      label("[ OK ]  phosphor display off".slice(0,Math.max(0,Math.floor((t-3.7)*70))),-111,30,9,"#acd9c8");
+      if (t >= 2) progress(Math.max(0, 24 - Math.floor((t-2)*14)), -111, -6);
+      logLine("[ OK ] phosphor display off",Math.floor((t-3.7)*70),-111,30);
       if (t > 2.2) {
         const eyes = t > 3.95 ? "(-,-)" : "(O,O)";
-        [" ,_,", eyes, "(   )", '-"---"-'].forEach((row,n) => label(row,66 + (n === 3 ? -5 : 0),44+n*10,9,"#ffd596"));
+        [" ,_,", eyes, "(   )", '-"---"-'].forEach((row,n) => label(row,66 + (n === 3 ? -5 : 0),44+n*10,9,n === 1 ? tui.amber : tui.text));
       }
       g.shadowBlur = 0;
       g.globalAlpha = smooth((t-.9)/1.2);
@@ -593,6 +628,14 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       g.fillRect(0,0,g.canvas.width,g.canvas.height);
       g.globalAlpha = 1;
     };
+  }
+
+  // The status bar's clock, as in the journal's shell.
+  const clock = root.querySelector(".scope-bar .clock");
+  if (clock) {
+    const tick = () => { clock.textContent = new Date().toTimeString().slice(0, 8); };
+    tick();
+    setInterval(tick, 1000);
   }
 
   let arrival;
