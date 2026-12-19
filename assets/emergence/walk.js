@@ -399,7 +399,8 @@ function compass(dialog,bays,poses) {
   chart.setAttribute("aria-hidden","true");
   button.append(chart);
   dialog.append(button);
-  let large=false,last;
+  let large=false,last,description;
+  const bearings=["north","northeast","east","southeast","south","southwest","west","northwest"];
   const g=chart.getContext("2d");
   button.onclick=()=>{
     large=!large;
@@ -411,11 +412,26 @@ function compass(dialog,bays,poses) {
     if(!last || room!==last[0] || large!==last[5]) button.setAttribute("aria-label",(large?"Shrink":"Expand")+" map of "+(spaces[room]?.[0]||"the rotunda"));
     last=[room,x,y,angle,stamp,large];
     const garden=room===7, hall=room<0, zoom=garden?15:room===6?10:18;
+    const bearing=bearings[(Math.round(angle*4/Math.PI)%8+8)%8];
+    const offset=Math.round(Math.abs(x));
+    const position=offset ? offset+" m "+(x<0?"west":"east")+" of centre" : "centred";
+    const route=garden ? "Three paths cross at the south entrance, middle bridge and north lookout. Palms northeast, cherry trees around the other pools."
+      : hall ? "Clockwise from north: "+spaces.slice(0,6).map(s=>s[0]).join(", ")+"."
+      : room===6 ? "Animals swim north of the viewing deck. Identify names the animals in view."
+      : "The exhibit is at the north end.";
+    const where=position+", "+Math.round(hall?Math.abs(y):y+5.86)+" m "+
+      (hall && y<0?"south":"north")+" of "+(hall?"the centre":"the entrance");
+    const text=where+", facing "+bearing+". "+route;
+    // Update at metre and compass-sector boundaries without a live region.
+    if(description!==text) {
+      button.setAttribute("aria-description",text);
+      description=text;
+    }
     const X=v=>160+zoom*v, Y=v=>160-zoom*(v-(garden?1:room===6?4:0));
     function disc(u,v,r,c) {
       g.fillStyle=c;g.beginPath();g.arc(X(u),Y(v),r,0,Math.PI*2);g.fill();
     }
-    const gold="#ffdb94",jade="#207067",path="#52667b";
+    const gold="#ffdb94",jade="#207067",path="#bbd0ce";
     function label(text,u,v) {
       g.font="bold 15px system-ui";g.textAlign="center";
       g.strokeStyle="#061928";g.lineWidth=5;g.strokeText(text,X(u),Y(v));
