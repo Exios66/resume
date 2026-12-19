@@ -14,7 +14,7 @@ $LUA tests/lua/test_site.lua
 $LUA tests/lua/test_charts.lua
 
 echo "Node tests"
-node --test tests/node/theme.test.cjs tests/node/icons.test.cjs tests/node/emergence.test.cjs
+node --test tests/node/theme.test.cjs tests/node/icons.test.cjs tests/node/emergence.test.cjs tests/node/preview.test.cjs
 
 echo "Project versions (latest release tags on GitHub; VERSIONS_OFFLINE=1 skips with a SKIPPED line)"
 python3 scripts/build/check_versions.py

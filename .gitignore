@@ -64,6 +64,8 @@ findings.best.tsv
 .hillclimb-evidence/
 .hillclimb-before/
 .worktrees/
+# Branch previews (scripts/hillclimb/preview.cjs): read-only snapshots of committed docs/
+.previews/
 
 # Review evidence captured locally; publish it with scripts/evidence/publish.py (never commit it)
 .10x/evidence/
