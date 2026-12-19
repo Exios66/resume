@@ -77,3 +77,19 @@ def test_kpi_reports_the_primary_metric_and_no_missing_covers():
         for k in REQUIRED
         if k != "experience_gaps" and not k.startswith("gz_")
     )
+
+
+def test_project_titles_are_not_repository_names():
+    """The owner approved spaced display titles on 18 Dec 2026 (#121). Card headings, page headings and
+    browser titles must not fall back to a hyphenated repository name such as Mailroom-Corpus-EDA."""
+    docs = ROOT / "docs" / "projects"
+    titles = [re.sub(r"<[^>]+>", "", t).strip() for t in
+              re.findall(r"<h3[^>]*>\s*<a [^>]*>(.*?)</a>", (docs / "index.html").read_text(encoding="utf-8"), re.S)]
+    for page in docs.rglob("*.html"):
+        html = page.read_text(encoding="utf-8")
+        h1 = re.search(r'<h1 class="page-title"[^>]*>(.*?)</h1>', html, re.S)
+        if h1:
+            titles.append(re.sub(r"<[^>]+>", "", h1.group(1)).split(":")[0].strip())
+        titles.append(re.search(r"<title>(.*?)</title>", html, re.S).group(1).split(" — ")[0].split(":")[0].strip())
+    assert len(titles) > 60
+    assert [t for t in titles if kpi_mod.REPO_STYLE.match(t)] == []

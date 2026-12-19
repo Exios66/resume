@@ -24,7 +24,7 @@ VOID_TAGS = frozenset({"area", "base", "br", "col", "embed", "hr", "img", "input
 # Attributes that hold URLs, per tag. srcset is a comma-separated list; only the URL of each candidate is checked.
 LINK_ATTRS = {
     "a": ("href",), "link": ("href",), "script": ("src",), "img": ("src", "srcset"),
-    "source": ("src", "srcset"), "iframe": ("src",), "video": ("src", "poster"), "audio": ("src",),
+    "source": ("src", "srcset"), "iframe": ("src",), "video": ("src", "poster", "data-poster"), "audio": ("src",),
     "use": ("href", "xlink:href"), "image": ("href", "xlink:href"),
 }
 PAGE_SUFFIXES = (".html", ".htm")
@@ -350,7 +350,7 @@ class PortfolioRegressionTests(unittest.TestCase):
                                 self.assertIn(reference, local_ids, "SVG marker references must resolve in the diagram")
 
     def test_new_projects_are_discoverable_from_home_about_and_project_cards(self):
-        featured = {"digital-mailroom", "mailroom-ml", "neuron-atlas", "psychometric-digital-twin"}
+        featured = {"digital-mailroom", "mailroom-ml", "neuron-atlas", "telematics-risk"}
         for name, slugs in (("index.html", featured), ("projects/index.html", set(self.STUDY_SLUGS))):
             with self.subTest(page=name):
                 page = DOCS / name
@@ -359,7 +359,10 @@ class PortfolioRegressionTests(unittest.TestCase):
                                 if tag == "a" and not is_external(attr(attributes, "href"))
                                 and any("card" in classes(parent) for _, parent in ancestors)}
                 expected = {(DOCS / "projects" / f"{slug}.html").resolve() for slug in slugs}
-                self.assertTrue(expected <= destinations, f"{name} is missing project cards")
+                if name == "index.html":
+                    self.assertEqual(expected, destinations, "Home must feature exactly the four selected projects")
+                else:
+                    self.assertTrue(expected <= destinations, f"{name} is missing project cards")
         self.assertIn((DOCS / "projects/wave-laboratory.html").resolve(), linked_targets(DOCS / "about.html"))
 
     def test_report_figures_are_published_without_corruption(self):

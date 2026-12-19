@@ -1,82 +1,138 @@
 ---
 pagetitle: "Projects — Jack J. Burleson"
-description: "Selected work in mechanistic interpretability, document intelligence, data engineering, distributed systems, behavioral machine learning, LLM agent design, and simulation, with case studies and selected technical reports."
+description: "Case studies and reports in interpretability, document AI, insurance pricing, quantitative finance, distributed systems, behavioral ML, agents and simulation."
 ---
 
-::: {.page}
+::: {.page .gallery}
 
 # Projects {.page-title}
 
-Most of this work comes back to one idea: a system is only as useful as its honesty about its own errors. It runs through document intelligence, interpretability, data engineering, distributed systems, behavioral machine learning, LLM agent design and simulation. Each project has a short case study. Most also have a technical report with the experiment history, the metrics and the steps to reproduce the results, including the results that did not go my way.
-
-Every page was checked against its repository on **26 November 2026**. An outlined tag gives the status of a project that is not finished, such as In active development.
+Each project links to a case study. For the experiments, data and code behind a result, look for the technical report or repository at the top of the study.
 
 <nav class="project-jump" aria-label="Project categories">
 
-[Interpretability](#mechanistic-interpretability) [Document AI](#document-intelligence) [Data & visualization](#data-engineering-visualization) [Distributed systems](#big-data-distributed-systems) [Behavioral ML](#behavioral-machine-learning) [Neuroscience](#cognitive-neuroscience) [Agents](#llm-agent-design) [Side projects](#side-projects-interests)
+[Interpretability](#mechanistic-interpretability) [Document AI](#document-intelligence) [Insurance](#insurance-pricing) [Quantitative finance](#quantitative-finance) [Data & visualization](#data-engineering-visualization) [Distributed systems](#big-data-distributed-systems) [Behavioral ML](#behavioral-machine-learning) [Neuroscience](#cognitive-neuroscience) [Agents](#llm-agent-design) [Side projects](#side-projects-interests)
 
 </nav>
+
+```{=html}
+<script>
+  // Phones get one "Browse by category" button instead of five rows of links. It is built here, as the
+  // page is parsed, so it is in place before first paint: built later (site.js is deferred) the links
+  // would show and then collapse, moving every card. Without JavaScript, and on paper, all links show.
+  (function () {
+    var nav = document.currentScript.previousElementSibling, categories = nav && nav.querySelector("p");
+    if (!categories) return;
+    var picker = document.createElement("button");
+    picker.type = "button";
+    picker.textContent = "Browse by category";
+    categories.id = "project-categories";
+    picker.setAttribute("aria-controls", categories.id);
+    picker.setAttribute("aria-expanded", "false");
+    categories.before(picker);
+    picker.addEventListener("click", function () {
+      picker.setAttribute("aria-expanded", String(picker.getAttribute("aria-expanded") !== "true"));
+    });
+  })();
+</script>
+```
 
 ## Mechanistic interpretability {.group-title}
 
 ::: {.cards .cards-wide}
 ::: {.card cover="neuron-atlas"}
 ### [Neuron Atlas](neuron-atlas.qmd)
-[Interpretability · live browser model with steering controls]{.kicker}
+[Interpretability · live browser model]{.kicker}
 
-An interactive map of all 8,192 TinyStories neurons, with live steering and ablation, matched random controls, and replayable findings. Larger Qwen models are explored as offline recordings, not live browser inference.
+Pick one of 8,192 neurons in TinyStories and switch it off. Generate the same story again to see which words change.
 
-[TypeScript]{.tag} [Three.js]{.tag} [PyTorch]{.tag} [Interpretability]{.tag}
+[Version 1.0.0]{.tag .status} [TypeScript]{.tag} [Three.js]{.tag} [PyTorch]{.tag} [Interpretability]{.tag}
 :::
 :::
 
 ## Document intelligence {.group-title}
 
-One question runs through five projects: how do you read and sort legal, insurance and other business documents accurately, at a cost you can defend? I followed it from raw public data to a deployable service, and each project answers one part of it.
+::: {.split}
+My capstone started with 3,302 public documents. I used them to study when a small classifier could sort incoming mail and when a larger model was worth the cost.
 
-- **The data.** [Mailroom-Corpus-EDA](mailroom-corpus-eda.qmd) builds the 3,302-document corpus behind Digital-Mailroom, which Mailroom-ML re-splits by document for training, with a record of where every label came from and labels kept out of the text a model reads.
-- **The design.** [Digital-Mailroom](digital-mailroom.qmd), my capstone with American Family Insurance, sends each document to the cheapest step that can handle it and scores the routing by fixed rules.
-- **The model.** [Mailroom-ML](mailroom-ml.qmd) trains a ModernBERT classifier whose calibrated confidence decides which documents can skip the LLM.
+- **The data.** [Mailroom Corpus EDA](mailroom-corpus-eda.qmd) builds the 3,302-document corpus behind Digital Mailroom, with a record of where every label came from and labels kept out of the text a model reads. Mailroom ML re-splits it by document for training.
+- **The design.** [Digital Mailroom](digital-mailroom.qmd), my capstone with American Family Insurance, is designed to send each document to the cheapest step that can handle it, and scores the routing by fixed rules.
+- **The model.** [Mailroom ML](mailroom-ml.qmd) trains a ModernBERT classifier whose calibrated confidence decides which documents can skip the LLM.
 - **The service.** [Mailroom Reloaded](mailroom-reloaded.qmd) rebuilds the design so that code, not a model, owns the control flow. A clean text document costs exactly two LLM calls.
-- **The no-training baseline.** [RVL-CDIP-Classifier](rvl-cdip-classifier.qmd) asks how far a general vision LLM gets on the standard benchmark with only a prompt, and what each page costs.
+- **The no-training baseline.** [RVL-CDIP Classifier](rvl-cdip-classifier.qmd) asks how far a general vision LLM gets on the standard benchmark with only a prompt, and what each page costs.
+:::
 
 {{< include ../partials/diagrams/_ecosystem.qmd >}}
 
 ::: {.cards .cards-wide}
 ::: {.card cover="digital-mailroom"}
-### [Digital-Mailroom](digital-mailroom.qmd)
+### [Digital Mailroom](digital-mailroom.qmd)
 [Document routing · capstone with American Family Insurance]{.kicker}
 
-The capstone design: five Python packages and one LangGraph pipeline for document routing, prompt experiments, deterministic scoring, and deployment, trained and tested on a dataset I assembled from public sources.
+For my capstone, I built five Python packages and one LangGraph pipeline to sort legal documents. I tested different prompts by comparing each answer with a known label.
 
-[LangGraph]{.tag} [Docker]{.tag} [Dataset design]{.tag}
+[Version 0.10.0]{.tag .status} [LangGraph]{.tag} [Docker]{.tag} [Dataset design]{.tag}
 :::
 
 ::: {.card cover="mailroom-ml"}
-### [Mailroom-ML](mailroom-ml.qmd)
-[Training, evaluation & calibration]{.kicker}
+### [Mailroom ML](mailroom-ml.qmd)
+[Document classification · confidence calibration]{.kicker}
 
-A ModernBERT classifier that handles the easy documents quickly. It calibrates its own confidence, so it knows when to pass a document to an LLM.
+My classifier sorted 310 of 323 documents correctly. Only 126 met the confidence threshold I set for skipping a second review by a larger model.
 
-[PyTorch]{.tag} [Calibration]{.tag} [ONNX]{.tag} [Modal]{.tag}
+[Version 0.3.1]{.tag .status} [PyTorch]{.tag} [Calibration]{.tag} [ONNX]{.tag} [Modal]{.tag}
 :::
 
 ::: {.card cover="mailroom-reloaded"}
 ### [Mailroom Reloaded](mailroom-reloaded.qmd)
-[Agentic pipeline · deployable rebuild]{.kicker}
+[Document routing · decision logs]{.kicker}
 
-The mailroom as one service you can deploy. A deterministic driver runs CrewAI agents in a fixed order, escalates hard cases by fixed rules, and records every decision in an audit log.
+For a document with clean text, one model call identifies the document type and a second extracts the fields. I can replay both steps from the audit log.
 
-[CrewAI Flows]{.tag} [FastAPI]{.tag} [OpenTelemetry]{.tag}
+[Version 0.4.2]{.tag .status} [CrewAI Flows]{.tag} [FastAPI]{.tag} [OpenTelemetry]{.tag}
 :::
 
 ::: {.card cover="rvl-cdip-classifier"}
-### [RVL-CDIP-Classifier](rvl-cdip-classifier.qmd)
-[Vision LLMs & prompt engineering]{.kicker}
+### [RVL-CDIP Classifier](rvl-cdip-classifier.qmd)
+[Scanned documents · prompt testing]{.kicker}
 
-A study of zero-shot document classification with vision LLMs. It covers 29 tracked prompt versions, accuracy checked on larger slices than the tuning set, cost per page, and Monte Carlo analysis of ensembles and routing.
+I changed the instructions I gave a vision model and ran it again on the same 800 scans. It classified 665 pages correctly, up from 529.
 
-[OpenRouter]{.tag} [Evaluation]{.tag} [Error analysis]{.tag}
+[Version 1.0.1]{.tag .status} [OpenRouter]{.tag} [Evaluation]{.tag} [Error analysis]{.tag}
+:::
+:::
+
+## Insurance pricing & reserving {#insurance-pricing .group-title}
+
+::: {.cards .cards-wide}
+::: {.card cover="telematics-risk"}
+### [Telematics Risk Model](telematics-risk.qmd)
+[Usage-based auto insurance]{.kicker}
+
+Hard braking predicted more claims in a simulation of 100,000 insurance policies. When I checked records from 354 drivers in Ireland, that pattern disappeared.
+
+[Version 1.0.0]{.tag .status} [GLMs]{.tag} [LightGBM]{.tag} [Credibility]{.tag} [Ratemaking]{.tag}
+:::
+::: {.card cover="loss-ledger"}
+### [Loss Ledger](loss-ledger.qmd)
+[Insurance claims · reserve forecasts]{.kicker}
+
+I tested 332 forecasts of how much insurers would pay over nine years, each for one insurer group and one line of business. The 95% prediction intervals covered just 76% of the actual totals.
+
+[Version 0.1.0]{.tag .status} [SQL]{.tag} [dbt]{.tag} [DuckDB]{.tag} [Reserving]{.tag} [Calibration]{.tag}
+:::
+:::
+
+## Quantitative finance {.group-title}
+
+::: {.cards .cards-wide}
+::: {.card cover="crypto-signal-research"}
+### [Crypto Signal Research](crypto-signal-research.qmd)
+[Short-term price forecasts · Binance]{.kicker}
+
+I tested 60 trading strategies on 40 days of Bitcoin and Ether trades. Before trading costs, 56 made money. After costs, none did.
+
+[Python]{.tag} [DuckDB]{.tag} [Walk-forward validation]{.tag} [Deflated Sharpe]{.tag}
 :::
 :::
 
@@ -84,19 +140,19 @@ A study of zero-shot document classification with vision LLMs. It covers 29 trac
 
 ::: {.cards .cards-wide}
 ::: {.card cover="mailroom-corpus-eda"}
-### [Mailroom-Corpus-EDA](mailroom-corpus-eda.qmd)
-[Data engineering · dataset build, audit & publishing]{.kicker}
+### [Mailroom Corpus EDA](mailroom-corpus-eda.qmd)
+[Training data · label quality]{.kicker}
 
-The data work behind the mailroom projects: 3,302 documents assembled from public sources, with stable identifiers, a record of how each label was made, and labels kept out of the text a model reads. An audit pipeline checks every number it publishes, and once caught itself reporting a false failure.
+I assembled 3,302 documents for the mailroom projects. To check the contract labels, I verified that all 13,753 annotations still pointed to the right words after processing.
 
-[Python]{.tag} [pandas]{.tag} [Hugging Face Hub]{.tag} [Provenance]{.tag}
+[Version 9.3.1]{.tag .status} [Python]{.tag} [pandas]{.tag} [Hugging Face Hub]{.tag} [Provenance]{.tag}
 :::
 
 ::: {.card cover="aeroglobe"}
 ### [AeroGlobe](aeroglobe.qmd)
-[Flight data · 3D globe & static pipeline]{.kicker}
+[Flight data · interactive globe]{.kicker}
 
-A browser globe that replays flights from a static data pipeline, with no always-on server. An early version is live, with route search, a time-zone overlay and an in-browser logbook, and it plays back traffic recorded when the site was built. Full-day playback is planned for a real historical day, which is not on the live site yet.
+An early version is live. Search a route and replay flights recorded when the site was built. Full-day playback is planned but is not on the live site yet.
 
 [In active development]{.tag .status} [TypeScript]{.tag} [CesiumJS]{.tag} [React]{.tag} [Data pipeline]{.tag}
 :::
@@ -106,12 +162,12 @@ A browser globe that replays flights from a static data pipeline, with no always
 
 ::: {.cards .cards-wide}
 ::: {.card cover="mapreduce-reloaded"}
-### [MapReduce-Reloaded](mapreduce-reloaded.qmd)
+### [MapReduce Reloaded](mapreduce-reloaded.qmd)
 [Distributed systems · Go & Python]{.kicker}
 
-A from-scratch rebuild of Google's 2004 MapReduce, with a Go cluster and a Python reference. Every feature in the paper has its own test, and S3 storage, compression, LATE speculation, an eight-experiment VM evaluation and the final report are built. Python workers are planned.
+I stopped workers in the middle of a job to test my Go implementation of MapReduce. The remaining workers still returned the right word count. Python workers are planned.
 
-[Core complete]{.tag .status} [Go]{.tag} [Python]{.tag} [gRPC]{.tag} [Docker Compose]{.tag} [Fault tolerance]{.tag}
+[Core complete]{.tag .status} [Version 0.5.0]{.tag .status} [Go]{.tag} [Python]{.tag} [gRPC]{.tag} [Docker Compose]{.tag} [Fault tolerance]{.tag}
 :::
 :::
 
@@ -122,9 +178,9 @@ A from-scratch rebuild of Google's 2004 MapReduce, with a Go cluster and a Pytho
 ### [Psychometric Digital Twin](psychometric-digital-twin.qmd)
 [Behavioral ML research · UW–Madison]{.kicker}
 
-Can an LLM, told who a survey respondent is in the second person, predict that person's own communication-apprehension scores? Seven classical models against LLM personas on 241 respondents, with error checked by demographic group. The personas did not beat simple baselines.
+I asked language models to predict how anxious 241 people felt in group discussions. Even the best prompt and model combination missed by more, on average, than a guess based on the survey mean.
 
-[scikit-learn]{.tag} [XGBoost]{.tag} [SHAP]{.tag} [vLLM]{.tag}
+[Version 1.0.1]{.tag .status} [scikit-learn]{.tag} [XGBoost]{.tag} [SHAP]{.tag} [vLLM]{.tag}
 :::
 :::
 
@@ -135,9 +191,9 @@ Can an LLM, told who a survey respondent is in the second person, predict that p
 ### [The Neural Architecture of Truth and Deception](natd.qmd)
 [Cognitive neuroscience research · UW–Parkside]{.kicker}
 
-Nine participants each talked to two chatbots told either to help or to deceive. Exam scores rose after the helpful personas and fell after the deceitful ones, and almost nobody flagged the deceit.
+In our pilot, nine people each spoke with two chatbots. Some bots had instructions to mislead them. Across 18 conversations, a participant flagged deception just once.
 
-[Truth-Default Theory]{.tag} [Chatbot personas]{.tag} [Pilot study]{.tag}
+[Version 0.1.9]{.tag .status} [Truth-Default Theory]{.tag} [Chatbot personas]{.tag} [Pilot study]{.tag}
 :::
 :::
 
@@ -146,11 +202,29 @@ Nine participants each talked to two chatbots told either to help or to deceive.
 ::: {.cards .cards-wide}
 ::: {.card cover="llm-personas"}
 ### [MORNINGSTAR](llm-personas.qmd)
-[Agent design · persona framework]{.kicker}
+[Engineering decisions · AI debate]{.kicker}
 
-A courtroom of LLM personas that argue, vote, and issue a written ruling on engineering decisions, plus a tamper-evident log library the runner does not call yet. One model plays every seat, and it has not yet been tested against a single-prompt baseline.
+One language model plays both sides of an engineering debate, casts the votes and writes the verdict. I haven’t tested whether that improves on a single prompt.
 
-[Prompt design]{.tag} [Python]{.tag} [Hash chains]{.tag}
+[Version 0.0.4]{.tag .status} [Prompt design]{.tag} [Python]{.tag} [Hash chains]{.tag}
+:::
+
+::: {.card cover="claims-desk-mcp"}
+### [Claims Desk MCP](claims-desk-mcp.qmd)
+[Insurance claims · agent permissions]{.kicker}
+
+An AI assistant can check coverage and add notes at this fictional insurance desk. To change a claim’s status, it needs a person’s approval.
+
+[MCP]{.tag} [OAuth]{.tag} [Evaluation]{.tag} [OpenTelemetry]{.tag}
+:::
+
+::: {.card cover="llm-island"}
+### [LLM Island](llm-island.qmd)
+[Group behavior · simulated communities]{.kicker}
+
+I built a simulated town to study how rumors spread and who gets blamed. The town runs, but I haven’t published results from experiments with language models yet.
+
+[In active development]{.tag .status} [Version 0.1.0]{.tag .status} [Python]{.tag} [Multi-agent simulation]{.tag} [Chaos testing]{.tag}
 :::
 :::
 
@@ -163,16 +237,16 @@ Simulations and games built for fun, outside research. Each runs in the browser 
 ### [Wave Laboratory](wave-laboratory.qmd)
 [Simulation & graphics · runs in the browser]{.kicker}
 
-A real-time 3D ocean you can experiment with. Spectral wave models, rogue waves, and ships that move in all six directions run in a Web Worker and render with WebGL 2.
+Put a lifeboat and an aircraft carrier in the same sea. Change the wind, then compare how far each ship rolls and pitches.
 
-[TypeScript]{.tag} [Three.js]{.tag} [Physics]{.tag} [Accessibility]{.tag}
+[Version 0.3.0]{.tag .status} [TypeScript]{.tag} [Three.js]{.tag} [Physics]{.tag} [Accessibility]{.tag}
 :::
 
 ::: {.card cover="langtons-ant"}
 ### [Langton's Ant](langtons-ant.qmd)
 [Simulation · runs in the browser]{.kicker}
 
-A simulator for Langton's ant and other turmites on an unbounded grid, with 20 published machines and a colony mode where ants forage and fight through fading pheromone trails.
+Watch an ant follow two rules on a blank grid. After about 10,000 seemingly random steps, it starts building a diagonal road that repeats every 104 steps.
 
 [Version 0.1.0]{.tag .status} [TypeScript]{.tag} [Canvas2D]{.tag} [Cellular automata]{.tag} [Testing]{.tag}
 :::
@@ -181,7 +255,7 @@ A simulator for Langton's ant and other turmites on an unbounded grid, with 20 p
 ### [The Mandalay Bay](degen-llms.qmd)
 [Game systems · CLI, browser & pixel RPG]{.kicker}
 
-A satirical casino resort simulator with one chip wallet shared by a Python command-line game, a browser terminal, and a Phaser overworld. Play chips only.
+Play a hand from the command line, a browser terminal or a pixel art casino. All three versions share a save format. The chips have no cash value.
 
 [Python]{.tag} [JavaScript]{.tag} [Phaser]{.tag} [Testing]{.tag}
 :::

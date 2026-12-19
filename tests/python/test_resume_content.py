@@ -16,6 +16,7 @@ PROJECT_REPOS = (
     ("Digital-Mailroom", "https://github.com/LLM-Mailroom-Services/Digital-Mailroom"),
     ("Mailroom-ML", "https://github.com/LLM-Mailroom-Services/mailroom-ml"),
     ("RVL-CDIP-Classifier", "https://github.com/Exios66/RVL-CDIP-Classifier"),
+    ("Telematics Risk Model", "https://github.com/Exios66/telematics-risk"),
     ("Psychometric Digital Twin", "https://github.com/Exios66/psych755-jjb"),
     ("Neuron Atlas", "https://github.com/Exios66/LLM_Viz"),
     ("MapReduce-Reloaded", "https://github.com/Exios66/MapReduce-Reloaded"),
@@ -84,7 +85,7 @@ class ResumeContentTests(unittest.TestCase):
         paragraphs = [self.parser.text(attrs) for tag, attrs in self.section("Professional Summary")
                       if tag == "p"]
         self.assertEqual(len(paragraphs), 1)
-        for claim in ("expected Dec 2026", "American Family Insurance",
+        for claim in ("UW–Madison (Dec 2026)", "American Family Insurance",
                       "biweekly working sessions", "Enterprise Data Science lead"):
             with self.subTest(claim=claim):
                 self.assertIn(claim, paragraphs[0])
@@ -93,14 +94,14 @@ class ResumeContentTests(unittest.TestCase):
         entries = self.entries("Education")
         self.assertEqual(len(entries), 2)
         for entry, school, degree, gpa in (
-            (entries[0], "University of Wisconsin–Madison", "M.S. Candidate", "GPA: 3.85"),
+            (entries[0], "University of Wisconsin–Madison", "M.S., Psychology: Data Science in Human Behavior", "GPA: 3.85"),
             (entries[1], "University of Wisconsin–Parkside", "B.S., Psychology", "GPA: 3.93"),
         ):
             with self.subTest(school=school):
                 text = normalize(self.parser.text(entry))
                 for claim in (school, degree, gpa):
                     self.assertIn(claim, text)
-        for claim in ("August 2025 – December 2026", "roughly 95% of coursework is data science",
+        for claim in ("August 2025 – December 2026", "roughly 95% of coursework is data science", "heavy data science concentration",
                       "Spark, gRPC services, HDFS, Parquet, SQL, Docker", "Industry capstone"):
             self.assertIn(claim, normalize(self.parser.text(entries[0])))
         for claim in ("Provost's List (7x)", "Dean's List (8x)", "300 lab hours",
@@ -111,6 +112,7 @@ class ResumeContentTests(unittest.TestCase):
         entries = self.entries("Professional Experience")
         expected = (
             ("UW–Madison Recreation & Wellbeing — Building Services", "Jun 2026 – Present"),
+            ("Avis Budget Group — Driver & Logistics", "Jun 2026 – Present"),
             ("UW–Parkside — Undergrad Researcher, Cognitive Neuroscience Lab", "Jun 2024 – Aug 2025"),
             ("Meijer Distribution — Logistics Coordinator", "Jul 2020 – Aug 2025"),
         )
@@ -121,7 +123,7 @@ class ResumeContentTests(unittest.TestCase):
                 children = self.parser.children(head)
                 self.assertEqual(self.parser.text(self.one(children, tag="strong")), role)
                 self.assertEqual(self.parser.text(self.one(children, class_name="date")), date)
-        self.assertIn("Dr. Melissa Gregg", self.parser.text(entries[1]))
+        self.assertIn("Dr. Melissa Gregg", self.parser.text(entries[2]))
         meijer = self.parser.text(entries[-1])
         self.assertIn("64 daily deliveries", meijer)
         self.assertIn("below 1% through root-cause investigation", meijer)
@@ -131,7 +133,7 @@ class ResumeContentTests(unittest.TestCase):
         heads = [attrs for tag, attrs, _ in self.parser.elements
                  if "entry-head" in checks.classes(attrs)
                  and any("date" in checks.classes(a) for _, a in self.parser.children(attrs))]
-        self.assertEqual(len(heads), 5)
+        self.assertEqual(len(heads), 6)
         for head in heads:
             children = self.parser.children(head)
             main = self.one(children, class_name="head-main")
@@ -172,7 +174,7 @@ class ResumeContentTests(unittest.TestCase):
                 with self.subTest(category=label, skill=skill):
                     self.assertIn(skill, value)
 
-    def test_six_projects_in_v16_order_link_to_public_repositories_only(self):
+    def test_seven_projects_in_order_link_to_public_repositories_only(self):
         entries = self.entries("Projects")
         self.assertEqual(len(entries), len(PROJECT_REPOS))
         actual = []
@@ -195,6 +197,8 @@ class ResumeContentTests(unittest.TestCase):
                             "probability calibration", "ONNX export for FastAPI serving on Modal"),
             "RVL-CDIP-Classifier": ("16 RVL-CDIP categories", "300-DPI", "OpenRouter vision models",
                                     "29 prompt versions", "cost projections"),
+            "Telematics Risk Model": ("100,000 synthetic policies", "Gini from 0.28 to 0.74", "60% of the gain",
+                                      "fileable Poisson GLM", "fairness-tested"),
             "Psychometric Digital Twin": ("241 complete respondents from 252 matched survey records", "factor analysis",
                                           "Ollama/OpenRouter/vLLM", "bias by demographic group"),
             "Neuron Atlas": ("8,192", "random-direction controls", "TypeScript GPT-Neo",
@@ -212,7 +216,7 @@ class ResumeContentTests(unittest.TestCase):
         page = self.one([(tag, attrs) for tag, attrs, _ in self.parser.elements], class_name="page")
         text = normalize(self.parser.text(page))
         for stale in (r"\b(?:10|ten|7|seven) Python packages\b", r"\b99\.4%",
-                      r"\bJan 2026 – Present\b", r"\bJul 2020 – Dec 2025\b", r"Avis Budget Group"):
+                      r"\bJan 2026 – Present\b", r"\bJul 2020 – Dec 2025\b"):
             with self.subTest(stale=stale):
                 self.assertNotRegex(text, stale)
         self.assertFalse([attrs for tag, attrs, _ in self.parser.elements

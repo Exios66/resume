@@ -36,10 +36,11 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css" rel="stylesheet" append-hash="true" data-mode="light">
 <meta name="theme-color" content="#0e6f7a">
 <meta name="author" content="Jack J. Burleson">
-<link rel="preload" href="../assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin="">
 
-<link rel="preload" href="../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin="">
-<link rel="preload" href="../assets/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin="">
+<meta name="clarity-project" content="">
+<link rel="preload" href="../assets/fonts/newsreader-core.woff2" as="font" type="font/woff2" crossorigin="">
+
+<link rel="preload" href="../assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin="">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:image-width" content="1200">
@@ -56,7 +57,9 @@ ul.task-list li input[type="checkbox"] {
   try {
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       document.documentElement.classList.add("js-motion");
-      if (!location.hash) document.documentElement.classList.add("page-pending");
+      // Arriving from another page of this site, a view transition (styles.css) does the enter instead.
+      var from = window.CSSViewTransitionRule && window.navigation && navigation.activation && navigation.activation.from;
+      if (!location.hash && !from) document.documentElement.classList.add("page-pending");
     }
   } catch (e) {}
 </script>
@@ -88,7 +91,7 @@ ul.task-list li input[type="checkbox"] {
 </script>
 
 
-<link rel="stylesheet" href="../styles.css?v=8f2b169479">
+<link rel="stylesheet" href="../styles.css?v=08544b594e">
 <meta property="og:title" content="Wave Laboratory — Jack J. Burleson">
 <meta property="og:description" content="A real-time 3D ocean-wave and ship-motion sandbox that runs in the browser, built on published wave spectra and checked against analytic results.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/wave-laboratory.png">
@@ -101,6 +104,8 @@ ul.task-list li input[type="checkbox"] {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image:alt" content="Wave Laboratory project motif">
 <link rel="canonical" href="https://exios66.github.io/resume/projects/wave-laboratory.html">
+<meta property="og:url" content="https://exios66.github.io/resume/projects/wave-laboratory.html">
+<meta property="og:type" content="website">
 </head>
 
 <body>
@@ -132,44 +137,45 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <h1 class="page-title" id="wave-laboratory"><span translate="no">Wave Laboratory</span></h1>
 <p><span class="kicker">Simulation &amp; graphics</span></p>
+<p><span class="tag status">Version 0.3.0</span></p>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a class="fig-zoom" href="wave-laboratory/figures/overview-light.jpg" title="Open full size"><img src="wave-laboratory/figures/overview-light.jpg" class="fig" loading="eager" decoding="async" alt="The Wave Laboratory app in its light theme. A container ship leaves a white wake on a blue-green sea in the central 3D view, with a round chart overlay. A scene list is on the left, a sea-state panel with significant wave height, wind and depth is on the right, and playback controls and chart tabs run along the bottom." width="1200" height="750"><span class="zoom-hint">Tap to open full size</span></a></p>
+<p><a class="fig-zoom" href="wave-laboratory/figures/overview-light.jpg" title="Open full size"><img src="wave-laboratory/figures/overview-light.jpg" class="fig" srcset="wave-laboratory/figures/overview-light-720w.webp 720w, wave-laboratory/figures/overview-light-1200w.webp 1200w" sizes="(max-width: 720px) calc(100vw - 40px), 720px" loading="eager" decoding="async" alt="The Wave Laboratory app in its light theme. A container ship leaves a white wake on a blue-green sea in the central 3D view, with a round chart overlay. A scene list is on the left, a sea-state panel with significant wave height, wind and depth is on the right, and playback controls and chart tabs run along the bottom." width="1200" height="750"><span class="zoom-hint">Tap to open full size</span></a></p>
 <figcaption>The lab with its default moderate sea: a container ship under way, with scene tree, sea-state readout and instrument dock.</figcaption>
 </figure>
 </div>
 <div class="actions">
 <p><a href="https://exios66.github.io/wave-laboratory/" class="btn primary">Launch the lab</a></p>
 </div>
-<p>The lab needs a browser with WebGL 2. It runs on desktop and on phones.</p>
+<p>A 3D ocean in your browser that you can experiment with. You choose the wind and sea state, place ships, and measure how the waves and the ships move. The sea is built from the wave models oceanographers publish, and automated tests check the physics against known results. The lab needs a browser with WebGL 2, and it runs on desktop and on phones.</p>
 <h2 id="at-a-glance">At a glance</h2>
 <div class="stats">
 <div class="stat">
-<p><span class="stat-value">4</span> <span class="stat-label">FFT cascades, from 1 km swells down to centimetre ripples</span></p>
+<p><span class="stat-value">4</span> <span class="stat-label">layers of wave detail computed at once (FFT cascades), from 1 km swells down to centimetre ripples</span></p>
 </div>
 <div class="stat">
-<p><span class="stat-value">280</span> <span class="stat-label">water columns, at most, sampled under a hull to integrate pressure</span></p>
+<p><span class="stat-value">280</span> <span class="stat-label">points under a hull, at most, where water pressure is sampled to work out how a ship floats and moves</span></p>
 </div>
 <div class="stat">
-<p><span class="stat-value">972</span> <span class="stat-label">tests passing on main on 26 November 2026: 932 unit and 40 physics validation</span></p>
+<p><span class="stat-value">972</span> <span class="stat-label">automated tests passing on 26 November 2026: 932 unit tests and 40 that check the physics against known results</span></p>
 </div>
 </div>
-<p>The ship library has 11 parametric hulls, from a lifeboat to an aircraft carrier. Since the live demo was published on 14 November, <code translate="no">main</code> has added volumetric clouds that shadow the sea, sun shafts, wet bands and foam where hulls meet the water, and quality tiers that adapt to the device. Stokes, cnoidal and Boussinesq waves and a scripting API are planned for later phases.</p>
+<p>The ship library has 11 parametric hulls, from a lifeboat to an aircraft carrier. Release 0.3.0 (tagged 15 December 2026) adds volumetric clouds that shadow the sea and sun shafts, wet bands and foam where hulls meet the water, and quality tiers that adapt to the device. It also adds a Cinematic setting, with finer ripples, more spray and mist above water and richer light underwater, and a cargo ship detailed for close-ups. Four scientific overlays (Jacobian, orbital velocity, dynamic pressure and energy density) are new too. The live demo is still the build published on 14 November, so it has none of these yet. Stokes, cnoidal and Boussinesq waves and a scripting API are planned for later phases.</p>
 <h2 id="the-problem">The problem</h2>
 <p>I have always liked how much of the sea can be written as a short recipe. A real ocean is not one wave. It is thousands of simple waves of different lengths and directions added together, and oceanographers describe how much energy each one carries with a curve called a spectrum. Ships respond to that sum, not to any single wave.</p>
-<p>I wanted a place to build a sea from those published recipes, drop ships into it, and watch and measure what happens, with the physics honest enough that the numbers mean something and the page still running smoothly in a browser tab.</p>
+<p>I wanted a place to build a sea from those published recipes, drop ships into it, and watch and measure what happens. The physics had to be honest enough that the numbers mean something, with the page still running smoothly in a browser tab.</p>
 <h2 id="approach">Approach</h2>
 <figure class="diagram" role="img" aria-labelledby="wave-lab-cap" tabindex="0"><svg translate="no" viewbox="0 0 800 380" aria-hidden="true" focusable="false"><defs><marker id="wave-lab-ah" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="8" markerheight="8" orient="auto"><path d="M0 0L10 5L0 10z"></path></marker></defs><rect class="d-box" x="16" y="30" width="150" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="91.0" y="60" text-anchor="middle" font-weight="600">Experiment JSON</text><text x="91.0" y="77" text-anchor="middle">Zod-validated</text><text x="91.0" y="94" text-anchor="middle">schema</text><rect class="d-box" x="222" y="30" width="150" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="297.0" y="68" text-anchor="middle" font-weight="600">Zustand store</text><text x="297.0" y="86" text-anchor="middle">React UI</text><rect class="d-box" x="428" y="30" width="150" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="503.0" y="60" text-anchor="middle" font-weight="600">SimClient</text><text x="503.0" y="77" text-anchor="middle">one request</text><text x="503.0" y="94" text-anchor="middle">in flight</text><rect class="d-box d-accent" x="428" y="230" width="150" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="503.0" y="260" text-anchor="middle" font-weight="600">Three.js WebGL2</text><text x="503.0" y="277" text-anchor="middle">GPU iFFT of h₀</text><text x="503.0" y="294" text-anchor="middle">checked vs CPU</text><rect class="d-box" x="222" y="230" width="150" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="297.0" y="260" text-anchor="middle" font-weight="600">Post stack</text><text x="297.0" y="277" text-anchor="middle">bloom, grain,</text><text x="297.0" y="294" text-anchor="middle">ACES tone map</text><rect class="d-muted" fill="none" stroke-dasharray="5 4" stroke-width="1.2" x="624" y="6" width="170" height="368" rx="12" stroke="currentColor"></rect><text class="d-muted" x="636" y="25" font-size="13" font-weight="600">Web Worker</text><rect class="d-box" x="634" y="40" width="150" height="300" rx="8" fill="none" stroke="currentColor"></rect><text x="709.0" y="110" text-anchor="middle" font-weight="600">Simulation</text><text x="709.0" y="127" text-anchor="middle">fixed time step</text><text x="709.0" y="144" text-anchor="middle"></text><text x="709.0" y="161" text-anchor="middle">wave spectra to</text><text x="709.0" y="178" text-anchor="middle">FFT cascades</text><text x="709.0" y="195" text-anchor="middle"></text><text x="709.0" y="212" text-anchor="middle">6-DOF vessel</text><text x="709.0" y="229" text-anchor="middle">dynamics</text><text x="709.0" y="246" text-anchor="middle"></text><text x="709.0" y="263" text-anchor="middle">weather,</text><text x="709.0" y="280" text-anchor="middle">instruments</text><path class="d-arrow" d="M166 72H220" marker-end="url(#wave-lab-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M372 72H426" marker-end="url(#wave-lab-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M578 58H632" marker-end="url(#wave-lab-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M634 92H580" marker-end="url(#wave-lab-ah)" fill="none" stroke="currentColor"></path><text class="d-muted" x="606" y="50" text-anchor="middle" font-size="13">step</text><text class="d-muted" x="606" y="110" text-anchor="middle" font-size="13">state</text><path class="d-arrow" d="M503.0 114V228" marker-end="url(#wave-lab-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M428 272H374" marker-end="url(#wave-lab-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M634 272H580" marker-end="url(#wave-lab-ah)" fill="none" stroke="currentColor"></path><text class="d-accent" x="606" y="262" text-anchor="middle" font-size="12">same h₀</text></svg><figcaption id="wave-lab-cap"><span class="scroll-hint" aria-hidden="true">Scroll sideways to see the whole diagram. </span><span translate="no">Wave Laboratory</span> architecture: a validated experiment file drives a Zustand store and React UI; SimClient exchanges messages with a simulation worker, one request at a time; the WebGL2 renderer inverse-transforms the same wave amplitudes on the GPU and checks them against the CPU.</figcaption></figure>
-<p>The sea is built from named, published models. The energy curve comes from JONSWAP, Pierson–Moskowitz or Bretschneider spectra, with a depth correction (TMA) for shallow water and Hasselmann’s fetch-limited growth for seas built by wind. Waves are spread over directions, and the speed of each wave follows the dispersion relation, including water depth and surface tension. The surface is then synthesised with an inverse FFT on four grids of different sizes, with a “choppy” sideways displacement that sharpens crests.</p>
-<p>Ships float by pressure integration: for each moment, the simulation sums the water pressure over the part of the hull that is underwater (buoyancy plus the Froude–Krylov wave force), then adds added mass, damping, propulsion, rudder and wind. A freak wave can be placed on purpose using NewWave theory, which lines up many components so their crests meet at one point and time. The Draupner crest, 18.5 m in a sea with a significant height of 11.9 m, is the reference case.</p>
+<p>The sea is built from named, published models. The energy curve comes from JONSWAP, Pierson–Moskowitz or Bretschneider spectra, with a depth correction (TMA) for shallow water and Hasselmann’s fetch-limited growth for seas built by wind. Waves are spread over directions, and the speed of each wave follows the dispersion relation, including water depth and surface tension. The surface is then synthesised with an inverse FFT, a fast way to add thousands of waves at once, on four grids of different sizes, with a “choppy” sideways displacement that sharpens crests.</p>
+<p>Ships float by pressure integration. For each moment, the simulation sums the water pressure over the part of the hull that is underwater (buoyancy plus the Froude–Krylov wave force), then adds added mass, damping, propulsion, rudder and wind. A freak wave can be placed on purpose using NewWave theory, which lines up many components so their crests meet at one point and time. The Draupner crest, 18.5 m in a sea with a significant height of 11.9 m, is the reference case.</p>
 <h2 id="what-i-built">What I built</h2>
 <ul>
-<li><strong>Deterministic simulation.</strong> The same experiment file always produces the same sea. Physics runs at a fixed time step in a Web Worker, and the main thread keeps at most one request in flight, so a slow machine runs slower than real time rather than building a queue.</li>
+<li><strong>Deterministic simulation.</strong> The same experiment file always produces the same sea. Physics runs at a fixed time step in a Web Worker, a background thread that keeps the page responsive. The main thread keeps at most one request in flight, so a slow machine runs slower than real time rather than building a queue.</li>
 <li><strong>What you see is what the ships feel.</strong> The GPU draws the sea from the same amplitudes the CPU physics uses. On each new sea it compares one texel with the CPU result and logs an error if they disagree. The browser tests fail if that error appears.</li>
 <li><strong>Instruments.</strong> Wave gauges, ship motion recorders, power spectra by Welch’s method, wave statistics, motion-sickness incidence and CSV export.</li>
 <li><strong>Underwater view.</strong> Light fades per colour with depth for the chosen Jerlov water type, and the surface seen from below shows Snell’s window.</li>
 <li><strong>Weather, damage and moorings.</strong> Gusts, squalls, rain and fog; flooding compartments; anchor chains modelled as elastic catenaries.</li>
-<li><strong>Phones and accessibility.</strong> A phone layout with panel switching and touch targets of at least 44 px, except the camera controls drawn on top of the 3D view, which stay shorter so they do not cover the sea (the stylesheet sets them to 32 px). It also has light and dark themes, keyboard operation and WCAG 2.2 AA contrast. Accessibility is checked with axe in the browser tests on desktop and phone-sized viewports.</li>
+<li><strong>Phones and accessibility.</strong> A phone layout with panel switching and touch targets of at least 44 px. The exception is the camera controls drawn on top of the 3D view, which stay shorter so they do not cover the sea (the stylesheet sets them to 32 px). It also has light and dark themes, keyboard operation and WCAG 2.2 AA contrast. Accessibility is checked with axe in the browser tests on desktop and phone-sized viewports.</li>
 </ul>
 <h2 id="results">Results</h2>
 <div class="quarto-figure quarto-figure-center">
@@ -214,15 +220,16 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 <h2 id="stack">Stack</h2>
 <p><span class="tag">TypeScript</span> <span class="tag">React</span> <span class="tag">Three.js</span> <span class="tag">WebGL 2</span> <span class="tag">Web Workers</span> <span class="tag">Zod</span> <span class="tag">Zustand</span> <span class="tag">Vite</span> <span class="tag">Vitest</span> <span class="tag">Playwright</span> <span class="tag">axe-core</span></p>
-<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/llm-personas.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">MORNINGSTAR</span></span></span></a><a class="pager-next" href="../projects/langtons-ant.html" rel="next"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name">Langton's Ant</span></span></a></nav>
+<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/llm-island.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">LLM Island</span></span></span></a><a class="pager-next" href="../projects/langtons-ant.html" rel="next"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name">Langton's Ant</span></span></a></nav>
 </div>
 
 </main>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Wave Laboratory","description":"A real-time 3D ocean-wave and ship-motion sandbox that runs in the browser, built on published wave spectra and checked against analytic results.","url":"https://exios66.github.io/resume/projects/wave-laboratory.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/wave-laboratory.png"}</script><footer class="site-footer">
   <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a> <a href="../writing/index.html">Writing</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
+  <p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>
 </footer>
-<script src="../assets/js/site.js?v=02c8e78a8d" defer=""></script>
+<script src="../assets/js/site.js?v=ace0a97df3" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-play" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>

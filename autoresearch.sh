@@ -23,3 +23,6 @@ echo "METRIC render_s=$render_s"
 # Experience KPIs read the same rendered docs/, so one benchmark prints both metric
 # sets and the ledger can score experience_gaps against a polish_defects gate.
 python3 scripts/hillclimb/kpi.py
+# The excellence bar (stricter contrast, targets, text size, measure, sentences, first load, speed, snippets
+# and other engines; .10x/metrics.md) appends its failing pages to the same AUDIT_LIST.
+AXE_PATH="$TOOLS/node_modules/axe-core/axe.min.js" node scripts/hillclimb/excellence.cjs

@@ -1,4 +1,4 @@
-"""The Digital-Mailroom capstone is five Python packages (the repo pruned two in DMR-079). Keep every page that counts them in agreement.
+"""The Digital Mailroom capstone is five Python packages (the repo pruned two in DMR-079). Keep every page that counts them in agreement.
 
 Run from the repository root after a render: python3 -m pytest -q tests/python/test_digital_mailroom_claims.py
 """
@@ -37,8 +37,8 @@ class DigitalMailroomPackageCountTests(unittest.TestCase):
     def test_readme_and_both_project_cards_say_five_packages(self):
         readme = (checks.ROOT / "README.md").read_text(encoding="utf-8")
         lines = [line for line in readme.splitlines()
-                 if "[Digital-Mailroom](" in line]
-        self.assertTrue(lines, "README must link the Digital-Mailroom case study")
+                 if "[Digital Mailroom](" in line]
+        self.assertTrue(lines, "README must link the Digital Mailroom case study")
         for line in lines:
             self.assertRegex(line, r"[Ff]ive Python packages")
         for name in ("index.html", "projects/index.html"):

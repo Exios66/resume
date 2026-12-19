@@ -1,0 +1,2403 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-231-phone-first-project",
+ "created": "2026-12-18T09:22:30.361Z",
+ "commit": "9e055b674ea36ce08961ec4f8f762d29ebef179b",
+ "dirty": false,
+ "host": {
+  "platform": "darwin",
+  "release": "25.3.0",
+  "arch": "arm64",
+  "node": "22.14.0",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-231-phone-first-project",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "projects/index.html",
+  "--widths",
+  "320,375,430",
+  "--engines",
+  "chromium,firefox,webkit",
+  "--expect",
+  "top:#neuron-atlas h3 max <= 650",
+  "--expect",
+  "overflow max <= 0",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/index.html"
+  ],
+  "widths": [
+   320,
+   375,
+   430
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium",
+   "firefox",
+   "webkit"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/49d8afc598bdd2265e7689daa857db899a7e58a6/docs",
+   "url": null,
+   "rev": "49d8afc598bdd2265e7689daa857db899a7e58a6",
+   "documents": {
+    "/resume/projects/index.html": "d7a86ceb01f2271b3f04c343bcb821f84ff30ee9a2247e670d0f8929f3554f12",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=ad7d2eb359": "ad7d2eb3599763478bff8a432b9d6007527d22ab18cbf80185dbbb85a9281e07",
+    "/resume/assets/js/site.js?v=7884fb48c0": "7884fb48c0e7522d51bae0a8fac7368ddaa7eb0195a7fe4b0f9c275e047d890c"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/index.html": "4b7712f6a56a32f427dbcc7fa4bd9836bb77511c0d450d5c81c59dcc137cfa43",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=733c61c503": "733c61c50399083169ebe033c33f610a01dfa94cdfd91b68d125a415eceeb17f",
+    "/resume/assets/js/site.js?v=94b926b9ae": "94b926b9ae2f938a4c908e5d3750fd20137428f31f1aa04f6bd230bfcf229dcc"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50043/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      812.6
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 812.6,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50043/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      812.6
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 812.6,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50043/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      760
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 760,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50043/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      760
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 760,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "430",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50043/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 430,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      736.6
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 736.6,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "430",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50043/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 430,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      736.6
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 736.6,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50043/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      812.6
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 812.6,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "320",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50043/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      812.6
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 812.6,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50043/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      760
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 760,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50043/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      760
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 760,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "430",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50043/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 430,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      736.6
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 736.6,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "430",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50043/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 430,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      736.6
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 736.6,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50043/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      796.1
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 796.1,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "320",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50043/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      796.1
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 796.1,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50043/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      743.4
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 743.4,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50043/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      743.4
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 743.4,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "430",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50043/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 430,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      720.1
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 720.1,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "430",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50043/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 430,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      720.1
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 720.1,
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50142/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      541.8
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 541.8,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "320",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50142/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      541.8
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 541.8,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50142/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      533.1
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 533.1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50142/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      533.1
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 533.1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "430",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50142/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 430,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      553.8
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 553.8,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "430",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50142/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 430,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      553.8
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 553.8,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50142/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      541.8
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 541.8,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "320",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50142/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      541.8
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 541.8,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50142/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      533.2
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 533.2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50142/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      533.2
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 533.2,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "430",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50142/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 430,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      553.8
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 553.8,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "430",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50142/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 430,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      553.8
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 553.8,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "320",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50142/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      529.8
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 529.8,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "320",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50142/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 320,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      529.8
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 529.8,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50142/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      521.1
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 521.1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50142/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 375,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      521.1
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 521.1,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "430",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50142/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 430,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      541.8
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 541.8,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "430",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:50142/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 430,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "top:#neuron-atlas h3": {
+     "values": [
+      541.8
+     ],
+     "items": [
+      "h3 \"Neuron Atlas\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "top:#neuron-atlas h3 max <= 650",
+     "actual": 541.8,
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 18,
+  "expectations": 54,
+  "failed": 0,
+  "before_failed": 18,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

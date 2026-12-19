@@ -3,6 +3,8 @@ pagetitle: "Wave Laboratory — Jack J. Burleson"
 description: "A real-time 3D ocean-wave and ship-motion sandbox that runs in the browser, built on published wave spectra and checked against analytic results."
 image: https://exios66.github.io/resume/assets/og/wave-laboratory.png
 image-alt: "Wave Laboratory project motif"
+resources:
+  - wave-laboratory/figures/overview-light-*w.webp
 ---
 
 ::: {.page}
@@ -17,52 +19,54 @@ image-alt: "Wave Laboratory project motif"
 
 [Simulation & graphics]{.kicker}
 
-![The lab with its default moderate sea: a container ship under way, with scene tree, sea-state readout and instrument dock.](wave-laboratory/figures/overview-light.jpg){.fig fig-alt="The Wave Laboratory app in its light theme. A container ship leaves a white wake on a blue-green sea in the central 3D view, with a round chart overlay. A scene list is on the left, a sea-state panel with significant wave height, wind and depth is on the right, and playback controls and chart tabs run along the bottom." width="100%"}
+[Version 0.3.0]{.tag .status}
+
+![The lab with its default moderate sea: a container ship under way, with scene tree, sea-state readout and instrument dock.](wave-laboratory/figures/overview-light.jpg){.fig fig-alt="The Wave Laboratory app in its light theme. A container ship leaves a white wake on a blue-green sea in the central 3D view, with a round chart overlay. A scene list is on the left, a sea-state panel with significant wave height, wind and depth is on the right, and playback controls and chart tabs run along the bottom." width="100%" srcset="wave-laboratory/figures/overview-light-720w.webp 720w, wave-laboratory/figures/overview-light-1200w.webp 1200w" sizes="(max-width: 720px) calc(100vw - 40px), 720px"}
 
 ::: {.actions}
 [Launch the lab](https://exios66.github.io/wave-laboratory/){.btn .primary}
 :::
 
-The lab needs a browser with WebGL 2. It runs on desktop and on phones.
+A 3D ocean in your browser that you can experiment with. You choose the wind and sea state, place ships, and measure how the waves and the ships move. The sea is built from the wave models oceanographers publish, and automated tests check the physics against known results. The lab needs a browser with WebGL 2, and it runs on desktop and on phones.
 
 ## At a glance
 
 ::: {.stats}
 ::: {.stat}
-[4]{.stat-value} [FFT cascades, from 1 km swells down to centimetre ripples]{.stat-label}
+[4]{.stat-value} [layers of wave detail computed at once (FFT cascades), from 1 km swells down to centimetre ripples]{.stat-label}
 :::
 ::: {.stat}
-[280]{.stat-value} [water columns, at most, sampled under a hull to integrate pressure]{.stat-label}
+[280]{.stat-value} [points under a hull, at most, where water pressure is sampled to work out how a ship floats and moves]{.stat-label}
 :::
 ::: {.stat}
-[972]{.stat-value} [tests passing on main on 26 November 2026: 932 unit and 40 physics validation]{.stat-label}
+[972]{.stat-value} [automated tests passing on 26 November 2026: 932 unit tests and 40 that check the physics against known results]{.stat-label}
 :::
 :::
 
-The ship library has 11 parametric hulls, from a lifeboat to an aircraft carrier. Since the live demo was published on 14 November, `main` has added volumetric clouds that shadow the sea, sun shafts, wet bands and foam where hulls meet the water, and quality tiers that adapt to the device. Stokes, cnoidal and Boussinesq waves and a scripting API are planned for later phases.
+The ship library has 11 parametric hulls, from a lifeboat to an aircraft carrier. Release 0.3.0 (tagged 15 December 2026) adds volumetric clouds that shadow the sea and sun shafts, wet bands and foam where hulls meet the water, and quality tiers that adapt to the device. It also adds a Cinematic setting, with finer ripples, more spray and mist above water and richer light underwater, and a cargo ship detailed for close-ups. Four scientific overlays (Jacobian, orbital velocity, dynamic pressure and energy density) are new too. The live demo is still the build published on 14 November, so it has none of these yet. Stokes, cnoidal and Boussinesq waves and a scripting API are planned for later phases.
 
 ## The problem
 
 I have always liked how much of the sea can be written as a short recipe. A real ocean is not one wave. It is thousands of simple waves of different lengths and directions added together, and oceanographers describe how much energy each one carries with a curve called a spectrum. Ships respond to that sum, not to any single wave.
 
-I wanted a place to build a sea from those published recipes, drop ships into it, and watch and measure what happens, with the physics honest enough that the numbers mean something and the page still running smoothly in a browser tab.
+I wanted a place to build a sea from those published recipes, drop ships into it, and watch and measure what happens. The physics had to be honest enough that the numbers mean something, with the page still running smoothly in a browser tab.
 
 ## Approach
 
 {{< include ../partials/diagrams/_wave-lab.qmd >}}
 
-The sea is built from named, published models. The energy curve comes from JONSWAP, Pierson–Moskowitz or Bretschneider spectra, with a depth correction (TMA) for shallow water and Hasselmann's fetch-limited growth for seas built by wind. Waves are spread over directions, and the speed of each wave follows the dispersion relation, including water depth and surface tension. The surface is then synthesised with an inverse FFT on four grids of different sizes, with a "choppy" sideways displacement that sharpens crests.
+The sea is built from named, published models. The energy curve comes from JONSWAP, Pierson–Moskowitz or Bretschneider spectra, with a depth correction (TMA) for shallow water and Hasselmann's fetch-limited growth for seas built by wind. Waves are spread over directions, and the speed of each wave follows the dispersion relation, including water depth and surface tension. The surface is then synthesised with an inverse FFT, a fast way to add thousands of waves at once, on four grids of different sizes, with a "choppy" sideways displacement that sharpens crests.
 
-Ships float by pressure integration: for each moment, the simulation sums the water pressure over the part of the hull that is underwater (buoyancy plus the Froude–Krylov wave force), then adds added mass, damping, propulsion, rudder and wind. A freak wave can be placed on purpose using NewWave theory, which lines up many components so their crests meet at one point and time. The Draupner crest, 18.5 m in a sea with a significant height of 11.9 m, is the reference case.
+Ships float by pressure integration. For each moment, the simulation sums the water pressure over the part of the hull that is underwater (buoyancy plus the Froude–Krylov wave force), then adds added mass, damping, propulsion, rudder and wind. A freak wave can be placed on purpose using NewWave theory, which lines up many components so their crests meet at one point and time. The Draupner crest, 18.5 m in a sea with a significant height of 11.9 m, is the reference case.
 
 ## What I built
 
-- **Deterministic simulation.** The same experiment file always produces the same sea. Physics runs at a fixed time step in a Web Worker, and the main thread keeps at most one request in flight, so a slow machine runs slower than real time rather than building a queue.
+- **Deterministic simulation.** The same experiment file always produces the same sea. Physics runs at a fixed time step in a Web Worker, a background thread that keeps the page responsive. The main thread keeps at most one request in flight, so a slow machine runs slower than real time rather than building a queue.
 - **What you see is what the ships feel.** The GPU draws the sea from the same amplitudes the CPU physics uses. On each new sea it compares one texel with the CPU result and logs an error if they disagree. The browser tests fail if that error appears.
 - **Instruments.** Wave gauges, ship motion recorders, power spectra by Welch's method, wave statistics, motion-sickness incidence and CSV export.
 - **Underwater view.** Light fades per colour with depth for the chosen Jerlov water type, and the surface seen from below shows Snell's window.
 - **Weather, damage and moorings.** Gusts, squalls, rain and fog; flooding compartments; anchor chains modelled as elastic catenaries.
-- **Phones and accessibility.** A phone layout with panel switching and touch targets of at least 44 px, except the camera controls drawn on top of the 3D view, which stay shorter so they do not cover the sea (the stylesheet sets them to 32 px). It also has light and dark themes, keyboard operation and WCAG 2.2 AA contrast. Accessibility is checked with axe in the browser tests on desktop and phone-sized viewports.
+- **Phones and accessibility.** A phone layout with panel switching and touch targets of at least 44 px. The exception is the camera controls drawn on top of the 3D view, which stay shorter so they do not cover the sea (the stylesheet sets them to 32 px). It also has light and dark themes, keyboard operation and WCAG 2.2 AA contrast. Accessibility is checked with axe in the browser tests on desktop and phone-sized viewports.
 
 ## Results
 

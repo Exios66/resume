@@ -26,10 +26,12 @@ def test_covers_take_colour_from_the_theme_only():
 
 
 def test_covers_match_their_generator(tmp_path):
-    """Require regeneration to reproduce each committed cover byte for byte."""
-    before = {p.name: p.read_bytes() for p in COVERS.glob("*.svg")}
-    subprocess.run([sys.executable, str(ROOT / "scripts" / "build" / "make-covers.py")], check=True, capture_output=True)
-    assert {p.name: p.read_bytes() for p in COVERS.glob("*.svg")} == before
+    """Require regeneration to reproduce each committed cover byte for byte. The generator writes
+    to a temporary folder, so tests running in parallel never read a cover while it is rewritten."""
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "build" / "make-covers.py"), str(tmp_path)],
+                   check=True, capture_output=True)
+    generated = {p.name: p.read_bytes() for p in tmp_path.glob("*.svg")}
+    assert generated == {p.name: p.read_bytes() for p in COVERS.glob("*.svg")}
 
 
 def test_built_cards_show_decorative_covers():

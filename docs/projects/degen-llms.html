@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="A satirical choose-your-adventure casino and resort simulator with one chip wallet, a Python CLI, a browser terminal and a pixel-art RPG that share their screens.">
+<meta name="description" content="A satirical casino and resort simulator: a Python CLI, a browser terminal and a pixel-art RPG that share one save format and their game screens.">
 
 <title>The Mandalay Bay — Jack J. Burleson</title>
 <style>
@@ -36,10 +36,11 @@ ul.task-list li input[type="checkbox"] {
 <link href="../site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css" rel="stylesheet" append-hash="true" data-mode="light">
 <meta name="theme-color" content="#0e6f7a">
 <meta name="author" content="Jack J. Burleson">
-<link rel="preload" href="../assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin="">
 
-<link rel="preload" href="../assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin="">
-<link rel="preload" href="../assets/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin="">
+<meta name="clarity-project" content="">
+<link rel="preload" href="../assets/fonts/newsreader-core.woff2" as="font" type="font/woff2" crossorigin="">
+
+<link rel="preload" href="../assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin="">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:image-width" content="1200">
@@ -56,7 +57,9 @@ ul.task-list li input[type="checkbox"] {
   try {
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       document.documentElement.classList.add("js-motion");
-      if (!location.hash) document.documentElement.classList.add("page-pending");
+      // Arriving from another page of this site, a view transition (styles.css) does the enter instead.
+      var from = window.CSSViewTransitionRule && window.navigation && navigation.activation && navigation.activation.from;
+      if (!location.hash && !from) document.documentElement.classList.add("page-pending");
     }
   } catch (e) {}
 </script>
@@ -88,19 +91,21 @@ ul.task-list li input[type="checkbox"] {
 </script>
 
 
-<link rel="stylesheet" href="../styles.css?v=8f2b169479">
+<link rel="stylesheet" href="../styles.css?v=08544b594e">
 <meta property="og:title" content="The Mandalay Bay — Jack J. Burleson">
-<meta property="og:description" content="A satirical choose-your-adventure casino and resort simulator with one chip wallet, a Python CLI, a browser terminal and a pixel-art RPG that share their screens.">
+<meta property="og:description" content="A satirical casino and resort simulator: a Python CLI, a browser terminal and a pixel-art RPG that share one save format and their game screens.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/degen-llms.png">
 <meta property="og:site_name" content="Jack J. Burleson">
 <meta property="og:image:alt" content="Jack J. Burleson — Machine Learning · Data Science · AI Engineering &amp; Safety">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:title" content="The Mandalay Bay — Jack J. Burleson">
-<meta name="twitter:description" content="A satirical choose-your-adventure casino and resort simulator with one chip wallet, a Python CLI, a browser terminal and a pixel-art RPG that share their screens.">
+<meta name="twitter:description" content="A satirical casino and resort simulator: a Python CLI, a browser terminal and a pixel-art RPG that share one save format and their game screens.">
 <meta name="twitter:image" content="https://exios66.github.io/resume/assets/og/degen-llms.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image:alt" content="The Mandalay Bay project motif">
 <link rel="canonical" href="https://exios66.github.io/resume/projects/degen-llms.html">
+<meta property="og:url" content="https://exios66.github.io/resume/projects/degen-llms.html">
+<meta property="og:type" content="website">
 </head>
 
 <body>
@@ -132,7 +137,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <h1 class="page-title" id="the-mandalay-bay"><span translate="no">The Mandalay Bay</span></h1>
 <p><span class="kicker">Game systems &amp; simulation</span></p>
-<p>The repository is called degen-llms. The name is tongue-in-cheek. There is no language model in it.</p>
+<p>A satirical casino resort you can play three ways: as a Python command-line game, in a browser terminal, and as a pixel-art role-playing game (RPG). It is a study in keeping dozens of small games consistent across three front ends, with fictional chips only. The repository is called degen-llms. The name is tongue-in-cheek, and there is no language model in it.</p>
 <div class="actions">
 <p><a href="https://exios66.github.io/degen-llms/" class="btn primary">Open the terminal</a> <a href="https://exios66.github.io/degen-llms/rpg/" class="btn">Walk the RPG</a></p>
 </div>
@@ -142,13 +147,13 @@ ul.task-list li input[type="checkbox"] {
 <h2 id="at-a-glance">At a glance</h2>
 <div class="stats">
 <div class="stat">
-<p><span class="stat-value">3</span> <span class="stat-label">surfaces on one wallet: Python CLI, browser terminal, pixel RPG</span></p>
+<p><span class="stat-value">3</span> <span class="stat-label">ways to play, sharing one save format: a Python command-line game, a browser terminal and a pixel RPG</span></p>
 </div>
 <div class="stat">
-<p><span class="stat-value">419 + 18</span> <span class="stat-label">pytest tests and Node smoke and regression scripts, all passing when re-run on 26 November 2026</span></p>
+<p><span class="stat-value">419 + 18</span> <span class="stat-label">automated checks: 419 Python tests and 18 Node scripts for the browser side, all passing when re-run on 26 November 2026</span></p>
 </div>
 <div class="stat">
-<p><span class="stat-value">744</span> <span class="stat-label">futures and options contracts, among 37 slot machines and 8 floors</span></p>
+<p><span class="stat-value">744</span> <span class="stat-label">make-believe futures and options contracts to trade, alongside 37 slot machines on 8 floors</span></p>
 </div>
 </div>
 <h2 id="the-problem">The problem</h2>
@@ -157,7 +162,7 @@ ul.task-list li input[type="checkbox"] {
 <h2 id="approach">Approach</h2>
 <figure class="diagram" role="img" aria-labelledby="degen-cap" tabindex="0"><svg translate="no" viewbox="0 0 800 380" aria-hidden="true" focusable="false"><defs><marker id="degen-ah" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="8" markerheight="8" orient="auto"><path d="M0 0L10 5L0 10z"></path></marker></defs><rect class="d-box" x="16" y="30" width="200" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="116" y="60" text-anchor="middle" font-weight="600">Python CLI</text><text x="116" y="77" text-anchor="middle">mandalay_bay package</text><text x="116" y="94" text-anchor="middle">stdlib only</text><rect class="d-box" x="300" y="30" width="200" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="400" y="60" text-anchor="middle" font-weight="600">Browser terminal</text><text x="400" y="77" text-anchor="middle">app.js RENDERERS</text><text x="400" y="94" text-anchor="middle">vanilla ES modules</text><rect class="d-box" x="584" y="30" width="200" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="684" y="60" text-anchor="middle" font-weight="600">Phaser RPG /rpg/</text><text x="684" y="77" text-anchor="middle">TerminalHostOverlay</text><text x="684" y="94" text-anchor="middle">+ 4 bespoke screens</text><rect class="d-box d-accent" x="300" y="160" width="200" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="400" y="190" text-anchor="middle" font-weight="600">buildXRenderers(ctx)</text><text x="400" y="207" text-anchor="middle">shared UI factories</text><text x="400" y="224" text-anchor="middle">in docs/js/ui/</text><rect class="d-box" x="300" y="290" width="200" height="70" rx="8" fill="none" stroke="currentColor"></rect><text x="400" y="318" text-anchor="middle" font-weight="600">ChipWallet</text><text x="400" y="336" text-anchor="middle">one balance, 5 slots</text><path class="d-arrow" d="M400 160V116" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M500 202H684V116" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M400 244V288" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M116 114V325H298" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><text class="d-muted" x="130" y="196" font-size="13">same save schema,</text><text class="d-muted" x="130" y="213" font-size="13">separate port</text><text class="d-muted" x="130" y="230" font-size="13">of the rules</text><text class="d-accent" x="595" y="190" text-anchor="middle" font-size="12">same renderers</text></svg><figcaption id="degen-cap"><span class="scroll-hint" aria-hidden="true">Scroll sideways to see the whole diagram. </span><span translate="no">The Mandalay Bay</span> architecture: a Python CLI and a browser terminal each implement the rules; shared UI factories feed both the terminal and the Phaser RPG overlay; each surface reads and writes the same five-slot wallet schema, kept in the CLI's per-user directory or the browser's localStorage.</figcaption></figure>
 <p>The Python package is the reference for the rules and needs only the standard library, Python 3.11 or later. The browser terminal is a hand-written port in vanilla JavaScript ES modules. It is not Python compiled to run in the browser. The two sides share a save format, not a live store.</p>
-<p>The pixel RPG follows one rule: it never rebuilds a game screen. Each screen is written once as a factory, <code translate="no">buildXRenderers(ctx)</code>, and both the terminal and the RPG overlay mount it. A feature added to the terminal shows up in the RPG with no RPG work. Four screens are the exception because they read better in the world: blackjack, hold’em, roulette and the House of Blues rhythm game.</p>
+<p>The pixel RPG follows one rule: it never rebuilds a game screen. Each screen is written once as a factory, <code translate="no">buildXRenderers(ctx)</code>, a function that builds the screen on request. Both the terminal and the RPG overlay mount it. A feature added to the terminal shows up in the RPG with no RPG work. Four screens are the exception because they read better in the world: blackjack, hold’em, roulette and the House of Blues rhythm game.</p>
 <h2 id="what-i-built">What I built</h2>
 <ul>
 <li><strong>One wallet.</strong> A single chip wallet is the source of truth. There are five save slots. The CLI saves to a per-user directory and the browser saves to localStorage. The web save is version 8, and a test loads a version 8 web save with RPG state in the CLI.</li>
@@ -187,7 +192,7 @@ ul.task-list li input[type="checkbox"] {
 <ul>
 <li>Writing a screen once and mounting it in two hosts removed a whole class of drift between the terminal and the RPG.</li>
 <li>Computing slot returns by exact enumeration gave a number a test can pin, with no sampling noise.</li>
-<li>Two real bugs taught me the most: an ES-module cache mismatch loaded one file twice and made two copies of its state, and a slot screen redrew the whole page every 90 ms until I changed it to update the reels in place.</li>
+<li>Two real bugs taught me the most. An ES-module cache mismatch loaded one file twice and made two copies of its state. A slot screen redrew the whole page every 90 ms until I changed it to update the reels in place.</li>
 <li>Numbers written in a README go stale quickly. The changelog and the tests held up better.</li>
 </ul>
 <h2 id="stack">Stack</h2>
@@ -196,11 +201,12 @@ ul.task-list li input[type="checkbox"] {
 </div>
 
 </main>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"The Mandalay Bay","description":"A satirical choose-your-adventure casino and resort simulator with one chip wallet, a Python CLI, a browser terminal and a pixel-art RPG that share their screens.","url":"https://exios66.github.io/resume/projects/degen-llms.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/degen-llms.png"}</script><footer class="site-footer">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"The Mandalay Bay","description":"A satirical casino and resort simulator: a Python CLI, a browser terminal and a pixel-art RPG that share one save format and their game screens.","url":"https://exios66.github.io/resume/projects/degen-llms.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/degen-llms.png"}</script><footer class="site-footer">
   <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a> <a href="../writing/index.html">Writing</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
+  <p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>
 </footer>
-<script src="../assets/js/site.js?v=02c8e78a8d" defer=""></script>
+<script src="../assets/js/site.js?v=ace0a97df3" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-play" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>

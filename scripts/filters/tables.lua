@@ -157,20 +157,33 @@ end
 
 --- Drop column widths that split a table evenly. Pandoc turns the dash counts of a
 -- pipe table's separator row into widths once a row is long, so "|---|---|" gives every
--- column the same share whatever it holds. The browser then sizes those columns by
--- their content instead. Uneven widths were set on purpose and are kept, and so are two
--- even columns: a two-column table here sets one list against another (supported / not).
+-- column the same share whatever it holds. An alignment colon counts as a dash, so
+-- "|---|---:|" splits evenly too, just one character apart (3:4). The browser then sizes
+-- those columns by their content instead. Uneven widths were set on purpose and are kept,
+-- and so are two even columns: a two-column table here sets one list against another
+-- (supported / not).
 -- @param tbl pandoc.Table
 -- @return boolean True if the widths were reset.
 local function drop_equal_widths(tbl)
-  local first = nil
+  if #tbl.colspecs < 3 then return false end
+  local least = nil
   for _, spec in ipairs(tbl.colspecs) do
     local width = spec[2]
-    if type(width) ~= "number" then return false end
-    first = first or width
-    if math.abs(width - first) > 0.001 then return false end
+    if type(width) ~= "number" or width <= 0 then return false end
+    least = math.min(least or width, width)
   end
-  if not first or #tbl.colspecs < 3 then return false end
+  -- Every column is d dashes plus at most two colons, for one run length d of three or more.
+  local even = false
+  for d = 3, 8 do
+    local fits = true
+    for _, spec in ipairs(tbl.colspecs) do
+      local extra = spec[2] / least * d - d
+      local near = math.floor(extra + 0.5)
+      if near < 0 or near > 2 or math.abs(extra - near) > 0.02 then fits = false break end
+    end
+    if fits then even = true break end
+  end
+  if not even then return false end
   for i, spec in ipairs(tbl.colspecs) do tbl.colspecs[i] = { spec[1], nil } end
   return true
 end

@@ -1,0 +1,990 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-208-settles",
+ "created": "2026-12-09T22:51:49.972Z",
+ "commit": "b106508a6df1bb5cdecaf240b4babf97bd91f987",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1422",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-208-settles",
+  "--motion",
+  "--height",
+  "1500",
+  "--pages",
+  "projects/wave-laboratory.html,projects/rvl-cdip-classifier.html,projects/mailroom-reloaded.html",
+  "--widths",
+  "375,1280",
+  "--steps",
+  "/tmp/claude-0/s/748971434146/scratchpad/steps-wait.json",
+  "--expect",
+  "js:document.querySelectorAll('.is-counting,.sv-real').length max == 0",
+  "--expect",
+  "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|') any ~= ^(4\\|280\\|972|82\\.6%\\|99\\.4%\\|29\\|≈\\$0\\.0004|2\\|1,844)$",
+  "--expect",
+  "errors count == 0",
+  "--shots"
+ ],
+ "options": {
+  "pages": [
+   "projects/wave-laboratory.html",
+   "projects/rvl-cdip-classifier.html",
+   "projects/mailroom-reloaded.html"
+  ],
+  "widths": [
+   375,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": false,
+  "steps": [
+   {
+    "action": "wait",
+    "ms": 2400
+   }
+  ]
+ },
+ "sources": [
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/wave-laboratory.html": "3cd0d6d5368a802aef6bf8a6bc62124579b12f54e2d944dbd8715975505fe41d",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=dae4c3e713": "dae4c3e7139855b1934e94db0cca99b5c16478d29311d63422c9d03f1d2e515d",
+    "/resume/assets/js/site.js?v=2339674494": "2339674494ab4dc619b8a4206d5e6e4c6803924ea15fcab6a1f6c9e13cd914ca",
+    "/resume/projects/rvl-cdip-classifier.html": "edab4c96abf06baa55623d1e1b472e736fa212a3eaa9242ef5331492d2bd02b6",
+    "/resume/projects/mailroom-reloaded.html": "e4858726b70ef0af62e41efa6d9cfc7596be9e9030d0821b76161e0233c9357f"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:36493/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 1500,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.is-counting,.sv-real').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|')": {
+     "values": [
+      "4|280|972"
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.is-counting,.sv-real').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|') any ~= ^(4\\|280\\|972|82\\.6%\\|99\\.4%\\|29\\|≈\\$0\\.0004|2\\|1,844)$",
+     "actual": [
+      "4|280|972"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-208-settles-after-chromium-projects_wave_laboratory-375-light-01.png",
+     "sha256": "1784c4bd1347703a628201b7180c248c75e4d75814ab0842fe37b2894df47916"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:36493/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 1500,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.is-counting,.sv-real').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|')": {
+     "values": [
+      "82.6%|99.4%|29|≈$0.0004"
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.is-counting,.sv-real').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|') any ~= ^(4\\|280\\|972|82\\.6%\\|99\\.4%\\|29\\|≈\\$0\\.0004|2\\|1,844)$",
+     "actual": [
+      "82.6%|99.4%|29|≈$0.0004"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-208-settles-after-chromium-projects_rvl_cdip_classifier-375-light-01.png",
+     "sha256": "568ebad9036d9f390200c3b85397f4f40c95176263873eebd7cb7ca178a64e2f"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "light",
+   "page": "projects/mailroom-reloaded.html",
+   "url": "http://127.0.0.1:36493/resume/projects/mailroom-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 1500,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.is-counting,.sv-real').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|')": {
+     "values": [
+      "2|1,844"
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.is-counting,.sv-real').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|') any ~= ^(4\\|280\\|972|82\\.6%\\|99\\.4%\\|29\\|≈\\$0\\.0004|2\\|1,844)$",
+     "actual": [
+      "2|1,844"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-208-settles-after-chromium-projects_mailroom_reloaded-375-light-01.png",
+     "sha256": "282ea39cd93b3e2740b6f25d82844e820b822bd6764a0db345450f4d1848404a"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:36493/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 1500,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.is-counting,.sv-real').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|')": {
+     "values": [
+      "4|280|972"
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.is-counting,.sv-real').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|') any ~= ^(4\\|280\\|972|82\\.6%\\|99\\.4%\\|29\\|≈\\$0\\.0004|2\\|1,844)$",
+     "actual": [
+      "4|280|972"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-208-settles-after-chromium-projects_wave_laboratory-375-dark-01.png",
+     "sha256": "0dcfaa942a640f37d67c977e750a7949109528f8f5c3ccabfc074e288bf03b0b"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:36493/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 1500,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.is-counting,.sv-real').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|')": {
+     "values": [
+      "82.6%|99.4%|29|≈$0.0004"
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.is-counting,.sv-real').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|') any ~= ^(4\\|280\\|972|82\\.6%\\|99\\.4%\\|29\\|≈\\$0\\.0004|2\\|1,844)$",
+     "actual": [
+      "82.6%|99.4%|29|≈$0.0004"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-208-settles-after-chromium-projects_rvl_cdip_classifier-375-dark-01.png",
+     "sha256": "4e0d10f1ae3fce87ce6ef78fb468ca0f5c26f9c8b32f00968444aed348a72c32"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "375",
+   "theme": "dark",
+   "page": "projects/mailroom-reloaded.html",
+   "url": "http://127.0.0.1:36493/resume/projects/mailroom-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 375,
+    "height": 1500,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.is-counting,.sv-real').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|')": {
+     "values": [
+      "2|1,844"
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.is-counting,.sv-real').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|') any ~= ^(4\\|280\\|972|82\\.6%\\|99\\.4%\\|29\\|≈\\$0\\.0004|2\\|1,844)$",
+     "actual": [
+      "2|1,844"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-208-settles-after-chromium-projects_mailroom_reloaded-375-dark-01.png",
+     "sha256": "191e280c2a7d624b8e60c89fe0ce92d35b4846ce82397016423855c46983f7f9"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:36493/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 1500,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.is-counting,.sv-real').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|')": {
+     "values": [
+      "4|280|972"
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.is-counting,.sv-real').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|') any ~= ^(4\\|280\\|972|82\\.6%\\|99\\.4%\\|29\\|≈\\$0\\.0004|2\\|1,844)$",
+     "actual": [
+      "4|280|972"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-208-settles-after-chromium-projects_wave_laboratory-1280-light-01.png",
+     "sha256": "1f8a41c4af2ef37f3f534d4e861da4ec083fa89510ccb3c079b0896ec96b517a"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:36493/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 1500,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.is-counting,.sv-real').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|')": {
+     "values": [
+      "82.6%|99.4%|29|≈$0.0004"
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.is-counting,.sv-real').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|') any ~= ^(4\\|280\\|972|82\\.6%\\|99\\.4%\\|29\\|≈\\$0\\.0004|2\\|1,844)$",
+     "actual": [
+      "82.6%|99.4%|29|≈$0.0004"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-208-settles-after-chromium-projects_rvl_cdip_classifier-1280-light-01.png",
+     "sha256": "f5d540a360adfbe2cb2a34f9bdff620e3ae2ee4cbf397dd2ac58414abb7f69d4"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-reloaded.html",
+   "url": "http://127.0.0.1:36493/resume/projects/mailroom-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 1500,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.is-counting,.sv-real').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|')": {
+     "values": [
+      "2|1,844"
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.is-counting,.sv-real').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|') any ~= ^(4\\|280\\|972|82\\.6%\\|99\\.4%\\|29\\|≈\\$0\\.0004|2\\|1,844)$",
+     "actual": [
+      "2|1,844"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-208-settles-after-chromium-projects_mailroom_reloaded-1280-light-01.png",
+     "sha256": "b48b13c966b589583686d59e53159e3a5d35cceedb4a50fc1de07f5acc71741b"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/wave-laboratory.html",
+   "url": "http://127.0.0.1:36493/resume/projects/wave-laboratory.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 1500,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.is-counting,.sv-real').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|')": {
+     "values": [
+      "4|280|972"
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.is-counting,.sv-real').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|') any ~= ^(4\\|280\\|972|82\\.6%\\|99\\.4%\\|29\\|≈\\$0\\.0004|2\\|1,844)$",
+     "actual": [
+      "4|280|972"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-208-settles-after-chromium-projects_wave_laboratory-1280-dark-01.png",
+     "sha256": "e001fa94a8e4836dd1bb399d1e67615adb1b35cc3074414a6b398bdfd2e3f6fd"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/rvl-cdip-classifier.html",
+   "url": "http://127.0.0.1:36493/resume/projects/rvl-cdip-classifier.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 1500,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.is-counting,.sv-real').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|')": {
+     "values": [
+      "82.6%|99.4%|29|≈$0.0004"
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.is-counting,.sv-real').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|') any ~= ^(4\\|280\\|972|82\\.6%\\|99\\.4%\\|29\\|≈\\$0\\.0004|2\\|1,844)$",
+     "actual": [
+      "82.6%|99.4%|29|≈$0.0004"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-208-settles-after-chromium-projects_rvl_cdip_classifier-1280-dark-01.png",
+     "sha256": "7e5661c9c5ad83cc448e7b2e6c2ffcf436bd819e20049760126d133a199c9535"
+    }
+   ]
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/mailroom-reloaded.html",
+   "url": "http://127.0.0.1:36493/resume/projects/mailroom-reloaded.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 1500,
+    "dpr": 1
+   },
+   "measures": {
+    "js:document.querySelectorAll('.is-counting,.sv-real').length": {
+     "values": [
+      0
+     ]
+    },
+    "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|')": {
+     "values": [
+      "2|1,844"
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:document.querySelectorAll('.is-counting,.sv-real').length max == 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "js:[...document.querySelectorAll('.stat-value')].map(e=>e.textContent).join('|') any ~= ^(4\\|280\\|972|82\\.6%\\|99\\.4%\\|29\\|≈\\$0\\.0004|2\\|1,844)$",
+     "actual": [
+      "2|1,844"
+     ],
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": [
+    {
+     "file": ".hillclimb-shots/run-208-settles-after-chromium-projects_mailroom_reloaded-1280-dark-01.png",
+     "sha256": "b056cfb714b13cb3312da6ca5a74bc8e2a4619bf2999b5f106a2b95e7def1f07"
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "cases": 12,
+  "expectations": 36,
+  "failed": 0,
+  "ok": true
+ }
+}

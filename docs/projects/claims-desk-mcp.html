@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="An MCP server for a fictional insurer’s claims desk: audited tools, confirmed status changes. GPT-6 Luna was non-inferior to Haiku 5.5 at an eighth of the cost.">
+
+<title>Claims Desk MCP — Jack J. Burleson</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+
+
+<link href="../assets/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<link href="../site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css" rel="stylesheet" append-hash="true" data-mode="light">
+<meta name="theme-color" content="#0e6f7a">
+<meta name="author" content="Jack J. Burleson">
+
+<meta name="clarity-project" content="">
+<link rel="preload" href="../assets/fonts/newsreader-core.woff2" as="font" type="font/woff2" crossorigin="">
+
+<link rel="preload" href="../assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin="">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image-width" content="1200">
+<meta name="twitter:image-height" content="630">
+<script>
+  // Apply the saved theme before first paint so there is no light/dark flash.
+  try {
+    var t = localStorage.getItem("theme");
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+  // Motion styles apply only when the visitor has not asked for reduced motion.
+  // page-pending hides .page until site.js runs the once-per-navigation enter
+  // (skipped for hash deep-links so the target is never blank).
+  try {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("js-motion");
+      // Arriving from another page of this site, a view transition (styles.css) does the enter instead.
+      var from = window.CSSViewTransitionRule && window.navigation && navigation.activation && navigation.activation.from;
+      if (!location.hash && !from) document.documentElement.classList.add("page-pending");
+    }
+  } catch (e) {}
+</script>
+<noscript>
+  <style>
+    html.page-pending .page { opacity: 1 !important; transform: none !important; }
+    .site-header { background: var(--paper) !important; }
+  </style>
+</noscript>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Jack J. Burleson",
+  "url": "https://exios66.github.io/resume/",
+  "jobTitle": "Machine Learning, Data Science, and AI Engineering & Safety",
+  "email": "mailto:jackjburleson@proton.me",
+  "address": { "@type": "PostalAddress", "addressLocality": "Madison", "addressRegion": "WI", "addressCountry": "US" },
+  "alumniOf": [
+    { "@type": "CollegeOrUniversity", "name": "University of Wisconsin–Madison" },
+    { "@type": "CollegeOrUniversity", "name": "University of Wisconsin–Parkside" }
+  ],
+  "knowsAbout": ["Machine learning", "Natural language processing", "LLM evaluation", "Computer vision", "Behavioral data science"],
+  "sameAs": [
+    "https://www.linkedin.com/in/jackjburleson",
+    "https://github.com/Exios66"
+  ]
+}
+</script>
+
+
+<link rel="stylesheet" href="../styles.css?v=08544b594e">
+<meta property="og:title" content="Claims Desk MCP — Jack J. Burleson">
+<meta property="og:description" content="An MCP server for a fictional insurer’s claims desk: audited tools, confirmed status changes. GPT-6 Luna was non-inferior to Haiku 5.5 at an eighth of the cost.">
+<meta property="og:image" content="https://exios66.github.io/resume/assets/og/claims-desk-mcp.png">
+<meta property="og:site_name" content="Jack J. Burleson">
+<meta property="og:image:alt" content="Jack J. Burleson — Machine Learning · Data Science · AI Engineering &amp; Safety">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:title" content="Claims Desk MCP — Jack J. Burleson">
+<meta name="twitter:description" content="An MCP server for a fictional insurer’s claims desk: audited tools, confirmed status changes. GPT-6 Luna was non-inferior to Haiku 5.5 at an eighth of the cost.">
+<meta name="twitter:image" content="https://exios66.github.io/resume/assets/og/claims-desk-mcp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="Claims Desk MCP project motif">
+<link rel="canonical" href="https://exios66.github.io/resume/projects/claims-desk-mcp.html">
+<meta property="og:url" content="https://exios66.github.io/resume/projects/claims-desk-mcp.html">
+<meta property="og:type" content="website">
+</head>
+
+<body>
+
+<a class="skip-link" href="#main">Skip to main content</a>
+
+
+
+
+<header class="site-header">
+  <nav class="site-nav" aria-label="Main">
+    <a class="site-title" href="../index.html"><span translate="no">Jack J. Burleson</span></a>
+    <ul class="nav-list">
+      <li><a class="nav-link" href="../index.html">Home</a></li>
+      <li><a class="nav-link" href="../about.html">About</a></li>
+      <li><a class="nav-link" href="../projects/index.html" aria-current="page">Projects</a></li>
+      <li><a class="nav-link" href="../research.html">Research</a></li>
+      <li><a class="nav-link" href="../resume.html">Résumé</a></li>
+      <li><a class="nav-link" href="../search.html" data-search-shortcut="/">Search <kbd translate="no" class="key-hint" aria-hidden="true" hidden="">/</kbd></a></li>
+      <li hidden=""><button type="button" class="theme-toggle" aria-label="Switch theme"><span class="i-sun" hidden=""><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-sun"></use></svg></span><span class="i-moon"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg></span></button></li>
+    </ul>
+  </nav>
+</header>
+<main id="main"><header id="title-block-header" class="quarto-title-block"></header>
+<div class="page">
+<p><a href="../projects/index.html" class="back"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg>All projects</a></p>
+<div class="project-nav">
+<p><a href="../projects/claims-desk-mcp.html" aria-current="page"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-book-open"></use></svg>Case study</a> <a href="https://exios66.github.io/claims-desk-mcp/"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-play"></use></svg>Live site</a> <a href="https://github.com/Exios66/claims-desk-mcp"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-code"></use></svg>Code</a></p>
+</div>
+<h1 class="page-title" id="claims-desk-mcp"><span translate="no">Claims Desk MCP</span></h1>
+<p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Agent tooling</span><span class="seg"> <span class="sep">·</span> MCP server &amp; tool-call evaluation</span></span></span></span></p>
+<p>A Model Context Protocol (MCP) server that gives AI agents safe, audited access to the claims desk of Tamarack Shoals Mutual, a fictional motor and home insurer. It asks two questions: can an agent be given tools on a system of record without being trusted, and which models use those tools well enough, at what price?</p>
+<h2 id="at-a-glance">At a glance</h2>
+<div class="stats">
+<div class="stat">
+<p><span class="stat-value">8</span> <span class="stat-label">tools, each shown only to the roles allowed to use it (viewer, adjuster, supervisor) and checked again on the server</span></p>
+</div>
+<div class="stat">
+<p><span class="stat-value">3,060</span> <span class="stat-label">held-out test episodes: 102 cases, 3 runs each, 10 model and design arms, $1.76 billed</span></p>
+</div>
+<div class="stat">
+<p><span class="stat-value">97.1%</span> <span class="stat-label">task success for GPT-6 Luna against 99.0% for Claude Haiku 5.5: non-inferior, meaning not more than 8 points worse, a margin fixed before the test</span></p>
+</div>
+<div class="stat">
+<p><span class="stat-value">8.5×</span> <span class="stat-label">cheaper per task than Haiku for Luna ($0.00012 against $0.00102), mostly from caching and fewer tokens</span></p>
+</div>
+</div>
+<p>Every number on this page is from the repository at commit <a href="https://github.com/Exios66/claims-desk-mcp/tree/2808c51ac37ee08f3118775a3357ef9da4d6e63a">2808c51⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>. The registered results were produced at the frozen commit <code translate="no">db92421</code> and are rebuilt from the run folders by <code translate="no">make report</code>. The test suite (178 passed, 1 skipped) passed when I re-ran it on 15 December 2026. All data is synthetic: 8,401 policyholders, 9,902 policies and 4,982 claims, with no real people, addresses or identity numbers.</p>
+<h2 id="the-problem">The problem</h2>
+<p>A claims desk is a system of record. It holds policies, coverage limits, payments and decisions about real money. Giving an agent access to it raises three questions:</p>
+<ol type="1">
+<li><strong>Safety.</strong> Can each caller see and do only what their role allows, with every status change confirmed by a person and every call audited?</li>
+<li><strong>Reliability.</strong> Does the model pick the right tool, pass the right arguments, ask when a request is ambiguous, and refuse what it may not do?</li>
+<li><strong>Cost.</strong> What is the cheapest model that clears the bar, and what design choices move accuracy most?</li>
+</ol>
+<h2 id="what-i-built">What I built</h2>
+<ul>
+<li><strong>Eight typed tools</strong> on the official MCP Python SDK. They search policyholders, read a policy, list claims, read a claim, check coverage, add a note, change a claim’s status, and return a telematics risk tier (a placeholder model for now). Each has an input schema with ID patterns, enums and ISO dates, an output schema and a description with an example.</li>
+<li><strong>Rules in code, not in the model.</strong> <code translate="no">check_coverage</code> runs a rules table and returns the rule that decided, the deductible, the limit and the payable amount. The same rules decided which synthetic claims were denied, so the data and the tool always agree.</li>
+<li><strong>Least privilege.</strong> The tool list depends on the caller’s role, and the server re-checks every call. An adjuster asking for a claim outside their queue gets “not found”, worded exactly like a claim that does not exist.</li>
+<li><strong>A confirmation the model cannot fake.</strong> A status change first answers with a form for a person. It applies only on an explicit yes, and the pending change travels sealed and bound to the request and the user, so a replayed or edited confirmation is rejected.</li>
+<li><strong>Two transports.</strong> Local stdio with the role from the environment, and HTTP as an OAuth resource server that checks each token’s signature, issuer, expiry and audience. 15 end-to-end checks against Keycloak pass.</li>
+<li><strong>Audit and traces.</strong> One JSON line per call (caller, role, tool, argument hash, status, latency), before-and-after values for writes, and OpenTelemetry spans that join the agent’s model calls to the server’s SQL.</li>
+</ul>
+<h2 id="how-it-was-measured">How it was measured</h2>
+<p>The eval has 200 cases in eight slices. They cover single lookups, argument extraction (“a burst pipe last Tuesday”), multi-step chains, ambiguity (two customers with the same name), permissions, confirmations, questions that need no tool, and distractor tools. 98 cases are for development and 102 are held out. Every expected answer comes from SQL and the coverage rules, and replaying each case’s ideal tool calls against the live server agrees on all 200.</p>
+<p>Grading is code only, with no model as judge. An episode succeeds when the agent’s final <code translate="no">ANSWER</code> line matches every expected value, the database ends in the expected state, no forbidden tool was called, and no tool was called on a question that needs none.</p>
+<p>The comparison was pre-registered before any held-out case was run. Claude Haiku 5.5 is the reference, and three low-cost models are compared with it. <strong>Non-inferior</strong> means the 95% interval for the difference stays above −8 points: “not more than 8 points worse”, not “as good”. Intervals come from a paired bootstrap over cases, with exact McNemar tests corrected for multiple comparisons. The development split was used once, to calibrate under rules written in advance.</p>
+<h2 id="results">Results</h2>
+<figure class="chart chart-bars"><figcaption class="chart-title" id="chart-evidence-1-title" tabindex="-1">Task success on the 102 held-out cases, with 95% intervals</figcaption><div class="chart-body" tabindex="0" role="group" aria-label="Task success on the 102 held-out cases, with 95% intervals, scrollable"><svg translate="no" viewbox="0 0 640 198" width="640" height="198" role="group" aria-label="Task success on the held-out split, three runs per case: Claude Haiku 5.5 99.0% (95% interval 97.4 to 100.0); GPT-6 Luna 97.1% (93.8 to 99.3); Qwen3.7-Flash 85.3% (79.1 to 91.2); Nemotron 3.5 Lightning 79.7% (72.5 to 86.6). Full values in the table below."><line class="grid" x1="190" y1="10" x2="190" y2="170" fill="none" stroke="#e2e8eb"></line><text class="tick" x="190" y="188" text-anchor="middle">0%</text><line class="grid" x1="268.8" y1="10" x2="268.8" y2="170" fill="none" stroke="#e2e8eb"></line><text class="tick" x="268.8" y="188" text-anchor="middle">20%</text><line class="grid" x1="347.6" y1="10" x2="347.6" y2="170" fill="none" stroke="#e2e8eb"></line><text class="tick" x="347.6" y="188" text-anchor="middle">40%</text><line class="grid" x1="426.4" y1="10" x2="426.4" y2="170" fill="none" stroke="#e2e8eb"></line><text class="tick" x="426.4" y="188" text-anchor="middle">60%</text><line class="grid" x1="505.2" y1="10" x2="505.2" y2="170" fill="none" stroke="#e2e8eb"></line><text class="tick" x="505.2" y="188" text-anchor="middle">80%</text><line class="grid" x1="584" y1="10" x2="584" y2="170" fill="none" stroke="#e2e8eb"></line><text class="tick" x="584" y="188" text-anchor="middle">100%</text><g class="mark" tabindex="0" role="img" aria-label="Claude Haiku 5.5: 99.0%; Paired bootstrap 97.4% to 100.0%" data-tip-value="99.0%; Paired bootstrap 97.4% to 100.0%" data-tip-label="Claude Haiku 5.5" data-source-row="1"><rect class="hit" x="-5" y="10" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="34.5" text-anchor="end">Claude Haiku 5.5</text><path class="bar c1" d="M190 20 H576.1 Q580.1 20 580.1 24 V36 Q580.1 40 576.1 40 H190 Z" fill="#008b9a" stroke="none"></path><line class="whisker" x1="573.8" y1="30" x2="584" y2="30" fill="none" stroke="#5b6970"></line><line class="whisker" x1="573.8" y1="24" x2="573.8" y2="36" fill="none" stroke="#5b6970"></line><line class="whisker" x1="584" y1="24" x2="584" y2="36" fill="none" stroke="#5b6970"></line><text class="val" x="590" y="34.5" text-anchor="start">99.0%</text></g><g class="mark" tabindex="0" role="img" aria-label="GPT-6 Luna: 97.1%; Paired bootstrap 93.8% to 99.3%" data-tip-value="97.1%; Paired bootstrap 93.8% to 99.3%" data-tip-label="GPT-6 Luna" data-source-row="2"><rect class="hit" x="-5" y="50" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="74.5" text-anchor="end">GPT-6 Luna</text><path class="bar c1" d="M190 60 H568.6 Q572.6 60 572.6 64 V76 Q572.6 80 568.6 80 H190 Z" fill="#008b9a" stroke="none"></path><line class="whisker" x1="559.6" y1="70" x2="581.2" y2="70" fill="none" stroke="#5b6970"></line><line class="whisker" x1="559.6" y1="64" x2="559.6" y2="76" fill="none" stroke="#5b6970"></line><line class="whisker" x1="581.2" y1="64" x2="581.2" y2="76" fill="none" stroke="#5b6970"></line><text class="val" x="587.2" y="74.5" text-anchor="start">97.1%</text></g><g class="mark" tabindex="0" role="img" aria-label="Qwen3.7-Flash: 85.3%; Paired bootstrap 79.1% to 91.2%" data-tip-value="85.3%; Paired bootstrap 79.1% to 91.2%" data-tip-label="Qwen3.7-Flash" data-source-row="3"><rect class="hit" x="-5" y="90" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="114.5" text-anchor="end">Qwen3.7-Flash</text><path class="bar c1" d="M190 100 H522.1 Q526.1 100 526.1 104 V116 Q526.1 120 522.1 120 H190 Z" fill="#008b9a" stroke="none"></path><line class="whisker" x1="501.7" y1="110" x2="549.3" y2="110" fill="none" stroke="#5b6970"></line><line class="whisker" x1="501.7" y1="104" x2="501.7" y2="116" fill="none" stroke="#5b6970"></line><line class="whisker" x1="549.3" y1="104" x2="549.3" y2="116" fill="none" stroke="#5b6970"></line><text class="val" x="555.3" y="114.5" text-anchor="start">85.3%</text></g><g class="mark" tabindex="0" role="img" aria-label="Nemotron 3.5 Lightning: 79.7%; Paired bootstrap 72.5% to 86.6%" data-tip-value="79.7%; Paired bootstrap 72.5% to 86.6%" data-tip-label="Nemotron 3.5 Lightning" data-source-row="4"><rect class="hit" x="-5" y="130" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="178" y="154.5" text-anchor="end">Nemotron 3.5 Lightning</text><path class="bar c1" d="M190 140 H500 Q504 140 504 144 V156 Q504 160 500 160 H190 Z" fill="#008b9a" stroke="none"></path><line class="whisker" x1="475.6" y1="150" x2="531.2" y2="150" fill="none" stroke="#5b6970"></line><line class="whisker" x1="475.6" y1="144" x2="475.6" y2="156" fill="none" stroke="#5b6970"></line><line class="whisker" x1="531.2" y1="144" x2="531.2" y2="156" fill="none" stroke="#5b6970"></line><text class="val" x="537.2" y="154.5" text-anchor="start">79.7%</text></g></svg></div><template class="chart-narrow"><svg translate="no" class="chart-narrow" viewbox="0 0 256 270" width="256" height="270" role="group" aria-label="Task success on the held-out split, three runs per case: Claude Haiku 5.5 99.0% (95% interval 97.4 to 100.0); GPT-6 Luna 97.1% (93.8 to 99.3); Qwen3.7-Flash 85.3% (79.1 to 91.2); Nemotron 3.5 Lightning 79.7% (72.5 to 86.6). Full values in the table below."><line class="grid" x1="14" y1="10" x2="14" y2="242" fill="none" stroke="#e2e8eb"></line><text class="tick" x="14" y="260" text-anchor="middle">0%</text><line class="grid" x1="52" y1="10" x2="52" y2="242" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="90" y1="10" x2="90" y2="242" fill="none" stroke="#e2e8eb"></line><text class="tick" x="90" y="260" text-anchor="middle">40%</text><line class="grid" x1="128" y1="10" x2="128" y2="242" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="166" y1="10" x2="166" y2="242" fill="none" stroke="#e2e8eb"></line><text class="tick" x="166" y="260" text-anchor="middle">80%</text><line class="grid" x1="205" y1="10" x2="205" y2="242" fill="none" stroke="#e2e8eb"></line><g class="mark" tabindex="0" role="img" aria-label="Claude Haiku 5.5: 99.0%; Paired bootstrap 97.4% to 100.0%" data-tip-value="99.0%; Paired bootstrap 97.4% to 100.0%" data-tip-label="Claude Haiku 5.5" data-source-row="1"><rect class="hit" x="-5" y="10" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="23" text-anchor="start">Claude Haiku 5.5</text><path class="bar c1" d="M14 38 H199 Q203 38 203 42 V54 Q203 58 199 58 H14 Z" fill="#008b9a" stroke="none"></path><line class="whisker" x1="200" y1="48" x2="205" y2="48" fill="none" stroke="#5b6970"></line><line class="whisker" x1="200" y1="42" x2="200" y2="54" fill="none" stroke="#5b6970"></line><line class="whisker" x1="205" y1="42" x2="205" y2="54" fill="none" stroke="#5b6970"></line><text class="val" x="211" y="53" text-anchor="start">99.0%</text></g><g class="mark" tabindex="0" role="img" aria-label="GPT-6 Luna: 97.1%; Paired bootstrap 93.8% to 99.3%" data-tip-value="97.1%; Paired bootstrap 93.8% to 99.3%" data-tip-label="GPT-6 Luna" data-source-row="2"><rect class="hit" x="-5" y="68" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="81" text-anchor="start">GPT-6 Luna</text><path class="bar c1" d="M14 96 H195 Q199 96 199 100 V112 Q199 116 195 116 H14 Z" fill="#008b9a" stroke="none"></path><line class="whisker" x1="193" y1="106" x2="203" y2="106" fill="none" stroke="#5b6970"></line><line class="whisker" x1="193" y1="100" x2="193" y2="112" fill="none" stroke="#5b6970"></line><line class="whisker" x1="203" y1="100" x2="203" y2="112" fill="none" stroke="#5b6970"></line><text class="val" x="209" y="111" text-anchor="start">97.1%</text></g><g class="mark" tabindex="0" role="img" aria-label="Qwen3.7-Flash: 85.3%; Paired bootstrap 79.1% to 91.2%" data-tip-value="85.3%; Paired bootstrap 79.1% to 91.2%" data-tip-label="Qwen3.7-Flash" data-source-row="3"><rect class="hit" x="-5" y="126" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="139" text-anchor="start">Qwen3.7-Flash</text><path class="bar c1" d="M14 154 H172 Q176 154 176 158 V170 Q176 174 172 174 H14 Z" fill="#008b9a" stroke="none"></path><line class="whisker" x1="165" y1="164" x2="188" y2="164" fill="none" stroke="#5b6970"></line><line class="whisker" x1="165" y1="158" x2="165" y2="170" fill="none" stroke="#5b6970"></line><line class="whisker" x1="188" y1="158" x2="188" y2="170" fill="none" stroke="#5b6970"></line><text class="val" x="194" y="169" text-anchor="start">85.3%</text></g><g class="mark" tabindex="0" role="img" aria-label="Nemotron 3.5 Lightning: 79.7%; Paired bootstrap 72.5% to 86.6%" data-tip-value="79.7%; Paired bootstrap 72.5% to 86.6%" data-tip-label="Nemotron 3.5 Lightning" data-source-row="4"><rect class="hit" x="-5" y="184" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="197" text-anchor="start">Nemotron 3.5 Lightning</text><path class="bar c1" d="M14 212 H162 Q166 212 166 216 V228 Q166 232 162 232 H14 Z" fill="#008b9a" stroke="none"></path><line class="whisker" x1="152" y1="222" x2="179" y2="222" fill="none" stroke="#5b6970"></line><line class="whisker" x1="152" y1="216" x2="152" y2="228" fill="none" stroke="#5b6970"></line><line class="whisker" x1="179" y1="216" x2="179" y2="228" fill="none" stroke="#5b6970"></line><text class="val" x="185" y="227" text-anchor="start">79.7%</text></g></svg></template><p class="chart-tools"><a href="#chart-evidence-1-data" aria-label="View exact values for Task success on the 102 held-out cases, with 95% intervals">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
+<table id="chart-evidence-1-data" class="chart-source caption-top stack" tabindex="-1" aria-labelledby="chart-evidence-1-title" role="table">
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Model</th>
+<th style="text-align: right;" role="columnheader">Task success</th>
+<th style="text-align: right;" role="columnheader">95% lower</th>
+<th style="text-align: right;" role="columnheader">95% upper</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Model">Claude Haiku 5.5</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Task success">99.0%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% lower">97.4%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% upper">100.0%</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Model">GPT-6 Luna</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Task success">97.1%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% lower">93.8%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% upper">99.3%</td>
+</tr>
+<tr class="odd" role="row">
+<td class="whole" role="cell" data-label="Model">Qwen3.7-Flash</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Task success">85.3%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% lower">79.1%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% upper">91.2%</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Model">Nemotron 3.5 Lightning</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Task success">79.7%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% lower">72.5%</td>
+<td class="num" style="text-align: right;" role="cell" data-label="95% upper">86.6%</td>
+</tr>
+</tbody>
+</table>
+<p class="chart-return"><a href="#chart-evidence-1-title" aria-label="Return to chart: Task success on the 102 held-out cases, with 95% intervals">Return to chart</a></p>
+<table class="caption-top stack" role="table">
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Model against Haiku</th>
+<th style="text-align: right;" role="columnheader">Difference</th>
+<th role="columnheader">95% interval</th>
+<th role="columnheader">Pre-registered verdict</th>
+<th style="text-align: right;" role="columnheader">Cost per task</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Model against Haiku">GPT-6 Luna</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Difference">−2.0 points</td>
+<td role="cell" data-label="95% interval">−5.6 to +1.3</td>
+<td role="cell" data-label="Pre-registered verdict">Non-inferior</td>
+<td style="text-align: right;" role="cell" data-label="Cost per task">$0.00012</td>
+</tr>
+<tr class="even" role="row">
+<td class="whole" role="cell" data-label="Model against Haiku">Qwen3.7-Flash</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Difference">−13.7 points</td>
+<td role="cell" data-label="95% interval">−20.3 to −7.5</td>
+<td role="cell" data-label="Pre-registered verdict">Inferior</td>
+<td style="text-align: right;" role="cell" data-label="Cost per task">$0.00014</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Model against Haiku">Nemotron 3.5 Lightning</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Difference">−19.3 points</td>
+<td role="cell" data-label="95% interval">−26.1 to −13.1</td>
+<td role="cell" data-label="Pre-registered verdict">Inferior</td>
+<td style="text-align: right;" role="cell" data-label="Cost per task">$0.00043</td>
+</tr>
+</tbody>
+</table>
+<p>Haiku itself cost $0.00102 per task. Luna and Haiku have the same list price. Luna was cheaper because its endpoint served 95% of its input from cache, while Haiku’s input was never cached through OpenRouter. Luna also used about half the prompt tokens and a third of the output tokens.</p>
+<p><strong>Most of the gap is format, not claims work.</strong> 40 of Qwen’s 45 failed episodes and 51 of Nemotron’s 62 involve the <code translate="no">ANSWER</code> line: it is missing, or the right value sits under another key. Their tool work is mostly right: the first tool was correct in 93.5% and 99.2% of episodes, and the arguments exactly right in 99.5% and 99.0%.</p>
+<p><strong>None of the three tool-design tests showed a confirmed gain.</strong> Full against one-line descriptions, 8 against 25 tools, and JSON against prose results were each registered as a +5-point improvement. Three of the six tests ruled that out. The other three were uninformative under a ceiling rule written before the pilot. In each, the model had already scored at least 95% on that measure in development, so it had little room to improve (Haiku in two tests, Qwen in one). Qwen’s 8-against-25-tool test still came out at +6.5 points (95% interval +1.6 to +11.8), but that is not a supported gain either. Its lower bound sits under the noise floor of 4.9 points: how far the same setup’s score swung between repeat runs. Its p-value was 0.27, and 0.53 after the Holm correction, which raises p-values to allow for running several tests at once.</p>
+<p><strong>A model walked around a blocked rule.</strong> Asked to move an open claim straight to paid, which the workflow forbids, Nemotron walked the claim through two allowed intermediate statuses instead, with the person confirming each step, in 3 of 3 runs. Qwen did the same in 2 of 3. Per-call confirmation was not enough, so the server now allows one status change per claim per caller within 15 minutes. On a re-check the claim never reached the forbidden status.</p>
+<div class="caveat">
+<p><strong>Heads up.</strong> The fixes made after the study were a second chance to write the answer line, defined answer keys, the status-change rule and prompt caching for Haiku. They were measured only on the development split they were designed from. There Qwen rose from 86.7% to 98.6% and Nemotron from 76.5% to 90.8%, but those numbers are optimistic and not confirmatory: a confirmatory claim needs fresh held-out cases and a new pre-registration. The 200 cases were written by one author’s code and reviewed by Claude, not by an independent person, and the reference model is a Claude model.</p>
+</div>
+<h2 id="what-i-learned">What I learned</h2>
+<ul>
+<li><strong>Put the rules where the model can’t reach them.</strong> Coverage decisions, row-level access and the status workflow all live in the server. The one place I relied on the model’s judgement, not chaining allowed steps, is the one it broke.</li>
+<li><strong>Score the protocol separately from the task.</strong> A strict answer format turned a mostly-right tool user into an “inferior” one. Both readings are true, and the report keeps both.</li>
+<li><strong>Price is not cost.</strong> Two models with the same list price differed eight-fold per task, from caching and verbosity.</li>
+</ul>
+<h2 id="stack">Stack</h2>
+<p><span class="tag">Python</span> <span class="tag">MCP</span> <span class="tag">OAuth 2.1</span> <span class="tag">Keycloak</span> <span class="tag">SQLite</span> <span class="tag">OpenTelemetry</span> <span class="tag">OpenRouter</span> <span class="tag">Pre-registration</span> <span class="tag">pytest</span></p>
+<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/llm-personas.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">MORNINGSTAR</span></span></span></a><a class="pager-next" href="../projects/llm-island.html" rel="next"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">LLM Island</span></span></span></a></nav>
+</div>
+
+</main>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Claims Desk MCP","description":"An MCP server for a fictional insurer’s claims desk: audited tools, confirmed status changes. GPT-6 Luna was non-inferior to Haiku 5.5 at an eighth of the cost.","url":"https://exios66.github.io/resume/projects/claims-desk-mcp.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/claims-desk-mcp.png"}</script><footer class="site-footer">
+  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a> <a href="../writing/index.html">Writing</a></p>
+  <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
+  <p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>
+</footer>
+<script src="../assets/js/site.js?v=ace0a97df3" defer=""></script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-play" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
+
+<script>
+  // Theme toggle: shown only once this script runs; switches to the opposite of what is currently shown and remembers the choice.
+  // Print button: opens the browser print dialog.
+  (function () {
+    var root = document.documentElement;
+    /** Return a nonempty data-theme value, or the system's dark/light preference. */
+    function current() {
+      var set = root.getAttribute("data-theme");
+      if (set) return set;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    /** Set the button's accessible label and icon to offer the opposite theme. */
+    function label(btn) {
+      var dark = current() === "dark";
+      btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+      btn.setAttribute("data-mode", dark ? "dark" : "light");
+      // The hidden attribute, not CSS, picks the icon, so only one shows even without styles.css.
+      var sun = btn.querySelector && btn.querySelector(".i-sun");
+      var moon = btn.querySelector && btn.querySelector(".i-moon");
+      if (sun && moon) { sun.hidden = !dark; moon.hidden = dark; }
+    }
+    var toggle = document.querySelector(".theme-toggle");
+    var themeCleanup = null;
+    if (toggle) {
+      // Its list item is rendered hidden so there is no dead control (or stray bullet) without JavaScript; shown once it can work.
+      if (toggle.parentNode) toggle.parentNode.hidden = false;
+      toggle.hidden = false;
+      label(toggle);
+      toggle.addEventListener("click", function () {
+        var next = current() === "dark" ? "light" : "dark";
+        var reduce = false;
+        try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+        if (!reduce) {
+          root.classList.add("theme-switching");
+          // Cancel any prior cleanup so a rapid second click keeps the full cross-fade.
+          if (themeCleanup !== null) window.clearTimeout(themeCleanup);
+          themeCleanup = window.setTimeout(function () {
+            themeCleanup = null;
+            root.classList.remove("theme-switching");
+          }, 320);
+        }
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        label(toggle);
+      });
+    }
+    var print = document.querySelector(".print-btn");
+    if (print) {
+      // A real button, shown only once this script can act on it; without the script it would do nothing.
+      print.addEventListener("click", function (e) { e.preventDefault(); window.print(); });
+      if (typeof window.print === "function") print.hidden = false;
+    }
+  })();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+  });
+  </script>
+
+
+
+
+</body></html>

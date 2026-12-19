@@ -22,7 +22,7 @@ image-alt: "Wave Laboratory project motif"
 
 ## Summary
 
-Wave Laboratory is a browser-based ocean-wave and ship-motion sandbox: it builds a sea state from oceanographic spectra, synthesises the surface with FFTs, floats 6-degree-of-freedom ships in it and records the results with virtual instruments. It is a personal project under the MIT license, version 0.1.0. It needs Node 22 or later to build and a browser with WebGL 2 to run. The conventions in `docs/PHYSICS.md` are the single source of truth for both the CPU physics and the GPU renderer; the document states that if code and file disagree, that is a bug.
+Wave Laboratory is a browser-based ocean-wave and ship-motion sandbox: it builds a sea state from oceanographic spectra, synthesises the surface with FFTs, floats 6-degree-of-freedom ships in it and records the results with virtual instruments. It is a personal project under the MIT license; its newest release is 0.3.0 (the package manifest still reads 0.1.0). It needs Node 22 or later to build and a browser with WebGL 2 to run. The conventions in `docs/PHYSICS.md` are the single source of truth for both the CPU physics and the GPU renderer; the document states that if code and file disagree, that is a bug.
 
 This is a simulation tool. It has been checked against analytic and textbook results, listed below, and not against measurements from a wave tank or sea trial.
 
@@ -76,7 +76,7 @@ The main thread runs the React UI, a Zustand store and the renderer. A Web Worke
 
 Only `src/render` imports Three.js. The renderer is the sole GPU dependency and is isolated behind `render/api.ts`.
 
-Performance budget at default settings: one CPU ocean snapshot (three cascades, six 128 by 128 FFTs each) takes about 15 ms in the worker at 20 Hz, and a vessel step takes under 1 ms per vessel at 120 Hz. The GPU FFT (four cascades at 256 by 256) takes a few milliseconds.
+Performance budget at default settings: one CPU ocean snapshot (three cascades, six 128 by 128 FFTs each) takes about 15 ms in the worker at 20 Hz. A vessel step takes under 1 ms per vessel at 120 Hz. The GPU FFT (four cascades at 256 by 256) takes a few milliseconds.
 
 ### The GPU and CPU cross-check
 
@@ -113,7 +113,7 @@ The longer statistical checks live in `*.validation.ts` files and run with `pnpm
 | `vessel/mooring.validation.ts` | A trawler in a 15 m/s wind settles at a chain pull of 3.9 kN against a 3.8 kN wind load; a cargo ship stays within its watch circle in a 2 m swell; the anchor drags in a 45 m/s gale |
 | `vessel/vessel.perf.validation.ts` | Performance check |
 
-The physics note also records that the simulated roll period of a flooded barge matches the closed-form value within 1 per cent, and that the elastic catenary was compared with a direct numerical integration of the governing equations for three stiffnesses.
+The physics note also records that the simulated roll period of a flooded barge matches the closed-form value within 1 per cent. It also records that the elastic catenary was compared with a direct numerical integration of the governing equations for three stiffnesses.
 
 ### Test counts
 
@@ -162,13 +162,13 @@ pnpm check          # format, lint, typecheck, unit tests and build
 
 Experiments are deterministic: the same saved file produces the same sea, because amplitudes are seeded per cell with a counter-based hash and the physics advances in exact fixed steps. Tools are pinned in `package.json` and `pnpm-lock.yaml`: for example Three.js ~0.186.1, Playwright 1.56.1 and TypeScript 5.9.3. The package manager is pnpm 10.28.0.
 
-The live demo is the production build committed to `docs/` on `main` by `pnpm deploy:pages` and served by GitHub Pages from a branch. There are no GitHub Actions workflows. The build uses relative asset paths, so it runs from any static host.
+The live demo is the production build committed to `docs/` on `main` by `pnpm deploy:pages` and served by GitHub Pages from a branch. There is no deploy workflow; GitHub Actions runs a Check workflow (format, lint, type check, unit tests and build) and a pull-request description check. The build uses relative asset paths, so it runs from any static host.
 
 ## Engineering quality
 
 - **Types and lint.** Strict TypeScript, ESLint with jsx-a11y and Prettier.
 - **Accessibility.** Axe-core runs with WCAG 2.0, 2.1 and 2.2 A and AA tags on the desktop app, in both themes and with a dialog open, and on phone viewports. The 3D view is keyboard operable, and everything it shows is also available as text. Colour tokens meet AA contrast in both themes.
-- **Phones.** Below 900 px the scene, inspector and dock share one cell; the browser tests check no horizontal overflow, touch editing and the More menu on a Pixel 7 and an iPhone 14 in both orientations. Touch targets are at least 44 px on touch devices, with one exemption: the camera and overlay controls drawn on top of the 3D view stay shorter (32 px in the stylesheet) so they do not cover the sea. Range sliders are 36 px.
+- **Phones.** Below 900 px the scene, inspector and dock share one cell; the browser tests check no horizontal overflow, touch editing and the More menu on a Pixel 7 and an iPhone 14 in both orientations. Touch targets are at least 44 px on touch devices, with one exemption. The camera and overlay controls drawn on top of the 3D view stay shorter (32 px in the stylesheet) so they do not cover the sea. Range sliders are 36 px.
 - **Contracts.** Plain TypeScript interfaces separate vessels, renderer and simulation.
 - **Robustness.** A lost WebGL context is rebuilt, and phones and software renderers use a coarser mesh.
 

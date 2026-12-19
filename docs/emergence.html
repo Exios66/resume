@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="Log in to Jack J. Burleson’s interactive terminal, a tribute to Hermes and the Owlcot journal.">
+
+<title>Owlcot Terminal — Jack J. Burleson</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+
+
+<link href="./assets/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<link href="site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css" rel="stylesheet" append-hash="true" data-mode="light">
+<meta name="theme-color" content="#0e6f7a">
+<meta name="author" content="Jack J. Burleson">
+
+<meta name="clarity-project" content="">
+<link rel="preload" href="./assets/fonts/newsreader-core.woff2" as="font" type="font/woff2" crossorigin="">
+
+<link rel="preload" href="./assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin="">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image-width" content="1200">
+<meta name="twitter:image-height" content="630">
+<script>
+  // Apply the saved theme before first paint so there is no light/dark flash.
+  try {
+    var t = localStorage.getItem("theme");
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+  // Motion styles apply only when the visitor has not asked for reduced motion.
+  // page-pending hides .page until site.js runs the once-per-navigation enter
+  // (skipped for hash deep-links so the target is never blank).
+  try {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("js-motion");
+      // Arriving from another page of this site, a view transition (styles.css) does the enter instead.
+      var from = window.CSSViewTransitionRule && window.navigation && navigation.activation && navigation.activation.from;
+      if (!location.hash && !from) document.documentElement.classList.add("page-pending");
+    }
+  } catch (e) {}
+</script>
+<noscript>
+  <style>
+    html.page-pending .page { opacity: 1 !important; transform: none !important; }
+    .site-header { background: var(--paper) !important; }
+  </style>
+</noscript>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Jack J. Burleson",
+  "url": "https://exios66.github.io/resume/",
+  "jobTitle": "Machine Learning, Data Science, and AI Engineering & Safety",
+  "email": "mailto:jackjburleson@proton.me",
+  "address": { "@type": "PostalAddress", "addressLocality": "Madison", "addressRegion": "WI", "addressCountry": "US" },
+  "alumniOf": [
+    { "@type": "CollegeOrUniversity", "name": "University of Wisconsin–Madison" },
+    { "@type": "CollegeOrUniversity", "name": "University of Wisconsin–Parkside" }
+  ],
+  "knowsAbout": ["Machine learning", "Natural language processing", "LLM evaluation", "Computer vision", "Behavioral data science"],
+  "sameAs": [
+    "https://www.linkedin.com/in/jackjburleson",
+    "https://github.com/Exios66"
+  ]
+}
+</script>
+
+
+<link rel="stylesheet" href="styles.css?v=08544b594e">
+<link rel="stylesheet" href="assets/emergence/scope.css?v=970d7d8e9d">
+<meta property="og:title" content="Owlcot Terminal — Jack J. Burleson">
+<meta property="og:description" content="Log in to Jack J. Burleson’s interactive terminal, a tribute to Hermes and the Owlcot journal.">
+<meta property="og:image" content="https://exios66.github.io/resume/assets/og-image.png">
+<meta property="og:site_name" content="Jack J. Burleson">
+<meta property="og:image:alt" content="Jack J. Burleson — Machine Learning · Data Science · AI Engineering &amp; Safety">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:title" content="Owlcot Terminal — Jack J. Burleson">
+<meta name="twitter:description" content="Log in to Jack J. Burleson’s interactive terminal, a tribute to Hermes and the Owlcot journal.">
+<meta name="twitter:image" content="https://exios66.github.io/resume/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://exios66.github.io/resume/emergence.html">
+<meta property="og:url" content="https://exios66.github.io/resume/emergence.html">
+<meta property="og:type" content="website">
+</head>
+
+<body>
+
+<a class="skip-link" href="#main">Skip to main content</a>
+
+
+
+
+<header class="site-header">
+  <nav class="site-nav" aria-label="Main">
+    <a class="site-title" href="index.html"><span translate="no">Jack J. Burleson</span></a>
+    <ul class="nav-list">
+      <li><a class="nav-link" href="index.html">Home</a></li>
+      <li><a class="nav-link" href="about.html">About</a></li>
+      <li><a class="nav-link" href="projects/index.html">Projects</a></li>
+      <li><a class="nav-link" href="research.html">Research</a></li>
+      <li><a class="nav-link" href="resume.html">Résumé</a></li>
+      <li><a class="nav-link" href="search.html" data-search-shortcut="/">Search <kbd translate="no" class="key-hint" aria-hidden="true" hidden="">/</kbd></a></li>
+      <li hidden=""><button type="button" class="theme-toggle" aria-label="Switch theme"><span class="i-sun" hidden=""><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-sun"></use></svg></span><span class="i-moon"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg></span></button></li>
+    </ul>
+  </nav>
+</header>
+<main id="main"><header id="title-block-header" class="quarto-title-block"></header>
+<div class="page home observatory">
+<div class="scope">
+  <div class="scope-bar"><span class="host">morningstar@unlimited</span><span>~/</span><a href="index.html">Exit ↗</a></div>
+  <div class="scope-screen">
+    <canvas aria-hidden="true"></canvas>
+    <div class="scope-copy">
+      <div class="boot"><span class="owl" aria-hidden="true">  ,_,<br> (O,O)<br> (   )<br>-"---"-</span><div><span>[ OK ]</span> <a href="https://exios66.github.io/owlcot/">Owlcot</a> · Hermes<br><span>[ OK ]</span> Terminal ready</div></div>
+      <h1>Owlcot</h1>
+      <div class="console" hidden="">
+      <form>
+        <label for="command">morningstar@unlimited<span>:~$</span></label>
+        <input id="command" placeholder="login" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" aria-label="Terminal command">
+        <button aria-label="Run command">↵</button>
+      </form>
+      <output role="status">Type help for a hint.</output>
+      <div class="commands">
+        <button type="button" class="login" data-run="login" aria-describedby="tip-login">Log in →</button>
+        <button type="button" data-run="help" aria-describedby="tip-help">help</button>
+      </div>
+      <div class="hints">
+        <span id="tip-login" role="tooltip">Start a local session. No password needed.</span>
+        <span id="tip-help" role="tooltip">Show available commands.</span>
+      </div>
+      </div>
+      <noscript>Enable JavaScript to start the terminal.</noscript>
+    </div>
+    <div class="field-controls" hidden="">
+      <div class="flight"><button type="button" class="scope-exit">← Log out</button>
+        <button type="button" class="museum-entry">Museum</button>
+        <button type="button" class="motion">Pause motion</button></div>
+      <div class="field-nav">
+        <button type="button" aria-label="Previous system">←</button>
+        <div aria-live="polite"><span></span><strong></strong></div>
+        <button type="button" aria-label="Next system">→</button>
+      </div>
+      <label>Rotate <input type="range" min="-180" max="180" value="0" aria-label="Rotate trajectory"></label>
+      <small>Each axis is scaled separately.</small>
+      <a>Explore this study ↓</a>
+    </div>
+  </div>
+</div>
+<dialog class="rotunda" aria-label="Museum of Emergence">
+  <canvas aria-label="First-person view of a six-bay Roman rotunda. Drag to turn or use the arrow buttons." role="img"></canvas>
+  <div class="gallery-top">
+    <button class="leave">← Sky</button>
+    <span class="museum-name">Museum of Emergence</span>
+    <select class="quality" aria-label="Render quality" title="Auto adjusts detail while moving. UHD favors detail over frame rate.">
+      <option value="auto">Auto</option>
+      <option value="uhd">UHD</option>
+    </select>
+    <button class="sound" aria-pressed="false" title="Ambient sound, generated in the browser">Sound</button>
+    <button class="aquarium">Aquarium</button>
+    <button class="garden">Garden</button>
+    <button class="plan" aria-pressed="false">Map</button>
+    <button class="walk" aria-pressed="false">Free walk</button>
+    <button class="pause-reef" hidden="">Pause</button>
+  </div>
+  <div class="gallery-base">
+    <div class="placard" aria-live="polite">
+      <span class="ordinal"></span> <span class="collection"></span>
+      <strong></strong>
+      <div class="caption"></div>
+    </div>
+    <div class="gallery-nav">
+      <button aria-label="Previous exhibit">←</button>
+      <button data-walk="left" aria-label="Turn left">↶</button>
+      <button data-walk="up" aria-label="Walk forward">↑</button>
+      <button data-walk="down" aria-label="Walk backward">↓</button>
+      <button data-walk="right" aria-label="Turn right">↷</button>
+      <button class="approach">Step closer ↑</button>
+      <button class="enter-room">Enter room</button>
+      <a hidden="">Case study ↗</a>
+      <button class="observe" hidden="">Open study</button>
+      <button class="species" hidden="" aria-label="Identify the next species">Identify</button>
+      <button aria-label="Next exhibit">→</button>
+    </div>
+  </div>
+</dialog>
+<script defer="" src="assets/emergence/scope.js?v=86f13b213b"></script>
+<template id="studies">
+<section class="emergence" aria-labelledby="emergence-heading">
+  <h2 id="emergence-heading">Studies in Emergence</h2>
+  <p class="emergence-lede">Three small systems of equations whose simple rules produce intricate motion. Scroll to draw them, or take the time control.</p>
+  <div class="emergence-studies" role="group" aria-label="Choose a study" hidden="">
+    <button type="button" aria-pressed="false">Between bursts</button>
+    <button type="button" aria-pressed="true">The Eternal Return</button>
+    <button type="button" aria-pressed="false">A fold in time</button>
+  </div>
+  <div class="emergence-body">
+    <div class="emergence-text">
+      <p class="emergence-series">Fig. II · Lorenz</p>
+      <h3 class="emergence-title">The Eternal Return</h3>
+      <p class="emergence-intro">If every moment of your life returned exactly as it was, again and again, would you welcome it?</p>
+      <p class="emergence-credit">After Friedrich Nietzsche, <cite>The Gay Science</cite>, §341</p>
+      <details class="emergence-method">
+        <summary>Equations and method</summary>
+        <math display="block"><mtable columnalign="right center left"><mtr><mtd><mover><mi>x</mi><mo>˙</mo></mover></mtd><mtd><mo>=</mo></mtd><mtd><mtext>10(y − x)</mtext></mtd></mtr><mtr><mtd><mover><mi>y</mi><mo>˙</mo></mover></mtd><mtd><mo>=</mo></mtd><mtd><mtext>x(28 − z) − y</mtext></mtd></mtr><mtr><mtd><mover><mi>z</mi><mo>˙</mo></mover></mtd><mtd><mo>=</mo></mtd><mtd><mtext>xy − 8z/3</mtext></mtd></mtr></mtable></math>
+        <p>Start at (1, 1, 1) and (1.000001, 1, 1). The portrait plots x against z; the strip compares x over time. Nietzsche imagines exact repetition; here, late turns depend on numerical precision. Fourth-order Runge–Kutta, step 0.005; time is in model units.</p>
+      </details>
+    </div>
+    <figure class="emergence-figure">
+      <picture class="emergence-still">
+        <source media="screen and (prefers-color-scheme: dark)" srcset="assets/emergence/eternal-return-dark.svg">
+        <img src="assets/emergence/eternal-return-light.svg" width="640" height="405" loading="lazy" decoding="async" alt="The Eternal Return, complete: two Lorenz paths that start a millionth of a unit apart trace the same two-lobed shape, while the time strip below shows them falling out of step.">
+      </picture>
+      <canvas width="1920" height="1215" role="img" aria-label="The Eternal Return" hidden=""></canvas>
+      <div class="emergence-controls" hidden="">
+        <label>Time <input id="emergence-time" type="range" min="1" max="100" value="100"> <output id="emergence-time-value" for="emergence-time"></output></label>
+        <label hidden="">Tilt <input id="emergence-tilt" type="range" min="0" max="90" value="54"> <output id="emergence-tilt-value" for="emergence-tilt"></output></label>
+        <button type="button" class="emergence-follow">Pause scroll drawing</button>
+      </div>
+      <figcaption>Two paths begin a millionth of a unit apart. They return to familiar places, but the traces below show how their histories diverge.</figcaption>
+    </figure>
+  </div>
+</section>
+</template>
+<script src="assets/js/emergence.js?v=76e48b6649" defer=""></script>
+</div>
+
+</main>
+<footer class="site-footer">
+  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a> <a href="writing/index.html">Writing</a></p>
+  <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
+  <p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>
+</footer>
+<script src="assets/js/site.js?v=ace0a97df3" defer=""></script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
+
+<script>
+  // Theme toggle: shown only once this script runs; switches to the opposite of what is currently shown and remembers the choice.
+  // Print button: opens the browser print dialog.
+  (function () {
+    var root = document.documentElement;
+    /** Return a nonempty data-theme value, or the system's dark/light preference. */
+    function current() {
+      var set = root.getAttribute("data-theme");
+      if (set) return set;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    /** Set the button's accessible label and icon to offer the opposite theme. */
+    function label(btn) {
+      var dark = current() === "dark";
+      btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+      btn.setAttribute("data-mode", dark ? "dark" : "light");
+      // The hidden attribute, not CSS, picks the icon, so only one shows even without styles.css.
+      var sun = btn.querySelector && btn.querySelector(".i-sun");
+      var moon = btn.querySelector && btn.querySelector(".i-moon");
+      if (sun && moon) { sun.hidden = !dark; moon.hidden = dark; }
+    }
+    var toggle = document.querySelector(".theme-toggle");
+    var themeCleanup = null;
+    if (toggle) {
+      // Its list item is rendered hidden so there is no dead control (or stray bullet) without JavaScript; shown once it can work.
+      if (toggle.parentNode) toggle.parentNode.hidden = false;
+      toggle.hidden = false;
+      label(toggle);
+      toggle.addEventListener("click", function () {
+        var next = current() === "dark" ? "light" : "dark";
+        var reduce = false;
+        try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+        if (!reduce) {
+          root.classList.add("theme-switching");
+          // Cancel any prior cleanup so a rapid second click keeps the full cross-fade.
+          if (themeCleanup !== null) window.clearTimeout(themeCleanup);
+          themeCleanup = window.setTimeout(function () {
+            themeCleanup = null;
+            root.classList.remove("theme-switching");
+          }, 320);
+        }
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        label(toggle);
+      });
+    }
+    var print = document.querySelector(".print-btn");
+    if (print) {
+      // A real button, shown only once this script can act on it; without the script it would do nothing.
+      print.addEventListener("click", function (e) { e.preventDefault(); window.print(); });
+      if (typeof window.print === "function") print.hidden = false;
+    }
+  })();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+  });
+  </script>
+
+
+
+
+</body></html>

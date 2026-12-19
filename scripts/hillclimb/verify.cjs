@@ -238,8 +238,9 @@ function views(o, engine) {
 }
 
 async function scrollTo(page, selector) {
-  await page.locator(selector).first().evaluate(el => el.scrollIntoView({ block: 'start' }));
-  await page.evaluate(() => window.scrollBy(0, -90)); // clear the sticky header
+  // Instant, so the site's smooth scrolling (on with --motion) cannot let the second call cancel the first.
+  await page.locator(selector).first().evaluate(el => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+  await page.evaluate(() => window.scrollBy({ top: -90, behavior: 'instant' })); // clear the sticky header
 }
 
 async function runSteps(page, steps, shot) {
@@ -317,6 +318,7 @@ async function runSource(source, o, specs, expects) {
           try {
             for (const p of o.pages) {
               const page = await ctx.newPage();
+              await keepOutOfAnalytics(page);
               const c = { source: source.label, engine: label, browserVersion: version, view: v.label, theme, page: p,
                 url: base + p, attached, forcedColors: !!o.forcedColors };
               try { cases.push(await runCase(page, c, o, specs, expects, docHashes)); }
@@ -329,6 +331,15 @@ async function runSource(source, o, specs, expects) {
     }
   } finally { if (server) server.close(); }
   return { cases, docHashes };
+}
+
+// A verification visit to the live site must not count as a visitor. Sending Global
+// Privacy Control makes site.js skip Clarity; any request that still reaches Clarity
+// is dropped.
+async function keepOutOfAnalytics(page) {
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'globalPrivacyControl',
+    { get: () => true, configurable: true }));
+  await page.route(/^https:\/\/([a-z0-9-]+\.)*clarity\.ms\//, (route) => route.abort());
 }
 
 (async () => {

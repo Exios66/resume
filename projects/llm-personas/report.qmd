@@ -1,6 +1,6 @@
 ---
 pagetitle: "MORNINGSTAR: technical report — Jack J. Burleson"
-description: "Court structure, voting rules, runner design, executive layer, test counts, limitations and a proposed evaluation for MORNINGSTAR, a deliberative persona framework with no published evaluation."
+description: "Court structure, voting rules, runner design, test counts, limits and a proposed evaluation for MORNINGSTAR, a persona framework with no published evaluation."
 image: https://exios66.github.io/resume/assets/og/llm-personas.png
 image-alt: "MORNINGSTAR project motif"
 ---
@@ -18,7 +18,7 @@ image-alt: "MORNINGSTAR project motif"
 
 ## Summary
 
-MORNINGSTAR is a deliberative persona framework in the repository LLM_Personas. It runs decisions about architecture, implementation and debugging as courtroom proceedings: a triage step, a cast with fixed roles, arguments, a rule-bound vote and a written ruling. It is mostly prompt and persona markdown, about 54,000 lines, plus a Python layer of about 5,700 lines. The version is 0.0.4. The package metadata says "Internal use", and the repository has no licence file, so it is not open source in the usual sense.
+MORNINGSTAR is a deliberative persona framework in the repository LLM_Personas. It runs decisions about architecture, implementation and debugging as courtroom proceedings: a triage step, a cast with fixed roles, arguments, a rule-bound vote and a written ruling. It is mostly prompt and persona markdown, about 20,000 lines outside the archive at 7ac992f, plus a Python layer of about 7,300 lines (about 5,700 at c5e0164). Earlier counts of about 54,000 markdown lines included a generated copy of the documentation, which the repository no longer commits. The version is 0.0.4. The repository has been MIT-licensed since 11 December 2026 (07e0851).
 
 One point matters more than the rest. The runner makes one model call that plays every seat. It is not a multi-model system. There is also no evaluation: no baseline and no comparison with a single prompt. This report describes the design and the evidence that it runs, and it publishes no quality claim.
 
@@ -42,11 +42,11 @@ A valid deliberation needs the judge, at least 3 voting members including the Pr
 
 **Voting.** A yes vote counts +1, no counts -1, abstain 0, and a recused member is excluded. A motion passes if yes votes exceed no votes. Votes are cast in a canonical order, and the tally must match the individual votes. When votes are tied, the rules say the Prophet loses first, then specialists lose by recency of seating (most recent first), and the judge breaks any remaining tie. The ruling has five parts: Decision, Vote, Rationale, Risk and Dissent.
 
-**Commands.** `/morningstar`, `/update` and `/end` open, checkpoint and close a session. `/aegis` calls a security-focused agent. `/summon <domain>-expert`, `/seat <domain>-specialist`, `/dismiss`, `/sme status` and `/sme domains` manage experts.
+**Commands.** `/morningstar`, `/update` and `/end` open, checkpoint and close a session. `/summon <domain>-expert`, `/seat <domain>-specialist`, `/dismiss`, `/sme status` and `/sme domains` manage experts. An `/aegis` security agent and the other companion personas were moved to the repository's archive in December 2026.
 
 ### Two ways to run it
 
-First, five Cursor agent definitions in `.cursor/agents/` (four are also under `agents/`), where the model reads the persona files and follows the procedure over a conversation.
+First, a court agent for Cursor, `agents/morningstar.md` (linked into `.cursor/agents/` beside a court-reporter agent), where the model reads the persona files and follows the procedure over a conversation.
 
 Second, `litigation/run.py`. It loads a summary of session state, builds a system prompt and a user prompt from the framework files, and calls `provider.complete` once (around lines 277 to 297). The response is the whole transcript: arguments, vote and ruling, all written by one model. This is a design choice. It keeps cost low and works with small local models. The limitation is that the personas are not independent. A vote among them is one model agreeing or disagreeing with itself.
 
@@ -60,7 +60,7 @@ The system prompt is assembled from the framework files: procedures, rules, pers
 
 | Item | What it does |
 | --- | --- |
-| `state/current.md` | Session state, validated against `core/state-schema.md` |
+| `state/current.md` | Session state, validated against `framework/core/state-schema.md` |
 | Case IDs | `2026-DEL-005-001` style: year, category, case number, deliberation number |
 | `courtroom/case-registry.yaml` | Holds the next case number per category; `allocate_case_no` in `run.py` increments it |
 | `courtroom/reporter.py` | Audits transcript names and headers, regenerates the portal manifest, prints an integration report |
@@ -81,17 +81,18 @@ I found no call from `litigation/run.py` into this package. The executive layer 
 
 ### Web interface
 
-`index.html` is a live UI. It stores an OpenRouter key in the browser's `localStorage`, which is convenient and exposes the key to anything running on that page. `backend/server.js` is an Express proxy that keeps the key in a server environment variable instead. The two are alternatives, and the trade-off is real.
+`web/index.html` is a live UI. It stores an OpenRouter key in the browser's `localStorage`, which is convenient and exposes the key to anything running on that page. The Express proxy `web/backend/server.js` keeps the key in a server environment variable instead. The two are alternatives, and the trade-off is real.
 
 ## Iteration history
 
-The changelog runs from 2026-02-15 to 2026-07-25. The changelog and metrics file are my evidence; I did not use commit history, because the clone I read has a single commit.
+The changelog runs from 2026-02-15 to 2026-12-18. The entries through July come from the changelog and the metrics file. The December entry also cites commits in LLM_Personas.
 
 ::: {.timeline}
 - **2026-02-15** — Infrastructure, a framework enhancement analysis (which added the state validation schema), a spectators file and an Aegis security subagent.
 - **2026-02-17** — The expert registry grew by 15 domains, to 27, after a bench trial on the question.
 - **2026-02-19** — A case naming and numbering format, and an executive branch with a log, override proofs, a watchdog and a consensus protocol.
 - **2026-07-25** — A docket of four proceedings: agentic production mutation controls, open-weight model export controls, agent-authored legal filings and agentic cyber attribution. The last was a special-interest hearing, so it produced findings and no vote.
+- **2026-12-11 to 2026-12-18** — On 11 December the repository took the MIT licence (07e0851), and a hardening pass that fixed latent bugs was merged (228d0d7, below). That merge also brought in the court-record export; this report reads the export at b731f9b, a commit on the hardening branch. A restructure for publication then moved framework files under `framework/`, the web UI under `web/`, and one manual into `docs/`. The companion personas and nine records outside the court's purpose moved to `archive/`. No ruling changed.
 :::
 
 ## Results
@@ -102,7 +103,7 @@ There are no benchmark or quality results. The evidence is the record the system
 
 `state/metrics.md` says 13 deliberations, 12 decisions, 8 unanimous and 3 split, with 0 tie-breakers and 0 deadlocks. Its vote categories add up to 11 rather than 12, so the file is not consistent with itself.
 
-A later export, [`portfolio/data/morningstar.json`](https://github.com/Exios66/LLM_Personas/blob/b731f9b/portfolio/data/morningstar.json) at b731f9b, recounts the record from the transcripts. `scripts/build_portfolio_data.py` joins each entry in the precedent index to the transcript with the same case number and keeps the vote table that reproduces the recorded tally. All 12 voted rulings pass that check. I ran the script's `--check` mode at b731f9b, and it reported the committed export as current.
+A later export, [`portfolio/data/morningstar.json`](https://github.com/Exios66/LLM_Personas/blob/b731f9b/portfolio/data/morningstar.json) at b731f9b, recounts the record from the transcripts. The script `scripts/build_portfolio_data.py` joins each entry in the precedent index to the transcript with the same case number and keeps the vote table that reproduces the recorded tally. All 12 voted rulings pass that check. I ran the script's `--check` mode at b731f9b, and it reported the committed export as current.
 
 | Measure | Metrics file | Export |
 | --- | ---: | ---: |
@@ -121,12 +122,13 @@ The fourth split vote is the 6-0-1 ruling on open-weight model export controls, 
 | --- | --- | --- | --- |
 | c5e0164 | 62 collected | 59 `def test_` in 13 files | Collection only |
 | b731f9b | 90 collected, 90 passed | 85 `def test_` in 17 files | Full suite, Python 3.13 with pytest and PyYAML |
+| 7ac992f | 123 collected, 123 passed | 115 `def test_` in 19 files | Full suite, Python 3.14 with pytest and PyYAML |
 
-The counts differ because parametrised tests expand at collection. At b731f9b I ran the whole suite once on Linux, so the pass rate is from one run, not CI. The files cover the judicial log, override proof, watchdog, consensus, prompt assembler, runner, transcript viewers, court reporter and the portfolio export.
+The counts differ because parametrised tests expand at collection. At b731f9b I ran the whole suite once on Linux and at 7ac992f once on macOS, so each pass rate is from one local run, not CI. The files cover the judicial log, override proof, watchdog, consensus, prompt assembler, runner, transcript viewers, court reporter, the portfolio export, and the repository's own presentation: links, file paths and the boundary of the archive.
 
 ### Hardening pass at b731f9b
 
-Before publishing the export, the repository was audited for latent bugs on a branch that is not yet merged into `main`. Each fix has a regression test. The fixes relevant to this report:
+Before publishing the export, the repository was audited for latent bugs on a branch, merged into `main` on 11 December 2026 (228d0d7). Each fix has a regression test. The fixes relevant to this report:
 
 - The OpenRouter model list had six missing commas, which merged eleven model IDs into six. All eleven are now separate.
 - The two F0 definitions now agree.
@@ -157,8 +159,6 @@ A run needs a provider: a local Ollama or LM Studio server, or an OpenRouter key
 - **No evaluation.** There is no baseline and no comparison with a plain prompt.
 - **Self-reported metrics.** The dashboard is maintained by the system it measures.
 - **Overdue review.** The F4+ specialist pilot review was due 2026-05-18. At b731f9b, `state/current.md` says it has not been held and moves it to 2026-12-18.
-- **Fixes not on `main` yet.** The model-list commas, the F0 definitions and the other hardening fixes are on an unmerged branch. On `main` at c5e0164, `litigation/models.py` still joins neighbouring strings into invalid model IDs.
-- **Licence.** There is no open-source licence.
 - **Executive layer not wired in.** The runner does not write to the judicial log.
 - **Prompt compliance is unchecked.** The runner does not parse the transcript to confirm the vote matches the tally or that all five ruling parts are present.
 

@@ -1,8 +1,8 @@
 ---
-pagetitle: "Digital-Mailroom: appendix — Jack J. Burleson"
-description: "Supporting notes for the Digital-Mailroom case study: the public corpus sources and the partner-data boundary."
+pagetitle: "Digital Mailroom: appendix — Jack J. Burleson"
+description: "Supporting notes for the Digital Mailroom case study: the public corpus sources and the partner-data boundary."
 image: https://exios66.github.io/resume/assets/og/digital-mailroom.png
-image-alt: "Digital-Mailroom project motif"
+image-alt: "Digital Mailroom project motif"
 ---
 
 ::: {.page}
@@ -12,11 +12,11 @@ image-alt: "Digital-Mailroom project motif"
 [Case study](../digital-mailroom.qmd) [Appendix](appendix.qmd){aria-current="page"} [Code](https://github.com/LLM-Mailroom-Services/Digital-Mailroom)
 :::
 
-# Digital-Mailroom: appendix {.page-title}
+# Digital Mailroom: appendix {.page-title}
 
 [Public corpus · partner boundary]{.kicker}
 
-Supporting notes for the [Digital-Mailroom case study](../digital-mailroom.qmd). The capstone publishes no measured results here; these tables describe the data boundary and where the public corpus comes from.
+Supporting notes for the [Digital Mailroom case study](../digital-mailroom.qmd). Measured results are on the case study; these tables describe the data boundary and where the public corpus comes from.
 
 ## Public and non-public
 
@@ -49,6 +49,6 @@ The linked repository is the integration workspace: one lockfile and one virtual
 
 ## Status
 
-Measured capstone results remain unpublished while the project is running, with expected completion in December 2026. This appendix will not carry numbers before the partner-facing report exists.
+The capstone ran from February to December 2026. Finished results are published on the [case study](../digital-mailroom.qmd), and some experiments are still in development and testing. Every published number comes from the public corpus, never from the partner's documents.
 
 :::

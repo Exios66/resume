@@ -1,6 +1,6 @@
 ---
-pagetitle: "Jack J. Burleson — Machine Learning · Data Science · AI Engineering & Safety"
-description: "Portfolio of Jack J. Burleson: document-intelligence pipelines, transformer fine-tuning, LLM evaluation, and behavioral machine learning."
+pagetitle: "Jack J. Burleson — Machine Learning & Data Engineering"
+description: "Explore Jack J. Burleson’s work in data engineering, machine learning, AI safety and behavioral science through interactive charts and case studies."
 ---
 
 ::: {.page .home}
@@ -11,14 +11,15 @@ description: "Portfolio of Jack J. Burleson: document-intelligence pipelines, tr
 [Machine Learning • Data Science • AI Engineering & Safety]{.role}
 
 ::: {.lede}
-I build AI systems that know when they are unsure, from the dataset to the deployed service: document pipelines that route each document to the cheapest step that can handle it, transformers calibrated so their confidence means something, and evaluations that hold up when someone checks.
+I build data pipelines and machine learning systems. My research starts with a question from psychology. How do we tell when a person or a model is too confident?
 :::
 
-[Open to full-time machine learning, data science and AI safety roles starting January 2027. Based in Madison, WI; open to relocation and remote.]{.availability}
+[Open to full-time machine learning, data science and AI safety roles starting January 2027.]{.availability}
 
 ::: {.contact}
-[linkedin.com/in/jackjburleson](https://www.linkedin.com/in/jackjburleson){.chip}
-[github.com/Exios66](https://github.com/Exios66){.chip}
+[Madison, WI · Open to relocation]{.chip}
+[LinkedIn[: linkedin.com/in/jackjburleson]{.print-only translate="no"}](https://www.linkedin.com/in/jackjburleson){.chip}
+[GitHub[: github.com/Exios66]{.print-only translate="no"}](https://github.com/Exios66){.chip}
 :::
 
 ::: {.actions}
@@ -28,64 +29,100 @@ I build AI systems that know when they are unsure, from the dataset to the deplo
 :::
 :::
 
-::: {.stats .results}
-::: {.stat}
-[96.0%]{.stat-value} [document-type accuracy on 323 held-out documents, [Mailroom-ML](projects/mailroom-ml.qmd)]{.stat-label}
-:::
-::: {.stat}
-[0.019]{.stat-value} [calibration error for that model; 0 means its confidence matches its accuracy]{.stat-label}
-:::
-::: {.stat}
-[82.6%]{.stat-value} [accuracy on 1,120 scans in 16 types from one vision-model prompt, [RVL-CDIP](projects/rvl-cdip-classifier.qmd)]{.stat-label}
-:::
-::: {.stat}
-[+13.3]{.stat-value} [exam points between chatbots told to help and told to deceive (95% CI 6.3 to 20.3), [NATD](projects/natd.qmd)]{.stat-label}
-:::
-:::
+```{=html}
+<div class="fieldwork">
+  <div class="forecast">
+    <div class="field-label">Loss Ledger / Insurance</div>
+    <h2>How often did the prediction hold?</h2>
+    <p>I checked forecast ranges for 332 insurance books (one insurer group’s line of business each) against nine years of actual payouts. Pick a range.</p>
+    <fieldset>
+      <legend>Prediction interval</legend>
+      <input id="wide" type="radio" name="interval" checked><label for="wide">95%</label>
+      <input id="narrow" type="radio" name="interval"><label for="narrow">50%</label>
+      <div class="coverage" aria-live="polite">
+        <div class="wide-readout"><strong>76%</strong> inside the 95% interval</div>
+        <div class="narrow-readout"><strong>31%</strong> inside the 50% interval</div>
+        <svg viewBox="0 0 400 100" aria-hidden="true" focusable="false">
+          <defs>
+            <pattern id="hits" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="6.5" fill="#83efcf"/></pattern>
+            <pattern id="misses" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="5.5" fill="none" stroke="#91aaa9" stroke-width="2"/></pattern>
+          </defs>
+          <rect width="400" height="100" fill="url(#misses)"/>
+          <path class="wide-readout" d="M0 0H400V60H320V80H0Z" fill="url(#hits)"/>
+          <path class="narrow-readout" d="M0 0H400V20H220V40H0Z" fill="url(#hits)"/>
+        </svg>
+      </div>
+    </fieldset>
+    <div class="field-key">Each dot is one percentage point. Solid dots show payouts inside the interval.</div>
+    <a href="projects/loss-ledger.html">See the backtest →</a>
+  </div>
+  <nav class="field-index" aria-label="Research by discipline">
+    <div class="field-label">Research by discipline</div>
+    <a href="projects/neuron-atlas.html"><span>Data visualization &amp; ML</span>How do you steer a language model?</a>
+    <a href="projects/digital-mailroom.html"><span>Data engineering</span>Which documents need a larger model?</a>
+    <a href="research.html#cognitive-neuroscience-lab-uwparkside"><span>Computational neuroscience</span>What can brain signals (EEG) reveal about mental workload?</a>
+    <a href="projects/psychometric-digital-twin.html"><span>Behavioral modeling</span>Can AI predict how people answer a survey?</a>
+    <a href="research.html#alignment-gym"><span>AI governance &amp; safety</span>Facing replacement, would an AI assistant use private facts as leverage?</a>
+  </nav>
+</div>
+```
 
+::: {.rail}
 ## Now
 
-I'm finishing an M.S. in Psychology: Data Science in Human Behavior at UW–Madison (expected December 2026). My capstone, **Digital-Mailroom**, is with American Family Insurance and asks a practical question: how do you cut the cost of AI inference while reading documents better, not worse? My part is the engineering: a pipeline that routes each document to the cheapest step that can handle it, and the scoring that shows whether the routing works.
+I earned my M.S. in Psychology: Data Science in Human Behavior at UW–Madison in December 2026. For my capstone with American Family Insurance, I built **Digital Mailroom** to sort incoming documents and measure the cost of each routing decision.
+:::
 
 ## Featured projects
 
 ::: {.cards}
 ::: {.card cover="digital-mailroom"}
-### [Digital-Mailroom](projects/digital-mailroom.qmd)
+### [Digital Mailroom](projects/digital-mailroom.qmd)
 [Capstone · American Family Insurance]{.kicker}
 
-Five Python packages and one LangGraph pipeline that route legal documents to the cheapest step that can handle them. Prompt experiments are judged by fixed rules against known labels, not by another model, and the whole run repeats in Docker.
+Five Python packages and one LangGraph pipeline handle incoming legal documents. I built the tools to compare routing costs and check the results against known labels.
+
+[Version 0.10.0]{.tag .status}
 :::
 
 ::: {.card cover="mailroom-ml"}
-### [Mailroom-ML](projects/mailroom-ml.qmd)
+### [Mailroom ML](projects/mailroom-ml.qmd)
 [Training, evaluation & calibration]{.kicker}
 
-A ModernBERT classifier that calibrates its own confidence, answers the easy documents itself and passes the rest to an LLM. It serves on CPU through ONNX, with a Modal fallback, and a leak audit caught a label leak in my own training data.
+My classifier sorted 310 of 323 documents correctly. Only 126 met the confidence threshold I set for skipping a second review by a larger model.
+
+[Version 0.3.1]{.tag .status}
 :::
 
 ::: {.card cover="neuron-atlas"}
 ### [Neuron Atlas](projects/neuron-atlas.qmd)
 [Interpretability · live browser model]{.kicker}
 
-Explore and steer all 8,192 neurons of TinyStories-8M in the browser, with random-direction controls and replayable findings. Larger Qwen studies are recorded offline.
+Pick one of 8,192 neurons in TinyStories and switch it off. Generate the same story again to see which words change.
+
+[Version 1.0.0]{.tag .status}
 :::
 
-::: {.card cover="psychometric-digital-twin"}
-### [Psychometric Digital Twin](projects/psychometric-digital-twin.qmd)
-[Behavioral ML research · UW–Madison]{.kicker}
+::: {.card cover="telematics-risk"}
+### [Telematics Risk Model](projects/telematics-risk.qmd)
+[Insurance pricing · GLMs & boosting]{.kicker}
 
-Can an LLM told who a survey respondent is predict that person's communication-apprehension scores? Seven classical models against LLM personas on 241 respondents, with error checked by group. The personas did not beat simple baselines.
+Hard braking predicted more claims in a simulation of 100,000 insurance policies. When I checked records from 354 drivers in Ireland, that pattern disappeared.
+
+[Version 1.0.0]{.tag .status}
 :::
+
 :::
 
 [All projects →](projects/index.qmd){.more}
 
+::: {.rail}
 ## What I'm interested in
 
 I came to machine learning through psychology, and it shapes what I work on. A model, like a person, is most useful when it knows the limits of what it knows. So I build calibrated classifiers, evaluations that survive a second look, and pipelines that hand hard cases to a stronger model or a person instead of guessing. Five years in high-volume logistics before graduate school taught me that an error rate and a cost per item matter as much as accuracy.
 
 Away from documents, I turn physics into software you can play with, and I study how people think. My research has used EEG, tested whether people notice a chatbot told to deceive them, and asked whether an LLM can stand in for a survey respondent. So far it cannot beat simple baselines.
+:::
 
 ## Explore
 
@@ -94,7 +131,7 @@ Away from documents, I turn physics into software you can play with, and I study
 Background, skills and education](about.qmd){.explore-card}
 
 [**Research**
-Cognitive neuroscience and EEG work](research.qmd){.explore-card}
+Graduate research at UW–Madison and cognitive neuroscience](research.qmd){.explore-card}
 
 [**Writing**
 AI-written essays by my agent, Hermes, on memory, identity and minds](writing/index.qmd){.explore-card}
@@ -102,5 +139,7 @@ AI-written essays by my agent, Hermes, on memory, identity and minds](writing/in
 [**Résumé**
 Two pages, with a PDF download](resume.qmd){.explore-card}
 :::
+
+[Open the Owlcot terminal](emergence.qmd){.btn}
 
 :::

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Background, skills, and education of Jack J. Burleson, an M.S. candidate in Psychology: Data Science in Human Behavior at UW–Madison.">
+<meta name="description" content="About Jack J. Burleson: skills, background and an M.S. in Psychology: Data Science in Human Behavior (UW–Madison), a psychology degree focused on data science.">
 
 <title>About — Jack J. Burleson</title>
 <style>
@@ -36,10 +36,11 @@ ul.task-list li input[type="checkbox"] {
 <link href="site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css" rel="stylesheet" append-hash="true" data-mode="light">
 <meta name="theme-color" content="#0e6f7a">
 <meta name="author" content="Jack J. Burleson">
-<link rel="preload" href="./assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin="">
 
-<link rel="preload" href="./assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin="">
-<link rel="preload" href="./assets/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin="">
+<meta name="clarity-project" content="">
+<link rel="preload" href="./assets/fonts/newsreader-core.woff2" as="font" type="font/woff2" crossorigin="">
+
+<link rel="preload" href="./assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin="">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:image-width" content="1200">
@@ -56,7 +57,9 @@ ul.task-list li input[type="checkbox"] {
   try {
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       document.documentElement.classList.add("js-motion");
-      if (!location.hash) document.documentElement.classList.add("page-pending");
+      // Arriving from another page of this site, a view transition (styles.css) does the enter instead.
+      var from = window.CSSViewTransitionRule && window.navigation && navigation.activation && navigation.activation.from;
+      if (!location.hash && !from) document.documentElement.classList.add("page-pending");
     }
   } catch (e) {}
 </script>
@@ -88,18 +91,20 @@ ul.task-list li input[type="checkbox"] {
 </script>
 
 
-<link rel="stylesheet" href="styles.css?v=8f2b169479">
+<link rel="stylesheet" href="styles.css?v=08544b594e">
 <meta property="og:title" content="About — Jack J. Burleson">
-<meta property="og:description" content="Background, skills, and education of Jack J. Burleson, an M.S. candidate in Psychology: Data Science in Human Behavior at UW–Madison.">
+<meta property="og:description" content="About Jack J. Burleson: skills, background and an M.S. in Psychology: Data Science in Human Behavior (UW–Madison), a psychology degree focused on data science.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og-image.png">
 <meta property="og:site_name" content="Jack J. Burleson">
 <meta property="og:image:alt" content="Jack J. Burleson — Machine Learning · Data Science · AI Engineering &amp; Safety">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:title" content="About — Jack J. Burleson">
-<meta name="twitter:description" content="Background, skills, and education of Jack J. Burleson, an M.S. candidate in Psychology: Data Science in Human Behavior at UW–Madison.">
+<meta name="twitter:description" content="About Jack J. Burleson: skills, background and an M.S. in Psychology: Data Science in Human Behavior (UW–Madison), a psychology degree focused on data science.">
 <meta name="twitter:image" content="https://exios66.github.io/resume/assets/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://exios66.github.io/resume/about.html">
+<meta property="og:url" content="https://exios66.github.io/resume/about.html">
+<meta property="og:type" content="website">
 </head>
 
 <body>
@@ -126,12 +131,14 @@ ul.task-list li input[type="checkbox"] {
 <main id="main"><header id="title-block-header" class="quarto-title-block"></header>
 <section id="about" class="page-title page">
 <h1 class="page-title">About</h1>
-<p>I’m an M.S. candidate in Psychology: Data Science in Human Behavior at UW–Madison (expected Dec 2026), with a B.S. in Psychology (neuroscience concentration, sociology minor) from UW–Parkside.</p>
+<p>I hold a Master of Science in Psychology: Data Science in Human Behavior from UW–Madison (December 2026). It is a psychology degree with a heavy concentration in data science: roughly 95% of the coursework is data science and data engineering. It was my formal data science training, the preparation to work as a data scientist or data analyst.</p>
+<p>It builds on my B.S. in Psychology (neuroscience concentration, sociology minor) from UW–Parkside, which gave me the research design, statistics and behavioral science that the data science now complements.</p>
 <p>I build AI systems from start to finish: multi-agent document pipelines, transformer fine-tuning and calibration, LLM evaluation, computer vision classification, and behavioral prediction models. Before graduate school I spent five years in high-volume logistics and operations, working on quality assurance, documentation, and process improvement. That background is why I care about error rates, reproducibility, and cost as much as accuracy.</p>
 <h2 id="interests">Interests</h2>
 <ul>
 <li><strong>Document AI:</strong> reading, sorting, and extracting information from real-world paperwork. See the <a href="./projects/index.html">document-intelligence projects</a>.</li>
-<li><strong>Evaluation and calibration:</strong> held-out testing, confidence that means something, and honest error analysis.</li>
+<li><strong>Evaluation and calibration:</strong> held-out testing, confidence that means something, and honest error analysis. See <a href="./projects/crypto-signal-research.html"><span translate="no">Crypto Signal Research</span></a> and <a href="./projects/claims-desk-mcp.html"><span translate="no">Claims Desk MCP</span></a>.</li>
+<li><strong>Pricing and risk:</strong> how far a signal should move a price, and whether a regulator could review the result. See the <a href="./projects/telematics-risk.html"><span translate="no">Telematics Risk Model</span></a>.</li>
 <li><strong>Mechanistic interpretability:</strong> testing what model interventions actually change, with matched controls. See <a href="./projects/neuron-atlas.html"><span translate="no">Neuron Atlas</span></a>.</li>
 <li><strong>Simulation and graphics:</strong> physics-based, interactive software in the browser. See <a href="./projects/wave-laboratory.html"><span translate="no">Wave Laboratory</span></a>.</li>
 <li><strong>Behavior and cognition:</strong> what predicts how people act, and where models of people go wrong.</li>
@@ -163,12 +170,12 @@ Docker, gRPC, Apache Spark, PySpark, HDFS, shell scripting (bash), pytest, Quart
 <p><span class="head-main"><strong>University of Wisconsin–Madison</strong> <span class="sub">Madison, WI</span></span> <span class="date">August 2025 – December 2026</span></p>
 </div>
 <div class="degree">
-<p><em>M.S. Candidate – Psychology: Data Science in Human Behavior</em> · <strong>GPA: 3.85</strong></p>
+<p><em>M.S., Psychology: Data Science in Human Behavior</em>. <strong>GPA: 3.85</strong></p>
 </div>
 <ul>
-<li>Graduate program in which roughly 95% of coursework is data science and data engineering — building on an undergraduate foundation in neuroscience research, experimental design, and statistical analysis.</li>
+<li>A psychology master’s with a heavy data science concentration: roughly 95% of coursework is data science and data engineering. Formal data science training that builds on an undergraduate foundation in neuroscience research, experimental design, and statistical analysis.</li>
 <li>Advanced training in machine learning (neural networks, regularized and ensemble models, transformer fine-tuning and LLM evaluation), statistical modeling, and large-scale data systems (Spark, gRPC services, HDFS, Parquet, SQL, Docker).</li>
-<li>Industry capstone with American Family Insurance (<a href="./projects/digital-mailroom.html"><span translate="no">Digital-Mailroom</span></a>).</li>
+<li>Industry capstone with American Family Insurance (<a href="./projects/digital-mailroom.html"><span translate="no">Digital Mailroom</span></a>), and <a href="./research.html">graduate research</a> on LLM personas and distributed systems.</li>
 <li>Excellence in Data Science Scholarship, awarded through the Graduate School in Fall 2026.</li>
 </ul>
 </div>
@@ -199,8 +206,9 @@ Docker, gRPC, Apache Spark, PySpark, HDFS, shell scripting (bash), pytest, Quart
 <footer class="site-footer">
   <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a> <a href="writing/index.html">Writing</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
+  <p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>
 </footer>
-<script src="assets/js/site.js?v=02c8e78a8d" defer=""></script>
+<script src="assets/js/site.js?v=ace0a97df3" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>

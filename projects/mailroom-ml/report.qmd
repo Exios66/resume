@@ -1,8 +1,8 @@
 ---
-pagetitle: "Mailroom-ML: technical report — Jack J. Burleson"
-description: "Historical technical report through Mailroom-ML M9b: system and data, iteration history, test-split results, calibration, routing, reproduction steps and limits. See the case study for M9c."
+pagetitle: "Mailroom ML: technical report — Jack J. Burleson"
+description: "Historical report through Mailroom ML M9b: system, data, iteration history, results, calibration, routing, reproduction and limits. The case study covers M9c."
 image: https://exios66.github.io/resume/assets/og/mailroom-ml.png
-image-alt: "Mailroom-ML project motif"
+image-alt: "Mailroom ML project motif"
 ---
 
 ::: {.page}
@@ -12,7 +12,7 @@ image-alt: "Mailroom-ML project motif"
 [Case study](../mailroom-ml.qmd) [Technical report](report.qmd){aria-current="page"} [Appendix](appendix.qmd) [Code](https://github.com/LLM-Mailroom-Services/mailroom-ml)
 :::
 
-# Mailroom-ML: technical report {.page-title}
+# Mailroom ML: technical report {.page-title}
 
 [ModernBERT ingest classifier · training, calibration, routing]{.kicker}
 
@@ -22,11 +22,11 @@ image-alt: "Mailroom-ML project motif"
 
 ## Summary
 
-Mailroom-ML trains a hierarchical ModernBERT-base classifier for legal and insurance documents. It has one document-type head and one subclass head per type. Its job is to give a calibrated answer and a routing decision: either "this is safe to accept" or "send it to the LLM sorter".
+Mailroom ML trains a hierarchical ModernBERT-base classifier for legal and insurance documents. It has one document-type head and one subclass head per type. Its job is to give a calibrated answer and a routing decision: either "this is safe to accept" or "send it to the LLM sorter".
 
 On the final run, scored on the 323-document test split (541 windows), document-type accuracy is 0.9505 and window ECE is 0.0152. Under the routing gate, 74.3% of documents take the fast path, meaning they are handled without an LLM call. The fast-path and coverage numbers are optimistic, because the sweep that supports the 0.97 routing cutoff and the decode sweep both ran on this same split (see Routing and selective risk). Three of four acceptance gates are met. Contract subclass F1 is 0.162 against a floor of 0.20, so the subclass heads are not ready to act without the LLM.
 
-Numbers on this page labelled "test split" come from those 323 documents. The split was kept out of training, out of checkpoint selection (done on validation) and out of calibration fitting. It is not untouched, though. I used it to compare runs, to run the selective-risk sweep that supports the 0.97 cutoff, and to run the decode sweep. The 0.97 value itself is a preset in the project's config, and the sweep recommended the same value. I name the project's runs as follows: Run 3 is an early two-epoch run, Arm A and Arm B are two comparison runs (a one-epoch smoke run and a three-epoch run), and M9b is the final four-epoch run. The six figures are from Arm B, not from the final run. Where the two differ I say so.
+Numbers on this page labelled "test split" come from those 323 documents. The split was kept out of training, out of checkpoint selection (done on validation) and out of calibration fitting. It is not untouched, though. I used it to compare runs, to run the selective-risk sweep that supports the 0.97 cutoff, and to run the decode sweep. The 0.97 value itself is a preset in the project's config, and the sweep recommended the same value. I name the project's runs as follows. Run 3 is an early two-epoch run, Arm A and Arm B are two comparison runs (a one-epoch smoke run and a three-epoch run), and M9b is the final four-epoch run. The six figures are from Arm B, not from the final run. Where the two differ I say so.
 
 ## System and data
 
@@ -48,7 +48,7 @@ Numbers on this page labelled "test split" come from those 323 documents. The sp
 
 ### Data
 
-The corpus has 3,302 documents in 55 document-type by subclass strata. The test split holds 323 of them, and the other 2,979 are split 90/10 into train and validation (2,680 and 299 documents; 5,068 windows in total). Splits are stratified by document type with a fixed seed. There are five trained document types: contract, merger agreement, corporate record, correspondence and insurance claim. A sixth label, `unknown`, exists only at inference as an abstention. The corpus was built from public sources; [the Digital-Mailroom case study](../digital-mailroom.qmd) describes how.
+The corpus has 3,302 documents in 55 document-type by subclass strata. The test split holds 323 of them, and the other 2,979 are split 90/10 into train and validation (2,680 and 299 documents; 5,068 windows in total). Splits are stratified by document type with a fixed seed. There are five trained document types: contract, merger agreement, corporate record, correspondence and insurance claim. A sixth label, `unknown`, exists only at inference as an abstention. The corpus was built from public sources; [the Digital Mailroom case study](../digital-mailroom.qmd) describes how.
 
 The test split contains 60 contracts, 47 corporate records, 85 pieces of correspondence, 114 insurance claims and 17 merger agreements. Several subclass cells have only a handful of examples, which limits what the subclass numbers can show.
 
@@ -93,7 +93,7 @@ The early lesson came before Run 3. An earlier build used the filename as a fall
 | Arm B | 3 | 0.9505 | 0.5831 | 0.0259 |
 | Final (M9b) | 4 | 0.9505 | 0.6287 | 0.0152 |
 
-On the 323 paired documents, the paired bootstrap gives a document-type difference of exactly 0.0000 between the final run and Arm B (all differences on this page are final minus Arm B), so the accuracy did not change. What changed is calibration and how many documents clear the gate. The fast-path rate rose by 0.44 (0.743 against 0.303), with a 95% interval of 0.38 to 0.50, which excludes zero. The comparison tool prints the opposite order, Arm B minus final, so its interval reads -0.50 to -0.38.
+On the 323 paired documents, the paired bootstrap gives a document-type difference of exactly 0.0000 between the final run and Arm B, so the accuracy did not change. All differences on this page are final minus Arm B. What changed is calibration and how many documents clear the gate. The fast-path rate rose by 0.44 (0.743 against 0.303), with a 95% interval of 0.38 to 0.50, which excludes zero. The comparison tool prints the opposite order, Arm B minus final, so its interval reads -0.50 to -0.38.
 
 ### Per-head macro-F1, test split
 
@@ -257,11 +257,11 @@ uv run python training/eval/eval_modernbert.py \
 uv run python training/eval/compare_runs.py --a <run_a.json> --b <run_b.json>
 ```
 
-Seeds and pins: every split and shuffle uses seed 42; the final run's recorded settings were 4 epochs, batch 4 with 8 gradient-accumulation steps, learning rate 2e-5, subclass head learning rate 1e-3, label smoothing 0.05, and maximum length 8,192. The paired bootstrap uses 2,000 resamples at seed 42. Data sources are pinned to revisions in `src/mailroom_ml/config.py`. Cloud training needs a Hugging Face token and a Modal account and is gated on an explicit budget flag.
+Seeds and pins: every split and shuffle uses seed 42. The final run's recorded settings were 4 epochs, batch 4 with 8 gradient-accumulation steps, learning rate 2e-5, subclass head learning rate 1e-3, label smoothing 0.05, and maximum length 8,192. The paired bootstrap uses 2,000 resamples at seed 42. Data sources are pinned to revisions in `src/mailroom_ml/config.py`. Cloud training needs a Hugging Face token and a Modal account and is gated on an explicit budget flag.
 
 ## Engineering quality
 
-- 485 test functions in 33 test files, plus a shared `conftest.py`, covering calibration, windowing, routing, provenance, OOD, dataset build, evaluation CLI, training and deployment code.
+- At [01c2272](https://github.com/LLM-Mailroom-Services/mailroom-ml/tree/01c2272f7ee6625b9196c25095346812d39d42ff) (still `main` on 16 December 2026), 491 test functions in 33 test files, plus a shared `conftest.py`, covering calibration, windowing, routing, provenance, OOD, dataset build, evaluation CLI, training and deployment code.
 - CI on pushes to `main` and on pull requests: `ruff` and `pytest -m "not fullcorpus"`, with strict markers.
 - Deploy-layer tests skip themselves when heavy extras are missing and never touch the network.
 - Failure behaviour is explicit: if the model is missing, fails to load, or has a label mismatch, the document goes to the LLM path instead of getting a guess. Flagged out-of-distribution documents fail the fast path, and so do catch-all `other` predictions and subclasses with fewer than 5 training rows.

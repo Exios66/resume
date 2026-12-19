@@ -1,8 +1,8 @@
 ---
-pagetitle: "MapReduce-Reloaded — Jack J. Burleson"
+pagetitle: "MapReduce Reloaded — Jack J. Burleson"
 description: "A from-scratch MapReduce rebuild: Go cluster and Python reference, paper mapping, S3 storage, compression, fault injection and a small VM evaluation."
 image: https://exios66.github.io/resume/assets/og/mapreduce-reloaded.png
-image-alt: "MapReduce-Reloaded"
+image-alt: "MapReduce Reloaded"
 ---
 
 ::: {.page}
@@ -13,35 +13,37 @@ image-alt: "MapReduce-Reloaded"
 [Case study](mapreduce-reloaded.qmd){aria-current="page"} [Code](https://github.com/Exios66/MapReduce-Reloaded) [Technical report](https://github.com/Exios66/MapReduce-Reloaded/blob/6d93f33318a4d9195114ed59d7ad1343ce7d2c55/docs/report.md)
 :::
 
-# MapReduce-Reloaded {.page-title}
+# MapReduce Reloaded {.page-title}
 
 [Distributed systems · Go & Python]{.kicker}
 
-[Core complete]{.tag .status} [UW–Madison · CS 544 Honors · Fall 2026]{.tag}
+[Core complete]{.tag .status} [Version 0.5.0]{.tag .status} [UW–Madison · CS 544 Honors · Fall 2026]{.tag}
 
-A from-scratch rebuild of Google's MapReduce, as described by Dean and Ghemawat in [*MapReduce: Simplified Data Processing on Large Clusters*](https://research.google.com/archive/mapreduce-osdi04.pdf) (OSDI 2004). Go is the main implementation; Python implements the same contract and single-machine mode for byte-for-byte checks.
+MapReduce is the system Google built to run one computation across thousands of machines and survive the ones that fail. This is a from-scratch rebuild of it, as described by Dean and Ghemawat in [*MapReduce: Simplified Data Processing on Large Clusters*](https://research.google.com/archive/mapreduce-osdi04.pdf) (OSDI 2004). Go is the main implementation; Python implements the same contract and single-machine mode for byte-for-byte checks.
 
 ::: {.actions}
 [View the code](https://github.com/Exios66/MapReduce-Reloaded){.btn .primary}
 :::
 
 ::: {.caveat}
-**Status.** The core is complete: every feature in the paper runs in Go with its own test, along with S3 storage, compression, LATE speculation, an eight-experiment evaluation and the final report. Python workers and the remaining modern extensions are planned for later.
+**Status.** The core is complete: every feature in the paper runs in Go with its own test, along with S3 storage, compression, LATE speculation, an eight-experiment evaluation and the final report. LATE is a later, published rule for choosing which slow task to duplicate. Python workers and the remaining modern extensions are planned for later.
 :::
 
 ## At a glance
 
 ::: {.stats}
 ::: {.stat}
-[24]{.stat-value} [items in the paper mapping: F1–F23 plus the F24 performance experiments]{.stat-label}
+[24]{.stat-value} [items in my checklist of the paper: 23 features (F1–F23), each built with its own test, plus the performance experiments (F24)]{.stat-label}
 :::
 ::: {.stat}
-[4]{.stat-value} [one-CPU workers sharing one 4-vCPU course VM, not four separate machines]{.stat-label}
+[4]{.stat-value} [worker processes, one CPU each, sharing one 4-CPU course virtual machine, not four separate machines]{.stat-label}
 :::
 ::: {.stat}
-[3.7×]{.stat-value} [word-count speedup from one to four workers on 1 GiB, median of five runs]{.stat-label}
+[3.7×]{.stat-value} [faster with four workers than with one, counting words in 1 GiB of text (the ideal is 4×); median of five runs]{.stat-label}
 :::
 :::
+
+In short, every feature in the 2004 paper is built and tested, the cluster gives the right answer while workers are killed mid-job, and four workers run a job 3.7 times faster than one.
 
 ## The problem
 
@@ -63,12 +65,14 @@ The diagram shows the core task and shuffle path only. It does not attempt to dr
 
 ## What I built
 
+Section numbers such as §3.3 refer to the paper.
+
 - **The programming model and the data path (§2–§4.4).** Input splitting on record boundaries, partitioning by `hash(key) mod R`, a combiner, an external merge sort for data larger than memory, pluggable input and output formats, and atomic commits, so a half-written output file is never visible.
 - **A distributed cluster (§3.1–§3.2).** A coordinator keeps the task table and the location of every intermediate file. Workers ask it for tasks over gRPC, map tasks write R partition files and serve them, and reducers stream their partition from every map task.
 - **Fault tolerance (§3.3, §3.6, §4.6, §4.9).**
   - Workers send heartbeats. A worker that misses three is declared dead, and its finished map tasks run again, because their output was on its disk.
-  - The coordinator logs every decision to a write-ahead log and resumes the job after a restart. The 2004 implementation aborted the job instead.
-  - Backup copies of the last slow tasks run near the end of a job, and the first copy to finish wins.
+  - The coordinator writes every decision to a log on disk before acting on it (a write-ahead log) and resumes the job after a restart. The 2004 implementation aborted the job instead.
+  - Backup copies of the last slow tasks run near the end of a job, and the first copy to finish wins. A slow task or machine is called a straggler.
   - A record that crashes user code twice is skipped on the next attempt.
   - Counters are counted only from the winning attempt of each task, so re-run tasks do not double-count.
 - **Locality and status (§3.4, §4.8).** The scheduler prefers to run a map task on the host that holds its input. The coordinator serves a status page, the coordinator and workers export Prometheus metrics, an optional monitoring profile adds Prometheus and a Grafana dashboard, and logs can be written as structured JSON.
@@ -81,10 +85,10 @@ The diagram shows the core task and shuffle path only. It does not attempt to dr
 
 ```{=html}
 <figure class="clip">
-<video class="clip-light" controls loop muted playsinline preload="metadata" data-autoplay width="1600" height="774" poster="../assets/media/mapreduce-status-light.png" aria-label="Screen recording of the coordinator's whole status page during a 1 GiB word count: the job goes from mapping to succeeded as its map and reduce progress bars fill to 100 %, the table of four workers shows the task each one is running, and the lost-workers table stays empty.">
+<video class="clip-light" controls loop muted playsinline preload="none" data-autoplay width="1600" height="774" data-poster="../assets/media/mapreduce-status-light.png" aria-label="Screen recording of the coordinator's whole status page during a 1 GiB word count: the job goes from mapping to succeeded as its map and reduce progress bars fill to 100 %, the table of four workers shows the task each one is running, and the lost-workers table stays empty.">
 <source src="../assets/media/mapreduce-status-light.mp4" type="video/mp4">
 </video>
-<video class="clip-dark" controls loop muted playsinline preload="metadata" data-autoplay width="1600" height="774" poster="../assets/media/mapreduce-status-dark.png" aria-label="Screen recording of the coordinator's whole status page during a 1 GiB word count: the job goes from mapping to succeeded as its map and reduce progress bars fill to 100 %, the table of four workers shows the task each one is running, and the lost-workers table stays empty.">
+<video class="clip-dark" controls loop muted playsinline preload="none" data-autoplay width="1600" height="774" data-poster="../assets/media/mapreduce-status-dark.png" aria-label="Screen recording of the coordinator's whole status page during a 1 GiB word count: the job goes from mapping to succeeded as its map and reduce progress bars fill to 100 %, the table of four workers shows the task each one is running, and the lost-workers table stays empty.">
 <source src="../assets/media/mapreduce-status-dark.mp4" type="video/mp4">
 </video>
 <figcaption>The coordinator's status page, uncropped, during one whole 1 GiB word count: 32 map tasks and 4 reduce tasks on four workers, from submission to success in 67.8 seconds. It is a time-lapse at about nine times real speed (one frame every 1.5 seconds), recorded on 11 November 2026 from source commit <code>def9c62</code>.</figcaption>
@@ -95,7 +99,7 @@ The diagram shows the core task and shuffle path only. It does not attempt to dr
 
 The chaos test runs word count while, at random moments, workers die, new ones join, workers stall for 50–250 ms and the coordinator restarts from its log. A run passes only if the output files and the counters equal single-machine mode. Each run's choices come from a seed, so a failure can be replayed.
 
-Its first runs failed on seed 7. The output held an extra `_temporary` directory: a reduce attempt that had already lost, to a backup copy or because its worker was declared dead, kept running and recreated the directory after the job had cleaned it up. Now the job creates that directory when it starts, and attempts never do. An attempt that runs after the job has finished fails and leaves nothing behind.
+Its first runs failed on seed 7. The output held an extra `_temporary` directory. A reduce attempt that had already lost, to a backup copy or because its worker was declared dead, kept running. It recreated the directory after the job had cleaned it up. Now the job creates that directory when it starts, and attempts never do. An attempt that runs after the job has finished fails and leaves nothing behind.
 
 The original test runs in one process, so a "dead" worker behaves like a machine cut off from the network, not one that lost power. The repository now also has a seeded `make chaos` driver for container kills, pauses and coordinator crashes in Compose. Dropped-packet fault injection remains out of scope.
 
@@ -157,7 +161,7 @@ Job time falls only 8% to 42%: the map work is unchanged.
 
 ### Backups with an injected straggler
 
-E2 sorted 1 GiB with one worker limited to 0.2 CPU. Each setting is the median of five runs on one shared VM; the two settings took turns within each repeat.[^mr-e2]
+Experiment E2 sorted 1 GiB with one worker limited to 0.2 CPU. Each setting is the median of five runs on one shared VM; the two settings took turns within each repeat.[^mr-e2]
 
 ::: {.chart kind="bars" title="With a slow worker: job time (seconds)" plot-width="320" label="Backup setting" value="Median job time (s)" unit="s" min="0" max="20"}
 | Backup setting | Median job time (s) | Runs |
@@ -166,7 +170,7 @@ E2 sorted 1 GiB with one worker limited to 0.2 CPU. Each setting is the median o
 | Backups on | 11.36 | 5 |
 :::
 
-Lower is faster. Backups make the job 37% faster, but it stays slower than with no straggler (7.83 s): a backup starts only when the map phase is nearly done, and the slow worker holds its tasks until then.
+Lower is faster. Backups make the job 37% faster, but it stays slower than with no straggler (7.83 s). A backup starts only when the map phase is nearly done, and the slow worker holds its tasks until then.
 
 :::
 
@@ -174,7 +178,7 @@ Lower is faster. Backups make the job 37% faster, but it stays slower than with 
 
 ### Backups without an injected straggler
 
-A separate E2 experiment ran ten interleaved pairs with no slow worker. The dot shows the mean difference, **backups on minus off**; the whisker shows the 95% paired interval.[^mr-e2]
+A second part of experiment E2 ran ten interleaved pairs with no slow worker. The dot shows the mean difference, **backups on minus off**; the whisker shows the 95% paired interval.[^mr-e2]
 
 Negative means faster with backups. The interval crosses no change, so it **does not prove zero cost**: it allows a mean cost of up to 0.08 s. It describes the mean paired difference, not the spread of individual runs.
 
@@ -194,7 +198,7 @@ The [final report](https://github.com/Exios66/MapReduce-Reloaded/blob/6d93f33318
 
 ## What is planned
 
-The course scope is built. Python workers and full Go↔Python interoperability, coordinator high availability, skew handling, Parquet input and the other modern extensions stay on the roadmap as stretch work, along with a 10 GB run of the paper's full §5 experiment set.
+The course scope is built. Python workers and full Go↔Python interoperability, coordinator high availability, skew handling, Parquet input and the other modern extensions stay on the roadmap as stretch work. So does a 10 GB run of the paper's full §5 experiment set.
 
 ## What I'm learning
 

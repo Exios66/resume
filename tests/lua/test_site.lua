@@ -105,6 +105,7 @@ local function check(case, root, absolute, empty)
   contains(footer.text, '<footer class="site-footer">')
   contains(footer.text, '<script src="' .. case.prefix .. 'assets/js/site.js" defer></script>')
   contains(footer.text, 'href="https://quarto.org"')
+  contains(footer.text, '<p class="privacy-note" hidden>This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>')
   for _, destination in ipairs(destinations) do
     contains(header.text, 'class="nav-link" href="' .. case.prefix .. destination .. '"')
   end
@@ -238,12 +239,12 @@ local sprite_html = Pandoc({ blocks = {} }).blocks[2].text
 local used = {}
 for _, name in ipairs({ "book-open", "file-text", "code", "play", "arrow-left", "arrow-right",
                         "arrow-up-right", "download", "map-pin", "sun", "moon", "layers", "brain",
-                        "scale", "waves", "database", "clock", "globe", "github", "linkedin", "mail" }) do
+                        "scale", "waves", "database", "gauge", "clock", "globe", "github", "linkedin", "mail" }) do
   contains(sprite_html, '<symbol id="i-' .. name .. '"')
   used[name] = true
 end
 local _, symbols = sprite_html:gsub("<symbol ", "")
-assert(symbols == 21, "Unexpected icon count: " .. symbols)
+assert(symbols == 22, "Unexpected icon count: " .. symbols)
 
 -- The new database symbol must render a shape, not just resolve to an empty id.
 local database_symbol = sprite_html:match('(<symbol id="i%-database".-</symbol>)')
@@ -328,7 +329,8 @@ local group = decorate_header({ tag = "Header", classes = { "group-title" },
 assert(uses(group.content, "layers"))
 for text, icon in pairs({ ["Behavioral machine learning"] = "brain", ["LLM agent design"] = "scale",
                           ["Side projects & interests"] = "waves", ["Data engineering & visualization"] = "database",
-                          ["Cognitive neuroscience"] = "brain" }) do
+                          ["Cognitive neuroscience"] = "brain", ["Insurance pricing"] = "gauge",
+                          ["Quantitative finance"] = "clock" }) do
   local h = decorate_header({ tag = "Header", classes = { "group-title" }, content = { str(text) } })
   assert(uses(h.content, icon), text)
 end
@@ -353,6 +355,7 @@ for _, label in ipairs({ "", "Data", "Data engineer", "Data visualization",
 end
 assert(group_icon_name(nil) == nil, "Missing group label has no icon")
 assert(group_icon_name("Big data & distributed systems") == "layers", "Distributed-systems group reuses an existing icon")
+
 
 -- Pandoc splits the real heading into inlines. Preserve their order and the heading's attributes.
 local data_content = { str("Data"), SPACE, str("engineering"), SPACE, str("&"), SPACE, str("visualization") }
@@ -468,7 +471,7 @@ local schema_json = schema_footer:match('<script type="application/ld%+json">(.-
 assert(schema_json, "project schema must be present")
 assert(schema_json:find('"@context":"https://schema.org"', 1, true))
 assert(schema_json:find('"@type":"CreativeWork"', 1, true))
-assert(schema_json:find('"name":"Digital-Mailroom"', 1, true))
+assert(schema_json:find('"name":"Digital Mailroom"', 1, true))
 assert(schema_json:find('"url":"https://exios66.github.io/resume/projects/digital-mailroom.html"', 1, true))
 assert(schema_json:find('"description":"A \\"capstone\\" & \\u003cscript>"', 1, true), schema_json)
 assert(schema_json:find('"image":"https://example.test/card.png"', 1, true))
@@ -482,6 +485,42 @@ quarto = { doc = { input_file = "projects/digital-mailroom/report.qmd" }, projec
 local report_footer = Pandoc({ blocks = {}, meta = {} }).blocks[2].text
 assert(not report_footer:find('"@type":"CreativeWork"', 1, true), "nested pages keep only the site Person schema")
 print("project schema ok")
+
+-- Pager and schema for Loss Ledger: it sits between Telematics and Crypto Signal Research,
+-- as in projects/index.qmd, and gets its own CreativeWork data.
+quarto = { doc = { input_file = "projects/loss-ledger.qmd" }, project = { directory = "" } }
+local ll_doc = { blocks = { { t = "Div", classes = { "page" }, content = {} } },
+  meta = { description = "A reserving backtest in SQL" } }
+local ll = Pandoc(ll_doc)
+local ll_page = ll.blocks[2]
+local ll_last = ll_page.content[#ll_page.content]
+assert(ll_last and ll_last.text, "Loss Ledger must get a project pager")
+local ll_pager = ll_last.text
+contains(ll_pager, '<a class="pager-prev" href="../projects/telematics-risk.html" rel="prev">')
+contains(ll_pager, '<span class="pager-name">Telematics Risk Model</span>')
+contains(ll_pager, '<a class="pager-next" href="../projects/crypto-signal-research.html" rel="next">')
+contains(ll_pager, '<span class="pager-name">Crypto Signal Research</span>')
+local ll_json = ll.blocks[#ll.blocks].text:match('<script type="application/ld%+json">(.-)</script>')
+assert(ll_json, "Loss Ledger schema must be present")
+contains(ll_json, '"@type":"CreativeWork"')
+contains(ll_json, '"name":"Loss Ledger"')
+contains(ll_json, '"url":"https://exios66.github.io/resume/projects/loss-ledger.html"')
+print("loss ledger pager and schema ok")
+
+-- LLM Island is registered between Claims Desk MCP and Wave Laboratory.
+quarto = { doc = { input_file = "projects/llm-island.qmd" }, project = { directory = "" } }
+local island = Pandoc({ blocks = { { t = "Div", classes = { "page" }, content = {} } },
+  meta = { description = "An agent simulation" } })
+local island_page = island.blocks[2]
+local island_pager = island_page.content[#island_page.content].text
+contains(island_pager, '<a class="pager-prev" href="../projects/claims-desk-mcp.html" rel="prev">')
+contains(island_pager, '<a class="pager-next" href="../projects/wave-laboratory.html" rel="next">')
+local island_json = island.blocks[#island.blocks].text:match('<script type="application/ld%+json">(.-)</script>')
+assert(island_json, "LLM Island schema must be present")
+contains(island_json, '"@type":"CreativeWork"')
+contains(island_json, '"name":"LLM Island"')
+contains(island_json, '"url":"https://exios66.github.io/resume/projects/llm-island.html"')
+print("llm island pager and schema ok")
 
 -- Real image headers under Quarto's bundled Lua, without browser/network access.
 quarto = { doc = { input_file = "projects/neuron-atlas.qmd" }, project = { directory = "." } }

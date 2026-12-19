@@ -1,9 +1,10 @@
 <meta name="theme-color" content="#0e6f7a">
 <meta name="author" content="Jack J. Burleson">
-<link rel="preload" href="/assets/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
-<!-- Body and label weights of Inter are on every page; preloading them keeps text from reflowing when they swap in. -->
-<link rel="preload" href="/assets/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/assets/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Microsoft Clarity project ID. Empty turns analytics off; site.js loads it only on exios66.github.io. -->
+<meta name="clarity-project" content="">
+<link rel="preload" href="/assets/fonts/newsreader-core.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Inter sets the body and labels on every page; preloading it keeps text from reflowing when it swaps in. -->
+<link rel="preload" href="/assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:image-width" content="1200">
@@ -20,7 +21,9 @@
   try {
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       document.documentElement.classList.add("js-motion");
-      if (!location.hash) document.documentElement.classList.add("page-pending");
+      // Arriving from another page of this site, a view transition (styles.css) does the enter instead.
+      var from = window.CSSViewTransitionRule && window.navigation && navigation.activation && navigation.activation.from;
+      if (!location.hash && !from) document.documentElement.classList.add("page-pending");
     }
   } catch (e) {}
 </script>

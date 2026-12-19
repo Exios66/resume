@@ -1,6 +1,6 @@
 ---
 pagetitle: "Mailroom Reloaded — Jack J. Burleson"
-description: "A compressed, deployment-ready Digital Mailroom on CrewAI Flows: a deterministic driver, a ModernBERT fast path, a durable audit trail, and consoles that replay every run."
+description: "A deployment-ready Digital Mailroom on CrewAI Flows: a deterministic driver, a ModernBERT fast path, a durable audit trail and consoles that replay every run."
 image: https://exios66.github.io/resume/assets/og/mailroom-reloaded.png
 image-alt: "Mailroom Reloaded project motif"
 ---
@@ -17,18 +17,22 @@ image-alt: "Mailroom Reloaded project motif"
 
 [Agentic document pipeline · deployable rebuild]{.kicker}
 
-A compressed, deployment-ready Digital Mailroom on CrewAI Flows: a deterministic driver, a ModernBERT fast path, a durable audit trail, and consoles that replay every run.
+[Version 0.4.2]{.tag .status}
+
+A document-sorting service built to be run, not just demonstrated. It reads each incoming document, decides its type, extracts the key fields and files it, with a tamper-evident record of every step. Ordinary code decides what happens next, and language models (LLMs) are called only at fixed points. It rebuilds my [Digital Mailroom](digital-mailroom.qmd) design on CrewAI Flows, an agent framework.
 
 ## At a glance
 
 ::: {.stats}
 ::: {.stat}
-[2]{.stat-value} [LLM calls for a clean text-layer document (sort, then extract)]{.stat-label}
+[2]{.stat-value} [LLM calls, exactly, for a clean document with readable text: one to sort it and one to extract its fields]{.stat-label}
 :::
 ::: {.stat}
 [1,844]{.stat-value} [Python tests passing on main, re-run on 26 November 2026, plus 397 for the browser terminal]{.stat-label}
 :::
 :::
+
+In short, the service's cost and behaviour are fixed by design and it runs end to end. It has no published accuracy or cost results yet.
 
 ## The problem
 
@@ -40,18 +44,18 @@ Mailroom Reloaded is a rebuild of that design as a single deployable service, bu
 
 {{< include ../partials/diagrams/_mailroom-reloaded.qmd >}}
 
-The pipeline is a CrewAI Flow, but a deterministic driver walks it, not CrewAI's event engine. A clean text document goes through local ingest, the ModernBERT fast path from [Mailroom-ML](mailroom-ml.qmd), one sorter call, a gate, one specialist extraction call, a second gate, and then report, catalog and archive. The gates are plain threshold code with zero LLM calls. That is why the cost of a clean document is exactly two calls.
+The pipeline is a CrewAI Flow, but a deterministic driver walks it, not CrewAI's event engine. The driver is plain code that always takes the same steps in the same order. A clean text document goes through local ingest, the ModernBERT fast path from [Mailroom ML](mailroom-ml.qmd), one sorter call, a gate, one specialist extraction call, a second gate, and then report, catalog and archive. The gates are plain threshold code with zero LLM calls. That is why the cost of a clean document is exactly two calls.
 
 When a gate is not satisfied, fixed rules pick the next step, and the two gates have different branches:
 
-- **Classify gate:** re-sort once, as a full pass, if the fast path and the sorter disagree about the class; retry a low-confidence sort, up to a configured limit; after the retries, park the document for human review.
-- **Extract gate:** send a middling-confidence result to verification, where a judge grades the extraction and an arbiter decides whether to accept, re-extract or escalate; retry a low-confidence extraction, up to the limit; after the retries, escalate to a boss agent that can reassign the class or send the document to human review. An extraction that is invalid or cut off by the length limit is retried, then parked for human review.
+- **Classify gate:** re-sort once, as a full pass, if the fast path and the sorter disagree about the class. Retry a low-confidence sort, up to a configured limit; after the retries, park the document for human review.
+- **Extract gate:** send a middling-confidence result to verification, where a judge grades the extraction and an arbiter decides whether to accept, re-extract or escalate. Retry a low-confidence extraction, up to the limit. After the retries, escalate to a boss agent that can reassign the class or send the document to human review. An extraction that is invalid or cut off by the length limit is retried, then parked for human review.
 
-The ModernBERT fast path runs first and fails open. If the package or model is missing, the input is oversized, or anything errors, the pipeline falls back to a full LLM sort instead of stopping.
+The ModernBERT fast path runs first and fails open, meaning a failure there never blocks a document. If the package or model is missing, the input is oversized, or anything errors, the pipeline falls back to a full LLM sort instead of stopping.
 
 ## What I built
 
-- **Durability.** Documents move between bin folders (inbox, processing, review, failed, archive) by atomic rename, with a JSON manifest per document. Every completed node is checkpointed, so a crashed watcher resumes from the last finished node. A SQLite catalog and a hash-chained audit log record what happened; a second chain covers every run, with optional off-host anchoring.
+- **Durability.** Documents move between bin folders (inbox, processing, review, failed, archive) by atomic rename, with a JSON manifest per document. Every completed node is checkpointed, so a crashed watcher resumes from the last finished node. A SQLite catalog and a hash-chained audit log record what happened. In a hash chain each entry carries a fingerprint of the one before it, so a later edit shows up; a second chain covers every run, with optional off-host anchoring.
 - **Observability.** OpenTelemetry traces go to Phoenix, metrics to Prometheus, and provisioned Grafana dashboards (Pipeline, Serving & GPU, Quality) sit on top. Spans carry metadata, not document text.
 - **Two consoles.** `/ui` is a plain JavaScript runs page. `/tui` is a browser terminal with a replay viewer that scrubs through a recorded run station by station, shows retries and escalations, and verifies the ledger chain.
 - **Deployment.** One Docker Compose file with profiles for a local llamafile sidecar, a local vLLM server with GPU metrics, and a split watcher. Providers are switchable: a mock for tests, OpenRouter, vLLM, or llamafile. Gmail intake is an optional extra.
@@ -60,7 +64,7 @@ The ModernBERT fast path runs first and fails open. If the package or model is m
 
 ## Results
 
-I have no accuracy or cost numbers to publish for this service yet. The harness exists and is tested, but I have not committed evaluation results, so I am not quoting any. What I can show is that the machinery runs end to end: the main-branch verification ran four seeded documents through the stack with a mock provider and all four archived, and eleven browser checks of the replay viewer passed.
+I have no accuracy or cost numbers to publish for this service yet. The harness exists and is tested, but I have not committed evaluation results, so I am not quoting any. What I can show is that the machinery runs end to end. The 11 October main-branch verification ran four seeded documents through the stack with a mock provider and all four archived, and eleven browser checks of the replay viewer passed.
 
 ![The /tui replay viewer in the cyan theme, paused partway through a recorded demo run, with per-station document counts, a scrub bar and a metrics line.](mailroom-reloaded/figures/replay-viewer.jpg){.fig fig-alt="A dark terminal-style page with a large cyan MAILROOM banner and the status bar showing theme dark/cyan. The command replay run:7e57d0c0ffee --at 90 is running, paused at 01:30.0 of 02:15.0. Station rows are grouped under intake_sort, extraction, review, reporting and terminal, each with a dotted progress bar and a count. Sorter, specialist, judge and review are cyan, gate and archive are green, boss and failed are red, intake is grey, and a red marker sits on specialist. A scrub bar and a line reading docs 4 of 6, done 3, failed 1, tok 680, $0.0060, calls 4, first-pass 25% sit below, followed by a row of key hints." width="100%"}
 

@@ -66,6 +66,10 @@ def test_even_split_widths_give_way_to_content():
     uneven = f'| Name | Rule | Space |\n|--|--|----|\n| Classic | `RL` | {long_cell} |\n'
     pair = f'| Supported | Not supported |\n|---|---|\n| {long_cell} | A claim |\n'
     assert '<col style="width' not in _render(even)
+    # An alignment colon lengthens a dash run by one, so these still split evenly.
+    for separator in ('|---|---:|---:|', '|:---|---:|:---:|', '|----|----:|----:|'):
+        aligned = f'| Name | Rule | Space |\n{separator}\n| Classic | `RL` | {long_cell} |\n'
+        assert '<col style="width' not in _render(aligned), separator
     kept = _render(uneven)
     assert kept.count('width: 25%') == 2 and kept.count('width: 50%') == 1
     # Two even columns set one list against another, so their split stays.

@@ -1,0 +1,129 @@
+---
+pagetitle: "Crypto Signal Research — Jack J. Burleson"
+description: "A pre-registered study of 333M Binance trades: BTC and ETH returns are predictable seconds ahead (IC +0.17 to +0.19), but the 1–4 bp edge never covers costs."
+image: https://exios66.github.io/resume/assets/og/crypto-signal-research.png
+image-alt: "Crypto Signal Research project motif"
+---
+
+::: {.page}
+
+[← All projects](index.qmd){.back}
+
+::: {.project-nav}
+[Case study](crypto-signal-research.qmd){aria-current="page"} [Report](https://github.com/Exios66/crypto-signal-research/blob/8fabc81a139045428a0791150f205711a30e7e9f/docs/report.md) [Pre-registration](https://github.com/Exios66/crypto-signal-research/blob/8fabc81a139045428a0791150f205711a30e7e9f/PREREGISTRATION.md) [Code](https://github.com/Exios66/crypto-signal-research)
+:::
+
+# Crypto Signal Research {.page-title}
+
+[Quantitative finance · market microstructure]{.kicker}
+
+A pre-registered study of whether the last few seconds of trading predict the next few seconds of Bitcoin and Ether prices, and whether that prediction is worth anything after trading costs. It is: the prediction holds on days the model never saw. It isn't worth anything: the edge covers well under half the cost of trading on it. Pre-registered means the hypotheses, the pass rule and the list of strategies were written down before the final test days were downloaded.
+
+## At a glance
+
+::: {.stats}
+::: {.stat}
+[333M]{.stat-value} [trades on Binance over 60 days, BTC and ETH, spot and perpetual futures, rebuilt into one-second bars]{.stat-label}
+:::
+::: {.stat}
+[+0.17]{.stat-value} [mean daily rank correlation between predicted and actual 5-second BTC spot returns on 20 locked holdout days (ETH +0.19)]{.stat-label}
+:::
+::: {.stat}
+[0 of 60]{.stat-value} [pre-registered trading variants profitable after costs on the 40 development days; 56 were profitable before them]{.stat-label}
+:::
+::: {.stat}
+[−46 bp]{.stat-value} [a day, net, for the frozen best variant on the holdout: +33 bp a day before costs, 79 bp a day of costs. A basis point (bp) is 0.01%]{.stat-label}
+:::
+:::
+
+Every number on this page is from the repository at commit [8fabc81](https://github.com/Exios66/crypto-signal-research/tree/8fabc81a139045428a0791150f205711a30e7e9f), as written to [`results/summary.md`](https://github.com/Exios66/crypto-signal-research/blob/8fabc81a139045428a0791150f205711a30e7e9f/results/summary.md) by `make all` and `make holdout`. Running `make all` rebuilds the development-day results from the raw exchange downloads. The `make holdout` step refuses to run unless the tag `prereg-v1` exists, and that tag is not on GitHub. In a fresh clone, run `git tag prereg-v1 a70eb34` (the frozen pre-registration commit) first. The guard then checks that the study window still matches the frozen config before it opens the holdout days. Its 92 tests at 8fabc81, which cover leakage, purging, the metrics, the trade accounting and the deflated Sharpe ratio on synthetic data, passed when I re-ran them on 15 December 2026.
+
+## The question
+
+Do three well-known order-book effects predict BTC and ETH returns over horizons from 1 second to 5 minutes, on days the model has not seen, and after paying to trade?
+
+- **Order-flow imbalance.** When more volume has just bought than sold, does the price keep rising?
+- **The futures–spot basis.** Bitcoin trades both as spot coins and as perpetual futures. When the future is rich against spot, which one moves to close the gap?
+- **Large trades.** After an unusually large aggressive trade, does the price give some of its move back?
+
+Short-horizon studies like this are easy to fool. Prices sampled every second are heavily correlated, labels that look a few minutes ahead overlap the next training day, and a search over enough trading rules will find one that worked by luck. The design is mostly about closing those doors.
+
+## How it was tested
+
+- **Pre-registration.** Four hypotheses, the sign each predicts, the success rule and a grid of exactly 60 trading variants were written down and frozen at commit `a70eb34` before any holdout day was downloaded.
+- **Development and holdout.** The first 40 days (7 October to 15 November 2026) were for building and exploring. The last 20 (16 November to 5 December) were the holdout: the code raises an error on any holdout day until the frozen plan's tag exists and an explicit flag is set. It was opened once.
+- **No look-ahead.** A bar stamped at second *t* is acted on at *t*+1. Tests scramble every trade after a cut-off and require every earlier feature to stay bit-for-bit identical.
+- **Walk-forward by day.** Each test day is predicted by a model trained only on earlier days. Training rows whose 5-minute label would reach into the test day are purged, with a 300-second embargo.
+- **Days as the unit.** Each day gives one score, and 95% intervals come from a bootstrap over days, not over the roughly 3 million correlated seconds.
+- **Costs.** Every simulated fill pays Binance's regular taker fee (10 bp on spot, 5 bp on futures; a basis point, bp, is 0.01%) plus the measured half spread.
+- **Selection.** The best of 60 variants is judged by the deflated Sharpe ratio, which asks whether it beats what the best of 60 random strategies would score.
+
+Prediction is scored by the **information coefficient (IC)**: on each day, the Spearman rank correlation between the predicted and the realised return across every second, averaged over days. An IC of 0 is no skill and 1 is a perfect ranking. In this setting an IC of 0.05 is already a strong signal.
+
+## Results
+
+### The prediction replicates
+
+A ridge regression on six features (four imbalance windows, the basis and decayed large trades) predicts spot returns on the holdout about as well as it did on development days. Across all 140 model, horizon and market combinations, holdout and development ICs correlate at 0.83 on spot and 0.59 on futures.
+
+::: {.chart kind="bars" title="Holdout IC of the six-feature ridge model at 5 seconds, with 95% intervals" label="Market" value="Mean daily IC" lower="95% lower" upper="95% upper" min="0" max="0.25" decimals="3" interval-label="Day-level bootstrap" summary="Mean daily Spearman IC on the 20 holdout days at a 5-second horizon: BTC spot 0.167 (95% interval 0.143 to 0.186), ETH spot 0.186 (0.165 to 0.204), BTC futures 0.064 (0.053 to 0.074), ETH futures 0.044 (0.036 to 0.053). Full values in the table below."}
+| Market | Mean daily IC | 95% lower | 95% upper |
+| --- | ---: | ---: | ---: |
+| BTC spot | 0.167 | 0.143 | 0.186 |
+| ETH spot | 0.186 | 0.165 | 0.204 |
+| BTC futures | 0.064 | 0.053 | 0.074 |
+| ETH futures | 0.044 | 0.036 | 0.053 |
+:::
+
+Spot is far more predictable than futures because futures lead: price discovery happens on the futures market, and spot follows a second or two later. A model-free check agrees. A futures move predicts the next second of spot with a correlation of 0.14 to 0.16, about twice as strongly as a spot move predicts futures (0.06 to 0.08).
+
+| Hypothesis | Registered direction | Holdout verdict |
+| --- | --- | --- |
+| H1, order flow continues | Buying pressure predicts rising prices | **Supported** in all four imbalance windows |
+| H2, the basis reverts on futures | A rich future falls back | **Rejected, wrong sign.** A rich future keeps rising slightly; the gap closes because spot catches up |
+| H3, large trades partly reverse | Prices give back part of a large trade's move | **Supported,** but small (IC +0.004 to +0.044) and absent in BTC futures |
+| H4, futures lead spot | A rich future predicts spot rising | **Supported** in both symbols at all five horizons (IC +0.15 to +0.24 at 1–5 seconds) |
+
+### It does not pay
+
+The gross edge is about 1 to 4 bp per trade. A round trip costs 10 bp on futures and 20 bp on spot. Of the 60 pre-registered variants, 56 made money before costs on development days and none after. The closest one would break even at 3.5 bp a fill against an actual 10 bp, so it recovers 35% of its cost. Before costs, the best variant's Sharpe ratio of 4.45 clears the 2.71 expected from the best of 60 random strategies, so the gross edge is real and not a product of the search.
+
+The plan named one variant to carry into the holdout unchanged: the best on development days after costs (BTC futures, 5-minute hold, entering only on the top 0.1% of predictions).
+
+| Frozen variant on the 20 holdout days | Value |
+| --- | ---: |
+| Trades | 159, 121 of them on 5 December |
+| Gross edge per trade | +4.2 bp |
+| Round-trip cost | 10.0 bp |
+| Mean daily P&L before costs | +33 bp |
+| Mean daily P&L after costs | −46 bp |
+| Break-even one-way cost | 2.1 bp, 42% of the actual 5.0 bp |
+
+The pre-registered economic test needed positive net holdout P&L. It failed.
+
+::: {.caveat}
+**A disclosed correction.** After the holdout run, a bug was found in the code that turned scores into verdicts: it applied the registered sign twice, which reversed the verdicts for H2 and H3. The development write-up published before the holdout carried the reversed verdicts. The rule is unchanged, the fix is covered by tests that push a feature with a known direction through to a verdict, and the change is logged in the pre-registration's deviations. H1, H4, the ridge model and every trading number were never affected.
+:::
+
+## What I learned
+
+- **Predictable is not profitable.** The edge is statistically solid, replicates on locked data and is worth about one tick. It belongs to market makers, who earn the spread and rebates, not to a trader paying the taker fee.
+- **Write the verdict code before the data, and test it with known answers.** The sign bug survived because no test fed a feature with a known direction through to a verdict.
+- **Busy days are hard days.** In the last three holdout days, when trading volume spiked, the 5-second IC on BTC spot fell from +0.19 to +0.06.
+
+## Limits
+
+- **Trades only, no order book.** Spreads are inferred from trades (about one tick), and queue position and depth are not modelled, so a passive, market-making version cannot be tested with this data.
+- **Regular fees.** High-volume tiers and maker rebates would cut costs by up to ten times; the conclusion is for a taker at regular fees.
+- **One venue, 60 days.** 20 holdout days give wide intervals for the weaker effects, H3 especially.
+- **Fills at the last price,** with no latency or market impact. Both would shrink the gross edge further.
+
+## Stack
+
+[Python]{.tag} [DuckDB]{.tag} [Parquet]{.tag} [Ridge regression]{.tag} [Walk-forward validation]{.tag} [Block bootstrap]{.tag} [Deflated Sharpe ratio]{.tag} [pytest]{.tag} [uv]{.tag}
+
+## Data
+
+Contains data from Binance Vision, CC BY-NC-SA 4.0; the charts and tables derived from it carry the same licence. No raw data is stored in the repository, and no trading signals are offered.
+
+:::

@@ -1,4 +1,4 @@
-"""Regressions for the MapReduce-Reloaded case study.
+"""Regressions for the MapReduce Reloaded case study.
 
 Run from the repository root: python3 -m pytest -q tests/python/test_mapreduce_reloaded.py
 These checks read committed pages and assets; no render or network is needed beyond a built docs/.
@@ -54,7 +54,10 @@ class MapReduceReloadedTests(unittest.TestCase):
         self.assertIn("Core complete", text)
         self.assertNotIn("WIP", text)
         self.assertNotIn("In active development", text)
-        self.assertIn("LATE speculation, an eight-experiment VM evaluation and the final report are built", text)
+        self.assertIn("remaining workers still returned the right word count", text)
+        # The implementation details live in the case study, outside the short card.
+        study = (checks.DOCS / PAGE).read_text(encoding="utf-8")
+        self.assertIn("LATE speculation, an eight-experiment evaluation and the final report", study)
         self.assertIn("Python workers are planned", text)
 
     def test_group_reuses_an_existing_icon_and_the_sprite_is_unchanged(self):
@@ -68,7 +71,8 @@ class MapReduceReloadedTests(unittest.TestCase):
         block = source[source.index("local ICONS = {"):]
         icon_set = re.findall(r'^  \{ "([\w-]+)"', block[:block.index("\n}\n")], re.M)
         # 21 since the résumé contact line gained a globe icon for the portfolio address.
-        self.assertEqual(len(icon_set), 21, "The icon set must keep exactly the existing 21 icons")
+        # 22 since the Insurance pricing group gained a gauge icon.
+        self.assertEqual(len(icon_set), 22, "The icon set must keep exactly the existing 22 icons")
         symbols = {checks.attr(attrs, "id") for tag, attrs, _ in index.elements if tag == "symbol"}
         used = {checks.attr(attrs, "href") for tag, attrs, _ in index.elements if tag == "use"}
         self.assertEqual({"#" + symbol for symbol in symbols}, used, "every used icon resolves and no unused icon ships")
@@ -102,7 +106,7 @@ class MapReduceReloadedTests(unittest.TestCase):
         self.assertNotIn("Core complete", parser.text(kickers[0]), "The kicker names the topic; status is a tag")
         statuses = [attrs for element, attrs, _ in parser.elements
                     if element == "span" and {"tag", "status"} <= set(checks.classes(attrs))]
-        self.assertEqual([parser.text(s) for s in statuses], ["Core complete"])
+        self.assertEqual([parser.text(s) for s in statuses], ["Core complete", "Version 0.5.0"])
         caveat = self.one(parser, "div", **{"class": "caveat"})
         self.assertIn("The core is complete", parser.text(caveat))
         self.assertIn("Python workers", parser.text(caveat))
@@ -163,7 +167,7 @@ class MapReduceReloadedTests(unittest.TestCase):
 
     def test_readme_links_the_published_case_study_once(self):
         readme = (checks.ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertEqual(readme.count(f"[MapReduce-Reloaded]({SITE_URL}{PAGE})"), 1)
+        self.assertEqual(readme.count(f"[MapReduce Reloaded]({SITE_URL}{PAGE})"), 1)
 
 
 if __name__ == "__main__":

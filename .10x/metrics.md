@@ -11,8 +11,137 @@ Use this file to choose a goal, measure it, and know when to stop. It adds to th
 | 12 Nov 2026 (post #148) | **19** | Image sizing, lazy loading, lead captures (#119) |
 | 19 Nov 2026 evening (run 73) | **5** | Per-project social cards (#120 measured) |
 | 20 Nov 2026 (design stack) | **5** | Track 2 motion and aesthetic hardening; number cannot fall without #121 owner titles |
+| 15 Dec 2026 (segment 27) | **5** | Re-measured on 46 pages and 17 projects; still only the five owner titles (unchanged after runs 216–228) |
+| 19 Dec 2026 (#205) | **0** | Owner-approved spaced titles for the five repository-named projects (#121), approved 18 Dec 2026; measured with 19 projects on #205 rebuilt over #202–#204 |
 
 `polish_defects` has been **0** for many segments. Equal-score `5 → 5` keeps no longer prove Track 1 progress; they are craft work under the levels below. Do not treat a flat `experience_gaps` chart as failure, and do not invent titles or motifs to force the number down.
+
+## Standards remeasured (1 December 2026): the excellence bar
+
+`polish_defects` (0) and `experience_gaps` (0 since #205 applied the owner's titles) no longer separate a good change from a neutral one:
+both are saturated. On 1 December 2026 the built site (`8120d41`, 44 pages) was measured against stricter bars,
+in real browsers, to find how far it is from a distinguished portfolio rather than a compliant one. Those bars are
+now a scored KPI, `excellence_gaps`, printed by `scripts/hillclimb/excellence.cjs` (run by `autoresearch.sh`).
+
+### What was raised
+
+| Standard | Old bar (still a gate) | New bar (scored) | Why |
+| --- | --- | --- | --- |
+| Text contrast | WCAG AA, 4.5:1 (axe, Chromium) | **WCAG AAA, 7:1** (4.5:1 for large text), light and dark, 375 and 1280 px | Readers on phones outdoors and readers with low vision; axe leaves AAA "incomplete", so the script computes it |
+| Phone targets | 24 px (WCAG 2.2 AA) | **44 × 44 px** (WCAG 2.5.5 AAA) outside running text | Thumb-sized controls; chart marks count their 44 px source-table row |
+| Phone text size | 12 px | **14 px** for visible HTML text at 375 px (monospace 13 px; superscript and subscript marks exempt) | The 13.4 px small step (nav, kickers, tags, captions) is below comfortable phone reading |
+| Line length | 30–90 characters (probe, unscored) | **45–80 characters** per line for prose over 160 characters at 1280 px | The classic readable measure; the 720 px column gives 82–90 |
+| Sentences | none | **≤ 35 words** in prose | A hiring reader skims; long sentences hide the result |
+| First load | per-page HTML gzip budgets (13–26 KB) | **≤ 150 KB** transferred on a phone, cold cache, gzip as GitHub Pages serves it | Fonts alone are 161–182 KB today |
+| Speed | none | **LCP ≤ 2.5 s** on a throttled phone (150 ms RTT, 1.6 Mbps, 4× CPU: Lighthouse's mobile profile) | Core Web Vitals "good" on a slow connection, not on a workstation |
+| Search snippets | none | **title ≤ 60, description 50–160 characters** | Longer ones are cut off in search results and link previews |
+| Other engines | Chromium audit; targeted Firefox/WebKit cases | **0 axe A/AA and best-practice violations and no sideways scroll in Firefox and WebKit** at 375 px, every page | Holds the 0 measured today as a guard |
+
+### Baseline (1 December 2026, `8120d41`)
+
+Each part counts pages that miss its bar (0–44), so no part swamps another; `*_items` beside it counts the elements,
+so progress inside a part shows before a page clears.
+
+| Part | Pages | Items | What drives it |
+| --- | ---: | ---: | --- |
+| `contrast_pages` | 44 | 4,706 | Muted `#536569` (6.1:1) and accent `#0e6f7a` (5.9:1) on white and on the tint `#e3f0f0`; dark tags `#5cc6d0` on `#123a40` (5.0:1); all pass AA |
+| `small_text_pages` | 44 | 3,031 | The .84rem (13.4 px) small step: nav links, kickers, tags, dates, stat labels, captions, chart tools |
+| `heavy_pages` | 44 | 44 | Fonts 161–182 KB (Newsreader 90 KB with its opsz axis, Inter 400/600/700, JetBrains Mono on code pages); median first load 218 KB, max 681 KB (Neuron Atlas lead image, 464 KB) |
+| `measure_pages` | 31 | 108 | 720 px column at 17 px: 82–90 characters per line |
+| `snippet_pages` | 25 | 28 | Case-study descriptions of 162–283 characters (they double as the on-page summary since run 191); home title 76 |
+| `sentence_pages` | 22 | 59 | 36–50-word sentences in case studies and appendices |
+| `target_pages` | 3 | 24 | Footnote back-links 32 px (MapReduce, NATD report); résumé contact chips 28 px tall |
+| `slow_pages` | 1 | 1 | Neuron Atlas: LCP 3.9 s, the 464 KB lead JPEG (next slowest 2.1 s) |
+| `engine_pages` | 0 | 0 | Guard |
+| **`excellence_gaps`** | **214** | | |
+
+Correction (segment 26, after run 202): the first cut held monospace and footnote superscripts to 14 px too. Code
+set at 0.88em in JetBrains Mono reads as large as 14 px Inter, and a footnote mark is not reading text, so the bar is
+13 px for monospace and exempts `sup`/`sub`. Re-baselined in segment 26.
+
+### Re-baseline (15 December 2026, segment 27, `75c66f7`, 46 pages)
+
+The site grew from 44 to 46 pages (Crypto Signal Research and Claims Desk MCP case studies), so the targets were
+reset on a fresh measurement of the current build rather than carried over from run 205. Same bars, same script;
+`excellence_gaps` is **134** (126 at run 214 on 44 pages; the two new case studies add one page each to measure,
+sentence, heavy and snippet). Gates on the same commit: `polish_defects` 0, `experience_gaps` 5, checks 472 passed.
+
+| Part | Pages | Items | What drives it now |
+| --- | ---: | ---: | --- |
+| `heavy_pages` | 46 | 46 | Fonts 164 KB before code (Newsreader 92 KB, Inter 400/600/700 at 24 KB each; JetBrains Mono 21 KB on code pages); first load median 220 KB, lightest 171 KB (404), max 683 KB (Neuron Atlas) |
+| `measure_pages` | 33 | 120 | 720 px column at 17 px: 80–90 characters per line in paragraphs and list items |
+| `snippet_pages` | 27 | 30 | Case-study and report descriptions of 162–283 characters (they double as the on-page summary); titles over 60 on home (76), NATD (65), NATD report (83), Psychometric report (62) |
+| `sentence_pages` | 24 | 63 | 36–76-word sentences: case studies, reports, the home lede, the résumé and the projects intro |
+| `target_pages` | 3 | 24 | Footnote back-links 32 × 32 px (MapReduce, NATD report); résumé contact chips 28 px tall |
+| `slow_pages` | 1 | 1 | Neuron Atlas: LCP 3.9 s from its 464 KB lead JPEG |
+| `contrast_pages` | 0 | 0 | Guard since run 202 |
+| `small_text_pages` | 0 | 0 | Guard since run 205 |
+| `engine_pages` | 0 | 0 | Guard |
+| **`excellence_gaps`** | **134** | | |
+
+Speed context (1 December run): median first load 218 KB, median LCP 1.0–1.3 s (noisy between runs; the page counts
+above 2.5 s and 1.8 s were stable across three runs). One full measurement takes about 2.5 minutes.
+
+### Goals
+
+History (segments 25–26, 44 pages): baseline 214 on 1 December; 170 after the AAA colour tokens (run 202);
+126 after the 14 px small step (run 205). Both earlier E1 levers are done and now guards.
+
+Targets reset at segment 27 (15 December 2026), counted from the 46-page baseline:
+
+| Milestone | `excellence_gaps` | What it takes (expected levers) |
+| --- | ---: | --- |
+| **E0** baseline (run 215) | 134 | — |
+| **E1** | ≤ 100 | 44 px footnote back-links and résumé chips (−3); reading measure ≤ 80 characters on prose without narrowing tables or figures (up to −33) |
+| **E2** | ≤ 60 | Short meta descriptions written separately from the on-page summary (up to −27; titles only with the owner's wording); fonts trimmed toward 100 KB (subset or instance Newsreader, fewer Inter weights) |
+| **E3** | ≤ 20 | Text pages under 150 KB first load (fonts plus HTML, CSS and script); Neuron Atlas lead image sized for phones; long sentences split page by page (author's words kept) |
+| **E4** | **0** | Every page meets every bar above, in all three engines |
+
+Progress in segment 27 (15 December 2026, all keeps, each with `hc.sh checks` 472 passed and browser proof records):
+
+| Run | Change | `excellence_gaps` | Milestone |
+| --- | --- | ---: | --- |
+| 215 | Baseline (`75c66f7`) | 134 | E0 |
+| 216 | 44 px footnote back-links and résumé contact chips on phones | 131 | |
+| 217 | Prose capped at 37em (near 75 characters a line) on desktop; tables, figures, chips and the résumé keep their width | 99 | **E1** |
+| 218 | Newsreader split into a preloaded ASCII core and an extended file, optical size 20–72 | 92 | |
+| 219 | One variable Inter (400–700) replaces three statics | 58 | **E2** |
+| 220 | Separate 50–160-character meta descriptions on 26 pages | 35 | |
+| 221–223 | Long sentences split on 24 pages, author's words kept (résumé left as the owner's PDF) | 12 | **E3** at 222 |
+| 224 | Neuron Atlas lead served from a srcset (LCP 3.9 s → under 2 s) | 11 | |
+| 225 | Prose cap no longer narrows images inside paragraphs (hardening) | 11 | |
+| 226 | Search index fetched when a search starts, not on load | 10 | |
+| 227 | Recordings fetch poster and metadata only near the viewport; the hidden theme take fetches nothing | 8 | |
+| 228 | Code font without ligature tables, split core/extended; WebP lead variants (Wave Lab, Neuron) | **6** | |
+
+Now (run 228, `2887fe1`): `heavy_pages` 0 (first load median 118 KB, max 150 KB; it was 220 and 683), `slow_pages` 0
+(LCP median 1.4 s, max 1.7 s), `contrast`/`target`/`small_text`/`engine` 0. The six left are not reachable by an honest
+site edit inside this segment:
+
+- `snippet_pages` 4: titles over 60 characters on the home page (76), NATD (65), NATD report (83) and Psychometric
+  report (62). They need the owner's wording (same rule as `repo_style_titles`).
+- `sentence_pages` 1: a 40-word résumé bullet that mirrors the owner's PDF; change both together or not at all.
+- `measure_pages` 1: MapReduce's "Fault tolerance" item measures 43 characters per line because the bar counts the
+  parent item and its five nested bullets as one 601-character block; each bullet reads at about 69. This is a
+  measuring artefact (the nesting dates from #99). Fix the bar at a segment boundary (skip an item's text that
+  belongs to a nested list) rather than flattening the list.
+
+Stretch beyond E4 (not scored yet; promote at a segment boundary once E3 holds): LCP ≤ 1.8 s on the same profile,
+first load ≤ 100 KB, SVG chart text at AAA, a reading-level ceiling for ledes, and the judged L3 items below.
+
+Rules for this KPI:
+- Raising a bar again, or adding a part, happens only at a segment boundary in its own commit with a fresh baseline
+  here; never in the change that improves it, never to rescue a run.
+- Do not reach a bar by shrinking or hiding content: no deleting sentences or captions to pass a count, no
+  lowering text size elsewhere, no removing a control. A long sentence is split or tightened with its meaning kept;
+  a description is shortened by writing a separate, accurate meta description.
+- Colour changes keep the brand hue (teal accent, slate ink) and must keep AA everywhere it already holds, including
+  forced colours and print. Since run 204 the palette has two teals on purpose: `--accent` (`#0b575f` light,
+  `#7cd1d9` dark) for all small text, and `--brand`, the owner's original teal (`#0e6f7a` / `#5cc6d0`), for rules,
+  borders, icons and large figures (AAA large text needs 4.5:1, which it meets). Fuchsia `--pop` (`#fe01b1`) marks
+  decoration only: bullets, the iteration-history timeline nodes on six technical reports, hovered-link underlines,
+  card arrows, the reading bar, the logo. Keep the original teal
+  and fuchsia visible; the owner asked for both.
 
 ## Quality levels (grade the loop here)
 
@@ -26,7 +155,7 @@ Each level assumes every lower level still holds. Agents pick the **lowest incom
 | **L3** | Owner closure | Titles, motif specificity, OG contact sheet signed off | Owner wording / confirmation only | #118, #120 signoff, #121 titles done |
 | **L4** | Roadmap complete | `experience_gaps=0` + all judged indicators at target + three-engine scope recorded | Issue #117 acceptance | Close #126 / #117 with evidence |
 
-**Current grade (20 Nov 2026, design branch):** **L1 held; working in L2.** Measured Track 1 is complete except owner-gated titles. Further hill-climb keeps must improve a judged indicator, close a residual #122–#125 task, or harden a regression—not chase a number that cannot move.
+**Current grade (15 Dec 2026):** **L1 held; excellence bar reset at segment 27 (134 on 46 pages) and taken to 6 by run 228: E1, E2 and E3 met; E4 waits on the owner's titles and résumé wording and one bar fix.** Measured Track 1 is complete except owner-gated titles. Experiments are now scored on `excellence_gaps` (above), gated by `polish_defects=0` and `experience_gaps ≤ 5`. A judged L2 keep is still allowed at an equal `excellence_gaps`, but no keep may raise it.
 
 ### What “good enough” means at L2
 
@@ -41,6 +170,7 @@ Each level assumes every lower level still holds. Agents pick the **lowest incom
 . .autoresearch-tools/env.sh
 bash autoresearch.sh                      # renders docs/, prints METRIC polish_defects=...
 .venv/bin/python scripts/hillclimb/kpi.py # prints METRIC experience_gaps=... and its parts
+node scripts/hillclimb/excellence.cjs     # prints METRIC excellence_gaps=... and its parts (about 2.5 minutes)
 bash autoresearch.checks.sh               # correctness gate: must end with "All checks passed."
 ```
 
@@ -63,10 +193,10 @@ After #148 (image sizing/lazy): **19**. After hill-climb run 73 (per-project soc
 **5**. The KPI expansion (full-site page budgets plus chart-title and figure-alt guards) still reads those new
 parts as 0; `pages_over_budget` counts every page type (currently 0).
 
-| Part | Baseline | Now (20 Nov 2026) | Target | Closed by |
+| Part | Baseline | Now (15 Dec 2026) | Target | Closed by |
 | --- | ---: | ---: | --- | --- |
 | `cards_without_cover` | 0 | 0 | 0 | done (#116); regression guard |
-| `repo_style_titles` | 5 | 5 | 0 | #121; **owner titles only** — L3 |
+| `repo_style_titles` | 5 | 0 (#205) | 0 | owner-approved titles (#121) applied in #205; now a regression guard |
 | `projects_without_own_social_card` | 14 | 0 | 0 | #120 measured (run 73); owner contact-sheet signoff still L3 |
 | `projects_without_structured_data` | 0 | 0 | 0 | guard |
 | `images_without_size` | 61 | 0 | 0 | #119 |
@@ -75,31 +205,40 @@ parts as 0; `pages_over_budget` counts every page type (currently 0).
 | `charts_without_title` | — | 0 | 0 | guard (#139) |
 | `figures_without_alt` | — | 0 | 0 | guard |
 
-At **5**, the metric is **owner-blocked**. Scripts must not invent the five display titles. Grade L2+ work with judged
+The owner approved the five display titles on 18 Dec 2026 and #205 applied them; scripts must still not invent titles. Grade L2+ work with judged
 indicators and gates, not with a fake drop in `experience_gaps`.
 
-Secondary numbers (gzip bytes of the heaviest page of each type, plus shared assets), refreshed 25 Nov 2026 after
-the phone-fit merge: `gz_home` 14,296; `gz_projects_index` 24,305; `gz_case_study` 19,711; `gz_technical_report` 19,143;
-`gz_appendix` 11,006; `gz_other_page` 11,714; `gz_styles_css` 18,673; `gz_site_js` 7,946.
+Secondary numbers (gzip bytes of the heaviest page of each type, plus shared assets), refreshed 15 Dec 2026 after
+run 228 (`2887fe1`): `gz_home` 11,366; `gz_projects_index` 25,032; `gz_case_study` 19,670; `gz_technical_report` 21,932;
+`gz_appendix` 8,158; `gz_other_page` 8,822; `gz_styles_css` 14,472; `gz_site_js` 7,525.
 Soft limits: CSS 20,000; JavaScript 9,000. `kpi.py` prints an `INFO heaviest_…` line naming the page behind each
 `gz_*` size.
 
 ## Page transfer budgets
 
-Refreshed 20 November 2026 against the design-stack build (motion + aesthetic hardening). Sizes are gzipped HTML
+Refreshed 15 December 2026 after the plain-language sweep of every case study (46 pages). Sizes are gzipped HTML
 bytes at compression level 9; the shared stylesheet and script are measured separately because every page pays for
 them. `tests/python/test_page_budget.py` and `kpi.py` both import `scripts/hillclimb/page_budgets.py`.
 
 | Page type | Heaviest page now | Measured | Budget | Headroom | Pressure |
 | --- | --- | ---: | ---: | ---: | --- |
-| Home | `index.html` | 14,296 | 16,000 | 11% | ok |
-| Projects index | `projects/index.html` | 24,305 | 26,000 | 7% | yellow (≥90%) |
-| Case study | `projects/mapreduce-reloaded.html` | 19,711 | 20,000 | 1% | red (≥95%) |
-| Technical report | `projects/natd/report.html` | 19,143 | 22,000 | 13% | ok |
-| Appendix | `projects/langtons-ant/appendix.html` | 11,006 | 13,000 | 15% | ok |
-| Other page | `resume.html` | 11,714 | 15,000 | 22% | ok |
-| Shared stylesheet | `styles.css` | 18,673 | 20,000 | 7% | yellow |
-| Shared script | `assets/js/site.js` | 7,946 | 9,000 | 12% | ok |
+| Home | `index.html` | 11,366 | 16,000 | 29% | ok |
+| Projects index | `projects/index.html` | 25,397 | 28,000 | 9% | yellow (≥90%) |
+| Case study | `projects/rvl-cdip-classifier.html` | 19,733 | 22,000 | 10% | ok |
+| Technical report | `projects/rvl-cdip-classifier/report.html` | 21,981 | 24,000 | 8% | yellow (≥90%) |
+| Appendix | `projects/langtons-ant/appendix.html` | 8,158 | 13,000 | 37% | ok |
+| Other page | `resume.html` | 8,822 | 15,000 | 41% | ok |
+| Shared stylesheet | `styles.css` | 14,472 | 20,000 | 28% | ok |
+| Shared script | `assets/js/site.js` | 7,525 | 9,000 | 16% | ok |
+
+No page type is in the red band. On 15 December 2026 the owner asked that the limits fit the content the pages
+now have to carry, so three budgets were raised by 2,000 bytes each: projects index 26,000 to 28,000, case study
+20,000 to 22,000 and technical report 22,000 to 24,000. The reason is the plain-language standard: every case
+study now opens by saying what the project is, labels each headline number with what it measures, and explains
+specialist terms where they are used (`tests/python/test_case_study_narrative.py`). That is prose a reader needs,
+and at 98% to 99.9% of the old budgets the next explanation would have failed the gate. The 150 KB first-load bar
+in `excellence.cjs` still measures first-load transfer against that target (a scored finding, not a failing check), and the 35-word sentence bar is unchanged, because short
+sentences serve the same reader.
 
 The case-study budget was raised from 19,000 to 19,500 on 19 November 2026 because the Track 2 theme cross-fade
 script lands on every page and MapReduce was already within 20 bytes of the old ceiling. Phone-width chart
@@ -112,11 +251,11 @@ decorative CSS/JS before raising budgets again.
 
 These are the **L2 / L3 scoreboard** while `experience_gaps` sits at 5.
 
-| Indicator | Now (20 Nov 2026) | Target | How it is scored |
+| Indicator | Now (15 Dec 2026) | Target | How it is scored |
 | --- | --- | --- | --- |
-| Motifs that pass the specificity test | 8 of 14, not yet owner-confirmed | 14 of 14, owner confirmed | Test in #118: cover the title; the drawing must fit only its project |
+| Motifs that pass the specificity test | 8 of the 14 judged on 20 Nov, not yet owner-confirmed; 17 covers now, the 3 added since not yet judged | 14 of 14, owner confirmed | Test in #118: cover the title; the drawing must fit only its project |
 | Case studies of visual projects that lead with a real screenshot | **2 of 2** (#148) | 2 of 2 | #119; real captures only — **measured done** |
-| Motion scale + hero drift + chart draw-in + theme cross-fade | Shipped on design stack (runs 74–86); matrix test incomplete | Spec items + browser proof | #122; still open: page transitions, per-motif life, stat count-up, full reduced-motion/print/forced-colours test |
+| Motion scale + chart draw-in + theme cross-fade + page transitions + stat count-up + motif life (17 of 17) + matrix test | Runs 74–86; 208–214 (the latter merged in #181); the two covers added 15 Dec carry motif life (grow, pulse) | Spec items + browser proof | #122; open: the hero drift is no longer on the page (its tokens are unused), owner call |
 | Aesthetic hardening (spacing, phone chrome, print leftovers) | Runs 80–86 kept with evidence | No obvious slips at 375/1280 light+dark | Judged; screenshots required |
 | Browsers checked | Chromium suite; targeted Firefox/WebKit chart and video cases | Chromium, Firefox, WebKit with scope recorded | #125; real devices remain unverified |
 
@@ -126,7 +265,8 @@ Do not tick #122 complete until its unchecked tasks and the motion matrix test l
 ## Rules for the loop
 
 1. One small change per experiment. Measure before and after with the commands above.
-2. Keep a change only if all gates hold, **`experience_gaps` does not rise** (L2 inherits L1: once the floor is ≤ 5, a keep may not push it above 5), **and** one of: `experience_gaps` falls; a judged indicator improves with evidence at an equal score; a residual roadmap task closes with evidence; or a clear regression risk is removed (guard/hardening) without making the look worse.
+2. In an excellence segment (from 1 December 2026): keep a change only if the gates hold (`polish_defects=0`, `experience_gaps ≤ 5`, checks pass), **`excellence_gaps` does not rise and no part's `*_items` rises** (one exception: owner-requested new content may add items to a part its page already fails because of a site-wide cause, such as new paragraphs at the current column width; say so in the ASI), and either `excellence_gaps` falls, or a part's `*_items` falls at an equal `excellence_gaps` (progress inside a part), or the change is a judged L2 keep under rule 3. In an `experience_gaps` segment the rule below still applies.
+2a. Keep a change only if all gates hold, **`experience_gaps` does not rise** (L2 inherits L1: once the floor is ≤ 5, a keep may not push it above 5), **and** one of: `experience_gaps` falls; a judged indicator improves with evidence at an equal score; a residual roadmap task closes with evidence; or a clear regression risk is removed (guard/hardening) without making the look worse.
 3. At L1 complete / L2 active, a flat `experience_gaps` is expected. Log design keeps as judged changes with screenshots (design-spec rule 8). The ledger may still show metric 5; that is not a reason to discard a good craft keep. **This file governs** equal-score judged keeps; `.claude/skills/portfolio-hillclimb/SKILL.md` defers here when the two conflict.
 4. Do not game a metric: no hidden images to satisfy a count, no fake sizes, no title changes without the owner's wording.
 5. Report `experience_gaps` after each render. Since the experience-scored tooling landed (#126), `autoresearch.sh` also prints the KPI metrics and the ledger can score `experience_gaps` directly: start such a segment with `hc.sh segment "<name>" --metric experience_gaps --gate polish_defects=0`. Never edit the audit, the checks or `kpi.py` to rescue a result.
@@ -134,25 +274,29 @@ Do not tick #122 complete until its unchecked tasks and the motion matrix test l
 
 ## How to raise each metric
 
-Measured after run 73 + KPI expansion + design stack through run 86: `experience_gaps` = **5**. The remaining gaps are
+Measured after run 73 + KPI expansion + design stack through run 86, and again at the segment 27 baseline
+(15 December 2026): `experience_gaps` = **5**. The remaining gaps are
 repository-style display titles (#121). Chart-title and figure-alt guards are at 0; keep them there. Re-run
 `kpi.py` before starting; these counts drift as the portfolio grows.
 
-### 1. `repo_style_titles` (5): owner decision first — L3
+### 1. `repo_style_titles` (0 since #205): owner titles approved 18 Dec 2026
 
-- The five cards are Digital-Mailroom, Mailroom-ML, RVL-CDIP-Classifier, Mailroom-Corpus-EDA and MapReduce-Reloaded.
-- **Lever (#121):** ask the owner for the display titles. Do not write them yourself (rule 4). Once given, change
-  only the card and page titles and keep the repository names in links and code.
+- On 18 Dec 2026 the owner approved professional spacing for the five repository-named projects: Digital Mailroom,
+  Mailroom ML, RVL-CDIP Classifier (RVL-CDIP is the dataset's own name), Mailroom Corpus EDA and MapReduce Reloaded.
+- Repository names stay in links, code, clone commands and the résumé, which mirrors the owner's committed PDF
+  (`assets/Jack_Burleson_Resume.pdf`). Renaming them there needs a new PDF from the owner first.
+- Keep the count at 0: a new project gets a spaced display title, not its repository name.
 
 ### 2. Page-weight headroom (gate; pressure bands above)
 
-| Number | 10 Nov | 19 Nov evening | 20 Nov design | 25 Nov phone-fit | Limit | Note |
-| --- | ---: | ---: | ---: | ---: | ---: | --- |
-| `gz_projects_index` | 23,702 | 24,670 | 24,968 | 24,305 | 26,000 | Yellow; still tight for a new card |
-| `gz_case_study` | 16,028 | 19,008 | 19,255 | 19,711 | 20,000 | Red; phone chart drawing is the ceiling |
-| `gz_home` | 14,127 | 14,816 | 15,103 | 14,296 | 16,000 | Under the yellow band after the fresh render |
-| `gz_styles_css` | 14,935 | 15,653 | 17,850 | 18,673 | 20,000 | Yellow; motion plus the two-row phone header |
-| `gz_site_js` | 5,683 | 6,643 | 7,199 | 7,946 | 9,000 | Phone chart swap sits on the shared script |
+| Number | 10 Nov | 19 Nov evening | 20 Nov design | 25 Nov phone-fit | 15 Dec seg. 27 | 15 Dec run 228 | Limit | Note |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `gz_projects_index` | 23,702 | 24,670 | 24,968 | 24,305 | 25,041 | 25,032 | 28,000 | Now 25,397 after the plain-language sweep; limit raised from 26,000 |
+| `gz_case_study` | 16,028 | 19,008 | 19,255 | 19,711 | 19,744 | 19,670 | 22,000 | Now 19,733; limit raised from 20,000 |
+| `gz_technical_report` | — | — | — | 19,143 | 21,918 | 21,932 | 24,000 | Now 21,981; limit raised from 22,000 |
+| `gz_home` | 14,127 | 14,816 | 15,103 | 14,296 | 11,374 | 11,366 | 16,000 | Ok |
+| `gz_styles_css` | 14,935 | 15,653 | 17,850 | 18,673 | 14,269 | 14,472 | 20,000 | Ok |
+| `gz_site_js` | 5,683 | 6,643 | 7,199 | 7,946 | 7,379 | 7,525 | 9,000 | Ok |
 
 ### 3. `#120` social cards (measured closed; owner signoff open — L3)
 
@@ -161,10 +305,13 @@ repository-style display titles (#121). Chart-title and figure-alt guards are at
 
 ### 4. Track 2 residual (#122) — L2
 
-Still open relative to the issue checklist: cross-page view transitions, per-motif hover life (one motif first for
-approval), stat count-up with final number in HTML, and a browser test that the motion matrix is off under reduced
-motion, print and forced colours. Shipped pieces (tokens, hero drift, chart draw-in, theme cross-fade, nav/card
-polish) count toward L2 craft but do not close #122 alone.
+Runs 208–211 (9 December 2026) shipped the remaining code tasks: stat count-up (final value in the HTML, real
+value in a clipped span while counting), cross-document view transitions (out-then-in fade, steady sticky
+header, a card title that moves into its case-study heading), one motif ride (Wave Laboratory ship, for owner
+approval) and `test_motion_is_off_under_reduced_motion_print_and_forced_colours` with a control. The matrix test
+found forced colours still ran transitions; run 211 turned them off. The owner approved the ride; runs 212–214
+(10 December) gave all 15 covers motif life with per-card browser proof. Still open: the hero drift named in the
+issue is not on the current home page (owner call).
 
 ## Metrics worth adding next
 
@@ -175,7 +322,7 @@ flattens to `5 → 5`.
 
 | Candidate | Why | How to count |
 | --- | --- | --- |
-| `motion_matrix_gaps` | Track 2 “done when” is still manual | Count of #122 checklist items without a passing browser assertion (reduced motion / print / forced colours) |
+| `motion_matrix_gaps` | Track 2 “done when” is now a browser test (run 211); a count is only needed if new motion lands | Count of #122 checklist items without a passing browser assertion (reduced motion / print / forced colours) |
 | `layout_shift` | `images_without_size` is a proxy; this measures the effect (probed now; 0 at 375 px on 2026-11-28) | Playwright `PerformanceObserver('layout-shift')` on the five heaviest pages at 375 px; report the worst page |
 | `largest_paint_ms` | Real speed, not only bytes | Playwright LCP on the home and projects index pages, median of 3 runs; report it, do not gate on it, because CI timing is noisy |
 | `wip_pages_without_status` | Portfolio expansion adds WIP tracks; stale claims confuse visitors | Project pages whose front matter or body marks WIP but lack a visible status callout the audit already expects |
@@ -223,6 +370,15 @@ Baseline on 2026-11-28 (`e5c0424`, 43 pages): `measure=304` (the reading column 
 (17 distinct sizes), and 0 for layout shift, reduced-motion animation, SVG contrast and colour sprawl.
 First ranking: readability 70%, weight 29% (CSS 96%, case study 99.5% of budget), touch 1%.
 
+Re-probed on 2026-12-15 at the segment 27 baseline (`75c66f7`, 46 pages): `measure=0`, `focus_unseen=0`,
+`row_misalign=0`, `layout_shift=0`, `centered_prose=0`, `tap_near_miss=4` (the résumé contact chips, 28 px tall),
+`cover_empty=12` (single-card rows on the projects index at 1280 px), `type_sprawl=3` (waived up to 3). `hc.sh next`
+ranks weight first (P(best) 100%): projects index 96%, case study 99% and technical report 100% of budget.
+
+Re-probed after run 228 (`2887fe1`): the same except `tap_near_miss=0` (run 216 made the résumé chips 44 px).
+`cover_empty=12` and `type_sprawl=3` are unchanged; `hc.sh next` still ranks weight first, now for the gzip budgets
+in the red band rather than first load.
+
 ## Making the loop score experience (#126)
 
 Landed 2026-11-12 in the experience-ledger tooling PR:
@@ -236,6 +392,8 @@ While `experience_gaps` is stuck at 5, keep using that segment for the polish ga
 **level L2/L3 criteria**, not by expecting the ledger best to beat run 73’s metric of 5.
 
 ## Success points
+
+- **Excellence bar (reset 15 December 2026, segment 27):** E1 (`excellence_gaps` ≤ 100), E2 (≤ 60), E3 (≤ 20), E4 (0). Baseline 134 on 46 pages (run 215). E1 met at run 217 (99), E2 at run 219 (58), E3 at run 222 (20); 6 after run 228. The first bar's baseline was 214 on 1 December 2026 (44 pages).
 
 - **L1 / Track 1 measured complete:** `experience_gaps` ≤ 5 (only the title decision left) and both lead screenshots in place. **Met** (run 73 + #148).
 - **L2 / craft bar:** residual #122 motion items and aesthetic hardening land with evidence; weight stays out of red where possible. **In progress** (design stack runs 74–86).

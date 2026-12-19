@@ -1,0 +1,51 @@
+---
+title: Studies in Emergence
+summary: The attractor artwork (spec #199, staging #206) and the Owlcot terminal gateway (#207), with its boot and boot-down scenes.
+tags: [area, feature, emergence]
+updated: 2026-12-18
+---
+
+# Studies in Emergence
+
+A mathematical artwork: three dynamical systems integrated live and drawn on a canvas. Spec:
+[.10x/specs/emergence/](../../specs/emergence/README.md) (merged in #199, nothing published).
+
+## Staging (#206, `staging/studies-in-emergence` → `main`)
+
+- `assets/js/emergence.js`: RK4 integration of Hindmarsh–Rose (neuron), Lorenz (two seeds 1e-6
+  apart, "The Eternal Return") and Rössler (with tilt), drawn in a 640×405 space. Exports its maths
+  to Node for `tests/node/emergence.test.cjs`.
+- Scroll draws the run from 25% to 100%; a time slider, follow toggle and study picker take over by
+  hand. Starts only when the figure nears the viewport.
+- Reduced motion or forced colours: manual time with the whole run drawn.
+- No JavaScript and print: a still SVG in light and dark from
+  `scripts/build/make-emergence-still.cjs` (`--check` mode), lazy-loaded to stay in the Home budget.
+- `partials/emergence/_studies.qmd` holds the markup; equations are static MathML at 1.25rem.
+
+## Gateway (#207, `feature/emergence-gateway` → #206's branch)
+
+`emergence.qmd` is the Owlcot terminal (prompt `morningstar@unlimited:~$`). Home links to it instead
+of showing the section. Code: `assets/emergence/scope.js` and `scope.css`.
+
+- Locked until `login` (no password). The studies stay in an inert `<template>` (out of search) until then.
+- Login plays a skippable CRT boot on an AI-generated workstation plate: a boot log, a progress
+  bar whose pixels scatter into the sky, then the full-screen view.
+- Logged in: rotate by slider, drag or `rotate N`; `ls`, `open <study>`, `math`, pause motion.
+- Logout (button, Escape, `logout`) returns to the login prompt in place, with no reload. The
+  boot-down: the view pixelates into the CRT, the camera pulls back, Owlcot types its shutdown while
+  the bar drains, the owl closes its eyes, and the tube collapses to a line. The prompt then shows
+  "Connection to unlimited closed" and the last login. The next login resumes the last study.
+- Reduced motion and forced colours skip both scenes.
+- Tests: `-k "emergence or terminal or observation or gateway"`; cross-engine check
+  `node .10x/reviews/gateway/check.cjs` on that branch.
+
+## Pitfalls met here
+
+Zero-size canvas `drawImage` errors (guard in `draw()`); the picker stays hidden until the figure
+starts, so terminal commands sync the study text through `data-study`; MathML accents need 1.25rem.
+More in [Pitfalls](../pitfalls.md).
+
+## Waiting on
+
+Owner review on staging, then a production decision ([Owner](../owner.md)). Evidence for both
+branches should move to the `evidence` branch when they next rebase ([Evidence](../evidence.md)).

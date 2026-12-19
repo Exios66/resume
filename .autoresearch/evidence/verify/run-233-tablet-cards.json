@@ -1,0 +1,2837 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-233-tablet-cards",
+ "created": "2026-12-18T11:45:02.375Z",
+ "commit": "5ace401fb0b49d47593eca92c2e391a20954833e",
+ "dirty": false,
+ "host": {
+  "platform": "darwin",
+  "release": "25.3.0",
+  "arch": "arm64",
+  "node": "22.14.0",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-233-tablet-cards",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "projects/index.html",
+  "--widths",
+  "768,900,980",
+  "--engines",
+  "chromium,firefox,webkit",
+  "--expect",
+  "height:#crypto-signal-research max <= 320",
+  "--expect",
+  "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+  "--expect",
+  "overflow max <= 0",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/index.html"
+  ],
+  "widths": [
+   768,
+   900,
+   980
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium",
+   "firefox",
+   "webkit"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/9fd0cf5b3ff0adce2961eba06a8000c6253bd682/docs",
+   "url": null,
+   "rev": "9fd0cf5b3ff0adce2961eba06a8000c6253bd682",
+   "documents": {
+    "/resume/projects/index.html": "784fc0957757a4457a2f26350dab899390d2a4ea2bd35579719fdbdb0b51d31a",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=6c62d449c7": "6c62d449c7ec2ec302f5fce1526d477348b2390995bf93d436e6b4377c539f7c",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/assets/js/site.js?v=7884fb48c0": "7884fb48c0e7522d51bae0a8fac7368ddaa7eb0195a7fe4b0f9c275e047d890c"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/index.html": "e27d4cd2464f33cc262d402afdcc998e201f011ba4d24adff024e91fb94049d8",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=826d768e31": "826d768e319ec3f542e7da666c86d262d7cc808d138fba055ea8dedac62bf915",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/assets/js/site.js?v=7884fb48c0": "7884fb48c0e7522d51bae0a8fac7368ddaa7eb0195a7fe4b0f9c275e047d890c"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "768",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63539/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      475.9
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      -370
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 475.9,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      -370
+     ],
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "768",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63539/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      475.9
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      -370
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 475.9,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      -370
+     ],
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "900",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63539/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 900,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      475.9
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      -370
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 475.9,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      -370
+     ],
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "900",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63539/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 900,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      475.9
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      -370
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 475.9,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      -370
+     ],
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "980",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63539/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 980,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.5
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      -476
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.5,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      -476
+     ],
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "980",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63539/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 980,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.5
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      -476
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.5,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      -476
+     ],
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "768",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63539/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      476
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      -370
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 476,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      -370
+     ],
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "768",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63539/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      476
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      -370
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 476,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      -370
+     ],
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "900",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63539/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 900,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      476
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      -370
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 476,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      -370
+     ],
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "900",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63539/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 900,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      476
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      -370
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 476,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      -370
+     ],
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "980",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63539/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 980,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.6
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      -476
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.6,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      -476
+     ],
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "980",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63539/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 980,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.6
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      -476
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.6,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      -476
+     ],
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "768",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63539/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      459.4
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      -370
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 459.4,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      -370
+     ],
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "768",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63539/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      459.4
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      -370
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 459.4,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      -370
+     ],
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "900",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63539/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 900,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      459.4
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      -370
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 459.4,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      -370
+     ],
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "900",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63539/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 900,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      459.4
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      -370
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 459.4,
+     "pass": false
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      -370
+     ],
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "980",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63539/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 980,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.4
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      -476
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.4,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      -476
+     ],
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "980",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63539/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 980,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.4
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      -476
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.4,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      -476
+     ],
+     "pass": false
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "768",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63647/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.5
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.5,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "768",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63647/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.5
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.5,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "900",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63647/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 900,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.5
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.5,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "900",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63647/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 900,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.5
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.5,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "980",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63647/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 980,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.5
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.5,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "980",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63647/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 980,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.5
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.5,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "768",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63647/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.6
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.6,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "768",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63647/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.6
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.6,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "900",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63647/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 900,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.6
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.6,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "900",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63647/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 900,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.6
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.6,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "980",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63647/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 980,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.6
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.6,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "980",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63647/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 980,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.6
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.6,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "768",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63647/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.4
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.4,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "768",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63647/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.4
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.4,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "900",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63647/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 900,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.4
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.4,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "900",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63647/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 900,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.4
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.4,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "980",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63647/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 980,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.4
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.4,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "980",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:63647/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 980,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "height:#crypto-signal-research": {
+     "values": [
+      281.4
+     ],
+     "items": [
+      "section#crypto-signal-research.card.has-cover \"Crypto Signal Research Short-ter\""
+     ]
+    },
+    "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width)": {
+     "values": [
+      0
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "height:#crypto-signal-research max <= 320",
+     "actual": 281.4,
+     "pass": true
+    },
+    {
+     "expect": "js:Math.round(document.getElementById('llm-island').getBoundingClientRect().width - document.querySelector('#llm-island').parentElement.getBoundingClientRect().width) all == 0",
+     "actual": [
+      0
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 18,
+  "expectations": 72,
+  "failed": 0,
+  "before_failed": 30,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

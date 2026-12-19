@@ -78,7 +78,13 @@ def metrics_from_run_log(scored):
 
 
 def confidence(values):
-    """Best improvement over the segment baseline in units of median absolute deviation."""
+    """Best improvement over the segment baseline in units of median absolute deviation.
+
+    Crashed and checks-failed runs can have no score (None); they carry no evidence either way,
+    and a run without a score gets no confidence of its own."""
+    if not values or values[-1] is None:
+        return None
+    values = [v for v in values if v is not None]
     if len(values) < 3:
         return None
     median = statistics.median(values)

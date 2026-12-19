@@ -1,0 +1,4585 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-233-review-grid",
+ "created": "2026-12-18T11:57:36.029Z",
+ "commit": "08e414ad53a34d8b75f194b9d102f87b4984139e",
+ "dirty": false,
+ "host": {
+  "platform": "darwin",
+  "release": "25.3.0",
+  "arch": "arm64",
+  "node": "22.14.0",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-233-review-grid",
+  "--pages",
+  "projects/index.html,research.html",
+  "--widths",
+  "721,768,986,990,998,1280",
+  "--engines",
+  "chromium,firefox,webkit",
+  "--expect",
+  "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+  "--expect",
+  "overflow max <= 0",
+  "--expect",
+  "errors count == 0"
+ ],
+ "options": {
+  "pages": [
+   "projects/index.html",
+   "research.html"
+  ],
+  "widths": [
+   721,
+   768,
+   986,
+   990,
+   998,
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "engines": [
+   "chromium",
+   "firefox",
+   "webkit"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/index.html": "8e1387ce6b5b06b85f0cab8cc1fc3829dc8790e7d91424deb61a57e3f5f9e988",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=a6f0d54be6": "a6f0d54be63c696bae3c4fff990fb9fcef5b8633fe80416076869ef4351ac0ce",
+    "/resume/assets/js/site.js?v=7884fb48c0": "7884fb48c0e7522d51bae0a8fac7368ddaa7eb0195a7fe4b0f9c275e047d890c",
+    "/resume/research.html": "791b17be1061f59d0038e6f3e10f1bbdc3297f62ace52751bbcad9b676949b55"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "721",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 721,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "721",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 721,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "721",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 721,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "721",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 721,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "768",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "768",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "768",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "768",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "986",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 986,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "986",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 986,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "986",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 986,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "986",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 986,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "990",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 990,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "990",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 990,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "990",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 990,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "990",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 990,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "998",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 998,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "998",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 998,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "998",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 998,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "998",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 998,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "721",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 721,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "721",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 721,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "721",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 721,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "721",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 721,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "768",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "768",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "768",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "768",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "986",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 986,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "986",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 986,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "986",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 986,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "986",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 986,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "990",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 990,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "990",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 990,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "990",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 990,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "990",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 990,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "998",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 998,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "998",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 998,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "998",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 998,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "998",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 998,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "firefox",
+   "browserVersion": "157.0",
+   "view": "1280",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:157.0) Gecko/20100101 Firefox/157.0",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "721",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 721,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "721",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 721,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "721",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 721,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "721",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 721,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "768",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "768",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "768",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "768",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 768,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "986",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 986,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "986",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 986,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "986",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 986,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "986",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 986,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "990",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 990,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "990",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 990,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "990",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 990,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "990",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 990,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "998",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 998,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "998",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 998,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "998",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 998,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "998",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 998,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "light",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "projects/index.html",
+   "url": "http://127.0.0.1:57886/resume/projects/index.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "webkit",
+   "browserVersion": "27.2",
+   "view": "1280",
+   "theme": "dark",
+   "page": "research.html",
+   "url": "http://127.0.0.1:57886/resume/research.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})()": {
+     "values": [
+      1
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "js:(()=>{const g=document.querySelector('#llm-agent-design ~ .cards'); if(!g) return 1; const c=getComputedStyle(g).gridTemplateColumns.split(' ').filter(x=>parseFloat(x)>0).length, i=document.getElementById('llm-island').getBoundingClientRect().width, w=g.getBoundingClientRect().width; return (c===2) === (Math.abs(i-w)<2) ? 1 : 0})() all == 1",
+     "actual": [
+      1
+     ],
+     "pass": true
+    },
+    {
+     "expect": "overflow max <= 0",
+     "actual": 0,
+     "pass": true
+    },
+    {
+     "expect": "errors count == 0",
+     "actual": 0,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 72,
+  "expectations": 216,
+  "failed": 0,
+  "ok": true
+ }
+}

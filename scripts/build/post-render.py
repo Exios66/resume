@@ -84,9 +84,36 @@ def dedupe_titles():
             page.write_text(fixed, encoding="utf-8")
 
 
-CACHE_BUSTED = ("styles.css", "assets/js/site.js")
+CANONICAL = re.compile(r'<link rel="canonical" href="([^"]+)">\n?')
+
+
+def add_og_url(text):
+    """Add og:url (the page's canonical address) and og:type after the canonical link.
+
+    Quarto emits neither; LinkedIn's link preview reads both.
+    """
+    match = CANONICAL.search(text)
+    if not match or 'property="og:url"' in text:
+        return text
+    tags = (f'<meta property="og:url" content="{match.group(1)}">\n'
+            '<meta property="og:type" content="website">\n')
+    end = match.end()
+    prefix = "" if match.group(0).endswith("\n") else "\n"
+    return text[:end] + prefix + tags + text[end:]
+
+
+def add_og_url_pages():
+    """Apply add_og_url to every rendered page."""
+    for page in DOCS.rglob("*.html"):
+        text = page.read_text(encoding="utf-8")
+        fixed = add_og_url(text)
+        if fixed != text:
+            page.write_text(fixed, encoding="utf-8")
+
+
+CACHE_BUSTED = ("styles.css", "assets/js/site.js", "assets/js/emergence.js", "assets/emergence/scope.js", "assets/emergence/scope.css")
 CSS_COMMENT = re.compile(r"/\*.*?\*/", re.S)
-# site.js comments each start their own line (and the file has no template literals), so only whole-line
+# site.js and emergence.js comments each start their own line (and the file has no template literals), so only whole-line
 # comments are dropped; a "//" inside a string or regular expression is never at the start of a line.
 JS_COMMENT = re.compile(r"^[ \t]*(?://[^\n]*|/\*.*?\*/[ \t]*)\n", re.S | re.M)
 
@@ -160,7 +187,7 @@ class SearchBodyParser(HTMLParser):
 
     VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
     # Interface hints and button labels (prepare_translation) are not page content.
-    EXCLUDED = {"back", "project-nav", "project-pager", "page-toc", "scroll-hint", "zoom-hint", "code-copy-button"}
+    EXCLUDED = {"back", "project-nav", "project-pager", "page-toc", "scroll-hint", "zoom-hint", "code-copy-button", "role-print"}
     BLOCKS = {"p", "div", "section", "article", "h1", "h2", "h3", "h4", "h5", "h6", "li", "tr", "td", "th", "br", "pre"}
 
     def __init__(self):
@@ -222,6 +249,8 @@ def build_search_index():
         description = re.search(r'<meta name="description" content="([^"]*)"', source)
         main = re.search(r'<main id="main">(.*?)</main>', source, re.S)
         body_source = main.group(1) if main else source
+        # Inert templates contain content available only after entering the terminal.
+        body_source = re.sub(r"<template\b[^>]*>.*?</template>", "", body_source, flags=re.S)
         headings = " ".join(plain_text(h) for h in re.findall(r"<h[23][^>]*>(.*?)</h[23]>", body_source, re.S))
         entries.append({
             "u": rel,
@@ -489,8 +518,10 @@ def prune_sprite_pages():
 PROTECTED_NAMES = (
     "Jack J. Burleson", "AeroGlobe", "Digital-Mailroom", "MORNINGSTAR", "Mailroom Reloaded",
     "Mailroom-Corpus-EDA", "Mailroom-ML", "MapReduce-Reloaded", "Neuron Atlas",
-    "Psychometric Digital Twin", "RVL-CDIP-Classifier", "RVL-CDIP", "The Mandalay Bay",
+    "Psychometric Digital Twin", "RVL-CDIP-Classifier", "Crypto Signal Research", "Claims Desk MCP", "LLM Island", "RVL-CDIP", "Telematics Risk Model", "Loss Ledger", "The Mandalay Bay",
     "Mandalay Bay", "Wave Laboratory",
+    # Display titles of the five projects whose repositories use hyphenated names (the résumé keeps those).
+    "Digital Mailroom", "Mailroom Corpus EDA", "Mailroom ML", "MapReduce Reloaded", "RVL-CDIP Classifier",
 )
 NAME = re.compile(r"(?<![\w-])(" + "|".join(re.escape(n) for n in sorted(PROTECTED_NAMES, key=len, reverse=True)) + r")(?![\w-])")
 # Text inside these is not prose, or is already kept as written.
@@ -592,6 +623,7 @@ def main():
     (DOCS / ".nojekyll").touch()
     (DOCS / "search.json").unlink(missing_ok=True)
     dedupe_titles()
+    add_og_url_pages()
     harden_diagram_pages()
     seat_footnote_pages()
     link_raster_figure_pages()

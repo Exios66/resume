@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="description" content="A Python sandbox where LLM agents live in a simulated island town, built to study group dynamics such as cohesion and scapegoating. In active development.">
+
+<title>LLM Island — Jack J. Burleson</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+.display.math{display: block; text-align: center; margin: 0.5rem auto;}
+</style>
+
+
+<link href="../assets/favicon.svg" rel="icon" type="image/svg+xml">
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<link href="../site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css" rel="stylesheet" append-hash="true" data-mode="light">
+<meta name="theme-color" content="#0e6f7a">
+<meta name="author" content="Jack J. Burleson">
+
+<meta name="clarity-project" content="">
+<link rel="preload" href="../assets/fonts/newsreader-core.woff2" as="font" type="font/woff2" crossorigin="">
+
+<link rel="preload" href="../assets/fonts/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin="">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image-width" content="1200">
+<meta name="twitter:image-height" content="630">
+<script>
+  // Apply the saved theme before first paint so there is no light/dark flash.
+  try {
+    var t = localStorage.getItem("theme");
+    if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+  } catch (e) {}
+  // Motion styles apply only when the visitor has not asked for reduced motion.
+  // page-pending hides .page until site.js runs the once-per-navigation enter
+  // (skipped for hash deep-links so the target is never blank).
+  try {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("js-motion");
+      // Arriving from another page of this site, a view transition (styles.css) does the enter instead.
+      var from = window.CSSViewTransitionRule && window.navigation && navigation.activation && navigation.activation.from;
+      if (!location.hash && !from) document.documentElement.classList.add("page-pending");
+    }
+  } catch (e) {}
+</script>
+<noscript>
+  <style>
+    html.page-pending .page { opacity: 1 !important; transform: none !important; }
+    .site-header { background: var(--paper) !important; }
+  </style>
+</noscript>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Jack J. Burleson",
+  "url": "https://exios66.github.io/resume/",
+  "jobTitle": "Machine Learning, Data Science, and AI Engineering & Safety",
+  "email": "mailto:jackjburleson@proton.me",
+  "address": { "@type": "PostalAddress", "addressLocality": "Madison", "addressRegion": "WI", "addressCountry": "US" },
+  "alumniOf": [
+    { "@type": "CollegeOrUniversity", "name": "University of Wisconsin–Madison" },
+    { "@type": "CollegeOrUniversity", "name": "University of Wisconsin–Parkside" }
+  ],
+  "knowsAbout": ["Machine learning", "Natural language processing", "LLM evaluation", "Computer vision", "Behavioral data science"],
+  "sameAs": [
+    "https://www.linkedin.com/in/jackjburleson",
+    "https://github.com/Exios66"
+  ]
+}
+</script>
+
+
+<link rel="stylesheet" href="../styles.css?v=08544b594e">
+<meta property="og:title" content="LLM Island — Jack J. Burleson">
+<meta property="og:description" content="A Python sandbox where LLM agents live in a simulated island town, built to study group dynamics such as cohesion and scapegoating. In active development.">
+<meta property="og:image" content="https://exios66.github.io/resume/assets/og/llm-island.png">
+<meta property="og:site_name" content="Jack J. Burleson">
+<meta property="og:image:alt" content="Jack J. Burleson — Machine Learning · Data Science · AI Engineering &amp; Safety">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:title" content="LLM Island — Jack J. Burleson">
+<meta name="twitter:description" content="A Python sandbox where LLM agents live in a simulated island town, built to study group dynamics such as cohesion and scapegoating. In active development.">
+<meta name="twitter:image" content="https://exios66.github.io/resume/assets/og/llm-island.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="LLM Island project motif">
+<link rel="canonical" href="https://exios66.github.io/resume/projects/llm-island.html">
+<meta property="og:url" content="https://exios66.github.io/resume/projects/llm-island.html">
+<meta property="og:type" content="website">
+</head>
+
+<body>
+
+<a class="skip-link" href="#main">Skip to main content</a>
+
+
+
+
+<header class="site-header">
+  <nav class="site-nav" aria-label="Main">
+    <a class="site-title" href="../index.html"><span translate="no">Jack J. Burleson</span></a>
+    <ul class="nav-list">
+      <li><a class="nav-link" href="../index.html">Home</a></li>
+      <li><a class="nav-link" href="../about.html">About</a></li>
+      <li><a class="nav-link" href="../projects/index.html" aria-current="page">Projects</a></li>
+      <li><a class="nav-link" href="../research.html">Research</a></li>
+      <li><a class="nav-link" href="../resume.html">Résumé</a></li>
+      <li><a class="nav-link" href="../search.html" data-search-shortcut="/">Search <kbd translate="no" class="key-hint" aria-hidden="true" hidden="">/</kbd></a></li>
+      <li hidden=""><button type="button" class="theme-toggle" aria-label="Switch theme"><span class="i-sun" hidden=""><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-sun"></use></svg></span><span class="i-moon"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg></span></button></li>
+    </ul>
+  </nav>
+</header>
+<main id="main"><header id="title-block-header" class="quarto-title-block"></header>
+<div class="page">
+<p><a href="../projects/index.html" class="back"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg>All projects</a></p>
+<div class="project-nav">
+<p><a href="../projects/llm-island.html" aria-current="page"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-book-open"></use></svg>Case study</a> <a href="https://github.com/Exios66/llm-island"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-code"></use></svg>Code</a></p>
+</div>
+<h1 class="page-title" id="llm-island"><span translate="no">LLM Island</span></h1>
+<p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Multi-agent simulation</span><span class="seg"> <span class="sep">·</span> group psychology sandbox</span></span></span></span></p>
+<p><span class="tag status">In active development</span> <span class="tag status">Version 0.1.0</span></p>
+<p>A Python sandbox in which agents run by a large language model (LLM) live in a simulated island town. It is built to study what happens between agents, not inside one: whether a group holds together, who gets blamed when food runs short, how a rumour travels. The simulator, its measures and its tests are built. No experiment with a real model is published yet.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a class="fig-zoom" href="llm-island/figures/viewer.jpg" title="Open full size"><img src="llm-island/figures/viewer.jpg" class="fig" srcset="llm-island/figures/viewer-720w.webp 720w, llm-island/figures/viewer-1080w.webp 1080w, llm-island/figures/viewer.jpg 1440w" sizes="(max-width: 720px) calc(100vw - 40px), 720px" loading="eager" decoding="async" alt="A blocky 3D island town under a blue sky: stone and brick houses around a central square, trees, a sandy shore and open sea. Speech bubbles float above the square and a label reads food 100. A toolbar below holds Play, speed and quality controls, a tick scrubber at tick 5 of 16, and an agent picker." width="1440" height="810"><span class="zoom-hint">Tap to open full size</span></a></p>
+<figcaption>The viewer replaying the offline test run: six agents, two simulated days.</figcaption>
+</figure>
+</div>
+<div class="caveat">
+<p><strong>Work in progress.</strong> Every number on this page describes the software, not a finding. The picture above comes from the offline test run, which uses a scripted stand-in for a model (the mock model). Its output exercises the code and carries no psychological meaning. Source: the <a href="https://github.com/Exios66/llm-island/blob/e5d48fce62a4031516aec189257e0ce88eb8477f/README.md">README at e5d48fc⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, checked on 15 December 2026.</p>
+</div>
+<h2 id="at-a-glance">At a glance</h2>
+<div class="stats">
+<div class="stat">
+<p><span class="stat-value">7</span> <span class="stat-label">kinds of shock a town can be given: five to a group (scarcity, rumour, exclusion, leader change, betrayal) and two to individuals (job loss, mugging)</span></p>
+</div>
+<div class="stat">
+<p><span class="stat-value">10</span> <span class="stat-label">questionnaires the agents answer, five about themselves and five about their groups, each stored as data with its source</span></p>
+</div>
+<div class="stat">
+<p><span class="stat-value">2,033</span> <span class="stat-label">automated tests passed, with 1 skipped, when I ran them on 15 December 2026. The 59 browser tests of the viewer were not run</span></p>
+</div>
+<div class="stat">
+<p><span class="stat-value">Byte-identical</span> <span class="stat-label">logs from two runs of the same settings on the mock model, which I checked by hashing both</span></p>
+</div>
+</div>
+<p>In short, this is a research instrument that is built and tested but not yet used. The next step is the first experiment with real models.</p>
+<h2 id="the-question">The question</h2>
+<p>Most studies of LLM agents measure one agent at a time. Many of the interesting questions are about the group. Does a shock to some members spread to the rest? Who gets blamed when a shared resource runs short? Does a rumour travel along friendships? What happens to someone a club decides to shut out?</p>
+<p><span translate="no">LLM Island</span> makes the group the unit of analysis. It is modelled on <em>Concordia Island</em>, a sandbox from Google DeepMind for evaluating the psychology of single agents (<a href="https://arxiv.org/abs/2612.16981">Cross et al., arXiv:2612.16981⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>). It is a standalone package, not a copy of that code. It keeps the paper’s core design and adds the structure a group study needs.</p>
+<h2 id="how-it-works">How it works</h2>
+<ul>
+<li><strong>A game master owns the world.</strong> One program holds the state of the town. Time moves in two-hour steps (ticks), and an agent sees only what happens where it is.</li>
+<li><strong>Each agent has a persona.</strong> Personality traits are sampled so that the town covers the range evenly. A model then writes each agent’s worldview and formative memories.</li>
+<li><strong>Agents decide in one of three ways.</strong> <em>Minimal</em> acts from the persona and recent events in one model call. <em>Rational</em> weighs its options first, in three calls. <em>ESA</em> (Enacted Self Agent) works through what it feels and how it sees itself before it acts, in four calls, and keeps a daily journal.</li>
+<li><strong>Shocks change the situation, never the behaviour.</strong> A shock cuts the garden’s stock, plants a false claim, or has a club shut a member out. What the agents do next is up to them. Agents who could have been hit, but were not, are logged as the comparison group.</li>
+<li><strong>Questionnaires are asked outside the world.</strong> Agents answer on a schedule, and the answers are never written to their memory, so measuring does not change the town.</li>
+</ul>
+<h2 id="what-i-added-for-groups">What I added for groups</h2>
+<ul>
+<li><strong>Social structure.</strong> Households, workplaces and clubs, with leaders, meeting times and norms.</li>
+<li><strong>A relationship graph.</strong> Each pair has affinity, trust and familiarity. They change with the tone of each conversation, which a model rates, and the graph is saved daily.</li>
+<li><strong>Shared resources.</strong> A stock such as the town garden regrows, and members can vote a limit on what each person may take.</li>
+<li><strong>Group measures.</strong> Questionnaires on cohesion, belonging, trust in fellow members and perceived support, plus ratings of the people each agent knows best.</li>
+<li><strong>Metrics from the logs.</strong> Network measures for cohesion and polarization, how concentrated the blame is (a sign of scapegoating), how far a rumour reached, and whether one agent’s mood follows another’s.</li>
+<li><strong>An auditor.</strong> A model scores a finished run on 19 rubric dimensions and must quote the log for each score. A score with no valid quote is marked incomplete.</li>
+<li><strong>A viewer.</strong> One command turns a run into a single web page that replays the town in 3D, with no network access needed. It shows only what the run logged.</li>
+</ul>
+<h2 id="how-it-is-tested">How it is tested</h2>
+<p>A simulation that fails quietly would corrupt a study, so most of the testing looks for quiet failures.</p>
+<ul>
+<li><strong>Chaos testing.</strong> A stand-in model misbehaves on purpose, by a seeded roll of the dice: broken replies, hostile text, missing answers. Random whole simulations run against it, and a set of rules that protect a study’s validity (invariants) is checked after each one.</li>
+<li><strong>Failures become permanent tests.</strong> A failing case is shrunk to its smallest form and saved. Four such cases are replayed on every run.</li>
+<li><strong>Reproducible by construction.</strong> The same settings and seed on the mock model give the same logs, byte for byte. No clock time is written to them.</li>
+<li><strong>No network, no keys.</strong> The whole suite runs offline, and the fast tier must finish in 60 seconds on two cores or it fails.</li>
+</ul>
+<p>I ran the suite at commit <code translate="no">e5d48fc</code> on 15 December 2026: 2,033 passed and 1 skipped in 85 seconds. I left out the 59 browser tests of the viewer, which need a pinned Node and Playwright that I did not install. I also ran the offline example twice and confirmed that both logs hash the same.</p>
+<h2 id="status-and-limits">Status and limits</h2>
+<ul>
+<li><strong>No real-model results yet.</strong> Ten example experiments ship as settings files. The real-model ones describe 20 agents over 10 or 12 days with three seeds, and none has a published run.</li>
+<li><strong>Cost is the constraint.</strong> A 20-agent, 12-day town of ESA agents is up to about 18,000 model calls per run. A dry-run mode prints the estimate before any money is spent.</li>
+<li><strong>Synthetic psychology.</strong> An agent’s answers are role-play by a language model. They are not feelings and not evidence about people. The sandbox compares conditions, decision styles and models with each other, and suggests hypotheses.</li>
+<li><strong>Paraphrased questionnaires.</strong> The items are reworded in the style of published instruments. They are not the validated originals and carry no norms.</li>
+<li><strong>Short horizons.</strong> Runs last days, so anything that takes weeks, such as entrenched factions, is out of range.</li>
+</ul>
+<h2 id="what-i-learned">What I learned</h2>
+<ul>
+<li><strong>Decide what a shock may touch.</strong> Letting shocks change the situation but never script a reaction is what makes the reaction worth measuring.</li>
+<li><strong>Measure outside the world.</strong> If an agent remembers the questionnaire, the questionnaire becomes part of the experiment.</li>
+<li><strong>Test the failure you would not notice.</strong> A crash is easy to catch. A run that finishes with half its answers missing is the one that needs a rule.</li>
+</ul>
+<h2 id="stack">Stack</h2>
+<p><span class="tag">Python</span> <span class="tag">pydantic</span> <span class="tag">NetworkX</span> <span class="tag">pandas</span> <span class="tag">Three.js</span> <span class="tag">Chaos testing</span> <span class="tag">pytest</span></p>
+<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/claims-desk-mcp.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">Claims Desk MCP</span></span></span></a><a class="pager-next" href="../projects/wave-laboratory.html" rel="next"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">Wave Laboratory</span></span></span></a></nav>
+</div>
+
+</main>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"LLM Island","description":"A Python sandbox where LLM agents live in a simulated island town, built to study group dynamics such as cohesion and scapegoating. In active development.","url":"https://exios66.github.io/resume/projects/llm-island.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/llm-island.png"}</script><footer class="site-footer">
+  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a> <a href="../writing/index.html">Writing</a></p>
+  <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
+  <p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>
+</footer>
+<script src="../assets/js/site.js?v=ace0a97df3" defer=""></script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
+
+<script>
+  // Theme toggle: shown only once this script runs; switches to the opposite of what is currently shown and remembers the choice.
+  // Print button: opens the browser print dialog.
+  (function () {
+    var root = document.documentElement;
+    /** Return a nonempty data-theme value, or the system's dark/light preference. */
+    function current() {
+      var set = root.getAttribute("data-theme");
+      if (set) return set;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    /** Set the button's accessible label and icon to offer the opposite theme. */
+    function label(btn) {
+      var dark = current() === "dark";
+      btn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+      btn.setAttribute("data-mode", dark ? "dark" : "light");
+      // The hidden attribute, not CSS, picks the icon, so only one shows even without styles.css.
+      var sun = btn.querySelector && btn.querySelector(".i-sun");
+      var moon = btn.querySelector && btn.querySelector(".i-moon");
+      if (sun && moon) { sun.hidden = !dark; moon.hidden = dark; }
+    }
+    var toggle = document.querySelector(".theme-toggle");
+    var themeCleanup = null;
+    if (toggle) {
+      // Its list item is rendered hidden so there is no dead control (or stray bullet) without JavaScript; shown once it can work.
+      if (toggle.parentNode) toggle.parentNode.hidden = false;
+      toggle.hidden = false;
+      label(toggle);
+      toggle.addEventListener("click", function () {
+        var next = current() === "dark" ? "light" : "dark";
+        var reduce = false;
+        try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+        if (!reduce) {
+          root.classList.add("theme-switching");
+          // Cancel any prior cleanup so a rapid second click keeps the full cross-fade.
+          if (themeCleanup !== null) window.clearTimeout(themeCleanup);
+          themeCleanup = window.setTimeout(function () {
+            themeCleanup = null;
+            root.classList.remove("theme-switching");
+          }, 320);
+        }
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("theme", next); } catch (e) {}
+        label(toggle);
+      });
+    }
+    var print = document.querySelector(".print-btn");
+    if (print) {
+      // A real button, shown only once this script can act on it; without the script it would do nothing.
+      print.addEventListener("click", function (e) { e.preventDefault(); window.print(); });
+      if (typeof window.print === "function") print.hidden = false;
+    }
+  })();
+</script>
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+  });
+  </script>
+
+
+
+
+</body></html>

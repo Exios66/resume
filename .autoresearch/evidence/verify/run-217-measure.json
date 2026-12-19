@@ -1,0 +1,850 @@
+{
+ "tool": "scripts/hillclimb/verify.cjs",
+ "version": 1,
+ "name": "run-217-measure",
+ "created": "2026-12-15T07:03:12.423Z",
+ "commit": "2d3aad33c92533e5748df6a3ff8dc0bacb7c41d3",
+ "dirty": false,
+ "host": {
+  "platform": "linux",
+  "release": "6.18.44-fc-v1782",
+  "arch": "x64",
+  "node": "22.23.5",
+  "playwright": "1.64.1"
+ },
+ "command": [
+  "--name",
+  "run-217-measure",
+  "--compare",
+  "HEAD~1",
+  "--expect-fail-before",
+  "--pages",
+  "projects/telematics-risk.html,projects/mailroom-corpus-eda.html,projects/aeroglobe.html",
+  "--widths",
+  "1280",
+  "--themes",
+  "light",
+  "--expect",
+  "cpl:main p max <= 80",
+  "--expect",
+  "cpl:main li max <= 80"
+ ],
+ "options": {
+  "pages": [
+   "projects/telematics-risk.html",
+   "projects/mailroom-corpus-eda.html",
+   "projects/aeroglobe.html"
+  ],
+  "widths": [
+   1280
+  ],
+  "devices": [],
+  "themes": [
+   "light"
+  ],
+  "engines": [
+   "chromium"
+  ],
+  "channel": null,
+  "cdp": false,
+  "forcedColors": false,
+  "reducedMotion": true,
+  "steps": []
+ },
+ "sources": [
+  {
+   "label": "before",
+   "kind": "rev",
+   "path": ".hillclimb-before/b572b301b4e37c02b1ae3390e39d5293f369873d/docs",
+   "url": null,
+   "rev": "b572b301b4e37c02b1ae3390e39d5293f369873d",
+   "documents": {
+    "/resume/projects/telematics-risk.html": "6c52b8a2459d22024ced3bdac1dd6a04cb279dc25be725a10aa1855115106ca5",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/styles.css?v=78d1907a9f": "78d1907a9f9e61e22ff15b0cee6c19097cebdc1dfaf9370a4a0eb2f6ee15be81",
+    "/resume/assets/js/site.js?v=ba79aa3f10": "ba79aa3f10b0f90f853195f69e396f9dea3b65ac4d6a76094b1300e1f29d8363",
+    "/resume/projects/mailroom-corpus-eda.html": "7b10186fa376dcf4c2af93eb10756d265457e77a74e42c337728db171f84e370",
+    "/resume/projects/aeroglobe.html": "0813840a91a5b1531483ef4dd2f516c39e5acf1958ef99fa7c60b2e8b033d9e1"
+   }
+  },
+  {
+   "label": "after",
+   "kind": "dir",
+   "path": "docs",
+   "url": null,
+   "rev": null,
+   "documents": {
+    "/resume/projects/telematics-risk.html": "ab3f36060ba1996e04d14daf717b54093914c9329b8bdc9cb408a450ec21dec5",
+    "/resume/site_libs/quarto-html/quarto-html-640605f58ae58ee79329c070719e555b.min.css": "7d10904431598207a02e23426162a229287b0065db018b501fe27b3fb76a0731",
+    "/resume/styles.css?v=085ddc237a": "085ddc237a2e012e9df3c03626ca0fcceabef7c2759bf09a0792c83a131e4efc",
+    "/resume/site_libs/clipboard/clipboard.min.js": "e17a1d816e13c0826e0ed7febfabc3277f45571234bde0bf9120829a7169edc9",
+    "/resume/assets/js/site.js?v=ba79aa3f10": "ba79aa3f10b0f90f853195f69e396f9dea3b65ac4d6a76094b1300e1f29d8363",
+    "/resume/projects/mailroom-corpus-eda.html": "e698dfcf88cb994027ed714632313b396534a03c0c477cbd8fdeedba9998f95f",
+    "/resume/projects/aeroglobe.html": "35956da4311f5c4dca6a4e1ca287c234b9a5e507ecad6ad38ddaea5d73f83ea0"
+   }
+  }
+ ],
+ "cases": [
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:46253/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "cpl:main p": {
+     "values": [
+      12,
+      57,
+      79,
+      74,
+      74,
+      90,
+      71,
+      77,
+      53,
+      9,
+      8,
+      79,
+      86,
+      72,
+      76,
+      79,
+      78,
+      66
+     ],
+     "items": [
+      "p \"All projects\"",
+      "p \"Insurance pricing · GLMs, gradie\"",
+      "p \"A usage-based insurance (UBI) pr\"",
+      "p \"Every number on this page comes \"",
+      "p \"Synthetic data. The main dataset\"",
+      "p \"An insurer running a UBI program\"",
+      "p \"The first is a modelling questio\"",
+      "p \"Gini here is the exposure-weight\"",
+      "p.chart-readout-hint \"Select a mark or data row to see\"",
+      "p.chart-tools \"View exact values\"",
+      "p.chart-return \"Return to chart\"",
+      "p \"The filable GLM captures 60% of \"",
+      "p \"Tiered on the boosted model’s te\"",
+      "p \"The credibility constant is k = \"",
+      "p \"The plan an insurer would file t\"",
+      "p \"Every model is refit without sex\"",
+      "p \"That is not the whole story. 23%\"",
+      "p \"Python statsmodels LightGBM SHAP\""
+     ]
+    },
+    "cpl:main li": {
+     "values": [
+      70,
+      59,
+      82,
+      60,
+      75,
+      72,
+      75,
+      63,
+      60,
+      66,
+      61,
+      65,
+      67
+     ],
+     "items": [
+      "li \"Frequency models. Poisson GLMs w\"",
+      "li \"Recalibration. The boosted model\"",
+      "li \"Tiers. Drivers are cut into five\"",
+      "li \"Credibility. Each tier’s indicat\"",
+      "li \"Caps and balance. Factors are ro\"",
+      "li \"A reproducible pipeline in Pytho\"",
+      "li \"Generated reporting. The interac\"",
+      "li \"A rate-a-driver panel on the int\"",
+      "li \"Tests and CI. pytest on a genera\"",
+      "li \"Boosting breaks the balance prop\"",
+      "li \"The complement is the real decis\"",
+      "li \"Caps compress a plan as much as \"",
+      "li \"Removing a column does not remov\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "cpl:main p max <= 80",
+     "actual": 90,
+     "pass": false
+    },
+    {
+     "expect": "cpl:main li max <= 80",
+     "actual": 82,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-corpus-eda.html",
+   "url": "http://127.0.0.1:46253/resume/projects/mailroom-corpus-eda.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "cpl:main p": {
+     "values": [
+      12,
+      52,
+      89,
+      80,
+      75,
+      69,
+      77,
+      59,
+      53,
+      9,
+      8,
+      78,
+      85,
+      53,
+      9,
+      8,
+      70,
+      54,
+      86,
+      63
+     ],
+     "items": [
+      "p \"All projects\"",
+      "p \"Data engineering · dataset build\"",
+      "p \"The mailroom projects all depend\"",
+      "p \"I could not find a public datase\"",
+      "p \"Assembling the pieces is the sma\"",
+      "p \"The dataset is built once from p\"",
+      "p \"The design rule that shaped the \"",
+      "p \"Documents per class, with each c\"",
+      "p.chart-readout-hint \"Select a mark or data row to see\"",
+      "p.chart-tools \"View exact values\"",
+      "p.chart-return \"Return to chart\"",
+      "p \"The corpus is imbalanced, and th\"",
+      "p \"The hash gives every file the sa\"",
+      "p.chart-readout-hint \"Select a mark or data row to see\"",
+      "p.chart-tools \"View exact values\"",
+      "p.chart-return \"Return to chart\"",
+      "p \"Heads up. The dataset is built f\"",
+      "p \"mailroom-dataset (revision v9.2)\"",
+      "p \"This is a repository citation, n\"",
+      "p \"Python pandas PyArrow Hugging Fa\""
+     ]
+    },
+    "cpl:main li": {
+     "values": [
+      72,
+      76,
+      79,
+      67,
+      67,
+      67,
+      79,
+      76,
+      56,
+      69
+     ],
+     "items": [
+      "li \"Sources, with licences tracked. \"",
+      "li \"Identity and provenance. Each ro\"",
+      "li \"Fixing correspondence intent. Ma\"",
+      "li \"Hardened export. The exporter ke\"",
+      "li \"An audit pipeline. Integrity, co\"",
+      "li \"Tests. 1,114 tests cover identit\"",
+      "li \"Once a dataset has several sourc\"",
+      "li \"A published report can be wrong \"",
+      "li \"Deterministic builds pay for the\"",
+      "li \"Public sources need unglamorous \""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "cpl:main p max <= 80",
+     "actual": 89,
+     "pass": false
+    },
+    {
+     "expect": "cpl:main li max <= 80",
+     "actual": 79,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "before",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/aeroglobe.html",
+   "url": "http://127.0.0.1:46253/resume/projects/aeroglobe.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "cpl:main p": {
+     "values": [
+      12,
+      46,
+      21,
+      78,
+      70,
+      76,
+      75,
+      77,
+      80,
+      1,
+      14,
+      58
+     ],
+     "items": [
+      "p \"All projects\"",
+      "p \"Flight data · data pipeline & 3D\"",
+      "p \"In active development\"",
+      "p \"A browser-based 3D globe for loo\"",
+      "p \"Work in progress. The live site⁠\"",
+      "p \"Most flight trackers show what i\"",
+      "p \"My first version was live-first,\"",
+      "p \"The client is React and TypeScri\"",
+      "p \"The data side is a Node and Type\"",
+      "p \"Tap to open full size\"",
+      "p \"Not built yet:\"",
+      "p \"TypeScript React CesiumJS Zustan\""
+     ]
+    },
+    "cpl:main li": {
+     "values": [
+      89,
+      82,
+      70,
+      71,
+      66,
+      55,
+      77,
+      82,
+      46,
+      59,
+      65,
+      71,
+      69,
+      48,
+      49,
+      56,
+      65,
+      76
+     ],
+     "items": [
+      "li \"The globe client. A Cesium viewe\"",
+      "li \"A static data pipeline. Normaliz\"",
+      "li \"A historical source. An adapter \"",
+      "li \"Playback and track replay. A day\"",
+      "li \"Reference data. Airport and airl\"",
+      "li \"Route-pair search over the loade\"",
+      "li \"An aircraft history panel that s\"",
+      "li \"UTC and airport-local times on t\"",
+      "li \"A time-zone overlay with a hover\"",
+      "li \"A personal logbook kept in the b\"",
+      "li \"Readable crowds. Aircraft icons \"",
+      "li \"Tests and checks. Continuous int\"",
+      "li \"a real historical day published \"",
+      "li \"a faster playback engine that de\"",
+      "li \"inferred routes between airports\"",
+      "li \"Choose where the work happens be\"",
+      "li \"Fixtures are worth building earl\"",
+      "li \"An audit of my own first version\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "cpl:main p max <= 80",
+     "actual": 80,
+     "pass": true
+    },
+    {
+     "expect": "cpl:main li max <= 80",
+     "actual": 89,
+     "pass": false
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/telematics-risk.html",
+   "url": "http://127.0.0.1:35505/resume/projects/telematics-risk.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "cpl:main p": {
+     "values": [
+      12,
+      57,
+      63,
+      59,
+      74,
+      67,
+      71,
+      62,
+      53,
+      9,
+      8,
+      68,
+      65,
+      72,
+      65,
+      63,
+      65,
+      66
+     ],
+     "items": [
+      "p \"All projects\"",
+      "p \"Insurance pricing · GLMs, gradie\"",
+      "p \"A usage-based insurance (UBI) pr\"",
+      "p \"Every number on this page comes \"",
+      "p \"Synthetic data. The main dataset\"",
+      "p \"An insurer running a UBI program\"",
+      "p \"The first is a modelling questio\"",
+      "p \"Gini here is the exposure-weight\"",
+      "p.chart-readout-hint \"Select a mark or data row to see\"",
+      "p.chart-tools \"View exact values\"",
+      "p.chart-return \"Return to chart\"",
+      "p \"The filable GLM captures 60% of \"",
+      "p \"Tiered on the boosted model’s te\"",
+      "p \"The credibility constant is k = \"",
+      "p \"The plan an insurer would file t\"",
+      "p \"Every model is refit without sex\"",
+      "p \"That is not the whole story. 23%\"",
+      "p \"Python statsmodels LightGBM SHAP\""
+     ]
+    },
+    "cpl:main li": {
+     "values": [
+      70,
+      59,
+      61,
+      60,
+      50,
+      60,
+      56,
+      63,
+      60,
+      66,
+      61,
+      65,
+      67
+     ],
+     "items": [
+      "li \"Frequency models. Poisson GLMs w\"",
+      "li \"Recalibration. The boosted model\"",
+      "li \"Tiers. Drivers are cut into five\"",
+      "li \"Credibility. Each tier’s indicat\"",
+      "li \"Caps and balance. Factors are ro\"",
+      "li \"A reproducible pipeline in Pytho\"",
+      "li \"Generated reporting. The interac\"",
+      "li \"A rate-a-driver panel on the int\"",
+      "li \"Tests and CI. pytest on a genera\"",
+      "li \"Boosting breaks the balance prop\"",
+      "li \"The complement is the real decis\"",
+      "li \"Caps compress a plan as much as \"",
+      "li \"Removing a column does not remov\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "cpl:main p max <= 80",
+     "actual": 74,
+     "pass": true
+    },
+    {
+     "expect": "cpl:main li max <= 80",
+     "actual": 70,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/mailroom-corpus-eda.html",
+   "url": "http://127.0.0.1:35505/resume/projects/mailroom-corpus-eda.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "cpl:main p": {
+     "values": [
+      12,
+      52,
+      59,
+      64,
+      75,
+      69,
+      77,
+      59,
+      53,
+      9,
+      8,
+      65,
+      68,
+      53,
+      9,
+      8,
+      70,
+      54,
+      69,
+      63
+     ],
+     "items": [
+      "p \"All projects\"",
+      "p \"Data engineering · dataset build\"",
+      "p \"The mailroom projects all depend\"",
+      "p \"I could not find a public datase\"",
+      "p \"Assembling the pieces is the sma\"",
+      "p \"The dataset is built once from p\"",
+      "p \"The design rule that shaped the \"",
+      "p \"Documents per class, with each c\"",
+      "p.chart-readout-hint \"Select a mark or data row to see\"",
+      "p.chart-tools \"View exact values\"",
+      "p.chart-return \"Return to chart\"",
+      "p \"The corpus is imbalanced, and th\"",
+      "p \"The hash gives every file the sa\"",
+      "p.chart-readout-hint \"Select a mark or data row to see\"",
+      "p.chart-tools \"View exact values\"",
+      "p.chart-return \"Return to chart\"",
+      "p \"Heads up. The dataset is built f\"",
+      "p \"mailroom-dataset (revision v9.2)\"",
+      "p \"This is a repository citation, n\"",
+      "p \"Python pandas PyArrow Hugging Fa\""
+     ]
+    },
+    "cpl:main li": {
+     "values": [
+      60,
+      61,
+      63,
+      67,
+      67,
+      67,
+      53,
+      61,
+      56,
+      69
+     ],
+     "items": [
+      "li \"Sources, with licences tracked. \"",
+      "li \"Identity and provenance. Each ro\"",
+      "li \"Fixing correspondence intent. Ma\"",
+      "li \"Hardened export. The exporter ke\"",
+      "li \"An audit pipeline. Integrity, co\"",
+      "li \"Tests. 1,114 tests cover identit\"",
+      "li \"Once a dataset has several sourc\"",
+      "li \"A published report can be wrong \"",
+      "li \"Deterministic builds pay for the\"",
+      "li \"Public sources need unglamorous \""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal",
+      "JetBrains Mono 400 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "cpl:main p max <= 80",
+     "actual": 77,
+     "pass": true
+    },
+    {
+     "expect": "cpl:main li max <= 80",
+     "actual": 69,
+     "pass": true
+    }
+   ],
+   "shots": []
+  },
+  {
+   "source": "after",
+   "engine": "chromium",
+   "browserVersion": "156.0.8078.4",
+   "view": "1280",
+   "theme": "light",
+   "page": "projects/aeroglobe.html",
+   "url": "http://127.0.0.1:35505/resume/projects/aeroglobe.html",
+   "attached": false,
+   "forcedColors": false,
+   "status": 200,
+   "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.8078.4 Safari/537.36",
+   "viewport": {
+    "width": 1280,
+    "height": 900,
+    "dpr": 1
+   },
+   "measures": {
+    "cpl:main p": {
+     "values": [
+      12,
+      46,
+      21,
+      78,
+      70,
+      76,
+      75,
+      77,
+      67,
+      2,
+      14,
+      58
+     ],
+     "items": [
+      "p \"All projects\"",
+      "p \"Flight data · data pipeline & 3D\"",
+      "p \"In active development\"",
+      "p \"A browser-based 3D globe for loo\"",
+      "p \"Work in progress. The live site⁠\"",
+      "p \"Most flight trackers show what i\"",
+      "p \"My first version was live-first,\"",
+      "p \"The client is React and TypeScri\"",
+      "p \"The data side is a Node and Type\"",
+      "p \"Tap to open full size\"",
+      "p \"Not built yet:\"",
+      "p \"TypeScript React CesiumJS Zustan\""
+     ]
+    },
+    "cpl:main li": {
+     "values": [
+      59,
+      62,
+      70,
+      71,
+      66,
+      55,
+      39,
+      41,
+      46,
+      59,
+      65,
+      71,
+      69,
+      48,
+      49,
+      56,
+      65,
+      38
+     ],
+     "items": [
+      "li \"The globe client. A Cesium viewe\"",
+      "li \"A static data pipeline. Normaliz\"",
+      "li \"A historical source. An adapter \"",
+      "li \"Playback and track replay. A day\"",
+      "li \"Reference data. Airport and airl\"",
+      "li \"Route-pair search over the loade\"",
+      "li \"An aircraft history panel that s\"",
+      "li \"UTC and airport-local times on t\"",
+      "li \"A time-zone overlay with a hover\"",
+      "li \"A personal logbook kept in the b\"",
+      "li \"Readable crowds. Aircraft icons \"",
+      "li \"Tests and checks. Continuous int\"",
+      "li \"a real historical day published \"",
+      "li \"a faster playback engine that de\"",
+      "li \"inferred routes between airports\"",
+      "li \"Choose where the work happens be\"",
+      "li \"Fixtures are worth building earl\"",
+      "li \"An audit of my own first version\""
+     ]
+    },
+    "overflow": {
+     "values": [
+      0
+     ]
+    },
+    "fonts": {
+     "values": [
+      "Inter 400 normal",
+      "Inter 600 normal",
+      "Inter 700 normal",
+      "Newsreader 400 600 normal"
+     ]
+    },
+    "errors": {
+     "values": []
+    },
+    "failed": {
+     "values": []
+    }
+   },
+   "expectations": [
+    {
+     "expect": "cpl:main p max <= 80",
+     "actual": 78,
+     "pass": true
+    },
+    {
+     "expect": "cpl:main li max <= 80",
+     "actual": 71,
+     "pass": true
+    }
+   ],
+   "shots": []
+  }
+ ],
+ "summary": {
+  "cases": 3,
+  "expectations": 6,
+  "failed": 0,
+  "before_failed": 4,
+  "before_crashed": 0,
+  "ok": true
+ }
+}

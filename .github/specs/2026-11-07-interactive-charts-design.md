@@ -70,7 +70,10 @@ Attributes: `kind` (`bars` | `dumbbell` | `step` | `strip`), `title`, `label`
 (optional reference line), `unit` (suffix for labels and tooltips), `summary`
 (optional screen-reader sentence; a generated one is used otherwise), and for
 `strip` `from-mode`/`to-mode` = `first` | `all` (how many numbers to take from a
-cell). Column names match header text exactly.
+cell). `decimals` (optional, 0 to 6, added later) fixes the decimal places of plotted
+values in labels, mark names, tooltips and the generated summary, so a source cell of
+`0.560` is not shown as `0.56`; axis ticks keep the shortest form. Column names match
+header text exactly.
 
 ### `scripts/filters/charts.lua`
 

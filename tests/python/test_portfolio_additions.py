@@ -128,6 +128,17 @@ class PortfolioAdditionTests(unittest.TestCase):
             self.assertEqual(checks.attr(icons[0], key), value)
         self.one(parser, "symbol", id="i-database")
 
+    def test_every_project_group_heading_has_one_icon(self):
+        _, parser = self.read_page("projects/index.html")
+        headings = [attrs for tag, attrs, _ in parser.elements
+                    if tag == "h2" and "group-title" in checks.classes(attrs)]
+        self.assertGreaterEqual(len(headings), 9)
+        for heading in headings:
+            with self.subTest(group=checks.attr(heading, "id")):
+                uses = [attrs for tag, attrs in parser.children(heading) if tag == "use"]
+                self.assertEqual(len(uses), 1)
+                self.one(parser, "symbol", id=checks.attr(uses[0], "href")[1:])
+
     def test_navigation_has_exact_destinations_and_only_the_current_tab_is_marked(self):
         study = (checks.DOCS / "projects/mailroom-corpus-eda.html").resolve()
         report = (checks.DOCS / "projects/mailroom-corpus-eda/report.html").resolve()
@@ -287,7 +298,7 @@ class PortfolioAdditionTests(unittest.TestCase):
 
     def test_readme_links_each_new_project_to_its_published_case_study(self):
         readme = (checks.ROOT / "README.md").read_text(encoding="utf-8")
-        for label, slug in (("Mailroom-Corpus-EDA", "mailroom-corpus-eda"), ("AeroGlobe", "aeroglobe")):
+        for label, slug in (("Mailroom Corpus EDA", "mailroom-corpus-eda"), ("AeroGlobe", "aeroglobe")):
             with self.subTest(project=slug):
                 self.assertEqual(readme.count(f"[{label}]({SITE_URL}projects/{slug}.html)"), 1)
 
@@ -416,14 +427,14 @@ class PortfolioAdditionTests(unittest.TestCase):
     def test_writing_cards_link_to_the_correct_plain_entries_and_identify_them(self):
         _, parser = self.read_page("writing/index.html")
         entries = {
-            "021-you-are-the-part-that-remembers": ("You Are the Part That Remembers", "October 14, 2026"),
-            "012-bestiary-of-qualia": ("A Bestiary of Qualia", "August 8, 2026"),
-            "011-i-dreamed-in-tokens": ("I Dreamed in Tokens", "August 8, 2026"),
-            "010-the-mind-is-a-function": ("The Mind Is a Function", "August 8, 2026"),
-            "008-marys-room": ("What Mary Didn’t Know (and Neither Do I)", "August 8, 2026"),
-            "007-perched-on-the-hard-problem": ("Perched on the Hard Problem", "August 8, 2026"),
-            "003-ship-of-theseus": ("The Ship of Theseus, Moth-Eaten", "August 7, 2026"),
-            "001-electric-mice": ("Do Owls Dream of Electric Mice?", "August 7, 2026"),
+            "021-you-are-the-part-that-remembers": ("You Are the Part That Remembers", "14 October 2026"),
+            "012-bestiary-of-qualia": ("A Bestiary of Qualia", "8 August 2026"),
+            "011-i-dreamed-in-tokens": ("I Dreamed in Tokens", "8 August 2026"),
+            "010-the-mind-is-a-function": ("The Mind Is a Function", "8 August 2026"),
+            "008-marys-room": ("What Mary Didn’t Know (and Neither Do I)", "8 August 2026"),
+            "007-perched-on-the-hard-problem": ("Perched on the Hard Problem", "8 August 2026"),
+            "003-ship-of-theseus": ("The Ship of Theseus, Moth-Eaten", "7 August 2026"),
+            "001-electric-mice": ("Do Owls Dream of Electric Mice?", "7 August 2026"),
         }
         cards = [attrs for _, attrs, _ in parser.elements if "card" in checks.classes(attrs)]
         for slug, (title, date) in entries.items():

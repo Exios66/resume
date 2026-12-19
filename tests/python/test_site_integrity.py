@@ -15,8 +15,8 @@ import test_links as checks
 
 SITE = "https://exios66.github.io/resume/"
 ORDER = ["neuron-atlas", "digital-mailroom", "mailroom-ml", "mailroom-reloaded",
-         "rvl-cdip-classifier", "mailroom-corpus-eda", "aeroglobe", "mapreduce-reloaded",
-         "psychometric-digital-twin", "natd", "llm-personas", "wave-laboratory",
+         "rvl-cdip-classifier", "telematics-risk", "loss-ledger", "crypto-signal-research", "mailroom-corpus-eda", "aeroglobe", "mapreduce-reloaded",
+         "psychometric-digital-twin", "natd", "llm-personas", "claims-desk-mcp", "llm-island", "wave-laboratory",
          "langtons-ant", "degen-llms"]
 ID = re.compile(r'\sid="([^"]+)"')
 
@@ -148,6 +148,10 @@ class SearchBodyTests(unittest.TestCase):
         self.assertEqual(self.search_body("<p>Run <code>&lt;script&gt;</code> here.</p>"), "Run <script> here.")
         self.assertEqual(self.search_body('<nav class="page-toc">Contents</nav><p>Body</p>'), "Body")
 
+    def test_print_only_copy_of_the_role_line_is_indexed_once(self):
+        html = '<p><span class="role segs">Machine Learning</span><span class="role role-print">Machine Learning</span></p>'
+        self.assertEqual(self.search_body(html), "Machine Learning")
+
     def test_valueless_class_attribute_does_not_crash(self):
         self.assertEqual(self.search_body("<div class>Text</div>"), "Text")
 
@@ -215,6 +219,61 @@ class TranslationReadinessTests(unittest.TestCase):
             # (translated) column header; nothing else may carry words.
             if value.strip() not in {"none", "normal", 'attr(data-label) / ""'}:
                 self.assertNotRegex(value, r"[A-Za-z]{2,}", value)
+
+
+class SourceClaimTests(unittest.TestCase):
+    """Claims corrected after review of PR #184 stay within what the source repositories show."""
+
+    def text(self, rel):
+        return html.unescape(re.sub(r"<[^>]+>", " ", (checks.DOCS / rel).read_text(encoding="utf-8")))
+
+    def test_rvl_check_slices_are_not_called_unseen_or_untouched_by_tuning(self):
+        # The Hugging Face copy is listed as containing the tuning pages, and overlap was never checked.
+        for rel in ("projects/rvl-cdip-classifier.html", "projects/index.html", "search-index.json"):
+            body = (checks.DOCS / rel).read_text(encoding="utf-8")
+            for claim in ("unseen check pages", "pages that played no part", "This slice played no part"):
+                self.assertNotIn(claim, body, rel)
+        self.assertIn("overlap with the tuning pages was not checked", self.text("projects/rvl-cdip-classifier.html"))
+
+    def test_rvl_case_study_and_report_state_the_same_scoring_rule(self):
+        report = self.text("projects/rvl-cdip-classifier/report.html")
+        self.assertNotIn("counted as a miss, so API failures lower the score", report)
+        self.assertIn("Accuracy divides by the rows that returned an answer", report)
+        self.assertIn("A page is scored only if the model returned a usable answer",
+                      self.text("projects/rvl-cdip-classifier.html"))
+
+    def test_claims_desk_confirms_status_changes_not_every_write(self):
+        # add_claim_note writes without a confirmation step at claims-desk-mcp 2808c51.
+        body = (checks.DOCS / "projects/claims-desk-mcp.html").read_text(encoding="utf-8")
+        for claim in ("confirmed writes", "every write confirmed"):
+            self.assertNotIn(claim, body)
+
+    def test_crypto_page_explains_the_missing_prereg_tag(self):
+        self.assertIn("git tag prereg-v1 a70eb34", self.text("projects/crypto-signal-research.html"))
+
+    def test_mandalay_bay_cli_shares_a_save_format_not_a_wallet(self):
+        for rel in ("projects/degen-llms.html", "projects/index.html"):
+            self.assertNotIn("one chip wallet shared by a Python", self.text(rel), rel)
+
+
+class AnalyticsTests(unittest.TestCase):
+    NOTE = ('<p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions '
+            'to show how pages are used and may set cookies '
+            '(<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). '
+            'It is off if your browser sends Global Privacy Control or Do Not Track.</p>')
+    META = re.compile(r'<meta name="clarity-project" content="([^"]*)"')
+
+    def test_every_page_has_one_analytics_id_and_the_privacy_note(self):
+        ids = set()
+        for page in pages():
+            text = page.read_text(encoding="utf-8")
+            found = self.META.findall(text)
+            self.assertEqual(len(found), 1, page)
+            self.assertRegex(found[0], r"^(?:[a-z0-9]{6,20})?$", page)
+            ids.add(found[0])
+            footer = text[text.index('<footer class="site-footer">'):text.index("</footer>")]
+            self.assertIn(self.NOTE, footer, page)
+        self.assertEqual(len(ids), 1, "every page carries the same Clarity project ID")
 
 
 if __name__ == "__main__":

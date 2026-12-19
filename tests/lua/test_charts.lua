@@ -62,6 +62,11 @@ assert_eq(CHARTS.fmt(14.5, "pts", true), "+14.5 pts", "positive signed")
 assert_eq(CHARTS.fmt(0.9505), "0.9505", "plain decimal")
 assert_eq(CHARTS.fmt(4.0, "×"), "4×", "integer with unit")
 assert_eq(CHARTS.fmt(0, nil, true), "0", "zero carries no sign")
+assert_eq(CHARTS.fmt(0.56, nil, false, 3), "0.560", "decimals keep trailing zeros")
+assert_eq(CHARTS.fmt(-0.5, "pts", true, 2), "−0.50 pts", "decimals with sign and unit")
+assert_eq(CHARTS.fmt(1234.5, nil, false, 2), "1,234.50", "decimals keep thousands commas")
+assert_eq(CHARTS.fmt(0.56), "0.56", "no decimals attribute keeps the shortest form")
+assert_eq(CHARTS.fmt(-0.0004, nil, true, 3), "0.000", "a value rounding to zero carries no sign")
 
 -- ---------------------------------------------------------------- renderers
 local function count(s, needle)
@@ -201,6 +206,23 @@ local function fails(pattern, spec, rows)
   local ok, err = pcall(CHARTS.render, spec, rows)
   assert(not ok and tostring(err):find(pattern, 1, true), "expected error '" .. pattern .. "', got " .. tostring(err))
 end
+-- decimals="3": values keep the source table's precision; axis ticks stay short.
+local GINI = { { Model = "A", Gini = "0.284" }, { Model = "B", Gini = "0.560" } }
+local dec = CHARTS.render({ kind = "bars", title = "Gini", label = "Model", value = "Gini", min = "0", max = "0.8",
+  decimals = "3" }, GINI)
+assert(dec:find('>0.560</text>', 1, true), "decimals: drawn value label keeps the trailing zero")
+assert(dec:find('aria-label="B: 0.560"', 1, true), "decimals: mark name keeps the trailing zero")
+assert(dec:find('data-tip-value="0.560"', 1, true), "decimals: tooltip keeps the trailing zero")
+assert(dec:find('B 0.560. Full values', 1, true), "decimals: chart summary keeps the trailing zero")
+assert(dec:find('>0.4</text>', 1, true) and not dec:find('0.400', 1, true), "decimals: axis ticks are unchanged")
+-- Without the attribute, labels repeat each source cell's own decimal places; the attribute overrides them.
+local nodec = CHARTS.render({ kind = "bars", title = "Gini", label = "Model", value = "Gini", min = "0", max = "0.8" }, GINI)
+assert(nodec:find('>0.560</text>', 1, true), "without decimals the source cell's places are kept")
+local two = CHARTS.render({ kind = "bars", title = "Gini", label = "Model", value = "Gini", min = "0", max = "0.8",
+  decimals = "2" }, GINI)
+assert(two:find('>0.56</text>', 1, true) and two:find('>0.28</text>', 1, true), "an explicit decimals overrides the source places")
+fails("decimals must be a whole number from 0 to 6", { kind = "bars", label = "Model", value = "Gini", decimals = "x" }, GINI)
+
 fails("column 'Nope' not found", { kind = "bars", label = "Job", value = "Nope" }, MAPRED)
 fails("needs at least two rows", { kind = "bars", label = "Job", value = "Speedup" }, { MAPRED[1] })
 fails("no number in column 'V', row 2", { kind = "bars", label = "L", value = "V" },
@@ -386,6 +408,39 @@ do
   assert_eq(count(CHARTS.render(spec, long), '<line class="ref"'), 3, "zero line breaks around two long labels")
   local short = rows_of({ "Comparison", "Mean", "Low", "High" }, { { "A", "1", "0", "2" }, { "B", "-1", "-2", "0" } })
   assert_eq(count(CHARTS.render(spec, short), '<line class="ref"'), 1, "short labels leave the zero line whole")
+end
+
+-- A short interval sets its bound labels side by side instead of stacking them; a wide one centres each on its cap.
+do
+  local spec = { kind = "interval", label = "Behaviour", value = "Change", lower = "Low", upper = "High",
+    unit = "%", min = "-40", max = "100" }
+  local rows = rows_of({ "Behaviour", "Change", "Low", "High" },
+    { { "Narrow", "0", "-3", "1" }, { "Wide", "21", "-9", "74" } })
+  local svg = CHARTS.render(spec, rows)
+  local low = { svg:match('<text class="val" x="([%d%.]+)" y="[%d%.]+" text%-anchor="(%a+)">−3%%</text>') }
+  local high = { svg:match('<text class="val" x="([%d%.]+)" y="[%d%.]+" text%-anchor="(%a+)">%+1%%</text>') }
+  assert_eq(low[2], "end", "narrow interval: lower label ends left of the middle")
+  assert_eq(high[2], "start", "narrow interval: upper label starts right of the middle")
+  assert(tonumber(low[1]) < tonumber(high[1]), "narrow interval labels do not overlap")
+  assert(svg:find('text-anchor="middle">−9%</text>', 1, true) and svg:find('text-anchor="middle">+74%</text>', 1, true),
+    "wide interval labels stay centred on their caps")
+  -- Proportional digits leave room for two "+6.5 pts"-sized labels 73 units apart (NATD's helpful row).
+  local natd = CHARTS.render({ kind = "interval", label = "Comparison", value = "Mean", lower = "Low", upper = "High",
+    unit = "pts", min = "-10", max = "30" }, rows_of({ "Comparison", "Mean", "Low", "High" }, { { "Helpful", "12.3", "6.5", "18.1" } }))
+  assert(natd:find('text-anchor="middle">+6.5 pts</text>', 1, true) and natd:find('text-anchor="middle">+18.1 pts</text>', 1, true),
+    "labels with room stay centred on their caps")
+end
+
+-- Labels repeat the source cell's decimal places, so "0.560" is not shown as "0.56" beside "0.567".
+do
+  local svg = CHARTS.render({ kind = "bars", title = "Gini", label = "Model", value = "Gini", min = "0", max = "0.8" },
+    rows_of({ "Model", "Gini" }, { { "A", "0.560" }, { "B", "0.567" }, { "C", "2" } }))
+  assert(svg:find('>0.560</text>', 1, true) and svg:find('>0.567</text>', 1, true), "bar label keeps the trailing zero")
+  assert(svg:find('>2</text>', 1, true) and not svg:find('>2.0', 1, true), "whole numbers stay whole")
+  local ci = CHARTS.render({ kind = "interval", label = "C", value = "M", lower = "L", upper = "H", min = "-2", max = "2" },
+    rows_of({ "C", "M", "L", "H" }, { { "A", "−1.0", "−1.50", "0.5" } }))
+  assert(ci:find('>−1.0</text>', 1, true) and ci:find('>−1.50</text>', 1, true), "interval labels keep source places")
+  assert_eq(CHARTS.fmt(1234.5, "%", false, 2), "1,234.50%", "places with thousands grouping")
 end
 
 local zero_interval = rows_of({ "Comparison", "Mean", "Low", "High" }, { { "No difference", "0", "0", "0" } })

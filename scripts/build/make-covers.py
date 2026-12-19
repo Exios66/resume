@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Draw the project cover motifs in partials/covers/.
 
-Run from the repository root: python3 scripts/build/make-covers.py
+Run from the repository root: python3 scripts/build/make-covers.py [output folder]
+(default partials/covers/; tests write to a temporary folder and compare)
 Each motif pictures a project's subject. None of them plots data. They draw with shared classes
 (cv-*) that styles.css colours from the theme, so they carry no colours and no ids.
 
-House style, so the fourteen read as one set:
+House style, so the eighteen read as one set:
 - canvas 320 x 120, content inside a 20 px margin (the two full-bleed scenes excepted);
 - one stroke weight; pages have radius 4, pills radius 7, nodes are a 9 px ring with a 3.5 px core;
 - cards, pages and pills cast a soft offset shade; each motif has one focal element with a glow,
@@ -19,6 +20,7 @@ something only that project has (check the idea against the project's own case s
 import math
 import pathlib
 import random
+import sys
 
 W, H = 320, 120
 OUT = pathlib.Path(__file__).resolve().parent.parent.parent / "partials" / "covers"
@@ -51,6 +53,12 @@ def rect(cls, x, y, w, h, rx=0):
 
 def group(transform, body):
     return f'<g transform="{transform}">{body}</g>'
+
+
+def life(kind, body):
+    """Wrap a motif's focal element in a group that styles.css moves on card hover or focus ("Motif life").
+    The group has no transform of its own, so the drawing and the social cards are unchanged."""
+    return f'<g class="cv-life cv-{kind}">{body}</g>'
 
 
 def poly(pts, close=False):
@@ -128,7 +136,8 @@ def wave_laboratory():
         + path("cv-accent", "M-27.5 -33 V-38 M34 -13.5 V-23 M34 -23 L24 -10")
         + path("cv-cut", "M-32 -20.5 H-24 M-37 -3 H37")
     )
-    out += group(f"translate({sx} {n(swell(sx) + 1.5)}) rotate({n(math.degrees(math.atan(slope)) * 0.35)})", ship)
+    # The ship rides its wave on hover; the outer group places it.
+    out += group(f"translate({sx} {n(swell(sx) + 1.5)}) rotate({n(math.degrees(math.atan(slope)) * 0.35)})", life("ride", ship))
     out += band(swell, "cv-accent", 16)
     out += path("cv-cut", "M70 62.5 q5 -3 10 -1 M150 60 q6 -3.5 12 -0.5")
     out += band(surf(80, [(4.5, 96, 2.4), (1.4, 37, 0.3)]), "cv-line", 12)
@@ -158,7 +167,7 @@ def neuron_atlas():
     out += path("cv-line", " ".join(f"M{act[i][0]} {act[i][1]} L{act[j][0]} {act[j][1]}" for i, j in sorted(edges)))
     for i, (x, y) in enumerate(act):
         out += circle("cv-dot", x, y, 4.2 if i % 3 == 0 else 3)
-    return out + f'<g class="cv-pop">' + circle("cv-dot", fx, fy, 3.4) + circle("cv-accent", fx, fy, 9) + circle("cv-line", fx, fy, 14) + "</g>"
+    return out + life("pulse", f'<g class="cv-pop">' + circle("cv-dot", fx, fy, 3.4) + circle("cv-accent", fx, fy, 9) + circle("cv-line", fx, fy, 14) + "</g>")
 
 
 def digital_mailroom():
@@ -176,7 +185,7 @@ def digital_mailroom():
         out += circle("cv-page", x, y, r) + circle("cv-dot" if k == 0 else "cv-dotsoft", x, y, core)
         for c in range(k + 1):
             out += circle("cv-dotsoft", edge - 8 - c * 7, tread + 7, 2.2)
-    return out + circle("cv-dot cv-pop", 120, 60, 7.5)
+    return out + life("pulse", circle("cv-dot cv-pop", 120, 60, 7.5))
 
 
 def mailroom_ml():
@@ -203,8 +212,8 @@ def mailroom_ml():
     tx = wx + 52
     out += path("cv-accent", f"M{n(wx + 45)} 36 H{n(tx - 1)}")
     tag = f"M{n(tx)} 36 L{n(tx + 8)} 27 H{n(tx + 38)} V45 H{n(tx + 8)} Z"
-    out += path("cv-shade", f"M{n(tx + 3)} 39 L{n(tx + 11)} 30 H{n(tx + 41)} V48 H{n(tx + 11)} Z") + path("cv-page", tag)
-    out += circle("cv-dot", tx + 9, 36, 2) + path("cv-line", f"M{n(tx + 16)} 36 h15")
+    out += life("bob", path("cv-shade", f"M{n(tx + 3)} 39 L{n(tx + 11)} 30 H{n(tx + 41)} V48 H{n(tx + 11)} Z") + path("cv-page", tag)
+                + circle("cv-dot", tx + 9, 36, 2) + path("cv-line", f"M{n(tx + 16)} 36 h15"))
     # fallback: a dashed route to the LLM, which answers in words
     bx, by, bw, bh = wx - 2, 70, tx + 38 - (wx - 2), 26
     out += branch(jx + 8, 60, bx - 2, by + 11, "cv-accent cv-dash")
@@ -229,7 +238,7 @@ def mailroom_reloaded():
         if i < 3:
             out += path("cv-accent", f"M{x + 9} 45 H{xs[i + 1] - 9}")
     out += path("cv-accent", f"M{xs[3] + 9} 45 H244") + pill(246, 33, 50, 24, 0.9, "cv-dot")
-    out += path("cv-accent cv-dash cv-pop", f"M{xs[2]} 36 V18 H250") + circle("cv-under", 261, 18, 8) + circle("cv-accent cv-pop", 261, 18, 8) + path("cv-accent cv-pop", "M261 14 v5 M261 22 v.4")
+    out += path("cv-accent cv-dash cv-pop", f"M{xs[2]} 36 V18 H250") + life("wobble", circle("cv-under", 261, 18, 8) + circle("cv-accent cv-pop", 261, 18, 8) + path("cv-accent cv-pop", "M261 14 v5 M261 22 v.4"))
     out += glow(xs[2], 45, 24) + "".join(node(x, 45) for x in xs)
     out += shaded(80, 82, 152, 26, 5)
     for i, x in enumerate(xs):
@@ -243,7 +252,7 @@ def rvl_cdip_classifier():
     scan = shaded(-28, -38, 56, 76, 3) + path("cv-line", "M-20 -27 h16 M-20 -21 h11")
     scan += "".join(path("cv-line", f"M-20 {y} h{w}") for y, w in ((-9, 40), (-2, 40), (5, 40), (12, 26)))
     scan += path("cv-accent", "M2 27 q4 -7 8 -1 t7 -2 t5 1")
-    out = group("translate(60 60) rotate(-5)", scan)
+    out = group("translate(60 60) rotate(-5)", life("tilt", scan))
     out += glow(150, 60, 30) + path("cv-accent", "M98 60 H124 M176 60 H200")
     out += path("cv-page", "M126 60 Q150 36 174 60 Q150 84 126 60 Z") + path("cv-accent", "M126 60 Q150 36 174 60 Q150 84 126 60 Z")
     out += circle("cv-accent", 150, 60, 10) + circle("cv-dot", 150, 60, 5)
@@ -293,7 +302,7 @@ def mailroom_corpus_eda():
         out += path("cv-line", f"M{cx - w} {y} A{w} 10 0 0 0 {cx + w} {y}")
     out += ellipse("cv-page", cx, top, w, 10) + ellipse("cv-soft", cx, top, w, 10)
     out += glow(274, 60, 26) + path("cv-accent", f"M{cx + w + 3} 60 H258")
-    out += circle("cv-fill cv-pop", 274, 60, 15) + path("cv-tick", "M266.5 60.5 l5 5 l9 -10.5")
+    out += life("pulse", circle("cv-fill cv-pop", 274, 60, 15) + path("cv-tick", "M266.5 60.5 l5 5 l9 -10.5"))
     return out
 
 
@@ -323,7 +332,7 @@ def aeroglobe():
     ang = math.degrees(math.atan2(2 * (1 - t) * (qy - y0) + 2 * t * (y1 - qy), 2 * (1 - t) * (qx - x0) + 2 * t * (x1 - qx)))
     plane = ("M10 0 Q8 -1.7 4 -1.7 L1 -1.7 L-3 -9 L-5.6 -9 L-3.6 -1.7 L-8 -1.5 L-10 -4.6 L-11.6 -4.6 L-10.9 0 "
              "L-11.6 4.6 L-10 4.6 L-8 1.5 L-3.6 1.7 L-5.6 9 L-3 9 L1 1.7 L4 1.7 Q8 1.7 10 0 Z")
-    out += group(f"translate({n(px)} {n(py)}) rotate({n(ang)})", path("cv-fill cv-pop", plane))
+    out += group(f"translate({n(px)} {n(py)}) rotate({n(ang)})", life("nudge", path("cv-fill cv-pop", plane)))
     return out
 
 
@@ -348,7 +357,7 @@ def mapreduce_reloaded():
             out += circle("cv-under", 102, y, 9) + circle("cv-line cv-dash", 102, y, 9) + path("cv-line", f"M98 {y - 4} l8 8 M106 {y - 4} l-8 8")
         else:
             out += node(102, y)
-    out += circle("cv-under", bx, by, 9) + circle("cv-accent cv-pop", bx, by, 9) + circle("cv-dot cv-pop", bx, by, 3.5)
+    out += life("pulse", circle("cv-under", bx, by, 9) + circle("cv-accent cv-pop", bx, by, 9) + circle("cv-dot cv-pop", bx, by, 3.5))
     out += "".join(circle("cv-page", 206, y2, 10) + circle("cv-dot", 206, y2, 4) for y2 in ys2)
     out += shaded(256, 43, 42, 34, 5) + path("cv-line", "M265 53.5 h24 M265 60 h24 M265 66.5 h15")
     return out
@@ -361,7 +370,7 @@ def psychometric_digital_twin():
         out = (circle("cv-shade", x + 3, 43, 13) + path("cv-shade", f"M{x - 21} 103 V87 A24 22 0 0 1 {x + 27} 87 V103 Z")) if shade else ""
         return out + circle(cls, x, 40, 13) + path(cls, body)
 
-    out = person(52, "cv-page", True) + person(268, "cv-accent cv-dash", False)
+    out = person(52, "cv-page", True) + life("bob", person(268, "cv-accent cv-dash", False))
     rows = ((24, 0.30, 0.52), (42, 0.62, 0.50), (60, 0.45, 0.70), (78, 0.78, 0.60), (96, 0.22, 0.40))
     x0, x1 = 102, 218
     out += glow(160, 60, 44)
@@ -393,7 +402,9 @@ def natd():
             burst = math.exp(-(((x - 152) / 148 - 0.59) ** 2) / 0.006) if k == 1 else 0
             v = 3 * math.sin(x / 6 + phase) + 1.8 * math.sin(x / 2.6 + phase * 2) + burst * 10 * math.sin(x / 2.1)
             pts.append((x, y + v))
-        out += path("cv-accent cv-pop" if k == 1 else "cv-line", smooth(pts)) + circle("cv-dot cv-pop" if k == 1 else "cv-dotsoft", 144, y, 2.6)
+        trace = path("cv-accent cv-pop" if k == 1 else "cv-line", smooth(pts))
+        out += life("flare", trace) if k == 1 else trace
+        out += circle("cv-dot cv-pop" if k == 1 else "cv-dotsoft", 144, y, 2.6)
     return out
 
 
@@ -405,10 +416,12 @@ def llm_personas():
     out += glow(cx, 78, 30)
     for i, (x, y) in enumerate(seats):
         out += circle("cv-page", x, y, 10) + circle("cv-dot" if i in (0, 2, 3) else "cv-dotsoft", x, y, 4)
-    out += path("cv-accent", f"M{cx} 62 V102 M{cx - 15} 102 H{cx + 15} M{cx - 25} 72 L{cx + 25} 64") + circle("cv-dot", cx, 62, 2.6)
+    out += path("cv-accent", f"M{cx} 62 V102 M{cx - 15} 102 H{cx + 15}")
+    beam = path("cv-accent", f"M{cx - 25} 72 L{cx + 25} 64") + circle("cv-dot", cx, 62, 2.6)
     for dx, y in ((-25, 72), (25, 64)):
-        out += path("cv-accent", f"M{cx + dx - 9} {y + 15} L{cx + dx} {y} L{cx + dx + 9} {y + 15}")
-        out += path("cv-fill", f"M{cx + dx - 11} {y + 15} a11 6.5 0 0 0 22 0 Z")
+        beam += path("cv-accent", f"M{cx + dx - 9} {y + 15} L{cx + dx} {y} L{cx + dx + 9} {y + 15}")
+        beam += path("cv-fill", f"M{cx + dx - 11} {y + 15} a11 6.5 0 0 0 22 0 Z")
+    out += life("tip", beam)
     out += path("cv-accent", "M204 60 H230")
     out += shaded(234, 20, 54, 80, 4)
     out += path("cv-line", "M243 32 h36 M243 41 h36 M243 50 h36 M243 59 h22 M243 86 h16")
@@ -446,7 +459,7 @@ def langtons_ant():
             prev = cx
     out += path("cv-fill", "".join(d))
     heading = math.degrees(math.atan2(dy, dx))
-    out += circle("cv-under", ax, ay, 7) + circle("cv-accent cv-pop", ax, ay, 7) + group(f"translate({n(ax)} {n(ay)}) rotate({n(heading)})", path("cv-fill cv-pop", "M4 0 L-2.5 -3.2 L-1 0 L-2.5 3.2 Z"))
+    out += circle("cv-under", ax, ay, 7) + circle("cv-accent cv-pop", ax, ay, 7) + group(f"translate({n(ax)} {n(ay)}) rotate({n(heading)})", life("nudge", path("cv-fill cv-pop", "M4 0 L-2.5 -3.2 L-1 0 L-2.5 3.2 Z")))
     return out
 
 
@@ -467,9 +480,142 @@ def degen_llms():
         out += ellipse("cv-page", cx, top, 17, 6) + ellipse("cv-soft", cx, top, 17, 6) + ellipse("cv-accent", cx, top, 9.5, 3.2)
     out += group("rotate(-10 246 60)", shaded(224, 24, 46, 66, 6))
     pip = "M0 -11 L7.5 0 L0 11 L-7.5 0 Z"
-    out += group("rotate(7 266 62)", shaded(244, 26, 46, 66, 6) + group("translate(267 59)", path("cv-fill cv-pop", pip))
-                 + group("translate(252 36) scale(.36)", path("cv-fill", pip)) + group("translate(282 82) scale(.36)", path("cv-fill", pip)))
+    out += group("rotate(7 266 62)", life("wobble", shaded(244, 26, 46, 66, 6) + group("translate(267 59)", path("cv-fill cv-pop", pip))
+                 + group("translate(252 36) scale(.36)", path("cv-fill", pip)) + group("translate(282 82) scale(.36)", path("cv-fill", pip))))
     return out
+
+
+def telematics_risk():
+    # a recorded drive on a road, with its three harsh-braking events marked across the route, priced
+    # into a five-step ladder of discount and surcharge tiers around the dashed base rate; the drive
+    # lands in a discount step
+    def road(x):
+        return 62 + 15 * math.sin((x - 20) / 26) + 6 * math.sin((x - 20) / 11 + 0.8)
+
+    def normal(x):
+        dy = road(x + 0.5) - road(x - 0.5)
+        k = math.hypot(1, dy)
+        return -dy / k, 1 / k
+
+    def edge(off):
+        return smooth([(x + normal(x)[0] * off, road(x) + normal(x)[1] * off) for x in xs])
+
+    xs = list(range(30, 177, 6))
+    out = path("cv-line cv-faint", edge(-8)) + path("cv-line cv-faint", edge(8))
+    out += path("cv-accent", smooth([(x, road(x)) for x in xs]))
+    for bx in (66, 108, 146):
+        nx, ny = normal(bx)
+        x, y = bx, road(bx)
+        out += path("cv-accent", f"M{n(x - nx * 11)} {n(y - ny * 11)} L{n(x + nx * 11)} {n(y + ny * 11)}")
+        out += circle("cv-dot", x, y, 2.6)
+    out += node(30, road(30))
+    base, foot, steps = 47, 98, (22, 32, 44, 60, 72)
+    focal = 1
+    fx = 210 + focal * 19 + 7.5
+    out += glow(fx, foot - steps[focal] / 2, 28)
+    y0, top = road(176), foot - steps[focal] - 5
+    out += path("cv-accent", f"M176 {n(y0)} C{n(fx - 22)} {n(y0)} {n(fx)} {n(top - 26)} {n(fx)} {n(top)}")
+    for i, h in enumerate(steps):
+        x = 210 + i * 19
+        if i == focal:
+            out += life("grow", rect("cv-shade", x + 3, foot - h + 3, 15, h, 4) + rect("cv-fill cv-pop", x, foot - h, 15, h, 4))
+        else:
+            out += shaded(x, foot - h, 15, h, 4)
+    out += path("cv-line cv-dash", f"M202 {base} H304")
+    out += path("cv-line cv-faint", f"M202 {foot + 4} H304")
+    return out
+
+
+def crypto_signal_research():
+    # two price traces a second apart: the futures line moves first and spot follows it (futures lead
+    # spot); on the right, the gross edge per trade, a short bar, stops well under the dashed line of
+    # the round-trip cost it would have to clear
+    def price(x):
+        return 62 - 16 * math.sin((x - 24) / 22) - 7 * math.sin((x - 24) / 9 + 0.6) + (x - 24) * 0.05
+
+    xs = list(range(24, 191, 6))
+    out = path("cv-line cv-faint", "M24 104 H190")
+    out += path("cv-line", smooth([(x, price(x - 9) + 3) for x in xs if x >= 33]))
+    out += path("cv-accent", smooth([(x, price(x)) for x in xs]))
+    for x in (78, 142):
+        out += path("cv-line cv-dash", f"M{x} {n(price(x))} L{x + 9} {n(price(x) + 3)}")
+        out += circle("cv-dot", x, price(x), 2.6)
+    out += node(190, price(190))
+    cost, foot = 30, 98
+    out += glow(234, 84, 26)
+    out += shaded(254, cost, 22, foot - cost, 4)
+    out += path("cv-line cv-dash", f"M208 {cost} H300")
+    out += life("grow", rect("cv-shade", 225, 75, 18, foot - 72, 4) + rect("cv-fill cv-pop", 222, 72, 18, foot - 72, 4))
+    return out
+
+
+def claims_desk_mcp():
+    # an agent node calls a column of tools through the server; the write it asks for waits on a claim
+    # file until a person confirms it (the focal tick), and the record keeps an audit trail
+    out = glow(42, 60, 24) + node(42, 60, 11, 4.5)
+    tools = (26, 46, 66, 86)
+    for k, y in enumerate(tools):
+        out += path("cv-accent" if k < 3 else "cv-accent cv-dash", f"M53 60 C70 60 70 {y + 8} 86 {y + 8}")
+        out += pill(88, y, 56, 16, 0.5 if k else 0.7, "cv-dot" if k < 3 else "cv-dotsoft")
+    out += path("cv-accent", "M146 94 C170 94 170 60 190 60")
+    out += shaded(194, 24, 52, 72, 4)
+    out += path("cv-line", "M203 36 h34 M203 45 h34 M203 54 h22 M203 72 h30 M203 81 h18")
+    for y in (36, 54, 72, 90):
+        out += circle("cv-dotsoft", 290, y, 2.2)
+    out += path("cv-line cv-faint", "M290 36 V90")
+    out += path("cv-accent cv-dash", "M248 60 H268")
+    tick = circle("cv-fill cv-pop", 276, 60, 9) + path("cv-cut", "M271.5 60.5 L275 64 L281 56.5")
+    return out + life("pulse", tick)
+
+
+def llm_island():
+    # an island town: residents tied by relationships, and the one member a group has shut out (the focal
+    # node), whose ties have gone dashed
+    out = ellipse("cv-shade", 143, 67, 112, 40) + ellipse("cv-page", 140, 64, 112, 40)
+    out += path("cv-line cv-faint", "M262 44 q8 -5 16 0 t16 0 M268 88 q8 -5 16 0 t16 0 M12 100 q8 -5 16 0 t16 0")
+    town = [(74, 62), (112, 44), (118, 82), (156, 60), (186, 84)]
+    for a, b in ((0, 1), (0, 2), (1, 2), (1, 3), (2, 3), (3, 4), (2, 4)):
+        out += path("cv-accent", f"M{town[a][0]} {town[a][1]} L{town[b][0]} {town[b][1]}")
+    out_x, out_y = 218, 46
+    for k in (3, 4):
+        out += path("cv-accent cv-dash", f"M{town[k][0]} {town[k][1]} L{out_x} {out_y}")
+    for x, y in town:
+        out += node(x, y)
+    lone = glow(out_x, out_y, 24) + circle("cv-fill cv-pop", out_x, out_y, 9) + circle("cv-cut", out_x, out_y, 3.5)
+    return out + life("pulse", lone)
+
+
+def loss_ledger():
+    # a loss development triangle: the known upper-left cells are filled, the future cells are open,
+    # and the staircase between them is the valuation date; on the right, a row of reserve intervals
+    # around the dashed estimate line, narrowest first, and the outcome that missed the narrowest one
+    cell, gap, x0, y0, k = 11, 2.5, 22, 24, 6
+    out = ""
+    for row in range(k):
+        for col in range(k):
+            x, y = x0 + col * (cell + gap), y0 + row * (cell + gap)
+            if row + col < k:
+                out += rect("cv-dotsoft", x, y, cell, cell, 2)
+            else:
+                out += rect("cv-under cv-line cv-faint", x, y, cell, cell, 2)
+    stair = [(x0 + k * (cell + gap) - gap / 2, y0 - gap / 2)]
+    for row in range(k):
+        x = x0 + (k - row) * (cell + gap) - gap / 2
+        y = y0 + (row + 1) * (cell + gap) - gap / 2
+        stair += [(x, y), (x - (cell + gap), y)]
+    out += path("cv-accent", poly(stair[:-1]))
+    mid, xs = 60, (150, 174, 198, 222, 246, 270, 294)
+    half = (7, 10, 13, 17, 21, 26, 31)
+    seen = (2, -6, 9, -12, 5, 18, -20)
+    out += path("cv-line cv-dash", f"M140 {mid} H304")
+    for i, (x, h, d) in enumerate(zip(xs, half, seen)):
+        out += rect("cv-shade", x - 4 + 2, mid - h + 2, 8, 2 * h, 4) + rect("cv-page", x - 4, mid - h, 8, 2 * h, 4)
+        if i:
+            out += circle("cv-dot", x, mid + d, 2.6)
+    miss_x, miss_y = xs[0], mid - 27
+    out += path("cv-line cv-faint", f"M{miss_x} {mid - half[0] - 3} V{miss_y + 10}")
+    focal = glow(miss_x, miss_y, 22) + circle("cv-fill cv-pop", miss_x, miss_y, 6) + circle("cv-cut", miss_x, miss_y, 2.4)
+    return out + life("pulse", focal)
 
 
 MOTIFS = {
@@ -477,13 +623,16 @@ MOTIFS = {
     "mailroom-ml": mailroom_ml, "mailroom-reloaded": mailroom_reloaded, "rvl-cdip-classifier": rvl_cdip_classifier,
     "mailroom-corpus-eda": mailroom_corpus_eda, "aeroglobe": aeroglobe, "mapreduce-reloaded": mapreduce_reloaded,
     "psychometric-digital-twin": psychometric_digital_twin, "natd": natd, "llm-personas": llm_personas,
-    "langtons-ant": langtons_ant, "degen-llms": degen_llms,
+    "langtons-ant": langtons_ant, "degen-llms": degen_llms, "telematics-risk": telematics_risk,
+    "crypto-signal-research": crypto_signal_research, "claims-desk-mcp": claims_desk_mcp,
+    "llm-island": llm_island, "loss-ledger": loss_ledger,
 }
 
 if __name__ == "__main__":
-    OUT.mkdir(parents=True, exist_ok=True)
+    out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else OUT
+    out.mkdir(parents=True, exist_ok=True)
     for slug, draw in MOTIFS.items():
         body = draw()
-        (OUT / f"{slug}.svg").write_text(
+        (out / f"{slug}.svg").write_text(
             f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice" focusable="false">{body}</svg>\n')
         print(f"{slug}.svg {len(body)} bytes")

@@ -13,7 +13,12 @@
 #   hc.sh compare <name> [--rev R] [options]  the same on the docs/ committed at R (default HEAD~1) and on docs/, and
 #                                             fails unless an expectation fails before and all pass after
 #   hc.sh serve [--host 0.0.0.0] [--port P] [--rev R]   serve a build for a phone or another computer to open
+#   hc.sh preview [. | <branch> | <commit> | #<pr> ...] [--prs] [--host 0.0.0.0] [--port P] [--no-fetch] [--exact]
+#                                             preview builds before they reach main: each at /resume/ on its own
+#                                             port, a dashboard to compare them side by side, Refresh to re-fetch
 #   hc.sh attest <file> "<device>" "<what you saw>"     add a capture from a real device to run <N>, with its hash
+#   hc.sh quick [pytest args]                 fast inner loop: Lua, Node and Python suites in parallel, no browsers;
+#                                             never stamps checks.ok (pass pytest args to pick tests instead)
 #   hc.sh checks                              correctness gate; on success stamps the commit in checks.ok
 #   hc.sh evidence ["<visual review notes>"]  write .hillclimb-evidence/run-<N>.md for the current experiment
 #   hc.sh log <status> "<what>" ['<asi>']     append the run to autoresearch.jsonl (keep is refused without evidence)
@@ -47,6 +52,21 @@ metrics() {
   python3 -c 'import json;d=json.load(open("audit.details.json"))["details"];print("non-zero:",{k:v for k,v in d.items() if v} or "none")'
 }
 
+# Copy run N's screenshots to the tracked archive and point its evidence at the copies. Uses a temporary
+# file: in-place sed takes different arguments in GNU and BSD sed (macOS read the script as a suffix).
+archive_shots() {
+  local run=$1 f
+  ls "$SHOTS"/run-"$run"-* >/dev/null 2>&1 || return 0
+  mkdir -p "$SNAP/screenshots"; cp "$SHOTS"/run-"$run"-* "$SNAP/screenshots/"
+  for f in "$EVID/run-$run.md" "$EVID/run-$run.attest.jsonl"; do
+    [ -f "$f" ] || continue
+    if ! sed "s#$SHOTS/run-$run-#$SNAP/screenshots/run-$run-#g" "$f" > "$f.tmp" || ! mv "$f.tmp" "$f"; then
+      rm -f "$f.tmp"; echo "FAILED: could not point $f at the archived screenshots; it still cites $SHOTS/"; return 1
+    fi
+  done
+  echo "archived $(ls "$SHOTS"/run-"$run"-* | wc -l | tr -d ' ') screenshot(s) to $SNAP/screenshots/ (commit them with hc.sh snapshot)"
+}
+
 # Quarto rewrites every <lastmod> on each render. Keep docs/sitemap.xml unless its pages changed.
 settle_sitemap() {
   if [ "$(git show HEAD:docs/sitemap.xml 2>/dev/null | grep -o '<loc>[^<]*' | sort)" = \
@@ -65,7 +85,7 @@ head_short() { git rev-parse --short=7 HEAD; }
 
 # Session links and tool footers must never reach commits, PRs or issues.
 no_links() {
-  if printf '%s' "$*" | grep -qiE 'claude\.ai/code|session_[0-9a-z]{6,}|Claude-Session:|Co-Authored-By: *Claude|Generated with \[?Claude'; then
+  if printf '%s' "$*" | grep -qiE 'claude\.ai/code|session_[0-9a-z]{6,}|Claude-Session:|Co-Authored-By:|Generated with \[?Claude'; then
     echo "REFUSED: text contains a session link, co-author trailer or tool footer. Remove it."; exit 1
   fi
 }
@@ -81,7 +101,7 @@ case "${1:-}" in
     check "node 18+" "node -e 'process.exit(+process.versions.node.split(\".\")[0] >= 18 ? 0 : 1)'" "install Node.js 18 or newer"
     check "npm (axe-core install)" "command -v npm" "comes with Node.js"
     check "python3" "command -v python3" "install Python 3.10+"
-    check ".venv with pytest + playwright + pypdf" ".venv/bin/python -c 'import pytest, playwright, pypdf'" "python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt (see .github/BUILDING.md)"
+    check ".venv with pytest + xdist + playwright + pypdf" ".venv/bin/python -c 'import pytest, xdist, playwright, pypdf'" "python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt (see .github/BUILDING.md)"
     check "node playwright" "node -e 'require(\"playwright\")'" "npm install --no-save playwright (match the Python playwright version)"
     for engine in chromium firefox webkit; do
       check "node $engine" "node -e 'require(\"playwright\").$engine.launch().then(b=>b.close())'" "npx playwright install $engine, or set PLAYWRIGHT_BROWSERS_PATH to preinstalled browsers"
@@ -126,6 +146,7 @@ case "${1:-}" in
     if [ "${1:-}" = --rev ]; then rev=$2; shift 2; fi
     node "$HERE/verify.cjs" --name "$name" --compare "$rev" --expect-fail-before "$@" ;;
   serve) shift; node "$HERE/verify.cjs" --serve "$@" ;;
+  preview) shift; exec node "$HERE/preview.cjs" "$@" ;;   # exec: a stop signal reaches the server itself
   attest)
     [ $# -ge 4 ] && [ -f "$2" ] || { echo 'usage: hc.sh attest <file> "<device, OS, browser>" "<what you saw>"'; exit 2; }
     no_links "$3" "$4"
@@ -144,6 +165,7 @@ print(json.dumps({"file": path, "sha256": hashlib.sha256(open(path, "rb").read()
 PY
     echo "attested $dest for run $run" ;;
   verify-evidence) shift; python3 "$HERE/evidence_check.py" "$@" ;;
+  quick) shift; bash "$HERE/quick-checks.sh" "$@" ;;
   checks)
     rm -f checks.ok
     if bash autoresearch.checks.sh > checks.log 2>&1; then
@@ -257,13 +279,7 @@ for line in open(sys.argv[1]):
     shift; ledger log "$@"
     # A kept run's screenshots and device captures are archived where a fresh clone can see them, and its
     # record cites those tracked copies (identical bytes, so the recorded hashes still hold).
-    if [ "$status" = keep ] && ls "$SHOTS"/run-"$run"-* >/dev/null 2>&1; then
-      mkdir -p "$SNAP/screenshots"; cp "$SHOTS"/run-"$run"-* "$SNAP/screenshots/"
-      for f in "$EVID/run-$run.md" "$EVID/run-$run.attest.jsonl"; do
-        [ -f "$f" ] && sed -i "s#$SHOTS/run-$run-#$SNAP/screenshots/run-$run-#g" "$f"
-      done
-      echo "archived $(ls "$SHOTS"/run-"$run"-* | wc -l) screenshot(s) to $SNAP/screenshots/ (commit them with hc.sh snapshot)"
-    fi ;;
+    if [ "$status" = keep ]; then archive_shots "$run"; fi ;;
   discard)
     git checkout -- docs 2>/dev/null || true
     git revert --no-edit HEAD >/dev/null
@@ -288,12 +304,10 @@ for line in open(sys.argv[1]):
     cp "$EVID"/*.attest.jsonl "$SNAP/evidence/" 2>/dev/null || true
     # Verify records for logged runs (small JSON) travel with the evidence; ad hoc records stay local.
     ls "$EVID"/verify/run-*.json >/dev/null 2>&1 && { mkdir -p "$SNAP/evidence/verify"; cp "$EVID"/verify/run-*.json "$SNAP/evidence/verify/"; }
-    # The committed records cite the committed copies (identical bytes), so a reader of a fresh clone can follow them.
-    sed -i "s#$EVID/verify/run-#$SNAP/evidence/verify/run-#g" "$SNAP"/evidence/*.md 2>/dev/null || true
     ls -R "$SNAP" ;;
   restore)
     for pair in autoresearch.md:session-notes.md autoresearch.ideas.md:ideas-backlog.md autoresearch.jsonl:session-log.jsonl autoresearch.probes.jsonl:probe-log.jsonl; do
       if [ -f "$SNAP/${pair##*:}" ] && [ ! -f "${pair%%:*}" ]; then cp "$SNAP/${pair##*:}" "${pair%%:*}"; echo "restored ${pair%%:*}"; fi
     done ;;
-  *) sed -n '2,31p' "$0"; exit 2 ;;
+  *) sed -n '2,37p' "$0"; exit 2 ;;
 esac

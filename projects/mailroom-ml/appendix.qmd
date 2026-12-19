@@ -1,8 +1,8 @@
 ---
-pagetitle: "Mailroom-ML: appendix — Jack J. Burleson"
-description: "Supporting tables for the Mailroom-ML M9c release: evaluation protocol, release gates, per-head results, cohorts and selective-risk checks."
+pagetitle: "Mailroom ML: appendix — Jack J. Burleson"
+description: "Supporting tables for the Mailroom ML M9c release: evaluation protocol, release gates, per-head results, cohorts and selective-risk checks."
 image: https://exios66.github.io/resume/assets/og/mailroom-ml.png
-image-alt: "Mailroom-ML project motif"
+image-alt: "Mailroom ML project motif"
 ---
 
 ::: {.page}
@@ -12,11 +12,11 @@ image-alt: "Mailroom-ML project motif"
 [Case study](../mailroom-ml.qmd) [Technical report](report.qmd) [Appendix](appendix.qmd){aria-current="page"} [Code](https://github.com/LLM-Mailroom-Services/mailroom-ml)
 :::
 
-# Mailroom-ML: appendix {.page-title}
+# Mailroom ML: appendix {.page-title}
 
 [M9c supporting tables · evaluation protocol, gates, per-head results]{.kicker}
 
-These tables support the [Mailroom-ML case study](../mailroom-ml.qmd). Every number below comes from the held-out test report for run `m9c-20261014-113614`, or from the trainer configuration recorded in it. They are copied, not re-run here.
+These tables support the [Mailroom ML case study](../mailroom-ml.qmd). Every number below comes from the held-out test report for run `m9c-20261014-113614`, or from the trainer configuration recorded in it. They are copied, not re-run here.
 
 ## Evaluation protocol
 

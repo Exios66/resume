@@ -153,3 +153,58 @@ Tag open items with `#area/<name>` so `hc.sh next` counts them (areas: weight fo
 - [x] Near-duplicate sizes 14.72 (.card p) and 14.88 (.degree) moved to the 14.4 step in run 184. The 16.8px résumé entry titles stay: at 17px they wrap. #area/type
 - [x] Forced-colours sweep (30 Nov, after run 180): all 42 pages, light and dark emulation. Remaining non-system SVG colours are the theme's own tokens; every essential text/stroke is >= 5.9:1 against Canvas. Only the accent box fill is 1.2:1, bounded by its 5.9:1 outline. No further change. #area/colour
 - [x] type_sprawl 3 (23px, 32px, 54.5px at 1280) judged 30 Nov, run 186 cycle: the 11 sizes are the scale plus em-relative children: the "≈" prefix in an RVL stat (.72em of 32px) and code inside report h3s (.88em of 20.8px). Pinning them to scale steps would shrink or enlarge them against their parent for no reader benefit. #waive/type_sprawl=3
+
+## After segment 24
+- #area/layout Interval charts draw at a fixed 320-unit width, so at 1280 the right third of the frame is empty
+  (Telematics, NATD). Consider a wider desktop drawing like bars' narrow/wide pair.
+- #area/weight RVL report 99% and Psych Twin report 98% of the technical-report budget after #177's charts; coordinate
+  with that branch before trimming chart markup.
+- #area/content Résumé and home do not list Telematics Risk Model; owner call (résumé entries are owner-curated, #71).
+- #area/readability Psych Twin SHAP table header "Mean absolute SHAP (points)" wraps to 4 lines at 375 after run 197.
+
+## Excellence bar (segment 25, baseline 214; see .10x/metrics.md)
+- #area/colour AAA contrast: light muted #536569 (6.1:1) and accent #0e6f7a (5.9:1) on white/tint; dark tag #5cc6d0 on #123a40 (5.0:1). Darken within the hue. contrast_pages 44.
+- #area/type 14 px phone text: the .84rem small step (13.4 px) to .875rem; check the nav still fits one row at 375/320. small_text_pages 44.
+- #area/weight Fonts 161-182 KB: subset/instance Newsreader (90 KB, opsz axis), check whether Inter 700 is used, JetBrains Mono only where code shows. heavy_pages 44.
+- #area/weight Neuron Atlas lead JPEG 464 KB: responsive sizes for phones (slow_pages 1, first load 681 KB).
+- #area/readability Measure 82-90 cpl at 1280: column or size so long prose sits at 45-80. measure_pages 31.
+- #area/content Meta descriptions 162-283 chars double as the on-page summary (run 191): add a short description field for the meta tag. snippet_pages 25.
+- #area/content 59 sentences over 35 words on 22 pages: split or tighten, meaning kept.
+- #area/touch Footnote back-links 32 px (MapReduce, NATD report); résumé contact chips 28 px tall. target_pages 3.
+
+## After segment 27 (15 Dec 2026, excellence_gaps 6; the segment-25 list above is done)
+- #area/readability Bar fix at a segment boundary: measure_pages should not count text that belongs to a nested
+  list inside a measured li (MapReduce "Fault tolerance" reads 43 cpl only because of that). Own commit, new baseline.
+- #area/content Owner wording: titles over 60 characters on home (76), NATD (65), NATD report (83), Psychometric
+  report (62); the 40-word résumé bullet together with the PDF.
+- #area/weight Gzip budgets in the red band: projects index 25,032 / 26,000, case study 19,670 / 20,000, technical
+  report 21,932 / 22,000. Look for markup Quarto repeats per figure or chart before trimming content.
+- #area/weight Stretch bars for the next segment: first load ≤ 100 KB (Newsreader core 44 KB is the largest file;
+  an opsz-pinned heading cut would trade optical sizing), LCP ≤ 1.8 s.
+- #area/weight Wave Lab report and other pages with later screenshots: WebP srcset for any image a phone loads
+  early (make-srcset.py); recordings already lazy.
+
+## Motion and polish backlog (9 Dec 2026, after runs 208-211; #122 code tasks done, ship motif awaits owner)
+Ranked by value for weight. Pages are tight: technical reports sit at 21,917 / 22,000 gz, so anything added
+to every page's HTML needs a weight trade first; shared CSS (13.9 / 20 KB) and site.js (7.3 / 9 KB) have room.
+- [x] #area/motion Motif life on all 15 covers (owner approved the ride; runs 212-214, 10 Dec): one focal element
+  each, nine kinds (pulse, bob, nudge, wobble, ride, flare, tilt, tip, grow) via make-covers.py life().
+- #area/motion Theme toggle as a same-document view transition: a circular reveal from the toggle
+  (document.startViewTransition + clip-path on ::view-transition-new(root)); Chrome, Safari 18+, Firefox 144+;
+  falls back to the current 280 ms cross-fade. site.js only, no per-page bytes.
+- #area/weight Scroll-driven reveals: replace the IntersectionObserver card fade and chart draw-in with
+  animation-timeline: view() where supported (@supports), keeping the observer as fallback; Interop 2026 focus
+  area, so Firefox/Safari parity should land this year. Could later drop JS bytes.
+- #area/motion Return morph (case study -> its card on Back): needs a pagereveal listener in the head
+  (~440 B gz per page); first take of run 209 pushed two reports over budget. Revisit after a report weight trim.
+- #area/weight Speculation rules (prefetch, eagerness moderate) for same-site links: makes navigations, and so
+  the view transitions, near-instant in Chromium. Inline JSON costs bytes on every page and GitHub Pages cannot
+  send the Speculation-Rules header; same weight trade as above. Safari/Firefox only prototyping prefetch.
+- #area/navigation On-this-page list marks the current section (#123): scroll-driven or observer-based
+  aria-current on the TOC link; pairs with the existing reading bar.
+- #area/readability text-wrap: pretty on body prose (only the lede has it) to avoid one-word last lines in
+  paragraphs; check measure and translated pages.
+- #area/motion Dead tokens: --motion-drift and --motion-ambient are unused (the hero constellation drift is no
+  longer on the page); either remove them or bring back a hero motif with drift. Owner call.
+- Not applicable today: animated <details> (interpolate-size, ::details-content) and @starting-style popovers;
+  the site has no details, dialog or popover elements.

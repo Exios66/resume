@@ -1,0 +1,44 @@
+---
+title: Accessibility and motion
+summary: Reduced motion, forced colours, print, browser translation, contrast and targets, and the tests that hold them.
+tags: [area, accessibility]
+updated: 2026-12-18
+---
+
+# Accessibility and motion
+
+## Motion
+
+- Shared `--motion-*` tokens. Motion: chart draw-in, theme cross-fade, cross-document view
+  transitions (titles named in CSS, no head script), stat count-up, cover motif life, the Studies in
+  Emergence drawing and the Owlcot scenes.
+- Everything stops under reduced motion, forced colours and print; a preference change after load
+  stops motion too. The count-up never leaves a zero, and the page still appears if `site.js` never runs.
+- The motion-matrix browser test covers 15 cases plus a control.
+
+## Forced colours
+
+Transitions and animations stop; system colours (Canvas, CanvasText, ButtonText, LinkText) replace
+tokens; a chosen state keeps a visible mark (an underline where a box shadow vanished).
+
+## Print
+
+Interactive parts hide; stills replace canvases; ink is dark on white.
+
+## Translation
+
+One English source that browser translators can translate in place. post-render marks code, charts
+and diagrams `translate="no"`, wraps project and owner names (`PROTECTED_NAMES`), and moves hint
+and button text out of CSS `content:`. The stylesheet handles longer German, spaceless Chinese and
+right-to-left Arabic. Checks: `-k translated_pages` (four pages, three engines) and
+`node scripts/hillclimb/translation-sweep.cjs` (every page; simulated, not the real translators).
+
+## Bars
+
+AAA contrast, 44 px phone targets, 14 px phone text, 45–80 character measure: see
+[Quality bars](../quality-bars.md). axe runs in the browser suite.
+
+## Not covered
+
+No real phones or tablets, no screen reader pass, no physical international keyboard (AltGr is
+simulated), no Windows High Contrast. Say so in every pull request that touches these areas.

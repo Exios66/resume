@@ -1,0 +1,22 @@
+{
+  "file_filters": {
+    "config": {
+      "include_files": [],
+      "exclude_files": [
+        "docs/*",
+        ".autoresearch/*",
+        ".10x/evidence/*",
+        ".10x/archive/*",
+        "assets/og/*",
+        "assets/fonts/*",
+        "partials/covers/*.svg",
+        "*node_modules*",
+        "*.pdf",
+        "*.png",
+        "*.webp",
+        "*.jpg",
+        "*.woff2"
+      ]
+    }
+  }
+}

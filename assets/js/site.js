@@ -5,6 +5,48 @@
   "use strict";
   var doc = document;
   var root = doc.documentElement;
+  // Analytics: Microsoft Clarity, on the published site only, never when the visitor
+  // sends Global Privacy Control or Do Not Track. The ID is the clarity-project meta.
+  (function () {
+    var meta = doc.querySelector('meta[name="clarity-project"]');
+    var id = meta ? meta.getAttribute('content') : '';
+    var nav = window.navigator;
+    // Each browser reports Do Not Track in its own place; an unset one must not hide another.
+    var dnt = [nav.doNotTrack, window.doNotTrack, nav.msDoNotTrack].some(function (v) {
+      return v === '1' || v === 'yes';
+    });
+    if (!/^[a-z0-9]{6,20}$/.test(id) || location.hostname !== 'exios66.github.io' ||
+        nav.globalPrivacyControl === true || dnt) return;
+    var clarity = window.clarity = window.clarity || function () {
+      (clarity.q = clarity.q || []).push(arguments);
+    };
+    // The footer note is shown once the tag has loaded, so a blocked or failed
+    // download leaves no claim that Clarity runs on this page.
+    var tag = doc.createElement('script');
+    tag.async = true;
+    tag.onload = function () {
+      var note = doc.querySelector('.privacy-note');
+      if (note) note.hidden = false;
+    };
+    tag.src = 'https://www.clarity.ms/tag/' + id;
+    doc.head.appendChild(tag);
+    // Named events for the résumé download and the ways to get in touch. Cited papers
+    // are PDFs too, so only the résumé counts as a download. A middle-click opens the
+    // link in a new tab and fires auxclick instead of click.
+    function track(event) {
+      if (event.type === 'auxclick' && event.button !== 1) return;
+      var link = event.target.closest && event.target.closest('a[href]');
+      if (!link) return;
+      var host = link.hostname;
+      var name = /^mailto:/i.test(link.getAttribute('href')) ? 'outbound_email'
+        : link.hasAttribute('download') || /\/Jack_Burleson_Resume\.pdf$/.test(link.pathname || '') ? 'resume_pdf_download'
+        : host === 'github.com' ? 'outbound_github'
+        : /(^|\.)linkedin\.com$/.test(host) ? 'outbound_linkedin' : '';
+      if (name) window.clarity('event', name);
+    }
+    doc.addEventListener('click', track);
+    doc.addEventListener('auxclick', track);
+  })();
   doc.querySelectorAll('.chart-scroll').forEach(function (chart) {
     chart.addEventListener('keydown', function (event) {
       if (chart.scrollWidth <= chart.clientWidth || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
@@ -223,6 +265,30 @@
 
   var reduce = false;
   try { reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+
+  // Recordings arrive with preload="none" and their poster in data-poster, so a
+  // page does not fetch them on load. A recording gets its poster and metadata
+  // once it nears the viewport. The take hidden by the other theme has no box,
+  // so it never intersects and fetches nothing until the theme shows it.
+  (function () {
+    var videos = doc.querySelectorAll("video[data-poster]");
+    function arm(video) {
+      video.setAttribute("poster", video.getAttribute("data-poster"));
+      if (video.preload === "none") video.preload = "metadata";
+    }
+    if (!("IntersectionObserver" in window)) {
+      Array.prototype.forEach.call(videos, arm);
+      return;
+    }
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        arm(entry.target);
+      });
+    }, { rootMargin: "600px 0px" });
+    Array.prototype.forEach.call(videos, function (video) { observer.observe(video); });
+  })();
 
   // Screen recordings follow visibility and live motion preferences. A reader's
   // pause remains in effect until they explicitly play the recording again. The
@@ -453,17 +519,25 @@
       } catch (e) { /* Search still works when URL updates are unavailable. */ }
     }
 
-    readLocation();
-    fetch("search-index.json").then(function (response) {
-      if (!response.ok) throw new Error("no index");
-      return response.json();
-    }).then(function (data) {
-      pages = data;
-      typeControl.disabled = false;
-      render(input.value);
-    }).catch(function () { status.textContent = "Search is unavailable right now."; });
+    // The index (about 100 KB) loads when a visitor starts a search, not with the page:
+    // on focusing or typing in the field, or at once when the address already holds a query.
+    var loading = null;
+    function load() {
+      if (loading) return;
+      loading = fetch("search-index.json").then(function (response) {
+        if (!response.ok) throw new Error("no index");
+        return response.json();
+      }).then(function (data) {
+        pages = data;
+        typeControl.disabled = false;
+        render(input.value);
+      }).catch(function () { status.textContent = "Search is unavailable right now."; });
+    }
 
-    input.addEventListener("input", function () { writeLocation(); render(input.value); });
+    readLocation();
+    if (input.value) load();
+    input.addEventListener("focus", load);
+    input.addEventListener("input", function () { load(); writeLocation(); render(input.value); });
     typeControl.addEventListener("change", function () { writeLocation(); render(input.value); });
     window.addEventListener("popstate", function () { readLocation(); render(input.value); });
     input.addEventListener("keydown", function (event) {
@@ -471,6 +545,7 @@
     });
     input.form.addEventListener("submit", function (event) {
       event.preventDefault();
+      load();
       writeLocation();
       render(input.value);
     });
@@ -549,6 +624,100 @@
       bar.style.setProperty("--read", ratio.toFixed(4));
     });
   })();
+
+  // Stat values count up once as they come into view. The HTML holds the final
+  // value, so it is right without scripts, in print and under reduced motion
+  // (returned above). Only a single whole number of 10 or more, or a percentage,
+  // counts. Screen readers and find-in-page keep the real value in a clipped span;
+  // the moving digits are aria-hidden and the original text returns at the end.
+  // Skipped on a deep link, reload or back/forward, where the value was in view.
+  // The count starts as soon as any of the value shows, so a 0 never stays on screen.
+  (function () {
+    if (!("IntersectionObserver" in window) || !window.requestAnimationFrame || location.hash) return;
+    try {
+      if (window.matchMedia("(forced-colors: active)").matches) return;
+      var nav = performance.getEntriesByType("navigation")[0];
+      if (nav && (nav.type === "reload" || nav.type === "back_forward")) return;
+    } catch (e) {}
+    var duration = parseFloat(getComputedStyle(root).getPropertyValue("--motion-count")) || 900;
+    var items = [];
+    Array.prototype.forEach.call(doc.querySelectorAll(".stat-value"), function (el) {
+      if (el.children.length) return;
+      var text = el.textContent;
+      var m = /^([^\d]*?)(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?([^\d]*)$/.exec(text);
+      if (!m) return;
+      var end = parseFloat(m[2].replace(/,/g, "") + (m[3] || ""));
+      if (!(end >= 10 || m[4].indexOf("%") !== -1)) return;
+      var places = m[3] ? m[3].length - 1 : 0;
+      var group = m[2].indexOf(",") !== -1;
+      var format = function (n) {
+        var s = n.toFixed(places);
+        if (group) s = s.replace(/^\d+/, function (w) { return w.replace(/\B(?=(\d{3})+$)/g, ","); });
+        return m[1] + s + m[4];
+      };
+      var real = doc.createElement("span");
+      real.className = "sv-real";
+      real.textContent = text;
+      var shown = doc.createElement("span");
+      shown.setAttribute("aria-hidden", "true");
+      shown.textContent = format(0);
+      el.textContent = "";
+      el.appendChild(real);
+      el.appendChild(shown);
+      el.classList.add("is-counting");
+      items.push({ el: el, text: text, shown: shown, end: end, format: format });
+    });
+    if (!items.length) return;
+    var finish = function (item) {
+      if (item.done) return;
+      item.done = true;
+      item.el.textContent = item.text;
+      item.el.classList.remove("is-counting");
+    };
+    // A reader who turns on reduced motion or forced colours later gets every value at once.
+    var still = window.matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
+    var stop = function () { if (still.matches) items.forEach(finish); };
+    if (still.addEventListener) still.addEventListener("change", stop);
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);
+        items.forEach(function (item) {
+          if (item.el !== entry.target) return;
+          if (still.matches) return finish(item);
+          var start = null;
+          var step = function (now) {
+            if (item.done) return;
+            if (start === null) start = now;
+            var t = Math.min(1, (now - start) / duration);
+            if (t >= 1) return finish(item);
+            item.shown.textContent = item.format(item.end * (1 - Math.pow(1 - t, 3)));
+            requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        });
+      });
+    }, { threshold: 0 });
+    items.forEach(function (item) { observer.observe(item.el); });
+    window.addEventListener("beforeprint", function () { items.forEach(finish); });
+  })();
+
+  // Page transitions: every page title carries the shared name (styles.css). Before
+  // leaving, this page drops its own; if a card here links to the next page, the
+  // card's heading takes the name and moves into that page's title. No view
+  // transition (unsupported, reduced motion or forced colours) means no work.
+  window.addEventListener("pageswap", function (e) {
+    var vt = e.viewTransition, to, card = null;
+    if (!vt || !e.activation || !e.activation.entry) return;
+    Array.prototype.forEach.call(doc.querySelectorAll(".card h3, h1.page-title"), function (el) { el.style.viewTransitionName = ""; });
+    var title = doc.querySelector("h1.page-title");
+    if (title) title.style.viewTransitionName = "none";
+    try { to = new URL(e.activation.entry.url).pathname; } catch (x) { return; }
+    Array.prototype.some.call(doc.querySelectorAll(".card h3 a[href]"), function (a) {
+      return new URL(a.href).pathname === to && (card = a.closest("h3"));
+    });
+    if (card) card.style.viewTransitionName = "page-title";
+  });
 
   // Charts: draw marks in once when the figure enters the viewport. Without
   // IntersectionObserver (or with reduced motion, already returned above) the
