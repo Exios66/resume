@@ -3184,7 +3184,8 @@ def test_owlcot_login_boot_continues_the_terminal_lines_and_colours(site):
       window.drawn = [];
       const fillText = CanvasRenderingContext2D.prototype.fillText;
       CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) {
-        if (this.canvas.closest && this.canvas.closest('.departure')) window.drawn.push([String(text), this.fillStyle]);
+        if (this.canvas.closest && this.canvas.closest('.departure'))
+          window.drawn.push([String(text), this.fillStyle, rest[0] + this.measureText(String(text)).width]);
         return fillText.call(this, text, ...rest);
       };
     })()""")
@@ -3197,8 +3198,11 @@ def test_owlcot_login_boot_continues_the_terminal_lines_and_colours(site):
         page.locator(".login").click()
         page.wait_for_function("last => drawn.some(([t]) => t === last)", arg=ok[-1], timeout=8000)
         drawn = page.evaluate("drawn")
-        full = {text for text, _ in drawn}
-        colour = {text: fill for text, fill in drawn}
+        full = {text for text, _, _ in drawn}
+        colour = {text: fill for text, fill, _ in drawn}
+        # Every boot line ends inside the glass, which curves in at x ≈ 126 in the monitor's units.
+        right = max(end for _, _, end in drawn)
+        assert right <= 120, right
         for rest in ok:
             assert rest in full and colour[rest] == "#d8d4ce", (rest, sorted(full)[:40])
         assert colour.get("OK") == "#4ade80"

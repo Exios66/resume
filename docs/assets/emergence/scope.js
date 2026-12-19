@@ -377,10 +377,13 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   }
   const tui = { prompt: "#4ade80", ok: "#4ade80", text: "#d8d4ce", dim: "#8a93a1", amber: "#ffb86c", bright: "#ffd09b", cyan: "#67e8f9", faint: "#2a303c" };
   const user = "morningstar@unlimited:";
+  const glassRight = 118;
   function logLine(line, shown, x, y) {
     const typed = line.slice(0, Math.max(0, shown));
     if (!typed) return;
     g.font = "500 9px JetBrains Mono, monospace";
+    const size = Math.min(9, 9 * (glassRight - x) / g.measureText(line).width);
+    g.font = "500 " + size + "px JetBrains Mono, monospace";
     const parts = line.startsWith(user + "~$")
       ? [[user, tui.prompt], ["~", tui.cyan], ["$", tui.prompt], [line.slice(user.length + 2), tui.text]]
       : line.startsWith("[ OK ]")
@@ -390,7 +393,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     for (const [part, color] of parts) {
       if (left <= 0) break;
       const piece = part.slice(0, left);
-      label(piece, at, y, 9, color);
+      label(piece, at, y, size, color);
       at += g.measureText(piece).width;
       left -= part.length;
     }

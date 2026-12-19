@@ -420,10 +420,14 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   // One log line, typed to `shown` characters, coloured as on the page: a green prompt with a cyan
   // path and the command in the text colour; "[ OK ]" in green, the rest in the text colour.
   const user = "morningstar@unlimited:";
+  // The glass curves in at x ≈ 126; a line that would cross x = 118 is set a little smaller to fit.
+  const glassRight = 118;
   function logLine(line, shown, x, y) {
     const typed = line.slice(0, Math.max(0, shown));
     if (!typed) return;
     g.font = "500 9px JetBrains Mono, monospace";
+    const size = Math.min(9, 9 * (glassRight - x) / g.measureText(line).width);
+    g.font = "500 " + size + "px JetBrains Mono, monospace";
     const parts = line.startsWith(user + "~$")
       ? [[user, tui.prompt], ["~", tui.cyan], ["$", tui.prompt], [line.slice(user.length + 2), tui.text]]
       : line.startsWith("[ OK ]")
@@ -433,7 +437,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     for (const [part, color] of parts) {
       if (left <= 0) break;
       const piece = part.slice(0, left);
-      label(piece, at, y, 9, color);
+      label(piece, at, y, size, color);
       at += g.measureText(piece).width;
       left -= part.length;
     }
