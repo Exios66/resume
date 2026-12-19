@@ -1,8 +1,8 @@
 ---
-pagetitle: "Digital-Mailroom — Jack J. Burleson"
+pagetitle: "Digital Mailroom — Jack J. Burleson"
 description: "Industry capstone: a LangGraph document-routing pipeline with prompt experiments, deterministic scoring and reproducible deployment on a dataset I assembled."
 image: https://exios66.github.io/resume/assets/og/digital-mailroom.png
-image-alt: "Digital-Mailroom project motif"
+image-alt: "Digital Mailroom project motif"
 ---
 
 ::: {.page}
@@ -13,7 +13,7 @@ image-alt: "Digital-Mailroom project motif"
 [Case study](digital-mailroom.qmd){aria-current="page"} [Appendix](digital-mailroom/appendix.qmd) [Code](https://github.com/LLM-Mailroom-Services/Digital-Mailroom)
 :::
 
-# Digital-Mailroom {.page-title}
+# Digital Mailroom {.page-title}
 
 [Document routing · Data Science in Human Behavior capstone with American Family Insurance]{.kicker}
 
@@ -74,9 +74,9 @@ The public sources fall into three groups.
 - **Contracts, merger agreements and corporate records.** Documents from public SEC filings. These include exhibits from EDGAR, and public contract, merger-agreement and registration-statement collections whose clause labels I mapped onto document types and subclasses.
 - **Insurance claims.** Largely synthetic or rendered from structured public data. Some are rendered from the CMS DE-SynPUF public-use synthetic Medicare files into explanation-of-benefits style documents. Others come from public synthetic claim datasets for property, auto and claim-narrative cases.
 
-The result has 3,302 documents across five types: contract, merger agreement, corporate record, correspondence and insurance claim. A fixed set of 323 documents is held out as the test split and kept out of training and validation. It is not an untouched set: the Mailroom-ML work also ran a routing-cutoff sweep and a decode-setting sweep on this same split (see the [Mailroom-ML case study](mailroom-ml.qmd)). Each type has subclasses, for example whether a piece of correspondence is a letter, an email, a memo or a notice.
+The result has 3,302 documents across five types: contract, merger agreement, corporate record, correspondence and insurance claim. A fixed set of 323 documents is held out as the test split and kept out of training and validation. It is not an untouched set: the Mailroom ML work also ran a routing-cutoff sweep and a decode-setting sweep on this same split (see the [Mailroom ML case study](mailroom-ml.qmd)). Each type has subclasses, for example whether a piece of correspondence is a letter, an email, a memo or a notice.
 
-Two safeguards matter here. Every source is pinned to an exact revision, so the dataset can be rebuilt byte for byte. And a leak audit checks that file names and titles do not give away the label; it caught exactly that problem in an earlier build, which I describe in the [Mailroom-ML case study](mailroom-ml.qmd).
+Two safeguards matter here. Every source is pinned to an exact revision, so the dataset can be rebuilt byte for byte. And a leak audit checks that file names and titles do not give away the label; it caught exactly that problem in an earlier build, which I describe in the [Mailroom ML case study](mailroom-ml.qmd).
 
 ## Sample documents
 
@@ -155,7 +155,7 @@ Numbers come from the comparison report at [`b878486`](https://github.com/Exios6
 
 The capstone ran from February to December 2026. Its results are published here as each one is finished. The sorter comparison above is the first, and other experiments are still in development and testing. The classifier work that feeds the pipeline is public too:
 
-- [Mailroom-ML](mailroom-ml.qmd): the ModernBERT classifier, its calibration and its routing gate. The full numbers are in its [technical report](mailroom-ml/report.qmd).
+- [Mailroom ML](mailroom-ml.qmd): the ModernBERT classifier, its calibration and its routing gate. The full numbers are in its [technical report](mailroom-ml/report.qmd).
 - [Mailroom Reloaded](mailroom-reloaded.qmd): a related pipeline that uses that classifier as its first stage.
 - [RVL-CDIP classifier study](rvl-cdip-classifier.qmd): a prompt-and-model study on a 16-class public document benchmark, with cost projections.
 

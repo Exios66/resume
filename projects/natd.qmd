@@ -1,5 +1,5 @@
 ---
-pagetitle: "The Neural Architecture of Truth and Deception — Jack J. Burleson"
+pagetitle: "Neural Architecture of Truth & Deception — Jack J. Burleson"
 description: "A pilot of people talking to chatbots told to help or deceive (9 people, 18 sessions): exam scores rose after helpful personas; the deception was flagged once."
 image: https://exios66.github.io/resume/assets/og/natd.png
 image-alt: "The Neural Architecture of Truth and Deception project motif"

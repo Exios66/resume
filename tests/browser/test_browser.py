@@ -9,6 +9,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import os
 from pathlib import Path
 import re
+import time
 from threading import Thread
 
 import pytest
@@ -298,7 +299,7 @@ def test_site_search_contents_list_and_pager(site):
         expect(case_study).to_have_count(1)
         expect(case_study.locator("..").locator(".result-type")).to_have_text("Case study")
         case_study.click()
-        expect(page.get_by_role("heading", level=1)).to_have_text("Mailroom-ML")
+        expect(page.get_by_role("heading", level=1)).to_have_text("Mailroom ML")
 
         page.goto(base + "search.html?q=corpus")
         expect(page.get_by_label("Search this site")).to_have_value("corpus")
@@ -565,8 +566,8 @@ def test_mailroom_accessible_link_names_and_print_action(site):
     page = browser.new_page()
     try:
         page.goto(base + "projects/digital-mailroom.html")
-        expect(page.get_by_role("link", name="Mailroom-ML case study", exact=True)).to_have_count(2)
-        expect(page.get_by_role("link", name="Mailroom-ML case study Mailroom-ML case study",
+        expect(page.get_by_role("link", name="Mailroom ML case study", exact=True)).to_have_count(2)
+        expect(page.get_by_role("link", name="Mailroom ML case study Mailroom ML case study",
                                 exact=True)).to_have_count(0)
         page.goto(base + "resume.html")
         page.evaluate("window.printCalls = 0; window.print = () => window.printCalls++")
@@ -1188,7 +1189,7 @@ def test_mapreduce_interval_distinguishes_mean_bounds_and_zero(site, width, them
 
 
 def test_routing_gate_chart_lives_in_the_report_and_draws_once(site):
-    """The Mailroom-ML dot chart sits in the report's routing section, not the home hero. It draws
+    """The Mailroom ML dot chart sits in the report's routing section, not the home hero. It draws
     when scrolled into view, stays static under forced colours and reduced motion, and names its run."""
     browser, base = site
     running = "() => document.querySelector('.gate-chart').getAnimations({ subtree: true }).length"
@@ -1575,7 +1576,7 @@ def test_translated_pages_keep_layout_names_and_code(site, engines, engine, lang
             assert after["stale"] == 0, (path, after)
             assert after["code"] == before["code"] and after["drawn"] == before["drawn"], path
             if path == "projects/mapreduce-reloaded.html":
-                assert after["h1"] == before["h1"] == "MapReduce-Reloaded"
+                assert after["h1"] == before["h1"] == "MapReduce Reloaded"
             elif before["h1"]:
                 assert after["h1"] != before["h1"], path
         # The report is last: printed, its code keeps the print spacing, as the Copy button is not printed.
@@ -2080,6 +2081,57 @@ def test_home_contact_links_print_their_addresses(site):
         page.emulate_media(media="print")
         expect(links).to_have_text(["LinkedIn: linkedin.com/in/jackjburleson", "GitHub: github.com/Exios66"],
                                    use_inner_text=True)
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [320, 375, 430])
+def test_phone_project_categories_do_not_shift_the_cards(site, width):
+    """The category menu is in place before first paint, so the cards do not jump up (CLS stays under 0.01)."""
+    browser, base = site
+    context = browser.new_context(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+    context.add_init_script("""window.__cls = 0; new PerformanceObserver(l => { for (const e of l.getEntries())
+        if (!e.hadRecentInput) window.__cls += e.value; }).observe({type: 'layout-shift', buffered: true});""")
+    # A real network delivers the deferred site.js after first paint; a local server can beat it.
+    context.route("**/assets/js/site.js*", lambda route: (time.sleep(0.4), route.continue_()))
+    page = context.new_page()
+    try:
+        page.goto(base + "projects/index.html", wait_until="networkidle")
+        page.wait_for_timeout(500)
+        assert page.evaluate("window.__cls") < 0.01
+        expect(page.get_by_role("button", name="Browse by category")).to_have_count(1)
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("width", [721, 768, 900, 986, 990, 998, 1280])
+def test_cards_alone_on_a_row_put_the_cover_beside_the_text(site, width):
+    """A lone card, or the last of three while the grid has two columns, spans its row with the cover at the side."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+    try:
+        page.goto(base + "projects/index.html")
+        page.evaluate("document.fonts.ready")
+        rows = page.evaluate("""() => [...document.querySelectorAll('.gallery .cards-wide')].map(grid => {
+            const cards = [...grid.children], box = el => el.getBoundingClientRect();
+            const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(c => parseFloat(c) > 0).length;
+            return cards.map((card, i) => {
+                const cover = card.querySelector('.card-cover'), title = card.querySelector('h3');
+                return { alone: cards.length === 1 || (i === cards.length - 1 && cards.length % columns === 1),
+                         full: Math.abs(box(card).width - box(grid).width) < 2,
+                         beside: box(cover).right <= box(title).left + 1 && box(cover).top < box(title).bottom,
+                         // Centred on its own rows like a lone card, not held in the row subgrid of the cards above.
+                         centred: getComputedStyle(card).alignContent === 'center'
+                                  && !getComputedStyle(card).gridTemplateRows.startsWith('subgrid'),
+                         id: card.id };
+            });
+        }).flat()""")
+        assert any(card["alone"] for card in rows), "the gallery must have a card alone on its row to check"
+        for card in rows:
+            if card["alone"]:
+                assert card["full"] and card["beside"] and card["centred"], card
+            else:
+                assert not card["beside"], card
     finally:
         page.close()
 

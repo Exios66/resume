@@ -31,7 +31,7 @@ A framework that makes a language model argue before it decides. An engineering 
 [27]{.stat-value} [expert domains the court can call on (25 can also be seated as voting specialists; 2 are advisory only)]{.stat-label}
 :::
 ::: {.stat}
-[90]{.stat-value} [automated tests for the Python layer, all passing when I ran them at commit b731f9b]{.stat-label}
+[123]{.stat-value} [automated tests for the Python layer, all passing when I ran them at commit 7ac992f]{.stat-label}
 :::
 :::
 
@@ -55,13 +55,14 @@ Each persona argues in turn. Votes are cast in a fixed order, a vote of yes coun
 
 ## What I built
 
-- **Personas as files.** Most of the repository, about 54,000 lines, is markdown: personas, rules, checklists and templates. About 5,700 lines were Python at c5e0164, about 7,100 on `main` in December 2026.
-- **Two ways to use it.** Five agent definitions for the Cursor code editor in `.cursor/agents/` (four are also under `agents/`), driven by commands such as `/morningstar`, `/summon <domain>-expert` and `/seat <domain>-specialist`. Or a command-line runner that works with Ollama, LM Studio or OpenRouter.
+- **Personas as files.** Most of the repository is markdown: personas, rules, checklists and templates, about 20,000 lines outside the archive at 7ac992f, with about 7,300 lines of Python. An earlier count of about 54,000 lines included a generated copy of the documentation, which the repository no longer commits.
+- **Two ways to use it.** A court agent for the Cursor code editor, `agents/morningstar.md`, with a court-reporter agent beside it in `.cursor/agents/`, driven by commands such as `/morningstar`, `/summon <domain>-expert` and `/seat <domain>-specialist`. Or a command-line runner that works with Ollama, LM Studio or OpenRouter.
 - **Four proceeding types.** Standard, expedited, special-interest hearing (findings only, no vote) and contempt hearing.
 - **A record.** Case IDs look like `2026-DEL-005-001` (year, category, case number, deliberation number), with the next number kept in a registry file. Session state is a markdown file checked against a written schema.
 - **An executive layer, not wired in.** A library with tests: a hash-chained, append-only log of rulings, HMAC proofs for overrides, a watchdog that checks actions against approvals, and a small file-based quorum vote. In a hash chain each entry carries a fingerprint of the one before it, so an edit shows. The runner does not call the library yet, so its transcripts are not written to that log.
 - **Context controls.** The prompt assembler has nine include toggles, and the runner caps the response length, so a small local model can still take part.
-- **A browser UI and a proxy.** `index.html` is a live UI. By default it calls OpenRouter directly and keeps the key in the browser; `backend/server.js` is an optional Express proxy that keeps it on the server.
+- **A browser UI and a proxy.** `web/index.html` is a live UI. By default it calls OpenRouter directly and keeps the key in the browser; `web/backend/server.js` is an optional Express proxy that keeps it on the server.
+- **A cleaner repository.** In December 2026 I restructured the repository: the framework files moved under `framework/`, the documentation into one manual in `docs/`, and the companion personas and nine records on subjects outside engineering decisions into `archive/`. None of them is a ruling, so the court record did not change.
 
 ## Results
 
@@ -70,6 +71,8 @@ There are no results to report. I have never compared MORNINGSTAR with a single 
 What I can say is what it produced. The repository now exports its court record to [`portfolio/data/morningstar.json`](https://github.com/Exios66/LLM_Personas/blob/b731f9b/portfolio/data/morningstar.json), rebuilt from the transcripts and checked in CI. It lists 13 binding rulings: 12 decided by vote and 1 set of findings from a special inquiry. Of the 12 votes, 8 were unanimous and 4 had a no vote or an abstention. The court rejected one proposal. The older metrics file counted 3 split votes, so its categories added up to 11, not 12. The export's recount from the transcripts closes that gap. A set of July 2026 rulings covered controls for agents that change production systems, export controls on open-weight models, agent-authored legal filings and attribution of agentic cyber attacks. All of this is self-reported by the same system, and unanimity from one model voting with itself is a weak signal.
 
 The export also records each member's vote, so it shows who disagrees.
+
+{{< include ../partials/diagrams/_llm-personas-ledger.qmd >}}
 
 ::: {.chart kind="bars" title="Votes cast on the winning side, by standing member (%)" label="Member" value="On the winning side (%)" unit="%" min="0" max="100" summary="Share of each standing member's votes that matched the outcome: Architect, Engineer and Counsel 100%, Debugger 92%, Prophet 82%. Full counts in the table below."}
 | Member | Votes cast | On the winning side | On the winning side (%) |
@@ -115,7 +118,7 @@ Dissent
 :::
 
 
-I have not added screenshots, because there is no interface worth showing in a still.
+The same export is published as a browsable page, the [MORNINGSTAR court record](https://exios66.github.io/LLM_Personas/), with every ruling, vote and dissent.
 
 ## What I learned
 

@@ -19,7 +19,7 @@ These three studies cover document routing, survey prediction and fault toleranc
 
 ::: {.cards .cards-wide}
 ::: {.card cover="digital-mailroom"}
-### [Digital-Mailroom](projects/digital-mailroom.qmd)
+### [Digital Mailroom](projects/digital-mailroom.qmd)
 [Industry capstone · American Family Insurance · February – December 2026]{.kicker}
 
 I built a pipeline that sorts incoming documents. It is designed to save the most expensive model calls for harder cases. I tested it on documents I gathered from public sources.
@@ -41,7 +41,7 @@ For group discussion anxiety, DeepSeek’s second prompt gave the best language 
 
 ::: {.cards .cards-wide}
 ::: {.card cover="mapreduce-reloaded"}
-### [MapReduce-Reloaded](projects/mapreduce-reloaded.qmd)
+### [MapReduce Reloaded](projects/mapreduce-reloaded.qmd)
 [Distributed systems · CS 544 Honors · Fall 2026]{.kicker}
 
 I rebuilt Google’s MapReduce in Go and tested what happens when a worker stops mid-job. A separate Python implementation gave me a reference for checking the results.
