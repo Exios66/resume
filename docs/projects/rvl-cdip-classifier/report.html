@@ -8,7 +8,7 @@
 
 <meta name="description" content="Method, iteration history, results and limits of a prompt-only, zero-shot RVL-CDIP classifier built on an off-the-shelf vision model.">
 
-<title>RVL-CDIP-Classifier: technical report — Jack J. Burleson</title>
+<title>RVL-CDIP Classifier: technical report — Jack J. Burleson</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -125,18 +125,18 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </script>
 
 
-<link rel="stylesheet" href="../../styles.css?v=a0656e8abf">
-<meta property="og:title" content="RVL-CDIP-Classifier: technical report — Jack J. Burleson">
+<link rel="stylesheet" href="../../styles.css?v=2e11b37b43">
+<meta property="og:title" content="RVL-CDIP Classifier: technical report — Jack J. Burleson">
 <meta property="og:description" content="Method, iteration history, results and limits of a prompt-only, zero-shot RVL-CDIP classifier built on an off-the-shelf vision model.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/rvl-cdip-classifier.png">
 <meta property="og:site_name" content="Jack J. Burleson">
 <meta property="og:image:alt" content="Jack J. Burleson — Machine Learning · Data Science · AI Engineering &amp; Safety">
 <meta property="og:locale" content="en_US">
-<meta name="twitter:title" content="RVL-CDIP-Classifier: technical report — Jack J. Burleson">
+<meta name="twitter:title" content="RVL-CDIP Classifier: technical report — Jack J. Burleson">
 <meta name="twitter:description" content="Method, iteration history, results and limits of a prompt-only, zero-shot RVL-CDIP classifier built on an off-the-shelf vision model.">
 <meta name="twitter:image" content="https://exios66.github.io/resume/assets/og/rvl-cdip-classifier.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image:alt" content="RVL-CDIP-Classifier project motif">
+<meta name="twitter:image:alt" content="RVL-CDIP Classifier project motif">
 <link rel="canonical" href="https://exios66.github.io/resume/projects/rvl-cdip-classifier/report.html">
 <meta property="og:url" content="https://exios66.github.io/resume/projects/rvl-cdip-classifier/report.html">
 <meta property="og:type" content="website">
@@ -169,9 +169,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="project-nav">
 <p><a href="../../projects/rvl-cdip-classifier.html"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-book-open"></use></svg>Case study</a> <a href="../../projects/rvl-cdip-classifier/report.html" aria-current="page"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-file-text"></use></svg>Technical report</a> <a href="../../projects/rvl-cdip-classifier/appendix.html"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-file-text"></use></svg>Appendix</a> <a href="https://github.com/Exios66/RVL-CDIP-Classifier"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-code"></use></svg>Code</a> <a href="https://019fd440-9bbf-1a22-cf30-a36183d9c7d4.share.connect.posit.cloud/"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-play"></use></svg>Live site</a></p>
 </div>
-<h1 class="page-title" id="rvl-cdip-classifier-technical-report"><span translate="no">RVL-CDIP-Classifier</span>: technical report</h1>
+<h1 class="page-title" id="rvl-cdip-classifier-technical-report"><span translate="no">RVL-CDIP Classifier</span>: technical report</h1>
 <p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Zero-shot document classification</span><span class="seg"> <span class="sep">·</span> prompt engineering</span><span class="seg"> <span class="sep">·</span> cost and robustness analysis</span></span></span></span></p>
-<p>This study preceded and sparked the <a href="../../projects/digital-mailroom.html"><span translate="no">Digital-Mailroom</span> capstone</a>. The <a href="https://019fd440-9bbf-1a22-cf30-a36183d9c7d4.share.connect.posit.cloud/">hosted research site⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> brings together the manuscript, methods, experiment logs and interactive tools.</p>
+<p>This study preceded and sparked the <a href="../../projects/digital-mailroom.html"><span translate="no">Digital Mailroom</span> capstone</a>. The <a href="https://019fd440-9bbf-1a22-cf30-a36183d9c7d4.share.connect.posit.cloud/">hosted research site⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> brings together the manuscript, methods, experiment logs and interactive tools.</p>
 <nav class="page-toc" aria-label="On this page"><p class="toc-label">On this page</p><ul><li><a href="#summary">Summary</a></li><li><a href="#system-and-data">System and data</a></li><li><a href="#iteration-history">Iteration history</a></li><li><a href="#results">Results</a></li><li><a href="#figures">Figures</a></li><li><a href="#reproducibility">Reproducibility</a></li><li><a href="#engineering-quality">Engineering quality</a></li><li><a href="#limitations-and-next-steps">Limitations and next steps</a></li><li><a href="#credits">Credits</a></li></ul></nav>
 <h2 id="summary">Summary</h2>
 <p>I tested how well a general-purpose vision model can classify scanned pages into the 16 <span translate="no">RVL-CDIP</span> classes using only a written prompt, with no training or fine-tuning. The main model was <code translate="no">qwen/qwen3.7-flash</code> through OpenRouter. I iterated on the prompt across 29 registered versions.</p>
@@ -657,7 +657,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
   <p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>
 </footer>
-<script src="../../assets/js/site.js?v=94b926b9ae" defer=""></script>
+<script src="../../assets/js/site.js?v=7884fb48c0" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-play" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>

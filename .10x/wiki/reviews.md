@@ -1,0 +1,54 @@
+---
+title: Reviews
+summary: One line per evidence folder on the evidence branch, what it proves, and how to open it.
+tags: [evidence, history]
+updated: 2026-12-18
+---
+
+# Reviews
+
+Each folder is on the `evidence` branch at `reviews/<folder>/`
+([Evidence](evidence.md)): `git show origin/evidence:reviews/<folder>/README.md`.
+Add a line here when you publish a new folder.
+
+| Folder | Date | PR | What it proves |
+| --- | --- | --- | --- |
+| `2026-12-17-shipping-audit` | 12-17 | #196 | audit of #184–#195: 142/142 deployed files match `c0c4773e`; 56 threads read |
+| `forecast-print-focus` | 12-18 | #198 | forecast print ink and white focus ring |
+| `home-hero-type` | 12-17 | #197 | Home hero name set to the frame; rejected options in the redesign spec |
+| `phone-layout` | 12-18 | #201 | the work in the first phone screen |
+| `project-card-copy` | 12-18 | #200 | card copy rewrite, with `check.cjs` |
+| `projects-intro-and-test-speed` | 12-17 | #197 | projects intro shortened; local test speed |
+| `loss-ledger-m3a` | 12-17 | #194 | M3a section; 47 number checks, 0 mismatches |
+| `loss-ledger-page` | 12-16 | #193 | Loss Ledger page; 36 number checks at `f5c6cb2` |
+| `clarity-analytics` | 12-16 | #192 | Clarity loader stays inert without an ID, GPC and DNT respected |
+| `sweep-2026-12-16` | 12-16 | #192 | accuracy sweep against 18 repositories; corrections on 15 pages |
+| `owner-answers` | 12-15 | #189 | employment, capstone, featured projects, LLM Island, Alignment-Gym |
+| `gallery-layout` | 12-15 | #188 | full-frame Projects, Research and Home |
+| `graduation` | 12-15 | #187 | degree wording everywhere; research cards |
+| `narrative-sweep` | 12-15 | #186 | plain-language openings on 17 case studies |
+| `deploy-segment-27` | 12-15 | #184 | pre- and post-deploy verification; 134/134 files live |
+| `review-184` | 12-15 | #184 | review dispositions; 5 source-claim regression tests |
+| `rvl-slices-new-projects` | 12-15 | #184 | RVL slice explanations; Crypto Signal Research; Claims Desk MCP |
+| `telematics-risk-page` | 12-01 | #178 | Telematics page; 31 verify records on `a2cf2b0` |
+| `viz-sweep` | 11-29 | — | visualisation sweep and follow-up list |
+| `translation-readiness` | 11-26 | #168 | simulated translation: 0 problems in 645 views per engine |
+| `issue119` | 11-12 | #148 | real lead captures; intrinsic sizes and lazy loading |
+| `course-tags` | 11-12 | #146 | course tags; private research entries without links |
+| `rvl-hosted` | 11-12 | #147 | hosted RVL-CDIP study linked |
+| `parkside-natd` | 11-12 | — | Parkside assessment links |
+| `phone-fit` | 11-12 | — | phone-fit fixes at 375 px |
+| `table-clip` | 11-12 | — | Mailroom-ML appendix table clipping fixed |
+| `chart-labels` | 11-11 | #139 | 15 chart SVGs relabelled by `relabel.py` |
+| `mapreduce-recording-v2` | 11-11 | — | full-page light and dark recording from `def9c62` |
+| `project-updates` | 11-11 | — | project page updates |
+| `pr140-sweep` | 11-11 | #140 | 43 pages at 375/1280, audit 0 before and after |
+| `pr138-review-fixes` | 11-11 | #138 | review fixes |
+| `track1-c`, `track1-d` | 11-10 | — | Track 1 layout evidence |
+| `track4-b`, `track4-wave` | 11-10 | — | recording; Wave Laboratory spectrum validation |
+| `pr-review-followup` | 11-10 | #129–#135 | review dispositions for the batch |
+| `psych-twin-label` | 11-10 | — | diagram label collision fix |
+| `search-shortcut` | 11-10 | #134 | slash search shortcut |
+
+Studies in Emergence evidence for #206 and #207 is still on their branches under
+`.10x/reviews/emergence-staging/` and `.10x/reviews/gateway/`; publish it when those branches rebase.

@@ -12,12 +12,13 @@ Use this file to choose a goal, measure it, and know when to stop. It adds to th
 | 19 Nov 2026 evening (run 73) | **5** | Per-project social cards (#120 measured) |
 | 20 Nov 2026 (design stack) | **5** | Track 2 motion and aesthetic hardening; number cannot fall without #121 owner titles |
 | 15 Dec 2026 (segment 27) | **5** | Re-measured on 46 pages and 17 projects; still only the five owner titles (unchanged after runs 216–228) |
+| 19 Dec 2026 (#205) | **0** | Owner-approved spaced titles for the five repository-named projects (#121), approved 18 Dec 2026; measured with 19 projects on #205 rebuilt over #202–#204 |
 
 `polish_defects` has been **0** for many segments. Equal-score `5 → 5` keeps no longer prove Track 1 progress; they are craft work under the levels below. Do not treat a flat `experience_gaps` chart as failure, and do not invent titles or motifs to force the number down.
 
 ## Standards remeasured (1 December 2026): the excellence bar
 
-`polish_defects` (0) and `experience_gaps` (5, owner-blocked) no longer separate a good change from a neutral one:
+`polish_defects` (0) and `experience_gaps` (0 since #205 applied the owner's titles) no longer separate a good change from a neutral one:
 both are saturated. On 1 December 2026 the built site (`8120d41`, 44 pages) was measured against stricter bars,
 in real browsers, to find how far it is from a distinguished portfolio rather than a compliant one. Those bars are
 now a scored KPI, `excellence_gaps`, printed by `scripts/hillclimb/excellence.cjs` (run by `autoresearch.sh`).
@@ -195,7 +196,7 @@ parts as 0; `pages_over_budget` counts every page type (currently 0).
 | Part | Baseline | Now (15 Dec 2026) | Target | Closed by |
 | --- | ---: | ---: | --- | --- |
 | `cards_without_cover` | 0 | 0 | 0 | done (#116); regression guard |
-| `repo_style_titles` | 5 | 5 | 0 | #121; **owner titles only** — L3 |
+| `repo_style_titles` | 5 | 0 (#205) | 0 | owner-approved titles (#121) applied in #205; now a regression guard |
 | `projects_without_own_social_card` | 14 | 0 | 0 | #120 measured (run 73); owner contact-sheet signoff still L3 |
 | `projects_without_structured_data` | 0 | 0 | 0 | guard |
 | `images_without_size` | 61 | 0 | 0 | #119 |
@@ -204,7 +205,7 @@ parts as 0; `pages_over_budget` counts every page type (currently 0).
 | `charts_without_title` | — | 0 | 0 | guard (#139) |
 | `figures_without_alt` | — | 0 | 0 | guard |
 
-At **5**, the metric is **owner-blocked**. Scripts must not invent the five display titles. Grade L2+ work with judged
+The owner approved the five display titles on 18 Dec 2026 and #205 applied them; scripts must still not invent titles. Grade L2+ work with judged
 indicators and gates, not with a fake drop in `experience_gaps`.
 
 Secondary numbers (gzip bytes of the heaviest page of each type, plus shared assets), refreshed 15 Dec 2026 after
@@ -278,11 +279,13 @@ Measured after run 73 + KPI expansion + design stack through run 86, and again a
 repository-style display titles (#121). Chart-title and figure-alt guards are at 0; keep them there. Re-run
 `kpi.py` before starting; these counts drift as the portfolio grows.
 
-### 1. `repo_style_titles` (5): owner decision first — L3
+### 1. `repo_style_titles` (0 since #205): owner titles approved 18 Dec 2026
 
-- The five cards are Digital-Mailroom, Mailroom-ML, RVL-CDIP-Classifier, Mailroom-Corpus-EDA and MapReduce-Reloaded.
-- **Lever (#121):** ask the owner for the display titles. Do not write them yourself (rule 4). Once given, change
-  only the card and page titles and keep the repository names in links and code.
+- On 18 Dec 2026 the owner approved professional spacing for the five repository-named projects: Digital Mailroom,
+  Mailroom ML, RVL-CDIP Classifier (RVL-CDIP is the dataset's own name), Mailroom Corpus EDA and MapReduce Reloaded.
+- Repository names stay in links, code, clone commands and the résumé, which mirrors the owner's committed PDF
+  (`assets/Jack_Burleson_Resume.pdf`). Renaming them there needs a new PDF from the owner first.
+- Keep the count at 0: a new project gets a spaced display title, not its repository name.
 
 ### 2. Page-weight headroom (gate; pressure bands above)
 

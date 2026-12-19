@@ -1,0 +1,55 @@
+---
+title: Pitfalls
+summary: Mistakes earlier sessions made or nearly made, one line each, with the fix.
+tags: [gotchas]
+updated: 2026-12-18
+---
+
+# Pitfalls
+
+## Build and render
+
+- `docs/sitemap.xml` changes on every render. Restore it when its `<loc>` set is unchanged; keep real URL changes.
+- Source `.autoresearch-tools/env.sh` first: the bundled Quarto Lua needs the C locale it sets.
+- Published JS and CSS lose their comments in post-render ([Build](areas/build.md)). Put JS comments
+  on their own lines and avoid template literals in cache-busted scripts.
+- A new name that a translator must not touch (a project or person) goes in `PROTECTED_NAMES` in
+  `scripts/build/post-render.py`.
+- Quarto does not copy `srcset` variants: list them under `resources:` in the page front matter.
+- Never hand-edit cover SVGs; `make-covers.py` owns them and a test compares them to it.
+- `check_versions.py` needs GitHub; `VERSIONS_OFFLINE=1` skips it and says so. A new release tag in
+  a project repository fails the gate until the page and card show it.
+
+## Shell and git
+
+- Do not `git stash` or switch branches while a background job reads the tree; it measures the wrong code.
+- macOS has no `timeout`; zsh treats `path` as `PATH`, so never use it as a loop variable.
+- Two agents can push the same branch. Fetch and compare before pushing; never force over another's commit.
+- Concurrent `git fetch` runs fail with "cannot lock ref"; rerun one.
+
+## Tests and evidence
+
+- A scroll test that clicks a control may scroll the page; scroll back before measuring.
+- Revealing controls grows the page at 375 px; scroll to the bottom again after they appear.
+- A zero-size canvas makes `drawImage` throw. Return early when `clientWidth` or `clientHeight` is 0
+  (print and hidden panels).
+- On recording pages a live `failed count == 0` check trips on the browser cancelling the visible
+  take's `.mp4`; allow that one request and check status codes instead.
+- Live Firefox cannot run behind a proxy whose CA it does not trust. Do not disable TLS; run it on
+  the local build, whose `docs/` equals what Pages serves.
+- Freeze view-transition evidence with `document.getAnimations()` at one shared time.
+
+## Content and claims
+
+- Do not invent display titles, employment, results or a project's stage ([Owner](owner.md)).
+- Pin every number to the repository commit it came from and say what was not re-run.
+- MathML accents under 14 px trip the small-text bar; equations sit at 1.25rem.
+- A sentence over 35 words, a prose paragraph over 160 characters outside 45–80 characters per
+  line, and a title over 60 characters each count against `excellence_gaps` ([Quality bars](quality-bars.md)).
+
+## Process
+
+- Never edit the audit, the checks or `kpi.py` to rescue a result, and never in the same pull
+  request that improves the number they measure.
+- A skipped or rate-limited review is not a pass (CodeRabbit skips pull requests over 100 files).
+- GitHub app tokens could not edit issues in November (403); trust merged code over unticked boxes.

@@ -65,7 +65,7 @@ Counsel, added to the court on 15 February 2026, has no vote in the four-voter r
 | Proceedings | Standard, expedited, special-interest hearing, contempt hearing |
 | Special-interest hearing | Testimony and findings, no final vote |
 
-The feasibility labels were reconciled on `main`: `courtroom/RULES.md` and `core/MFAF.md` both call F0 “Trivial”, where the reviewed revision had “Infrastructural” in `core/MFAF.md`.
+The feasibility labels were reconciled on `main`: `courtroom/RULES.md` and `framework/core/MFAF.md` (formerly `core/MFAF.md`) both call F0 “Trivial”, where the reviewed revision had “Infrastructural” in `core/MFAF.md`.
 
 ## What has not been measured
 

@@ -15,7 +15,8 @@ reviews:
   path_filters:
     - "!docs/**"
     - "!.autoresearch/**"
-    - "!.10x/reviews/**/shots/**"
+    - "!.10x/evidence/**"
+    - "!.10x/archive/**"
     - "!assets/og/**"
     - "!assets/fonts/**"
     - "!partials/covers/*.svg"
@@ -77,8 +78,10 @@ reviews:
         listing it under "Tests changed on purpose". A new behaviour should come with a test that fails without it.
     - path: ".10x/**"
       instructions: |
-        Status, metrics and hand-off notes. Check that they agree with each other and with the diff: a task is not
-        "merged" or "live" before it is, and a number quoted here matches the pull request.
+        The agent wiki (.10x/wiki/), metrics, specs and decisions. Check that they agree with each other and with the
+        diff: a task is not "merged" or "live" before it is, and a number quoted here matches the pull request. Wiki
+        pages stay short and linked (scripts/wiki/kg.py check); now.md is rewritten, not appended. Screenshots,
+        recordings and logs must not be committed under .10x/; they belong on the evidence branch.
     - path: "{AGENTS.md,README.md,.github/**}"
       instructions: |
         Check paths and commands against the repository as it is in this pull request.

@@ -1,6 +1,6 @@
 ---
 pagetitle: "Mailroom Reloaded — Jack J. Burleson"
-description: "A deployment-ready Digital-Mailroom on CrewAI Flows: a deterministic driver, a ModernBERT fast path, a durable audit trail and consoles that replay every run."
+description: "A deployment-ready Digital Mailroom on CrewAI Flows: a deterministic driver, a ModernBERT fast path, a durable audit trail and consoles that replay every run."
 image: https://exios66.github.io/resume/assets/og/mailroom-reloaded.png
 image-alt: "Mailroom Reloaded project motif"
 ---
@@ -19,7 +19,7 @@ image-alt: "Mailroom Reloaded project motif"
 
 [Version 0.4.2]{.tag .status}
 
-A document-sorting service built to be run, not just demonstrated. It reads each incoming document, decides its type, extracts the key fields and files it, with a tamper-evident record of every step. Ordinary code decides what happens next, and language models (LLMs) are called only at fixed points. It rebuilds my [Digital-Mailroom](digital-mailroom.qmd) design on CrewAI Flows, an agent framework.
+A document-sorting service built to be run, not just demonstrated. It reads each incoming document, decides its type, extracts the key fields and files it, with a tamper-evident record of every step. Ordinary code decides what happens next, and language models (LLMs) are called only at fixed points. It rebuilds my [Digital Mailroom](digital-mailroom.qmd) design on CrewAI Flows, an agent framework.
 
 ## At a glance
 
@@ -36,7 +36,7 @@ In short, the service's cost and behaviour are fixed by design and it runs end t
 
 ## The problem
 
-My Digital-Mailroom design routes incoming documents: decide what each one is, pull out the fields that matter, and file it with a record of what happened. Agent frameworks make that easy to prototype and hard to run. If the model decides what happens next, you cannot say in advance how many calls a document will cost, where a crash will leave it, or why it ended up in a given folder.
+My Digital Mailroom design routes incoming documents: decide what each one is, pull out the fields that matter, and file it with a record of what happened. Agent frameworks make that easy to prototype and hard to run. If the model decides what happens next, you cannot say in advance how many calls a document will cost, where a crash will leave it, or why it ended up in a given folder.
 
 Mailroom Reloaded is a rebuild of that design as a single deployable service, built around one rule: code owns the control flow, and models are called at fixed points.
 
@@ -44,7 +44,7 @@ Mailroom Reloaded is a rebuild of that design as a single deployable service, bu
 
 {{< include ../partials/diagrams/_mailroom-reloaded.qmd >}}
 
-The pipeline is a CrewAI Flow, but a deterministic driver walks it, not CrewAI's event engine. The driver is plain code that always takes the same steps in the same order. A clean text document goes through local ingest, the ModernBERT fast path from [Mailroom-ML](mailroom-ml.qmd), one sorter call, a gate, one specialist extraction call, a second gate, and then report, catalog and archive. The gates are plain threshold code with zero LLM calls. That is why the cost of a clean document is exactly two calls.
+The pipeline is a CrewAI Flow, but a deterministic driver walks it, not CrewAI's event engine. The driver is plain code that always takes the same steps in the same order. A clean text document goes through local ingest, the ModernBERT fast path from [Mailroom ML](mailroom-ml.qmd), one sorter call, a gate, one specialist extraction call, a second gate, and then report, catalog and archive. The gates are plain threshold code with zero LLM calls. That is why the cost of a clean document is exactly two calls.
 
 When a gate is not satisfied, fixed rules pick the next step, and the two gates have different branches:
 
