@@ -3,7 +3,7 @@
 // Usage: serve docs/ on 127.0.0.1:8729, then
 //   node .10x/reviews/museum/tour.cjs <outdir> [width] [height]
 // Writes <outdir>/frames/*.jpg, frames.json, chapters.json and audio.webm. Encode
-// them with .10x/reviews/museum/tour-encode.sh <outdir>.
+// them with python3 .10x/reviews/museum/tour-encode.py <outdir> <video.mp4>.
 // Frames come from the compositor through CDP (lossless timing, JPEG 92), and the
 // sound from a MediaRecorder on the page's own audio graph, so neither is a
 // screen grab of this machine.
