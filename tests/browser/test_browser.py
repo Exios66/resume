@@ -2804,13 +2804,27 @@ def test_aquarium_species_guide_and_observing(site, width):
         expect(dialog.locator("strong")).to_have_text(at["name"])
         expect(dialog.locator(".collection")).to_have_text("Species guide")
         expect(dialog.locator(".caption")).to_contain_text(at["latin"])
-        names = set()
-        for _ in range(6):
+        # Identify visits every species with an animal in view, each exactly once per cycle.
+        visible = set(page.evaluate("""async clock => {
+          const { aquarium, counts, species } = await import('./assets/emergence/reef.js');
+          const p = aquarium(clock), c = document.querySelector('.walk-view').getBoundingClientRect();
+          const f = Math.min(c.width*1.64, c.height*1.16), names = [];
+          let first = 0;
+          counts.forEach((n, k) => {
+            for (let i = first; i < first+n; i++) {
+              const o = i*8, z = p[o+1]+4.4, x = p[o]*f/c.width/z, y = (p[o+2]-1.8)*f/c.height/z+.07;
+              if (z >= .6 && Math.abs(x) <= 1 && Math.abs(y) <= 1) { names.push(species[k][0]); break; }
+            }
+            first += n;
+          });
+          return names;
+        }""", clock))
+        assert len(visible) >= 4
+        names = []
+        for _ in range(len(visible)):
             dialog.locator(".species").click()
-            names.add(dialog.locator("strong").text_content())
-        assert names <= {"Whale shark", "Shark sucker", "Reef manta", "Hawksbill turtle",
-                         "Japanese sardine", "Yellowtail fusilier"}
-        assert len(names) >= 4
+            names.append(dialog.locator("strong").text_content())
+        assert sorted(names) == sorted(visible), names
         # Light shafts, caustics and marine snow move with the clock even though the reef is cached.
         dialog.locator(".pause-reef").click()
         still = dialog.locator(".walk-view").screenshot()

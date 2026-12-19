@@ -93,7 +93,7 @@ test("every animal faces, pitches and leans along the path it actually swims", a
       const flat = Math.hypot(d[0], d[1]), speed = Math.hypot(...d);
       const along = d[0]*Math.cos(a[o+4]) + d[1]*Math.sin(a[o+4]);
       assert.ok(along > .985*flat, `heading of animal ${i} at ${t}`);
-      if (i < 2 || i > 5) assert.ok(Math.abs(Math.atan2(d[2], flat) - a[o+6]) < .08, `pitch of animal ${i} at ${t}`);
+      assert.ok(Math.abs(Math.atan2(d[2], flat) - a[o+6]) < .08, `pitch of animal ${i} at ${t}`);
       assert.ok(speed > .001 && speed < .02, `animal ${i} moves at a calm pace at ${t}`);
       assert.ok(Math.abs(a[o+7]) <= .6, `bank of animal ${i}`);
     }
@@ -150,7 +150,7 @@ test("animal meshes carry smooth unit normals that agree with their surfaces", a
     ["sardine", models.fish("sardine")], ["fusilier", models.fish("fusilier")], ["remora", models.fish("remora")]]) {
     assert.equal(mesh.length % 21, 0, name + " is whole triangles");
     // Weighted by area, which is what a viewer sees.
-    let faces = 0, agree = 0, sides = 0;
+    let faces = 0, agree = 0, outward = 0, inward = 0;
     for (let i = 0; i < mesh.length; i += 21) {
       const v = [0,7,14].map(k => [mesh[i+k], mesh[i+k+1], mesh[i+k+2]]);
       const e1 = v[1].map((c,k) => c-v[0][k]), e2 = v[2].map((c,k) => c-v[0][k]);
@@ -162,10 +162,13 @@ test("animal meshes carry smooth unit normals that agree with their surfaces", a
       // Smooth normals stay close to the face; one winding means none were flipped inward.
       const d = [0,7,14].map(k => (f[0]*mesh[i+k+4]+f[1]*mesh[i+k+5]+f[2]*mesh[i+k+6])/area);
       if (d.every(x => Math.abs(x) > .3)) agree += area;
-      if (d.every(x => x > 0)) sides += area;
+      if (d.every(x => x > 0)) outward += area;
+      if (d.every(x => x < 0)) inward += area;
     }
     assert.ok(agree/faces > .97, `${name}: ${(100*agree/faces).toFixed(1)}% of faces match their normals`);
-    assert.ok(Math.max(sides, faces-sides)/faces > .97, `${name}: winding agrees with normals on ${(100*Math.max(sides,faces-sides)/faces).toFixed(1)}%`);
+    // Mixed faces count for neither side.
+    const wound = Math.max(outward, inward)/faces;
+    assert.ok(wound > .97, `${name}: winding agrees with normals on ${(100*wound).toFixed(1)}%`);
   }
 });
 

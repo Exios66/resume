@@ -267,7 +267,7 @@ async function renderer(canvas, tiles, portrait, signal) {
       recent.push(elapsed);
       if (recent.length===12) {
         recent.sort((p,q)=>p-q);
-        if (recent[6]>.021) watch=Math.max(640,Math.round(Math.max(canvas.width,canvas.height)*.84));
+        if (recent[6]>.021) watch=Math.max(352,Math.round(Math.max(canvas.width,canvas.height)*.84));
         recent.length=0;
       }
     } else if (auto && moving && elapsed>0) {
