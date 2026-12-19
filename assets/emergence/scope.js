@@ -478,7 +478,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     return zoom;
   }
 
-  let handover = 5.29;
+  let handover;
   function boot(t, width, height, ratio, plate = sky) {
     const reversing = plate !== sky;
     const push = smooth((t-2.85)/2.44);
@@ -521,7 +521,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     for (let j=-92;j<92;j+=3) rect(-130,j,260,1,"#0003");
     g.restore();
     // Hand over once the sky fills the screen: the rest of the push would only enlarge a still picture.
-    if (!reversing) handover = t >= 4.3 && filled ? t : 5.29;
+    if (!reversing) handover = t >= 4.3 && filled ? {t,width,height} : null;
     return t >= 4.3 && filled;
   }
 
@@ -529,7 +529,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   // to the workstation, Owlcot logs its shutdown and the tube collapses to a line.
   function shutdown(key) {
     const shot = document.createElement("canvas");
-    const end = filled ? handover : 5.29;
+    let end;
     if (canvas.width && canvas.height) {
       shot.width = canvas.width;
       shot.height = canvas.height;
@@ -541,6 +541,9 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     return (t, width, height, ratio) => {
       // Retrace the same camera, mask and seeded particles to the full bar.
       // Use the current sky so the chosen study survives the first frame.
+      // A skipped entrance or a changed viewport needs full glass coverage.
+      // Push 1 computes the cover zoom from the current display dimensions.
+      end ??= handover?.width === width && handover.height === height ? handover.t : 5.29;
       if (t < 2) return void boot(end+(1.96-end)*t/2,width,height,ratio,shot);
       camera(width,height,ratio,0,smooth(Math.max(0,1.96-(t-2))/3.1));
       g.globalAlpha = 1;

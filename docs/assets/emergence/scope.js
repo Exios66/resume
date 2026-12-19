@@ -434,7 +434,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     rect(-130,-92,260,184,glass);
     return zoom;
   }
-  let handover = 5.29;
+  let handover;
   function boot(t, width, height, ratio, plate = sky) {
     const reversing = plate !== sky;
     const push = smooth((t-2.85)/2.44);
@@ -474,12 +474,12 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     g.globalAlpha = 1-smooth((t-3.2)/1.1);
     for (let j=-92;j<92;j+=3) rect(-130,j,260,1,"#0003");
     g.restore();
-    if (!reversing) handover = t >= 4.3 && filled ? t : 5.29;
+    if (!reversing) handover = t >= 4.3 && filled ? {t,width,height} : null;
     return t >= 4.3 && filled;
   }
   function shutdown(key) {
     const shot = document.createElement("canvas");
-    const end = filled ? handover : 5.29;
+    let end;
     if (canvas.width && canvas.height) {
       shot.width = canvas.width;
       shot.height = canvas.height;
@@ -489,6 +489,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     }
     const lines = ["morningstar@unlimited:~$ logout","[ OK ]  saved place: " + key,"[ OK ]  unmounting local archive","[ OK ]  Owlcot / Hermes asleep"];
     return (t, width, height, ratio) => {
+      end ??= handover?.width === width && handover.height === height ? handover.t : 5.29;
       if (t < 2) return void boot(end+(1.96-end)*t/2,width,height,ratio,shot);
       camera(width,height,ratio,0,smooth(Math.max(0,1.96-(t-2))/3.1));
       g.globalAlpha = 1;
