@@ -245,3 +245,13 @@ html:has(.rotunda[open]) { overflow: hidden; }
 @media (max-height: 480px) {
   .rotunda.walking .gallery-base { padding-top: 25px; }
 }
+.scope .boot a { display: inline-block; min-height: 44px; line-height: 44px; }
+@media print {
+  .observatory .scope, .scope .scope-screen, .scope .scope-copy {
+    display: block !important; background: none; border: 0; box-shadow: none;
+    min-height: 0; width: auto; padding: 0; text-shadow: none;
+  }
+  .scope .scope-copy h1 { color: black; font-size: 24pt; margin: 0 0 12pt; }
+  .scope .scope-bar, .scope .scope-screen > :not(.scope-copy),
+  .scope .scope-copy > :not(h1), .scope .console, .scope-screen::after { display: none !important; }
+}
