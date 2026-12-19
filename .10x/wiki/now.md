@@ -43,7 +43,6 @@ See [Quality bars](quality-bars.md) for what each counts.
 | PR | What | State |
 | --- | --- | --- |
 | #206 | Staging: Studies in Emergence, the Owlcot terminal and museum, preview tool, #177's hill-climb | targets `main`; owner inspects before production |
-| #217 | Owlcot TUI entry point; login unlocks the Morningstar Unlimited TUI and its themed boot | targets staging |
 
 #206 is not authorized to merge without the owner's word. Merge order and method: [Workflow](workflow.md).
 

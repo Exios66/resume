@@ -2,7 +2,7 @@
 title: Studies in Emergence
 summary: The attractor artwork (spec #199, staging #206) and the Owlcot terminal gateway (#207), with its boot and boot-down scenes.
 tags: [area, feature, emergence]
-updated: 2026-12-18
+updated: 2026-12-19
 ---
 
 # Studies in Emergence
@@ -24,15 +24,15 @@ A mathematical artwork: three dynamical systems integrated live and drawn on a c
 
 ## Gateway (#207, `feature/emergence-gateway` → #206's branch)
 
-`emergence.qmd` is the Owlcot terminal (prompt `morningstar@unlimited:~$`). Home links to it instead
+`emergence.qmd` is the Owlcot terminal (host `guest@owlcot`, then `morningstar@unlimited`). Home links to it instead
 of showing the section. Code: `assets/emergence/scope.js` and `scope.css`.
 
 - Locked until `login` (no password). The studies stay in an inert `<template>` (out of search) until then.
-- Login plays a skippable CRT boot on an AI-generated workstation plate: a boot log, a progress
+- Login unlocks Morningstar Unlimited, holds the rising star briefly and plays a skippable CRT boot on an AI-generated workstation plate: a boot log, a progress
   bar whose pixels scatter into the sky, then the full-screen view.
 - Logged in: rotate by slider, drag or `rotate N`; `ls`, `open <study>`, `math`, pause motion.
 - Logout (button, Escape, `logout`) returns to the login prompt in place, with no reload. The
-  boot-down: the view pixelates into the CRT, the camera pulls back, Owlcot types its shutdown while
+  boot-down: the view pixelates into the CRT, the camera pulls back, Morningstar types its shutdown while
   the bar drains, the owl closes its eyes, and the tube collapses to a line. The prompt then shows
   "Connection to unlimited closed" and the last login. The next login resumes the last study.
 - Reduced motion and forced colours skip both scenes.
@@ -45,7 +45,9 @@ Zero-size canvas `drawImage` errors (guard in `draw()`); the picker stays hidden
 starts, so terminal commands sync the study text through `data-study`; MathML accents need 1.25rem.
 More in [Pitfalls](../pitfalls.md).
 
-## Waiting on
+## Release review
 
-Owner review on staging, then a production decision ([Owner](../owner.md)). Evidence for both
-branches should move to the `evidence` branch when they next rebase ([Evidence](../evidence.md)).
+Open Home → Explore → Open the Owlcot terminal → Log in → Museum. No password is required.
+The terminal is at `emergence.html`. The garden and aquarium require WebGL.
+The [development plan](../../specs/emergence/museum.md) tracks staging review, physical-device checks,
+[owner approval](../owner.md), [evidence](../evidence.md), Pages deployment and recovery. The consolidated release is #206.

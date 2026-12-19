@@ -662,6 +662,10 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
 .page td code { overflow-wrap: anywhere; }
 /* A many-column table that fits in English can outgrow the column once translated; it then scrolls in place. */
 .page .table-scroll { overflow-x: auto; }
+@media print {
+  .page .table-scroll { overflow: visible; }
+  .page .table-scroll :is(th, td) { overflow-wrap: anywhere; white-space: normal; }
+}
 /* scripts/filters/tables.lua splits long code at <wbr> break points. The pieces join into one
    chip, so a path does not read as separate words. */
 .page :is(td, th) wbr + code { padding-left: 0; border-top-left-radius: 0; border-bottom-left-radius: 0; }
@@ -1542,7 +1546,10 @@ a:hover,
 .site-footer .footer-links a[aria-current="page"] { color: var(--accent); }
 .site-footer .footer-links a[aria-current="page"]::before { background: var(--accent-soft); }
 .site-footer .footer-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 999px; }
-@media (forced-colors: active) { .site-footer .footer-links a:hover { text-decoration: underline; } }
+@media (forced-colors: active) {
+  .site-footer .footer-links a:hover { text-decoration: underline; }
+  .site-footer .footer-links a[aria-current="page"] { text-decoration: underline double; }
+}
 
 /* ---------- Home ----------
    The page runs the full frame; prose keeps a reading measure. The hero is the name,

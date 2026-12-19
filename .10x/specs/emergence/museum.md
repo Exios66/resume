@@ -165,10 +165,12 @@ git diff --check
 
 ### Release of the first gallery
 
-- [ ] Review #211 against #207. Recheck all review surfaces and required checks at the current tip. A skipped bot is not a review. Block release on lost navigation, a blank walk with no fallback or a wrong destination.
+- [x] Consolidate #207, #211–#217, #177 and #208 on staging. #216 fixes the map and walk findings. #217 adds the Morningstar transition and keeps the collection views clear. See [release evidence](https://github.com/Exios66/resume/tree/29b7e3fd207c99436e330d8c460215510715913b/reviews/emergence-release) and [the release PR](https://github.com/Exios66/resume/pull/206).
+- [x] Exercise Home → Explore → Open the Owlcot terminal → Log in → Museum → Aquarium at 375 and 1280 px in light and dark. No password is required.
 - [ ] Check a physical iPhone and Android device for held input, drag, orientation changes, low-power behavior and context loss. Check keyboard focus, screen-reader announcements, forced colors and reduced motion. Record device and browser versions, failures and screenshots.
 - [ ] Profile frame timing and transfer sizes on those devices. Confirm no walk assets load before opt-in. Record median and slow-frame timing during a full lap before deciding whether to simplify geometry.
-- [ ] With merge authorization, land parents in order, rebase each child onto the landed base using the exact former parent tip and a pinned lease, retarget and repeat checks. Squash only. Verify the deployed subpath, binary response, navigation and study links before marking live.
+- [ ] Obtain approval for #206. Recheck its exact head, review threads, mergeability and checks. Squash into main with the PR title ending in (#206). GitHub Pages publishes main:/docs automatically.
+- [ ] Confirm the Pages build reports the squash SHA. Check /resume/, /resume/emergence.html, the mesh response, gallery and study links, the aquarium, garden and logout before marking live. Block release for lost navigation, a blank walk without fallback or a wrong destination.
 - [ ] If the walk fails in production, disable its entry and lazy import in source, render, test the guided route and ship a reviewed rollback. Preserve the gallery and terminal.
 
 ### Later expansion, separate from the first release

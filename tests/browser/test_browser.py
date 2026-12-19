@@ -165,15 +165,27 @@ def test_project_navigation_theme_and_keyboard(site):
         page.get_by_role("button", name="Browse by category").click()
         page.get_by_role("link", name="Document AI", exact=True).click()
         expect(page).to_have_url(base + "projects/index.html#document-intelligence")
+        expect(page.locator("#document-intelligence")).to_be_in_viewport()
         for width in (375, 768, 1280):
+            # Start each deep link in a new document. Resizing during the previous
+            # smooth scroll can otherwise leave the browser targeting the old layout.
+            page.goto("about:blank")
             page.set_viewport_size({"width": width, "height": 900})
             page.goto(base + "projects/index.html#document-intelligence")
             page.evaluate("document.fonts.ready")
+            expect(page.locator("#document-intelligence")).to_be_in_viewport()
+            page.wait_for_function("""() => {
+              const top = document.getElementById('document-intelligence').getBoundingClientRect().top;
+              window.stillFrames = top === window.lastTop ? window.stillFrames + 1 : 0;
+              window.lastTop = top;
+              return window.stillFrames >= 3;
+            }""")
             assert page.evaluate("""() => {
               const header = document.querySelector('.site-header');
               const target = document.getElementById('document-intelligence').getBoundingClientRect();
-              return getComputedStyle(header).position !== 'sticky' || target.top >= header.getBoundingClientRect().bottom;
-            }""")
+              const inset = getComputedStyle(header).position === 'sticky' ? header.getBoundingClientRect().bottom : 0;
+              return target.top >= inset && target.bottom <= innerHeight;
+            }"""), width
         page.get_by_role("link", name="Side projects", exact=True).click()
         expect(page.locator("#wave-laboratory.card")).to_have_css("opacity", "1")
     finally:
@@ -3668,5 +3680,31 @@ def test_sky_rotation_keeps_its_first_pointer(site):
         page.mouse.move(x + 120, y, steps=4)
         page.mouse.up()
         assert int(float(slider.input_value())) != 0, "the first pointer still turns the sky"
+    finally:
+        page.close()
+
+
+def test_translated_mailroom_table_fits_print(site):
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1024, "height": 960})
+    try:
+        page.goto(base + "projects/mailroom-ml.html")
+        wrapper = page.locator(".table-scroll").first
+        wrapper.locator("th").first.evaluate("e => e.textContent = 'Dokumentenkategorie'.repeat(8)")
+        page.emulate_media(media="print")
+        expect(wrapper).to_have_css("overflow-x", "visible")
+        assert wrapper.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+    finally:
+        page.close()
+
+
+def test_current_writing_link_survives_forced_colors(site):
+    browser, base = site
+    page = browser.new_page(forced_colors="active")
+    try:
+        page.goto(base + "writing/index.html")
+        current = page.locator('.site-footer a[aria-current="page"]')
+        expect(current).to_have_css("text-decoration-line", "underline")
+        expect(current).to_have_css("text-decoration-style", "double")
     finally:
         page.close()
