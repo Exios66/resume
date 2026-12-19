@@ -43,7 +43,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   }
   sky.onload = () => { if (!field.hidden) canvas.style.backgroundImage = "url(" + sky.src + ")"; };
   window.addEventListener("resize", () => { if (sky.src) loadSky(); });
-  let phase = 0, paused = false, visible = true;
+  let phase = 0, paused = false, visible = true, dawnRise = 1;
   const motion = get(".motion");
   function draw(progress = 1, moving = false) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -60,7 +60,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     const size = Math.min(w * .78, get(".field-nav").offsetTop - 68);
     let seed = 743;
     const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    ctx.fillStyle = "#d2f9ff";
+    const dawn = root.dataset.tui === "morningstar";
+    ctx.fillStyle = dawn ? "#ece4ff" : "#d2f9ff";
     for (let n = 0; field.hidden && n < w * h / 420; n++) {
       const r = .35 + random() ** 5 * 1.6;
       ctx.globalAlpha = random() * .54;
@@ -69,9 +70,42 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     if (field.hidden) {
       const small = matchMedia("(max-width: 800px)").matches;
       const mx = w * (small ? .83 : .74);
-      const my = small ? get("h1").offsetTop + get("h1").offsetHeight / 2 : h * .31;
-      const radius = Math.min(w * .078, 57);
+      const card = get(dawn ? ".star-card" : ".owl-card");
+      const my = small ? card.offsetTop + (dawn ? 30 : card.offsetHeight / 2) : h * .31;
+      const radius = Math.min(w * .078, 57), base = my, full = radius;
       ctx.globalAlpha = 1;
+      if (dawn) {
+        const lift = 1 - (1 - dawnRise) ** 3;
+        const glow = ctx.createLinearGradient(0, h * .4, 0, h);
+        glow.addColorStop(0, "#f9a8d400");
+        glow.addColorStop(.62, "#f9a8d41f");
+        glow.addColorStop(1, "#fde68a38");
+        ctx.globalAlpha = lift;
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, h * .4, w, h * .6);
+        ctx.globalAlpha = .35 + .65 * lift;
+        const my = base + (1 - lift) * Math.min(h * .34, 240), radius = full * (.6 + .4 * lift);
+        const halo = ctx.createRadialGradient(mx, my, 0, mx, my, radius * 2.2);
+        halo.addColorStop(0, "#fff6d6");
+        halo.addColorStop(.08, "#fde68acc");
+        halo.addColorStop(.3, "#f9a8d433");
+        halo.addColorStop(1, "#f9a8d400");
+        ctx.fillStyle = halo;
+        ctx.fillRect(mx - radius * 2.2, my - radius * 2.2, radius * 4.4, radius * 4.4);
+        for (const [dx, dy, reach] of [[1, 0, 2], [0, 1, 1.35]]) {
+          const ray = ctx.createLinearGradient(mx - dx * radius * reach, my - dy * radius * reach, mx + dx * radius * reach, my + dy * radius * reach);
+          ray.addColorStop(0, "#fde68a00");
+          ray.addColorStop(.5, "#fff8e1");
+          ray.addColorStop(1, "#fde68a00");
+          ctx.fillStyle = ray;
+          ctx.fillRect(mx - (dx ? radius * reach : 1), my - (dy ? radius * reach : 1), dx ? radius * reach * 2 : 2, dy ? radius * reach * 2 : 2);
+        }
+        ctx.fillStyle = "#fffbeb";
+        ctx.beginPath();
+        ctx.arc(mx, my, Math.max(2.5, radius * .07), 0, 2 * Math.PI);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      } else {
       ctx.fillStyle = "#ffd596";
       ctx.shadowColor = "#ffb867";
       ctx.shadowBlur = 22;
@@ -81,9 +115,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       const shift = radius * .64 / Math.SQRT2;
       ctx.arc(mx + shift, my - shift, radius, diagonal - Math.PI + cut, diagonal - Math.PI - cut, true);
       ctx.fill();
+      }
       ctx.shadowBlur = 0;
       for (let layer = 0; layer < 4; layer++) {
-        ctx.fillStyle = ["#20394a", "#142b39", "#0d1d29", "#050a12"][layer];
+        ctx.fillStyle = (dawn ? ["#2c2152", "#221943", "#181032", "#0b0719"] : ["#1a2b22", "#14221a", "#0e1712", "#070b09"])[layer];
         for (let j = 0; j < w + 70; j += 5 + random() * 11) {
           const rise = small ? .19 : .13 + .5 * Math.max(0, (j / w - .3) / .7);
           const height = h * rise * (1 - layer * .19) * (.58 + random() * .42);
@@ -101,6 +136,16 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
           ctx.fill();
         }
       }
+      ctx.shadowBlur = 7;
+      for (let n = 0; n < Math.round(w / 70); n++) {
+        ctx.fillStyle = ctx.shadowColor = dawn ? (n % 2 ? "#fde68a" : "#f9a8d4") : "#ffb86c";
+        ctx.globalAlpha = .35 + random() * .55;
+        ctx.beginPath();
+        ctx.arc(random() * w, h * (.62 + random() * .34), .9 + random() * .8, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
       return;
     }
     ctx.globalAlpha = 1;
@@ -196,7 +241,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       museum();
     } catch {
       gallery.close();
-      output.textContent = "Museum unavailable. Try again after reloading.";
+      output.textContent = "Museum unavailable. Reload to try again.";
       output.scrollIntoView({ block: "center" });
     }
   }
@@ -265,12 +310,14 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       } catch {
         return leave();
       }
-      if (!calm.matches) return theatre("Shutting down Owlcot", "Skip", 5.6, shutdown(key), leave);
+      if (!calm.matches) return theatre("Shutting down Morningstar Unlimited", "Skip", 5.6, shutdown(key), leave);
     }
     leave();
   }
   function leave() {
     leaving = false;
+    retire();
+    morning(false);
     root.classList.remove("arriving");
     root.dispatchEvent(new Event("logout"));
     delete root.dataset.study;
@@ -280,7 +327,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     canvas.removeAttribute("role");
     canvas.removeAttribute("aria-label");
     canvas.style.backgroundImage = "";
-    get("h1").after(terminal);
+    get(".scope-copy noscript").before(terminal);
     commands.replaceChildren(...locked[0]);
     hints.replaceChildren(...locked[1]);
     command.placeholder = "login";
@@ -335,23 +382,132 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   }
   root.addEventListener("pointerover", warmRoom, { once: true });
   command.addEventListener("focus", warmRoom);
+  const swap = {
+    h1: get(".scope-copy h1"), tagline: get(".tagline"), boot: get(".scope .boot"), motd: get(".motd"),
+    host: get(".scope-bar .host").lastChild, label: get("form label"), theme: get(".scope-bar .theme b")
+  };
+  const owlcot = Object.fromEntries(Object.entries(swap).map(([k, el]) => [k, k === "host" || k === "h1" || k === "theme" ? el.textContent : el.innerHTML]));
+  const ok = (text, rest = "") => '<div><span>[ <b>OK</b> ]</span> ' + text + (rest && ' <span class="dim">' + rest + "</span>") + "</div>";
+  const morningstar = {
+    h1: "Morningstar Unlimited",
+    tagline: "dawn edition · studies in emergence",
+    boot: '<div class="bar" aria-hidden="true">[<b>' + "█".repeat(30) + "</b>] 100%</div>" +
+      ok("Morningstar Unlimited", "— museum of emergence") +
+      ok('mounting <span class="path">/studies</span>', "(3 systems)") +
+      ok("raising the morning star", "[dawn]"),
+    motd: '<p><b>morningstar unlimited</b> <span class="dim">—</span> unlocked.</p><p>booting the museum…</p>',
+    host: "morningstar@unlimited", label: "morningstar@unlimited:<span>~</span>$", theme: "dawn"
+  };
+  let bootLines = [];
+  function morning(on) {
+    const set = on ? morningstar : owlcot;
+    if (on) root.dataset.tui = "morningstar";
+    else delete root.dataset.tui;
+    for (const [k, el] of Object.entries(swap)) {
+      if (k === "host" || k === "h1" || k === "theme") el.textContent = set[k];
+      else el.innerHTML = set[k];
+    }
+    tui = on ? starTui : owlTui;
+    bootLines = [user + "~$ enter museum", ...[...swap.boot.children].filter(line => !line.matches(".bar"))
+      .map(line => line.textContent.replace(/\s+/g, " ").trim())];
+    render();
+  }
+  const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+  let attempt = 0;
+  function retire() {
+    attempt++;
+    root.classList.remove("unlocking");
+    sync.hidden = true;
+    sync.classList.remove("done");
+    dawnRise = 1;
+  }
+  async function unlock(id) {
+    output.textContent = "[ OK ] welcome back, morningstar\n[ OK ] unlocking Morningstar Unlimited…";
+    commands.replaceChildren();
+    hints.replaceChildren();
+    if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: "start", behavior: "smooth" });
+    root.classList.add("unlocking");
+    await pause(620);
+    if (id !== attempt) return;
+    dawnRise = 0;
+    morning(true);
+    await dawnSync(id);
+    if (id === attempt) root.classList.remove("unlocking");
+  }
+  const sync = document.createElement("div");
+  sync.className = "dawn-sync";
+  sync.setAttribute("aria-hidden", "true");
+  sync.hidden = true;
+  swap.boot.after(sync);
+  let syncOwner = 0;
+  function dawnSync(id, ms = 2300) {
+    const cells = 18, start = performance.now();
+    syncOwner = id;
+    sync.innerHTML = '<div><span class="mark">✦</span> aligning to the morning star</div>' +
+      '<div class="meter">[<b></b><i></i>] <span class="pct"></span></div>' +
+      '<div class="dim">lumen <b class="lumen"></b> · venus <b class="venus"></b></div>';
+    const [bar, rest, pct, lumen, venus] = ["b", "i", ".pct", ".lumen", ".venus"].map(s => sync.querySelector(s));
+    sync.hidden = false;
+    return new Promise(resolve => {
+      let ended = false;
+      const finish = () => {
+        if (ended) return;
+        ended = true;
+        if (syncOwner !== id) return resolve();
+        dawnRise = 1;
+        draw();
+        sync.classList.add("done");
+        setTimeout(() => {
+          if (syncOwner === id) {
+            sync.hidden = true;
+            sync.classList.remove("done");
+          }
+          resolve();
+        }, 420);
+      };
+      setTimeout(finish, ms + 400);
+      function step(now) {
+        if (ended) return;
+        if (calm.matches || id !== attempt) return finish();
+        const t = Math.min(1, (now - start) / ms);
+        const p = Math.round(100 * (t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2) / 2) * 2;
+        const filled = Math.round(cells * p / 100);
+        bar.textContent = "█".repeat(filled);
+        rest.textContent = "░".repeat(cells - filled);
+        pct.textContent = p + "%";
+        lumen.textContent = p + "%";
+        venus.textContent = p < 40 ? "low" : p < 100 ? "rising" : "risen";
+        dawnRise = t;
+        draw();
+        if (t < 1) requestAnimationFrame(step);
+        else finish();
+      }
+      requestAnimationFrame(step);
+    });
+  }
   let opening = false;
   async function login() {
     if (copy.hidden || opening || get("dialog")) return;
     loadSky();
-    if (calm.matches) return enter();
+    if (calm.matches) {
+      morning(true);
+      return enter();
+    }
     opening = true;
     warmRoom();
-    output.textContent = "Starting Owlcot…";
+    const id = ++attempt;
     try {
-      await room.decode();
+      await Promise.all([unlock(id), room.decode()]);
     } catch {
+      retire();
+      morning(true);
       return enter();
     } finally {
       opening = false;
     }
+    if (id !== attempt) return;
     if (calm.matches) return enter();
-    theatre("Starting Owlcot", "Skip intro", 5.3, boot, enter);
+    theatre("Starting Morningstar Unlimited", "Skip intro", 5.3, boot, enter);
     setTimeout(() => portrait(index), 120);
   }
   let g;
@@ -363,6 +519,39 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     g.font = "500 " + size + "px JetBrains Mono, monospace";
     g.fillStyle = color;
     g.fillText(text,x,y);
+  }
+  const owlTui = { prompt: "#4ade80", ok: "#4ade80", text: "#d8d4ce", dim: "#8a93a1", accent: "#ffb86c", bright: "#ffd09b",
+    path: "#67e8f9", spark: "#67e8f9", faint: "#2a303c", glow: "#ffb86c66", glass: ["#1a140ccc", "#05070966"] };
+  const starTui = { prompt: "#c4b5fd", ok: "#fcd34d", text: "#eee8f8", dim: "#a49cc2", accent: "#f9a8d4", bright: "#fde68a",
+    path: "#fde68a", spark: "#c4b5fd", faint: "#2f2852", glow: "#f9a8d466", glass: ["#1b1035cc", "#07051a66"] };
+  let tui = owlTui;
+  const user = "morningstar@unlimited:";
+  const glassRight = 118;
+  function logLine(line, shown, x, y) {
+    const typed = line.slice(0, Math.max(0, shown));
+    if (!typed) return;
+    g.font = "500 9px JetBrains Mono, monospace";
+    const size = Math.min(9, 9 * (glassRight - x) / g.measureText(line).width);
+    g.font = "500 " + size + "px JetBrains Mono, monospace";
+    const parts = line.startsWith(user + "~$")
+      ? [[user, tui.prompt], ["~", tui.path], ["$", tui.prompt], [line.slice(user.length + 2), tui.text]]
+      : line.startsWith("[ OK ]")
+        ? [["[ ", tui.dim], ["OK", tui.ok], [" ]", tui.dim], [line.slice(6), tui.text]]
+        : [[line, tui.text]];
+    let at = x, left = typed.length;
+    for (const [part, color] of parts) {
+      if (left <= 0) break;
+      const piece = part.slice(0, left);
+      label(piece, at, y, size, color);
+      at += g.measureText(piece).width;
+      left -= part.length;
+    }
+  }
+  function progress(filled, x, y, shown = filled) {
+    label("[", x - 6, y + 8, 9, tui.dim);
+    for (let n = 0; n < 24; n++) rect(x + n*8, y, 7, 8, n < filled ? tui.accent : tui.faint);
+    label("]", x + 192, y + 8, 9, tui.dim);
+    label(Math.floor(shown/24*100) + "%", x + 202, y + 8, 9, tui.dim);
   }
   function theatre(name, skip, length, paint, done) {
     const dialog = document.createElement("dialog");
@@ -429,8 +618,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     g.quadraticCurveTo(-124,-81,-108,-84);
     g.clip();
     const glass = g.createRadialGradient(0,0,0,0,0,125);
-    glass.addColorStop(0,"#113333aa");
-    glass.addColorStop(1,"#08192644");
+    glass.addColorStop(0,tui.glass[0]);
+    glass.addColorStop(1,tui.glass[1]);
     rect(-130,-92,260,184,glass);
     return zoom;
   }
@@ -439,17 +628,16 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     const reversing = plate !== sky;
     const push = smooth((t-2.85)/2.44);
     const zoom = camera(width, height, ratio, push, smooth(t/3.1));
-    g.shadowColor = "#6dffbd99";
+    g.shadowColor = tui.glow;
     g.shadowBlur = 4;
     g.globalAlpha = 1 - smooth((t-1.95)/.83);
-    const lines = ["morningstar@unlimited:~$ login","[ OK ]  Owlcot / Hermes","[ OK ]  mounting local archive","[ OK ]  phosphor display ready"];
+    const lines = bootLines;
     for (let n=0;n<lines.length;n++) {
-      if (!reversing && t < 3.15) label(lines[n].slice(0,Math.max(0,Math.floor((t-.22*n)*110))),-111,-62+n*15,9,n ? "#acd9c8" : "#7bffae");
+      if (!reversing && t < 3.15) logLine(lines[n],Math.floor((t-.22*n)*110),-111,-62+n*15);
     }
     if (t > .86) {
       const count = Math.min(24, Math.floor((t-.86)*23));
-      for (let n=0;n<24;n++) rect(-111+n*8,-6,7,8,"#2b4350");
-      label(Math.floor(count/24*100)+"%",85,2,9,"#d6f675");
+      progress(0, -111, -6, count);
       g.shadowBlur = 0;
       if (t > 1.95 && (reversing || sky.naturalWidth)) {
         g.globalAlpha = smooth((t-2.26)/1.48);
@@ -467,7 +655,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
           const dx = next()*256-128, dy = next()*178-89;
           g.globalAlpha = 1 - smooth((u-.64)/.36);
           const lift = Math.sin(u*Math.PI) * (n%2 ? 13 : -13);
-          rect(bx+(dx-bx)*u,by+(dy-by)*u+lift,2,2,u<.22 ? "#d6f675" : j%2 ? "#82ffde" : "#d0efff");
+          rect(bx+(dx-bx)*u,by+(dy-by)*u+lift,2,2,u<.22 ? tui.accent : j%2 ? tui.bright : tui.spark);
         }
       }
     }
@@ -487,26 +675,22 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       if (sky.naturalWidth) s.drawImage(sky,0,0,shot.width,shot.height);
       s.drawImage(canvas,0,0);
     }
-    const lines = ["morningstar@unlimited:~$ logout","[ OK ]  saved place: " + key,"[ OK ]  unmounting local archive","[ OK ]  Owlcot / Hermes asleep"];
+    const lines = ["morningstar@unlimited:~$ logout","[ OK ] saved place: " + key,"[ OK ] unmounting /studies","[ OK ] Morningstar Unlimited locked"];
     return (t, width, height, ratio) => {
       end ??= handover?.width === width && handover.height === height ? handover.t : 5.29;
       if (t < 2) return void boot(end+(1.96-end)*t/2,width,height,ratio,shot);
       camera(width,height,ratio,0,smooth(Math.max(0,1.96-(t-2))/3.1));
       g.globalAlpha = 1;
-      g.shadowColor = "#6dffbd99";
+      g.shadowColor = tui.glow;
       g.shadowBlur = 4;
       for (let n=0;n<lines.length;n++) {
-        label(lines[n].slice(0,Math.max(0,Math.floor((t-2-.32*n)*70))),-111,-62+n*15,9,n ? "#acd9c8" : "#7bffae");
+        logLine(lines[n],Math.floor((t-2-.32*n)*70),-111,-62+n*15);
       }
-      if (t >= 2) {
-        const count = Math.max(0, 24 - Math.floor((t-2)*14));
-        for (let n=0;n<24;n++) rect(-111+n*8,-6,7,8,n < count ? "#d6f675" : "#2b4350");
-        label(Math.round(count/24*100)+"%",85,2,9,"#d6f675");
-      }
-      label("[ OK ]  phosphor display off".slice(0,Math.max(0,Math.floor((t-3.7)*70))),-111,30,9,"#acd9c8");
+      if (t >= 2) progress(Math.max(0, 24 - Math.floor((t-2)*14)), -111, -6);
+      logLine("[ OK ] returning to Owlcot",Math.floor((t-3.7)*70),-111,30);
       if (t > 2.2) {
         const eyes = t > 3.95 ? "(-,-)" : "(O,O)";
-        [" ,_,", eyes, "(   )", '-"---"-'].forEach((row,n) => label(row,66 + (n === 3 ? -5 : 0),44+n*10,9,"#ffd596"));
+        [" ,_,", eyes, "(   )", '-"---"-'].forEach((row,n) => label(row,66 + (n === 3 ? -5 : 0),44+n*10,9,n === 1 ? owlTui.accent : owlTui.text));
       }
       g.shadowBlur = 0;
       g.globalAlpha = smooth((t-.9)/1.2);
@@ -535,6 +719,12 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       g.globalAlpha = 1;
     };
   }
+  const clock = root.querySelector(".scope-bar .clock");
+  if (clock) {
+    const tick = () => { clock.textContent = new Date().toTimeString().slice(0, 8); };
+    tick();
+    setInterval(tick, 1000);
+  }
   let arrival;
   function enter() {
     if (copy.hidden) return;
@@ -551,17 +741,17 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     stamp = now.toDateString().slice(0, 10) + " " + now.toTimeString().slice(0, 8);
     root.append(terminal);
     command.placeholder = "help";
-    output.textContent = "Type ls to list the studies, or help for commands.";
+    output.textContent = "Type ls for the studies or help for commands.";
     commands.replaceChildren();
     hints.replaceChildren();
     const shortcuts = [
-      ["help", "Show the command guide."],
-      ["museum", "Walk through the rotunda."],
-      ["ls", "List study names and their short commands."],
+      ["help", "List the commands."],
+      ["museum", "Enter the museum."],
+      ["ls", "List the studies."],
       ...models.studies.map(study => [study.key, "Open " + study.title + "."]),
-      ["rotate 45", "Set the viewing angle to 45 degrees."],
-      ["math", "Read the equations for the current study."],
-      ["logout", "Return to the Owlcot login prompt."]
+      ["rotate 45", "Turn the view to 45°."],
+      ["math", "Show this study’s equations."],
+      ["logout", "Log out and return to Owlcot."]
     ];
     for (const [name, description] of shortcuts) {
       const button = document.createElement("button");
@@ -585,7 +775,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     if (field.hidden) {
       if (name === "login") return login();
       output.textContent = (name === "help" ? "" : "Locked. ") +
-        "Type login and press Enter to step through the terminal. No password needed.";
+        "Type login to begin. No password needed.";
       return;
     }
     if (name === "museum") return visit();
@@ -597,7 +787,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     } else if (name === "ls") {
       output.textContent = models.studies.map(study => study.key + "  /  " + study.title).join("\n");
     } else if (name === "help") {
-      output.textContent = "museum  Enter the rotunda\nls  List studies\nopen <name>  Try open neuron, or just neuron\nrotate <degrees>  Set the angle from −180 to 180\nmath  Open equations and method\nlogout  Return to the terminal";
+      output.textContent = "museum  enter the museum\nls  list the studies\nopen <name>  open a study, e.g. open neuron\nrotate <degrees>  set the angle, −180 to 180\nmath  show the equations\nlogout  return to Owlcot";
     } else if (name === "logout") {
       exit();
     } else if (name === "math") {
@@ -611,7 +801,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       output.textContent = "Viewing angle " + angle.value + "°";
       canvas.scrollIntoView({ block: "center" });
     } else {
-      output.textContent = "Unknown command or argument. Type help for usage.";
+      output.textContent = "Unknown command. Type help for commands.";
     }
   }
   commands.onclick = event => {

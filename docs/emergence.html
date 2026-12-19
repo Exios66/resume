@@ -92,7 +92,7 @@ ul.task-list li input[type="checkbox"] {
 
 
 <link rel="stylesheet" href="styles.css?v=08544b594e">
-<link rel="stylesheet" href="assets/emergence/scope.css?v=d7be2443cd">
+<link rel="stylesheet" href="assets/emergence/scope.css?v=7903bb705a">
 <meta property="og:title" content="Owlcot Terminal — Jack J. Burleson">
 <meta property="og:description" content="Log in to Jack J. Burleson’s interactive terminal, a tribute to Hermes and the Owlcot journal.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og-image.png">
@@ -132,26 +132,54 @@ ul.task-list li input[type="checkbox"] {
 <main id="main"><header id="title-block-header" class="quarto-title-block"></header>
 <div class="page home observatory">
 <div class="scope">
-  <div class="scope-bar"><span class="host">morningstar@unlimited</span><span>~/</span><a href="index.html">Exit ↗</a></div>
+  <div class="scope-bar"><span class="host"><i class="dot" aria-hidden="true"></i>guest@owlcot</span><span class="pwd">pwd: <b>~</b></span><span class="meta theme">theme: <b>amber</b></span><span class="meta crt">crt: <b>on</b></span><time class="clock" aria-hidden="true"></time><a href="index.html">Exit ↗</a></div>
   <div class="scope-screen">
     <canvas aria-hidden="true"></canvas>
     <div class="scope-copy">
-      <div class="boot"><span class="owl" aria-hidden="true">  ,_,<br> (O,O)<br> (   )<br>-"---"-</span><div><span>[ OK ]</span> <a href="https://exios66.github.io/owlcot/">Owlcot</a> · Hermes<br><span>[ OK ]</span> Terminal ready</div></div>
+      <div class="title-card owl-card" aria-hidden="true"><span class="owl">         ,_,
+        (<i>O</i>,<i>O</i>)
+        (   )
+       -"---"-</span>
+<span class="banner">███ █   █ █   ███ ███ ███
+█ █ █   █ █   █   █ █  █
+█ █ █ █ █ █   █   █ █  █
+█ █ █ █ █ █   █   █ █  █
+███ █▀ ▀█ ███ ███ ███  █</span></div>
+      <div class="title-card star-card" aria-hidden="true"><span class="star">                       .
+                    \  :  /
+                 --  ( <i>*</i> )  --
+                    /  :  \
+                       '</span>
+<span class="banner">█   █ ███ ███ █  █ ███ █  █ ████ ███ ███ ███ ███
+██ ██ █ █ █ █ ██ █  █  ██ █ █    █    █  █ █ █ █
+█ █ █ █ █ ██▀ █ ██  █  █ ██ █ ██ ███  █  ███ ██▀
+█   █ █ █ █ █ █  █  █  █  █ █  █   █  █  █ █ █ █
+█   █ ███ █ █ █  █ ███ █  █ ████ ███  █  █ █ █ █</span>
+<span class="unlimited">             · U N L I M I T E D ·</span></div>
       <h1>Owlcot</h1>
+      <p class="tagline">a tribute to Hermes Chan’s journal</p>
+      <div class="boot">
+        <div class="bar" aria-hidden="true">[<b>██████████████████████████████</b>] 100%</div>
+        <div><span>[ <b>OK</b> ]</span> <a href="https://exios66.github.io/owlcot/">Owlcot</a> · Hermes <span class="dim">— dark forest edition</span></div>
+        <div><span>[ <b>OK</b> ]</span> mounting <span class="path">/studies</span> <span class="dim">(3 systems)</span></div>
+        <div><span>[ <b>OK</b> ]</span> loading phosphor drivers <span class="dim">[amber]</span></div>
+        <div><span>[ <b class="warn">WARN</b> ]</span> session locked</div>
+      </div>
       <div class="console" hidden="">
+      <div class="motd"><p><b>owlcot</b> <span class="dim">—</span> the way into <span translate="no">Jack J. Burleson</span>’s studies.</p><p>type <kbd translate="no">login</kbd> to begin · <kbd translate="no">help</kbd> for commands</p></div>
       <form>
-        <label for="command">morningstar@unlimited<span>:~$</span></label>
+        <label for="command">guest@owlcot:<span>~</span>$</label>
         <input id="command" placeholder="login" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" aria-label="Terminal command">
         <button aria-label="Run command">↵</button>
       </form>
-      <output role="status">Type help for a hint.</output>
+      <output role="status"></output>
       <div class="commands">
         <button type="button" class="login" data-run="login" aria-describedby="tip-login">Log in →</button>
         <button type="button" data-run="help" aria-describedby="tip-help">help</button>
       </div>
       <div class="hints">
-        <span id="tip-login" role="tooltip">Start a local session. No password needed.</span>
-        <span id="tip-help" role="tooltip">Show available commands.</span>
+        <span id="tip-login" role="tooltip">Start a session. No password needed.</span>
+        <span id="tip-help" role="tooltip">List the commands.</span>
       </div>
       </div>
       <noscript>Enable JavaScript to start the terminal.</noscript>
@@ -208,7 +236,7 @@ ul.task-list li input[type="checkbox"] {
     </div>
   </div>
 </dialog>
-<script defer="" src="assets/emergence/scope.js?v=1a67852365"></script>
+<script defer="" src="assets/emergence/scope.js?v=f61891e975"></script>
 <template id="studies">
 <section class="emergence" aria-labelledby="emergence-heading">
   <h2 id="emergence-heading">Studies in Emergence</h2>

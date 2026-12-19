@@ -2363,7 +2363,7 @@ def test_emergence_gateway(site, width):
         expect(page.locator(".emergence")).to_have_count(0)
         page.get_by_role("link", name="Open the Owlcot terminal").click()
         expect(page.locator(".emergence")).to_have_count(0)
-        expect(page.locator(".scope form label")).to_have_text("morningstar@unlimited:~$")
+        expect(page.locator(".scope form label")).to_have_text("guest@owlcot:~$")
         command = page.locator("#command")
         page.locator('[data-run="help"]').focus()
         expect(page.locator("#tip-help")).to_be_visible()
@@ -2377,6 +2377,9 @@ def test_emergence_gateway(site, width):
         command.fill("login")
         command.press("Enter")
         expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        # Even without motion, logging in unlocks Morningstar Unlimited; logging out locks it again.
+        expect(page.locator(".scope")).to_have_attribute("data-tui", "morningstar")
+        expect(page.locator(".scope form label")).to_have_text("morningstar@unlimited:~$")
         # Reduced motion has no arrival: the title and controls are there at once.
         expect(page.locator(".scope")).not_to_have_class(re.compile(r"\barriving\b"))
         assert page.locator(".field-nav strong").evaluate("e => getComputedStyle(e).opacity") == "1"
@@ -2403,6 +2406,8 @@ def test_emergence_gateway(site, width):
         expect(page.locator(".login")).to_be_focused()
         expect(page.locator(".scope output")).to_contain_text("Connection to unlimited closed.")
         expect(page.locator(".scope output")).to_contain_text("Last login:")
+        assert page.locator(".scope").get_attribute("data-tui") is None
+        expect(page.locator(".scope form label")).to_have_text("guest@owlcot:~$")
         expect(page.locator(".field-controls")).to_be_hidden()
         expect(page.locator(".emergence")).to_be_hidden()
         expect(page.locator(".scope-copy .console")).to_be_visible()
@@ -2447,7 +2452,7 @@ def test_terminal_logout_boots_down_to_the_owlcot_prompt(site, width):
         expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
         page.get_by_role("button", name="Next system").click()
         page.get_by_role("button", name="Log out").click()
-        shutdown = page.get_by_role("dialog", name="Shutting down Owlcot")
+        shutdown = page.get_by_role("dialog", name="Shutting down Morningstar Unlimited")
         expect(shutdown).to_be_visible()
         expect(shutdown.get_by_role("button", name="Skip")).to_be_visible()
         expect(page.locator(".field-controls")).to_be_visible()
@@ -2464,7 +2469,7 @@ def test_terminal_logout_boots_down_to_the_owlcot_prompt(site, width):
         expect(page.locator(".field-nav strong")).to_have_text("A fold in time")
         assert "sky-" in page.locator(".scope canvas").evaluate("c => c.style.backgroundImage")
         page.get_by_role("button", name="Log out").click()
-        page.get_by_role("dialog", name="Shutting down Owlcot").get_by_role("button", name="Skip").click()
+        page.get_by_role("dialog", name="Shutting down Morningstar Unlimited").get_by_role("button", name="Skip").click()
         expect(page.locator(".scope output")).to_contain_text("Connection to unlimited closed.")
         assert errors == []
     finally:
@@ -2484,7 +2489,7 @@ def test_owlcot_arrival_hands_over_without_a_pause(site, width, height):
         command = page.locator("#command")
         command.fill("login")
         command.press("Enter")
-        expect(page.get_by_role("dialog", name="Starting Owlcot")).to_be_visible()
+        expect(page.get_by_role("dialog", name="Starting Morningstar Unlimited")).to_be_visible()
         opened = page.evaluate("performance.now()")
         page.wait_for_function("!document.querySelector('.departure')", polling="raf", timeout=9000)
         lasted = page.evaluate("performance.now()") - opened
@@ -2766,8 +2771,10 @@ def test_museum_rooms_and_living_collections(site):
         dialog = page.locator(".rotunda")
         expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
         dialog.locator(".plan").click()
+        # A pool tap is ignored while the rooms load (the buttons are disabled then too), so wait for them.
+        expect(dialog.locator(".walk")).to_be_enabled(timeout=20000)
         dialog.locator("canvas").click(position={"x": 187, "y": 344})
-        expect(dialog).to_have_attribute("data-space", "6")
+        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
         page.evaluate("""() => {
           const gl=document.querySelector('.walk-view').getContext('webgl2');
           const program=gl.getParameter(gl.CURRENT_PROGRAM);
@@ -2776,8 +2783,12 @@ def test_museum_rooms_and_living_collections(site):
         assert page.evaluate("uniform('hall')") == 6
         assert page.evaluate("uniform('clockTime')") == 0
         paused = dialog.locator(".walk-view").screenshot()
+        # The controls fade after 6 s still (by design); moving the pointer brings them back,
+        # as it would for a visitor, so a slow run cannot click into the faded bar.
+        dialog.locator(".walk-view").hover(position={"x": 40, "y": 40})
         page.get_by_role("button", name="Play aquarium").click()
         page.wait_for_function("uniform('clockTime') > .2")
+        dialog.locator(".walk-view").hover(position={"x": 60, "y": 60})
         page.get_by_role("button", name="Pause aquarium").click()
         assert dialog.locator(".walk-view").screenshot() != paused
         stopped = page.evaluate("uniform('clockTime')")
@@ -3130,6 +3141,327 @@ def test_walk_reopen_and_second_pointer(site):
     finally:
         page.close()
 
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_owlcot_terminal_uses_the_owlcot_tui_design(site, width):
+    """The entry terminal wears Owlcot's own TUI: amber glowing OWLCOT banner under the owl, green OK
+    tags, an amber motd rule, a live clock on wide screens, and the heading stays in the terminal."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 812}, reduced_motion="reduce")
+    try:
+        page.goto(base + "emergence.html")
+        assert page.locator("#title-block-header h1").count() == 0
+        expect(page.locator(".scope-copy h1")).to_have_text("Owlcot")
+        banner = page.locator(".owl-card .banner")
+        expect(banner).to_be_visible()
+        style = banner.evaluate("e => { const c = getComputedStyle(e); return [c.color, c.textShadow, c.fontFamily]; }")
+        # The glow is the accent mixed toward transparent, which Chromium reports as color(srgb …).
+        assert style[0] == "rgb(255, 184, 108)" and "16px" in style[1] and "JetBrains" in style[2], style
+        card, copy = page.locator(".owl-card").bounding_box(), page.locator(".scope-copy").bounding_box()
+        assert card["x"] + card["width"] <= copy["x"] + copy["width"] + 1, (card, copy)
+        assert page.locator(".boot > div:nth-child(2) b").evaluate("e => getComputedStyle(e).color") == "rgb(74, 222, 128)"
+        assert page.locator(".motd").evaluate("e => getComputedStyle(e).borderLeftColor") == "rgb(255, 184, 108)"
+        assert page.locator("label[for=command]").evaluate("e => getComputedStyle(e).color") == "rgb(74, 222, 128)"
+        if width == 1280:
+            expect(page.locator(".scope-bar .clock")).to_have_text(re.compile(r"^\d\d:\d\d:\d\d$"))
+            bar = page.locator(".scope-bar").bounding_box()
+            exit_link = page.locator(".scope-bar a").bounding_box()
+            assert exit_link["x"] + exit_link["width"] > bar["x"] + bar["width"] - 40, "Exit sits at the right end"
+        assert page.locator(".scope-bar a").bounding_box()["height"] >= 44
+        # The status bar is visible text: at least the 13 px monospace floor on a phone (.10x/metrics.md).
+        if width < 800:
+            assert page.locator(".scope-bar .host").evaluate("e => parseFloat(getComputedStyle(e).fontSize)") >= 13
+        # The canvas forest is Owlcot's green-black treeline with amber fireflies.
+        page.wait_for_timeout(300)
+        forest = page.locator(".scope-screen > canvas").evaluate("""c => {
+          const d = c.getContext('2d').getImageData(0, Math.round(c.height*.6), c.width, Math.round(c.height*.4)).data;
+          let green = 0, blue = 0, amber = 0;
+          for (let i = 0; i < d.length; i += 4) {
+            const [r, g, b, a] = [d[i], d[i+1], d[i+2], d[i+3]];
+            if (a > 200 && r + g + b > 30 && r + g + b < 200) g > b && g > r ? green++ : b > g && blue++;
+            if (a > 60 && r > 150 && r > g && g > b + 30) amber++;
+          }
+          return { green, blue, amber };
+        }""")
+        assert forest["green"] > 10 * max(1, forest["blue"]) and forest["amber"] > 0, forest
+        page.emulate_media(forced_colors="active")
+        expect(page.locator(".scope-bar .crt")).to_be_hidden()
+    finally:
+        page.close()
+
+
+def test_morningstar_boot_continues_the_unlocked_lines_and_colours(site):
+    """After the unlock the CRT types the page's own Morningstar boot lines in the same palette: a violet
+    prompt with a gold path, gold OK tags and pale text, every line inside the glass."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800})
+    page.add_init_script("""(() => {
+      window.drawn = [];
+      const fillText = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) {
+        if (this.canvas.closest && this.canvas.closest('.departure'))
+          window.drawn.push([String(text), this.fillStyle, rest[0] + this.measureText(String(text)).width]);
+        return fillText.call(this, text, ...rest);
+      };
+    })()""")
+    read = """els => els.map(e => e.textContent.replace(/\\s+/g, ' ').trim())"""
+    try:
+        page.goto(base + "emergence.html")
+        locked = page.locator(".scope .boot > div:not(.bar)").evaluate_all(read)
+        assert locked[0] == "[ OK ] Owlcot · Hermes — dark forest edition", locked
+        page.locator(".login").click()
+        expect(page.locator(".scope")).to_have_attribute("data-tui", "morningstar")
+        lines = page.locator(".scope .boot > div:not(.bar)").evaluate_all(read)
+        ok = [line[6:] for line in lines if line.startswith("[ OK ]")]
+        assert ok and ok[0] == " Morningstar Unlimited — museum of emergence", lines
+        expect(page.get_by_role("dialog", name="Starting Morningstar Unlimited")).to_be_visible(timeout=8000)
+        page.wait_for_function("last => drawn.some(([t]) => t === last)", arg=ok[-1], timeout=8000)
+        drawn = page.evaluate("drawn")
+        full = {text for text, _, _ in drawn}
+        colour = {text: fill for text, fill, _ in drawn}
+        # Every boot line ends inside the glass, which curves in at x ≈ 126 in the monitor's units.
+        right = max(end for _, _, end in drawn)
+        assert right <= 120, right
+        for rest in ok:
+            assert rest in full and colour[rest] == "#eee8f8", (rest, sorted(full)[:40])
+        assert colour.get("OK") == "#fcd34d"
+        assert colour.get("~") == "#fde68a" and colour.get("morningstar@unlimited:") == "#c4b5fd"
+        assert colour.get(" enter museum") == "#eee8f8"
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_login_unlocks_morningstar_unlimited_before_the_boot(site, width):
+    """Owlcot guards the session: logging in unlocks Morningstar Unlimited on the page (title card, palette,
+    host, boot log, horizon) before the monitor boots, and logging out locks it back to Owlcot."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 812})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    sample = """c => {
+      const d = c.getContext('2d').getImageData(0, Math.round(c.height*.6), c.width, Math.round(c.height*.4)).data;
+      let green = 0, violet = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const [r, g, b, a] = [d[i], d[i+1], d[i+2], d[i+3]];
+        if (a < 200 || r + g + b < 30 || r + g + b > 260) continue;
+        if (g > r && g > b) green++;
+        else if (b > g && r > g) violet++;
+      }
+      return { green, violet };
+    }"""
+    try:
+        page.goto(base + "emergence.html")
+        expect(page.locator(".scope-bar .host")).to_have_text("guest@owlcot")
+        expect(page.locator(".owl-card")).to_be_visible()
+        expect(page.locator(".star-card")).to_be_hidden()
+        page.locator(".login").click()
+        scope = page.locator(".scope")
+        expect(scope).to_have_attribute("data-tui", "morningstar")
+        # The unlock comes first: the monitor has not taken over yet.
+        assert page.locator(".departure").count() == 0
+        expect(page.locator(".scope output")).to_contain_text("unlocking Morningstar Unlimited")
+        expect(page.locator(".star-card")).to_be_visible()
+        expect(page.locator(".owl-card")).to_be_hidden()
+        expect(page.locator(".scope-copy h1")).to_have_text("Morningstar Unlimited")
+        expect(page.locator(".scope-bar .host")).to_have_text("morningstar@unlimited")
+        expect(page.locator(".scope-bar .theme b")).to_have_text("dawn")
+        expect(page.locator(".scope form label")).to_have_text("morningstar@unlimited:~$")
+        expect(page.locator(".scope .commands button")).to_have_count(0)
+        # Colours fade across to dawn over 0.7 s; wait for where they settle.
+        page.wait_for_function("""() => getComputedStyle(document.querySelector('.boot > div:nth-child(2) b')).color === 'rgb(252, 211, 77)'
+          && getComputedStyle(document.querySelector('.motd')).borderLeftColor === 'rgb(249, 168, 212)'""", timeout=3000)
+        assert page.locator(".departure").count() == 0, "the palette settles before the monitor takes over"
+        card, copy = page.locator(".star-card").bounding_box(), page.locator(".scope-copy").bounding_box()
+        assert card["x"] + card["width"] <= copy["x"] + copy["width"] + 1, (card, copy)
+        page.wait_for_timeout(250)
+        dawn = page.locator(".scope-screen > canvas").evaluate(sample)
+        assert dawn["violet"] > 10 * max(1, dawn["green"]), dawn
+        # Then the Morningstar boot plays on the monitor and lands in the sky.
+        page.get_by_role("button", name="Skip intro").click()
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        page.get_by_role("button", name="Log out").click()
+        page.get_by_role("dialog", name="Shutting down Morningstar Unlimited").get_by_role("button", name="Skip").click()
+        expect(page.locator(".login")).to_be_focused()
+        assert scope.get_attribute("data-tui") is None
+        expect(page.locator(".owl-card")).to_be_visible()
+        expect(page.locator(".scope-copy h1")).to_have_text("Owlcot")
+        expect(page.locator(".scope-bar .host")).to_have_text("guest@owlcot")
+        expect(page.locator(".scope form label")).to_have_text("guest@owlcot:~$")
+        page.wait_for_timeout(250)
+        forest = page.locator(".scope-screen > canvas").evaluate(sample)
+        assert forest["green"] > 10 * max(1, forest["violet"]), forest
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_morningstar_unlock_holds_a_dawn_beat_before_the_boot(site, width):
+    """After the unlock the page holds a short animated beat: the morning star rises out of the pines,
+    a light runs across the banner and an alignment meter fills before the monitor boots."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 812})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    # The brightest pixel in the right half of the sky is the star; its row falls as it rises.
+    star = """c => {
+      const x0 = Math.round(c.width*.5), d = c.getContext('2d').getImageData(x0, 0, c.width - x0, c.height).data;
+      let best = -1, row = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const v = d[i] + d[i+1] + d[i+2];
+        if (d[i+3] > 200 && v > best) { best = v; row = Math.floor(i / 4 / (c.width - x0)); }
+      }
+      return row;
+    }"""
+    try:
+        page.goto(base + "emergence.html")
+        sync = page.locator(".dawn-sync")
+        expect(sync).to_be_hidden()
+        page.locator(".login").click()
+        expect(sync).to_be_visible()
+        unlocked = time.monotonic()
+        expect(sync).to_contain_text("aligning to the morning star")
+        assert page.locator(".star-card .banner").evaluate(
+            "b => b.getAnimations().some(a => a.animationName === 'banner-shine')")
+        canvas = page.locator(".scope-screen > canvas")
+        page.wait_for_function("parseInt(document.querySelector('.dawn-sync .pct').textContent) >= 10")
+        low, first = canvas.evaluate(star), int(sync.locator(".pct").text_content().rstrip("%"))
+        page.wait_for_function("parseInt(document.querySelector('.dawn-sync .pct').textContent) >= 90")
+        high, later = canvas.evaluate(star), int(sync.locator(".pct").text_content().rstrip("%"))
+        assert later > first and high < low, (first, later, low, high)
+        assert page.locator(".departure").count() == 0, "the monitor waits for the beat"
+        sync_box, copy = sync.bounding_box(), page.locator(".scope-copy").bounding_box()
+        assert sync_box["x"] + sync_box["width"] <= copy["x"] + copy["width"] + 1, (sync_box, copy)
+        expect(sync.locator(".venus")).to_have_text("risen", timeout=3000)
+        page.wait_for_selector(".departure", timeout=5000)
+        assert time.monotonic() - unlocked >= 2, "the beat is held, not flashed"
+        expect(sync).to_be_hidden()
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_living_rooms_keep_the_view_open(site, width):
+    """In the aquarium and the garden the overlay stays light: no repeated museum title, a compact
+    placard, translucent buttons and a short shade, and both rooms fade the controls when still."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 812}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        if width > 1020:
+            expect(dialog.locator(".museum-name")).to_be_visible()
+        expect(dialog.locator(".aquarium")).to_be_enabled(timeout=20000)
+        for room, space in ((".aquarium", "6"), (".garden", "7")):
+            dialog.locator(room).click()
+            expect(dialog).to_have_attribute("data-space", space, timeout=20000)
+            page.mouse.move(width / 2, 400)
+            look = dialog.evaluate("""d => {
+              const box = s => d.querySelector(s).getBoundingClientRect(), css = s => getComputedStyle(d.querySelector(s));
+              const alpha = c => { const m = c.match(/rgba?\\(([^)]+)\\)/g) || []; return Math.max(0, ...m.map(x => { const v = x.slice(x.indexOf('(')+1, -1).split(','); return v.length > 3 ? +v[3] : 1; })); };
+              return { name: css('.museum-name').visibility, title: parseFloat(css('.placard strong').fontSize),
+                share: (box('.gallery-top').height + box('.gallery-base').height) / innerHeight,
+                shade: alpha(css('.gallery-base').backgroundImage), button: alpha(css('.gallery-nav [data-walk="up"]').backgroundColor) };
+            }""")
+            assert look["name"] == "hidden", look
+            assert dialog.locator(".collection").evaluate("e => parseFloat(getComputedStyle(e).fontSize)") >= 13
+            assert look["title"] <= 32, look
+            assert look["share"] <= (.43 if width < 600 else .34), look
+            assert look["shade"] <= .8 and look["button"] <= .6, look
+            page.wait_for_function("document.querySelector('.rotunda').classList.contains('observing')", timeout=9000)
+            page.mouse.move(width / 2 + 10, 420)
+            expect(dialog).not_to_have_class(re.compile(r"\bobserving\b"))
+    finally:
+        page.close()
+
+
+def test_terminal_captions_stay_short(site):
+    """The terminal's captions are short, plain and exact: tagline, motd, boot log, tips, replies,
+    the unlock lines and the dawn motd, with no reply line running past 48 characters."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812})
+    lines = "e => e.textContent.split('\\n').map(l => l.trim().length)"
+    try:
+        page.goto(base + "emergence.html")
+        expect(page.locator(".tagline")).to_have_text("a tribute to Hermes Chan’s journal")
+        expect(page.locator(".motd")).to_have_text(
+            "owlcot — the way into Jack J. Burleson’s studies.type login to begin · help for commands")
+        expect(page.locator(".scope .boot > div").last).to_have_text("[ WARN ] session locked")
+        expect(page.locator("#tip-login")).to_have_text("Start a session. No password needed.")
+        expect(page.locator("#tip-help")).to_have_text("List the commands.")
+        output, command = page.locator(".scope output"), page.locator("#command")
+        for name, reply in [("help", "Type login to begin. No password needed."),
+                            ("lorenz", "Locked. Type login to begin. No password needed.")]:
+            command.fill(name)
+            command.press("Enter")
+            expect(output).to_have_text(reply)
+        command.fill("login")
+        command.press("Enter")
+        expect(output).to_have_text("[ OK ] welcome back, morningstar\n[ OK ] unlocking Morningstar Unlimited…")
+        expect(page.locator(".tagline")).to_have_text("dawn edition · studies in emergence")
+        expect(page.locator(".motd")).to_have_text("morningstar unlimited — unlocked.booting the museum…")
+        page.get_by_role("button", name="Skip intro").click()
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        for name, reply in [("help", "museum  enter the museum\nls  list the studies\nopen <name>  open a study, e.g. open neuron\n"
+                                     "rotate <degrees>  set the angle, −180 to 180\nmath  show the equations\nlogout  return to Owlcot"),
+                            ("xyzzy", "Unknown command. Type help for commands.")]:
+            command.fill(name)
+            command.press("Enter")
+            expect(output).to_have_text(reply)
+            assert max(output.evaluate(lines)) <= 48, output.text_content()
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("turned_on", ["reduced-motion", "forced-colours"])
+def test_dawn_beat_settles_when_motion_preferences_change(site, turned_on):
+    """Turning on reduced motion or forced colours during the dawn beat stops it at once: the star
+    stops moving, the meter goes and the session opens without the monitor."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="no-preference")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.wait_for_function("parseInt(document.querySelector('.dawn-sync .pct')?.textContent) >= 4")
+        page.emulate_media(reduced_motion="reduce" if turned_on == "reduced-motion" else "no-preference",
+                           forced_colors="active" if turned_on == "forced-colours" else "none")
+        expect(page.locator(".dawn-sync")).to_be_hidden(timeout=1000)
+        canvas = page.locator(".scope-screen > canvas")
+        still = canvas.evaluate("c => c.toDataURL()")
+        page.wait_for_timeout(300)
+        assert canvas.evaluate("c => c.toDataURL()") == still, "the star stops rising"
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        assert page.locator(".departure").count() == 0
+    finally:
+        page.close()
+
+
+def test_failed_room_image_cannot_unlock_after_logout(site):
+    """If the workstation image fails, login opens the session at once; logging out straight away must
+    leave Owlcot locked even after the retired unlock's delay would have ended."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.route("**/workstation-*.webp", lambda route: route.abort())
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.get_by_role("button", name="Log out").click()
+        expect(page.locator(".scope-bar .host")).to_have_text("guest@owlcot")
+        page.wait_for_timeout(3500)
+        scope = page.locator(".scope")
+        assert scope.get_attribute("data-tui") is None
+        expect(scope).not_to_have_class(re.compile(r"\bunlocking\b"))
+        expect(page.locator(".scope-bar .host")).to_have_text("guest@owlcot")
+        expect(page.locator(".scope form label")).to_have_text("guest@owlcot:~$")
+        expect(page.locator(".owl-card")).to_be_visible()
+        expect(page.locator(".dawn-sync")).to_be_hidden()
+        assert not errors, errors
+    finally:
+        page.close()
 
 def _open_museum(page, base):
     page.goto(base + "emergence.html")

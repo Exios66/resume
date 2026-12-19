@@ -19,9 +19,11 @@ Neuron Atlas 1.0.0, #210 this wiki, #205 professional project titles.
 ## Staging
 
 `staging/studies-in-emergence` (#206, targets `main`) holds every other open line of work:
-the Owlcot terminal and Museum of Emergence (#207, #211–#215), the side-by-side preview (#208)
-and the owner job-search hill-climb (#177). The museum review fixes (#216) are proposed for staging
-and join it when #216 merges. The public site
+the Owlcot terminal and Museum of Emergence (#207, #211–#215), the side-by-side preview (#208),
+the owner job-search hill-climb (#177) and the museum review fixes (#216, merged into staging). The Owlcot terminal
+entry point is being restyled in the real Owlcot TUI design, and logging in now unlocks the Morningstar
+Unlimited TUI (dawn palette, a held dawn beat with the star rising, its own boot and shutdown) before the
+museum; the aquarium and garden keep a light overlay that fades when still (#217, targets staging). The public site
 has no museum entrance until #206 merges: on staging it is Home → Explore → **Open the Owlcot
 terminal** → log in → **Museum** (or type `museum`).
 
@@ -41,6 +43,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 | PR | What | State |
 | --- | --- | --- |
 | #206 | Staging: Studies in Emergence, the Owlcot terminal and museum, preview tool, #177's hill-climb | targets `main`; owner inspects before production |
+| #217 | Owlcot TUI entry point; login unlocks the Morningstar Unlimited TUI and its themed boot | targets staging |
 
 #206 is not authorized to merge without the owner's word. Merge order and method: [Workflow](workflow.md).
 
