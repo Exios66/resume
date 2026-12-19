@@ -317,3 +317,24 @@ html:has(.rotunda[open]) { overflow: hidden; }
   .rotunda .quality { min-width: 62px; padding: 0 3px; }
   .rotunda .gallery-top button { padding-inline: 7px; }
 }
+
+.rotunda .compass {
+  position: absolute; left: 4%; top: 82px; padding: 3px; width: 122px; height: 122px;
+  border-radius: 50%; border: 1px solid #e6c37e; box-shadow: 0 3px 18px #0007;
+  background: #0a1a2c; overflow: hidden;
+}
+.rotunda .compass canvas { display: block; border-radius: 50%; cursor: zoom-in; }
+.rotunda .compass[aria-expanded="true"] {
+  width: min(320px,83vw,58vh); height: min(320px,83vw,58vh);
+  left: 50%; top: 46%; transform: translate(-50%,-50%); border-radius: 14px;
+}
+.rotunda .compass[aria-expanded="true"] canvas { border-radius: 12px; cursor: zoom-out; }
+.rotunda:not(.walking) .compass, .rotunda.observing .compass:not(:focus-visible) { display: none; }
+.rotunda .field-art { width: 142px; height: 68px; float: left; margin: 0 14px 4px 0;
+  border: 1px solid #e2bd78; border-radius: 6px; background: linear-gradient(#116780,#051931); }
+@media (max-width: 760px), (max-height: 550px) {
+  .rotunda .compass { left: 12px; top: 76px; width: 76px; height: 76px; }
+  .rotunda .field-art:not([hidden]) { width: 92px; height: 44px; float: none; margin: 0 auto 3px; display: block; }
+}
+@media (max-width: 500px) { .rotunda .compass { top: 118px; } }
+@media (max-height: 510px) { .rotunda .field-art:not([hidden]) { display: none; } }

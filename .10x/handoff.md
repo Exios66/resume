@@ -1,6 +1,6 @@
 # Handoff
 
-Museum staging follows #211–#213. [Plan and evidence](specs/emergence/museum.md) cover the terminal, free walk, garden, aquarium, water shading, exhibit clearances and reverse warp. The release numbers from #209 are on main and included here. Physical-device testing and a production release of the museum remain open.
+Museum staging follows #211–#214. The living collections update adds connected cherry garden walks, a local map and animated field portraits. [Plan and evidence](specs/emergence/museum.md) cover the terminal, free walk, garden, aquarium, water shading, exhibit clearances and reverse warp. The release numbers from #209 are on main and included here. Physical-device testing and a production release of the museum remain open.
 
 ## Recent shipping audit (17 December 2026, follow-up branch)
 

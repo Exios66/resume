@@ -89,10 +89,10 @@ function whaleShark() {
   const rows = stations([[-2.66,.012,.03,.03],[-2.6,.055,.085,.02],[-2.45,.085,.12,.015],
     [-2.2,.12,.16,.01],[-1.9,.17,.21,0],[-1.5,.24,.28,0],[-1,.33,.36,0],[-.4,.43,.44,0],
     [.2,.5,.49,-.005],[.8,.535,.5,-.015],[1.3,.545,.45,-.03],[1.7,.53,.37,-.05],
-    [1.95,.5,.29,-.07],[2.1,.45,.2,-.085],[2.18,.36,.13,-.095],[2.22,.22,.07,-.1],[2.235,.02,.02,-.1]], 46);
+    [1.95,.5,.29,-.07],[2.1,.45,.2,-.085],[2.18,.36,.13,-.095],[2.22,.22,.07,-.1],[2.235,.02,.02,-.1]], 62);
   // A broad, flat head, a flatter belly, three longitudinal ridges and the
   // lateral keels on the tail stock are all modelled, not painted.
-  b.loft(spine(rows), 40, 16, (a,i) => {
+  b.loft(spine(rows), 52, 16, (a,i) => {
     const x = rows[i][0], c = cos(a), s = sin(a);
     const e = 2+.5*Math.min(1,Math.max(0,(x-.6)/1.4));
     let u = Math.sign(c)*abs(c)**(2/e), v = Math.sign(s)*abs(s)**(2/e);
@@ -109,7 +109,10 @@ function whaleShark() {
       [[.04,s*.42,-.27],[-.36,s*.78,-.4],[-.8,s*1.38,-.62]], .075, 16, 12, 10);
     b.fin([[-1,s*.17,-.26],[-1.24,s*.27,-.34],[-1.52,s*.35,-.44]],
       [[-1.32,s*.12,-.22],[-1.42,s*.22,-.3],[-1.52,s*.35,-.44]], .03, 16, 6, 8);
-    b.ellipsoid([1.9,s*.47,-.03],[.055,.032,.045],18,6,10);
+    // Raised orbital rim and nostril at the corner of the upper lip.
+    b.ellipsoid([1.9,s*.465,-.03],[.086,.045,.067],16);
+    b.ellipsoid([2.118,s*.414,-.065],[.044,.019,.019],18,5,8);
+    b.ellipsoid([1.9,s*.499,-.03],[.055,.032,.045],18,6,10);
   }
   b.fin([[-.04,0,.44],[-.44,0,.86],[-.98,0,.99]],[[-.86,0,.35],[-.82,0,.56],[-.98,0,.99]], .065, 16, 11, 10);
   b.fin([[-1.5,0,.2],[-1.68,0,.38],[-1.93,0,.45]],[[-1.83,0,.15],[-1.84,0,.26],[-1.93,0,.45]], .032, 16, 6, 8);
@@ -141,6 +144,8 @@ function manta() {
     return [c, s*(.26+.74*Math.exp(-c*c*14))*(s<0?.72:1)];
   });
   for (const s of [-1,1]) {
+    b.ellipsoid([.497,s*.398,.016],[.079,.052,.049],17);
+    b.ellipsoid([.522,s*.431,.021],[.037,.025,.028],18);
     const lobe = [];
     for (let i=0;i<=8;i++) {
       const t = i/8;
@@ -148,6 +153,7 @@ function manta() {
     }
     b.loft(lobe, 8, 17);
   }
+  b.fin([[-.47,0,.09],[-.61,0,.27],[-.76,0,.26]],[[-.78,0,.025],[-.72,0,.12],[-.76,0,.26]],.028,17);
   const tail = [];
   for (let i=0;i<=8;i++) {
     const t = i/8;
@@ -166,13 +172,16 @@ function turtle() {
     return [c*(1+.04*cos(9*a)), s>0 ? s**.8 : s*.3];
   });
   const head = stations([[.44,.09,.07,-.01],[.6,.11,.095,0],[.74,.1,.09,0],[.86,.075,.065,-.01],[.93,.02,.02,-.03]], 10);
-  b.loft(spine(head), 14, 23);
+  b.loft(spine(head), 22, 23);
+  b.ellipsoid([.897,0,-.027],[.053,.052,.044],23);
+  b.ellipsoid([-.62,0,-.028],[.1,.038,.033],23);
   for (const s of [-1,1]) {
     b.fin([[.42,s*.3,-.02],[.42,s*.76,-.02],[-.06,s*1.06,-.06]],
       [[.22,s*.33,-.04],[.06,s*.6,-.05],[-.06,s*1.06,-.06]], .045, 23, 9, 8);
     b.fin([[-.44,s*.24,-.03],[-.52,s*.36,-.04],[-.8,s*.43,-.05]],
       [[-.6,s*.18,-.03],[-.68,s*.27,-.04],[-.8,s*.43,-.05]], .03, 23, 6, 8);
-    b.ellipsoid([.84,s*.07,.03],[.022,.012,.017],18,4,8);
+    b.ellipsoid([.806,s*.077,.032],[.042,.024,.033],23);
+    b.ellipsoid([.82,s*.095,.033],[.022,.012,.017],18,4,8);
   }
   return b.mesh();
 }
@@ -191,11 +200,20 @@ function fish(kind) {
   const rows = stations(tables[kind], 11);
   b.loft(spine(rows), 9, {sardine:19, fusilier:20, remora:21}[kind]);
   const m = {sardine:19, fusilier:20, remora:21}[kind];
+  // Paired swept pectorals. The smaller schooling species retain a low
+  // vertex budget since a single instanced draw can contain 140 fish.
+  for (const s of [-1,1]) {
+    b.fin([[.24,s*.054,0],[.13,s*.12,-.018],[-.012,s*.14,-.065]],
+      [[.18,s*.054,-.024],[.065,s*.094,-.065],[-.012,s*.14,-.065]],.004,m,4,8);
+  }
+  if (kind==="remora") b.ellipsoid([.29,0,.055],[.163,.046,.016],21,8,10);
   const fork = kind==="remora" ? .07 : .14;
-  b.fin([[-.45,0,.01],[-.53,0,fork*.5],[-.63,0,fork]],[[-.5,0,0],[-.55,0,fork*.3],[-.63,0,fork]], .006, m, 4, 5);
-  b.fin([[-.45,0,-.01],[-.53,0,-fork*.5],[-.63,0,-fork]],[[-.5,0,0],[-.55,0,-fork*.3],[-.63,0,-fork]], .006, m, 4, 5);
+  b.fin([[-.45,0,.01],[-.53,0,fork*.5],[-.63,0,fork]],[[-.5,0,0],[-.55,0,fork*.3],[-.63,0,fork]], .006, m, 4, 8);
+  b.fin([[-.45,0,-.01],[-.53,0,-fork*.5],[-.63,0,-fork]],[[-.5,0,0],[-.55,0,-fork*.3],[-.63,0,-fork]], .006, m, 4, 8);
+  b.fin([[-.14,0,-.05],[-.21,0,-.118],[-.35,0,-.111]],
+    [[-.32,0,-.035],[-.31,0,-.08],[-.35,0,-.111]],.004,m,4,8);
   const top = kind==="fusilier" ? .14 : kind==="remora" ? .05 : .105;
-  b.fin([[.1,0,top-.01],[.02,0,top+.07],[-.06,0,top+.06]],[[-.12,0,top-.02],[-.1,0,top+.02],[-.06,0,top+.06]], .006, m, 4, 5);
+  b.fin([[.1,0,top-.01],[.02,0,top+.07],[-.06,0,top+.06]],[[-.12,0,top-.02],[-.1,0,top+.02],[-.06,0,top+.06]], .006, m, 4, 8);
   return b.mesh();
 }
 
@@ -448,6 +466,9 @@ void main() {
     // A wave runs out along each wing and back toward the tail.
     float q = abs(p.y)/1.9, side = sign(p.y);
     float ph = beat-2.6*q+1.1*p.x;
+    // A delayed trailing edge follows the power stroke.
+    p.z += .087*q*q*sin(ph-1.35)*smoothstep(.1,.65,-p.x);
+    p.y += .042*sin(beat*.62+3.*p.x)*smoothstep(.78,1.84,-p.x);
     float lift = .34*pow(q,1.6);
     float slope = side*(.34*1.6*pow(q,.6)*sin(ph)-lift*2.6*cos(ph))/1.9;
     p.z += lift*sin(ph);
@@ -469,6 +490,17 @@ void main() {
   } else if (material != 18 && material != 22) {
     // Fish bend behind a stiff head. x: head, y: body length, z: amplitude, w: wavenumber.
     vec4 k = material == 16 ? vec4(1.,3.7,.21,1.15) : material == 21 ? vec4(.2,.8,.05,6.) : vec4(.22,.82,.085,6.3);
+    // Fin tips feather without opening seams at the shoulder.
+    float gain = material==16 ? 1. : 3.;
+    float span = gain*max(0.,abs(p.y)-(material==16 ? .54 : .071));
+    float frequency = material==16 ? 1. : 5.;
+    float phase = beat*(material==16 ? .76 : .61)+p.x*frequency;
+    float amplitude = material==16 ? .114 : .09;
+    float feather = amplitude*sin(phase);
+    p.z += span*feather;
+    // Inverse transpose of the feather displacement in both surface axes.
+    n.x -= span*frequency*amplitude*cos(phase)*n.z;
+    if(span>0.) n.y -= sign(p.y)*gain*feather*n.z;
     float d = max(0.,k.x-p.x)/k.y;
     float sway = k.z*d*d, ph = beat+k.w*p.x;
     float slope = -2.*k.z*d/k.y*sin(ph)+sway*k.w*cos(ph);
@@ -505,10 +537,11 @@ vec3 sharkSkin(vec3 p, vec3 b) {
     vec2 g = vec2(p.x*4.6, ang*2.6), f = fract(g), cell = floor(g);
     // Hand-drawn irregularity: stripes wander a little and fade toward the belly.
     float wobble = .07*(noise(vec2(cell.x*1.7, g.y*.9))-.5);
-    float stripe = step(.455,abs(fract(g.x+wobble)-.5));
+    float stripe = .63*smoothstep(.448,.484,abs(fract(g.x+wobble)-.5));
     float band = step(.475,abs(f.y-.5))*.45;
     vec2 spot = vec2(.5,.5)+(vec2(hash(cell),hash(cell+7.))-.5)*.28;
-    float dotMark = step(length((f-spot)*vec2(1.,.8)),.17+.07*hash(cell+3.));
+    float radius=.15+.076*hash(cell+3.);
+    float dotMark = 1.-smoothstep(radius-.025,radius+.025,length((f-spot)*vec2(1.,.8)));
     mark = max(max(stripe,band*.85),dotMark);
     if (p.x < -2.5) mark *= .4;
   } else {
@@ -517,6 +550,11 @@ vec3 sharkSkin(vec3 p, vec3 b) {
     mark = step(.25,hash(cell+11.))*step(length(f-spot),.21);
   }
   vec3 c = mix(pale, mix(dark,vec3(.86,.93,.9),mark), back);
+  if(abs(p.y)>.56) {
+    vec2 uv=p.xy*7.5;
+    float speck=1.-smoothstep(.1,.2,length(fract(uv)-.5));
+    c=mix(c,vec3(.73,.87,.9),speck*.8);
+  }
   float slit = fract((p.x-.72)/.105);
   if (p.x>.72 && p.x<1.2 && slit<.16 && ang>-.55 && ang<.45) c *= .36;
   if (p.x>2. && abs(p.y)<.42 && abs(p.z+.1+.08*p.y*p.y)<.016) c = vec3(.035,.04,.05);
@@ -539,6 +577,7 @@ vec3 mantaSkin(vec3 p, vec3 b) {
   if (p.x < -.3 && p.x < edge+.07) belly *= .4;
   if (p.x > .5) belly = q < .3 ? vec3(.05) : vec3(.03);
   if (p.x > .55 || p.x < -.76) dorsal = vec3(.025,.028,.034);
+  dorsal+=vec3(.055,.12,.15)*smoothstep(.62,1.9,q);
   return mix(belly, dorsal, top);
 }
 vec3 eyeOf(vec3 p, vec3 c, float x, float z, float r) {
@@ -566,6 +605,7 @@ vec3 skin(vec3 p, vec3 b, out float gloss, out float silver) {
   if (material == 19) {
     vec3 c = mix(vec3(.64,.69,.72), vec3(.05,.24,.32), back);
     if (p.x>-.22 && p.x<.28 && abs(ang-.42)<.1 && length(vec2(fract((p.x+.22)/.072)-.5,(ang-.42)*4.))<.3) c = vec3(.03,.04,.05);
+    c+=vec3(.19,.26,.24)*(1.-smoothstep(.002,.01,abs(p.z+.009)))*step(p.x,.28);
     c = eyeOf(p,c,.385,.012,.022);
     if (p.x < -.5) c = mix(c, vec3(.32,.42,.48), .6);
     silver = (1.-back)*.85;
@@ -575,6 +615,7 @@ vec3 skin(vec3 p, vec3 b, out float gloss, out float silver) {
   if (material == 20) {
     vec3 c = mix(vec3(.88,.82,.86), vec3(.22,.45,.9), smoothstep(-.45,-.05,b.z));
     if ((ang > .62 && p.x < .3) || p.x < -.47) c = vec3(.98,.78,.12);
+    c=mix(c,vec3(.06,.71,.88),.68*(1.-smoothstep(.004,.014,abs(p.z-.031+.044*p.x))));
     c = eyeOf(p,c,.385,.02,.026);
     silver = .3;
     gloss = .5;
@@ -582,7 +623,8 @@ vec3 skin(vec3 p, vec3 b, out float gloss, out float silver) {
   }
   if (material == 21) {
     vec3 c = vec3(.15,.16,.18);
-    if (abs(ang) < .14) c = vec3(.56,.58,.57);
+    if (abs(ang) < .31) c = vec3(.053,.062,.072);
+    if (abs(abs(ang)-.36)<.081) c = vec3(.85,.84,.76);
     if (p.x > .12 && b.z > .6 && fract(p.x*58.) < .4) c *= .55;
     if (p.x < -.5 || p.z > .06) c = mix(c, vec3(.85), .35);
     return eyeOf(p,c,.43,.015,.016);
@@ -603,7 +645,8 @@ vec3 skin(vec3 p, vec3 b, out float gloss, out float silver) {
     vec2 rel = g-centre;
     float flame = noise(vec2(atan(rel.y,rel.x)*2.3+hash(centre)*20., length(rel)*5.));
     vec3 c = mix(vec3(.5,.28,.08), vec3(.12,.06,.03), smoothstep(.42,.62,flame));
-    c = mix(c, vec3(.78,.5,.17), smoothstep(.3,.12,flame)*.8);
+    c = mix(c, vec3(.78,.5,.17), (1.-smoothstep(.12,.3,flame))*.8);
+    c*=.88+.12*cos(length(rel)*29.+flame*4.);
     if (second-near < .07) c = vec3(.07,.045,.025);
     return c;
   }
@@ -615,7 +658,7 @@ vec3 skin(vec3 p, vec3 b, out float gloss, out float silver) {
     float d = length(g-k-.5-(vec2(hash(k),hash(k+2.))-.5)*.6);
     if (d < near) { second = near; near = d; } else if (d < second) second = d;
   }
-  vec3 c = mix(vec3(.2,.16,.1), vec3(.5,.45,.34), smoothstep(-.1,-.5,b.z));
+  vec3 c = mix(vec3(.2,.16,.1), vec3(.5,.45,.34), (1.-smoothstep(-.5,-.1,b.z)));
   if (second-near < .12) c = vec3(.68,.62,.47);
   if (p.x > .86) c = vec3(.38,.32,.22);
   gloss = .25;

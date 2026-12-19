@@ -11,11 +11,17 @@ export const spaces = [
   ["Spiral pavilion", "Look through the rising helix at the Rössler attractor."],
   ["The lattice", "Trace the ant’s highway through a tiled canyon."],
   ["Grand aquarium", "Whale sharks, mantas, turtles and shoals in a living reef."],
-  ["Glass garden", "Follow the path through bamboo and flowering trees."]
+  ["Glass garden", "Cross the lily pools to the palms and cherry grove."]
 ];
 
 // Kelp in the aquarium is animated with the animals, so the room lists each
 // plant in kelp (holdfast x, y, height, index) instead of meshing it.
+export const gardenCrossings = [-4.5,1.5,7.5];
+export function gardenPath(x,y) {
+  return Math.abs(x)<7 && y> -5.86 && y<8.18 &&
+    (Math.abs(x)<1.75 || Math.abs(x)>5.03 || gardenCrossings.some(v=>Math.abs(y-v)<.94));
+}
+
 export function interior(id, portrait, kelp = []) {
   let seed = 59;
   const random = () => (seed = (seed*16807)%2147483647)/2147483647;
@@ -306,60 +312,109 @@ export function interior(id, portrait, kelp = []) {
       }
     }
   } else {
-    // A long glasshouse with a planted aisle, bamboo, flowering trees and reflecting pools.
-    for(const s of sides) for(let j=-5;j<7;j++) {
-      box(s*1.93,j+.5,.095,.22,.97,.2,2);
-      box(s*1.93,j+.5,.211,.235,.98,.04,0);
+    // Three north-south paths and three bridges frame four planted pools.
+    box(0,1,-.24,19,20,.32,11);
+    for (const x of [-6,6]) box(x,1,-.12,2.6,15,.23,12);
+    for (const y of gardenCrossings) {
+      for (const s of sides) box(s*4.7,y,-.11,5.2,2.5,.22,12);
+      for(let i=-28;i<=28;i++) box(i*.25,y,.008,.015,2.48,.008,0);
     }
-    for(let i=-5;i<7;i+=2) {
-      curve(36,t=>[6*cos(t*PI),i,1.4+5.8*sin(t*PI)],.086,3);
-      for(const s of sides) box(s*6,i,.65,.2,.2,1.5,3);
+    box(0,7.76,-.11,4.2,1.52,.22,1);
+    for(let i=-6;i<=10;i+=2) {
+      curve(42,t=>[9.6*cos(t*PI),i,1.4+7.4*sin(t*PI)],.08,3);
+      for(const s of sides) box(s*9.6,i,.65,.22,.22,1.5,3);
     }
-    for(let i=1;i<16;i++) box(6*cos(i*PI/16),0,1.4+5.8*sin(i*PI/16),.05,14,.05,0);
-    for(const s of sides) {
-      box(s*4,0,-.14,4,14,.19,11);
-      for(let i=0;i<28;i++) {
-        const x=s*(3.8+random()*1.86),y=random()*13-6,h=2+random()*3;
-        rod([x,y,0],[x,y,h],.07,14);
-        for(let j=0;j<8;j++) {
-          const z=h*(j+1)/9;
-          box(x,y,z,.16,.16,.035,0);
-          const a=random()*tau;
-          tri([x,y,z],[x+sin(a)*.5,y+cos(a)*.5,z+.24],[x+.05,y,z+.14],14);
-        }
+    for(let i=1;i<20;i++) box(9.6*cos(i*PI/20),2,1.4+7.4*sin(i*PI/20),.05,16,.05,0);
+    function flower(x,y,z,r,m) {
+      for(let j=0;j<5;j++) {
+        const a=tau*j/5;
+        const tip=t=>[x+r*cos(t),y+r*sin(t),z+r*(.4+.4*sin(t))];
+        tri([x,y,z],tip(a),tip(a+.95),m);
       }
-      for(let i=0;i<5;i++) {
-        const x=s*2.84,y=i*2.8-5;
-        rod([x,y,0],[x+s*.22,y,2.42],.19,12);
-        for(let j=0;j<10;j++) {
-          const p=[x+random()*2-1,y+random()*2-1,2.7+random()*1.3];
-          rod([x+s*.22,y,2.1],p,.069,12);
-          foliage(...p,.82,.74,.48,i%2?14:13);
-        }
-        for(let j=0;j<20;j++) {
-          const a=random()*tau;
-          tri([x,y,0],[x+cos(a)*.82,y+sin(a)*.82,.5+random()*.6],[x+.2,y,.25],14);
-        }
-        box(s*2.01,y,.48,.29,.29,.96,2);
-        box(s*2.01,y,1.09,.23,.23,.27,5);
-        box(s*2.01,y,1.27,.38,.38,.1,3);
-      }
+      box(x,y,z+.014,r*.38,r*.38,r*.36,5);
     }
-    for(let j=0;j<12;j++) box(0,j-5,.012,4.1,.028,.012,0);
-    for(let i=0;i<700;i++) {
-      const sign = i%2?1:-1;
-      const x=sign*(2.14+random()*1.37),y=random()*12-5.8;
-      const z=.09+random()*.35;
-      const a=random()*tau;
-      tri([x,y,0],[x+.18*cos(a),y+.19*sin(a),z],[x+.12,y,.12],14);
-      if(i%4===0) {
-        rod([x,y,0],[x,y,z],.016,14);
-        for(let j=0;j<5;j++) {
-          const t=j*tau/5;
-          tri([x,y,z],[x+.08*cos(t),y+.08*sin(t),z+.073],[x+.074*cos(t+.95),y+.074*sin(t+.95),z+.05],i%8?13:5);
+    function cherry(x,y,h,lean) {
+      const fork=[x+lean,y+.14,h*.58];
+      rod([x,y,0],fork,.24,12);
+      for(let j=0;j<9;j++) {
+        const a=j*2.4, reach=.8+random()*1.12;
+        const q=[fork[0]+reach*cos(a),y+reach*sin(a),h+.56*cos(j*1.7)];
+        const elbow=[x+lean+.7*cos(a),y+.6*sin(a),q[2]-.47];
+        rod(fork,elbow,.105,12);
+        rod(elbow,q,.065,12);
+        foliage(...q,.99,.85,.52,13);
+        // Drooping sprays with pale tips and deeper rose petals in shade.
+        for(let k=0;k<8;k++) {
+          const b=a+2.4*k, dx=.8*cos(b), dy=.72*sin(b);
+          const tip=[q[0]+dx,q[1]+dy,q[2]-.2-random()*.77];
+          rod(q,tip,.014,12);
+          flower(...tip,.12,k%3?13:1);
+          flower(tip[0]-.13,tip[1],tip[2]+.16,.1,8);
         }
       }
     }
+    function palm(x,y,h) {
+      rod([x,y,0],[x+.3,y,h],.12,12);
+      for(let j=0;j<13;j++) {
+        const a=j*2.4, length=1.1+random()*1.25;
+        const leaf=(t,w)=>[x+.3+cos(a)*length*t-sin(a)*w,y+sin(a)*length*t+cos(a)*w,h+1.1*sin(t*2.9)-t*(j%4)*.33-Math.abs(w)];
+        for(let k=0;k<10;k++) {
+          const t=k/10;
+          for(const s of sides) tri(leaf(t,0),leaf(t+.12,0),leaf(t+.2,s*.43*sin(PI*(t+.06))),j%3?14:15);
+        }
+      }
+    }
+    for (const s of sides) {
+      for (let i=0;i<32;i++) {
+        const x=s*(7.65+random()*1.7),y=random()*16-6,h=2+random()*3.7;
+        rod([x,y,0],[x,y,h],.06,14);
+        for(let k=1;k<=8;k++) {
+          const z=h*k/8,a=random()*tau;
+          box(x,y,z,.15,.15,.035,0);
+          tri([x,y,z],[x+cos(a)*.65,y+sin(a)*.65,z+.21],[x+.06,y,z+.2],15);
+        }
+      }
+      for (const y of [-1.5,4.5]) {
+        const x=3.35*s;
+        box(x,y,.025,1.32,1.36,.26,2);
+        if (y<0 || s<0) cherry(x,y,3.63+random()*.5,-s*.42);
+        else palm(x,y,3.05);
+        for (let j=0;j<36;j++) {
+          const a=j*2.4, u=x+cos(a)*1.03,v=y+sin(a)*1.37;
+          box(u,v,-.052,.29,.28,.04,j%2?14:15);
+          if(j%4===0) flower(u,v,.01,.16,j%8?13:5);
+        }
+        for(const t of sides) {
+          const v=y+t*1.34;
+          box(s*2.11,v,.39,.25,.25,.9,2);
+          box(s*2.11,v,.96,.26,.26,.28,5);
+          box(s*2.11,v,1.15,.44,.44,.09,3);
+          for(let j=0;j<10;j++) {
+            const u=s*(2.51+j*.18),z=.28+random()*.68;
+            rod([u,v,0],[u,v,z],.018,14);
+            flower(u,v,z,.135,j%3?8:5);
+          }
+        }
+      }
+      palm(s*8.15,-1,3.1);
+      cherry(s*7.99,6,3.9,-s*.4);
+      for(let i=0;i<200;i++) {
+        const x=s*(.22+random()*1.77),y=random()*13-5;
+        // Follow the raised north extension and the central stone paving.
+        const z=y>7?.005:0;
+        tri([x,y,z],[x+.06,y,z+.002],[x,y+.087,z],i%3?13:8);
+      }
+    }
+    // A specimen at the end of the central promenade.
+    box(0,11.86,-.18,8,4,.19,11);
+    box(0,11.88,.04,2.8,1.8,.26,2);
+    cherry(0,11.88,3.38,.18);
+    for (const s of sides) {
+      box(s*1.18,11.37,.49,.24,.24,.92,12);
+      box(s*1.18,11.37,1.12,.35,.35,.45,5);
+      box(s*1.18,11.37,1.4,.55,.55,.12,3);
+    }
+    for (let i=-4;i<=4;i++) if(Math.abs(i)>1) palm(i*2,10,2.1+random()*1.35);
   }
   box(0,0,4,38,38,24,6);
   return new Float32Array(data);

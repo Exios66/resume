@@ -181,7 +181,33 @@ function floorPlan(ctx, tiles, index, near) {
     ctx.fillRect(Math.round(cx+distance*dx)+(i-5)*scale,
       Math.round(cy+distance*dy)+(j-7)*scale,scale,scale);
   }));
-  return { cx,cy,r };
+  // Label each stop and put the garden gate inside the plan, apart from
+  // the central aquarium. Keep hit testing in drawing-buffer coordinates.
+  const unit=Math.min(width/375,height/800);
+  ctx.textAlign="center";
+  ctx.font="bold "+Math.round(Math.min(18*unit,size*.039))+"px system-ui";
+  ctx.lineWidth=Math.max(3,unit*4);
+  ctx.strokeStyle="#081223";
+  function tag(text,x,y,color) {
+    ctx.fillStyle=color;
+    ctx.strokeText(text,x,y);
+    ctx.fillText(text,x,y);
+  }
+  tiles.forEach((_,i)=>{
+    const a=i*turn;
+    const above=i===1 || i===5;
+    const offset=(i===index?.161:.127)*(above?-1:1);
+    tag(spaces[i][0],cx+r*Math.sin(a),cy-r*Math.cos(a)+size*offset,i===index?"#ffe2a0":"#e0eeff");
+  });
+  const gate={x:cx+r*.65,y:cy,w:size*.29,h:size*.13};
+  ctx.fillStyle="#134038";
+  ctx.fillRect(gate.x-gate.w/2,gate.y-gate.h/2,gate.w,gate.h);
+  ctx.strokeStyle="#64b89b";ctx.lineWidth=2*unit;
+  ctx.strokeRect(gate.x-gate.w/2,gate.y-gate.h/2,gate.w,gate.h);
+  ctx.strokeStyle="#071d20";ctx.lineWidth=3*unit;
+  tag("✿ Garden",gate.x,gate.y+size*.014,"#ffceda");
+  tag("Aquarium",cx,cy+size*.136,"#a8f6ff");
+  return { cx,cy,r,gate };
 }
 
 export function createGallery(dialog, studies, portrait, observe) {
@@ -355,7 +381,7 @@ export function createGallery(dialog, studies, portrait, observe) {
     else link.removeAttribute("href");
     if (walking) return;
     if (map) {
-      if (!near) find(".caption").textContent = "Select a room or the central aquarium";
+      if (!near) find(".caption").textContent = "Select a room, the aquarium or the garden";
       paint();
     } else if (!rooms[view()]) {
       const requested = view();
@@ -429,7 +455,9 @@ export function createGallery(dialog, studies, portrait, observe) {
     if (map) {
       const x = px-layout.cx, y = py-layout.cy;
       const d = Math.hypot(x,y)/layout.r;
-      if (d < .27 && !walkButton.disabled) visit(6);
+      const gate=layout.gate;
+      if (Math.abs(px-gate.x)<gate.w/2 && Math.abs(py-gate.y)<gate.h/2 && !walkButton.disabled) visit(7);
+      else if (d < .27 && !walkButton.disabled) visit(6);
       else if (d < .45) move(0);
       else if (d < 1.4) move(Math.round(Math.atan2(x,-y)/turn)-index,true);
       return;

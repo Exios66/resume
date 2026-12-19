@@ -1,5 +1,6 @@
+import { portraitCard } from "./field-guide.js";
 import { compile, sunlight, waterLight, frames, shadowPass, reefPass } from "./render-passes.js";
-import { interior } from "./rooms.js";
+import { interior, gardenPath, gardenCrossings, spaces } from "./rooms.js";
 import { shoal, species, counts, casters } from "./reef.js";
 
 const vertex = `#version 300 es
@@ -158,7 +159,12 @@ void main() {
   if(material==0) rgb+=vec3(.23,.115,.026);
   if(material==4 || material==5 || material==8) rgb=base;
   if (hall==6) rgb=mix(rgb*vec3(.65,.92,1.),vec3(.01,.21,.33),smoothstep(2.,18.,dist));
-  if (hall==7) rgb*=vec3(1.06,1.,.91);
+  if (hall==7) {
+    // Petals transmit rose light even on the shaded underside of a branch.
+    if(material==13) rgb=mix(rgb,vec3(1.,.48,.66),.38)+vec3(.16,.08,.06)*grain.r;
+    if(material==11) rgb+=vec3(.07,.32,.24)*caustic(world.xy,0.);
+    rgb*=vec3(1.06,1.,.91);
+  }
   if (hall<0) {
     // The clerestory lights rake the fluting and reflect along the floor.
     float arch=mod(az+.523599,1.047198)-.523599;
@@ -384,6 +390,104 @@ async function renderer(canvas, tiles, portrait, signal) {
   return draw;
 }
 
+// The compass is a local plan. Expand it in place without leaving the walk.
+function compass(dialog,bays,poses) {
+  const button=document.createElement("button"), chart=document.createElement("canvas");
+  button.className="compass";
+  button.setAttribute("aria-expanded","false");
+  chart.width=chart.height=320;
+  chart.setAttribute("aria-hidden","true");
+  button.append(chart);
+  dialog.append(button);
+  let large=false,last,description;
+  const bearings=["north","northeast","east","southeast","south","southwest","west","northwest"];
+  const g=chart.getContext("2d");
+  button.onclick=()=>{
+    large=!large;
+    button.setAttribute("aria-expanded",String(large));
+    if(last) draw(...last);
+  };
+  function draw(room,x,y,angle,stamp) {
+    if(last && last[0]===room && last[1]===x && last[2]===y && last[3]===angle && last[4]===stamp && last[5]===large) return;
+    if(!last || room!==last[0] || large!==last[5]) button.setAttribute("aria-label",(large?"Shrink":"Expand")+" map of "+(spaces[room]?.[0]||"the rotunda"));
+    last=[room,x,y,angle,stamp,large];
+    const garden=room===7, hall=room<0, zoom=garden?15:room===6?10:18;
+    const bearing=bearings[(Math.round(angle*4/Math.PI)%8+8)%8];
+    const offset=Math.round(Math.abs(x));
+    const position=offset ? offset+" m "+(x<0?"west":"east")+" of centre" : "centred";
+    const route=garden ? "Three paths cross at the south entrance, middle bridge and north lookout. Palms northeast, cherry trees around the other pools."
+      : hall ? "Clockwise from north: "+spaces.slice(0,6).map(s=>s[0]).join(", ")+"."
+      : room===6 ? "Animals swim north of the viewing deck. Identify names the animals in view."
+      : "The exhibit is at the north end.";
+    const where=position+", "+Math.round(hall?Math.abs(y):y+5.86)+" m "+
+      (hall && y<0?"south":"north")+" of "+(hall?"the centre":"the entrance");
+    const text=where+", facing "+bearing+". "+route;
+    // Update at metre and compass-sector boundaries without a live region.
+    if(description!==text) {
+      button.setAttribute("aria-description",text);
+      description=text;
+    }
+    const X=v=>160+zoom*v, Y=v=>160-zoom*(v-(garden?1:room===6?4:0));
+    function disc(u,v,r,c) {
+      g.fillStyle=c;g.beginPath();g.arc(X(u),Y(v),r,0,Math.PI*2);g.fill();
+    }
+    const gold="#ffdb94",jade="#207067",path="#bbd0ce";
+    function label(text,u,v) {
+      g.font="bold 15px system-ui";g.textAlign="center";
+      g.strokeStyle="#061928";g.lineWidth=5;g.strokeText(text,X(u),Y(v));
+      g.fillStyle=gold;g.fillText(text,X(u),Y(v));
+    }
+    function rect(u,v,w,h,c) {
+      g.fillStyle=c;
+      g.fillRect(X(u-w/2),Y(v+h/2),w*zoom,h*zoom);
+    }
+    g.fillStyle="#081526";g.fillRect(0,0,320,320);
+    if(garden) {
+      rect(0,1,16,16,jade);
+      for(const u of [-6,0,6]) rect(u,1,2.3,14.5,path);
+      for(const v of gardenCrossings) rect(0,v,14,2.1,path);
+      for(const u of [-3.4,3.4]) for(const v of [-1.5,4.5]) {
+        disc(u,v,27,"#154458");
+        const palm=u>0 && v>0;
+        for(let i=0;i<5;i++) disc(u+.58*Math.sin(i*1.257),v+.58*Math.cos(i*1.257),9,palm?"#80ce89":"#ff9fbc");
+        disc(u,v,6,gold);
+        if(large) label(palm?"Palms":"Sakura",u,v-1.65);
+      }
+    } else if(room===6) {
+      // Plot the actual animals from above at 8 Hz. No extra simulation.
+      rect(0,7,26,14,"#10496a");
+      rect(0,-3,13,6,path);
+      rect(0,0,13,.32,"#80f2ee");
+      const positions=poses();
+      for(let i=positions.length/8-1;i>=0;i--) {
+        const k=i*8, u=positions[k],v=positions[k+1];
+        if(i>=10) {disc(u,v,1.3,i<150?"#98d4e6":"#ffd675");continue;}
+        if(i>=2 && i<6) continue;
+        g.save();g.translate(X(u),Y(v));g.rotate(-positions[k+4]);
+        g.fillStyle=i<2?"#c4f2ff":i<8?"#071a32":gold;
+        g.beginPath();g.ellipse(0,0,i<2?22:7,i<2?6:i<8?14:5,0,0,Math.PI*2);g.fill();
+        g.fillRect(i<2?-26:-10,-2,10,4);g.restore();
+      }
+      if(large) label("Viewing deck",0,-7.9);
+    } else if(hall) {
+      disc(0,0,122,"#174359");disc(0,0,99,path);disc(0,0,29,"#158ba1");
+      bays.forEach(([u,v],i)=>{disc(u,v,23,"#0b2334");label(large?spaces[i][0]:String(i+1),u,v-.26);});
+    } else {
+      const w=limits[room][0]*2, end=limits[room][1];
+      rect(0,(end-5.86)/2,w,end+5.86,path);
+      rect(0,end+1.35,w,2.6,jade);
+      if(large) label(spaces[room][0],0,end+1);
+    }
+    g.save();g.translate(X(x),Y(y));g.rotate(angle);
+    g.fillStyle="#abfff838";g.beginPath();g.moveTo(0,0);g.arc(0,0,69,-2.33,-.81);g.fill();
+    g.beginPath();g.moveTo(0,-19);g.lineTo(13,14);g.lineTo(0,8);g.lineTo(-13,14);g.closePath();
+    g.lineWidth=4;g.strokeStyle="#071624";g.stroke();g.fillStyle="#fff1bd";g.fill();g.restore();
+    label("N",0,(garden?1:room===6?4:0)+139/zoom);
+  }
+  return { draw, reset() { large=false;last=null;button.setAttribute("aria-expanded","false"); } };
+}
+const limits=[[3.34,1],[4,1],[2.76,.99],[1.46,4.12],[3,.95],[2.13,4],[6.05,-.86]];
+
 export async function createWalk(dialog, tiles, update, unavailable, portrait, signal) {
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-label","Walk through the rotunda. Drag to look around.");
@@ -405,6 +509,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   const keys = new Set(), pointers = new Map();
   // The species guide. Tap an animal, or step through the species with Identify;
   // the chosen animal keeps a warm rim light as it swims.
+  const locator=compass(dialog,bays,draw.poses), card=portraitCard(dialog);
+  let selected=-1;
   const identify = dialog.querySelector(".species");
   const reach = [2.6,.55,1.7,.9,.55,.55];
   let guide = -1, idle;
@@ -421,6 +527,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       r:Math.max(16,reach[groupOf(i)]*poses[o+3]*v.sx/z*rect.width/2) };
   }
   function choose(i) {
+    selected=i;
     draw.choose(i);
     if (i < 0) return;
     const [name, latin, , note] = species[guide = groupOf(i)];
@@ -452,7 +559,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       if (best >= 0) return choose(best);
     }
     // Nothing swims in front of the camera, for example when facing the lobby.
-    guide = -1;
+    guide = selected = -1;
     draw.choose(-1);
     dialog.querySelector(".collection").textContent = "Species guide";
     dialog.querySelector("strong").textContent = "No animals in view";
@@ -469,6 +576,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function paint(dt=0) {
     if (!active) return;
     draw(x,y,angle,room,time,keys.size || pointers.size || drag,dt,room===6 && !paused);
+    locator.draw(room,x,y,angle,room===6?Math.floor(time*8):0);
+    card(guide,selected<0?0:draw.poses()[selected*8+5]);
     if (room >= 0) return;
     let target = -1;
     bays.forEach(([bx,by],i) => {
@@ -478,10 +587,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     update(target);
   }
   function inside(a,b) {
+    if (room === 7) return gardenPath(a,b);
     if (room >= 0) {
-      const bounds = [3.34,4,2.76,1.46,3,2.13,6.05,1.68];
-      return Math.abs(a) < bounds[room] && b > -5.86 &&
-        b < [1,1,.99,4.12,.95,4,-.86,5.86][room];
+      const [width,end]=limits[room];
+      return Math.abs(a)<width && b> -5.86 && b<end;
     }
     return Math.hypot(a,b) <= 5.65 && bays.every(([bx,by]) => Math.hypot(a-bx,b-by) >= 1.82);
   }
@@ -579,9 +688,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   return {
     enter(index,near,destination) {
       clear();
+      locator.reset();
       room = destination;
       pause.hidden = identify.hidden = room !== 6;
-      guide = -1;
+      guide = selected = -1;
       draw.choose(-1);
       canvas.setAttribute("aria-label",room<0 ? "Rotunda" : dialog.querySelector("strong").textContent);
       angle = index*Math.PI/3;
@@ -598,6 +708,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       wake();
     },
     exit() {
+      card(-1,0);
       pause.hidden = identify.hidden = true;
       clearTimeout(idle);
       dialog.classList.remove("observing");
