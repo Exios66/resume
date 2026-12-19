@@ -19,7 +19,7 @@ Neuron Atlas 1.0.0, #210 this wiki, #205 professional project titles.
 ## Staging
 
 `staging/studies-in-emergence` (#206, targets `main`) holds every other open line of work:
-the Owlcot terminal and Museum of Emergence (#207, #211–#215), the side-by-side preview (#208)
+the Owlcot terminal and Museum of Emergence (#207, #211–#215), the side-by-side preview (#208),
 the owner job-search hill-climb (#177) and the museum review fixes (#216, merged into staging). The Owlcot terminal
 entry point is being restyled in the real Owlcot TUI design, and logging in now unlocks the Morningstar
 Unlimited TUI (dawn palette, a held dawn beat with the star rising, its own boot and shutdown) before the

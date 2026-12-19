@@ -153,7 +153,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
           ctx.fill();
         }
       }
-      // Fireflies drift among the pines, as in the journal's treeline; at dawn they are gold and rose motes.
+      // Fireflies hang among the pines, as in the journal's treeline (a fixed seed keeps them in place between frames); at dawn they are gold and rose motes.
       ctx.shadowBlur = 7;
       for (let n = 0; n < Math.round(w / 70); n++) {
         ctx.fillStyle = ctx.shadowColor = dawn ? (n % 2 ? "#fde68a" : "#f9a8d4") : "#ffb86c";
