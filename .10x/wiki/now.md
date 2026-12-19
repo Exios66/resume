@@ -44,8 +44,6 @@ None of these is authorized to merge without the owner's word. Merge order and m
 - Owner decisions: [Owner](owner.md) lists what is waiting (Clarity ID, #71 employment, cover signoff).
 - Studies in Emergence: owner reviews #206 and #207 on staging, then decides on production. See
   [Studies in Emergence](areas/emergence.md).
-- Loss Ledger M3b: when insurance-sql lands reported-incurred chain-ladder, BF and Cape Cod, re-pin the
-  page and extend `scripts/content/loss_ledger_numbers.py` ([Projects](projects.md)).
 - Next hill-climb segment: fix the measure bar for nested lists (MapReduce artefact) at a segment
   boundary ([Hill-climb](areas/hillclimb.md)).
 - In-flight branches that still add files under `.10x/reviews/` must publish them with
