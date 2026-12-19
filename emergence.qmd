@@ -34,6 +34,7 @@ css: assets/emergence/scope.css
     </div>
     <div class="field-controls" hidden>
       <div class="flight"><button type="button" class="scope-exit">← Log out</button>
+        <button type="button" class="museum-entry">Museum</button>
         <button type="button" class="motion">Pause motion</button></div>
       <div class="field-nav">
         <button type="button" aria-label="Previous system">←</button>
@@ -46,6 +47,24 @@ css: assets/emergence/scope.css
     </div>
   </div>
 </div>
+<dialog class="rotunda" aria-label="Museum of Emergence">
+  <canvas aria-label="First-person view of a six-bay Roman rotunda. Drag to turn or use the arrow buttons." role="img"></canvas>
+  <div class="gallery-top"><button class="leave">← Sky</button><span>THE ROTUNDA</span><button class="plan" aria-pressed="false">Map</button></div>
+  <div class="gallery-base">
+    <div class="placard" aria-live="polite">
+      <span class="ordinal"></span> <span class="collection"></span>
+      <strong></strong>
+      <div class="caption"></div>
+    </div>
+    <div class="gallery-nav">
+      <button aria-label="Previous exhibit">◀</button>
+      <button class="approach">Step closer ↑</button>
+      <a hidden>Case study ↗</a>
+      <button class="observe" hidden>Open study</button>
+      <button aria-label="Next exhibit">▶</button>
+    </div>
+  </div>
+</dialog>
 <script defer src="assets/emergence/scope.js"></script>
 ```
 

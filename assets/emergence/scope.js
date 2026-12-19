@@ -195,10 +195,35 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     ctx.globalCompositeOperation = "source-over";
   }
 
+  const gallery = document.querySelector(".rotunda");
+  let museum;
+  gallery.querySelector(".leave").onclick = () => gallery.close();
+  async function visit() {
+    if (field.hidden || gallery.open) return;
+    gallery.showModal();
+    cancelAnimationFrame(frame);
+    try {
+      const { createGallery } = await import("./rotunda.js");
+      if (field.hidden || !gallery.open) return;
+      museum ??= createGallery(gallery, models.studies, portrait, i => {
+        gallery.close();
+        select(i);
+        canvas.scrollIntoView({ block: "center" });
+      });
+      museum();
+    } catch {
+      gallery.close();
+      output.textContent = "Museum unavailable. Try again after reloading.";
+      output.scrollIntoView({ block: "center" });
+    }
+  }
+  get(".museum-entry").onclick = visit;
+  gallery.onclose = render;
+
   let last = 0, start = 0, duration = 0;
   function tick(now) {
     frame = 0;
-    const moving = !field.hidden && !calm.matches && !paused && visible;
+    const moving = !gallery.open && !field.hidden && !calm.matches && !paused && visible;
     // The reveal clock starts on its first painted frame, so work done before it never eats into the reveal.
     if (moving && duration && !start) start = now;
     // Ease in and out: the run falls in from its first sample and settles on its last loops.
@@ -595,6 +620,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     hints.replaceChildren();
     const shortcuts = [
       ["help", "Show the command guide."],
+      ["museum", "Walk through the rotunda."],
       ["ls", "List study names and their short commands."],
       ...models.studies.map(study => [study.key, "Open " + study.title + "."]),
       ["rotate 45", "Set the viewing angle to 45 degrees."],
@@ -627,6 +653,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         "Type login and press Enter to step through the terminal. No password needed.";
       return;
     }
+    if (name === "museum") return visit();
     const i = models.studies.findIndex(study => study.key === name.replace(/^open +/, ""));
     if (i >= 0) {
       select(i);
@@ -635,7 +662,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     } else if (name === "ls") {
       output.textContent = models.studies.map(study => study.key + "  /  " + study.title).join("\n");
     } else if (name === "help") {
-      output.textContent = "ls  List studies\nopen <name>  Try open neuron, or just neuron\nrotate <degrees>  Set the angle from −180 to 180\nmath  Open equations and method\nlogout  Return to the terminal";
+      output.textContent = "museum  Enter the rotunda\nls  List studies\nopen <name>  Try open neuron, or just neuron\nrotate <degrees>  Set the angle from −180 to 180\nmath  Open equations and method\nlogout  Return to the terminal";
     } else if (name === "logout") {
       exit();
     } else if (name === "math") {

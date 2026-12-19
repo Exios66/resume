@@ -92,7 +92,7 @@ ul.task-list li input[type="checkbox"] {
 
 
 <link rel="stylesheet" href="styles.css?v=8c5e568d9e">
-<link rel="stylesheet" href="assets/emergence/scope.css?v=722b2383f0">
+<link rel="stylesheet" href="assets/emergence/scope.css?v=b46443dba6">
 <meta property="og:title" content="Owlcot Terminal — Jack J. Burleson">
 <meta property="og:description" content="Log in to Jack J. Burleson’s interactive terminal, a tribute to Hermes and the Owlcot journal.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og-image.png">
@@ -159,6 +159,7 @@ ul.task-list li input[type="checkbox"] {
     </div>
     <div class="field-controls" hidden="">
       <div class="flight"><button type="button" class="scope-exit">← Log out</button>
+        <button type="button" class="museum-entry">Museum</button>
         <button type="button" class="motion">Pause motion</button></div>
       <div class="field-nav">
         <button type="button" aria-label="Previous system">←</button>
@@ -171,7 +172,25 @@ ul.task-list li input[type="checkbox"] {
     </div>
   </div>
 </div>
-<script defer="" src="assets/emergence/scope.js?v=750b4328c8"></script>
+<dialog class="rotunda" aria-label="Museum of Emergence">
+  <canvas aria-label="First-person view of a six-bay Roman rotunda. Drag to turn or use the arrow buttons." role="img"></canvas>
+  <div class="gallery-top"><button class="leave">← Sky</button><span>THE ROTUNDA</span><button class="plan" aria-pressed="false">Map</button></div>
+  <div class="gallery-base">
+    <div class="placard" aria-live="polite">
+      <span class="ordinal"></span> <span class="collection"></span>
+      <strong></strong>
+      <div class="caption"></div>
+    </div>
+    <div class="gallery-nav">
+      <button aria-label="Previous exhibit">◀</button>
+      <button class="approach">Step closer ↑</button>
+      <a hidden="">Case study ↗</a>
+      <button class="observe" hidden="">Open study</button>
+      <button aria-label="Next exhibit">▶</button>
+    </div>
+  </div>
+</dialog>
+<script defer="" src="assets/emergence/scope.js?v=074bd402eb"></script>
 <template id="studies">
 <section class="emergence" aria-labelledby="emergence-heading">
   <h2 id="emergence-heading">Studies in Emergence</h2>

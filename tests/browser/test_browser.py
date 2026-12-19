@@ -2544,3 +2544,63 @@ def test_terminal_studies_in_emergence_still_and_picker_follow_theme_and_forced_
         assert page.get_by_role("button", name="A fold in time").evaluate("b => getComputedStyle(b).textDecorationLine") == "none"
     finally:
         context.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_rotunda(site, width):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        command = page.locator("#command")
+        gallery = page.locator(".rotunda")
+        command.fill("museum")
+        command.press("Enter")
+        expect(gallery).to_be_hidden()
+        expect(page.locator(".scope output")).to_contain_text("Locked")
+        page.locator(".login").click()
+        entry = page.locator(".museum-entry")
+        entry.click()
+        page.keyboard.press("Escape")
+        expect(gallery).to_be_hidden()
+        expect(entry).to_be_visible()
+        command.fill("museum")
+        command.press("Enter")
+        expect(gallery.locator(".caption")).to_contain_text("Drag")
+        canvas = gallery.locator("canvas")
+        floor = canvas.evaluate("c => c.toDataURL()")
+        page.mouse.move(width * .75, 350)
+        page.mouse.down()
+        page.mouse.move(width * .30, 350, steps=4)
+        page.mouse.up()
+        expect(gallery.locator("strong")).to_have_text("AeroGlobe")
+        page.keyboard.press("ArrowUp")
+        expect(gallery.locator(".caption")).to_contain_text("aircraft")
+        assert canvas.evaluate("c => c.toDataURL()") != floor
+        for slug in ("aeroglobe", "wave-laboratory", "langtons-ant"):
+            expect(gallery.locator("a")).to_have_attribute("href", f"projects/{slug}.html")
+            if slug != "langtons-ant":
+                page.keyboard.press("ArrowRight")
+                expect(gallery.locator(".observe")).to_be_visible()
+                page.keyboard.press("ArrowRight")
+        page.keyboard.press("ArrowRight")
+        page.keyboard.press("ArrowDown")
+        gallery.locator(".plan").click()
+        assert canvas.evaluate("c => c.toDataURL()") != floor
+        canvas.click(position={"x": width/2, "y": 344 - min(width*.91, 800*.62)*.38})
+        expect(gallery.locator(".observe")).to_be_visible()
+        page.keyboard.press("ArrowRight")
+        page.keyboard.press("ArrowRight")
+        gallery.locator(".observe").click()
+        expect(gallery).to_be_hidden()
+        expect(page.locator(".field-nav strong")).to_have_text("Between bursts")
+        expect(page.locator(".emergence-title")).to_have_text("Between bursts")
+        entry.click()
+        page.keyboard.press("ArrowLeft")
+        gallery.locator("a").click()
+        expect(page).to_have_url(base + "projects/aeroglobe.html")
+        assert not errors
+    finally:
+        page.close()
