@@ -272,3 +272,39 @@ test("ambient events release their nodes: bubbles share one filter, however long
     Object.assign(globalThis, saved);
   }
 });
+
+test("study tubes occupy a clear volume in the three sculpture rooms", async () => {
+  const { interior } = await import("../../assets/emergence/rooms.js");
+  // Exercise all corners of the normalized domain, even if a run misses them.
+  const points = Array.from({length: 32}, (_,i) => [1,2,4].map(bit => i & bit ? .5 : -.5));
+  for (const id of [0,2,4]) {
+    const mesh = interior(id, () => [points]);
+    const first = 3*36*4; // deck and two edge strips
+    const end = first + (points.length-1)*24*4;
+    for (let i=first; i<end; i+=4) {
+      assert.ok(Math.abs(mesh[i])<1850 && mesh[i+1]>1700 && mesh[i+1]<3150);
+      assert.ok(mesh[i+2]>800 && mesh[i+2]<3650);
+    }
+    for (let i=end; i<mesh.length; i+=12) {
+      const outside = (axis, sign, limit) => [0,4,8].every(j => sign*mesh[i+j+axis]>limit);
+      assert.ok(outside(0,1,1850) || outside(0,-1,1850) || outside(1,1,3150) ||
+        outside(1,-1,-1700) || outside(2,1,3650) || outside(2,-1,-800),
+        'architecture enters display in room ' + id + ' at ' + mesh.slice(i,i+4));
+    }
+  }
+});
+
+test("Tide hall resolves both wave fields up to the pier without crossing it", async () => {
+  const { interior } = await import("../../assets/emergence/rooms.js");
+  const mesh = interior(3);
+  let samples = 0;
+  for (let i=0; i<mesh.length; i+=4) {
+    if (mesh[i+3] !== 11) continue;
+    const x=mesh[i]/1000, y=mesh[i+1]/1000;
+    assert.ok(Math.abs(x)>=1.84);
+    const height=.1+.54*Math.sin(2*x+.7*y)+.24*Math.cos(3*y+x)+.38*Math.sin(x-y);
+    assert.ok(Math.abs(mesh[i+2]/1000-height)<.00001);
+    samples++;
+  }
+  assert.equal(samples,2*98*90*6);
+});

@@ -112,7 +112,9 @@ export function interior(id, portrait, kelp = []) {
     const n = Math.min(1700,series.length-1);
     curve(n,t => {
       const [x,y,z] = series[Math.round((.36+t*.64)*(series.length-1))];
-      return [x*3.8,2.85+z*2.4,2.27+y*3.2];
+      // Keep the entire normalized trace inside the clear volume, including
+      // its tube radius. The spiral staircase starts at radius 3.86.
+      return [x*3.6,2.42+z*1.36,2.23+y*2.74];
     },.019,id===2?5:4);
   }
 
@@ -125,12 +127,12 @@ export function interior(id, portrait, kelp = []) {
       });
       for(let i=0;i<48;i++) {
         const a=i*tau/48;
-        const y=2.59+s*sin(a)*.85;
-        box(s*(2.68+cos(a)*2.81),y,2.96+sin(a)*2.81,.09,.14,.09,i%4?0:5);
+        const y=5.23+s*sin(a)*.58;
+        box(s*(4.94+cos(a)*2.81),y,2.96+sin(a)*2.81,.09,.14,.09,i%4?0:5);
       }
       for (let i=0;i<4;i++) curve(80,t => {
         const a=t*tau, r=2.52+i*.14;
-        return [s*(2.68+cos(a)*r),3.3+s*sin(a)*.85-i*.2,2.96+sin(a)*r];
+        return [s*(4.94+cos(a)*r),5.94+s*sin(a)*.58-i*.2,2.96+sin(a)*r];
       },i===1?.105:.032,[0,2,5,0][i]);
       for (let j=0;j<10;j++) {
         const y=-6+j*1.15;
@@ -175,6 +177,8 @@ export function interior(id, portrait, kelp = []) {
   } else if (id===2) {
     function branch(p,a,n) {
       const q=[p[0]+sin(a)*n*.30,p[1]+random()-.5,p[2]+cos(a)*n*.42];
+      // Grow away from the aisle until the branches clear the trace.
+      q[0]=Math.sign(p[0])*Math.max(3.16,Math.abs(q[0]));
       rod(p,q,.034*n, n===1?8:3);
       if(n>1) for(const sign of sides) branch(q,a+sign*(.25+random()*.7),n-1);
       else {
@@ -189,12 +193,12 @@ export function interior(id, portrait, kelp = []) {
   } else if (id===3) {
     const wave=(x,y)=>[x,y,.1+.54*sin(2*x+.7*y)+.24*cos(3*y+x)+.38*sin(x-y)];
     for (const s of sides) {
-      for(let j=0;j<49;j++) {
-        const x=s*(1.84+j*.26);
-        curve(55,t=>wave(x,t*24-9),.022,j%4?3:4);
-        for(let i=-16;i<29;i++) {
-          const y=i*.5;
-          quad(wave(x,y),wave(x+s*.26,y),wave(x+s*.26,y+.5),wave(x,y+.5),11);
+      for(let j=0;j<98;j++) {
+        const x=s*(1.84+j*.13);
+
+        for(let i=-32;i<58;i++) {
+          const y=i*.25;
+          quad(wave(x,y),wave(x+s*.13,y),wave(x+s*.13,y+.25),wave(x,y+.25),11);
         }
       }
       for(let j=-6;j<=6;j++) {

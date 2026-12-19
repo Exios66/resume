@@ -177,3 +177,13 @@ git diff --check
 - [ ] Extend the current button transitions into continuous doorway crossings. Extract stable exhibit IDs, room transforms and saved spawn points before exceeding six bays. Test both directions and add static room previews for visitors without WebGL.
 - [ ] Add new exhibits only with a verified destination, a source for each result, a distinct tile, an accessible caption and a route back. Keep quantitative results on the source case study unless an automated comparison checks the gallery copy.
 - [ ] Compare the new room against the first on low-power hardware. Attach fresh screenshots, measurements and regression results to its own PR before enabling the doorway.
+
+## December 19 · Exhibit clearance, water and return to Owlcot
+
+[Review frames](https://github.com/Exios66/resume/tree/9c0cc2bc41cfdec387f0de1bfc517fd5f0688d3a/reviews/museum-water) cover each room, the guided route and the return to the workstation.
+
+- [x] Carry the version tags, findings and checks from #209 into staging. The online check covers 19 repositories.
+- [x] Keep the three mathematical sculptures within ±1.85 m across, 1.70–3.15 m deep and 0.80–3.65 m high. Move the clock rings outward and behind the display, and constrain the branch tips. The Node test checks every architecture triangle against this space.
+- [x] Double sampling along both wave axes. Use the height gradient to shade the crests, with fine ripples, foam, grazing reflections and sunlight. The aquarium uses moving interference patterns at the surface. Tide hall remains a still model of the wave field.
+- [x] Retrace the recorded camera handover and deterministic particle paths on logout. Preserve the selected sky, shutdown text and CRT collapse. The [warp probe](../../reviews/museum/warp.cjs) checks the start and end scales and monotonic pullback at 375 and 1280 px.
+- [ ] Before production, check actual phone GPUs, sustained frame times, orientation changes mid-warp and screen readers. Keep the museum on staging until approved.
