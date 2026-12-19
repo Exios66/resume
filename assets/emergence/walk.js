@@ -1,27 +1,18 @@
-import { compile, sunlight, shadowPass, reefPass } from "./render-passes.js";
+import { compile, sunlight, waterLight, frames, shadowPass, reefPass } from "./render-passes.js";
 import { interior } from "./rooms.js";
-import { shoal } from "./reef.js";
+import { shoal, species, counts, casters } from "./reef.js";
 
 const vertex = `#version 300 es
 layout(location=0) in vec4 point;
-layout(location=1) in vec4 pose;
-layout(location=2) in vec2 phase;
 uniform vec4 eye;
 uniform vec2 scale, bay;
-out vec3 world, local;
+out vec3 world;
 out vec2 uv;
 flat out int material;
 void main() {
-  local = point.xyz;
   uv = vec2(0.);
   material = int(point.w);
-  if (pose.w > 0.) {
-    vec3 p = local;
-    if (material == 17) p.z += .27*sin(phase.y+abs(p.y))*abs(p.y);
-    else p.y += .088*pow(max(0.,.6-p.x),1.65)*sin(phase.y+p.x*1.6);
-    float c=cos(phase.x), s=sin(phase.x);
-    world = pose.xyz + pose.w*vec3(c*p.x-s*p.y,s*p.x+c*p.y,p.z);
-  } else if (length(bay) > .5) {
+  if (length(bay) > .5) {
     uv = vec2(gl_VertexID % 2, gl_VertexID / 2);
     world = vec3(bay*5.4 + vec2(bay.y,-bay.x)*(uv.x-.5)*1.87, 3.22-uv.y*1.87);
     material = 7;
@@ -35,29 +26,34 @@ void main() {
 }`;
 const fragment = `#version 300 es
 precision highp float;
-in vec3 world, local;
+in vec3 world;
 in vec2 uv;
 flat in int material;
 uniform sampler2D medal, paintings, grains;
 uniform highp sampler2DShadow shade;
 ${sunlight}
+${waterLight}
 uniform int hall;
 uniform float clockTime;
 uniform vec4 eye;
 out vec4 color;
-float hash(vec2 p) { return fract(sin(dot(p,vec2(127.1,311.7)))*43758.54); }
-float noise(vec2 p) {
-  vec2 f = fract(p), i = floor(p);
-  f = f*f*(3.-2.*f);
-  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
-             mix(hash(i+vec2(0,1)),hash(i+vec2(1)),f.x),f.y);
+// Four hardware-filtered taps on a rotated grid, offset along the normal to
+// keep broad faces free of acne and edges soft at a consistent width.
+float lit(vec3 n) {
+  vec3 c = lightSpace(world+n*.018)*.5+.5;
+  float s = 0.;
+  for (int i=0;i<4;i++) {
+    vec2 o = vec2(i==0||i==3 ? .6 : -.6, i<2 ? 1.4 : -1.4);
+    if (i%2==1) o = o.yx;
+    s += texture(shade, vec3(c.xy+o/1536., c.z-.0007));
+  }
+  return s*.25;
 }
 void main() {
   vec3 n = normalize(cross(dFdx(world),dFdy(world)));
   float dist = length(world.xy-eye.xy);
   if (material == 7) {
     color = texture(medal,uv);
-
     return;
   }
   float az = atan(world.x,world.y);
@@ -93,34 +89,9 @@ void main() {
     color=texture(paintings,(p+vec2(mod(k,3.),floor(k/3.)))/vec2(3,2));
     return;
   }
-  if (material==9 || material>=16) {
-    vec3 water = mix(vec3(.013,.095,.22),vec3(.015,.65,.78),smoothstep(-1.4,7.,world.z));
-    float u = (world.x+.29*world.z)/(1.+.035*world.z);
-    float shaft = pow(noise(vec2(u*1.45,clockTime*.12)),2.);
-    shaft += .6*noise(vec2(u*4.7,clockTime*.08));
-    water += (.015+.24*shaft)*smoothstep(-.8,6.,world.z)*vec3(.34,.94,1.);
-    if (material==9) {
-      if (world.z>6.99) {
-        float caustic=noise(world.xy*vec2(1.3,2.6)+clockTime*.32);
-        water+=vec3(.12,.34,.27)*smoothstep(.36,.84,caustic);
-      }
-      vec2 dust = world.xz*13.+vec2(0.,-clockTime*.5);
-      if(hash(floor(dust))>.987 && length(fract(dust)-.5)<.15) water+=.26;
-      color = vec4(water,1.);
-      return;
-    }
-    vec3 skin=vec3(.07,.21,.31);
-    if(material==16) {
-      vec2 p=vec2(local.x*5.7,atan(local.z,abs(local.y))*3.25);
-      float mark=length(fract(p+vec2(.17*sin(p.y),.12*cos(p.x)))-.5);
-      if (mark<.195 || fract(p.x*.48)<.041) skin = vec3(.66,.88,.85);
-      if (local.z<-.16 && abs(local.y)<.56) skin=vec3(.67,.82,.81);
-    }
-    if(material==18) skin=vec3(.002,.012,.036);
-    if(material==19) skin=vec3(.12,.44,.57);
-    if(material==20) skin=vec3(.8,.93,1.);
-    skin *= .91+.32*n.z+.19*shaft;
-    color=vec4(mix(skin,water,clamp(.028*dist,.12,.56)),1.);
+  if (material==9) {
+    // The reef composite redraws open water every frame from this marker.
+    color = vec4(waterSurface(world,clockTime),0.);
     return;
   }
   // Sample a stable world-space grain. Sharp brass catches the warm key light
@@ -141,11 +112,16 @@ void main() {
   if(material==12) base*=.56+.64*noise(p*vec2(26.,1.3));
   if(material==11) base+=vec3(.1,.52,.49)*smoothstep(.53,.87,grain.r);
   if(material>=13) base*=.71+.47*grain.g;
-  vec3 light=normalize(vec3(-.58,.37,1.));
+  if (hall==6 && world.y>.1 && (material==0 || material==8 || material>=13)) {
+    // Coral polyps and the soft ridges of kelp blades.
+    float polyp=noise(world.xy*48.+world.z*31.);
+    base*=.74+.46*smoothstep(.3,.72,polyp);
+    base+=vec3(.08,.05,.06)*step(.82,polyp);
+  }
+  vec3 light=normalize(vec3(sunFrame.xy,1.));
   vec3 view=normalize(vec3(eye.xy,1.8)-world);
   float face=max(0.,dot(n,light));
-  vec3 coord=lightSpace(world)*.5+.5;
-  float shadow=texture(shade,vec3(coord.xy,coord.z-.0014));
+  float shadow=lit(n);
   float sky=.5+.5*n.z;
   vec3 ambient=mix(vec3(.29,.21,.24),vec3(.56,.67,.86),sky);
   float fresnel=pow(1.-clamp(dot(n,view),0.,1.),3.);
@@ -170,7 +146,8 @@ void main() {
   }
   vec3 mist=hall==4?vec3(.58,.28,.22):vec3(.13,.22,.35);
   rgb=mix(rgb,mist,smoothstep(5.,18.,dist)*.45);
-  color=vec4(floor(min(rgb,vec3(1.))*48.+.5)/48.,1.);
+  // In the aquarium, alpha tells the composite how much a face looks up.
+  color=vec4(floor(min(rgb,vec3(1.))*48.+.5)/48.,hall==6 ? .2+.8*max(n.z,0.) : 1.);
 }`;
 async function renderer(canvas, tiles, portrait, signal) {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
@@ -181,7 +158,6 @@ async function renderer(canvas, tiles, portrait, signal) {
   const offset = 4 + 8*new DataView(bytes).getUint32(0,true);
   if (offset >= bytes.byteLength || (bytes.byteLength-offset)%6) throw Error("Invalid mesh");
   const program = compile(gl,vertex,fragment);
-  gl.vertexAttrib4f(1,0,0,0,0);
   gl.useProgram(program);
   gl.enable(gl.DEPTH_TEST);
   gl.clearColor(.045,.06,.13,1);
@@ -262,13 +238,14 @@ async function renderer(canvas, tiles, portrait, signal) {
   gl.activeTexture(gl.TEXTURE0);
   const shadows=shadowPass(gl,program);
   const reef=reefPass(gl,program);
-  const swim=shoal(gl);
+  const swim=shoal(gl,program);
+  let picked=-1;
   const wing = gl.createBuffer();
   let loaded = -1, count = 0;
   const quality = document.querySelector(".rotunda .quality");
-  let pixels=420, timing=0, samples=0, lastRoom, ceiling=1920;
+  let pixels=420, timing=0, samples=0, lastRoom, ceiling=1920, watch=3840, recent=[];
   const maxSide = Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
-  return (x,y,angle,room,time,moving,elapsed) => {
+  const draw = (x,y,angle,room,time,moving,elapsed,swimming) => {
     const cw=canvas.clientWidth, ch=canvas.clientHeight;
     if (!cw || !ch) return;
     // Adapt only while moving. A stationary camera can use the screen's full
@@ -278,9 +255,22 @@ async function renderer(canvas, tiles, portrait, signal) {
       lastRoom=room;
       pixels=420;
       ceiling=1920;
+      watch=3840;
+      recent.length=0;
       timing=samples=0;
     }
-    if (auto && moving && elapsed>0) {
+    // While watching the aquarium play from a still camera, start at full
+    // density and step down only if this device cannot keep the frame rate.
+    // A slower setting becomes the ceiling, so the view does not pulse.
+    // The median ignores a single hitch such as garbage collection.
+    if (auto && !moving && swimming && elapsed>0) {
+      recent.push(elapsed);
+      if (recent.length===12) {
+        recent.sort((p,q)=>p-q);
+        if (recent[6]>.021) watch=Math.max(640,Math.round(Math.max(canvas.width,canvas.height)*.84));
+        recent.length=0;
+      }
+    } else if (auto && moving && elapsed>0) {
       timing+=elapsed;
       if (++samples===12) {
         const average=timing/samples;
@@ -292,7 +282,7 @@ async function renderer(canvas, tiles, portrait, signal) {
         timing=samples=0;
       }
     } else timing=samples=0;
-    const cap=auto ? (moving ? pixels : 3840) : 3840;
+    const cap=auto ? (moving ? pixels : swimming ? watch : 3840) : 3840;
     const density=auto ? Math.min(2,devicePixelRatio) : 3840/Math.max(cw,ch);
     const factor=Math.min(density,cap/Math.max(cw,ch),Math.sqrt(8294400/(cw*ch)),maxSide/Math.max(cw,ch));
     const w=Math.max(1,Math.round(cw*factor)), h=Math.max(1,Math.round(ch*factor));
@@ -323,12 +313,15 @@ async function renderer(canvas, tiles, portrait, signal) {
       if (room>=0) gl.drawArrays(gl.TRIANGLES,0,count);
       else gl.drawElements(gl.TRIANGLES,(bytes.byteLength-offset)/2,gl.UNSIGNED_SHORT,0);
     }
-    shadows(room,render);
+    shadows(room,render,room===6 ? frames.tank : frames.gallery);
+    draw.view={x,y,angle,sx:f/w,sy:f/h,time};
+    const camera=[x,y,Math.sin(angle),Math.cos(angle)], zoom=[f/w,f/h];
     gl.viewport(0,0,w,h);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     if (room===6) {
-      reef(w,h,[x,y,angle].join(","),render);
-      swim(time);
+      const shade=casters(swim.at(time));
+      reef(w,h,[x,y,angle].join(","),render,camera,zoom,time,shade);
+      swim(time,camera,zoom,picked,shade);
       return;
     }
     if (room>=0) return render();
@@ -344,6 +337,9 @@ async function renderer(canvas, tiles, portrait, signal) {
     gl.depthMask(true);
     gl.disable(gl.BLEND);
   };
+  draw.choose = i => { picked = i; };
+  draw.poses = () => swim.poses();
+  return draw;
 }
 
 export async function createWalk(dialog, tiles, update, unavailable, portrait, signal) {
@@ -365,9 +361,66 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   pause.onclick = () => { paused = !paused; syncMotion(); };
   calm.onchange = () => { paused = calm.matches; syncMotion(); };
   const keys = new Set(), pointers = new Map();
+  // The species guide. Tap an animal, or step through the species with Identify;
+  // the chosen animal keeps a warm rim light as it swims.
+  const identify = dialog.querySelector(".species");
+  const reach = [2.6,.55,1.7,.9,.55,.55];
+  let guide = -1, idle;
+  const groupOf = i => { let k = 0; while (i >= counts[k]) i -= counts[k++]; return k; };
+  function project(i, poses, rect) {
+    const v = draw.view, o = i*8;
+    const dx = poses[o]-v.x, dy = poses[o+1]-v.y;
+    const z = dx*Math.sin(v.angle)+dy*Math.cos(v.angle);
+    if (z < .6) return null;
+    const nx = (dx*Math.cos(v.angle)-dy*Math.sin(v.angle))*v.sx/z;
+    const ny = (poses[o+2]-1.8)*v.sy/z+.07;
+    if (Math.abs(nx) > 1 || Math.abs(ny) > 1) return null;
+    return { x:rect.left+(nx+1)/2*rect.width, y:rect.top+(1-ny)/2*rect.height,
+      r:Math.max(16,reach[groupOf(i)]*poses[o+3]*v.sx/z*rect.width/2) };
+  }
+  function choose(i) {
+    draw.choose(i);
+    if (i < 0) return;
+    const [name, latin, , note] = species[guide = groupOf(i)];
+    dialog.querySelector(".collection").textContent = "Species guide";
+    dialog.querySelector("strong").textContent = name;
+    dialog.querySelector(".caption").textContent = latin + " · " + note;
+    if (paused) paint();
+  }
+  function pick(e) {
+    const poses = draw.poses(), rect = canvas.getBoundingClientRect();
+    let best = -1, score = 1;
+    for (let i=0;i<poses.length/8;i++) {
+      const at = project(i,poses,rect);
+      if (!at) continue;
+      const d = Math.hypot(at.x-e.clientX, at.y-e.clientY)/at.r;
+      if (d < score) { score = d; best = i; }
+    }
+    if (best >= 0) choose(best);
+  }
+  identify.onclick = () => {
+    const poses = draw.poses(), rect = canvas.getBoundingClientRect();
+    for (let step=1;step<=species.length;step++) {
+      const k = (guide+step)%species.length, first = counts.slice(0,k).reduce((a,b)=>a+b,0);
+      let best = -1, near = Infinity;
+      for (let i=first;i<first+counts[k];i++) {
+        const at = project(i,poses,rect);
+        const d = at && Math.hypot(at.x-rect.left-rect.width/2, at.y-rect.top-rect.height/2);
+        if (at && d < near) { near = d; best = i; }
+      }
+      if (best >= 0) return choose(best);
+    }
+  };
+  // Standing still in the aquarium fades the controls; any input brings them back.
+  function wake() {
+    dialog.classList.remove("observing");
+    clearTimeout(idle);
+    if (active && room === 6) idle = setTimeout(() => dialog.classList.add("observing"), 6000);
+  }
+  for (const type of ["pointerdown","pointermove","keydown","focusin","wheel"]) dialog.addEventListener(type, wake, {passive:true});
   function paint(dt=0) {
     if (!active) return;
-    draw(x,y,angle,room,time,keys.size || pointers.size || drag,dt);
+    draw(x,y,angle,room,time,keys.size || pointers.size || drag,dt,room===6 && !paused);
     if (room >= 0) return;
     let target = -1;
     bays.forEach(([bx,by],i) => {
@@ -455,7 +508,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   canvas.onpointerdown = e => {
     if (drag || !e.isPrimary) return;
     canvas.setPointerCapture(e.pointerId);
-    drag = { id:e.pointerId, x:e.clientX };
+    drag = { id:e.pointerId, x:e.clientX, from:[e.clientX,e.clientY] };
+  };
+  canvas.onpointerup = e => {
+    if (room === 6 && drag?.id === e.pointerId && Math.hypot(e.clientX-drag.from[0], e.clientY-drag.from[1]) < 6) pick(e);
   };
   canvas.onpointermove = e => {
     if (drag?.id !== e.pointerId) return;
@@ -473,7 +529,9 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     enter(index,near,destination) {
       clear();
       room = destination;
-      pause.hidden = room !== 6;
+      pause.hidden = identify.hidden = room !== 6;
+      guide = -1;
+      draw.choose(-1);
       canvas.setAttribute("aria-label",room<0 ? "Rotunda" : dialog.querySelector("strong").textContent);
       angle = index*Math.PI/3;
       x = near ? 2.9*Math.sin(angle) : 0;
@@ -486,9 +544,12 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       syncMotion();
       canvas.hidden = false;
       paint();
+      wake();
     },
     exit() {
-      pause.hidden = true;
+      pause.hidden = identify.hidden = true;
+      clearTimeout(idle);
+      dialog.classList.remove("observing");
       active = false;
       clear();
       canvas.hidden = true;

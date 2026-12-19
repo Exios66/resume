@@ -2748,6 +2748,76 @@ def test_museum_rooms_and_living_collections(site):
         page.close()
 
 
+@pytest.mark.parametrize("width", [375, 1280])
+def test_aquarium_species_guide_and_observing(site, width):
+    """Tapping an animal names its species and lights its rim; Identify steps through every species;
+    the open water keeps moving while the camera holds still; idling fades the controls, input returns them."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        dialog = page.locator(".rotunda")
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+        expect(dialog.locator(".species")).to_be_hidden()
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6")
+        expect(dialog.locator(".species")).to_be_visible()
+        dialog.locator(".pause-reef").click()
+        expect(dialog.locator(".pause-reef")).to_have_text("Play")
+        page.evaluate("""() => {
+          const gl=document.querySelector('.walk-view').getContext('webgl2');
+          const program=gl.getParameter(gl.CURRENT_PROGRAM);
+          window.uniform=name=>gl.getUniform(program,gl.getUniformLocation(program,name));
+        }""")
+        clock = page.evaluate("uniform('clockTime')")
+        # Project the large animals from the same pose data and camera the walk uses,
+        # then tap the first one that is well inside the view.
+        at = page.evaluate("""async clock => {
+          const { aquarium } = await import('./assets/emergence/reef.js');
+          const p = aquarium(clock), c = document.querySelector('.walk-view').getBoundingClientRect();
+          const f = Math.min(c.width*1.64, c.height*1.16);
+          for (const [i, name, latin] of [[0,'Whale shark','Rhincodon typus'],[1,'Whale shark','Rhincodon typus'],
+              [8,'Hawksbill turtle','Eretmochelys imbricata'],[9,'Hawksbill turtle','Eretmochelys imbricata'],
+              [6,'Reef manta','Mobula alfredi'],[7,'Reef manta','Mobula alfredi']]) {
+            const o = i*8, z = p[o+1]+4.4, x = p[o]*f/c.width/z, y = (p[o+2]-1.8)*f/c.height/z+.07;
+            if (Math.abs(x) < .8 && Math.abs(y) < .8)
+              return { name, latin, x: c.left+(1+x)/2*c.width, y: c.top+(1-y)/2*c.height };
+          }
+        }""", clock)
+        page.mouse.click(at["x"], at["y"])
+        expect(dialog.locator("strong")).to_have_text(at["name"])
+        expect(dialog.locator(".collection")).to_have_text("Species guide")
+        expect(dialog.locator(".caption")).to_contain_text(at["latin"])
+        names = set()
+        for _ in range(6):
+            dialog.locator(".species").click()
+            names.add(dialog.locator("strong").text_content())
+        assert names <= {"Whale shark", "Shark sucker", "Reef manta", "Hawksbill turtle",
+                         "Japanese sardine", "Yellowtail fusilier"}
+        assert len(names) >= 4
+        # Light shafts, caustics and marine snow move with the clock even though the reef is cached.
+        dialog.locator(".pause-reef").click()
+        still = dialog.locator(".walk-view").screenshot()
+        page.wait_for_function("uniform('clockTime') > %f" % (clock + .5))
+        assert dialog.locator(".walk-view").screenshot() != still
+        # Observing: no input for six seconds fades the controls; a key brings them back.
+        page.mouse.move(2, 2)
+        page.wait_for_function("document.querySelector('.rotunda').classList.contains('observing')", timeout=9000)
+        page.wait_for_timeout(1000)
+        assert float(dialog.locator(".gallery-top").evaluate("e => getComputedStyle(e).opacity")) < .05
+        page.keyboard.press("Shift")
+        expect(dialog).not_to_have_class(re.compile("observing"))
+        dialog.locator(".walk").click()
+        expect(dialog.locator(".species")).to_be_hidden()
+        assert not errors
+    finally:
+        page.close()
+
+
 def test_walk_reopen_and_second_pointer(site):
     browser, base = site
     page = browser.new_page(reduced_motion="reduce")
