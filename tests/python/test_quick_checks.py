@@ -115,6 +115,25 @@ def test_doctor_reports_a_missing_test_module(tmp_path, module):
     assert 'All tools present.' not in result.stdout
 
 
+@pytest.mark.parametrize('version, ok', [('18.20.4', False), ('20.18.3', False), ('20.19.0', True),
+                                         ('21.7.3', False), ('22.6.0', False), ('22.7.0', True), ('24.1.0', True)])
+def test_doctor_requires_a_node_that_detects_module_syntax(tmp_path, version, ok):
+    """doctor runs its Node check on the real node with the reported version pinned."""
+    root = hc_checkout(tmp_path)
+    node = tmp_path / 'bin/node'
+    node.parent.mkdir(parents=True)
+    pin = f"Object.defineProperty(process.versions,'node',{{value:'{version}'}})"
+    node.write_text(f'#!{shutil.which("bash")}\nexec "{shutil.which("node")}" -r /dev/stdin "$@" <<\'EOF\'\n{pin}\nEOF\n')
+    node.chmod(0o755)
+    env = {**os.environ, 'PATH': f'{node.parent}:{os.environ["PATH"]}'}
+    result = subprocess.run(['bash', str(root / 'scripts/hillclimb/hc.sh'), 'doctor'], cwd=root,
+                            capture_output=True, text=True, env=env)
+    assert ('ok    node 20.19+ or 22.7+' in result.stdout) is ok, result.stdout
+    assert ('MISSING node 20.19+ or 22.7+' in result.stdout) is not ok
+    if not ok:
+        assert result.returncode == 1 and 'All tools present.' not in result.stdout
+
+
 def test_unknown_subcommand_prints_usage_and_fails(tmp_path):
     root = hc_checkout(tmp_path)
     result = subprocess.run(['bash', str(root / 'scripts/hillclimb/hc.sh'), 'no-such-command'], cwd=root,

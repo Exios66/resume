@@ -3165,6 +3165,53 @@ def test_museum_map_names_and_aquarium_label(site):
         page.close()
 
 
+def test_museum_map_visitor_tap_selects_the_room_beneath(site):
+    """A tap on the visitor's head inside the inner ring picks the room in that direction, as a tap
+    beside the figure would, instead of stepping back to the centre."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.get_by_role("button", name="Next exhibit").click()
+        expect(dialog.locator(".ordinal")).to_have_text("02 / 06")
+        dialog.locator(".plan").click()
+        # The visitor's head at bay 1, from rotunda.js floorPlan, in CSS pixels.
+        hit = dialog.locator("canvas").first.evaluate("""c => {
+          const w = c.width, h = c.height, size = Math.min(w*.88, h*.57), r = size*.38;
+          const cx = w/2, cy = h*.43, turn = Math.PI/3, scale = Math.max(1, Math.round(size/105));
+          const vx = Math.round(cx - r*.48*Math.sin(turn)), vy = Math.round(cy + r*.48*Math.cos(turn));
+          const x = vx + .5*scale, y = vy - 6*scale, d = Math.hypot(x-cx, y-cy)/r;
+          const room = ((Math.round(Math.atan2(x-cx, cy-y)/turn) % 6) + 6) % 6;
+          const k = c.clientWidth/w, b = c.getBoundingClientRect();
+          return { x: b.left + x*k, y: b.top + y*k, d, room };
+        }""")
+        assert .27 < hit["d"] < .45, hit
+        page.mouse.click(hit["x"], hit["y"])
+        expect(dialog.locator(".ordinal")).to_have_text(f"0{hit['room'] + 1} / 06")
+        assert hit["room"] != 1
+    finally:
+        page.close()
+
+
+def test_aquarium_idle_fade_resumes_after_blur_drops_a_held_key(site):
+    """Holding W, then losing window focus, drops the key without a release; the controls must still fade."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        page.locator(".walk-view").hover()
+        page.keyboard.down("w")
+        page.wait_for_timeout(6500)
+        assert "observing" not in (dialog.get_attribute("class") or "")
+        page.evaluate("window.dispatchEvent(new Event('blur'))")
+        expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=8000)
+    finally:
+        page.keyboard.up("w")
+        page.close()
+
+
 def test_aquarium_drag_release_keys_and_failed_target(site):
     """A drag out and back is not a tap; a key released on Render quality stops the walk; a render
     target that fails after entry returns the visitor to the guide."""

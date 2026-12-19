@@ -75,9 +75,10 @@ main() {
   for tool in git node npm python3; do
     command -v "$tool" >/dev/null || { say "missing $tool; install it and rerun" >&2; return 1; }
   done
-  # 20.19 is the first release that loads the museum's ES modules (plain .js files) from the .cjs tests.
-  node_major="$(node -p 'const [a,b]=process.versions.node.split(".").map(Number); a>20||(a===20&&b>=19)?a:0')"
-  [ "$node_major" -ge 20 ] || { say 'Node 20.19+ is required' >&2; return 1; }
+  # The museum's ES modules are plain .js files that the .cjs tests import, so Node must detect module
+  # syntax by default: 20.19+ and 22.7+ do; 21 and 22.0 to 22.6 do not.
+  node_major="$(node -p 'const [a,b]=process.versions.node.split(".").map(Number); a>=23||(a===22&&b>=7)||(a===20&&b>=19)?a:0')"
+  [ "$node_major" -ge 20 ] || { say 'Node 20.19+ or 22.7+ is required' >&2; return 1; }
 
   # Synchronize existing environments too: pytest/playwright imports alone do not
   # establish that pypdf or the required package versions are available.

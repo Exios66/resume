@@ -665,6 +665,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     drag = null;
     cancelAnimationFrame(frame);
     frame = 0;
+    // A blur or hidden tab drops held input without a release, so restart the idle fade here.
+    wake();
   }
   const controls = { ArrowUp:"up", ArrowDown:"down", ArrowLeft:"left", ArrowRight:"right",
     KeyW:"up", KeyS:"down", KeyA:"a", KeyD:"d" };

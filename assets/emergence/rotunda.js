@@ -469,14 +469,15 @@ export function createGallery(dialog, studies, portrait, observe) {
       const d = Math.hypot(x,y)/layout.r;
       const within = box => Math.abs(px-box.x)<box.w/2 && Math.abs(py-box.y)<box.h/2;
       // Labels sit on top and open their space: the Aquarium label works like its pool.
-      // The visitor stands above the gate panel, so a tap on it selects the room
-      // behind it rather than the garden.
-      const onVisitor = within(layout.figure);
+      // The visitor stands above the gate panel and the inner ring, so a tap on it
+      // selects the room it stands in rather than the garden, the pool or the centre.
+      const room = () => move(Math.round(Math.atan2(x,-y)/turn)-index,true);
       if (within(layout.pool) && !walkButton.disabled) visit(6);
-      else if (!onVisitor && within(layout.gate) && !walkButton.disabled) visit(7);
+      else if (within(layout.figure)) room();
+      else if (within(layout.gate) && !walkButton.disabled) visit(7);
       else if (d < .27 && !walkButton.disabled) visit(6);
       else if (d < .45) move(0);
-      else if (d < 1.4) move(Math.round(Math.atan2(x,-y)/turn)-index,true);
+      else if (d < 1.4) room();
       return;
     }
     if (Math.abs(dx)>25) move(Math.sign(dx), near);
