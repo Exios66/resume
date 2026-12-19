@@ -9,6 +9,7 @@ looked for inside the phrase that states it, so a stale figure cannot pass becau
 number survives elsewhere on the page. Exit status 1 if any check fails.
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -143,7 +144,14 @@ CARRIED = next(r for r in RESULTS["point_estimates"] if r["method"] == "carried"
 expect("carried reserve", f"ran over the tenth-year paid outcome on {pct(CARRIED['share_over'])} of books, "
                           f"by a median of {100 * CARRIED['median_error_pct_of_estimate']:.1f}% of the reserve")
 expect("lesson: two books in three", "while chain-ladder was better on two books in three")
-assert round(3 * (1 - E1["share_method_better"]["value"])) == 2
+# "two books in three": the chain-ladder share must sit within 5 points of two thirds
+assert abs((1 - E1["share_method_better"]["value"]) - 2 / 3) < 0.05
+
+# provenance: every insurance-sql link is pinned to one commit, and any label naming a commit names that one
+pins = set(re.findall(r"github\.com/Exios66/insurance-sql/blob/([0-9a-f]{40})/", PAGE))
+checks.append(("one insurance-sql pin", len(pins) == 1, sorted(pins)))
+for short, full in re.findall(r"at ([0-9a-f]{7})\]\(https://github\.com/Exios66/insurance-sql/blob/([0-9a-f]{40})/", PAGE):
+    checks.append((f"link label {short} names its pin", full.startswith(short), f"{short} vs {full}"))
 
 # framing the review asked for
 expect("method applied, not the insurers'", "this tests a standard method on their data, not what they booked")
