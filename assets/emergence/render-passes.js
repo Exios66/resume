@@ -28,10 +28,13 @@ function attachment(gl,unit,depth,width,height,filter=gl.NEAREST) {
   return tex;
 }
 
+// Restore the default target before reporting a failure, so the caller can
+// fall back to the guide without drawing into a broken framebuffer.
 function complete(gl) {
-  if (gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE) throw Error("Incomplete render target");
+  const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   gl.activeTexture(gl.TEXTURE0);
+  if (!ok) throw Error("Incomplete render target");
 }
 
 // Project along the skylight direction. Omit the sky box and luminous art.
@@ -156,7 +159,7 @@ float occlusion(vec3 p) {
     // Skip a caster whose whole ellipse is out of reach.
     if (dot(q,q) >= reach*reach) continue;
     q = vec2(a.w*q.x+b.w*q.y, -b.w*q.x+a.w*q.y);
-    lit *= 1.-b.z*smoothstep(1.,.3,length(q/(b.xy*spread)))/spread;
+    lit *= 1.-b.z*(1.-smoothstep(.3,1.,length(q/(b.xy*spread))))/spread;
   }
   return lit;
 }`;

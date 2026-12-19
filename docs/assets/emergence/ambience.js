@@ -219,7 +219,9 @@ export function createAmbience(ctx) {
     play(name) {
       playing = true;
       scene(name);
-      ctx.resume();
+      // A hidden tab stays silent; the visibility handler resumes on return.
+      if (document.hidden) ctx.suspend();
+      else ctx.resume();
       master.gain.setTargetAtTime(1.8, ctx.currentTime, .4);
       clearInterval(timer);
       timer = setInterval(tick, 250);

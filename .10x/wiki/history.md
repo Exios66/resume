@@ -15,6 +15,8 @@ evidence. Long-form notes up to 19 December 2026 are in
 
 | Date | PR or run | What shipped |
 | --- | --- | --- |
+| 2026-12-19 | #216 (staging) | Review fixes for #206/#215 merged into the staging branch, not yet on `main` (they ship with #206): walk keys, drag taps, wall occlusion, UHD fallback, map labels, sound, captions, Node 20.19+/22.7+ gate |
+| 2026-12-19 | #177 | Owner job-search hill-climb consolidated into staging |
 | 2026-12-19 | #210 | Agent wiki and knowledge graph; review evidence moved to the `evidence` branch |
 | 2026-12-19 | #205 | Professional titles for the five repository-named projects: `experience_gaps` 5 → 0 |
 | 2026-12-19 | #204 | MORNINGSTAR case study refreshed for the LLM_Personas restructure, with a vote ledger |

@@ -1,6 +1,7 @@
 """Isolated bootstrap regressions: no network, host installs, or real browser cache."""
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -20,7 +21,10 @@ with (state/'calls').open('a') as f:f.write(name+' '+repr(args)+'\n')
 if name=='git': print(root)
 elif name=='uname': print(os.environ.get('SETUP_TEST_OS','Darwin') if args==['-s'] else os.environ.get('SETUP_TEST_ARCH','arm64'))
 elif name=='node':
- if 'process.versions' in ' '.join(args):print('22')
+ if 'process.versions' in ' '.join(args):
+  import subprocess
+  pin="Object.defineProperty(process.versions,'node',{value:%s});"%json.dumps(os.environ.get('SETUP_TEST_NODE','22.14.0'))
+  sys.exit(subprocess.run([os.environ['SETUP_TEST_REAL_NODE'],args[0],pin+args[1]]).returncode)
  elif 'package.json' in ' '.join(args):print((state/'node-version').read_text() if (state/'node-version').exists() else '1.65.0')
  else:
   engines=re.findall(r'pw\.(chromium|firefox|webkit)', ' '.join(args))
@@ -98,7 +102,8 @@ def setup_tree(tmp_path):
     pandoc.write_text(executable)
     pandoc.chmod(0o755)
     env = {**os.environ, 'PATH': str(bindir) + ':/usr/bin:/bin',
-           'SETUP_TEST_ROOT': str(root), 'PLAYWRIGHT_BROWSERS_PATH': str(root / 'stale-cache')}
+           'SETUP_TEST_ROOT': str(root), 'SETUP_TEST_REAL_NODE': shutil.which('node'),
+           'PLAYWRIGHT_BROWSERS_PATH': str(root / 'stale-cache')}
     env.pop('QUARTO', None)
     # An opt-in exported by the caller must not leak into tests that expect it off.
     env.pop('SETUP_INSTALL_BROWSER_DEPS', None)
@@ -133,6 +138,21 @@ def test_existing_venv_stale_cache_and_sourced_locale_are_repaired(setup_tree):
                             'env-test', str(root / '.autoresearch-tools/env.sh')],
                            env=env, capture_output=True, text=True, check=True)
     assert check.stdout.splitlines() == ['1.10.19', 'C']
+
+
+@pytest.mark.parametrize("version, ok", [("18.20.4", False), ("20.18.3", False), ("20.19.0", True),
+                                         ("21.7.3", False), ("22.6.0", False), ("22.7.0", True), ("24.1.0", True)])
+def test_setup_requires_a_node_that_detects_module_syntax(setup_tree, version, ok):
+    """The .cjs museum tests import plain .js ES modules, which Node 21 and 22.0 to 22.6 cannot load."""
+    root, env = setup_tree
+    env['SETUP_TEST_NODE'] = version
+    result = run_setup(root, env)
+    if ok:
+        assert result.returncode == 0, result.stdout + result.stderr
+    else:
+        assert result.returncode == 1
+        assert 'Node 20.19+ or 22.7+ is required' in result.stderr
+        assert "'pip', 'install'" not in (root / 'state/calls').read_text()
 
 
 def test_pip_failure_stops_before_readiness(setup_tree):

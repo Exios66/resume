@@ -12,7 +12,7 @@ Notes for working on the source of this portfolio. For the human side, see the [
 | --- | --- | --- |
 | git, curl, bash | any recent | the host |
 | Python | 3.10+ | the host; packages are pinned in `requirements-test.txt` (pytest, pytest-xdist, playwright, pypdf) |
-| Node.js and npm | 18+ | the host; setup installs `playwright` at the Python client's version, and `hc.sh` installs `axe-core@4.10.2` into `.autoresearch-tools/` |
+| Node.js and npm | 20.19+ or 22.7+ (the museum tests import its ES modules, so Node must detect module syntax) | the host; setup installs `playwright` at the Python client's version, and `hc.sh` installs `axe-core@4.10.2` into `.autoresearch-tools/` |
 | Quarto | 1.10.19 | setup downloads it when no matching copy is found |
 | Chromium, Firefox, WebKit | Playwright's revisions | setup downloads them into the Playwright cache |
 | Browser system libraries (Linux) | distribution packages | not installed by default. If a browser downloads but fails to launch, run `npx --no-install playwright install-deps chromium firefox webkit` as root, or rerun setup with `SETUP_INSTALL_BROWSER_DEPS=1` |

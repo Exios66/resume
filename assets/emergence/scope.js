@@ -48,7 +48,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     sky.dataset.aspect = aspect;
     sky.src = "assets/emergence/sky-" + aspect + ".webp";
   }
-  sky.onload = () => { canvas.style.backgroundImage = "url(" + sky.src + ")"; };
+  // A late image only paints a visible field; enter() applies a loaded one on login.
+  sky.onload = () => { if (!field.hidden) canvas.style.backgroundImage = "url(" + sky.src + ")"; };
   window.addEventListener("resize", () => { if (sky.src) loadSky(); });
 
   let phase = 0, paused = false, visible = true;
@@ -199,7 +200,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   let museum;
   gallery.querySelector(".leave").onclick = () => gallery.close();
   async function visit() {
-    if (field.hidden || gallery.open) return;
+    // Logging out restores the prompt, so the museum cannot open over it.
+    if (field.hidden || leaving || gallery.open) return;
     gallery.showModal();
     cancelAnimationFrame(frame);
     try {
@@ -332,17 +334,18 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     render();
   }
   angle.oninput = orient;
+  // The first pointer owns the rotation; a second finger neither moves nor ends it.
   canvas.onpointerdown = event => {
-    if (field.hidden) return;
+    if (field.hidden || drag) return;
     canvas.setPointerCapture(event.pointerId);
-    drag = [event.clientX, Number(angle.value)];
+    drag = [event.clientX, Number(angle.value), event.pointerId];
   };
   canvas.onpointermove = event => {
-    if (!drag || !canvas.hasPointerCapture(event.pointerId)) return;
+    if (drag?.[2] !== event.pointerId) return;
     angle.value = drag[1] + (event.clientX - drag[0]) * 360 / canvas.clientWidth;
     orient();
   };
-  canvas.onlostpointercapture = () => { drag = null; };
+  canvas.onlostpointercapture = event => { if (drag?.[2] === event.pointerId) drag = null; };
   const terminal = get(".console");
   const output = get("output");
   const commands = get(".commands");

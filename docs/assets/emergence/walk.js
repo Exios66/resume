@@ -320,14 +320,20 @@ async function renderer(canvas, tiles, portrait, signal) {
         if (average<.0176) pixels=Math.min(ceiling,Math.round(pixels*1.16));
         timing=samples=0;
       }
-    } else timing=samples=0;
+    } else {
+      timing=samples=0;
+      recent.length=0;
+    }
     const cap=auto ? (moving ? pixels : swimming ? watch : 3840) : 3840;
     const density=auto ? Math.min(2,devicePixelRatio) : 3840/Math.max(cw,ch);
     const factor=Math.min(density,cap/Math.max(cw,ch),Math.sqrt(8294400/(cw*ch)),maxSide/Math.max(cw,ch));
-    const w=Math.max(1,Math.round(cw*factor)), h=Math.max(1,Math.round(ch*factor));
+    const [w,h]=bufferSize(cw,ch,factor);
     if (w!==canvas.width || h!==canvas.height) {
       canvas.width=w;
       canvas.height=h;
+      // Frame times measured at the old size say nothing about the new one.
+      recent.length=0;
+      timing=samples=0;
     }
     const f=room<0 ? Math.min(w*1.65,h*1.22) : Math.min(w*(room===6?1.64:1.24),h*1.16);
     gl.uniform2f(scale,f/w,f/h);
@@ -368,7 +374,7 @@ async function renderer(canvas, tiles, portrait, signal) {
     if (room===6) {
       const shade=casters(swim.at(time));
       reef(w,h,[x,y,angle].join(","),render,camera,zoom,time,shade);
-      swim(time,camera,zoom,picked,shade,light);
+      swim(time,camera,zoom,picked,shade,auto && light);
       return;
     }
     if (room>=0) return render();
@@ -486,6 +492,27 @@ function compass(dialog,bays,poses) {
   }
   return { draw, reset() { large=false;last=null;button.setAttribute("aria-expanded","false"); } };
 }
+// The lobby's side walls (inner faces at x = ±6.39) end at the glass line
+// y = 0, where the sill tops out at 0.26 m and the lintel starts at 6.34 m.
+// From eye height, an animal at (u,w,z) is visible only if the sight line
+// crosses that opening; otherwise a wall hides it from taps and Identify.
+export function throughGlass(view,u,w,z) {
+  if (w <= 0 || view.y >= 0) return false;
+  const t = -view.y/(w-view.y);
+  const across = view.x+(u-view.x)*t, up = 1.8+(z-1.8)*t;
+  return Math.abs(across) < 6.39 && up > .26 && up < 6.34;
+}
+
+// Drawing-buffer size for a CSS size and scale factor, never above the UHD
+// pixel budget: rounding both sides up can exceed it, so round down then.
+export function bufferSize(cw,ch,factor) {
+  let w=Math.max(1,Math.round(cw*factor)), h=Math.max(1,Math.round(ch*factor));
+  if (w*h>8294400) {
+    w=Math.max(1,Math.floor(cw*factor));
+    h=Math.max(1,Math.floor(ch*factor));
+  }
+  return [w,h];
+}
 const limits=[[3.34,1],[4,1],[2.76,.99],[1.46,4.12],[3,.95],[2.13,4],[6.05,-.86]];
 
 export async function createWalk(dialog, tiles, update, unavailable, portrait, signal) {
@@ -522,7 +549,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (z < .6) return null;
     const nx = (dx*Math.cos(v.angle)-dy*Math.sin(v.angle))*v.sx/z;
     const ny = (poses[o+2]-1.8)*v.sy/z+.07;
-    if (Math.abs(nx) > 1 || Math.abs(ny) > 1) return null;
+    if (Math.abs(nx) > 1 || Math.abs(ny) > 1 || !throughGlass(v,poses[o],poses[o+1],poses[o+2])) return null;
     return { z, x:rect.left+(nx+1)/2*rect.width, y:rect.top+(1-ny)/2*rect.height,
       r:Math.max(16,reach[groupOf(i)]*poses[o+3]*v.sx/z*rect.width/2) };
   }
@@ -570,12 +597,22 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function wake() {
     dialog.classList.remove("observing");
     clearTimeout(idle);
-    if (active && room === 6) idle = setTimeout(() => dialog.classList.add("observing"), 6000);
+    if (active && room === 6) idle = setTimeout(() => {
+      if (!keys.size && !pointers.size && !drag) dialog.classList.add("observing");
+    }, 6000);
   }
-  for (const type of ["pointerdown","pointermove","keydown","focusin","wheel"]) dialog.addEventListener(type, wake, {passive:true});
+  for (const type of ["pointerdown","pointermove","pointerup","lostpointercapture","keydown","keyup","focusin","wheel"]) dialog.addEventListener(type, wake, {passive:true});
   function paint(dt=0) {
     if (!active) return;
-    draw(x,y,angle,room,time,keys.size || pointers.size || drag,dt,room===6 && !paused);
+    try {
+      draw(x,y,angle,room,time,keys.size || pointers.size || drag,dt,room===6 && !paused);
+    } catch (error) {
+      // A resize or quality change can fail after a good entry, for example an
+      // incomplete UHD target. Leave the walk and return to the guide.
+      console.warn("Unable to draw the 3D galleries",error);
+      unavailable();
+      return;
+    }
     locator.draw(room,x,y,angle,room===6?Math.floor(time*8):0);
     card(guide,selected<0?0:draw.poses()[selected*8+5]);
     if (room >= 0) return;
@@ -628,13 +665,17 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     drag = null;
     cancelAnimationFrame(frame);
     frame = 0;
+    // A blur or hidden tab drops held input without a release, so restart the idle fade here.
+    wake();
   }
   const controls = { ArrowUp:"up", ArrowDown:"down", ArrowLeft:"left", ArrowRight:"right",
     KeyW:"up", KeyS:"down", KeyA:"a", KeyD:"d" };
   function keyboard(e) {
-    if (e.target.tagName==="SELECT" || !active || !Object.hasOwn(controls,e.code)) return;
-    if (e.type === "keyup") keys.delete(controls[e.code]);
-    else if (!e.metaKey && !e.ctrlKey && !e.altKey) {
+    if (!Object.hasOwn(controls,e.code)) return;
+    // A release always counts, even after focus moved to Render quality.
+    if (e.type === "keyup") return void keys.delete(controls[e.code]);
+    if (e.target.tagName==="SELECT" || !active) return;
+    if (!e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
       keys.add(controls[e.code]);
       start();
@@ -643,11 +684,17 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   dialog.addEventListener("keydown",keyboard);
   dialog.addEventListener("keyup",keyboard);
   window.addEventListener("blur",clear);
+  // Returning to the page redraws once, so Auto restores its stationary size
+  // even when the visitor does not move again.
+  function regain() {
+    syncMotion();
+    if (active && !frame) paint();
+  }
   document.addEventListener("visibilitychange",() => {
     clear();
-    if (!document.hidden) syncMotion();
+    if (!document.hidden) regain();
   });
-  window.addEventListener("focus",syncMotion);
+  window.addEventListener("focus",regain);
   for (const button of dialog.querySelectorAll("[data-walk]")) {
     button.onpointerdown = e => {
       button.setPointerCapture(e.pointerId);
@@ -662,19 +709,22 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       setTimeout(() => pointers.delete(-1),180);
     };
   }
+  const tolerance = e => e.pointerType === "touch" ? 10 : 6;
   canvas.onpointerdown = e => {
     if (drag || !e.isPrimary) return;
     canvas.setPointerCapture(e.pointerId);
-    drag = { id:e.pointerId, x:e.clientX, from:[e.clientX,e.clientY] };
+    drag = { id:e.pointerId, x:e.clientX, from:[e.clientX,e.clientY], turned:false };
   };
   canvas.onpointerup = e => {
     // Only sideways movement turns the view, so a tap tolerates more vertical
     // drift, and a finger more than a mouse.
     const across = Math.abs(e.clientX-drag?.from[0]), down = Math.abs(e.clientY-drag?.from[1]);
-    if (room === 6 && drag?.id === e.pointerId && across < (e.pointerType === "touch" ? 10 : 6) && down < 24) pick(e);
+    if (room === 6 && drag?.id === e.pointerId && !drag.turned && across < tolerance(e) && down < 24) pick(e);
   };
   canvas.onpointermove = e => {
     if (drag?.id !== e.pointerId) return;
+    // A drag out and back ends where it began, but it turned the view: not a tap.
+    if (Math.abs(e.clientX-drag.from[0]) >= tolerance(e)) drag.turned = true;
     angle += (drag.x-e.clientX)*3/canvas.clientWidth;
     drag.x = e.clientX;
     start();
