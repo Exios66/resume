@@ -12,6 +12,12 @@ flat out int material;
 void main() {
   uv = vec2(0.);
   material = int(point.w);
+  // Material 16 only casts the kelp's shadow; the animated kelp is drawn with the animals.
+  if (material == 16) {
+    world = vec3(0.);
+    gl_Position = vec4(2.,2.,2.,1.);
+    return;
+  }
   if (length(bay) > .5) {
     uv = vec2(gl_VertexID % 2, gl_VertexID / 2);
     world = vec3(bay*5.4 + vec2(bay.y,-bay.x)*(uv.x-.5)*1.87, 3.22-uv.y*1.87);
@@ -113,7 +119,7 @@ void main() {
   if(material==11) base+=vec3(.1,.52,.49)*smoothstep(.53,.87,grain.r);
   if(material>=13) base*=.71+.47*grain.g;
   if (hall==6 && world.y>.1 && (material==0 || material==8 || material>=13)) {
-    // Coral polyps and the soft ridges of kelp blades.
+    // Coral polyps and the soft ridges of sponges.
     float polyp=noise(world.xy*48.+world.z*31.);
     base*=.74+.46*smoothstep(.3,.72,polyp);
     base+=vec3(.08,.05,.06)*step(.82,polyp);
@@ -243,7 +249,7 @@ async function renderer(canvas, tiles, portrait, signal) {
   const wing = gl.createBuffer();
   let loaded = -1, count = 0;
   const quality = document.querySelector(".rotunda .quality");
-  let pixels=420, timing=0, samples=0, lastRoom, ceiling=1920, watch=3840, recent=[];
+  let pixels=420, timing=0, samples=0, lastRoom, ceiling=1920, watch=3840, recent=[], light=false;
   const maxSide = Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
   const draw = (x,y,angle,room,time,moving,elapsed,swimming) => {
     const cw=canvas.clientWidth, ch=canvas.clientHeight;
@@ -256,6 +262,7 @@ async function renderer(canvas, tiles, portrait, signal) {
       pixels=420;
       ceiling=1920;
       watch=3840;
+      light=false;
       recent.length=0;
       timing=samples=0;
     }
@@ -265,9 +272,18 @@ async function renderer(canvas, tiles, portrait, signal) {
     // The median ignores a single hitch such as garbage collection.
     if (auto && !moving && swimming && elapsed>0) {
       recent.push(elapsed);
-      if (recent.length===12) {
+      // Four frames that all miss 20 FPS are evidence enough; otherwise wait for 12.
+      if (recent.length===12 || (recent.length===4 && Math.min(...recent)>.05)) {
         recent.sort((p,q)=>p-q);
-        if (recent[6]>.021) watch=Math.max(352,Math.round(Math.max(canvas.width,canvas.height)*.84));
+        const median=recent[recent.length>>1];
+        if (median>.021) {
+          // Step down in proportion to the shortfall. A device that is still
+          // slow at the lowest resolution, or far below the frame rate at any,
+          // also draws a lighter kelp bed: its cost is in vertices, not pixels.
+          const long=Math.max(canvas.width,canvas.height);
+          if (long<=352 || median>.05) light=true;
+          watch=Math.max(352,Math.round(long*Math.max(.5,Math.min(.84,Math.sqrt(.021/median)))));
+        }
         recent.length=0;
       }
     } else if (auto && moving && elapsed>0) {
@@ -275,6 +291,7 @@ async function renderer(canvas, tiles, portrait, signal) {
       if (++samples===12) {
         const average=timing/samples;
         if (average>.021) {
+          if (room===6 && pixels<=352) light=true;
           pixels=Math.max(352,Math.round(pixels*.84));
           ceiling=pixels;
         }
@@ -299,7 +316,15 @@ async function renderer(canvas, tiles, portrait, signal) {
     if (room>=0) {
       gl.bindBuffer(gl.ARRAY_BUFFER,wing);
       if (room!==loaded) {
-        const mesh=interior(room,portrait);
+        const kelp=[];
+        let mesh=interior(room,portrait,kelp);
+        if (kelp.length) {
+          const shade=swim.plant(kelp), both=new Float32Array(mesh.length+shade.length);
+          both.set(mesh);
+          both.set(shade,mesh.length);
+          mesh=both;
+          gl.bindBuffer(gl.ARRAY_BUFFER,wing);
+        }
         gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);
         count=mesh.length/4;
         loaded=room;
@@ -321,7 +346,7 @@ async function renderer(canvas, tiles, portrait, signal) {
     if (room===6) {
       const shade=casters(swim.at(time));
       reef(w,h,[x,y,angle].join(","),render,camera,zoom,time,shade);
-      swim(time,camera,zoom,picked,shade);
+      swim(time,camera,zoom,picked,shade,light);
       return;
     }
     if (room>=0) return render();
@@ -338,6 +363,7 @@ async function renderer(canvas, tiles, portrait, signal) {
     gl.disable(gl.BLEND);
   };
   draw.choose = i => { picked = i; };
+  draw.light = () => light;
   draw.poses = () => swim.poses();
   return draw;
 }

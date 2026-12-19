@@ -14,7 +14,9 @@ export const spaces = [
   ["Glass garden", "Follow the path through bamboo and flowering trees."]
 ];
 
-export function interior(id, portrait) {
+// Kelp in the aquarium is animated with the animals, so the room lists each
+// plant in kelp (holdfast x, y, height, index) instead of meshing it.
+export function interior(id, portrait, kelp = []) {
   let seed = 59;
   const random = () => (seed = (seed*16807)%2147483647)/2147483647;
   const data = [];
@@ -288,7 +290,7 @@ export function interior(id, portrait) {
       coral(x,y,-.54+Math.abs(x)*.09,h,0,4,[13,8,0,14][i%4]);
       if (Math.abs(x)>3) for(let k=0;k<4;k++) {
         const ox=x+random()*.35, ht=.8+random()*2.25;
-        curve(9,t=>[ox+.14*sin(5*t+k),y,-.8+ht*t],.045,14);
+        kelp.push([ox,y,ht,k]);
       }
     }
     for(let i=0;i<105;i++) {

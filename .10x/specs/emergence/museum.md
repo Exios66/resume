@@ -16,6 +16,7 @@ A check means implemented and exercised on the branch. Only the release section 
 | D · Recovery | fd872362 | Block the mesh request and open AeroGlobe from the map with test_rotunda_walk_fallback. |
 | F · Fidelity and frame rate | This checkpoint | Shadow-mapped lighting, a cached reef pass, three instanced animal batches, sharper Blender panoramas and an Auto/UHD quality control. See test_rotunda_walk (UHD buffer 3840×2160) and the [frame-time script](../../reviews/museum/fps.cjs). |
 | G · Living aquarium and shadows | feature/museum-lifelike-aquarium | Smooth-shaded, skinned creature models with deformation and soft shadows; species guide; observing mode; softer filtered shadows in every room. See test_aquarium_species_guide_and_observing at 375 and 1280, the aquarium tests in tests/node/emergence.test.cjs and the [aquarium capture script](../../reviews/museum/aquarium-life.cjs). |
+| H · Kelp, sound and tour | feature/museum-kelp-sound-tour | 172 kelp plants sway on the aquarium clock and keep clear of the large animals; opt-in generated ambience for the halls, aquarium and garden; a recorded tour from the Owlcot login through every kind of space. See test_aquarium_kelp_sways_with_the_water, test_museum_ambient_sound_is_opt_in_and_follows_the_space at 375 and 1280, the kelp tests in tests/node/emergence.test.cjs and the [tour recorder](../../reviews/museum/tour.cjs). |
 | E · Review | [Walkthrough](../../reviews/museum/walk.cjs) and PR checks | Record head-specific results on #211. Local verification and hosted checks are separate. |
 
 ## Completed work
@@ -58,7 +59,7 @@ In the guide, select a medallion or step closer. In Free walk, use W/S or up/dow
 | Tide hall | A wooden pier cuts through two illustrative wave fields with ribs, deck lights and a sail. This scene is separate from the validated project simulator. |
 | Spiral pavilion | A rising helix surrounds the Rössler trace. The steps are architectural, with walking confined to the ground floor. |
 | The lattice | A black and white path winds visually through a stepped grid to a mosaic of cells after 11,000 ant steps. |
-| Grand aquarium | A dark viewing lobby, broad tank window, reef shelf and open water give two whale sharks with remoras, two reef mantas, two hawksbill turtles, a sardine bait ball and a fusilier stream (194 animals) room to swim. |
+| Grand aquarium | A dark viewing lobby, broad tank window, reef shelf and open water give two whale sharks with remoras, two reef mantas, two hawksbill turtles, a sardine bait ball and a fusilier stream (194 animals) room to swim. 172 giant kelp plants sway on the reef. |
 | Glass garden | A planted aisle passes pools, bamboo, flowering trees, ground cover and low lanterns beneath a curved glasshouse frame. |
 
 ### Living collections and limits
@@ -113,6 +114,27 @@ Frame timing with the [frame-time script](../../reviews/museum/fps.cjs), 1280×8
 
 The M2 numbers come from headed Chromium with ANGLE Metal; the frame rate is capped by the 60 Hz display. Software rendering is a lower bound, not a device measurement. Phones are still unmeasured.
 
+## Kelp and ambient sound checkpoint
+
+- [x] Draw the aquarium's kelp with the animals instead of baking it into the cached reef. Each plant is one instance of a giant-kelp model: a tapering stipe and twelve corrugated golden blades on a golden-angle spiral, each with a gas bladder at its base. The stipe stretches to the plant's height in the vertex shader while each blade keeps its size and rides its anchor.
+- [x] Sway the kelp with two slow swells (about 11 and 20 seconds) that bend each plant from its holdfast, more toward the crown. The swell's phase runs across the bed, so neighbours move together. Blades flutter a little about their bladders. The normals follow the shear, and sunlight glows through a blade lit from behind. The kelp runs on the aquarium clock: Pause and reduced motion hold it still.
+- [x] Keep the kelp's sun shadow. The plants' rest pose joins the room mesh as a shadow-only material, which the shadow pass draws and the camera pass discards.
+- [x] Compress the plants' heights so no whale shark, manta or turtle passes through a crown, however the swell bends it. tests/node/emergence.test.cjs checks every large animal against each plant's full sway envelope over 20 minutes of simulated time.
+- [x] Under **Auto**, a device that is still slower than 21 ms a frame at the lowest resolution, or slower than 50 ms at any, draws a lighter bed: every other plant, half the blades and no bladders. The kelp costs vertices, not pixels, so a lower resolution alone does not help. Resolution now steps down in proportion to the shortfall, between 0.5 and 0.84 of the long side.
+- [x] Add **Sound**, off by default. The ambience is synthesized in the browser with Web Audio; nothing is downloaded. The halls have soft room tone, an open fifth on A and a rare distant chime in a long reverb. The aquarium has deep, surging water, the pumps' low hum and clusters of rising bubbles. The garden has air under the glass roof, water trickling into the pools and occasional birdsong. Moving between spaces crossfades over about two seconds. Pressing Sound again fades out and suspends the audio, as do closing the museum and hiding the tab. On phones the button sits under the top row, opposite the quality menu.
+
+Aquarium frame rate at head, Auto quality, the camera still and the tank playing ([frame-time probe](../../reviews/museum/fps.cjs) method). Before is staging at a1b4544b. This machine was under heavy unrelated load (load average 14–28), so the software-rendering numbers vary by run.
+
+| Renderer | Before | After |
+|---|---|---|
+| Apple M2 (Metal), 1280×800 | 60.5–60.8 FPS | 60.2 FPS, all 172 plants |
+| Apple M2 (Metal), UHD 3643×2277 | 60.5 FPS | 59.9 FPS, all 172 plants |
+| SwiftShader | 27.7–50.2 FPS at 352–378 px | 32.5–33.6 FPS at 352 px, light bed (86 plants) |
+
+### Tour recording
+
+[tour.cjs](../../reviews/museum/tour.cjs) records Chromium with ANGLE Metal at 1440×900: the Owlcot terminal, login, the sky, the rotunda with sound on, the floor plan, a free walk, four project rooms, the aquarium (species guide, kelp, observing), the garden and the way back. Frames come from the compositor through the DevTools screencast, and the sound from a MediaRecorder on the page's own audio graph. [tour-encode.py](../../reviews/museum/tour-encode.py) holds each frame for as long as it was shown, adds chapter titles from [tour-labels.cjs](../../reviews/museum/tour-labels.cjs) and writes H.264 at 60 fps with AAC sound. The video is not committed.
+
 ## How the 3D walk works
 
 1. The generator writes a little-endian vertex count, four signed 16-bit values per vertex (millimeter XYZ and palette index), then 16-bit triangle indices. Regenerate with the pinned Blender environment when changing architecture. Update all three assets together for a geometry change.
@@ -134,6 +156,8 @@ node --test tests/node/emergence.test.cjs
 .venv/bin/python -m http.server 8729 --bind 127.0.0.1 -d docs
 # In a second shell with the same environment
 node .10x/reviews/museum/spaces.cjs
+# Optional: record and encode the tour (needs ffmpeg)
+node .10x/reviews/museum/tour.cjs /tmp/tour && python3 .10x/reviews/museum/tour-encode.py /tmp/tour /tmp/tour.mp4
 git diff --check
 ```
 
