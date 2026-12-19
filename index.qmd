@@ -88,6 +88,8 @@ Five Python packages and one LangGraph pipeline handle incoming legal documents.
 [Training, evaluation & calibration]{.kicker}
 
 My classifier sorted 310 of 323 documents correctly. Only 126 met the confidence threshold I set for skipping a second review by a larger model.
+
+[Version 0.3.1]{.tag .status}
 :::
 
 ::: {.card cover="neuron-atlas"}
@@ -95,6 +97,8 @@ My classifier sorted 310 of 323 documents correctly. Only 126 met the confidence
 [Interpretability · live browser model]{.kicker}
 
 Pick one of 8,192 neurons in TinyStories and switch it off. Generate the same story again to see which words change.
+
+[Version 1.0.0]{.tag .status}
 :::
 
 ::: {.card cover="telematics-risk"}

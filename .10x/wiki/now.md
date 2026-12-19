@@ -34,7 +34,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 | --- | --- | --- |
 | #206 | Staging: Studies in Emergence on Home, with #207's Owlcot terminal gateway merged into it | targets `main`; owner inspects before production |
 | #208 | Side-by-side preview of branches and pull requests | open |
-| #209 | Mailroom-ML 0.3.1 and Neuron Atlas 1.0.0 | open; until it lands the online version check fails on every branch (use `VERSIONS_OFFLINE=1`) |
+| #209 | Mailroom-ML 0.3.1 and Neuron Atlas 1.0.0 | updated cards, case studies and replication results in this revision |
 | #177 | Hill-climb owner job-search list | long-running, conflicts |
 
 None of these is authorized to merge without the owner's word. Merge order and method: [Workflow](workflow.md).
