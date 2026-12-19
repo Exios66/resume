@@ -3,7 +3,7 @@
 Usage, from the repository root:
     python3 -I scripts/content/loss_ledger_numbers.py RESULTS_JSON projects/loss-ledger.qmd
 
-RESULTS_JSON is results/results.json from Exios66/insurance-sql at the commit the page links (39603c6).
+RESULTS_JSON is results/results.json from Exios66/insurance-sql at the commit the page links (ade6180).
 The projects index and the README are read from the same checkout as the page. Each number is
 looked for inside the phrase that states it, so a stale figure cannot pass because the same
 number survives elsewhere on the page. Exit status 1 if any check fails.
@@ -77,7 +77,7 @@ expect("narrow quarter vs rest", f"covered {pct(WIDTH[1]['coverage_95'])}, again
 expect("gap interval", f"puts that gap between {gap[0]} and {gap[1]} points")
 expect("other quarters", f"the other quarters covered {pct(WIDTH[2]['coverage_95'])}, {pct(WIDTH[3]['coverage_95'])} and {pct(WIDTH[4]['coverage_95'])}")
 tests = RESULTS["dbt_tests"]
-expect("dbt test count", f"There are {tests['data_tests'] + tests['unit_tests']} dbt tests")
+expect("dbt test count", f"There are {tests['data_tests']} dbt data tests and {tests['unit_tests']} unit tests")
 
 # method comparison (M3a): Mack against the ODP bootstrap
 METHODS = {m["method"]: m for m in RESULTS["methods"] if m["replicate"] == 1}
@@ -109,19 +109,50 @@ expect("share of books", f"scored better on {pct(s_['value'])} of books ({100 * 
 top = MC["d_without_top"]
 expect("D without top books", f"without the five most influential it is {num(top['value'])} ({ci(top['ci'])})")
 assert top["books_removed"] == 5
-expect("card: bootstrap coverage", f"caught {pct(METHODS['paid_cl_odp']['coverage_95'])} at 95%. By the interval score, "
-                                    f"which charges for width as well as misses, the two were {MC['wording']}", INDEX)
 expect("prototype disclosed", "One reviewer's rough prototype had scored the books once")
 expect("bootstrap draws", f"refits the chain-ladder {RESULTS['bootstrap']['kept_draws'] // RESULTS['bootstrap']['books']:,} times")
+
+# method comparison (M3b): Bornhuetter-Ferguson and Cape Cod against the chain-ladder bootstrap
+EX = RESULTS["exploratory_contrasts"]["contrasts"]
+E1, E2 = EX["E1"], EX["E2"]
+BF, CC = METHODS["paid_bf_odp"], METHODS["paid_cc_odp"]
+assert (E1["method"], E2["method"]) == ("paid_bf_odp", "paid_cc_odp")
+# the prose states these directions and wordings; fail loudly if the results stop supporting them
+assert E1["wording"] == "mixed" and E2["wording"] == "better"
+assert E1["share_method_better"]["value"] < 0.5 < E2["share_method_better"]["value"]
+assert E1["monte_carlo"]["wording_replicate_2"] == E1["wording"] and E2["monte_carlo"]["wording_replicate_2"] == E2["wording"]
+assert BF["coverage_95"] == max(m["coverage_95"] for m in METHODS.values())
+assert E1["d_without_top"]["books_removed"] == 5
+expect("in short: BF coverage", f"Bornhuetter–Ferguson's 95% intervals caught {pct(BF['coverage_95'])}, but chain-ladder's still scored better on most books")
+expect("in short: CC coverage", f"Cape Cod scored better than chain-ladder on most books while catching only {pct(CC['coverage_95'])}")
+for e, m, label in ((E1, BF, "Bornhuetter–Ferguson"), (E2, CC, "Cape Cod")):
+    d = e["d"]
+    expect(f"contrast row {e['method']}",
+           f"| {label} | {pct(m['coverage_95'])} | {pct(m['coverage_50'])} | {num(d['value'], 3)} ({ci(d['ci'], 3)}) "
+           f"| {pct(e['share_method_better']['value'])} | {e['p_holm']:.3f} |")
+expect("BF without top books", f"without the five most influential it is {num(E1['d_without_top']['value'], 3)} ({ci(E1['d_without_top']['ci'], 3)})")
+expect("BF share where chain-ladder wins", f"On {pct(1 - E1['share_method_better']['value'])} of books the chain-ladder bootstrap had the lower score, "
+                                          f"so by the pre-registered rule the result is {E1['wording']}")
+expect("CC share and coverage gap", f"Cape Cod scored better on {pct(E2['share_method_better']['value'])} of books while its 95% intervals caught "
+                                    f"{-100 * E2['coverage_95_difference']['value']:.1f} points fewer than the bootstrap's")
+INC = RESULTS["incurred_scoreboard"]
+LOGN = INC["intervals"][0]
+assert LOGN["interval_shape"] == "Lognormal interval"
+expect("incurred coverage", f"its 95% intervals caught {pct(LOGN['coverage_95'])} of outcomes on {LOGN['triangles']} books")
+CARRIED = next(r for r in RESULTS["point_estimates"] if r["method"] == "carried" and r["lob"] == "all")
+expect("carried reserve", f"ran over the tenth-year paid outcome on {pct(CARRIED['share_over'])} of books, "
+                          f"by a median of {100 * CARRIED['median_error_pct_of_estimate']:.1f}% of the reserve")
+expect("lesson: two books in three", "while chain-ladder was better on two books in three")
+assert round(3 * (1 - E1["share_method_better"]["value"])) == 2
 
 # framing the review asked for
 expect("method applied, not the insurers'", "this tests a standard method on their data, not what they booked")
 expect("Meyers cited", "Meyers (2015)")
 
 # index card and README row
-expect("index card", f"for {n} real US insurer books", INDEX)
-expect("index card coverage", f"caught {pct(TOTAL['coverage_95'])} of outcomes ({ci95})", INDEX)
-expect("index card narrow quarter", f"and only {pct(WIDTH[1]['coverage_95'])} for the books where they were narrowest", INDEX)
+expect("index card", f"I tested {n} forecasts", INDEX)
+expect("index card coverage", f"The 95% prediction intervals covered just {pct(TOTAL['coverage_95'])} of the actual totals", INDEX)
+expect("index card BF", f"A method that leans on premium came closer, at {pct(BF['coverage_95'])}, but the standard method still scored better on most forecasts", INDEX)
 expect("README row", f"on {n} real US insurer books: chain-ladder's nominal 95% intervals caught {pct(TOTAL['coverage_95'])}", README)
 
 failed = [c for c in checks if not c[1]]
