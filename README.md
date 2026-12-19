@@ -41,8 +41,8 @@ I'm interested in AI systems that know when they are unsure: calibrated classifi
 
 Each project has a case study on the [portfolio](https://exios66.github.io/resume/).
 
-1. **[Digital-Mailroom](https://exios66.github.io/resume/projects/digital-mailroom.html)** — my capstone with American Family Insurance: five Python packages and one LangGraph pipeline for document routing, prompt experiments, scoring, and deployment.
-2. **[Mailroom-ML](https://exios66.github.io/resume/projects/mailroom-ml.html)** — a calibrated ModernBERT classifier that handles routine documents and knows when to hand off to an LLM.
+1. **[Digital Mailroom](https://exios66.github.io/resume/projects/digital-mailroom.html)** — my capstone with American Family Insurance: five Python packages and one LangGraph pipeline for document routing, prompt experiments, scoring, and deployment.
+2. **[Mailroom ML](https://exios66.github.io/resume/projects/mailroom-ml.html)** — a calibrated ModernBERT classifier that handles routine documents and knows when to hand off to an LLM.
 3. **[Neuron Atlas](https://exios66.github.io/resume/projects/neuron-atlas.html)** — explore and steer all 8,192 neurons of TinyStories-8M in the browser, with random-direction controls and replayable findings.
 4. **[Telematics Risk Model](https://exios66.github.io/resume/projects/telematics-risk.html)** — how far driving data should move a driver's price: a boosted model lifts Gini from 0.28 to 0.74, and driving data alone gives 60% of that gain inside a fileable model (synthetic data).
 
@@ -51,16 +51,16 @@ Each project has a case study on the [portfolio](https://exios66.github.io/resum
 | Project | What it is | Stage |
 | --- | --- | --- |
 | **[Neuron Atlas](https://exios66.github.io/resume/projects/neuron-atlas.html)** | A live TinyStories neuron explorer with matched random-direction controls and replayable steering findings, plus recorded Qwen studies | Interactive study |
-| **[Digital-Mailroom](https://exios66.github.io/resume/projects/digital-mailroom.html)** | Five Python packages and one LangGraph pipeline for document routing, prompt experiments, scoring, and deployment | Capstone |
-| **[Mailroom-ML](https://exios66.github.io/resume/projects/mailroom-ml.html)** | A calibrated ModernBERT classifier that handles routine documents and knows when to hand off to an LLM | — |
+| **[Digital Mailroom](https://exios66.github.io/resume/projects/digital-mailroom.html)** | Five Python packages and one LangGraph pipeline for document routing, prompt experiments, scoring, and deployment | Capstone |
+| **[Mailroom ML](https://exios66.github.io/resume/projects/mailroom-ml.html)** | A calibrated ModernBERT classifier that handles routine documents and knows when to hand off to an LLM | — |
 | **[Mailroom Reloaded](https://exios66.github.io/resume/projects/mailroom-reloaded.html)** | The mailroom rebuilt as one deployable service, with an audit log of every decision | — |
-| **[RVL-CDIP-Classifier](https://exios66.github.io/resume/projects/rvl-cdip-classifier.html)** | Zero-shot document classification with vision LLMs: 82.6% on a 1,120-page check slice not used for tuning (overlap with the tuning pages unchecked) against 99.4% on the 160 tuning pages, about $0.0004 a page | — |
+| **[RVL-CDIP Classifier](https://exios66.github.io/resume/projects/rvl-cdip-classifier.html)** | Zero-shot document classification with vision LLMs: 82.6% on a 1,120-page check slice not used for tuning (overlap with the tuning pages unchecked) against 99.4% on the 160 tuning pages, about $0.0004 a page | — |
 | **[Telematics Risk Model](https://exios66.github.io/resume/projects/telematics-risk.html)** | Usage-based insurance pricing: telematics and gradient boosting lift Gini from 0.28 to 0.74, telematics alone delivers 60% of that in an explainable GLM, and the tiers are credibility-weighted and fairness-tested | — |
 | **[Loss Ledger](https://exios66.github.io/resume/projects/loss-ledger.html)** | A reserving backtest in SQL (dbt on DuckDB) on 332 real US insurer books: chain-ladder's nominal 95% intervals caught 76% of what was actually paid nine years later, and 64% where they were narrowest | — |
 | **[Crypto Signal Research](https://exios66.github.io/resume/projects/crypto-signal-research.html)** | A pre-registered study of 333 million Binance trades: second-scale BTC and ETH returns are predictable out of sample, but the edge never covers a taker's trading cost | — |
-| **[Mailroom-Corpus-EDA](https://exios66.github.io/resume/projects/mailroom-corpus-eda.html)** | The data engineering behind the mailroom dataset: 3,302 documents from public sources, with provenance, label separation and an audit pipeline | — |
+| **[Mailroom Corpus EDA](https://exios66.github.io/resume/projects/mailroom-corpus-eda.html)** | The data engineering behind the mailroom dataset: 3,302 documents from public sources, with provenance, label separation and an audit pipeline | — |
 | **[AeroGlobe](https://exios66.github.io/resume/projects/aeroglobe.html)** | A 3D flight-tracking globe built around a static data pipeline, with an [early version live](https://exios66.github.io/aeroglobe/) | WIP |
-| **[MapReduce-Reloaded](https://exios66.github.io/resume/projects/mapreduce-reloaded.html)** | A from-scratch MapReduce rebuild with a 24-item paper mapping, S3 storage, compression, fault injection and a small-scale VM evaluation | Core complete |
+| **[MapReduce Reloaded](https://exios66.github.io/resume/projects/mapreduce-reloaded.html)** | A from-scratch MapReduce rebuild with a 24-item paper mapping, S3 storage, compression, fault injection and a small-scale VM evaluation | Core complete |
 | **[Psychometric Digital Twin](https://exios66.github.io/resume/projects/psychometric-digital-twin.html)** | LLM "digital twin" personas against seven classical models on 241 survey respondents — the personas did not beat simple baselines | — |
 | **[The Neural Architecture of Truth and Deception](https://exios66.github.io/resume/projects/natd.html)** | A pilot study of nine people and 18 sessions with helpful and deceitful chatbot personas; the physiological, EEG and eye-tracking data are withheld until authenticated | — |
 | **[MORNINGSTAR](https://exios66.github.io/resume/projects/llm-personas.html)** | A courtroom of LLM personas that argue, vote, and rule on engineering decisions | — |
@@ -109,7 +109,7 @@ Site pages stay at the paths that become their public URLs. Everything that supp
 │   ├── browser/              # Playwright site suite and the simulated translator
 │   └── fixtures/             # small test inputs
 ├── docs/                     # generated by Quarto; never edit by hand
-├── .10x/                     # specs, ADRs, decisions and review evidence
+├── .10x/                     # agent wiki, metrics, specs, ADRs and decisions (evidence: `evidence` branch)
 ├── .autoresearch/            # committed hill-climb snapshot
 └── .github/                  # build notes, issue templates and historical specs
 ```
@@ -119,7 +119,7 @@ Local dependencies (`.venv/`, `node_modules/`, `.autoresearch-tools/`, `.quarto/
 
 ### Working on the portfolio
 
-Agents should begin with [AGENTS.md](AGENTS.md), the [current status](.10x/status.md), and the [handoff](.10x/handoff.md). The [tooling command map](scripts/hillclimb/README.md) covers pinned setup, focused tests, screenshots, review completion and measured polish experiments. The [roadmap](https://github.com/Exios66/resume/issues/117) tracks remaining work; a passing regression suite does not mean the roadmap is complete.
+Agents should begin with [AGENTS.md](AGENTS.md) and the [agent wiki](.10x/wiki/index.md), starting with [Now](.10x/wiki/now.md); `python3 scripts/wiki/kg.py brief` prints every wiki page in one screen. The [tooling command map](scripts/hillclimb/README.md) covers pinned setup, focused tests, screenshots, review completion and measured polish experiments. The [roadmap](https://github.com/Exios66/resume/issues/117) tracks remaining work; a passing regression suite does not mean the roadmap is complete.
 
 On a new machine, run setup once (on Linux as root, add `SETUP_INSTALL_BROWSER_DEPS=1` for the browser libraries). Cloud sessions on the owner's environment run it automatically, and Claude Code loads the toolchain at session start. Changes reach `main` only as one squash-merged pull request each.
 

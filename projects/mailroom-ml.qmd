@@ -1,8 +1,8 @@
 ---
-pagetitle: "Mailroom-ML — Jack J. Burleson"
+pagetitle: "Mailroom ML — Jack J. Burleson"
 description: "A ModernBERT document classifier with calibrated confidence, a gate that lets sure documents skip the LLM, and an audit that caught a label leak in my own data."
 image: https://exios66.github.io/resume/assets/og/mailroom-ml.png
-image-alt: "Mailroom-ML project motif"
+image-alt: "Mailroom ML project motif"
 ---
 
 ::: {.page}
@@ -13,9 +13,11 @@ image-alt: "Mailroom-ML project motif"
 [Case study](mailroom-ml.qmd){aria-current="page"} [Technical report](mailroom-ml/report.qmd) [Appendix](mailroom-ml/appendix.qmd) [Code](https://github.com/LLM-Mailroom-Services/mailroom-ml) [Model](https://huggingface.co/Lucius-Morningstar/mailroom-modernbert-classifier/tree/m9c-20261014-113614) [Training data](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-modernbert-training)
 :::
 
-# Mailroom-ML {.page-title}
+# Mailroom ML {.page-title}
 
 [ML training, evaluation & calibration]{.kicker}
+
+[Version 0.3.1]{.tag .status}
 
 A model that reads legal and insurance documents, names each one's type and says how sure it is, so the easy documents can skip an expensive LLM. It is ModernBERT, a mid-sized text model, fine-tuned as a classifier. Its confidence is calibrated: when it says it is 90% sure, it should be right about nine times in ten. A leak audit also caught a label leak in my own training data.
 

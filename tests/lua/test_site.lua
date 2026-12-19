@@ -466,7 +466,7 @@ local schema_json = schema_footer:match('<script type="application/ld%+json">(.-
 assert(schema_json, "project schema must be present")
 assert(schema_json:find('"@context":"https://schema.org"', 1, true))
 assert(schema_json:find('"@type":"CreativeWork"', 1, true))
-assert(schema_json:find('"name":"Digital-Mailroom"', 1, true))
+assert(schema_json:find('"name":"Digital Mailroom"', 1, true))
 assert(schema_json:find('"url":"https://exios66.github.io/resume/projects/digital-mailroom.html"', 1, true))
 assert(schema_json:find('"description":"A \\"capstone\\" & \\u003cscript>"', 1, true), schema_json)
 assert(schema_json:find('"image":"https://example.test/card.png"', 1, true))

@@ -2,6 +2,9 @@ const {chromium, firefox, webkit} = require('playwright');
 const {pathToFileURL} = require('node:url');
 const assert = require('node:assert/strict');
 const url = pathToFileURL(__dirname+'/index.html').href;
+// Screenshots go to the gitignored evidence folder; publish them with scripts/evidence/publish.py.
+const out = require('node:path').join(__dirname, '..', '..', 'evidence', 'emergence-spec');
+require('node:fs').mkdirSync(out, {recursive: true});
 (async()=>{
   for(const engine of [chromium,firefox,webkit]){
     const browser=await engine.launch();
@@ -44,7 +47,7 @@ const url = pathToFileURL(__dirname+'/index.html').href;
           assert.equal(await page.locator('#theme').getAttribute('aria-pressed'),String(scheme==='dark'));
           for(const [i,name] of ['neuron','lorenz','rossler'].entries()){
             await page.locator('nav button').nth(i).click();
-            const file=__dirname+'/'+name+'-'+width+'-'+scheme;
+            const file=out+'/'+name+'-'+width+'-'+scheme;
             const verify=async()=>page.evaluate(()=>({
               valid:paths.every(path=>path.every(p=>p.every(Number.isFinite))),
               overflow:document.documentElement.scrollWidth>innerWidth,
