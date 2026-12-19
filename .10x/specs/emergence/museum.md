@@ -1,0 +1,82 @@
+# Museum of Emergence development plan
+
+[Progress and review in #211](https://github.com/Exios66/resume/pull/211) · [Build instructions](../../../.github/BUILDING.md#museum-of-emergence) · [Capture set](../../reviews/museum/)
+
+A visitor starts at the old monitor, opens a local Owlcot session, and explores a museum of experiments and project case studies. The guided views, floor plan and continuous walk all use the same six exhibits. A visitor who cannot use 3D can still reach every destination.
+
+## Checkpoint ledger
+
+A check means implemented and exercised on the branch. Only the release section records merge and deployment. For each follow-up, add the commit or PR, command, outcome, evidence and any remaining limits before checking its box. Keep the PR checklist synchronized with this ledger.
+
+| Checkpoint | Source and dependency | Acceptance and proof |
+|---|---|---|
+| A · Entrance | [#206](https://github.com/Exios66/resume/pull/206) → [#207](https://github.com/Exios66/resume/pull/207) at ab692873 | Existing Home link, CRT boot, local login, study picker and shutdown. Inherited from the parent. See test_emergence_gateway. |
+| B · Guided museum | 19b9cd6b | Login unlocks Museum and the museum command. Drag, arrow controls, floor plan and six destinations work. See test_rotunda at 375 and 1280. |
+| C · Continuous walk | fd872362 | The camera translates between arbitrary positions on a bounded floor. Test actual shader coordinates, forward clearance, strafing, turning and exit in test_rotunda_walk. |
+| D · Recovery | fd872362 | Block the mesh request and open AeroGlobe from the map with test_rotunda_walk_fallback. |
+| E · Review | [Walkthrough](../../reviews/museum/walk.cjs) and PR checks | Record head-specific results on #211. Local verification and hosted checks are separate. |
+
+## Completed work
+
+- [x] Inspect the current parent and use its login, pause, selection and logout behavior. Keep the public entry on Home and the gallery inside the authenticated local view. Login is an interaction, not access control.
+- [x] Build a Roman rotunda in Blender with fluted columns, radial brass inlays, six Art Deco bays and a central lantern. Bake an atrium and plinth panorama. Quantize the images and use nearest-neighbor pixel scaling.
+- [x] Derive study medallions from the actual normalized trajectories. Give project exhibits distinct motifs and direct links to full case studies. Keep the guide usable by keyboard, pointer and touch.
+- [x] Add a top-down plan, visitor sprite and selectable plinths. Match the guided camera and floor plan by bay and distance.
+- [x] Export indexed geometry from the same Blender mesh. Load the 318,724-byte mesh and WebGL 2 renderer only on Free walk.
+- [x] Add continuous forward, backward, lateral and turning inputs, pointer drag, on-screen hold controls, time-based speed, collision limits, and automatic proximity prompts. Clear held input on blur, visibility changes and exit.
+- [x] Return to the guided tour with End walk, to the sky with Escape, and to a live study or full case study from the relevant display. Retain the guided route on a failed mesh request.
+- [x] Capture the tour, map, walk and nearby exhibit at 375 and 1280 pixels under both system themes. Exercise the approach, study and exit in Chromium, Firefox and WebKit. These are desktop browsers with emulated viewports.
+
+## Exhibit inventory
+
+| Clockwise bay | Display | Action |
+|---|---|---|
+| 1 | The Eternal Return | Lorenz, study index 1 |
+| 2 | AeroGlobe | projects/aeroglobe.html |
+| 3 | Between bursts | Hindmarsh–Rose, index 0 |
+| 4 | Wave Laboratory | projects/wave-laboratory.html |
+| 5 | A fold in time | Rössler, index 2 |
+| 6 | Langton’s Ant | projects/langtons-ant.html |
+
+In the guide, select a medallion or step closer. In Free walk, use W/S or up/down to walk, A/D to strafe, left/right to turn, or drag to look. Hold the on-screen arrows on touch devices. Approach and face the object to reveal the action. The sky retains rotation, time controls, equations and study details. The map represents the guided stops. End walk returns to the last selected display, without saving an exact camera pose.
+
+## How the 3D walk works
+
+1. The generator writes a little-endian vertex count, four signed 16-bit values per vertex (millimeter XYZ and palette index), then 16-bit triangle indices. Regenerate with the pinned Blender environment when changing architecture. Update all three assets together for a geometry change.
+2. The walk module draws depth-tested triangles and the same exhibit tiles as the guide. The camera starts facing its selected bay at eye height 1.8. Walking speed is 2.7 units per second, turn speed 1.85 radians per second. Diagonal input is normalized. Cap frame time at 50 ms to limit jumps after a stall.
+3. Keep the camera within 5.65 units of the center and at least 1.82 units from every plinth center. Axis-by-axis movement allows sliding. Display an action within 3.2 units when the facing dot product exceeds 0.92. This is level-floor movement with yaw, without flight, jumping or pitch.
+4. The default guided view avoids WebGL. The walk requests frames during input, redraws on resize and returns to the guide if setup fails or the context is lost. No server, account, location data or external 3D service is required.
+
+## Repeatable review
+
+From the repository root, source the agent environment. Run the commands below after rendering. The capture script overwrites the local review PNGs, so review the diff before committing them.
+
+```sh
+. .autoresearch-tools/env.sh
+scripts/hillclimb/hc.sh doctor
+"$QUARTO" render emergence.qmd
+RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/browser -k rotunda
+RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/browser -n 4
+node --test tests/node/emergence.test.cjs
+.venv/bin/python -m http.server 8729 --bind 127.0.0.1 -d docs
+# In a second shell with the same environment
+node .10x/reviews/museum/walk.cjs
+git diff --check
+```
+
+## Remaining work and acceptance
+
+### Release of the first gallery
+
+- [ ] Review #211 against #207. Recheck all review surfaces and required checks at the current tip. A skipped bot is not a review. Block release on lost navigation, a blank walk with no fallback or a wrong destination.
+- [ ] Check a physical iPhone and Android device for held input, drag, orientation changes, low-power behavior and context loss. Check keyboard focus, screen-reader announcements, forced colors and reduced motion. Record device and browser versions, failures and screenshots.
+- [ ] Profile frame timing and transfer sizes on those devices. Confirm no walk assets load before opt-in. Record median and slow-frame timing during a full lap before deciding whether to simplify geometry.
+- [ ] With merge authorization, land parents in order, rebase each child onto the landed base using the exact former parent tip and a pinned lease, retarget and repeat checks. Squash only. Verify the deployed subpath, binary response, navigation and study links before marking live.
+- [ ] If the walk fails in production, disable its entry and lazy import in source, render, test the guided route and ship a reviewed rollback. Preserve the gallery and terminal.
+
+### Later expansion, separate from the first release
+
+- [ ] Give the floor plan a live position and heading. Preserve the exact camera coordinates across guide and map changes. Verify return within one movement step and reject stale poses outside the floor.
+- [ ] Prototype a second room with a doorway and return path. Extract stable exhibit IDs, room transforms, spawn points and collision bounds before exceeding six bays. Test every doorway in both directions and ensure the guide reaches each room without WebGL.
+- [ ] Add new exhibits only with a verified destination, a source for each result, a distinct tile, an accessible caption and a route back. Keep quantitative results on the source case study unless an automated comparison checks the gallery copy.
+- [ ] Compare the new room against the first on low-power hardware. Attach fresh screenshots, measurements and regression results to its own PR before enabling the doorway.

@@ -95,7 +95,9 @@ On the homepage, open Owlcot, log in, then choose **Museum** or enter `museum`. 
 
 The six entries in `assets/emergence/rotunda.js` are ordered clockwise. To change a display, replace its entry and its drawing in `tile()`. A project slug points to `projects/<slug>.html`. Study entries use the same model indices and normalized trajectories as the sky. The globe and wave tiles are illustrations. The ant tile plots the cells after 11,000 steps. Keep six entries per rotunda so the 60-degree turns match the rendered arches.
 
-Only a change to the architecture needs Blender. The normal site build uses the two checked-in WebP panoramas. To rebuild them with Blender's Python module in a separate environment, run from the repository root with the agent environment loaded.
+**Free walk** loads the indexed Blender mesh and WebGL 2 renderer on demand. Hold W/S to walk, A/D to strafe, or the arrows to walk and turn. Drag to look around. Approach a medallion to open it. **End walk** returns to the guide. See the [museum development plan](../.10x/specs/emergence/museum.md) for geometry, collision limits, proof and remaining work.
+
+Only a change to the architecture needs Blender. The normal site build uses the two checked-in WebP panoramas and `assets/emergence/rotunda.bin`. To rebuild them with Blender's Python module in a separate environment, run from the repository root with the agent environment loaded.
 
 ```sh
 uv venv .autoresearch-tools/blender --python 3.11
