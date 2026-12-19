@@ -206,6 +206,9 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     if (moving && progress === 1) phase += Math.min(48, now - last) / 1000;
     last = now;
     draw(progress, moving);
+    // Reading calm.matches above updates the browser's copy of it, and a change read first sends no change event,
+    // so the frame that sees reduced motion switch on hides the control itself, as render would have.
+    if (motion.hidden !== calm.matches) motion.hidden = calm.matches;
     if (moving) frame = requestAnimationFrame(tick);
   }
 

@@ -2445,6 +2445,36 @@ def test_owlcot_arrival_hands_over_without_a_pause(site, width, height):
         page.close()
 
 
+def test_owlcot_obeys_reduced_motion_even_without_a_change_event(site):
+    # A frame that reads the media query before the browser's change check updates its copy of the value, and the
+    # change event is then never sent. Withhold the event outright: the animation loop must still notice.
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="no-preference")
+    try:
+        page.add_init_script("""(() => {
+            const add = MediaQueryList.prototype.addEventListener;
+            MediaQueryList.prototype.addEventListener = function (type, ...rest) {
+                if (type === "change" && this.media.includes("prefers-reduced-motion")) return;
+                return add.call(this, type, ...rest);
+            };
+        })()""")
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        expect(page.locator(".departure")).to_be_visible()
+        expect(page.locator(".departure")).to_have_count(0, timeout=10000)
+        canvas = page.locator(".scope canvas")
+        initial = canvas.evaluate("c => c.toDataURL()")
+        page.wait_for_function("initial => document.querySelector('.scope canvas').toDataURL() !== initial", arg=initial)
+        expect(page.get_by_role("button", name="Pause motion")).to_be_visible()
+        page.emulate_media(reduced_motion="reduce")
+        expect(page.locator(".motion")).to_be_hidden()
+        still = canvas.evaluate("c => c.toDataURL()")
+        page.wait_for_timeout(200)
+        assert canvas.evaluate("c => c.toDataURL()") == still
+    finally:
+        page.close()
+
+
 def test_observation_motion_and_pause(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="no-preference")

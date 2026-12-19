@@ -187,6 +187,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     if (moving && progress === 1) phase += Math.min(48, now - last) / 1000;
     last = now;
     draw(progress, moving);
+    if (motion.hidden !== calm.matches) motion.hidden = calm.matches;
     if (moving) frame = requestAnimationFrame(tick);
   }
   function render() {
