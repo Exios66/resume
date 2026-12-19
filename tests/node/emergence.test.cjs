@@ -63,3 +63,34 @@ test("the terminal's sky and the figure share one integration per study", () => 
     assert.deepEqual(shared, study.seeds.map((seed) => emergence.integrate(study, seed)));
   });
 });
+
+test("aquarium trim stops at the glass and each animal faces along its path", async () => {
+  const { interior } = await import("../../assets/emergence/rooms.js");
+  const { shoal } = await import("../../assets/emergence/reef.js");
+  const mesh = interior(6);
+  const trim = [];
+  for (let i = 0; i < mesh.length; i += 4) {
+    if (mesh[i+3] === 0 && mesh[i+2] === 12 && Math.abs(Math.abs(mesh[i])-6400) === 22) trim.push(mesh[i+1]);
+  }
+  assert.equal(Math.min(...trim), -7000);
+  assert.equal(Math.max(...trim), 0);
+
+  const batches = [], poses = [];
+  const noop = () => {};
+  const draw = shoal({
+    createBuffer: noop, bindBuffer: noop, STREAM_DRAW: 1,
+    bufferData(_, data, usage) { if (usage === 1) poses.push(data.slice()); },
+    enableVertexAttribArray: noop, vertexAttribDivisor: noop, vertexAttribPointer: noop,
+    disableVertexAttribArray: noop, vertexAttrib4f: noop,
+    drawArraysInstanced(_, start, size, count) { batches.push(count); }
+  });
+  draw(1);
+  assert.deepEqual(batches, [2, 3, 94]);
+  draw(1.01);
+  const [a, b] = poses;
+  for (let i = 0; i < 99*6; i += 6) {
+    const dx = b[i]-a[i], dy = b[i+1]-a[i+1];
+    const along = dx*Math.cos(a[i+4]) + dy*Math.sin(a[i+4]);
+    assert.ok(along > .99*Math.hypot(dx, dy), 'animal ' + i/6);
+  }
+});

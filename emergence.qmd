@@ -34,6 +34,7 @@ css: assets/emergence/scope.css
     </div>
     <div class="field-controls" hidden>
       <div class="flight"><button type="button" class="scope-exit">← Log out</button>
+        <button type="button" class="museum-entry">Museum</button>
         <button type="button" class="motion">Pause motion</button></div>
       <div class="field-nav">
         <button type="button" aria-label="Previous system">←</button>
@@ -46,6 +47,41 @@ css: assets/emergence/scope.css
     </div>
   </div>
 </div>
+<dialog class="rotunda" aria-label="Museum of Emergence">
+  <canvas aria-label="First-person view of a six-bay Roman rotunda. Drag to turn or use the arrow buttons." role="img"></canvas>
+  <div class="gallery-top">
+    <button class="leave">← Sky</button>
+    <span class="museum-name">Museum of Emergence</span>
+    <select class="quality" aria-label="Render quality" title="Auto adjusts detail while moving. UHD favors detail over frame rate.">
+      <option value="auto">Auto</option>
+      <option value="uhd">UHD</option>
+    </select>
+    <button class="aquarium">Aquarium</button>
+    <button class="garden">Garden</button>
+    <button class="plan" aria-pressed="false">Map</button>
+    <button class="walk" aria-pressed="false">Free walk</button>
+    <button class="pause-reef" hidden>Pause</button>
+  </div>
+  <div class="gallery-base">
+    <div class="placard" aria-live="polite">
+      <span class="ordinal"></span> <span class="collection"></span>
+      <strong></strong>
+      <div class="caption"></div>
+    </div>
+    <div class="gallery-nav">
+      <button aria-label="Previous exhibit">←</button>
+      <button data-walk="left" aria-label="Turn left">↶</button>
+      <button data-walk="up" aria-label="Walk forward">↑</button>
+      <button data-walk="down" aria-label="Walk backward">↓</button>
+      <button data-walk="right" aria-label="Turn right">↷</button>
+      <button class="approach">Step closer ↑</button>
+      <button class="enter-room">Enter room</button>
+      <a hidden>Case study ↗</a>
+      <button class="observe" hidden>Open study</button>
+      <button aria-label="Next exhibit">→</button>
+    </div>
+  </div>
+</dialog>
 <script defer src="assets/emergence/scope.js"></script>
 ```
 

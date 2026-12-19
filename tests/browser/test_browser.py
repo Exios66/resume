@@ -2349,6 +2349,8 @@ def test_emergence_gateway(site, width):
         expect(page.locator(".field-controls")).to_be_hidden()
         expect(page.locator(".emergence")).to_be_hidden()
         expect(page.locator(".scope-copy .console")).to_be_visible()
+        expect(page.locator(".scope-bar")).to_be_visible()
+        expect(page.locator(".site-header")).to_be_visible()
         assert page.evaluate("window.stayed") is True
         command.fill("lorenz")
         command.press("Enter")
@@ -2544,3 +2546,252 @@ def test_terminal_studies_in_emergence_still_and_picker_follow_theme_and_forced_
         assert page.get_by_role("button", name="A fold in time").evaluate("b => getComputedStyle(b).textDecorationLine") == "none"
     finally:
         context.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_rotunda(site, width):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        command = page.locator("#command")
+        gallery = page.locator(".rotunda")
+        command.fill("museum")
+        command.press("Enter")
+        expect(gallery).to_be_hidden()
+        expect(page.locator(".scope output")).to_contain_text("Locked")
+        page.locator(".login").click()
+        entry = page.locator(".museum-entry")
+        entry.click()
+        page.keyboard.press("Escape")
+        expect(gallery).to_be_hidden()
+        expect(entry).to_be_visible()
+        command.fill("museum")
+        command.press("Enter")
+        expect(gallery.locator(".caption")).to_contain_text("Drag")
+        canvas = gallery.locator("canvas")
+        floor = canvas.evaluate("c => c.toDataURL()")
+        page.mouse.move(width * .75, 350)
+        page.mouse.down()
+        page.mouse.move(width * .30, 350, steps=4)
+        page.mouse.up()
+        expect(gallery.locator("strong")).to_have_text("AeroGlobe")
+        page.keyboard.press("ArrowUp")
+        expect(gallery.locator(".caption")).to_contain_text("aircraft")
+        assert canvas.evaluate("c => c.toDataURL()") != floor
+        for slug in ("aeroglobe", "wave-laboratory", "langtons-ant"):
+            expect(gallery.locator("a")).to_have_attribute("href", f"projects/{slug}.html")
+            if slug != "langtons-ant":
+                page.keyboard.press("ArrowRight")
+                expect(gallery.locator(".observe")).to_be_visible()
+                page.keyboard.press("ArrowRight")
+        page.keyboard.press("ArrowRight")
+        page.keyboard.press("ArrowDown")
+        gallery.locator(".plan").click()
+        assert canvas.evaluate("c => c.toDataURL()") != floor
+        canvas.click(position={"x": width/2, "y": 344 - min(width*.91, 800*.62)*.38})
+        expect(gallery.locator(".observe")).to_be_visible()
+        page.keyboard.press("ArrowRight")
+        page.keyboard.press("ArrowRight")
+        gallery.locator(".observe").click()
+        expect(gallery).to_be_hidden()
+        expect(page.locator(".field-nav strong")).to_have_text("Between bursts")
+        expect(page.locator(".emergence-title")).to_have_text("Between bursts")
+        entry.click()
+        page.keyboard.press("ArrowLeft")
+        gallery.locator("a").click()
+        expect(page).to_have_url(base + "projects/aeroglobe.html")
+        assert not errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_rotunda_walk(site, width):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="reduce")
+    requests = []
+    page.on("request", lambda request: requests.append(request.url))
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        expect(page.locator(".caption").filter(has_text="Drag to turn")).to_be_visible()
+        # The projection must cover the wall outside the transparent exhibit tiles.
+        assert page.locator(".rotunda canvas").evaluate("""canvas => {
+          const ctx=canvas.getContext("2d");
+          const rgba=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+          const colors=new Set();
+          for(let i=0;i<rgba.length;i+=4*73) colors.add(rgba[i]);
+          return colors.size>12 && rgba[3]===255;
+        }""")
+        assert not any(url.endswith(("walk.js", "rotunda.bin")) for url in requests)
+        page.locator(".walk").click()
+        expect(page.locator(".walk-view")).to_be_visible()
+        assert any(url.endswith("rotunda.bin") for url in requests)
+        # Read the actual camera uniform used to draw the room.
+        page.evaluate("""() => {
+          const gl = document.querySelector('.walk-view').getContext('webgl2');
+          const program = gl.getParameter(gl.CURRENT_PROGRAM);
+          const eye = gl.getUniformLocation(program, 'eye');
+          window.camera = () => Array.from(gl.getUniform(program, eye));
+        }""")
+        assert page.evaluate("camera()") == [0, 0, 0, 1]
+        if width == 1280:
+            page.set_viewport_size({"width": 1280, "height": 720})
+            page.locator(".quality").select_option("uhd")
+            assert page.locator(".walk-view").evaluate("""c => {
+              const gl=c.getContext('webgl2');
+              return [gl.drawingBufferWidth,gl.drawingBufferHeight,gl.getError()];
+            }""") == [3840, 2160, 0]
+            page.locator(".quality").select_option("auto")
+            page.set_viewport_size({"width": width, "height": 800})
+        page.keyboard.down("w")
+        page.wait_for_function("camera()[1] > 0 && camera()[1] < 2")
+        expect(page.locator(".observe")).to_be_visible()
+        page.wait_for_function("camera()[1] > 3.44")
+        page.wait_for_timeout(250)
+        page.keyboard.up("w")
+        assert 3.44 < page.evaluate("camera()[1]") <= 3.581
+        page.keyboard.down("a")
+        page.wait_for_function("camera()[0] < -.25")
+        page.keyboard.up("a")
+        page.locator('[data-walk="right"]').hover()
+        page.mouse.down()
+        page.wait_for_function("camera()[2] > .85")
+        page.mouse.up()
+        expect(page.locator(".observe")).to_be_hidden()
+        page.keyboard.press("Escape")
+        expect(page.locator(".museum-entry")).to_be_visible()
+        page.locator(".museum-entry").click()
+        expect(page.locator(".walk-view")).to_be_hidden()
+        page.locator(".observe").click()
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+    finally:
+        page.close()
+
+
+def test_rotunda_walk_fallback(site):
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    try:
+        page.route("**/rotunda.bin", lambda route: route.abort())
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        page.locator(".walk").click()
+        expect(page.locator(".walk")).to_be_disabled()
+        expect(page.locator(".walk")).to_have_text("Walk offline")
+        page.locator(".plan").click()
+        page.keyboard.press("ArrowRight")
+        page.keyboard.press("ArrowUp")
+        expect(page.locator(".rotunda a")).to_have_attribute("href", "projects/aeroglobe.html")
+    finally:
+        page.close()
+
+
+def test_museum_rooms_and_living_collections(site):
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        assert page.locator(".boot a").bounding_box()["height"] >= 44
+        page.emulate_media(media="print")
+        expect(page.locator(".scope h1")).to_be_visible()
+        page.emulate_media(media="screen")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        dialog = page.locator(".rotunda")
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+        dialog.locator(".plan").click()
+        dialog.locator("canvas").click(position={"x": 187, "y": 344})
+        expect(dialog).to_have_attribute("data-space", "6")
+        page.evaluate("""() => {
+          const gl=document.querySelector('.walk-view').getContext('webgl2');
+          const program=gl.getParameter(gl.CURRENT_PROGRAM);
+          window.uniform=name=>gl.getUniform(program,gl.getUniformLocation(program,name));
+        }""")
+        assert page.evaluate("uniform('hall')") == 6
+        assert page.evaluate("uniform('clockTime')") == 0
+        paused = dialog.locator(".walk-view").screenshot()
+        page.get_by_role("button", name="Play aquarium").click()
+        page.wait_for_function("uniform('clockTime') > .2")
+        page.get_by_role("button", name="Pause aquarium").click()
+        assert dialog.locator(".walk-view").screenshot() != paused
+        stopped = page.evaluate("uniform('clockTime')")
+        page.wait_for_timeout(150)
+        assert page.evaluate("uniform('clockTime')") == stopped
+        dialog.locator(".garden").click()
+        expect(dialog.locator("strong")).to_have_text("Glass garden")
+        assert page.evaluate("uniform('hall')") == 7
+        expect(dialog.locator(".pause-reef")).to_be_hidden()
+        dialog.locator(".walk").click()
+        dialog.locator(".plan").click()
+        for i, title in enumerate(["Twin orbits", "Flight deck", "Axon grove",
+                                   "Tide hall", "Spiral pavilion", "The lattice"]):
+            dialog.locator(".enter-room").click()
+            expect(dialog.locator("strong")).to_have_text(title)
+            assert page.evaluate("uniform('hall')") == i
+            if i % 2:
+                slug = ["aeroglobe", "wave-laboratory", "langtons-ant"][i//2]
+                expect(dialog.locator("a")).to_have_attribute("href", f"projects/{slug}.html")
+            else:
+                expect(dialog.locator(".observe")).to_be_visible()
+            dialog.locator(".walk").click()
+            page.keyboard.press("ArrowRight")
+        assert not errors
+    finally:
+        page.close()
+
+
+def test_walk_reopen_and_second_pointer(site):
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        # Simulate a transport which delivers a stale response after cancellation.
+        page.evaluate("""() => {
+          const original = window.fetch;
+          window.fetch = async (input,init) => {
+            if (!String(input).endsWith('rotunda.bin')) return original(input,init);
+            window.fetch = original;
+            await new Promise(resolve => {window.releaseMesh = resolve;});
+            return original(input);
+          };
+        }""")
+        page.locator(".walk").click()
+        page.wait_for_function("!!window.releaseMesh")
+        page.keyboard.press("Escape")
+        page.locator(".museum-entry").click()
+        with page.expect_response("**/rotunda.bin"):
+            page.evaluate("releaseMesh()")
+        expect(page.locator(".walk")).to_be_enabled()
+        expect(page.locator(".rotunda")).not_to_have_class(re.compile(r"\bwalking\b"))
+        page.locator(".walk").click()
+        expect(page.locator(".walk-view")).to_be_visible()
+        page.evaluate("""() => {
+          const gl = document.querySelector('.walk-view').getContext('webgl2');
+          const program = gl.getParameter(gl.CURRENT_PROGRAM);
+          window.heading=()=>gl.getUniform(program,gl.getUniformLocation(program,'eye'))[2];
+        }""")
+        page.mouse.move(610, 310)
+        page.mouse.down()
+        page.locator(".walk-view").evaluate("""c => {
+          for (const type of ['pointerdown','pointermove','lostpointercapture'])
+            c.dispatchEvent(new PointerEvent(type, {pointerId: 99, clientX: 920, isPrimary: false}));
+        }""")
+        assert page.evaluate("heading()") == 0
+        page.mouse.move(470, 310)
+        page.mouse.up()
+        assert page.evaluate("heading()") > .2
+        assert not errors
+    finally:
+        page.close()
