@@ -2104,6 +2104,38 @@ def test_phone_project_categories_do_not_shift_the_cards(site, width):
         context.close()
 
 
+@pytest.mark.parametrize("width", [721, 768, 900, 986, 990, 998, 1280])
+def test_cards_alone_on_a_row_put_the_cover_beside_the_text(site, width):
+    """A lone card, or the last of three while the grid has two columns, spans its row with the cover at the side."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+    try:
+        page.goto(base + "projects/index.html")
+        page.evaluate("document.fonts.ready")
+        rows = page.evaluate("""() => [...document.querySelectorAll('.gallery .cards-wide')].map(grid => {
+            const cards = [...grid.children], box = el => el.getBoundingClientRect();
+            const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(c => parseFloat(c) > 0).length;
+            return cards.map((card, i) => {
+                const cover = card.querySelector('.card-cover'), title = card.querySelector('h3');
+                return { alone: cards.length === 1 || (i === cards.length - 1 && cards.length % columns === 1),
+                         full: Math.abs(box(card).width - box(grid).width) < 2,
+                         beside: box(cover).right <= box(title).left + 1 && box(cover).top < box(title).bottom,
+                         // Centred on its own rows like a lone card, not held in the row subgrid of the cards above.
+                         centred: getComputedStyle(card).alignContent === 'center'
+                                  && !getComputedStyle(card).gridTemplateRows.startsWith('subgrid'),
+                         id: card.id };
+            });
+        }).flat()""")
+        assert any(card["alone"] for card in rows), "the gallery must have a card alone on its row to check"
+        for card in rows:
+            if card["alone"]:
+                assert card["full"] and card["beside"] and card["centred"], card
+            else:
+                assert not card["beside"], card
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize("width", [375, 1280])
 def test_home_prediction_intervals(site, width):
     """The Loss Ledger graphic uses one dot per percentage point, with no JS dependency."""
