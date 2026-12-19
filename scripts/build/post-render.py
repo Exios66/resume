@@ -518,6 +518,8 @@ PROTECTED_NAMES = (
     "Mailroom-Corpus-EDA", "Mailroom-ML", "MapReduce-Reloaded", "Neuron Atlas",
     "Psychometric Digital Twin", "RVL-CDIP-Classifier", "Crypto Signal Research", "Claims Desk MCP", "LLM Island", "RVL-CDIP", "Telematics Risk Model", "Loss Ledger", "The Mandalay Bay",
     "Mandalay Bay", "Wave Laboratory",
+    # Display titles of the five projects whose repositories use hyphenated names (the résumé keeps those).
+    "Digital Mailroom", "Mailroom Corpus EDA", "Mailroom ML", "MapReduce Reloaded", "RVL-CDIP Classifier",
 )
 NAME = re.compile(r"(?<![\w-])(" + "|".join(re.escape(n) for n in sorted(PROTECTED_NAMES, key=len, reverse=True)) + r")(?![\w-])")
 # Text inside these is not prose, or is already kept as written.

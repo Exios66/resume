@@ -42,7 +42,7 @@ The driver is `MailroomFlow._drive_nodes` in `pipeline/flow.py`. The decorated `
 
 ### The fast path and its failure mode
 
-`ingest` and `bert_primary` are local, so they add no LLM calls. If ModernBERT is flagged off, missing, given an oversized input, or raises, the adapter returns an "unavailable" verdict and the handoff forces a full sort. Classes listed under `defer_classes` (by default `contract` and `merger_agreement`) and multi-window verdicts also fall back to a full sort. The model comes from [Mailroom-ML](../mailroom-ml.qmd) through the optional `bert` extra.
+`ingest` and `bert_primary` are local, so they add no LLM calls. If ModernBERT is flagged off, missing, given an oversized input, or raises, the adapter returns an "unavailable" verdict and the handoff forces a full sort. Classes listed under `defer_classes` (by default `contract` and `merger_agreement`) and multi-window verdicts also fall back to a full sort. The model comes from [Mailroom ML](../mailroom-ml.qmd) through the optional `bert` extra.
 
 ### The gates and their escalation paths
 

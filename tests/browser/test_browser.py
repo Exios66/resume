@@ -299,7 +299,7 @@ def test_site_search_contents_list_and_pager(site):
         expect(case_study).to_have_count(1)
         expect(case_study.locator("..").locator(".result-type")).to_have_text("Case study")
         case_study.click()
-        expect(page.get_by_role("heading", level=1)).to_have_text("Mailroom-ML")
+        expect(page.get_by_role("heading", level=1)).to_have_text("Mailroom ML")
 
         page.goto(base + "search.html?q=corpus")
         expect(page.get_by_label("Search this site")).to_have_value("corpus")
@@ -566,8 +566,8 @@ def test_mailroom_accessible_link_names_and_print_action(site):
     page = browser.new_page()
     try:
         page.goto(base + "projects/digital-mailroom.html")
-        expect(page.get_by_role("link", name="Mailroom-ML case study", exact=True)).to_have_count(2)
-        expect(page.get_by_role("link", name="Mailroom-ML case study Mailroom-ML case study",
+        expect(page.get_by_role("link", name="Mailroom ML case study", exact=True)).to_have_count(2)
+        expect(page.get_by_role("link", name="Mailroom ML case study Mailroom ML case study",
                                 exact=True)).to_have_count(0)
         page.goto(base + "resume.html")
         page.evaluate("window.printCalls = 0; window.print = () => window.printCalls++")
@@ -1189,7 +1189,7 @@ def test_mapreduce_interval_distinguishes_mean_bounds_and_zero(site, width, them
 
 
 def test_routing_gate_chart_lives_in_the_report_and_draws_once(site):
-    """The Mailroom-ML dot chart sits in the report's routing section, not the home hero. It draws
+    """The Mailroom ML dot chart sits in the report's routing section, not the home hero. It draws
     when scrolled into view, stays static under forced colours and reduced motion, and names its run."""
     browser, base = site
     running = "() => document.querySelector('.gate-chart').getAnimations({ subtree: true }).length"
@@ -1576,7 +1576,7 @@ def test_translated_pages_keep_layout_names_and_code(site, engines, engine, lang
             assert after["stale"] == 0, (path, after)
             assert after["code"] == before["code"] and after["drawn"] == before["drawn"], path
             if path == "projects/mapreduce-reloaded.html":
-                assert after["h1"] == before["h1"] == "MapReduce-Reloaded"
+                assert after["h1"] == before["h1"] == "MapReduce Reloaded"
             elif before["h1"]:
                 assert after["h1"] != before["h1"], path
         # The report is last: printed, its code keeps the print spacing, as the Copy button is not printed.

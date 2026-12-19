@@ -1,8 +1,8 @@
 ---
-pagetitle: "Mailroom-Corpus-EDA: appendix — Jack J. Burleson"
+pagetitle: "Mailroom Corpus EDA: appendix — Jack J. Burleson"
 description: "Supporting tables for the mailroom dataset: published configurations, class composition, sources and licences, label provenance and context-window bands."
 image: https://exios66.github.io/resume/assets/og/mailroom-corpus-eda.png
-image-alt: "Mailroom-Corpus-EDA project motif"
+image-alt: "Mailroom Corpus EDA project motif"
 ---
 
 ::: {.page}
@@ -12,11 +12,11 @@ image-alt: "Mailroom-Corpus-EDA project motif"
 [Case study](../mailroom-corpus-eda.qmd) [Technical report](report.qmd) [Appendix](appendix.qmd){aria-current="page"} [Code](https://github.com/Exios66/Mailroom-Corpus-EDA) [Dataset](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset)
 :::
 
-# Mailroom-Corpus-EDA: appendix {.page-title}
+# Mailroom Corpus EDA: appendix {.page-title}
 
 [Published v9.2 tables · configuration, provenance, sources and licences]{.kicker}
 
-These tables support the [Mailroom-Corpus-EDA case study](../mailroom-corpus-eda.qmd). They describe the published `v9.2` revision of [mailroom-dataset](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset/tree/v9.2) and come from its dataset card. No documents or participant-level records are reproduced here.
+These tables support the [Mailroom Corpus EDA case study](../mailroom-corpus-eda.qmd). They describe the published `v9.2` revision of [mailroom-dataset](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset/tree/v9.2) and come from its dataset card. No documents or participant-level records are reproduced here.
 
 ## Published configurations
 

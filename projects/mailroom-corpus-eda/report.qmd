@@ -1,8 +1,8 @@
 ---
-pagetitle: "Mailroom-Corpus-EDA: technical report — Jack J. Burleson"
+pagetitle: "Mailroom Corpus EDA: technical report — Jack J. Burleson"
 description: "Sources, licences, identity, provenance, label separation, splits, audits, revisions, tests and limits for the mailroom dataset and its audit repository."
 image: https://exios66.github.io/resume/assets/og/mailroom-corpus-eda.png
-image-alt: "Mailroom-Corpus-EDA project motif"
+image-alt: "Mailroom Corpus EDA project motif"
 ---
 
 ::: {.page}
@@ -12,7 +12,7 @@ image-alt: "Mailroom-Corpus-EDA project motif"
 [Case study](../mailroom-corpus-eda.qmd) [Technical report](report.qmd){aria-current="page"} [Appendix](appendix.qmd) [Code](https://github.com/Exios66/Mailroom-Corpus-EDA) [Dataset](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset)
 :::
 
-# Mailroom-Corpus-EDA: technical report {.page-title}
+# Mailroom Corpus EDA: technical report {.page-title}
 
 For the versioned corpus reference and source-license context, see [Cite the dataset](../mailroom-corpus-eda.qmd#dataset-citation).
 
@@ -24,7 +24,7 @@ For the versioned corpus reference and source-license context, see [Cite the dat
 
 ## Summary
 
-Mailroom-Corpus-EDA is the audit and publishing repository for the mailroom dataset, a corpus of 3,302 legal and insurance documents in five classes and 55 strata. The repository downloads the published dataset, checks its structure and provenance, measures its composition and draws 30 static and 18 interactive figures (at aed84818; `main` has since added label-quality figures). It also audits correspondence intent coverage and holds the helpers that build and publish new revisions to the Hugging Face Hub. This report describes the Hub tag `v9.2`. At [aed84818](https://github.com/Exios66/Mailroom-Corpus-EDA/tree/aed84818ac8a), checked 19 November 2026, the README still named `v9.2`, but the loader code already pinned `v9.3`; by December 2026 the README and citation file name `v9.3` too. The revision table below records a later label-only `v9.3`; that row was not re-checked against the Hub for this update. The dataset changelog stages a `v9.4` that removes ten duplicate documents (3,302 to 3,292 rows): nine exact copies and one near-duplicate that leaked from train into test. The tables in this report still include them.
+Mailroom Corpus EDA is the audit and publishing repository for the mailroom dataset, a corpus of 3,302 legal and insurance documents in five classes and 55 strata. The repository downloads the published dataset, checks its structure and provenance, measures its composition and draws 30 static and 18 interactive figures (at aed84818; `main` has since added label-quality figures). It also audits correspondence intent coverage and holds the helpers that build and publish new revisions to the Hugging Face Hub. This report describes the Hub tag `v9.2`. At [aed84818](https://github.com/Exios66/Mailroom-Corpus-EDA/tree/aed84818ac8a), checked 19 November 2026, the README still named `v9.2`, but the loader code already pinned `v9.3`; by December 2026 the README and citation file name `v9.3` too. The revision table below records a later label-only `v9.3`; that row was not re-checked against the Hub for this update. The dataset changelog stages a `v9.4` that removes ten duplicate documents (3,302 to 3,292 rows): nine exact copies and one near-duplicate that leaked from train into test. The tables in this report still include them.
 
 It is an evaluation and ingress-simulation corpus for the mailroom projects. It is not a training set, and the report says where that matters.
 
