@@ -1,8 +1,8 @@
 ---
-pagetitle: "Digital-Mailroom: appendix — Jack J. Burleson"
-description: "Supporting notes for the Digital-Mailroom case study: the public corpus sources and the partner-data boundary."
+pagetitle: "Digital Mailroom: appendix — Jack J. Burleson"
+description: "Supporting notes for the Digital Mailroom case study: the public corpus sources and the partner-data boundary."
 image: https://exios66.github.io/resume/assets/og/digital-mailroom.png
-image-alt: "Digital-Mailroom project motif"
+image-alt: "Digital Mailroom project motif"
 ---
 
 ::: {.page}
@@ -12,11 +12,11 @@ image-alt: "Digital-Mailroom project motif"
 [Case study](../digital-mailroom.qmd) [Appendix](appendix.qmd){aria-current="page"} [Code](https://github.com/LLM-Mailroom-Services/Digital-Mailroom)
 :::
 
-# Digital-Mailroom: appendix {.page-title}
+# Digital Mailroom: appendix {.page-title}
 
 [Public corpus · partner boundary]{.kicker}
 
-Supporting notes for the [Digital-Mailroom case study](../digital-mailroom.qmd). Measured results are on the case study; these tables describe the data boundary and where the public corpus comes from.
+Supporting notes for the [Digital Mailroom case study](../digital-mailroom.qmd). Measured results are on the case study; these tables describe the data boundary and where the public corpus comes from.
 
 ## Public and non-public
 
