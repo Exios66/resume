@@ -285,3 +285,15 @@ html:has(.rotunda[open]) { overflow: hidden; }
   .rotunda .gallery-top { padding-inline: 4px; gap: 3px; }
   .rotunda .gallery-top button { padding-inline: 3px; letter-spacing: -.025em; }
 }
+.rotunda .quality {
+  pointer-events: auto; cursor: pointer; background: #101a2d; color: #ffe7c1;
+  font: 500 14px var(--sans); border: 1px solid #ffffff50; border-radius: 8px;
+  min-height: 46px; padding: 0 8px; color-scheme: dark;
+}
+@media (max-width: 500px) {
+  .rotunda .quality { position: absolute; right: 10px; top: 66px; min-height: 44px; }
+}
+@media (max-height: 510px) and (min-width: 501px) {
+  .rotunda .quality { min-width: 62px; padding: 0 3px; }
+  .rotunda .gallery-top button { padding-inline: 7px; }
+}

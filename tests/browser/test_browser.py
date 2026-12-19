@@ -2349,6 +2349,8 @@ def test_emergence_gateway(site, width):
         expect(page.locator(".field-controls")).to_be_hidden()
         expect(page.locator(".emergence")).to_be_hidden()
         expect(page.locator(".scope-copy .console")).to_be_visible()
+        expect(page.locator(".scope-bar")).to_be_visible()
+        expect(page.locator(".site-header")).to_be_visible()
         assert page.evaluate("window.stayed") is True
         command.fill("lorenz")
         command.press("Enter")
@@ -2617,6 +2619,14 @@ def test_rotunda_walk(site, width):
         page.locator(".login").click()
         page.locator(".museum-entry").click()
         expect(page.locator(".caption").filter(has_text="Drag to turn")).to_be_visible()
+        # The projection must cover the wall outside the transparent exhibit tiles.
+        assert page.locator(".rotunda canvas").evaluate("""canvas => {
+          const ctx=canvas.getContext("2d");
+          const rgba=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+          const colors=new Set();
+          for(let i=0;i<rgba.length;i+=4*73) colors.add(rgba[i]);
+          return colors.size>12 && rgba[3]===255;
+        }""")
         assert not any(url.endswith(("walk.js", "rotunda.bin")) for url in requests)
         page.locator(".walk").click()
         expect(page.locator(".walk-view")).to_be_visible()
@@ -2629,6 +2639,15 @@ def test_rotunda_walk(site, width):
           window.camera = () => Array.from(gl.getUniform(program, eye));
         }""")
         assert page.evaluate("camera()") == [0, 0, 0, 1]
+        if width == 1280:
+            page.set_viewport_size({"width": 1280, "height": 720})
+            page.locator(".quality").select_option("uhd")
+            assert page.locator(".walk-view").evaluate("""c => {
+              const gl=c.getContext('webgl2');
+              return [gl.drawingBufferWidth,gl.drawingBufferHeight,gl.getError()];
+            }""") == [3840, 2160, 0]
+            page.locator(".quality").select_option("auto")
+            page.set_viewport_size({"width": width, "height": 800})
         page.keyboard.down("w")
         page.wait_for_function("camera()[1] > 0 && camera()[1] < 2")
         expect(page.locator(".observe")).to_be_visible()

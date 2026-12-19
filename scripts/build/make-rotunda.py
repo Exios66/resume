@@ -11,7 +11,7 @@ from PIL import Image
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 scene.render.engine = 'CYCLES'
-scene.cycles.samples = 4
+scene.cycles.samples = 6
 scene.cycles.max_bounces = 3
 scene.cycles.use_denoising = True
 scene.render.resolution_x, scene.render.resolution_y = 1920, 960
@@ -213,12 +213,13 @@ with TemporaryDirectory() as tmp:
         near = i >= 0
         a = max(i,0)*pi/3
         name = ('plinth' + (str(i) if i else '')) if near else 'atrium'
-        scene.render.resolution_x = 1600 if near else 2880
+        scene.render.resolution_x = 2400 if near else 4608
         scene.render.resolution_y = scene.render.resolution_x//2
         scene.camera.rotation_euler.z = -a
         scene.camera.location = (2.9*sin(a) if near else 0,2.9*cos(a) if near else 0,1.8)
         bpy.ops.render.render(write_still=True)
         art = Image.open(scene.render.filepath).convert('RGB').quantize(240)
         if near:
-            art = art.crop((400,0,1200,800))
-        art.convert('RGB').save(Path('assets/emergence')/(name+'.webp'), quality=94)
+            w = scene.render.resolution_x//4
+            art = art.crop((w,0,3*w,2*w))
+        art.convert('RGB').save(Path('assets/emergence')/(name+'.webp'), quality=88, method=6)

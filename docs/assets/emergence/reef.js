@@ -52,9 +52,9 @@ function animal(kind) {
   return new Float32Array(vertices);
 }
 
-export function shoal(gl,program) {
-  const pose=gl.getUniformLocation(program,"pose");
-  const phase=gl.getUniformLocation(program,"phase");
+export function shoal(gl) {
+  const poses = new Float32Array(99*6);
+  const instances = gl.createBuffer();
   const models = {};
   for (const kind of ["shark","ray","fish"]) {
     const mesh=animal(kind);
@@ -64,29 +64,51 @@ export function shoal(gl,program) {
     models[kind] = {buffer, count:mesh.length/4};
   }
   return t => {
-    function swim(kind,x,y,z,size,heading,beat) {
-      const model=models[kind];
-      gl.bindBuffer(gl.ARRAY_BUFFER,model.buffer);
-      gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
-      gl.uniform4f(pose,x,y,z,size);
-      gl.uniform2f(phase,heading,beat);
-      gl.drawArrays(gl.TRIANGLES,0,model.count);
+    let cursor=0;
+    function swim(x,y,z,size,heading,beat) {
+      poses[cursor++]=x;
+      poses[cursor++]=y;
+      poses[cursor++]=z;
+      poses[cursor++]=size;
+      poses[cursor++]=heading;
+      poses[cursor++]=beat;
     }
     for (let i=0;i<2;i++) {
       const a=t*(i?.095:.085)+(i?2.56:-.16);
-      swim("shark",sin(a)*8.1,(i?10:5)-cos(a)*1.85,(i?3.35:2.06)+.21*sin(2*a),
+      swim(sin(a)*8.1,(i?10:5)-cos(a)*1.85,(i?3.35:2.06)+.21*sin(2*a),
         i?.97:1.14,Math.atan2(1.85*sin(a),8.1*cos(a)),t*2.1+i);
     }
     for(let i=0;i<3;i++) {
       const a=t*.17+i*2.1;
-      swim("ray",sin(a)*7,6.3+3*cos(a),1.15+2*i+.5*sin(a),.86,-a,t*2.4+i);
+      swim(sin(a)*7,6.3+3*cos(a),1.15+2*i+.5*sin(a),.86,Math.atan2(-3*sin(a),7*cos(a)),t*2.4+i);
     }
     for(let i=0;i<94;i++) {
       const a=t*.21+.032*i+(i>51?2:0);
-      swim("fish",8*cos(a)+sin(i*23)*.59,6.5+4*sin(a)+cos(i*13),
+      swim(8*cos(a)+sin(i*23)*.59,6.5+4*sin(a)+cos(i*13),
         (i>51?3.88:.94)+.61*sin(i*3.87)+.28*cos(a*3+i),.29+.13*sin(i*43),
         Math.atan2(4*cos(a),-8*sin(a)),t*8+i);
     }
-    gl.uniform4f(pose,0,0,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,instances);
+    gl.bufferData(gl.ARRAY_BUFFER,poses,gl.STREAM_DRAW);
+    for(const loc of [1,2]) {
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribDivisor(loc,1);
+    }
+    function school(model,first,count) {
+      gl.bindBuffer(gl.ARRAY_BUFFER,instances);
+      gl.vertexAttribPointer(1,4,gl.FLOAT,false,24,first*24);
+      gl.vertexAttribPointer(2,2,gl.FLOAT,false,24,first*24+16);
+      gl.bindBuffer(gl.ARRAY_BUFFER,model.buffer);
+      gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
+      gl.drawArraysInstanced(gl.TRIANGLES,0,model.count,count);
+    }
+    school(models.shark,0,2);
+    school(models.ray,2,3);
+    school(models.fish,5,94);
+    for(const loc of [1,2]) {
+      gl.disableVertexAttribArray(loc);
+      gl.vertexAttribDivisor(loc,0);
+    }
+    gl.vertexAttrib4f(1,0,0,0,0);
   };
 }

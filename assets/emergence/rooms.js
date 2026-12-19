@@ -45,19 +45,64 @@ export function interior(id, portrait) {
       a=b;
     }
   }
-  function foliage(x,y,z,rx,ry,rz,m) {
-    const edge = (a,h) => [x+rx*cos(a)*cos(h),y+ry*sin(a)*cos(h),z+rz*sin(h)];
-    for (let i=0;i<7;i++) for (let j=-2;j<2;j++) {
-      const a=i*tau/7, b=(i+1)*tau/7, h=j*PI/4;
-      quad(edge(a,h),edge(b,h),edge(b,h+PI/4),edge(a,h+PI/4),m);
+  // Mesh only the exposed faces of each voxel volume. Merge adjacent cells
+  // with the same material into rectangles before sending them to WebGL.
+  function voxels(center, step, dims, sample) {
+    const [w,d,h]=dims;
+    const cells=new Uint8Array(w*d*h);
+    const stride=[1,w,w*d];
+    for(let z=0;z<h;z++) for(let y=0;y<d;y++) for(let x=0;x<w;x++) {
+      const m=sample(x-(w-1)/2,y-(d-1)/2,z-(h-1)/2);
+      if(m!=null) cells[x+w*(y+d*z)]=m+1;
     }
+    for(let axis=0;axis<3;axis++) {
+      const u=(axis+1)%3,v=(axis+2)%3, cols=dims[u], rows=dims[v];
+      const mask=new Uint8Array(cols*rows);
+      for(let k=0;k<=dims[axis];k++) {
+        for(let j=0;j<rows;j++) for(let i=0;i<cols;i++) {
+          const q=i*stride[u]+j*stride[v]+k*stride[axis];
+          const a=k?cells[q-stride[axis]]:0,b=k<dims[axis]?cells[q]:0;
+          mask[j*cols+i]=a&&b?0:a||b;
+        }
+        function corner(i,j) {
+          const xyz=[];
+          xyz[axis]=k; xyz[u]=i; xyz[v]=j;
+          return xyz.map((c,a)=>center[a]+step*(c-dims[a]/2));
+        }
+        for(let j=0;j<rows;j++) for(let i=0;i<cols;i++) {
+          const m=mask[j*cols+i];
+          if(!m) continue;
+          let end=i+1, bottom=j+1;
+          while(end<cols && mask[j*cols+end]===m) end++;
+          outer: while(bottom<rows) {
+            for(let col=i;col<end;col++) if(mask[bottom*cols+col]!==m) break outer;
+            bottom++;
+          }
+          for(let row=j;row<bottom;row++) mask.fill(0,row*cols+i,row*cols+end);
+          quad(corner(i,j),corner(end,j),corner(end,bottom),corner(i,bottom),m-1);
+        }
+      }
+    }
+  }
+  function foliage(x,y,z,rx,ry,rz,m) {
+    if(rx<.1) return box(x,y,z,.082,.082,.082,m);
+    const size=id===7?.21:.32;
+    const dims=[rx,ry,rz].map(r=>2*Math.ceil(r/size)+1);
+    voxels([x,y,z],size,dims,(i,j,k)=>{
+      const edge=(i*size/rx)**2+(j*size/ry)**2+(k*size/rz)**2;
+      if(edge>1+.23*sin(i*13+j*17+k*5)) return;
+      if(m===14 && (i+j+k)%3===0) return 15;
+      if(m===13 && k>=1 && (i-j)%5===0) return 1;
+      return m;
+    });
   }
   const sides = [-1,1];
   // The horizon is outside the walkable deck. Each wing has its own envelope.
-  box(0,0,4,38,38,24,6);
+  // Draw the surrounding sky last so opaque geometry rejects hidden pixels.
   const pathWidth = [7.5,9,6.8,3.6,7,5,13,4.2][id];
-  box(0,id===6?-3.5:0,-.18,pathWidth,id===6?7:14,.35,[2,2,3,12,1,2,2,1][id]);
-  for (const s of sides) box(s*(pathWidth/2-.1),0,.006,.044,14,.012,id===1?4:0);
+  const deckY=id===6?-3.5:0, deckLength=id===6?7:14;
+  box(0,deckY,-.18,pathWidth,deckLength,.35,[2,2,3,12,1,2,2,1][id]);
+  for (const s of sides) box(s*(pathWidth/2-.1),deckY,.006,.044,deckLength,.012,id===1?4:0);
 
   if ([0,2,4].includes(id)) {
     // Trace a section of each actual trajectory in three dimensions.
@@ -71,6 +116,16 @@ export function interior(id, portrait) {
 
   if (id===0) {
     for (const s of sides) {
+      // Paired stepped observatories with illuminated clock indices.
+      voxels([s*3.12,3.32,.46],.15,[19,12,8],(x,y,z)=>{
+        if(Math.abs(x)+z*.8>7 || Math.abs(y)+z*.34>4) return;
+        return z===1.5 ? 0 : 2;
+      });
+      for(let i=0;i<48;i++) {
+        const a=i*tau/48;
+        const y=2.59+s*sin(a)*.85;
+        box(s*(2.68+cos(a)*2.81),y,2.96+sin(a)*2.81,.09,.14,.09,i%4?0:5);
+      }
       for (let i=0;i<4;i++) curve(80,t => {
         const a=t*tau, r=2.52+i*.14;
         return [s*(2.68+cos(a)*r),3.3+s*sin(a)*.85-i*.2,2.96+sin(a)*r];
@@ -87,6 +142,15 @@ export function interior(id, portrait) {
       rod([5.5*cos(a),5.5*sin(a),5.5],[2*cos(a),2*sin(a),7.8],.055,0);
     }
   } else if (id===1) {
+    // Twin terminal skylines flank the runway, with inset windows.
+    for(const s of sides) for(let i=0;i<7;i++) {
+      const floors=6+(i*7)%11;
+      voxels([s*(4.7+i*.89),6.8+.55*sin(i),floors*.17],.17,[5,6,2*floors],(x,y,z)=>{
+        if(z>floors-2 && Math.abs(x)>1) return;
+        if(z===floors-.5) return i%2?5:0;
+        return y<0 && x%2===0 && (z+.5)%3===0 ? 4 : 2;
+      });
+    }
     // Cantilevered control tower, navigation lights and a graticule globe.
     for(let i=-6;i<7;i++) {
       box(0,i,.015,.09,.59,.016,1);
@@ -111,7 +175,10 @@ export function interior(id, portrait) {
       const q=[p[0]+sin(a)*n*.30,p[1]+random()-.5,p[2]+cos(a)*n*.42];
       rod(p,q,.034*n, n===1?8:3);
       if(n>1) for(const sign of sides) branch(q,a+sign*(.25+random()*.7),n-1);
-      else foliage(...q,.048,.048,.048,5);
+      else {
+        box(...q,.095,.095,.095,5);
+        box(q[0],q[1],q[2]+.086,.045,.045,.062,8);
+      }
     }
     for(const s of sides) for(let i=0;i<6;i++) {
       branch([s*3.6,-5+i*2,0],-s*.23,5);
@@ -135,7 +202,16 @@ export function interior(id, portrait) {
       for(let i=0;i<4;i++) curve(40,t=>[s*(2.1+4.6*t),4+i*.75,1.4+4*sin(t*PI)-t],.12,1);
     }
     for(let i=-26;i<=26;i++) box(0,i*.25,.008,3.55,.018,.01,2);
-    box(0,5,1.07,2,.6,.34,2);
+    voxels([0,5,1.04],.1,[25,9,6],(x,y,z)=>{
+      if(Math.abs(x)+1.35*Math.abs(y)-z>11) return;
+      return z>1 ? 0 : z>0 ? 1 : 2;
+    });
+    for(const s of sides) {
+      for(let j=-6;j<6;j++) {
+        box(s*1.74,j+.5,.58,.055,1,.055,12);
+        box(s*1.74,j+.5,.31,.028,1,.028,0);
+      }
+    }
     rod([0,5,1.1],[0,5,3.28],.046,0);
     tri([.04,5,1.38],[.04,5,3.23],[1.18,5,1.38],1);
     tri([-.05,5,1.38],[-.05,5,2.94],[-.87,5,1.38],5);
@@ -149,7 +225,13 @@ export function interior(id, portrait) {
     curve(220,t=>[4.44*cos(13.46*t),4.44*sin(13.46*t),.65+7.5*t],.048,5);
     for(let i=0;i<20;i++) {
       const a=i*tau/20;
-      rod([5*cos(a),5*sin(a),0],[5*cos(a),5*sin(a),7.8],.14,12);
+      const x=5*cos(a),y=5*sin(a);
+      rod([x,y,0],[x,y,7.8],.14,12);
+      for(let k=0;k<4;k++) {
+        const size=.78-k*.12;
+        box(x,y,.12+k*.24,size,size,.24,k===2?0:2);
+        box(x,y,7.7-k*.24,size,size,.24,k===2?5:2);
+      }
     }
   } else if (id===5) {
     // The automaton writes its own illuminated mosaic.
@@ -166,9 +248,10 @@ export function interior(id, portrait) {
       box(a*.105,4.8,2.7+b*.105,.094,.14,.094,4);
     }
     for(const s of sides) for(let i=0;i<24;i++) for(let j=0;j<5;j++) {
-      const height=.3+j*.94+random()*1.25;
+      const height=.3+.31*Math.round((j*.94+random()*1.25)/.31);
       box(s*(2.85+j*.62),i*.6-7,height/2,.59,.59,height,(j+i)%2?3:2);
       box(s*(2.85+j*.62),i*.6-7,height,.54,.54,.024,random()<.25?5:0);
+      if((j+i)%3===0) box(s*(2.55+j*.62),i*.6-7,height-.16,.025,.28,.096,4);
     }
     for(let i=-6;i<=6;i++) for(let j=-15;j<15;j++)
       box(i*.38,j*.38,.01,.364,.364,.02,(i+j)%2?2:1);
@@ -208,7 +291,7 @@ export function interior(id, portrait) {
         curve(9,t=>[ox+.14*sin(5*t+k),y,-.8+ht*t],.045,14);
       }
     }
-    for(let i=0;i<150;i++) {
+    for(let i=0;i<105;i++) {
       const x=random()*27-13.5, y=2+random()*11;
       const z=-1.33+Math.abs(x)*.115+random()*.56;
       foliage(x,y,z,.35+random(),.65,.4+random()*.55,i%3?3:2);
@@ -218,6 +301,10 @@ export function interior(id, portrait) {
     }
   } else {
     // A long glasshouse with a planted aisle, bamboo, flowering trees and reflecting pools.
+    for(const s of sides) for(let j=-5;j<7;j++) {
+      box(s*1.93,j+.5,.095,.22,.97,.2,2);
+      box(s*1.93,j+.5,.211,.235,.98,.04,0);
+    }
     for(let i=-5;i<7;i+=2) {
       curve(36,t=>[6*cos(t*PI),i,1.4+5.8*sin(t*PI)],.086,3);
       for(const s of sides) box(s*6,i,.65,.2,.2,1.5,3);
@@ -268,5 +355,6 @@ export function interior(id, portrait) {
       }
     }
   }
+  box(0,0,4,38,38,24,6);
   return new Float32Array(data);
 }

@@ -14,6 +14,7 @@ A check means implemented and exercised on the branch. Only the release section 
 | B · Guided museum | 19b9cd6b | Login unlocks Museum and the museum command. Drag, arrow controls, floor plan and six destinations work. See test_rotunda at 375 and 1280. |
 | C · Continuous walk | fd872362 | The camera translates between arbitrary positions on a bounded floor. Test actual shader coordinates, forward clearance, strafing, turning and exit in test_rotunda_walk. |
 | D · Recovery | fd872362 | Block the mesh request and open AeroGlobe from the map with test_rotunda_walk_fallback. |
+| F · Fidelity and frame rate | This checkpoint | Shadow-mapped lighting, a cached reef pass, three instanced animal batches, sharper Blender panoramas and an Auto/UHD quality control. See test_rotunda_walk (UHD buffer 3840×2160) and the [frame-time script](../../reviews/museum/fps.cjs). |
 | E · Review | [Walkthrough](../../reviews/museum/walk.cjs) and PR checks | Record head-specific results on #211. Local verification and hosted checks are separate. |
 
 ## Completed work
@@ -64,6 +65,29 @@ In the guide, select a medallion or step closer. In Free walk, use W/S or up/dow
 The aquarium takes inspiration from the wide viewing panel and open swimming space of [Okinawa Churaumi Aquarium’s Kuroshio Sea](https://churaumi.okinawa/en/area/the-kuroshio/kuroshio/). The geometry, markings, reef and motion are original. The sharks use station-based body profiles, paired fins, asymmetric tails, gill slits and a spot pattern attached to local coordinates. Rays flex their wings. The smaller fish follow coordinated paths. This is an animated habitat with scripted swimming, not a biological simulation.
 
 The aquarium starts still under reduced motion or forced colors. Play and Pause control its clock. Other rooms redraw on input. The walkable areas have individual ground-level boundaries. The new interiors need WebGL 2. The guided map, panoramas, study controls and case studies remain available without it.
+
+## Fidelity and frame-rate checkpoint
+
+- [x] Light every walkable space with a shared shadow map, reused while the camera holds still. Shadows use depth comparison in the same pass as the materials.
+- [x] Cache the aquarium's reef color and depth while the camera is still, then draw only the animals. Two whale sharks, three rays and 94 fish draw in three instanced batches, each facing along its path (tests/node/emergence.test.cjs).
+- [x] Re-render the Blender panoramas and plinth views at higher resolution. Fix the guided view so the panorama is read before the canvas clears (test_rotunda_walk checks the rendered wall).
+- [x] **Auto** lowers resolution only while moving and returns to full device density when still. **UHD** holds a 3840-pixel long side (3840×2160 at 16:9) and never drops during a turn. [UHD check](../../reviews/museum/uhd.cjs) and screenshots `uhd-walk.png`, `uhd-aquarium.png`, `uhd-garden.png`.
+
+Frame timing in headless Chromium on SwiftShader (software rendering, 1280×800, Auto quality, holding a turn; the aquarium playing with the camera still). Software rendering is a relative comparison only; it is not a device measurement.
+
+| Space | Before FPS / p95 ms / pixels | After FPS / p95 ms / pixels |
+|---|---|---|
+| Rotunda | 28.1 / 50 / 420×263 | 55.7 / 33.3 / 409×256 |
+| Twin orbits | 60 / 16.7 / 420×263 | 52.9 / 33.3 / 741×463 |
+| Flight deck | 60 / 16.7 / 420×263 | 51.0 / 33.4 / 622×389 |
+| Axon grove | 60 / 16.8 / 420×263 | 55.7 / 33.3 / 550×344 |
+| Tide hall | 57.6 / 16.8 / 420×263 | 58.6 / 16.8 / 353×221 |
+| Spiral pavilion | 60 / 16.7 / 420×263 | 60 / 16.7 / 353×221 |
+| The lattice | 49.6 / 33.4 / 420×263 | 53.9 / 33.3 / 352×220 |
+| Grand aquarium (playing) | 12.9 / 83.4 / 760×475 | 59.1 / 16.8 / 1280×800 |
+| Glass garden | 51.5 / 33.4 / 420×263 | 54.3 / 33.3 / 352×220 |
+
+Three project rooms trade some frame rate for up to 3× the pixels while turning. Real GPU timing on phones is still open below.
 
 ## How the 3D walk works
 

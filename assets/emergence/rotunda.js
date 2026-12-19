@@ -14,68 +14,77 @@ async function panorama(name) {
   ink.drawImage(image, 0, 0);
   const pixels = ink.getImageData(0, 0, sheet.width, sheet.height);
   // Compress the shadows into indigo and keep a small set of highlight steps.
-  for (let i = 0; i < pixels.data.length; i += 4) {
-    for (let c = 0; c < 3; c++) {
-      const light = pixels.data[i+c] / 255;
-      pixels.data[i+c] = [6, 8, 21][c] + 8 * Math.floor(light ** 1.32 * [31, 29, 29][c]);
-    }
+  const lut = [31,29,29].map((gain,c) => Uint8Array.from({length:256},
+    (_,n) => Math.min(255,[6,8,21][c]+8*Math.floor((n/255)**1.32*gain))));
+  for (let i=0; i<pixels.data.length; i+=4) {
+    for (let c=0;c<3;c++) pixels.data[i+c]=lut[c][pixels.data[i+c]];
   }
-  return { width: sheet.width, height: sheet.height, pixels: new Uint32Array(pixels.data.buffer) };
+  sheet.width=0;
+  return { width: pixels.width, height: pixels.height, pixels: new Uint32Array(pixels.data.buffer) };
 }
 
 // Project a rectilinear window into the equirectangular bake.
 function room(ctx, source, yaw, focal, horizon) {
   const { width, height } = ctx.canvas;
-  const frame = ctx.createImageData(width, height);
-  const target = new Uint32Array(frame.data.buffer);
-  const scale = source.width / (source.height === source.width ? Math.PI : 2*Math.PI);
-  for (let x = 0; x < width; x++) {
-    const dx = x - width/2;
-    const depth = Math.hypot(dx, focal);
-    const u = (Math.floor(scale * (Math.atan2(dx, focal) + yaw) + source.width/2) + source.width) % source.width;
-    for (let y = 0; y < height; y++) {
-      const v = Math.floor(Math.PI*scale/2 + scale * Math.atan2(y - horizon, depth));
-      target[y*width+x] = source.pixels[v*source.width+u];
+  const scale = source.width / (source.height===source.width ? Math.PI : 2*Math.PI);
+  // A turn changes only longitude. Reuse the latitude rows and frame buffer.
+  const key = [width,height,scale,focal,horizon].join("/");
+  if (source.projection?.key !== key) {
+    const frame = ctx.createImageData(width,height);
+    const offsets = new Uint32Array(width*height);
+    const longitude = new Float32Array(width);
+    for (let x=0; x<width; x++) {
+      const dx=x-width/2, depth=Math.hypot(dx,focal);
+      longitude[x]=scale*Math.atan2(dx,focal)+source.width/2;
+      for (let y=0; y<height; y++) {
+        offsets[y*width+x]=source.width*Math.floor(scale*(Math.PI/2+Math.atan2(y-horizon,depth)));
+      }
     }
+    source.projection={key,frame,offsets,longitude,target:new Uint32Array(frame.data.buffer)};
   }
+  const {frame,offsets,longitude,target}=source.projection;
+  const cols=longitude.map(lon => (Math.floor(lon+scale*yaw)+source.width)%source.width);
+  for (let i=0;i<target.length;i++) target[i]=source.pixels[offsets[i]+cols[i%width]];
   ctx.putImageData(frame, 0, 0);
 }
 
-// Each display is a transparent 96-pixel tile, including the three model traces.
+// Each display is a transparent 384-pixel tile, including the three model traces.
 function tile(item, portrait) {
   const art = document.createElement("canvas");
-  art.width = art.height = 96;
+  art.width = art.height = 384;
   const pen = art.getContext("2d");
   const dot = (x,y,color,size=1) => {
     pen.fillStyle = color;
-    pen.fillRect(Math.round(x), Math.round(y), size, size);
+    pen.fillRect(Math.round(x*4), Math.round(y*4), Math.round(size*4), Math.round(size*4));
   };
   const gold = "#ffc572", ice = "#abfffa", white = "#fffad9", navy = "#0a102b";
-  for (let y = -46; y <= 46; y++) {
-    for (let x = -46; x <= 46; x++) {
-      const r = Math.hypot(x,y);
-      if (r < 47) {
-        const tick = Math.cos(36*Math.atan2(y,x));
-        const edge = y < x ? "#ffe6a8" : "#ad7440";
-        const rim = r>45 || (r>40 && r<41) || (r>42 && tick>.77);
-        dot(48+x,48+y,rim ? edge : r>40 ? navy : (x+y)%13===0 ? "#203550" : "#10213a");
-      }
-      if (r < 41 && (x*x+3*y*y+5*x)%127 === 3) dot(48+x,48+y,"#57769c");
-    }
+  const plate=pen.createImageData(384,384);
+  const pixels=new Uint32Array(plate.data.buffer);
+  for (let v=0;v<384;v++) for (let u=0;u<384;u++) {
+    const x=u-192, y=v-192, r=Math.hypot(x,y);
+    if (r>188) continue;
+    const az=Math.atan2(y,x), tick=Math.cos(120*az);
+    const rim=r>183 || (r>162 && r<165) || (r>174 && tick>.69) ||
+      (r>167 && Math.cos(24*az)>.987);
+    const brass=Math.cos(az*3+.7)>.25 ? 0xffb2e4ff : 0xff4879bb;
+    const grid=Math.abs(x)%36===0 || Math.abs(y)%36===0 || Math.floor(r)%36===0;
+    pixels[v*384+u]=rim ? brass : r>162 ? 0xff281409 : grid ? 0xff513726 : 0xff351c0d;
+    if (r<158 && (u*u+3*v*v+5*u)%1277===3) pixels[v*384+u]=0xffccbca2;
   }
+  pen.putImageData(plate,0,0);
   if (item.study != null) {
     portrait(item.study).forEach((path, i) => {
       for (const [x,y,z] of path.slice(-4700)) {
-        dot(48+59*x,48-59*y, i ? gold : z > 0 ? ice : "#398fda");
+        dot(48+59*x,48-59*y, i ? gold : z > 0 ? ice : "#398fda",.55);
       }
     });
   } else if (item.slug === "aeroglobe") {
-    for (let y=-30; y<=30; y++) for (let x=-30; x<=30; x++) {
+    for (let y=-30; y<=30; y+=.25) for (let x=-30; x<=30; x+=.25) {
       const z = Math.sqrt(900-x*x-y*y);
       if (!Number.isFinite(z)) continue;
       const land = Math.sin(x*.26+y*.16)+Math.cos(y*.34)+Math.sin(z*.6+x*.21) > .64;
       dot(x+48,y+48,z<6 ? ice : land ? (x+y<8 ? "#7cdca9" : "#26978d") :
-        (x+y<8 ? "#237cc6" : "#214590"));
+        (x+y<8 ? "#237cc6" : "#214590"),.25);
     }
     for (let a=-1; a<3.6; a+=.014) {
       dot(48+38*Math.cos(a),48+13*Math.sin(a)-15*Math.cos(a),gold,2);
@@ -118,20 +127,22 @@ function floorPlan(ctx, tiles, index, near) {
   ctx.imageSmoothingEnabled = false;
   ctx.fillStyle = "#090e21";
   ctx.fillRect(0,0,width,height);
-  const bronze = "#ac8751";
+  const bronze = 0xff5187ac;
+  const plate=ctx.getImageData(0,0,width,height);
+  const pixels=new Uint32Array(plate.data.buffer);
   for (let y=-size/2; y<size/2; y++) for (let x=-size/2; x<size/2; x++) {
     const d = Math.hypot(x,y)/size;
     if (d>.5) continue;
     const angle = Math.atan2(x,-y);
     const facet = Math.abs(Math.sin(3*angle));
-    let color = facet<.31 ? "#244556" : "#152d3c";
-    if (d<.22) color = facet<.8 ? "#235368" : "#1c394b";
-    if (d<.11) color = "#102333";
+    let color = facet<.31 ? 0xff564524 : 0xff3c2d15;
+    if (d<.22) color = facet<.8 ? 0xff685323 : 0xff4b391c;
+    if (d<.11) color = 0xff332310;
     if (d>.49 || Math.abs(d-.47)<.004 || Math.abs(d-.22)<.005 ||
         Math.abs(d-.11)<.004 || (d>.42 && Math.sin(60*angle)>.83)) color = bronze;
-    ctx.fillStyle = color;
-    ctx.fillRect(Math.round(cx+x),Math.round(cy+y),1,1);
+    pixels[Math.round(cy+y)*width+Math.round(cx+x)]=color;
   }
+  ctx.putImageData(plate,0,0);
   const dx = Math.sin(index*turn), dy = -Math.cos(index*turn);
   for (let i=0; i<r*.83; i+=4) {
     ctx.fillStyle = "#ffe398";
@@ -294,11 +305,18 @@ export function createGallery(dialog, studies, portrait, observe) {
     }
     leaveWalk();
   });
+  const quality=find(".quality");
+  quality.onchange=()=>paint();
   function paint() {
     if (walking || !dialog.open || (!map && !rooms[view()]) || !canvas.clientWidth || !canvas.clientHeight) return;
-    const scale = Math.max(1.4, canvas.clientWidth/760, canvas.clientHeight/520);
-    const w = canvas.width = Math.round(canvas.clientWidth/scale);
-    const h = canvas.height = Math.round(canvas.clientHeight/scale);
+    const width=canvas.clientWidth,height=canvas.clientHeight;
+    const density=quality.value==="uhd" ? 3840/Math.max(width,height) : Math.min(2,devicePixelRatio);
+    const scale=Math.max(1/density,Math.max(width,height)/3840,Math.sqrt(width*height/8294400));
+    const w=Math.round(width/scale), h=Math.round(height/scale);
+    if (canvas.width!==w || canvas.height!==h) {
+      canvas.width=w;
+      canvas.height=h;
+    }
     if (map) {
       layout = floorPlan(ctx, tiles, index, near);
       return;
@@ -344,6 +362,9 @@ export function createGallery(dialog, studies, portrait, observe) {
       find(".caption").textContent = "Lighting the gallery…";
       if (pending[view()]) return;
       pending[view()] = panorama(near ? "plinth"+(index || "") : "atrium").then(source => {
+        // Release other close-ups, especially their UHD projection buffers.
+        if (requested && requested!==view()) return;
+        if (requested) rooms.length=1;
         rooms[requested] = source;
         if (!walking && !map && requested === view()) show();
       }).catch(() => {
@@ -380,7 +401,7 @@ export function createGallery(dialog, studies, portrait, observe) {
   find(".gallery-nav button:first-child").onclick = () => move(-1, near);
   find(".gallery-nav button:last-child").onclick = () => move(1, near);
   dialog.onkeydown = event => {
-    if (walking || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target===quality || walking || event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.key;
     if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(key)) return;
     event.preventDefault();

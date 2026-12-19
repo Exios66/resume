@@ -273,6 +273,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     leaving = false;
     root.classList.remove("arriving");
     root.dispatchEvent(new Event("logout"));
+    delete root.dataset.study;
     field.hidden = true;
     copy.hidden = false;
     canvas.setAttribute("aria-hidden", "true");

@@ -1,10 +1,13 @@
+import { compile, sunlight, shadowPass, reefPass } from "./render-passes.js";
 import { interior } from "./rooms.js";
 import { shoal } from "./reef.js";
 
 const vertex = `#version 300 es
 layout(location=0) in vec4 point;
-uniform vec4 eye, pose;
-uniform vec2 scale, bay, phase;
+layout(location=1) in vec4 pose;
+layout(location=2) in vec2 phase;
+uniform vec4 eye;
+uniform vec2 scale, bay;
 out vec3 world, local;
 out vec2 uv;
 flat out int material;
@@ -35,7 +38,9 @@ precision highp float;
 in vec3 world, local;
 in vec2 uv;
 flat in int material;
-uniform sampler2D medal, paintings;
+uniform sampler2D medal, paintings, grains;
+uniform highp sampler2DShadow shade;
+${sunlight}
 uniform int hall;
 uniform float clockTime;
 uniform vec4 eye;
@@ -52,7 +57,7 @@ void main() {
   float dist = length(world.xy-eye.xy);
   if (material == 7) {
     color = texture(medal,uv);
-    if (color.a < .5) discard;
+
     return;
   }
   float az = atan(world.x,world.y);
@@ -118,46 +123,54 @@ void main() {
     color=vec4(mix(skin,water,clamp(.028*dist,.12,.56)),1.);
     return;
   }
-  vec3 palette[15] = vec3[15](vec3(.92,.56,.21),vec3(.87,.74,.62),
-    vec3(.085,.113,.176),vec3(.047,.27,.27),vec3(.57,.97,1.),vec3(1.,.8,.43),
-    vec3(0),vec3(0),vec3(1.,.32,.61),vec3(0),vec3(.39,.49,.65),
-    vec3(.06,.32,.45),vec3(.38,.19,.12),vec3(1.,.52,.61),vec3(.18,.5,.27));
-  vec2 p = world.xy + world.z*vec2(.61,1.23);
-  float grit = hash(floor(p*87.));
-  float veins = noise(2.5*p + 2.*noise(p*3.6) + .24*noise(p*12.));
+  // Sample a stable world-space grain. Sharp brass catches the warm key light
+  // while closely spaced voxel faces fall into cool, colored shadow.
+  vec3 palette[16] = vec3[16](vec3(.95,.58,.21),vec3(.88,.78,.68),
+    vec3(.12,.16,.255),vec3(.07,.38,.37),vec3(.56,1.,1.),vec3(1.,.86,.50),
+    vec3(0),vec3(0),vec3(1.,.35,.65),vec3(0),vec3(.42,.57,.72),
+    vec3(.04,.40,.53),vec3(.47,.25,.145),vec3(1.,.55,.66),vec3(.21,.58,.29),vec3(.42,.73,.43));
+  vec2 p=world.xy+world.z*vec2(.63,1.17);
+  vec2 texel=floor(p*88.)/88.;
+  vec3 grain=texture(grains,texel*.21).rgb;
   vec3 base=palette[material];
-  if (material<=3) {
-    base *= .76+.34*veins+.12*grit;
-    base += .086*(1.-smoothstep(.0,.034,abs(veins-.49)));
+  if(material<=3) {
+    float vein=abs(grain.r+.19*grain.g-.61);
+    base*=.82+.32*grain.b;
+    base+=vec3(.12,.096,.08)*(1.-smoothstep(.002,.035,vein));
   }
-  if (material==12) base *= .62+.49*noise(vec2(p.x*32.,p.y*.85));
-  if (material==11) base += vec3(.04,.4,.42)*pow(veins,4.);
-  if (material==14 || material==13) base *= .68+.45*noise(p*19.);
-  float light = .35 + .35*max(0.,n.z);
-  vec3 spec = vec3(0.);
-  vec3 view = normalize(vec3(eye.xy,1.8)-world);
-  for(int i=0; i<6; i++) {
-    float angle = float(i)*1.047198;
-    vec3 lamp = vec3(sin(angle)*4.,cos(angle)*4.,3.6);
-    vec3 d = lamp-world;
-    light += 2.45*max(0.,dot(n,normalize(d)))/(2.+dot(d,d));
-    spec += vec3(1.,.72,.38)*pow(max(dot(normalize(normalize(d)+view),n),0.),28.)*.39;
-  }
-  vec3 rgb=base*light+spec+vec3(.02,.023,.06);
-  if(material==0) rgb+=.19*base;
+  if(material==12) base*=.56+.64*noise(p*vec2(26.,1.3));
+  if(material==11) base+=vec3(.1,.52,.49)*smoothstep(.53,.87,grain.r);
+  if(material>=13) base*=.71+.47*grain.g;
+  vec3 light=normalize(vec3(-.58,.37,1.));
+  vec3 view=normalize(vec3(eye.xy,1.8)-world);
+  float face=max(0.,dot(n,light));
+  vec3 coord=lightSpace(world)*.5+.5;
+  float shadow=texture(shade,vec3(coord.xy,coord.z-.0014));
+  float sky=.5+.5*n.z;
+  vec3 ambient=mix(vec3(.29,.21,.24),vec3(.56,.67,.86),sky);
+  float fresnel=pow(1.-clamp(dot(n,view),0.,1.),3.);
+  float spec=max(0.,dot(n,normalize(view+light)));
+  vec3 key=vec3(1.,.81,.54);
+  if(hall==2) key=vec3(1.,.47,.68);
+  if(hall==3 || hall==6) key=vec3(.42,.92,1.);
+  if(hall==4) key=vec3(1.,.59,.31);
+  vec3 rgb=base*(ambient+key*(.18+.83*shadow)*face);
+  rgb+=key*shadow*pow(spec,material==0?48.:19.)*(material==0?.82:.19);
+  rgb+=fresnel*mix(vec3(.075,.16,.22),key,.33)*.31;
+  if(material==0) rgb+=vec3(.23,.115,.026);
   if(material==4 || material==5 || material==8) rgb=base;
-  if (hall==6) {
-    float rays=.61+.64*noise(world.xy*1.5+clockTime*.19);
-    rgb=mix(rgb*vec3(.7,.91,1.)*rays,vec3(.01,.21,.33),smoothstep(2.,18.,dist));
-    if(material==13 || material==8 || material==14) rgb=mix(rgb,base,.37);
+  if (hall==6) rgb=mix(rgb*vec3(.65,.92,1.),vec3(.01,.21,.33),smoothstep(2.,18.,dist));
+  if (hall==7) rgb*=vec3(1.06,1.,.91);
+  if (hall<0) {
+    // The clerestory lights rake the fluting and reflect along the floor.
+    float arch=mod(az+.523599,1.047198)-.523599;
+    vec2 pier=vec2(abs(sin(arch))*length(world.xy)-2.08,cos(arch)*length(world.xy)-5.85);
+    float d=dot(pier,pier);
+    rgb+=vec3(1.,.56,.22)*(.18/(.06+d+pow(abs(world.z-3.66),2.))+.075/(.55+d));
   }
-  if (hall==7) {
-    float leaves=noise(world.xy*1.25+noise(world.xy*5.));
-    rgb *= vec3(.91,1.,.9)*(.59+.72*leaves);
-    if(material==13 || material==14) rgb += base*.2;
-  }
-  if(hall>=0 && material==1) rgb=min(rgb,vec3(.98,.92,.81));
-  color=vec4(floor(rgb*32.)/32.,1.);
+  vec3 mist=hall==4?vec3(.58,.28,.22):vec3(.13,.22,.35);
+  rgb=mix(rgb,mist,smoothstep(5.,18.,dist)*.45);
+  color=vec4(floor(min(rgb,vec3(1.))*48.+.5)/48.,1.);
 }`;
 async function renderer(canvas, tiles, portrait, signal) {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
@@ -167,27 +180,46 @@ async function renderer(canvas, tiles, portrait, signal) {
   const bytes = await response.arrayBuffer();
   const offset = 4 + 8*new DataView(bytes).getUint32(0,true);
   if (offset >= bytes.byteLength || (bytes.byteLength-offset)%6) throw Error("Invalid mesh");
-  const program = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader,source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
-    gl.attachShader(program,shader);
-    gl.deleteShader(shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  const program = compile(gl,vertex,fragment);
+  gl.vertexAttrib4f(1,0,0,0,0);
   gl.useProgram(program);
   gl.enable(gl.DEPTH_TEST);
   gl.clearColor(.045,.06,.13,1);
   const gallery = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,gallery);
-  gl.bufferData(gl.ARRAY_BUFFER,new Int16Array(bytes,4,(offset-4)/2),gl.STATIC_DRAW);
+  const vertices=new Int16Array(bytes,4,(offset-4)/2);
+  gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
   gl.vertexAttribPointer(0,4,gl.SHORT,false,0,0);
   gl.enableVertexAttribArray(0);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
-  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(bytes,offset),gl.STATIC_DRAW);
+  const indices=new Uint16Array(bytes,offset);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
+  // Blender exports adjacent prisms together. Bound each run once, then
+  // coalesce visible runs without rebuilding the index buffer on turns.
+  const runs=[];
+  for (let start=0;start<indices.length;start+=384) {
+    let left=Infinity, right=-Infinity, near=Infinity, far=-Infinity;
+    const end=Math.min(start+384,indices.length);
+    for (let i=start;i<end;i++) {
+      const j=4*indices[i], x=vertices[j]*.001, y=vertices[j+1]*.001;
+      left=Math.min(left,x); right=Math.max(right,x);
+      near=Math.min(near,y); far=Math.max(far,y);
+    }
+    runs.push({start,end,x:(left+right)/2,y:(near+far)/2,r:Math.hypot(right-left,far-near)/2});
+  }
+  function drawHall(x,y,angle,scaleX) {
+    const s=Math.sin(angle), c=Math.cos(angle), margin=Math.hypot(1,scaleX);
+    let start=0;
+    gl.enable(gl.CULL_FACE);
+    for (const run of runs) {
+      const dx=run.x-x, dy=run.y-y;
+      if (dx*s+dy*c+run.r*margin >= Math.abs(dx*c-dy*s)*scaleX) continue;
+      if (run.start>start) gl.drawElements(gl.TRIANGLES,run.start-start,gl.UNSIGNED_SHORT,2*start);
+      start=run.end;
+    }
+    if (start<indices.length) gl.drawElements(gl.TRIANGLES,indices.length-start,gl.UNSIGNED_SHORT,2*start);
+    gl.disable(gl.CULL_FACE);
+  }
   const medals = tiles.map(tile => {
     const texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -210,47 +242,107 @@ async function renderer(canvas, tiles, portrait, signal) {
   gl.activeTexture(gl.TEXTURE0);
   const hall = gl.getUniformLocation(program,"hall");
   const clock = gl.getUniformLocation(program,"clockTime");
-  const swim = shoal(gl,program);
+  // A mipmapped tile replaces repeated multi-octave noise at every fragment.
+  const pattern = new Uint8Array(256*256*4);
+  let seed = 1741;
+  for (let v=0; v<256; v++) for (let u=0; u<256; u++) {
+    const i=4*(v*256+u), a=u*Math.PI/128, b=v*Math.PI/128;
+    const wave=Math.sin(4*a+3*b+1.4*Math.sin(3*b-a)+.57*Math.sin(9*a+7*b));
+    pattern[i]=128+80*wave+25*Math.cos(11*b+4*a);
+    pattern[i+1]=128+76*Math.cos(12*a-9*b+3*wave)+44*Math.sin(9*b);
+    seed=seed*16807%2147483647;
+    pattern[i+2]=seed%256;
+    pattern[i+3]=255;
+  }
+  gl.activeTexture(gl.TEXTURE5);
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,pattern);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.uniform1i(gl.getUniformLocation(program,"grains"),5);
+  gl.activeTexture(gl.TEXTURE0);
+  const shadows=shadowPass(gl,program);
+  const reef=reefPass(gl,program);
+  const swim=shoal(gl);
   const wing = gl.createBuffer();
   let loaded = -1, count = 0;
-  return (x,y,angle,room,time,moving) => {
-    // Keep the idle artwork sharp and limit fill cost during sustained input.
-    const ratio = Math.max(1.35,canvas.clientWidth/(moving?420:760),canvas.clientHeight/(moving?300:520));
-    const w = Math.round(canvas.clientWidth/ratio), h = Math.round(canvas.clientHeight/ratio);
-    if (!w || !h) return;
-    if (w !== canvas.width || h !== canvas.height) {
-      canvas.width = w;
-      canvas.height = h;
+  const quality = document.querySelector(".rotunda .quality");
+  let pixels=420, timing=0, samples=0, lastRoom, ceiling=1920;
+  const maxSide = Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
+  return (x,y,angle,room,time,moving,elapsed) => {
+    const cw=canvas.clientWidth, ch=canvas.clientHeight;
+    if (!cw || !ch) return;
+    // Adapt only while moving. A stationary camera can use the screen's full
+    // pixel density. A fixed UHD choice never drops resolution during a turn.
+    const auto=quality.value==="auto";
+    if (lastRoom!==room) {
+      lastRoom=room;
+      pixels=420;
+      ceiling=1920;
+      timing=samples=0;
     }
-    gl.viewport(0,0,w,h);
-    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    const f = room<0 ? Math.min(w*1.65,h*1.22) : Math.min(w*(room===6?1.64:1.24),h*1.16);
+    if (auto && moving && elapsed>0) {
+      timing+=elapsed;
+      if (++samples===12) {
+        const average=timing/samples;
+        if (average>.021) {
+          pixels=Math.max(352,Math.round(pixels*.84));
+          ceiling=pixels;
+        }
+        if (average<.0176) pixels=Math.min(ceiling,Math.round(pixels*1.16));
+        timing=samples=0;
+      }
+    } else timing=samples=0;
+    const cap=auto ? (moving ? pixels : 3840) : 3840;
+    const density=auto ? Math.min(2,devicePixelRatio) : 3840/Math.max(cw,ch);
+    const factor=Math.min(density,cap/Math.max(cw,ch),Math.sqrt(8294400/(cw*ch)),maxSide/Math.max(cw,ch));
+    const w=Math.max(1,Math.round(cw*factor)), h=Math.max(1,Math.round(ch*factor));
+    if (w!==canvas.width || h!==canvas.height) {
+      canvas.width=w;
+      canvas.height=h;
+    }
+    const f=room<0 ? Math.min(w*1.65,h*1.22) : Math.min(w*(room===6?1.64:1.24),h*1.16);
     gl.uniform2f(scale,f/w,f/h);
     gl.uniform4f(eye,x,y,Math.sin(angle),Math.cos(angle));
     gl.uniform2f(bay,0,0);
     gl.uniform1i(hall,room);
     gl.uniform1f(clock,time);
-    if (room >= 0) {
+    if (room>=0) {
       gl.bindBuffer(gl.ARRAY_BUFFER,wing);
-      if (room !== loaded) {
-        const mesh = interior(room,portrait);
+      if (room!==loaded) {
+        const mesh=interior(room,portrait);
         gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);
-        count = mesh.length/4;
-        loaded = room;
+        count=mesh.length/4;
+        loaded=room;
       }
       gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
-      gl.drawArrays(gl.TRIANGLES,0,count);
-      if (room === 6) swim(time);
+    } else {
+      gl.bindBuffer(gl.ARRAY_BUFFER,gallery);
+      gl.vertexAttribPointer(0,4,gl.SHORT,false,0,0);
+    }
+    function render() {
+      if (room>=0) gl.drawArrays(gl.TRIANGLES,0,count);
+      else gl.drawElements(gl.TRIANGLES,(bytes.byteLength-offset)/2,gl.UNSIGNED_SHORT,0);
+    }
+    shadows(room,render);
+    gl.viewport(0,0,w,h);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    if (room===6) {
+      reef(w,h,[x,y,angle].join(","),render);
+      swim(time);
       return;
     }
-    gl.bindBuffer(gl.ARRAY_BUFFER,gallery);
-    gl.vertexAttribPointer(0,4,gl.SHORT,false,0,0);
-    gl.drawElements(gl.TRIANGLES,(bytes.byteLength-offset)/2,gl.UNSIGNED_SHORT,0);
+    if (room>=0) return render();
+    drawHall(x,y,angle,f/w);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
     medals.forEach((texture,i) => {
       gl.uniform2f(bay,Math.sin(i*Math.PI/3),Math.cos(i*Math.PI/3));
       gl.bindTexture(gl.TEXTURE_2D,texture);
       gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     });
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
   };
 }
 
@@ -273,9 +365,9 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   pause.onclick = () => { paused = !paused; syncMotion(); };
   calm.onchange = () => { paused = calm.matches; syncMotion(); };
   const keys = new Set(), pointers = new Map();
-  function paint() {
+  function paint(dt=0) {
     if (!active) return;
-    draw(x,y,angle,room,time,keys.size || pointers.size);
+    draw(x,y,angle,room,time,keys.size || pointers.size || drag,dt);
     if (room >= 0) return;
     let target = -1;
     bays.forEach(([bx,by],i) => {
@@ -311,7 +403,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     }
     const swimming = room===6 && !paused;
     if (swimming) time+=dt;
-    paint();
+    paint(dt);
     if (held.size || swimming) frame = requestAnimationFrame(tick);
   }
   function start() {
@@ -330,7 +422,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   const controls = { ArrowUp:"up", ArrowDown:"down", ArrowLeft:"left", ArrowRight:"right",
     KeyW:"up", KeyS:"down", KeyA:"a", KeyD:"d" };
   function keyboard(e) {
-    if (!active || !Object.hasOwn(controls,e.code)) return;
+    if (e.target.tagName==="SELECT" || !active || !Object.hasOwn(controls,e.code)) return;
     if (e.type === "keyup") keys.delete(controls[e.code]);
     else if (!e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
@@ -369,11 +461,12 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (drag?.id !== e.pointerId) return;
     angle += (drag.x-e.clientX)*3/canvas.clientWidth;
     drag.x = e.clientX;
-    paint();
+    start();
   };
-  canvas.onlostpointercapture = e => { if (drag?.id === e.pointerId) drag = null; };
+  canvas.onlostpointercapture = e => { if (drag?.id === e.pointerId) { drag = null; start(); } };
   canvas.addEventListener("webglcontextlost",unavailable);
-  new ResizeObserver(paint).observe(canvas);
+  dialog.querySelector(".quality").addEventListener("change",()=>paint());
+  new ResizeObserver(()=>paint()).observe(canvas);
   canvas.hidden = true;
   dialog.prepend(canvas);
   return {
