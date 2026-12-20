@@ -52,6 +52,19 @@ class PostRenderTests(unittest.TestCase):
         self.assertEqual(clean(style + authored + script), expected)
         self.assertEqual(clean(expected), expected)
         self.assertEqual(clean(authored), authored)
+        # A textarea that spells out the generated script is a sample, not the script.
+        sample = '<textarea><script id="quarto-html-after-body">\n  keep();  \n</script></textarea>'
+        self.assertEqual(clean(sample + script), sample + script.replace("   \n", "\n"))
+
+    def test_search_index_drops_only_real_templates(self):
+        strip = POST["without_templates"]
+        # A script string that spells a template tag neither opens nor closes one.
+        page = '<script>const t = "<template>";</script><h2>Seen</h2><template><h2>Hidden</h2></template><p>After</p>'
+        self.assertEqual(strip(page), '<script>const t = "<template>";</script><h2>Seen</h2><p>After</p>')
+        # A nested template is dropped whole, not cut at its inner closing tag.
+        nested = '<p>A</p><template><template><b>x</b></template><i>inert</i></template><p>B</p>'
+        self.assertEqual(strip(nested), "<p>A</p><p>B</p>")
+        self.assertEqual(strip("<p>No templates</p>"), "<p>No templates</p>")
 
     def setUp(self):
         directory = tempfile.TemporaryDirectory()

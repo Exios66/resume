@@ -17,9 +17,12 @@ export const spaces = [
 // Kelp in the aquarium is animated with the animals, so the room lists each
 // plant in kelp (holdfast x, y, height, index) instead of meshing it.
 export const gardenCrossings = [-4.5,1.5,7.5];
+// The walkable garden, shared by the collision check and the walk's chart so the two always agree.
+export const gardenBounds = { half: 7, centre: 1.75, outer: 5.03, south: -5.86, north: 8.18, crossing: .94 };
 export function gardenPath(x,y) {
-  return Math.abs(x)<7 && y> -5.86 && y<8.18 &&
-    (Math.abs(x)<1.75 || Math.abs(x)>5.03 || gardenCrossings.some(v=>Math.abs(y-v)<.94));
+  const { half, centre, outer, south, north, crossing } = gardenBounds;
+  return Math.abs(x)<half && y>south && y<north &&
+    (Math.abs(x)<centre || Math.abs(x)>outer || gardenCrossings.some(v=>Math.abs(y-v)<crossing));
 }
 
 export function interior(id, portrait, kelp = []) {

@@ -250,7 +250,7 @@ def build_search_index():
         main = re.search(r'<main id="main">(.*?)</main>', source, re.S)
         body_source = main.group(1) if main else source
         # Inert templates contain content available only after entering the terminal.
-        body_source = re.sub(r"<template\b[^>]*>.*?</template>", "", body_source, flags=re.S)
+        body_source = without_templates(body_source)
         headings = " ".join(plain_text(h) for h in re.findall(r"<h[23][^>]*>(.*?)</h[23]>", body_source, re.S))
         entries.append({
             "u": rel,
@@ -392,10 +392,47 @@ TOOLTIP_ASSET = re.compile(
 # page's own script can never start a match or let one run across the HTML between two scripts.
 AFTER_BODY = re.compile(r'(<script id="quarto-html-after-body"[^>]*>)(.*?)(</script>)', re.S)
 
+# Comments and raw-text elements, whose contents are text rather than markup: a script string or a
+# textarea sample can spell out a tag without being one.
+RAW_TEXT = re.compile(r"<!--.*?-->|<(script|style|textarea|title)\b[^>]*>.*?</\1\s*>", re.S | re.I)
+
+
+def element(text, pattern):
+    """The first match of pattern that is a real element, not text inside a comment or raw-text element."""
+    for raw in RAW_TEXT.finditer(text):
+        match = pattern.match(text, raw.start())
+        if match:
+            return match
+    return None
+
+
+TEMPLATE_TAG = re.compile(r"<(/?)template\b[^>]*>", re.I)
+
+
+def without_templates(fragment):
+    """Drop <template> elements, nested ones included, reading tags only outside raw text."""
+    kept, depth, start, at = [], 0, 0, 0
+    tokens = re.compile(RAW_TEXT.pattern + "|" + TEMPLATE_TAG.pattern, re.S | re.I)
+    for token in tokens.finditer(fragment):
+        tag = TEMPLATE_TAG.fullmatch(token.group())
+        if not tag:
+            continue
+        if not tag.group(1):
+            if depth == 0:
+                kept.append(fragment[start:token.start()])
+            depth += 1
+        elif depth:
+            depth -= 1
+            if depth == 0:
+                start = token.end()
+    if depth == 0:
+        kept.append(fragment[start:])
+    return "".join(kept)
+
 
 def edit_after_body(text, edit):
     """Apply edit to the body of Quarto's after-body script; the rest of the page is untouched."""
-    match = AFTER_BODY.search(text)
+    match = element(text, AFTER_BODY)
     if not match:
         return text
     return text[:match.start(2)] + edit(match.group(2)) + text[match.end(2):]
@@ -502,7 +539,9 @@ def clean_quarto_whitespace(text):
     def trim(block):
         return re.sub(r"[ \t]+(?=\n)", "", block)
 
-    text = PANDOC_STYLE.sub(lambda m: trim(m.group()), text, count=1)
+    match = element(text, PANDOC_STYLE)
+    if match:
+        text = text[:match.start()] + trim(match.group()) + text[match.end():]
     return edit_after_body(text, trim)
 
 

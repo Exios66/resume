@@ -220,6 +220,40 @@ test("symlinks cannot reach outside docs/, and folders redirect to their trailin
   }
 });
 
+test("a linked 404 page cannot serve a file from outside docs/", async (t) => {
+  const { repo, git } = repository(t);
+  fs.rmSync(path.join(repo, "docs", "404.html"));
+  fs.symlinkSync(path.join(repo, "secret.txt"), path.join(repo, "docs", "404.html"));
+  git("add", "-A");
+  git("commit", "-q", "-m", "Linked 404");
+  const preview = await startPreview({ repo, requests: ["main", "."], port: 0, fetch: false });
+  t.after(() => preview.close());
+  for (const build of preview.builds) {
+    const res = await get(`http://127.0.0.1:${build.port}/resume/no-such-page`);
+    assert.equal(res.status, 404, build.label);
+    assert.doesNotMatch(res.body, /outside docs/, build.label);
+  }
+});
+
+test("a branch deleted on origin is served from the local branch, not its stale tracking ref", async (t) => {
+  const { repo, git, write } = repository(t);
+  const remote = fs.mkdtempSync(path.join(os.tmpdir(), "preview-origin-"));
+  t.after(() => fs.rmSync(remote, { recursive: true, force: true }));
+  execFileSync("git", ["clone", "-q", "--bare", repo, path.join(remote, "site.git")]);
+  git("remote", "add", "origin", path.join(remote, "site.git"));
+  git("fetch", "-q", "origin");
+  const stale = git("rev-parse", "origin/staging");
+  git("switch", "-q", "staging");
+  write("docs/index.html", "<html><body><h1>staging, later</h1></body></html>");
+  git("commit", "-q", "-am", "Later staging build");
+  git("switch", "-q", "main");
+  execFileSync("git", ["branch", "-q", "-D", "staging"], { cwd: path.join(remote, "site.git") });
+  const preview = await startPreview({ repo, requests: ["staging"], port: 0 });
+  t.after(() => preview.close());
+  assert.notEqual(preview.builds[0].sha, stale);
+  assert.equal(preview.builds[0].sha, git("rev-parse", "staging"));
+});
+
 test("the reload script lands before </body> whatever the page's characters", async (t) => {
   const { repo, write } = repository(t);
   write("docs/dotted.html", "<html><body><p>İİİİ</p></BODY ></html>");

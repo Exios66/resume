@@ -3392,6 +3392,116 @@ def test_living_rooms_keep_the_view_open(site, width):
         page.close()
 
 
+def test_a_stalled_workstation_plate_cannot_hold_login_or_logout(site):
+    """The boot and shutdown scenes need the workstation plate. A request that never answers, or
+    reduced motion switched on while waiting, takes the plain path; a failed request is retried."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812})
+    held, served = [], {"fail": True}
+    page.route("**/workstation-*.webp", lambda route: held.append(route))
+    try:
+        page.goto(base + "emergence.html")
+        expect(page.locator(".scope-bar .host")).to_have_text("guest@owlcot")
+        page.locator("#command").fill("login")
+        page.keyboard.press("Enter")
+        # Held open, not rejected: the dawn beat runs, then reduced motion releases the wait.
+        expect(page.locator(".dawn-sync")).to_be_visible(timeout=5000)
+        page.emulate_media(reduced_motion="reduce")
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return", timeout=4000)
+        assert page.locator(".departure").count() == 0
+        page.emulate_media(reduced_motion="no-preference")
+        start = page.evaluate("performance.now()")
+        page.locator(".scope-exit").click()
+        expect(page.locator(".scope-bar .host")).to_have_text("guest@owlcot", timeout=8000)
+        assert page.evaluate("performance.now()") - start < 6500
+    finally:
+        page.close()
+    # A failed plate is dropped, and the next attempt asks again and plays its scene.
+    page = browser.new_page(viewport={"width": 1280, "height": 812})
+    def answer(route):
+        if served["fail"]:
+            served["fail"] = False
+            return route.abort()
+        route.continue_()
+    page.route("**/workstation-*.webp", answer)
+    try:
+        page.goto(base + "emergence.html")
+        page.locator("#command").fill("login")
+        page.keyboard.press("Enter")
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return", timeout=15000)
+        assert not served["fail"]
+        page.locator(".scope-exit").click()
+        page.wait_for_selector(".departure", timeout=8000)
+    finally:
+        page.close()
+
+
+def test_museum_ignores_right_clicks_and_quiets_sound_while_it_loads(site):
+    """A right click is not a tap on the hall, and Sound turned off before its generator has loaded
+    leaves the audio context suspended rather than running."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="reduce")
+    page.add_init_script("""(() => {
+      const Real = window.AudioContext;
+      window.AudioContext = function (...args) { const c = new Real(...args); window.__audio = c; return c; };
+    })()""")
+    held = []
+    try:
+        dialog = _open_museum(page, base)
+        box = dialog.locator("canvas").first.bounding_box()
+        # A tap in the hall steps up to the exhibit, which offers its study; a right click must not.
+        spot = (box["x"] + box["width"] / 2, box["y"] + box["height"] * .45)
+        page.mouse.click(*spot, button="right")
+        page.wait_for_timeout(600)
+        expect(dialog.locator(".observe")).to_be_hidden()
+        page.mouse.click(*spot)
+        expect(dialog.locator(".observe")).to_be_visible(timeout=5000)
+        page.route("**/ambience.js", lambda route: held.append(route))
+        dialog.locator(".sound").click()
+        page.wait_for_function("window.__audio && window.__audio.state === 'running'", timeout=5000)
+        dialog.locator(".sound").click()
+        page.wait_for_function("window.__audio.state === 'suspended'", timeout=3000)
+        for route in held:
+            route.continue_()
+        page.wait_for_timeout(500)
+        assert page.evaluate("window.__audio.state") == "suspended"
+        dialog.locator(".sound").click()
+        page.wait_for_function("window.__audio.state === 'running'", timeout=5000)
+    finally:
+        page.close()
+
+
+def test_late_museum_failure_and_other_studies_leave_the_page_alone(site):
+    """A museum load that fails after the visitor closed it does not report over the prompt, and the
+    Lorenz still never stands in for another study before the live figure starts."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="reduce")
+    held = []
+    page.route("**/rotunda.js", lambda route: held.append(route))
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        still = page.evaluate("""() => {
+          const section = document.querySelector('section.emergence'), img = section.querySelector('.emergence-still img');
+          const seen = key => { section.setAttribute('data-study', key); return getComputedStyle(img).visibility; };
+          return [seen('rossler'), seen('lorenz')];
+        }""")
+        assert still == ["hidden", "visible"], still
+        page.locator(".museum-entry").click()
+        expect(page.locator(".rotunda")).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(page.locator(".rotunda")).to_be_hidden()
+        page.wait_for_timeout(200)
+        assert held, "the museum module was requested"
+        for route in held:
+            route.abort()
+        page.wait_for_timeout(800)
+        assert "Museum unavailable" not in page.locator(".scope output").first.inner_text()
+    finally:
+        page.close()
+
+
 def test_back_closes_the_museum_and_keeps_the_session(site):
     """Back, the usual way out of a full-screen view on a phone, returns from the museum to the sky
     instead of leaving the page. Leaving by ← Sky leaves no extra history entry behind."""
@@ -3768,15 +3878,20 @@ def test_aquarium_drag_release_keys_and_failed_target(site):
         held = page.evaluate("camera()[1]")
         page.wait_for_timeout(400)
         assert page.evaluate("camera()[1]") == held < -1, "the walk stops when W is released on the select"
-        # An incomplete UHD target after a good entry falls back to the guide.
+        # An incomplete UHD target after a good entry falls back to the guide, returns quality to Auto
+        # and leaves 3D available: the next room opens in a fresh view.
         page.evaluate("""() => {
           const gl = document.querySelector('.walk-view').getContext('webgl2');
           gl.checkFramebufferStatus = () => 0;
         }""")
         dialog.locator(".quality").select_option("uhd")
-        expect(dialog.locator(".walk")).to_have_text("Walk offline")
-        expect(dialog.locator(".caption")).to_have_text("3D unavailable. Explore with the map or arrows.")
-        expect(dialog.locator(".walk-view")).to_be_hidden()
+        expect(dialog.locator(".caption")).to_have_text("UHD is too large for this device. Quality is back on Auto; choose a room to reopen it.")
+        expect(dialog.locator(".walk")).to_have_text("Free walk")
+        expect(dialog.locator(".quality")).to_have_value("auto")
+        assert page.locator(".walk-view").count() == 0
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        expect(dialog.locator(".walk-view")).to_be_visible()
         assert not errors
     finally:
         page.close()

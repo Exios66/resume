@@ -200,6 +200,16 @@ test("the aquarium's kelp is planted as swaying plants, not baked into the reef"
   for (let i = 3; i < mesh.length; i += 7) used.add(mesh[i]);
   assert.deepEqual([...used].sort((a,b) => a-b), [24, ...kelpBlades.flatMap((_,k) => [32+2*k, 33+2*k])]);
   kelpBlades.forEach(({at}, k) => assert.ok(Math.abs(at - (.16+.07*k)) < 1e-9, `blade ${k} anchor`));
+  // Every blade reaches the stipe: by its bladder in the full plant, at its root in the light bed.
+  for (const light of [false, true]) {
+    const plant = models.kelp(light), nearest = new Map();
+    for (let i = 0; i < plant.length; i += 7) {
+      if (plant[i+3] < 32) continue;
+      const blade = plant[i+3] - plant[i+3]%2;
+      nearest.set(blade, Math.min(nearest.get(blade) ?? Infinity, Math.hypot(plant[i], plant[i+1])));
+    }
+    for (const [blade, r] of nearest) assert.ok(r < .03, `${light ? "light" : "full"} blade ${blade} starts ${r.toFixed(3)} m from the stipe axis`);
+  }
   // The rest pose casts the static sun shadow and is never drawn to the screen.
   const shade = kelpShadow(bed);
   assert.equal(shade.length, bed.length * (6*12 + kelpBlades.length*6) * 4);
@@ -318,6 +328,12 @@ test("the garden crossings join all three paths without letting visitors enter t
   for (const x of [-3.35,3.35])
     for (const y of [-1.5,4.5]) assert.ok(!gardenPath(x,y));
   for (const [x,y] of [[0,8.3],[0,-6],[7.1,1.5],[-7.1,1.5]]) assert.ok(!gardenPath(x,y));
+  // The walk's chart draws the paths from these bounds, so it shows exactly where a visitor can stand.
+  const { gardenBounds } = await import("../../assets/emergence/rooms.js");
+  const { half, centre, outer } = gardenBounds;
+  const charted = (x,y) => Math.abs(x)<centre || (Math.abs(x)>outer && Math.abs(x)<half) || gardenCrossings.some(v=>Math.abs(y-v)<gardenBounds.crossing);
+  for (const x of [1.5,4.9,5.5,-1.5,-4.9,-5.5]) assert.equal(charted(x,0), gardenPath(x,0), `x=${x}`);
+  assert.ok(!gardenPath(4.9,0) && gardenPath(1.5,0) && gardenPath(5.5,0));
   const mesh=interior(7);
   assert.equal(mesh.length%12,0);
   assert.ok(mesh.every(Number.isFinite));

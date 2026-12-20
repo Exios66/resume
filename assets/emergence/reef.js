@@ -259,7 +259,8 @@ function kelp(light = false) {
     if (light && k%2 === 0) return;
     const out = [cos(turn),sin(turn),0], side = [-sin(turn),cos(turn),0];
     const dir = add(mul(out,cos(rise)),[0,0,sin(rise)]);
-    const base = add([0,0,at],mul(out,.04)), tip = add(base,mul(dir,length));
+    // The bladder joins a blade to the stipe; the light bed has none, so its blades root inside the stipe.
+    const base = add([0,0,at],mul(out,light ? 0 : .04)), tip = add(base,mul(dir,length));
     // The blade widens past its bladder, then narrows to a point; it droops a little.
     const mid = add(add(base,mul(dir,length*.5)),[0,0,-.03]);
     b.fin([add(base,mul(side,.012)),add(mid,mul(side,.12)),tip],

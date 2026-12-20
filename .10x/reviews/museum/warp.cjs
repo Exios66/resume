@@ -2,6 +2,7 @@
 const {chromium} = require(process.cwd()+"/node_modules/playwright");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const path = require("node:path");
 (async () => {
   const browser=await chromium.launch();
   try {
@@ -42,7 +43,8 @@ const fs = require("node:fs");
       assert.ok(Math.abs(exit.at(-1)-(width===rotated?entry[0]:Math.max(rotated/(width===375?405:1000),800/(width===375?900:563))))<.001);
       assert.ok(exit.every((x,i)=>!i || x<=exit[i-1]+.00001));
       console.log(width,entry.length,exit.length,exit[0],exit.at(-1));
-      shots.forEach((url,i)=>fs.writeFileSync(process.env.SHOTS+"/"+width+"-exit-"+String(i).padStart(2,"0")+".jpg",Buffer.from(url.split(",")[1],"base64")));
+      // Frames are written only when SHOTS names a folder; the assertions above run either way.
+      if (process.env.SHOTS) shots.forEach((url,i)=>fs.writeFileSync(path.join(process.env.SHOTS,width+"-exit-"+String(i).padStart(2,"0")+".jpg"),Buffer.from(url.split(",")[1],"base64")));
       await page.close();
     }
   } finally {await browser.close();}

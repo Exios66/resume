@@ -1,6 +1,6 @@
 import { portraitCard } from "./field-guide.js";
 import { compile, sunlight, waterLight, frames, shadowPass, reefPass } from "./render-passes.js";
-import { interior, gardenPath, gardenCrossings, spaces } from "./rooms.js";
+import { interior, gardenPath, gardenCrossings, gardenBounds, spaces } from "./rooms.js";
 import { shoal, species, counts, casters } from "./reef.js";
 
 const vertex = `#version 300 es
@@ -409,8 +409,11 @@ function compass(dialog,bays,poses) {
     g.fillStyle="#081526";g.fillRect(0,0,320,320);
     if(garden) {
       rect(0,1,16,16,jade);
-      for(const u of [-6,0,6]) rect(u,1,2.3,14.5,path);
-      for(const v of gardenCrossings) rect(0,v,14,2.1,path);
+      // Paths drawn from the same bounds the walk collides with.
+      const {half,centre,outer,south,north,crossing}=gardenBounds, mid=(south+north)/2, length=north-south;
+      rect(0,mid,centre*2,length,path);
+      for(const side of [-1,1]) rect(side*(outer+half)/2,mid,half-outer,length,path);
+      for(const v of gardenCrossings) rect(0,v,half*2,crossing*2,path);
       for(const u of [-3.4,3.4]) for(const v of [-1.5,4.5]) {
         disc(u,v,27,"#154458");
         const palm=u>0 && v>0;
@@ -650,9 +653,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       draw(x,y,angle,room,time,inputs.size || drag,dt,room===6 && !paused);
     } catch (error) {
       // A resize or quality change can fail after a good entry, for example an
-      // incomplete UHD target. Leave the walk and return to the guide.
+      // incomplete UHD target. Retire this view and return to the guide; the next room starts fresh.
       console.warn("Unable to draw the 3D galleries",error);
-      unavailable();
+      canvas.remove();
+      unavailable("draw");
       return;
     }
     locator.draw(room,x,y,angle,room===6?Math.floor(time*8):0);

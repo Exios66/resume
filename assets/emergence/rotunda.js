@@ -339,9 +339,15 @@ export function createGallery(dialog, studies, portrait, observe) {
   function unavailable(reason) {
     const was = walking;
     leaveWalk();
-    if (reason === "lost") {
+    if (reason === "lost" || reason === "draw") {
       walk = undefined;
-      if (was) find(".caption").textContent = "The 3D view was interrupted. Choose a room to reopen it.";
+      const quality = find(".quality");
+      // A device that cannot hold a UHD target can still draw Auto, so offer that rather than turning 3D off.
+      if (reason === "draw" && quality.value === "uhd") {
+        quality.value = "auto";
+        quality.dispatchEvent(new Event("change"));
+        find(".caption").textContent = "UHD is too large for this device. Quality is back on Auto; choose a room to reopen it.";
+      } else if (was) find(".caption").textContent = "The 3D view was interrupted. Choose a room to reopen it.";
       return;
     }
     setLoading(true);
@@ -520,7 +526,8 @@ export function createGallery(dialog, studies, portrait, observe) {
     step.focus();
   };
   canvas.onpointerdown = event => {
-    if (!event.isPrimary) return;
+    // A right or middle click is not a tap on the map or a drag of the view.
+    if (!event.isPrimary || event.button !== 0) return;
     cancelAnimationFrame(animation);
     canvas.setPointerCapture(event.pointerId);
     drag = event.clientX;
@@ -586,15 +593,21 @@ export function createGallery(dialog, studies, portrait, observe) {
     }).catch(() => {
       sound.setAttribute("aria-pressed","false");
       sound.disabled = true;
+      context.close();
     });
+  }
+  // Before the generator has loaded there is nothing to fade, so the waiting context is suspended.
+  function quiet() {
+    if (ambience) ambience.stop();
+    else if (context?.state === "running") context.suspend();
   }
   sound.onclick = () => {
     sound.setAttribute("aria-pressed",String(!sounding()));
     if (sounding()) listen();
-    else ambience?.stop();
+    else quiet();
   };
   new MutationObserver(() => ambience?.scene(space())).observe(dialog,{attributes:true,attributeFilter:["data-space"]});
-  dialog.addEventListener("close",() => ambience?.stop());
+  dialog.addEventListener("close",quiet);
   return () => {
     show();
     listen();

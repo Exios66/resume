@@ -191,7 +191,7 @@ export function createAmbience(ctx) {
     }
     return bed;
   }
-  let current, timer, playing = false;
+  let current, timer, hush, playing = false;
   // Events are scheduled a moment ahead from a coarse timer, on the audio clock.
   function tick() {
     const bed = beds[current];
@@ -218,6 +218,7 @@ export function createAmbience(ctx) {
   return {
     play(name) {
       playing = true;
+      clearTimeout(hush);
       scene(name);
       // A hidden tab stays silent; the visibility handler resumes on return.
       if (document.hidden) ctx.suspend();
@@ -231,7 +232,9 @@ export function createAmbience(ctx) {
       playing = false;
       clearInterval(timer);
       master.gain.setTargetAtTime(0, ctx.currentTime, .15);
-      setTimeout(() => { if (!playing) ctx.suspend(); }, 700);
+      // Only the latest stop suspends, once its own fade has run.
+      clearTimeout(hush);
+      hush = setTimeout(() => { if (!playing) ctx.suspend(); }, 700);
     }
   };
 }

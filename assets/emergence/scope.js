@@ -291,6 +291,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       });
       museum();
     } catch {
+      // Only the visit still on screen reports; a failure after the museum closed or after logout stays quiet.
+      if (field.hidden || !gallery.open) return;
       gallery.close();
       output.textContent = "Museum unavailable. Reload to try again.";
       output.scrollIntoView({ block: "center" });
@@ -375,13 +377,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     leaving = true;
     const key = models.studies[index].key;
     if (!calm.matches) {
-      warmRoom();
       output.textContent = "Logging out…";
-      try {
-        await room.decode();
-      } catch {
-        return leave();
-      }
+      if (!await plate(4000)) return leave();
       if (!calm.matches) return theatre("Shutting down Morningstar Unlimited", "Skip", 5.6, shutdown(key), leave);
     }
     leave();
@@ -458,6 +455,26 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   const tall = innerWidth / innerHeight < .84;
   function warmRoom() {
     if (!calm.matches && !room.src) room.src = "assets/emergence/workstation-" + (tall ? "tall" : "wide") + ".webp";
+  }
+  // The boot and shutdown scenes need the workstation plate. A failed or stalled request, or reduced
+  // motion switched on while waiting, takes the plain path instead of holding the prompt. A failed
+  // request is dropped, so the next login or logout asks again.
+  function plate(ms) {
+    warmRoom();
+    return new Promise(resolve => {
+      const done = ready => {
+        clearTimeout(timer);
+        calm.removeEventListener("change", still);
+        resolve(ready);
+      };
+      const still = () => { if (calm.matches) done(false); };
+      const timer = setTimeout(() => done(false), ms);
+      calm.addEventListener("change", still);
+      room.decode().then(() => done(true), () => {
+        if (!room.complete || !room.naturalWidth) room.removeAttribute("src");
+        done(false);
+      });
+    });
   }
   root.addEventListener("pointerover", warmRoom, { once: true });
   command.addEventListener("focus", warmRoom);
@@ -540,7 +557,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       const finish = () => {
         if (ended) return;
         ended = true;
-        if (syncOwner !== id) return resolve();
+        // A retired attempt (logout, a failed plate) has already reset the sky; it must not draw over it.
+        if (syncOwner !== id || id !== attempt) return resolve();
         dawnRise = 1;
         draw();
         sync.classList.add("done");
@@ -581,14 +599,16 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     if (copy.hidden || opening || get("dialog")) return;
     loadSky();
     if (calm.matches) {
+      handover = null;
       morning(true);
       return enter();
     }
     opening = true;
-    warmRoom();
+    handover = null;
     const id = ++attempt;
     try {
-      await Promise.all([unlock(id), room.decode()]);
+      const [, ready] = await Promise.all([unlock(id), plate(8000)]);
+      if (!ready) throw new Error("no plate");
     } catch {
       retire();
       morning(true);

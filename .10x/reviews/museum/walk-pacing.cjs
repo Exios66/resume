@@ -17,24 +17,28 @@ async function measure(page, name, mobile) {
     const gl = c.getContext("webgl2");
     const program = gl.getParameter(gl.CURRENT_PROGRAM);
     const eye = gl.getUniformLocation(program,"eye");
-    const direction = () => gl.getUniform(program,eye)[2];
+    // eye holds (x, y, sin, cos) of the heading; summing the turn between frames counts a full revolution too.
+    const heading = () => { const v = gl.getUniform(program,eye); return Math.atan2(v[2],v[3]); };
     const frame = () => new Promise(requestAnimationFrame);
     let t = await frame();
     const warm = t;
     while (t-warm < 1500) t = await frame();
     const start = t, intervals = [], sizes = new Set();
-    const initial = direction();
+    let last = heading(), swept = 0;
     while (t-start < 6000) {
       const prev = t;
       t = await frame();
       intervals.push(t-prev);
       sizes.add(c.width+"x"+c.height);
+      const now = heading();
+      swept += Math.abs(Math.atan2(Math.sin(now-last),Math.cos(now-last)));
+      last = now;
     }
     intervals.sort((a,b)=>a-b);
     return { fps: +(1000*intervals.length/(t-start)).toFixed(1),
       p95ms: +intervals[Math.ceil(intervals.length*.95)-1].toFixed(1),
       over40ms: intervals.filter(x=>x>40).length, sizes:[...sizes],
-      turned: Math.abs(direction()-initial)>.01 };
+      turned: swept>.01 };
   });
   if (mobile) await touch("touchEnd", []);
   else await page.keyboard.up("ArrowRight");

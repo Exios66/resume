@@ -69,6 +69,7 @@ function resolve(repo, build, fetch) {
     return git(repo, 'rev-parse', '--verify', `${local}^{commit}`);
   }
   const name = build.branch;
+  let gone = false;
   if (fetch && /^[\w./-]+$/.test(name) && !/^[0-9a-f]{7,40}$/.test(name)) {
     // Only a branch origin does not have falls through to local refs. Any other failure (network, auth) is an
     // error: an old origin/<branch> would otherwise pass for the pushed build.
@@ -78,9 +79,12 @@ function resolve(repo, build, fetch) {
     } catch (error) {
       const said = String(error.stderr || error.message);
       if (!/couldn't find remote ref/i.test(said)) throw new Error(`could not fetch ${name} from origin: ${said.trim()}`);
+      // Origin answered that the branch is gone, so its old tracking ref is stale and must not pass for the build.
+      gone = true;
     }
   }
-  for (const candidate of [`refs/remotes/origin/${name}`, `refs/heads/${name}`, name]) {
+  const candidates = [`refs/remotes/origin/${name}`, `refs/heads/${name}`, name].slice(gone ? 1 : 0);
+  for (const candidate of candidates) {
     const sha = tryGit(repo, 'rev-parse', '--verify', '--quiet', `${candidate}^{commit}`);
     if (sha) return sha;
   }
@@ -187,8 +191,9 @@ function serveBuild(build, host, port, inject) {
       return res.end();
     }
     if (file) return send(req, res, file, 200, inject);
-    const missing = path.join(build.root, '404.html');
-    if (fs.existsSync(missing)) return send(req, res, missing, 404, inject);
+    // The 404 page goes through the same confinement as any other file: a linked 404.html cannot leave docs/.
+    const missing = locate(build.root, '/resume/404.html');
+    if (missing && !missing.redirect) return send(req, res, missing, 404, inject);
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end('Not found');
   });

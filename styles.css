@@ -1843,6 +1843,8 @@ span[translate="no"] { display: contents; }
 .emergence-method p { margin: 0; color: var(--muted); font-size: .94rem; }
 .emergence-figure { margin: 0; min-width: 0; }
 .emergence-figure :is(canvas, .emergence-still img) { display: block; width: 100%; height: auto; aspect-ratio: 640 / 405; }
+/* The still is The Eternal Return. Until the live figure starts, another study keeps the frame empty. */
+@media screen { .emergence[data-study]:not([data-study="lorenz"]) .emergence-still img { visibility: hidden; } }
 .emergence-controls label { display: flex; align-items: center; gap: 12px; margin-top: 8px; color: var(--muted); font: 500 .94rem/1.4 var(--sans); }
 .emergence-controls input[type="range"] { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .emergence-controls output { min-width: 7.5em; text-align: right; font-variant-numeric: tabular-nums; }
