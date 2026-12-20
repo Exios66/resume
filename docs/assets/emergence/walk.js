@@ -780,7 +780,12 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     start();
   };
   canvas.onlostpointercapture = e => { if (drag?.id === e.pointerId) { drag = null; start(); } };
-  canvas.addEventListener("webglcontextlost",unavailable);
+  // Phones drop the GPU context when the tab is backgrounded or memory runs short. Retire this view;
+  // the museum builds a fresh one the next time a room is chosen.
+  canvas.addEventListener("webglcontextlost",() => {
+    canvas.remove();
+    unavailable("lost");
+  });
   dialog.querySelector(".quality").addEventListener("change",()=>paint());
   new ResizeObserver(()=>paint()).observe(canvas);
   canvas.hidden = true;

@@ -247,6 +247,11 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   async function visit() {
     if (field.hidden || leaving || gallery.open) return;
     gallery.showModal();
+    if (!entry) {
+      history.scrollRestoration = "manual";
+      history.pushState({ museum: true }, "");
+      entry = true;
+    }
     cancelAnimationFrame(frame);
     try {
       const { createGallery } = await import("./rotunda.js");
@@ -265,6 +270,14 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   }
   get(".museum-entry").onclick = visit;
   gallery.onclose = render;
+  let entry = false;
+  addEventListener("popstate", () => {
+    if (!entry) return;
+    entry = false;
+    history.scrollRestoration = "auto";
+    if (gallery.open) gallery.close();
+  });
+  gallery.addEventListener("close", () => { if (entry) history.back(); });
   let last = 0, start = 0, duration = 0;
   function tick(now) {
     frame = 0;
@@ -527,6 +540,14 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     if (calm.matches) return enter();
     theatre("Starting Morningstar Unlimited", "Skip intro", 5.3, boot, enter);
     setTimeout(() => portrait(index), 120);
+    warmMuseum();
+  }
+  let warmed = false;
+  function warmMuseum() {
+    if (warmed || navigator.connection?.saveData) return;
+    warmed = true;
+    import("./rotunda.js").catch(() => {});
+    fetch("assets/emergence/atrium.webp", { priority: "low" }).then(response => response.blob()).catch(() => {});
   }
   let g;
   function rect(x,y,w,h,color) {
@@ -746,6 +767,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   let arrival;
   function enter() {
     if (copy.hidden) return;
+    warmMuseum();
     root.dispatchEvent(new Event("login"));
     if (sky.naturalWidth) canvas.style.backgroundImage = "url(" + sky.src + ")";
     if (!calm.matches) {

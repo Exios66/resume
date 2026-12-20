@@ -278,7 +278,9 @@
     background: linear-gradient(transparent 60%, #030410cc 85%);
   }
   .scope .field-nav { margin: auto auto 6px; width: min(100%, 620px); padding-top: 0; }
-  .field-controls .flight { margin-bottom: 285px; }
+  /* The gap keeps the orbit clear. On a phone held sideways it gives way, so the title and its
+     controls stay on screen. */
+  .field-controls .flight { margin-bottom: clamp(12px, 100svh - 270px, 285px); }
   .scope .field-controls label { margin: 0 auto; width: min(100%, 340px); }
   .scope .field-controls button { border-radius: 4px; background: color-mix(in srgb, var(--bg) 87%, transparent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); color: var(--fg); }
   .scope .field-controls button:hover { color: var(--accent-bright); background: color-mix(in srgb, var(--accent) 12%, var(--bg)); border-color: var(--accent); }

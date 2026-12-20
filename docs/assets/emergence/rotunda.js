@@ -336,8 +336,14 @@ export function createGallery(dialog, studies, portrait, observe) {
     walkButton.textContent = "Free walk";
     show();
   }
-  function unavailable() {
+  function unavailable(reason) {
+    const was = walking;
     leaveWalk();
+    if (reason === "lost") {
+      walk = undefined;
+      if (was) find(".caption").textContent = "The 3D view was interrupted. Choose a room to reopen it.";
+      return;
+    }
     setLoading(true);
     walkButton.textContent = "Walk offline";
     find(".caption").textContent = "3D unavailable. Explore with the map or arrows.";

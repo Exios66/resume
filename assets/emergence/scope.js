@@ -275,6 +275,11 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     // Logging out restores the prompt, so the museum cannot open over it.
     if (field.hidden || leaving || gallery.open) return;
     gallery.showModal();
+    if (!entry) {
+      history.scrollRestoration = "manual";
+      history.pushState({ museum: true }, "");
+      entry = true;
+    }
     cancelAnimationFrame(frame);
     try {
       const { createGallery } = await import("./rotunda.js");
@@ -293,6 +298,17 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   }
   get(".museum-entry").onclick = visit;
   gallery.onclose = render;
+  // On a phone, Back is how a full-screen view is closed. Opening the museum adds one history entry,
+  // which Back pops to return to the sky; leaving any other way removes it again. The page does not
+  // restore its old scroll on that step, so a study chosen in the museum stays in view.
+  let entry = false;
+  addEventListener("popstate", () => {
+    if (!entry) return;
+    entry = false;
+    history.scrollRestoration = "auto";
+    if (gallery.open) gallery.close();
+  });
+  gallery.addEventListener("close", () => { if (entry) history.back(); });
 
   let last = 0, start = 0, duration = 0;
   function tick(now) {
@@ -585,6 +601,17 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     theatre("Starting Morningstar Unlimited", "Skip intro", 5.3, boot, enter);
     // Integrate the study while the log types, so the hand-over to the sky does not stall.
     setTimeout(() => portrait(index), 120);
+    warmMuseum();
+  }
+
+  // The hall's panorama is the largest image on the page. Fetching it quietly while the boot plays
+  // lets the museum open lit, from the browser's cache, rather than wait on the network.
+  let warmed = false;
+  function warmMuseum() {
+    if (warmed || navigator.connection?.saveData) return;
+    warmed = true;
+    import("./rotunda.js").catch(() => {});
+    fetch("assets/emergence/atrium.webp", { priority: "low" }).then(response => response.blob()).catch(() => {});
   }
 
   let g;
@@ -838,6 +865,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   let arrival;
   function enter() {
     if (copy.hidden) return;
+    warmMuseum();
     root.dispatchEvent(new Event("login"));
     if (sky.naturalWidth) canvas.style.backgroundImage = "url(" + sky.src + ")";
     // The orbit arrives first; the title and controls settle in behind it (scope.css, "arriving").

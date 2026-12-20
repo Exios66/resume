@@ -3392,6 +3392,95 @@ def test_living_rooms_keep_the_view_open(site, width):
         page.close()
 
 
+def test_back_closes_the_museum_and_keeps_the_session(site):
+    """Back, the usual way out of a full-screen view on a phone, returns from the museum to the sky
+    instead of leaving the page. Leaving by ← Sky leaves no extra history entry behind."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "index.html")
+        page.goto(base + "emergence.html")
+        length = page.evaluate("history.length")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        dialog = page.locator(".rotunda")
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn", timeout=20000)
+        page.go_back()
+        expect(dialog).not_to_be_visible()
+        assert page.url.endswith("emergence.html")
+        expect(page.locator(".scope-bar .host")).to_have_text("morningstar@unlimited")
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        page.locator(".museum-entry").click()
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn", timeout=20000)
+        dialog.locator(".leave").click()
+        expect(dialog).not_to_be_visible()
+        page.wait_for_timeout(300)
+        assert page.evaluate("[history.length, history.state]") == [length + 1, None]
+        page.go_back()
+        page.wait_for_url("**/index.html")
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_living_rooms_recover_from_a_lost_gpu_context(site):
+    """Phones drop WebGL contexts when a tab is backgrounded. The museum returns to the hall, says so,
+    and the next room chosen opens in a fresh view instead of 3D staying off until a reload."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        dialog = _open_museum(page, base)
+        expect(dialog.locator(".aquarium")).to_be_enabled(timeout=20000)
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        assert page.evaluate("document.querySelector('.walk-view').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext() ?? true")
+        expect(dialog).not_to_have_attribute("data-space", "6", timeout=5000)
+        expect(dialog.locator(".caption")).to_have_text("The 3D view was interrupted. Choose a room to reopen it.")
+        assert page.locator(".walk-view").count() == 0
+        for room in (".garden", ".aquarium"):
+            expect(dialog.locator(room)).to_be_enabled()
+        dialog.locator(".garden").click()
+        expect(dialog).to_have_attribute("data-space", "7", timeout=20000)
+        fresh = page.evaluate("""() => { const c = document.querySelector('.walk-view'), gl = c.getContext('webgl2');
+          const p = new Uint8Array(4); gl.readPixels(c.width >> 1, c.height >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
+          return { lost: gl.isContextLost(), views: document.querySelectorAll('.walk-view').length, visible: !c.hidden }; }""")
+        assert fresh == {"lost": False, "views": 1, "visible": True}, fresh
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("save_data", [False, True])
+def test_login_warms_the_museum_hall(site, save_data):
+    """Logging in fetches the hall's panorama before the museum is opened, so the hall opens lit
+    instead of waiting on the network, unless the visitor has asked to save data."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="reduce")
+    if save_data:
+        page.add_init_script("Object.defineProperty(navigator, 'connection', { value: { saveData: true } })")
+    fetched = []
+    page.on("request", lambda request: fetched.append(request.url))
+    try:
+        page.goto(base + "emergence.html")
+        expect(page.locator(".scope-bar .host")).to_have_text("guest@owlcot")
+        page.wait_for_timeout(500)
+        assert not any(url.endswith("atrium.webp") for url in fetched)
+        page.locator("#command").fill("login")
+        page.keyboard.press("Enter")
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        page.wait_for_timeout(1500)
+        assert any(url.endswith("atrium.webp") for url in fetched) != save_data, fetched
+        assert not any(url.endswith(("walk.js", "rotunda.bin")) for url in fetched)
+        page.locator(".museum-entry").click()
+        expect(page.locator(".rotunda .caption")).to_contain_text("Drag to turn", timeout=20000)
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize("worker", ["works", "fails"])
 def test_museum_paints_its_panorama_off_the_main_thread(site, worker):
     """The hall's panorama is read back and remapped in a worker, and a worker that cannot start

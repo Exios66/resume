@@ -47,7 +47,9 @@ The dawn beat redraws every frame, so `scope.js` paints the stars and pines once
 (`night` layers) and draws only the rising star; `test_dawn_beat_reuses_the_painted_night` guards it.
 The museum's 4608×2304 panorama is read back and remapped in a worker (`panorama()` in `rotunda.js`);
 inline it held the main thread for 240–300 ms as the hall opened. Firefox's hall canvas is not
-bit-stable between loads, so compare it by eye, not by hash.
+bit-stable between loads, so compare it by eye, not by hash. Login warms that panorama (`warmMuseum()`,
+skipped under Save-Data) but never the walk assets. Opening the museum pushes one history entry so
+Back closes it; a lost WebGL context drops the walk, and the next room builds a fresh one.
 More in [Pitfalls](../pitfalls.md).
 
 ## Release review
