@@ -1,5 +1,5 @@
 // Shared atrium panorama and six tightly cropped exhibit views from Blender.
-import { spaces } from "./rooms.js";
+import { spaces } from "./rooms.js?v=872667a98e";
 const turn = Math.PI / 3;
 const radius = 5.4;
 
@@ -362,7 +362,7 @@ export function createGallery(dialog, studies, portrait, observe) {
     const selected = index;
     walkButton.textContent = "Loading…";
     try {
-      const { createWalk } = await import("./walk.js");
+      const { createWalk } = await import("./walk.js?v=b8f450fc95");
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       if (request.signal.aborted || !dialog.open) return;
@@ -586,8 +586,9 @@ export function createGallery(dialog, studies, portrait, observe) {
       return;
     }
     context ??= new Context();
-    if (!document.hidden) context.resume();
-    ambienceReady ??= import("./ambience.js").then(({createAmbience}) => {
+    // Resuming can fail if the page is leaving; there is nothing to play then.
+    if (!document.hidden) context.resume().catch(() => {});
+    ambienceReady ??= import("./ambience.js?v=3b3c8b4156").then(({createAmbience}) => {
       ambience = createAmbience(context);
       if (sounding() && dialog.open) ambience.play(space());
     }).catch(() => {

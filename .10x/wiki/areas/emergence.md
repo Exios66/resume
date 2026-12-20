@@ -50,10 +50,29 @@ The museum's 4608×2304 panorama is read back and remapped in a worker (`panoram
 inline it held the main thread for 240–300 ms as the hall opened. Firefox's hall canvas is not
 bit-stable between loads, so compare it by eye, not by hash. Login warms that panorama (`warmMuseum()`,
 skipped under Save-Data) but never the walk assets. Opening the museum pushes one history entry so
-Back closes it; a lost WebGL context drops the walk, and the next room builds a fresh one.
+Back closes it. That Back is asynchronous: a visitor who leaves and reopens before it lands keeps the
+museum open (`returning` in `scope.js`). A lost WebGL context drops the walk, and the next room builds a
+fresh one; a start that fails or is abandoned mid-download releases its context at once (`renderer()`).
+Closing the museum hands focus back to its opener or the entry button, since Safari leaves it in the
+closed dialog. The build stamps every module import and data file inside the museum with its content
+hash (`stamp_museum_modules()`), so a deploy never pairs a new module with a cached old one; tests that
+intercept museum assets match `**/name*`, not `**/name`.
 The garden chart draws `gardenChart()` from `rooms.js`, the same area `gardenPath()` allows (crossings cut at the
 north and south edges); a Node test samples the two against each other on a grid.
 More in [Pitfalls](../pitfalls.md).
+
+## Chaos testing
+
+`tests/browser/museum_chaos.py` drives seeded random visitors through the museum: commands, hall drags
+and map taps, rooms, held and overlapping keys, touch arrows, quality changes, resizes, reduced motion,
+blur, hidden tabs, context loss, Back and logout, with optional network faults. After every action it
+checks that nothing errs, the camera stays finite, walkable and no faster than walking pace (or lands on
+an entry point), input never sticks, a closed museum stops drawing and falls silent, focus leaves the
+closed dialog and GPU contexts never pile up. Four seeds run in the gate, after the rest of the suite
+(`test_museum_survives_a_seeded_chaos_run`); `.10x/reviews/museum/chaos.py` soaks any engine, phone
+size, fault mode or base URL (including the live site). [chaos.md](../../reviews/museum/chaos.md) lists
+the invariants and the planted bugs each seed set catches. Add new rooms, controls or invariants to the
+harness when the museum grows.
 
 ## Release review
 

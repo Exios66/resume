@@ -271,15 +271,28 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   const gallery = document.querySelector(".rotunda");
   let museum;
   gallery.querySelector(".leave").onclick = () => gallery.close();
+  // Closing a dialog returns focus to whatever opened it in Chromium and Firefox, but Safari leaves
+  // it on the hidden button that was pressed (and a mouse click never focused the entry there).
+  // Hand it back the same way everywhere: to the opener, else the museum's entry, else nowhere.
+  let opener;
+  const usable = target => target && target !== document.body && target.isConnected &&
+    !target.closest("[hidden]") && target.getClientRects().length > 0;
+  gallery.addEventListener("close", () => {
+    const active = document.activeElement;
+    if (gallery.contains(active)) {
+      const target = [opener, get(".museum-entry")].find(usable);
+      if (target) target.focus({ preventScroll: true });
+      else active.blur();
+    }
+    opener = null;
+  });
   async function visit() {
     // Logging out restores the prompt, so the museum cannot open over it.
     if (field.hidden || leaving || gallery.open) return;
+    opener = document.activeElement;
     gallery.showModal();
-    if (!entry) {
-      history.scrollRestoration = "manual";
-      history.pushState({ museum: true }, "");
-      entry = true;
-    }
+    // While a Back from the last visit is still on its way, the entry is pushed again when it lands.
+    if (!entry && !returning) remember();
     cancelAnimationFrame(frame);
     try {
       const { createGallery } = await import("./rotunda.js");
@@ -303,14 +316,33 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   // On a phone, Back is how a full-screen view is closed. Opening the museum adds one history entry,
   // which Back pops to return to the sky; leaving any other way removes it again. The page does not
   // restore its old scroll on that step, so a study chosen in the museum stays in view.
-  let entry = false;
+  // Back steps are asynchronous, so a visitor can leave and come straight back before one lands:
+  // "returning" marks a Back this page asked for, which must not close a museum reopened meanwhile.
+  let entry = false, returning = false;
+  function remember() {
+    history.scrollRestoration = "manual";
+    history.pushState({ museum: true }, "");
+    entry = true;
+  }
   addEventListener("popstate", () => {
+    if (returning) {
+      returning = false;
+      if (gallery.open) remember();
+      else history.scrollRestoration = "auto";
+      return;
+    }
     if (!entry) return;
     entry = false;
     history.scrollRestoration = "auto";
     if (gallery.open) gallery.close();
   });
-  gallery.addEventListener("close", () => { if (entry) history.back(); });
+  gallery.addEventListener("close", () => {
+    // A close event arrives a task after close(); the museum may already be open again.
+    if (!entry || gallery.open) return;
+    entry = false;
+    returning = true;
+    history.back();
+  });
 
   let last = 0, start = 0, duration = 0;
   function tick(now) {

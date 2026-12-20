@@ -24,6 +24,11 @@ echo "Python and browser tests (Chromium, Firefox and WebKit)"
 # One pytest worker per CPU (pytest-xdist); CHECKS_WORKERS=N sets the count, 0 runs in one process.
 workers="${CHECKS_WORKERS:-auto}"
 if [ "$workers" = "0" ]; then parallel=(-p no:xdist); else parallel=(-n "$workers"); fi
-RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q -x "${parallel[@]}" tests
+RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q -x "${parallel[@]}" -k "not seeded_chaos_run" tests
+
+echo "Museum chaos runs (tests/browser/museum_chaos.py)"
+# On their own afterwards: their CPU-drawn 3D would starve the timing-sensitive WebGL tests beside them.
+if [ "$workers" = "0" ]; then chaos=(-p no:xdist); else chaos=(-n 4); fi
+RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q -x "${chaos[@]}" -k seeded_chaos_run tests/browser
 
 echo "All checks passed."

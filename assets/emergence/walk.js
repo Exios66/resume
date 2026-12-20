@@ -180,6 +180,18 @@ void main() {
 async function renderer(canvas, tiles, portrait, signal) {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
   if (!gl) throw Error("WebGL 2 unavailable");
+  // A start that fails or is abandoned at any step (a missing mesh, a museum closed mid-download)
+  // gives its GPU context back at once, so repeated attempts cannot pile up live contexts.
+  try {
+    const draw = await build(gl, canvas, tiles, portrait, signal);
+    signal.throwIfAborted();
+    return draw;
+  } catch (error) {
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    throw error;
+  }
+}
+async function build(gl, canvas, tiles, portrait, signal) {
   const response = await fetch(new URL("rotunda.bin", import.meta.url), { signal });
   if (!response.ok) throw Error("Missing room geometry");
   const bytes = await response.arrayBuffer();
@@ -235,12 +247,11 @@ async function renderer(canvas, tiles, portrait, signal) {
   const [eye, scale, bay] = ["eye","scale","bay"].map(name => gl.getUniformLocation(program,name));
   const atlas = new Image();
   atlas.src = new URL("murals.webp",import.meta.url);
-  // Closing the museum while the murals load drops the request and this half-built context at once,
-  // so a reopened museum never waits behind an abandoned start.
+  // Closing the museum while the murals load drops the request at once (renderer then releases
+  // this half-built context), so a reopened museum never waits behind an abandoned start.
   await new Promise((resolve, reject) => {
     const stop = () => {
       atlas.removeAttribute("src");
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
       reject(signal.reason);
     };
     if (signal.aborted) return stop();

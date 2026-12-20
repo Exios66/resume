@@ -244,17 +244,26 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   const gallery = document.querySelector(".rotunda");
   let museum;
   gallery.querySelector(".leave").onclick = () => gallery.close();
+  let opener;
+  const usable = target => target && target !== document.body && target.isConnected &&
+    !target.closest("[hidden]") && target.getClientRects().length > 0;
+  gallery.addEventListener("close", () => {
+    const active = document.activeElement;
+    if (gallery.contains(active)) {
+      const target = [opener, get(".museum-entry")].find(usable);
+      if (target) target.focus({ preventScroll: true });
+      else active.blur();
+    }
+    opener = null;
+  });
   async function visit() {
     if (field.hidden || leaving || gallery.open) return;
+    opener = document.activeElement;
     gallery.showModal();
-    if (!entry) {
-      history.scrollRestoration = "manual";
-      history.pushState({ museum: true }, "");
-      entry = true;
-    }
+    if (!entry && !returning) remember();
     cancelAnimationFrame(frame);
     try {
-      const { createGallery } = await import("./rotunda.js");
+      const { createGallery } = await import("./rotunda.js?v=7cf5aa8516");
       if (field.hidden || !gallery.open) return;
       museum ??= createGallery(gallery, models.studies, portrait, i => {
         gallery.close();
@@ -271,14 +280,30 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   }
   get(".museum-entry").onclick = visit;
   gallery.onclose = render;
-  let entry = false;
+  let entry = false, returning = false;
+  function remember() {
+    history.scrollRestoration = "manual";
+    history.pushState({ museum: true }, "");
+    entry = true;
+  }
   addEventListener("popstate", () => {
+    if (returning) {
+      returning = false;
+      if (gallery.open) remember();
+      else history.scrollRestoration = "auto";
+      return;
+    }
     if (!entry) return;
     entry = false;
     history.scrollRestoration = "auto";
     if (gallery.open) gallery.close();
   });
-  gallery.addEventListener("close", () => { if (entry) history.back(); });
+  gallery.addEventListener("close", () => {
+    if (!entry || gallery.open) return;
+    entry = false;
+    returning = true;
+    history.back();
+  });
   let last = 0, start = 0, duration = 0;
   function tick(now) {
     frame = 0;
@@ -561,7 +586,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   function warmMuseum() {
     if (warmed || navigator.connection?.saveData) return;
     warmed = true;
-    import("./rotunda.js").catch(() => {});
+    import("./rotunda.js?v=7cf5aa8516").catch(() => {});
     fetch("assets/emergence/atrium.webp", { priority: "low" }).then(response => response.blob()).catch(() => {});
   }
   let g;

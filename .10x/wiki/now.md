@@ -38,9 +38,10 @@ verified live, as its own follow-up branch and PR. Merge order and method: [Work
 ## Next steps
 
 - Owner decisions: [Owner](owner.md) lists what is waiting (Clarity ID, #71 employment, cover signoff).
-- Studies in Emergence: confirm the live Pages build, then the physical iPhone and Android checks in the
-  [development plan](../specs/emergence/museum.md); expansion follows as separate PRs. See
-  [Studies in Emergence](areas/emergence.md).
+- Studies in Emergence: confirm the live Pages build (including a chaos soak against it:
+  `.10x/reviews/museum/chaos.py --base https://exios66.github.io/resume/`), then the physical iPhone and
+  Android checks in the [development plan](../specs/emergence/museum.md); expansion follows as separate PRs,
+  each extending the chaos harness with its rooms and controls. See [Studies in Emergence](areas/emergence.md).
 - Next hill-climb segment: fix the measure bar for nested lists (MapReduce artefact) at a segment
   boundary ([Hill-climb](areas/hillclimb.md)).
 - In-flight branches that still add files under `.10x/reviews/` must publish them with

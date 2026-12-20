@@ -112,6 +112,10 @@ RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/browser/test_browser.py 
 
 The camera faces positive Y at a height of 1.8 units. If you move a plinth or camera, update the projection distances in `rotunda.js` and check both views at phone and desktop widths.
 
+Seeded chaos runs (`tests/browser/museum_chaos.py`) send random visitors through the museum and check after every action that the camera stays walkable and finite, input never sticks, a closed museum stops drawing and falls silent, and GPU contexts never pile up. Four seeds run in the gate, in a phase of their own after the rest of the suite (`-k seeded_chaos_run`). `.10x/reviews/museum/chaos.py` soaks any engine, phone size, fault mode or site, including the live one after a deploy. When you add a room, control or collision rule, add it to the harness (`LIMITS`, `walkable()` and the action list) as well; [chaos.md](../.10x/reviews/museum/chaos.md) explains the invariants.
+
+The render stamps every import and data file inside the museum's modules with its content hash (`stamp_museum_modules()` in `scripts/build/post-render.py`), so a deploy never pairs a new module with a cached old one. Name new modules and data files by a literal `"./name.js"` or `"name.bin"` so the stamp finds them, and match them in tests as `**/name*`.
+
 ## Update the site
 
 Use the pinned bootstrap rather than maintaining a second manual installation recipe:
