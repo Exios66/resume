@@ -1,0 +1,138 @@
+[
+ {
+  "run": "webkit-375-dark-calm",
+  "ok": true,
+  "renderer": "Apple GPU",
+  "steps": [],
+  "errors": [],
+  "console": [],
+  "failed": [],
+  "shots": [
+   "webkit-375-dark-calm-1-locked.png",
+   "webkit-375-dark-calm-4-sky.png",
+   "webkit-375-dark-calm-5-hall.png",
+   "webkit-375-dark-calm-6-aquarium.png",
+   "webkit-375-dark-calm-7-garden.png",
+   "webkit-375-dark-calm-9-relocked.png"
+  ],
+  "timings_ms": {
+   "login\u2192unlock": 73,
+   "unlock\u2192meter": null,
+   "dawn beat (unlock\u2192risen)": null,
+   "boot": null,
+   "login\u2192sky settled": 108,
+   "museum\u2192ready": 321,
+   "museum\u2192rooms loaded": 324,
+   "aquarium tap\u2192in": 263,
+   "logout\u2192locked": 15
+  },
+  "frames": {
+   "page load": {
+    "frames": 112,
+    "fps": 60.5,
+    "p50": 17,
+    "p95": 29,
+    "max": 34,
+    "long50": 0
+   },
+   "unlock + dawn beat": null,
+   "CRT boot": null,
+   "arrival": null,
+   "museum open": {
+    "frames": 21,
+    "fps": 64.7,
+    "p50": 16,
+    "p95": 33,
+    "max": 33,
+    "long50": 0
+   },
+   "aquarium": {
+    "frames": 174,
+    "fps": 57.8,
+    "p50": 17,
+    "p95": 33,
+    "max": 38,
+    "long50": 0
+   },
+   "garden": {
+    "frames": 179,
+    "fps": 59.5,
+    "p50": 17,
+    "p95": 30,
+    "max": 39,
+    "long50": 0
+   },
+   "shutdown": {
+    "frames": 0
+   }
+  }
+ },
+ {
+  "run": "webkit-1280-dark-calm",
+  "ok": true,
+  "renderer": "Apple GPU",
+  "steps": [],
+  "errors": [],
+  "console": [],
+  "failed": [],
+  "shots": [
+   "webkit-1280-dark-calm-1-locked.png",
+   "webkit-1280-dark-calm-4-sky.png",
+   "webkit-1280-dark-calm-5-hall.png",
+   "webkit-1280-dark-calm-6-aquarium.png",
+   "webkit-1280-dark-calm-7-garden.png",
+   "webkit-1280-dark-calm-9-relocked.png"
+  ],
+  "timings_ms": {
+   "login\u2192unlock": 72,
+   "unlock\u2192meter": null,
+   "dawn beat (unlock\u2192risen)": null,
+   "boot": null,
+   "login\u2192sky settled": 98,
+   "museum\u2192ready": 402,
+   "museum\u2192rooms loaded": 405,
+   "aquarium tap\u2192in": 218,
+   "logout\u2192locked": 15
+  },
+  "frames": {
+   "page load": {
+    "frames": 105,
+    "fps": 57.4,
+    "p50": 17,
+    "p95": 32,
+    "max": 51,
+    "long50": 1
+   },
+   "unlock + dawn beat": null,
+   "CRT boot": null,
+   "arrival": null,
+   "museum open": {
+    "frames": 17,
+    "fps": 54.1,
+    "p50": 17,
+    "p95": 48,
+    "max": 48,
+    "long50": 0
+   },
+   "aquarium": {
+    "frames": 169,
+    "fps": 55.6,
+    "p50": 17,
+    "p95": 36,
+    "max": 44,
+    "long50": 0
+   },
+   "garden": {
+    "frames": 170,
+    "fps": 56.3,
+    "p50": 17,
+    "p95": 34,
+    "max": 41,
+    "long50": 0
+   },
+   "shutdown": {
+    "frames": 0
+   }
+  }
+ }
+]
