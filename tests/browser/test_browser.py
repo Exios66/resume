@@ -2162,10 +2162,13 @@ def test_home_prediction_intervals(site, width):
     try:
         page.goto(base + "index.html")
         panel = page.locator(".forecast")
+        expect(panel.locator("legend")).to_have_text("What share of payouts should fall within the range?")
+        expect(panel.locator(".field-key")).to_contain_text("Each dot represents 1% of forecasts.")
+        expect(panel.locator(".field-key span")).to_have_text(["Inside the range", "Outside the range"])
         wide = panel.get_by_role("radio", name="95%")
         narrow = panel.get_by_role("radio", name="50%")
         expect(wide).to_be_checked()
-        expect(panel.locator(".coverage")).to_have_text(re.compile("76% inside the 95% interval"), use_inner_text=True)
+        expect(panel.locator(".coverage")).to_have_text(re.compile(r"76% fell inside the range\s*That’s 19 percentage points below the 95% target\."), use_inner_text=True)
         # One dot per percentage point: the 20-unit dot pattern makes 100 cells, and the shown
         # readout path fills as many cells as its percentage (only the shown path is measurable).
         cells = """p => {
@@ -2180,7 +2183,7 @@ def test_home_prediction_intervals(site, width):
         assert panel.evaluate(cells) == [100, 1, 76]
         narrow.click()
         expect(narrow).to_be_checked()
-        expect(panel.locator(".coverage")).to_have_text(re.compile("31% inside the 50% interval"), use_inner_text=True)
+        expect(panel.locator(".coverage")).to_have_text(re.compile(r"31% fell inside the range\s*That’s 19 percentage points below the 50% target\."), use_inner_text=True)
         expect(panel.locator("path.narrow-readout")).to_be_visible()
         expect(panel.locator("path.wide-readout")).to_be_hidden()
         assert panel.evaluate(cells) == [100, 1, 31]
@@ -2221,13 +2224,13 @@ def test_home_research_questions_match_their_destinations():
     asked about keeping users online, which is not what that study tests; re-check a pair when changing it."""
     html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
     index = re.search(r'<nav class="field-index"[^>]*>(.*?)</nav>', html, re.S).group(1)
-    pairs = re.findall(r'<a href="([^"]+)"><span>[^<]*</span>([^<]+)</a>', index)
+    pairs = re.findall(r'<a href="([^"]+)"><span>([^<]*)</span>([^<]+)</a>', index)
     assert pairs == [
-        ("projects/neuron-atlas.html", "How do you steer a language model?"),
-        ("projects/digital-mailroom.html", "Which documents need a larger model?"),
-        ("research.html#cognitive-neuroscience-lab-uwparkside", "What can brain signals (EEG) reveal about mental workload?"),
-        ("projects/psychometric-digital-twin.html", "Can AI predict how people answer a survey?"),
-        ("research.html#alignment-gym", "Facing replacement, would an AI assistant use private facts as leverage?"),
+        ("projects/neuron-atlas.html", "Language models", "Can one neuron change the story a model writes?"),
+        ("projects/digital-mailroom.html", "Document automation", "Which documents can software route without human review?"),
+        ("research.html#cognitive-neuroscience-lab-uwparkside", "Cognitive neuroscience", "What can brain activity tell us about mental effort?"),
+        ("projects/psychometric-digital-twin.html", "Survey research", "Can AI predict how anxious someone feels in a group discussion?"),
+        ("research.html#alignment-gym", "AI safety", "Would an AI assistant use a coworker’s secret to avoid shutdown?"),
     ]
     research = (ROOT / "research.qmd").read_text(encoding="utf-8")
     assert "when it is about to be replaced, will it use what it knows about people as leverage?" in research
@@ -3732,6 +3735,9 @@ def test_walk_short_steps_and_independent_controls(site, touch):
                     expect(dialog).to_have_attribute("data-space", "6" if room == "aquarium" else "7", timeout=20000)
                     expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
                     expect(dialog.locator('[data-walk="up"]')).to_have_css("pointer-events", "auto")
+                    switch = ".garden" if room == "aquarium" else ".aquarium"
+                    expect(dialog.locator(switch)).to_have_css("pointer-events", "auto")
+                    expect(dialog.locator(".walk")).to_have_css("pointer-events", "auto")
                 for action, axis, sign in [("up", 1, 1), ("down", 1, -1), ("left", 2, -1), ("right", 2, 1)]:
                     button = dialog.locator(f'[data-walk="{action}"]')
                     start = page.evaluate("pose()")[axis]

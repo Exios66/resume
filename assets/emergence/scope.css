@@ -422,7 +422,9 @@ html:has(.rotunda[open]) { overflow: hidden; }
 /* A touchscreen has no hover to wake the controls. Keep the four directions
    in place so the first tap after watching the reef still moves the camera. */
 @media (any-pointer: coarse) {
-  .rotunda.observing .gallery-base:not(:has(:focus-visible)) { opacity: 1; background: none; }
+  .rotunda.observing :is(.gallery-top,.gallery-base):not(:has(:focus-visible)) { opacity: 1; background: none; }
+  .rotunda.observing .gallery-top:not(:has(:focus-visible)) > :not(.aquarium,.garden,.walk) { opacity: 0; }
+  .rotunda.observing .gallery-top:not(:has(:focus-visible)) button:is(.aquarium,.garden,.walk) { pointer-events: auto; }
   .rotunda.observing .gallery-base:not(:has(:focus-visible)) :is(.placard,.species) { opacity: 0; pointer-events: none; }
   .rotunda.observing .gallery-base:not(:has(:focus-visible)) button[data-walk] { pointer-events: auto; }
   .rotunda.walking .gallery-nav button[data-walk]:active { background: var(--brass); color: #151925; }

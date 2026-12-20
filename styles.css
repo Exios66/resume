@@ -1777,9 +1777,13 @@ span[translate="no"] { display: contents; }
 .forecast input:focus-visible + label, .forecast a:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 .coverage { margin-top: 24px; font-variant-numeric: tabular-nums; }
 .coverage strong { font: 450 3rem/1 var(--serif); margin-right: 6px; vertical-align: middle; }
+.coverage span { display: block; margin-top: 8px; line-height: 1.45; }
 .coverage svg { display: block; width: 100%; margin-top: 14px; }
 #wide:checked ~ .coverage .narrow-readout, #narrow:checked ~ .coverage .wide-readout { display: none; }
 .field-key { color: #c4d9d9; font-weight: 400; }
+.field-key span { display: inline-flex; align-items: center; gap: 7px; margin: 6px 12px 0 0; }
+.field-key span::before { content: ""; width: 10px; height: 10px; box-sizing: border-box; border-radius: 50%; border: 2px solid currentColor; }
+.field-key span:first-of-type::before { color: #83efcf; background: currentColor; }
 .forecast a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 12px; }
 .field-index { display: grid; align-content: space-between; }
 .field-index .field-label { color: var(--muted); padding-bottom: 16px; }
@@ -1797,6 +1801,8 @@ span[translate="no"] { display: contents; }
 @media (forced-colors: active) {
   .forecast input:checked + label { border: 4px double Highlight; }
   .coverage svg { forced-color-adjust: none; background: #09282e; }
+  .field-key span::before { forced-color-adjust: none; color: CanvasText; }
+  .field-key span:first-of-type::before { color: CanvasText; }
 }
 @media print {
   /* Paper has no dark panel behind the forecast, so its text takes the page's ink. */
