@@ -3,7 +3,7 @@
 // walk shader can light skins with caustics, wet highlights and countershading.
 // Markings live in the shader, keyed to these rest coordinates, so they travel
 // with each body as it bends.
-import { compile, waterLight, castShadow, casterCount } from "./render-passes.js";
+import { compile, waterLight, castShadow, casterCount } from "./render-passes.js?v=4ea118e85f";
 const { sin, cos, PI, hypot, atan2, sqrt, min, max, abs } = Math;
 const tau = 2*PI;
 

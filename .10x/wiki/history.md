@@ -16,6 +16,9 @@ evidence. Long-form notes up to 19 December 2026 are in
 | Date | PR or run | What shipped |
 | --- | --- | --- |
 | 2026-12-20 | #206 | Studies in Emergence ships to `main`: the Owlcot terminal, the Morningstar Unlimited dawn and boot, and the Museum of Emergence (six galleries, aquarium, garden, free walk) with #207, #208, #211–#217 and #177; pre-release audit fixes for slow networks, Back, lost WebGL contexts and landscape phones |
+| 2026-12-20 | #222 | Loss Ledger M5: SQL patterns on a synthetic ledger, pinned to insurance-sql `a2133e8`; 73 number checks; card and lede name all three cases |
+| 2026-12-20 | #221 | README for the M3b evidence folder, and its Reviews line |
+| 2026-12-20 | #220 | Loss Ledger M4: the pricing case (freMTPL2, Gini 0.277), pinned to insurance-sql `f6d706b`; 68 number checks |
 | 2026-12-19 | #217 (staging) | Terminal entry point restyled in the Owlcot TUI design (status bar, OWLCOT title card, boot log, motd, glow); login unlocks the Morningstar Unlimited TUI, whose dawn beat (star rising, alignment meter) and themed boot lead into the museum; terminal and museum copy tightened; the aquarium and garden overlay lightened and fades in both rooms. Open merged into staging; not yet on `main` |
 | 2026-12-19 | #216 (staging) | Review fixes for #206/#215 merged into the staging branch, not yet on `main` (they ship with #206): walk keys, drag taps, wall occlusion, UHD fallback, map labels, sound, captions, Node 20.19+/22.7+ gate |
 | 2026-12-19 | #177 | Owner job-search hill-climb consolidated into staging |

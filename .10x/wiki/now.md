@@ -17,7 +17,8 @@ Morningstar Unlimited dawn and boot, the Museum of Emergence (six galleries, aqu
 walk), the side-by-side preview (#208), the job-search hill-climb (#177) and the portfolio copy updates.
 GitHub Pages deploys `main:/docs` to https://exios66.github.io/resume/; the museum is reached from
 Home → Explore → **Open the Owlcot terminal** → log in → **Museum** (or type `museum`). Before it,
-`main` was `d6743914` (#218).
+`main` was `7a9c67b4` (#222), which added the Loss Ledger's pricing case (#220), the M3b evidence
+README (#221) and its SQL patterns (#222).
 
 ## Numbers on main
 
@@ -32,8 +33,13 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 ## Open pull requests
 
-None for the museum. Expansion (new exhibits, environments and plaques) starts only after #206 is
-verified live, as its own follow-up branch and PR. Merge order and method: [Workflow](workflow.md).
+| PR | What | State |
+| --- | --- | --- |
+| #219 | What each project card's case study measured | stacked on #206; restack onto `main` after #206 lands |
+
+Museum expansion (new exhibits, environments and plaques) starts only after #206 is verified live, as its
+own follow-up branch and PR. Nothing merges without the owner's word. Merge order
+and method: [Workflow](workflow.md).
 
 The project-card accuracy pass (`fix/project-card-claims`) is stacked on #206's branch and lands after it.
 Once it lands, the cards on Home, Projects and Research will state what their case studies measured.
@@ -45,9 +51,10 @@ take numbers and model names from the case study, and say when a result is an up
 ## Next steps
 
 - Owner decisions: [Owner](owner.md) lists what is waiting (Clarity ID, #71 employment, cover signoff).
-- Studies in Emergence: confirm the live Pages build, then the physical iPhone and Android checks in the
-  [development plan](../specs/emergence/museum.md); expansion follows as separate PRs. See
-  [Studies in Emergence](areas/emergence.md).
+- Studies in Emergence: confirm the live Pages build (including a chaos soak against it:
+  `.10x/reviews/museum/chaos.py --base https://exios66.github.io/resume/`), then the physical iPhone and
+  Android checks in the [development plan](../specs/emergence/museum.md); expansion follows as separate PRs,
+  each extending the chaos harness with its rooms and controls. See [Studies in Emergence](areas/emergence.md).
 - Next hill-climb segment: fix the measure bar for nested lists (MapReduce artefact) at a segment
   boundary ([Hill-climb](areas/hillclimb.md)).
 - In-flight branches that still add files under `.10x/reviews/` must publish them with

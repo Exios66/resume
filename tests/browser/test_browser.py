@@ -2713,11 +2713,11 @@ def test_rotunda_walk(site, width):
           for(let i=0;i<rgba.length;i+=4*73) colors.add(rgba[i]);
           return colors.size>12 && rgba[3]===255;
         }""")
-        assert not any(url.endswith(("walk.js", "rotunda.bin")) for url in requests)
+        assert not any(url.split("?")[0].endswith(("walk.js", "rotunda.bin")) for url in requests)
         page.locator(".walk").click()
         # The 3D load compiles shaders in a software renderer; under a parallel suite it can pass 5 s.
         expect(page.locator(".walk-view")).to_be_visible(timeout=20000)
-        assert any(url.endswith("rotunda.bin") for url in requests)
+        assert any(url.split("?")[0].endswith("rotunda.bin") for url in requests)
         # Read the actual camera uniform used to draw the room.
         page.evaluate("""() => {
           const gl = document.querySelector('.walk-view').getContext('webgl2');
@@ -2737,7 +2737,8 @@ def test_rotunda_walk(site, width):
             page.set_viewport_size({"width": width, "height": 800})
         page.keyboard.down("w")
         page.wait_for_function("camera()[1] > 0 && camera()[1] < 2")
-        expect(page.locator(".observe")).to_be_visible()
+        # Walking pace follows the frame rate once frames take over 0.15 s, as on the suite's CPU-drawn 3D under load.
+        expect(page.locator(".observe")).to_be_visible(timeout=20000)
         page.wait_for_function("camera()[1] > 3.44")
         page.wait_for_timeout(250)
         page.keyboard.up("w")
@@ -2764,7 +2765,7 @@ def test_rotunda_walk_fallback(site):
     browser, base = site
     page = browser.new_page(reduced_motion="reduce")
     try:
-        page.route("**/rotunda.bin", lambda route: route.abort())
+        page.route("**/rotunda.bin*", lambda route: route.abort())
         page.goto(base + "emergence.html")
         page.locator(".login").click()
         page.locator(".museum-entry").click()
@@ -3029,8 +3030,9 @@ def test_aquarium_kelp_sways_with_the_water(site):
         # Kelp sways on the running clock (slow software rendering advances it slowly).
         page.wait_for_function("""([sizes, from]) => window.instanced.some(d => sizes.includes(d.count) && d.clock > from + .5)""",
                                arg=[kelp, early[-1]["clock"]], timeout=30000)
-        page.mouse.move(20, 20)
-        dialog.locator(".pause-reef").click()
+        # Pause from the keyboard: focus keeps the faded controls shown, where a click on a slow machine
+        # can find them faded again (5 s idle) before it lands and then never moves the pointer to wake them.
+        dialog.locator(".pause-reef").press("Enter")
         expect(dialog.locator(".pause-reef")).to_have_text("Play")
         page.evaluate("window.instanced.length = 0")
         page.keyboard.down("ArrowLeft")
@@ -3130,7 +3132,7 @@ def test_walk_reopen_and_second_pointer(site):
         page.evaluate("""() => {
           const original = window.fetch;
           window.fetch = async (input,init) => {
-            if (!String(input).endsWith('rotunda.bin')) return original(input,init);
+            if (!String(input).split('?')[0].endsWith('rotunda.bin')) return original(input,init);
             window.fetch = original;
             await new Promise(resolve => {window.releaseMesh = resolve;});
             const response = await original(input), read = response.arrayBuffer.bind(response);
@@ -3148,7 +3150,7 @@ def test_walk_reopen_and_second_pointer(site):
         page.wait_for_function("!!window.releaseMesh")
         page.keyboard.press("Escape")
         page.locator(".museum-entry").click()
-        with page.expect_response("**/rotunda.bin"):
+        with page.expect_response("**/rotunda.bin*"):
             page.evaluate("releaseMesh()")
         page.wait_for_function("window.staleSettled === true")
         # The canceled attempt must not start a walk in the reopened museum.
@@ -3158,7 +3160,7 @@ def test_walk_reopen_and_second_pointer(site):
         expect(page.locator(".walk")).to_be_enabled()
         expect(page.locator(".walk")).not_to_have_text("Loading…")
         page.locator(".walk").click()
-        expect(page.locator(".walk-view")).to_be_visible()
+        expect(page.locator(".walk-view")).to_be_visible(timeout=20000)
         page.evaluate("""() => {
           const gl = document.querySelector('.walk-view').getContext('webgl2');
           const program = gl.getParameter(gl.CURRENT_PROGRAM);
@@ -3503,7 +3505,7 @@ def test_museum_ignores_right_clicks_and_quiets_sound_while_it_loads(site):
         expect(dialog.locator(".observe")).to_be_hidden()
         page.mouse.click(*spot)
         expect(dialog.locator(".observe")).to_be_visible(timeout=5000)
-        page.route("**/ambience.js", lambda route: held.append(route))
+        page.route("**/ambience.js*", lambda route: held.append(route))
         dialog.locator(".sound").click()
         page.wait_for_function("window.__audio && window.__audio.state === 'running'", timeout=5000)
         dialog.locator(".sound").click()
@@ -3524,7 +3526,7 @@ def test_late_museum_failure_and_other_studies_leave_the_page_alone(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="reduce")
     held = []
-    page.route("**/rotunda.js", lambda route: held.append(route))
+    page.route("**/rotunda.js*", lambda route: held.append(route))
     try:
         page.goto(base + "emergence.html")
         page.locator(".login").click()
@@ -3557,7 +3559,7 @@ def test_a_museum_reopened_while_loading_reports_once_and_logout_stays_quiet(sit
         page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="reduce")
         errors, held = [], []
         page.on("pageerror", lambda error: errors.append(str(error)))
-        page.route("**/rotunda.js", lambda route: held.append(route))
+        page.route("**/rotunda.js*", lambda route: held.append(route))
         try:
             page.goto(base + "emergence.html")
             page.locator(".login").click()
@@ -3737,7 +3739,7 @@ def test_login_warms_the_museum_hall(site, save_data):
         expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
         page.wait_for_timeout(1500)
         assert any(url.endswith("atrium.webp") for url in fetched) != save_data, fetched
-        assert not any(url.endswith(("walk.js", "rotunda.bin")) for url in fetched)
+        assert not any(url.split("?")[0].endswith(("walk.js", "rotunda.bin")) for url in fetched)
         page.locator(".museum-entry").click()
         expect(page.locator(".rotunda .caption")).to_contain_text("Drag to turn", timeout=20000)
     finally:
@@ -4051,7 +4053,7 @@ def test_aquarium_drag_release_keys_and_failed_target(site):
         assert page.locator(".walk-view").count() == 0
         dialog.locator(".aquarium").click()
         expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
-        expect(dialog.locator(".walk-view")).to_be_visible()
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=20000)
         assert not errors
     finally:
         page.close()
@@ -4195,7 +4197,9 @@ def test_walk_short_steps_and_independent_controls(site, touch):
             page.wait_for_timeout(200)
             start = page.evaluate("pose()[1]")
             page.keyboard.down("s")
-            page.wait_for_function("v => pose()[1] < v-1.2", arg=start, timeout=5000)
+            # Behind the centre too: on a slow machine each wait overshoots, and the exhibit ahead (y = 3.58)
+            # would stop the walk forward before it covers the distances below.
+            page.wait_for_function("v => pose()[1] < Math.min(v-1.2, -1)", arg=start, timeout=5000)
             page.keyboard.up("s")
             page.wait_for_timeout(200)
             page.keyboard.down("w")
@@ -4219,5 +4223,206 @@ def test_walk_short_steps_and_independent_controls(site, touch):
         stopped = page.evaluate("pose()")
         page.wait_for_timeout(300)
         assert page.evaluate("pose()") == stopped
+    finally:
+        page.close()
+
+
+# Counts the WebGL 2 contexts the page makes and the ones it gives back.
+GL_CONTEXTS = """(() => {
+  const gl = window.__gl = { made: 0, lost: 0 };
+  const get = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function(kind, options) {
+    const fresh = !this.__counted, ctx = get.call(this, kind, options);
+    if (ctx && kind === "webgl2" && fresh) {
+      this.__counted = true;
+      gl.made++;
+      this.addEventListener("webglcontextlost", () => gl.lost++);
+    }
+    return ctx;
+  };
+})()"""
+
+
+@pytest.mark.parametrize("failure", ["closed mid-download", "missing mesh"])
+def test_an_abandoned_or_failed_3d_start_gives_back_its_gpu_context(site, failure):
+    """A walk that never starts releases its GPU context at once, so retries cannot pile them up."""
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    held = []
+    try:
+        page.add_init_script(GL_CONTEXTS)
+        page.route("**/rotunda.bin*", (lambda route: held.append(route)) if failure == "closed mid-download"
+                   else lambda route: route.abort())
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        page.locator(".walk").click()
+        page.wait_for_function("window.__gl.made === 1")
+        if failure == "closed mid-download":
+            while not held:
+                page.wait_for_timeout(20)
+            page.keyboard.press("Escape")
+            expect(page.locator(".rotunda")).to_be_hidden()
+        else:
+            expect(page.locator(".walk")).to_have_text("Walk offline")
+        page.wait_for_function("window.__gl.lost === 1")
+        if failure == "closed mid-download":
+            page.unroute("**/rotunda.bin*")
+            for route in held:
+                try:
+                    route.abort()
+                except Exception:
+                    pass   # the page already cancelled it
+            page.locator(".museum-entry").click()
+            page.locator(".walk").click()
+            expect(page.locator(".walk-view")).to_be_visible(timeout=20000)
+            assert page.evaluate("[window.__gl.made, window.__gl.lost]") == [2, 1]
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("engine", ["chromium", "firefox", "webkit"])
+@pytest.mark.parametrize("how", ["Leave", "Escape", "command"])
+def test_closing_the_museum_hands_focus_back(site, engines, engine, how):
+    """Focus never stays on a button inside the closed museum (Safari leaves it there by itself)."""
+    _, base = site
+    page = engines(engine).new_page(reduced_motion="reduce")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        expect(page.locator(".museum-entry")).to_be_visible()
+        if how == "command":
+            page.locator("#command").fill("museum")
+            page.locator("#command").press("Enter")
+        else:
+            page.locator(".museum-entry").click()
+        expect(page.locator(".rotunda")).to_be_visible()
+        page.locator(".plan").focus()
+        if how == "Leave":
+            page.locator(".leave").click()
+        else:
+            page.keyboard.press("Escape")
+        expect(page.locator(".rotunda")).to_be_hidden()
+        assert not page.evaluate("document.querySelector('.rotunda').contains(document.activeElement)")
+        expect(page.locator("#command" if how == "command" else ".museum-entry")).to_be_focused()
+    finally:
+        page.close()
+
+
+def test_museum_modules_load_by_their_versioned_addresses(site):
+    """Every museum module and data file is requested by its content-hashed address, so a visitor
+    returning just after a deploy cannot pair a new module with a cached old one."""
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    requests = []
+    page.on("request", lambda request: requests.append(request.url))
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        page.locator(".walk").click()
+        expect(page.locator(".walk-view")).to_be_visible(timeout=20000)
+        museum = [url for url in requests if "/assets/emergence/" in url and url.split("?")[0].endswith((".js", ".bin"))]
+        names = {url.split("?")[0].rsplit("/", 1)[1] for url in museum}
+        assert {"scope.js", "rotunda.js", "rooms.js", "walk.js", "reef.js", "render-passes.js", "rotunda.bin"} <= names
+        unstamped = [url for url in museum if not re.search(r"\?v=[0-9a-f]{10}$", url)]
+        assert not unstamped, unstamped
+        # One address per module: every importer names a module the same way, so it loads once.
+        assert len(museum) == len(set(museum)) == len(names), museum
+    finally:
+        page.close()
+
+
+CHAOS = [  # (engine, seed, options): seeds that, between them, catch every bug planted in .10x/reviews/museum/chaos.md
+    ("chromium", 1, {}),
+    ("chromium", 2, {"touch": True}),
+    ("chromium", 3, {"faults": True}),
+    ("webkit", 4, {}),
+]
+
+
+@pytest.mark.parametrize("engine,seed,options", CHAOS, ids=[f"{e}-{s}{'-' + '-'.join(o) if o else ''}" for e, s, o in CHAOS])
+def test_museum_survives_a_seeded_chaos_run(site, engines, engine, seed, options):
+    """Random visitor input, faults, context loss, resizes and hidden tabs never break the museum's
+    invariants (tests/browser/museum_chaos.py). A failure names its seed and last actions to replay."""
+    from museum_chaos import MuseumChaos
+    _, base = site
+    touch = options.get("touch", False)
+    # The suite's Chromium draws on the CPU; a 1024 px desktop keeps each run near a minute. The soak
+    # (.10x/reviews/museum/chaos.py) covers 1280 px on the GPU.
+    context = engines(engine).new_context(viewport={"width": 375, "height": 760} if touch else {"width": 1024, "height": 640},
+                                          has_touch=touch, is_mobile=touch, reduced_motion="reduce")
+    try:
+        result = MuseumChaos(context.new_page(), base, seed, touch=touch, faults=options.get("faults", False)).run(100)
+        assert result["frames_checked"] > 20, "the run must spend time walking, or it proves little"
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("away", ["blur", "hidden"])
+def test_a_key_let_go_elsewhere_does_not_keep_walking(site, away):
+    """A key released while the window is blurred or the tab hidden never reaches the page; the walk must
+    still stop instead of carrying the visitor on when they come back."""
+    from museum_chaos import INSTRUMENT
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
+    try:
+        page.add_init_script(INSTRUMENT)
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        page.locator(".walk").click()
+        expect(page.locator(".walk-view")).to_be_visible(timeout=20000)
+        page.keyboard.down("w")
+        page.wait_for_function("window.__chaos.eyes.length > 3 && window.__chaos.eyes.at(-1)[3] > .3")
+        leave = "window.dispatchEvent(new Event('blur'))" if away == "blur" else "window.__chaos.hide(true)"
+        back = "window.dispatchEvent(new Event('focus'))" if away == "blur" else "window.__chaos.hide(false)"
+        page.evaluate(f"() => {{ {leave}; window.__swallow = e => e.stopImmediatePropagation();"
+                      " window.addEventListener('keyup', window.__swallow, true); }")
+        page.keyboard.up("w")
+        page.evaluate(f"() => {{ window.removeEventListener('keyup', window.__swallow, true); {back}; }}")
+        # A stuck key shows on the next input, which restarts the walk: tap another key and let go.
+        page.keyboard.press("d", delay=50)
+        page.wait_for_timeout(300)
+        rest = page.evaluate("window.__chaos.eyes.at(-1).slice(2, 4)")
+        page.wait_for_timeout(600)
+        assert page.evaluate("window.__chaos.eyes.at(-1).slice(2, 4)") == rest
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("order", ["before the close event", "after the close event"])
+def test_leaving_and_reopening_at_once_keeps_the_museum_open(site, order):
+    """Leaving goes Back one history step, asynchronously. Reopening before that Back lands must keep the
+    new visit open, and Back must still close it afterwards."""
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        dialog = page.locator(".rotunda")
+        for _ in range(3):
+            page.locator(".museum-entry").click()
+            expect(dialog).to_be_visible()
+            if order == "before the close event":
+                page.evaluate("""() => { document.querySelector('.rotunda .leave').click();
+                                         document.querySelector('.museum-entry').click(); }""")
+            else:   # after the page's own close handler has asked to go Back
+                page.evaluate("""() => {
+                  const d = document.querySelector('.rotunda');
+                  d.addEventListener('close', () => document.querySelector('.museum-entry').click(), { once: true });
+                  d.querySelector('.leave').click();
+                }""")
+            page.wait_for_timeout(500)
+            assert page.evaluate("document.querySelector('.rotunda').open"), "the reopened museum closed itself"
+            page.keyboard.press("Escape")
+            expect(dialog).to_be_hidden()
+            page.wait_for_timeout(200)
+        # Back from the page now leaves the museum's history entries behind: none are left over.
+        assert page.evaluate("history.state") is None
+        page.locator(".museum-entry").click()
+        page.go_back()
+        expect(dialog).to_be_hidden()
+        expect(page).to_have_url(re.compile(r"emergence\.html$"))
     finally:
         page.close()

@@ -1,0 +1,3950 @@
+{
+ "backtest_by_lob": [
+  {
+   "coverage_50": 0.319149,
+   "coverage_95": 0.787234,
+   "lob": "comauto",
+   "lob_name": "Commercial auto liability",
+   "median_error_pct_of_premium": -0.00751,
+   "median_error_pct_of_reserve": -0.098243,
+   "median_mack_cv": 0.285686,
+   "share_above_95": 0.138298,
+   "share_below_95": 0.074468,
+   "triangles": 94
+  },
+  {
+   "coverage_50": 0.333333,
+   "coverage_95": 0.666667,
+   "lob": "medmal",
+   "lob_name": "Medical malpractice",
+   "median_error_pct_of_premium": -0.066651,
+   "median_error_pct_of_reserve": -0.589397,
+   "median_mack_cv": 0.465786,
+   "share_above_95": 0.333333,
+   "share_below_95": 0.0,
+   "triangles": 6
+  },
+  {
+   "coverage_50": 0.352273,
+   "coverage_95": 0.738636,
+   "lob": "othliab",
+   "lob_name": "Other liability",
+   "median_error_pct_of_premium": -0.002973,
+   "median_error_pct_of_reserve": -0.017091,
+   "median_mack_cv": 0.422204,
+   "share_above_95": 0.170455,
+   "share_below_95": 0.090909,
+   "triangles": 88
+  },
+  {
+   "coverage_50": 0.25,
+   "coverage_95": 0.770833,
+   "lob": "ppauto",
+   "lob_name": "Private passenger auto liability",
+   "median_error_pct_of_premium": 0.003619,
+   "median_error_pct_of_reserve": 0.060355,
+   "median_mack_cv": 0.169129,
+   "share_above_95": 0.041667,
+   "share_below_95": 0.1875,
+   "triangles": 96
+  },
+  {
+   "coverage_50": 0.4,
+   "coverage_95": 0.8,
+   "lob": "prodliab",
+   "lob_name": "Product liability",
+   "median_error_pct_of_premium": 0.071373,
+   "median_error_pct_of_reserve": 0.239363,
+   "median_mack_cv": 0.412785,
+   "share_above_95": 0.1,
+   "share_below_95": 0.1,
+   "triangles": 10
+  },
+  {
+   "coverage_50": 0.289474,
+   "coverage_95": 0.684211,
+   "lob": "wkcomp",
+   "lob_name": "Workers' compensation",
+   "median_error_pct_of_premium": 0.006437,
+   "median_error_pct_of_reserve": 0.050153,
+   "median_mack_cv": 0.159788,
+   "share_above_95": 0.184211,
+   "share_below_95": 0.131579,
+   "triangles": 38
+  },
+  {
+   "coverage_50": 0.307229,
+   "coverage_95": 0.756024,
+   "lob": "all",
+   "lob_name": "All lines",
+   "median_error_pct_of_premium": 0.000741,
+   "median_error_pct_of_reserve": 0.011492,
+   "median_mack_cv": 0.272137,
+   "share_above_95": 0.126506,
+   "share_below_95": 0.11747,
+   "triangles": 332
+  }
+ ],
+ "bootstrap": {
+  "books": 356,
+  "books_with_degenerate_draws": 99,
+  "kept_draws": 356000,
+  "max_degenerate_share": 0.442276,
+  "median_phi": 64.457042
+ },
+ "by_interval_width": [
+  {
+   "coverage_50": 0.204819,
+   "coverage_95": 0.638554,
+   "max_mack_cv": 0.157293,
+   "median_mack_cv": 0.091016,
+   "min_mack_cv": 0.02205,
+   "share_above_95": 0.144578,
+   "share_below_95": 0.216867,
+   "triangles": 83,
+   "width_quartile": 1
+  },
+  {
+   "coverage_50": 0.289157,
+   "coverage_95": 0.73494,
+   "max_mack_cv": 0.269709,
+   "median_mack_cv": 0.213293,
+   "min_mack_cv": 0.159159,
+   "share_above_95": 0.156627,
+   "share_below_95": 0.108434,
+   "triangles": 83,
+   "width_quartile": 2
+  },
+  {
+   "coverage_50": 0.409639,
+   "coverage_95": 0.891566,
+   "max_mack_cv": 0.460324,
+   "median_mack_cv": 0.360689,
+   "min_mack_cv": 0.274565,
+   "share_above_95": 0.084337,
+   "share_below_95": 0.024096,
+   "triangles": 83,
+   "width_quartile": 3
+  },
+  {
+   "coverage_50": 0.325301,
+   "coverage_95": 0.759036,
+   "max_mack_cv": 6.637213,
+   "median_mack_cv": 0.670134,
+   "min_mack_cv": 0.460324,
+   "share_above_95": 0.120482,
+   "share_below_95": 0.120482,
+   "triangles": 83,
+   "width_quartile": 4
+  }
+ ],
+ "dbt_tests": {
+  "data_tests": 241,
+  "unit_tests": 10
+ },
+ "exploratory_contrasts": {
+  "against": "paid_cl_odp",
+  "alpha": 0.05,
+  "books": 332,
+  "contrasts": {
+   "E1": {
+    "coverage_95_difference": {
+     "ci": [
+      0.06135,
+      0.166144
+     ],
+     "value": 0.114458
+    },
+    "d": {
+     "ci": [
+      0.047015,
+      1.516778
+     ],
+     "value": 0.642955
+    },
+    "d_interval_score_50": {
+     "ci": [
+      -0.00553,
+      0.229835
+     ],
+     "value": 0.089996
+    },
+    "d_without_top": {
+     "books_removed": 5,
+     "ci": [
+      -0.01279,
+      0.205687
+     ],
+     "value": 0.092995
+    },
+    "median_d": {
+     "ci": [
+      -0.051298,
+      -0.030784
+     ],
+     "value": -0.042955
+    },
+    "method": "paid_bf_odp",
+    "monte_carlo": {
+     "abs_difference": 0.016877,
+     "d_replicate_2": 0.659832,
+     "wording_replicate_2": "mixed"
+    },
+    "p_holm": 0.028993,
+    "p_value": 0.014496,
+    "share_method_better": {
+     "ci": [
+      0.271137,
+      0.376119
+     ],
+     "value": 0.322289
+    },
+    "wording": "mixed"
+   },
+   "E2": {
+    "coverage_95_difference": {
+     "ci": [
+      -0.13522,
+      -0.050955
+     ],
+     "value": -0.093373
+    },
+    "d": {
+     "ci": [
+      0.002927,
+      1.178687
+     ],
+     "value": 0.418721
+    },
+    "d_interval_score_50": {
+     "ci": [
+      0.009412,
+      0.189999
+     ],
+     "value": 0.074648
+    },
+    "d_without_top": {
+     "books_removed": 5,
+     "ci": [
+      -0.074243,
+      0.043766
+     ],
+     "value": -0.017429
+    },
+    "median_d": {
+     "ci": [
+      0.009676,
+      0.01724
+     ],
+     "value": 0.012813
+    },
+    "method": "paid_cc_odp",
+    "monte_carlo": {
+     "abs_difference": 0.015373,
+     "d_replicate_2": 0.434094,
+     "wording_replicate_2": "better"
+    },
+    "p_holm": 0.044989,
+    "p_value": 0.044989,
+    "share_method_better": {
+     "ci": [
+      0.712121,
+      0.793846
+     ],
+     "value": 0.753012
+    },
+    "wording": "better"
+   }
+  },
+  "sensitivities": {
+   "paid_bf_odp_line_lr": {
+    "coverage_95_difference": {
+     "ci": [
+      0.05136,
+      0.157738
+     ],
+     "value": 0.105422
+    },
+    "d": {
+     "ci": [
+      0.034162,
+      1.493566
+     ],
+     "value": 0.622228
+    },
+    "of": "E1",
+    "share_method_better": {
+     "ci": [
+      0.251445,
+      0.352201
+     ],
+     "value": 0.301205
+    }
+   },
+   "paid_cc_odp_decay1": {
+    "coverage_95_difference": {
+     "ci": [
+      -0.21194,
+      -0.100946
+     ],
+     "value": -0.156627
+    },
+    "d": {
+     "ci": [
+      -0.064601,
+      1.153516
+     ],
+     "value": 0.375474
+    },
+    "of": "E2",
+    "share_method_better": {
+     "ci": [
+      0.643917,
+      0.73639
+     ],
+     "value": 0.689759
+    }
+   }
+  },
+  "statistic": "mean over books of (IS_CL-ODP - IS_method) / net earned premium, interval score at 95%"
+ },
+ "incurred_scoreboard": {
+  "intervals": [
+   {
+    "books_with_negative_bulk": 69,
+    "check_order": 1,
+    "coverage_50": 0.239583,
+    "coverage_95": 0.600694,
+    "interval_shape": "Lognormal interval",
+    "mean_interval_score_95": 0.813779,
+    "share_above_95": 0.114583,
+    "share_below_95": 0.284722,
+    "triangles": 288
+   },
+   {
+    "books_with_negative_bulk": 79,
+    "check_order": 2,
+    "coverage_50": 0.372727,
+    "coverage_95": 0.787879,
+    "interval_shape": "Normal interval, including reserves of zero or less",
+    "mean_interval_score_95": null,
+    "share_above_95": 0.115152,
+    "share_below_95": 0.09697,
+    "triangles": 330
+   }
+  ],
+  "median_mack_cv": 0.571605,
+  "nonpositive_reserve": 42,
+  "pit_deciles": [
+   {
+    "decile": 0,
+    "triangles": 95
+   },
+   {
+    "decile": 1,
+    "triangles": 14
+   },
+   {
+    "decile": 2,
+    "triangles": 8
+   },
+   {
+    "decile": 3,
+    "triangles": 10
+   },
+   {
+    "decile": 4,
+    "triangles": 14
+   },
+   {
+    "decile": 5,
+    "triangles": 13
+   },
+   {
+    "decile": 6,
+    "triangles": 14
+   },
+   {
+    "decile": 7,
+    "triangles": 21
+   },
+   {
+    "decile": 8,
+    "triangles": 28
+   },
+   {
+    "decile": 9,
+    "triangles": 71
+   }
+  ],
+  "scored": 288,
+  "scored_actual_nonpositive": 29,
+  "scored_paid_books": 332,
+  "scored_with_negative_bulk": 69,
+  "with_complete_outcome": 330,
+  "with_incurred_estimate": 330
+ },
+ "ledger": {
+  "adjuster_screen": [
+   {
+    "adjuster_id": 1,
+    "adjuster_name": "Adjuster 01",
+    "mad": 4.6925,
+    "median_of_medians": 304.2675,
+    "median_payment": 304.585,
+    "payments": 5404,
+    "robust_z": 0.045637
+   },
+   {
+    "adjuster_id": 2,
+    "adjuster_name": "Adjuster 02",
+    "mad": 4.6925,
+    "median_of_medians": 304.2675,
+    "median_payment": 302.2,
+    "payments": 5388,
+    "robust_z": -0.297182
+   },
+   {
+    "adjuster_id": 3,
+    "adjuster_name": "Adjuster 03",
+    "mad": 4.6925,
+    "median_of_medians": 304.2675,
+    "median_payment": 299.185,
+    "payments": 5682,
+    "robust_z": -0.730559
+   },
+   {
+    "adjuster_id": 4,
+    "adjuster_name": "Adjuster 04",
+    "mad": 4.6925,
+    "median_of_medians": 304.2675,
+    "median_payment": 313.06,
+    "payments": 5546,
+    "robust_z": 1.263834
+   },
+   {
+    "adjuster_id": 5,
+    "adjuster_name": "Adjuster 05",
+    "mad": 4.6925,
+    "median_of_medians": 304.2675,
+    "median_payment": 303.37,
+    "payments": 5671,
+    "robust_z": -0.129007
+   },
+   {
+    "adjuster_id": 6,
+    "adjuster_name": "Adjuster 06",
+    "mad": 4.6925,
+    "median_of_medians": 304.2675,
+    "median_payment": 298.96,
+    "payments": 5529,
+    "robust_z": -0.7629
+   },
+   {
+    "adjuster_id": 7,
+    "adjuster_name": "Adjuster 07",
+    "mad": 4.6925,
+    "median_of_medians": 304.2675,
+    "median_payment": 312.175,
+    "payments": 5712,
+    "robust_z": 1.136624
+   },
+   {
+    "adjuster_id": 8,
+    "adjuster_name": "Adjuster 08",
+    "mad": 4.6925,
+    "median_of_medians": 304.2675,
+    "median_payment": 302.82,
+    "payments": 5425,
+    "robust_z": -0.208064
+   },
+   {
+    "adjuster_id": 9,
+    "adjuster_name": "Adjuster 09",
+    "mad": 4.6925,
+    "median_of_medians": 304.2675,
+    "median_payment": 316.035,
+    "payments": 5490,
+    "robust_z": 1.691461
+   },
+   {
+    "adjuster_id": 10,
+    "adjuster_name": "Adjuster 10",
+    "mad": 4.6925,
+    "median_of_medians": 304.2675,
+    "median_payment": 318.965,
+    "payments": 5440,
+    "robust_z": 2.112619
+   },
+   {
+    "adjuster_id": 11,
+    "adjuster_name": "Adjuster 11",
+    "mad": 4.6925,
+    "median_of_medians": 304.2675,
+    "median_payment": 303.95,
+    "payments": 5490,
+    "robust_z": -0.045637
+   },
+   {
+    "adjuster_id": 12,
+    "adjuster_name": "Adjuster 12",
+    "mad": 4.6925,
+    "median_of_medians": 304.2675,
+    "median_payment": 308.57,
+    "payments": 5453,
+    "robust_z": 0.618441
+   }
+  ],
+  "as_of": [
+   {
+    "case_reserve": 6483910.77,
+    "claims_open": 477,
+    "claims_reported": 566,
+    "incurred": 6740190.12,
+    "paid_to_date": 256279.35,
+    "valuation_date": "2005-03-31"
+   },
+   {
+    "case_reserve": 4295002.8,
+    "claims_open": 1563,
+    "claims_reported": 2294,
+    "incurred": 8719290.41,
+    "paid_to_date": 4424287.61,
+    "valuation_date": "2005-06-30"
+   },
+   {
+    "case_reserve": 5257387.59,
+    "claims_open": 2569,
+    "claims_reported": 4865,
+    "incurred": 13768042.76,
+    "paid_to_date": 8510655.17,
+    "valuation_date": "2005-09-30"
+   },
+   {
+    "case_reserve": 5412840.68,
+    "claims_open": 3492,
+    "claims_reported": 7965,
+    "incurred": 21334054.52,
+    "paid_to_date": 15921213.84,
+    "valuation_date": "2005-12-31"
+   },
+   {
+    "case_reserve": 5731981.23,
+    "claims_open": 3847,
+    "claims_reported": 11205,
+    "incurred": 28271982.16,
+    "paid_to_date": 22540000.93,
+    "valuation_date": "2006-03-31"
+   },
+   {
+    "case_reserve": 6349111.74,
+    "claims_open": 4123,
+    "claims_reported": 14617,
+    "incurred": 35121105.29,
+    "paid_to_date": 28771993.55,
+    "valuation_date": "2006-06-30"
+   },
+   {
+    "case_reserve": 6669991.78,
+    "claims_open": 4123,
+    "claims_reported": 17965,
+    "incurred": 43925879.99,
+    "paid_to_date": 37255888.21,
+    "valuation_date": "2006-09-30"
+   },
+   {
+    "case_reserve": 5716287.5,
+    "claims_open": 4152,
+    "claims_reported": 21295,
+    "incurred": 50943579.04,
+    "paid_to_date": 45227291.54,
+    "valuation_date": "2006-12-31"
+   },
+   {
+    "case_reserve": 4604998.51,
+    "claims_open": 3682,
+    "claims_reported": 23958,
+    "incurred": 55444394.74,
+    "paid_to_date": 50839396.23,
+    "valuation_date": "2007-03-31"
+   },
+   {
+    "case_reserve": 2795174.06,
+    "claims_open": 2541,
+    "claims_reported": 25422,
+    "incurred": 58047235.72,
+    "paid_to_date": 55252061.66,
+    "valuation_date": "2007-06-30"
+   },
+   {
+    "case_reserve": 1504732.2,
+    "claims_open": 1412,
+    "claims_reported": 26155,
+    "incurred": 59233361.44,
+    "paid_to_date": 57728629.24,
+    "valuation_date": "2007-09-30"
+   },
+   {
+    "case_reserve": 606603.01,
+    "claims_open": 687,
+    "claims_reported": 26429,
+    "incurred": 59734550.5,
+    "paid_to_date": 59127947.49,
+    "valuation_date": "2007-12-31"
+   },
+   {
+    "case_reserve": 192185.43,
+    "claims_open": 268,
+    "claims_reported": 26443,
+    "incurred": 59851667.9,
+    "paid_to_date": 59659482.47,
+    "valuation_date": "2008-03-31"
+   },
+   {
+    "case_reserve": 43252.27,
+    "claims_open": 100,
+    "claims_reported": 26444,
+    "incurred": 59872169.31,
+    "paid_to_date": 59828917.04,
+    "valuation_date": "2008-06-30"
+   },
+   {
+    "case_reserve": 18639.51,
+    "claims_open": 37,
+    "claims_reported": 26444,
+    "incurred": 59886249.84,
+    "paid_to_date": 59867610.33,
+    "valuation_date": "2008-09-30"
+   },
+   {
+    "case_reserve": 13921.45,
+    "claims_open": 19,
+    "claims_reported": 26444,
+    "incurred": 59902208.92,
+    "paid_to_date": 59888287.47,
+    "valuation_date": "2008-12-31"
+   },
+   {
+    "case_reserve": 4136.05,
+    "claims_open": 6,
+    "claims_reported": 26444,
+    "incurred": 59904535.24,
+    "paid_to_date": 59900399.19,
+    "valuation_date": "2009-03-31"
+   },
+   {
+    "case_reserve": 5255.17,
+    "claims_open": 7,
+    "claims_reported": 26444,
+    "incurred": 59908999.79,
+    "paid_to_date": 59903744.62,
+    "valuation_date": "2009-06-30"
+   },
+   {
+    "case_reserve": 1731.31,
+    "claims_open": 2,
+    "claims_reported": 26444,
+    "incurred": 59909348.59,
+    "paid_to_date": 59907617.28,
+    "valuation_date": "2009-09-30"
+   },
+   {
+    "case_reserve": 0.0,
+    "claims_open": 0,
+    "claims_reported": 26444,
+    "incurred": 59909216.5,
+    "paid_to_date": 59909216.5,
+    "valuation_date": "2009-12-31"
+   }
+  ],
+  "benford": {
+   "all amounts": {
+    "chi2": 10736.320912,
+    "digits": [
+     {
+      "benford_share": 0.30103,
+      "digit": 1,
+      "expected": 7960.437205,
+      "observed": 15520,
+      "observed_share": 0.586901
+     },
+     {
+      "benford_share": 0.176091,
+      "digit": 2,
+      "expected": 4656.557254,
+      "observed": 2353,
+      "observed_share": 0.08898
+     },
+     {
+      "benford_share": 0.124939,
+      "digit": 3,
+      "expected": 3303.879951,
+      "observed": 1536,
+      "observed_share": 0.058085
+     },
+     {
+      "benford_share": 0.09691,
+      "digit": 4,
+      "expected": 2562.688384,
+      "observed": 1086,
+      "observed_share": 0.041068
+     },
+     {
+      "benford_share": 0.079181,
+      "digit": 5,
+      "expected": 2093.86887,
+      "observed": 1402,
+      "observed_share": 0.053018
+     },
+     {
+      "benford_share": 0.066947,
+      "digit": 6,
+      "expected": 1770.340905,
+      "observed": 1457,
+      "observed_share": 0.055098
+     },
+     {
+      "benford_share": 0.057992,
+      "digit": 7,
+      "expected": 1533.539046,
+      "observed": 1422,
+      "observed_share": 0.053774
+     },
+     {
+      "benford_share": 0.051153,
+      "digit": 8,
+      "expected": 1352.677304,
+      "observed": 983,
+      "observed_share": 0.037173
+     },
+     {
+      "benford_share": 0.045757,
+      "digit": 9,
+      "expected": 1210.01108,
+      "observed": 685,
+      "observed_share": 0.025904
+     }
+    ],
+    "log10_p_value": -2320.950896,
+    "n": 26444
+   },
+   "without recurring amounts": {
+    "chi2": 785.275835,
+    "digits": [
+     {
+      "benford_share": 0.30103,
+      "digit": 1,
+      "expected": 4724.364752,
+      "observed": 4770,
+      "observed_share": 0.303938
+     },
+     {
+      "benford_share": 0.176091,
+      "digit": 2,
+      "expected": 2763.57622,
+      "observed": 2353,
+      "observed_share": 0.14993
+     },
+     {
+      "benford_share": 0.124939,
+      "digit": 3,
+      "expected": 1960.788532,
+      "observed": 1536,
+      "observed_share": 0.097872
+     },
+     {
+      "benford_share": 0.09691,
+      "digit": 4,
+      "expected": 1520.905744,
+      "observed": 1086,
+      "observed_share": 0.069198
+     },
+     {
+      "benford_share": 0.079181,
+      "digit": 5,
+      "expected": 1242.670475,
+      "observed": 1402,
+      "observed_share": 0.089334
+     },
+     {
+      "benford_share": 0.066947,
+      "digit": 6,
+      "expected": 1050.662916,
+      "observed": 1457,
+      "observed_share": 0.092838
+     },
+     {
+      "benford_share": 0.057992,
+      "digit": 7,
+      "expected": 910.125616,
+      "observed": 1422,
+      "observed_share": 0.090608
+     },
+     {
+      "benford_share": 0.051153,
+      "digit": 8,
+      "expected": 802.787687,
+      "observed": 983,
+      "observed_share": 0.062635
+     },
+     {
+      "benford_share": 0.045757,
+      "digit": 9,
+      "expected": 718.118057,
+      "observed": 685,
+      "observed_share": 0.043647
+     }
+    ],
+    "log10_p_value": -163.513333,
+    "n": 15694
+   }
+  },
+  "counts": {
+   "amounts_without_policy": 195,
+   "claims": 26444,
+   "first_accident": "2005-01-01",
+   "last_accident": "2007-12-30",
+   "last_close": "2009-12-19",
+   "mean_payments": 2.504538,
+   "payments": 66230,
+   "policies": 678013,
+   "reassigned": 5341,
+   "reopened": 2002,
+   "status_versions": 62233,
+   "total_amount": 59909216.5,
+   "transactions": 160904
+  },
+  "example": {
+   "as_of": [
+    {
+     "adjuster_id": 9,
+     "case_reserve": 10352.88,
+     "incurred": 10352.88,
+     "paid_to_date": 0.0,
+     "status": "open",
+     "valuation_date": "2005-03-31",
+     "version": 2
+    },
+    {
+     "adjuster_id": 9,
+     "case_reserve": 0.0,
+     "incurred": 1952.43,
+     "paid_to_date": 1952.43,
+     "status": "closed",
+     "valuation_date": "2005-06-30",
+     "version": 3
+    },
+    {
+     "adjuster_id": 9,
+     "case_reserve": 0.0,
+     "incurred": 6999.3,
+     "paid_to_date": 6999.3,
+     "status": "closed",
+     "valuation_date": "2005-09-30",
+     "version": 5
+    }
+   ],
+   "claim": {
+    "accident_date": "2005-01-15",
+    "claim_amount": 6999.3,
+    "claim_id": 414446001,
+    "closed_date": "2005-09-17",
+    "first_adjuster_id": 7,
+    "last_adjuster_id": 9,
+    "n_payments": 4,
+    "report_date": "2005-01-16"
+   },
+   "transactions": [
+    {
+     "adjuster_id": 7,
+     "amount": 10352.88,
+     "transaction_date": "2005-01-16",
+     "transaction_type": "reserve"
+    },
+    {
+     "adjuster_id": 9,
+     "amount": 388.79,
+     "transaction_date": "2005-04-25",
+     "transaction_type": "payment"
+    },
+    {
+     "adjuster_id": 9,
+     "amount": -4214.83,
+     "transaction_date": "2005-04-25",
+     "transaction_type": "reserve"
+    },
+    {
+     "adjuster_id": 9,
+     "amount": 1563.64,
+     "transaction_date": "2005-05-06",
+     "transaction_type": "payment"
+    },
+    {
+     "adjuster_id": 9,
+     "amount": -6138.05,
+     "transaction_date": "2005-05-06",
+     "transaction_type": "reserve"
+    },
+    {
+     "adjuster_id": 9,
+     "amount": 4577.53,
+     "transaction_date": "2005-07-05",
+     "transaction_type": "reserve"
+    },
+    {
+     "adjuster_id": 9,
+     "amount": 984.79,
+     "transaction_date": "2005-09-04",
+     "transaction_type": "payment"
+    },
+    {
+     "adjuster_id": 9,
+     "amount": -461.83,
+     "transaction_date": "2005-09-04",
+     "transaction_type": "reserve"
+    },
+    {
+     "adjuster_id": 9,
+     "amount": 4062.08,
+     "transaction_date": "2005-09-17",
+     "transaction_type": "payment"
+    },
+    {
+     "adjuster_id": 9,
+     "amount": -4115.7,
+     "transaction_date": "2005-09-17",
+     "transaction_type": "reserve"
+    }
+   ],
+   "versions": [
+    {
+     "adjuster_id": 7,
+     "change_reason": "reported",
+     "status": "open",
+     "valid_from": "2005-01-16",
+     "valid_to": "2005-02-23",
+     "version": 1
+    },
+    {
+     "adjuster_id": 9,
+     "change_reason": "reassigned",
+     "status": "open",
+     "valid_from": "2005-02-23",
+     "valid_to": "2005-05-06",
+     "version": 2
+    },
+    {
+     "adjuster_id": 9,
+     "change_reason": "closed",
+     "status": "closed",
+     "valid_from": "2005-05-06",
+     "valid_to": "2005-07-05",
+     "version": 3
+    },
+    {
+     "adjuster_id": 9,
+     "change_reason": "reopened",
+     "status": "open",
+     "valid_from": "2005-07-05",
+     "valid_to": "2005-09-17",
+     "version": 4
+    },
+    {
+     "adjuster_id": 9,
+     "change_reason": "closed",
+     "status": "closed",
+     "valid_from": "2005-09-17",
+     "valid_to": null,
+     "version": 5
+    }
+   ]
+  },
+  "exposure_by_year": [
+   {
+    "calendar_year": 2005,
+    "earned_exposure": 109654.977045,
+    "policies_in_force": 339241,
+    "policies_wholly_in_year": 160632
+   },
+   {
+    "calendar_year": 2006,
+    "earned_exposure": 179216.015823,
+    "policies_in_force": 517381,
+    "policies_wholly_in_year": 160568
+   },
+   {
+    "calendar_year": 2007,
+    "earned_exposure": 69489.112594,
+    "policies_in_force": 178204,
+    "policies_wholly_in_year": 0
+   }
+  ],
+  "parameters": {
+   "ledger_adjusters": 12,
+   "ledger_first_start": "2005-01-01",
+   "ledger_first_valuation": "2005-03-31",
+   "ledger_last_valuation": "2009-12-31",
+   "ledger_max_payments": 4,
+   "ledger_payment_gap_days": 45,
+   "ledger_reassign_rate": 0.2,
+   "ledger_recurring_amount_count": 500,
+   "ledger_reopen_gap_days": 120,
+   "ledger_reopen_rate": 0.1,
+   "ledger_report_lag_days": 20,
+   "ledger_seed": 20051231,
+   "ledger_start_window_days": 730
+  },
+  "recurring_amounts": [
+   {
+    "claim_amount": 1204.0,
+    "claims": 4792
+   },
+   {
+    "claim_amount": 1128.12,
+    "claims": 3056
+   },
+   {
+    "claim_amount": 1172.0,
+    "claims": 2071
+   },
+   {
+    "claim_amount": 1128.0,
+    "claims": 831
+   }
+  ],
+  "reopen_summary": [
+   {
+    "claims": 26444,
+    "claims_reopened": 2002,
+    "episode_kind": "first open",
+    "episodes": 26444,
+    "median_days": 90.0,
+    "p90_days": 228.0
+   },
+   {
+    "claims": 26444,
+    "claims_reopened": 2002,
+    "episode_kind": "closed before reopening",
+    "episodes": 2002,
+    "median_days": 116.0,
+    "p90_days": 305.0
+   },
+   {
+    "claims": 26444,
+    "claims_reopened": 2002,
+    "episode_kind": "reopened",
+    "episodes": 2002,
+    "median_days": 51.0,
+    "p90_days": 153.0
+   }
+  ],
+  "total_exposure": 358360.105463
+ },
+ "method_comparison": {
+  "books": 332,
+  "coverage_95_difference": {
+   "ci": [
+    0.003049,
+    0.061947
+   ],
+   "value": 0.033133
+  },
+  "d": {
+   "ci": [
+    -0.8282,
+    0.087298
+   ],
+   "value": -0.238674
+  },
+  "d_interval_score_50": {
+   "ci": [
+    -0.098832,
+    0.002219
+   ],
+   "value": -0.031948
+  },
+  "d_mean_shifted": {
+   "ci": [
+    -0.738677,
+    0.170568
+   ],
+   "value": -0.185314
+  },
+  "d_no_degenerate_draws": {
+   "books": 240,
+   "ci": [
+    -0.006407,
+    0.116678
+   ],
+   "value": 0.041247
+  },
+  "d_per_reserve": {
+   "ci": [
+    -1.014729,
+    8.169751
+   ],
+   "value": 2.185065
+  },
+  "d_without_top": {
+   "books_removed": 5,
+   "ci": [
+    -0.063357,
+    0.032509
+   ],
+   "value": -0.015866
+  },
+  "median_d": {
+   "ci": [
+    -0.002736,
+    0.000283
+   ],
+   "value": -0.001051
+  },
+  "monte_carlo": {
+   "abs_difference": 0.022867,
+   "d_replicate_2": -0.261541,
+   "wording_replicate_2": "not distinguishable"
+  },
+  "preregistration": "preregistration/m3-method-comparison.md",
+  "share_odp_better": {
+   "ci": [
+    0.398773,
+    0.52
+   ],
+   "value": 0.457831
+  },
+  "statistic": "mean over books of (IS_Mack - IS_ODP) / net earned premium, interval score at 95%",
+  "wording": "not distinguishable"
+ },
+ "methods": [
+  {
+   "coverage_50": 0.542169,
+   "coverage_95": 0.903614,
+   "mean_interval_score_50": 0.153376,
+   "mean_interval_score_95": 0.41854,
+   "method": "paid_bf_odp",
+   "ran_out": 6,
+   "ran_out_covered_95": 1,
+   "replicate": 1,
+   "share_above_95": 0.03012,
+   "share_below_95": 0.066265,
+   "triangles": 332
+  },
+  {
+   "coverage_50": 0.551205,
+   "coverage_95": 0.900602,
+   "mean_interval_score_50": 0.152305,
+   "mean_interval_score_95": 0.42453,
+   "method": "paid_bf_odp",
+   "ran_out": 6,
+   "ran_out_covered_95": 0,
+   "replicate": 2,
+   "share_above_95": 0.03012,
+   "share_below_95": 0.069277,
+   "triangles": 332
+  },
+  {
+   "coverage_50": 0.521084,
+   "coverage_95": 0.894578,
+   "mean_interval_score_50": 0.15301,
+   "mean_interval_score_95": 0.439267,
+   "method": "paid_bf_odp_line_lr",
+   "ran_out": 6,
+   "ran_out_covered_95": 1,
+   "replicate": 1,
+   "share_above_95": 0.027108,
+   "share_below_95": 0.078313,
+   "triangles": 332
+  },
+  {
+   "coverage_50": 0.277108,
+   "coverage_95": 0.695783,
+   "mean_interval_score_50": 0.168725,
+   "mean_interval_score_95": 0.642775,
+   "method": "paid_cc_odp",
+   "ran_out": 6,
+   "ran_out_covered_95": 1,
+   "replicate": 1,
+   "share_above_95": 0.144578,
+   "share_below_95": 0.159639,
+   "triangles": 332
+  },
+  {
+   "coverage_50": 0.271084,
+   "coverage_95": 0.686747,
+   "mean_interval_score_50": 0.169197,
+   "mean_interval_score_95": 0.650268,
+   "method": "paid_cc_odp",
+   "ran_out": 6,
+   "ran_out_covered_95": 1,
+   "replicate": 2,
+   "share_above_95": 0.14759,
+   "share_below_95": 0.165663,
+   "triangles": 332
+  },
+  {
+   "coverage_50": 0.246988,
+   "coverage_95": 0.63253,
+   "mean_interval_score_50": 0.172862,
+   "mean_interval_score_95": 0.686022,
+   "method": "paid_cc_odp_decay1",
+   "ran_out": 6,
+   "ran_out_covered_95": 1,
+   "replicate": 1,
+   "share_above_95": 0.129518,
+   "share_below_95": 0.237952,
+   "triangles": 332
+  },
+  {
+   "coverage_50": 0.307229,
+   "coverage_95": 0.756024,
+   "mean_interval_score_50": 0.211425,
+   "mean_interval_score_95": 0.822821,
+   "method": "paid_cl_mack",
+   "ran_out": 6,
+   "ran_out_covered_95": 0,
+   "replicate": 1,
+   "share_above_95": 0.126506,
+   "share_below_95": 0.11747,
+   "triangles": 332
+  },
+  {
+   "coverage_50": 0.346386,
+   "coverage_95": 0.789157,
+   "mean_interval_score_50": 0.243372,
+   "mean_interval_score_95": 1.061495,
+   "method": "paid_cl_odp",
+   "ran_out": 6,
+   "ran_out_covered_95": 3,
+   "replicate": 1,
+   "share_above_95": 0.114458,
+   "share_below_95": 0.096386,
+   "triangles": 332
+  },
+  {
+   "coverage_50": 0.334337,
+   "coverage_95": 0.786145,
+   "mean_interval_score_50": 0.243406,
+   "mean_interval_score_95": 1.084362,
+   "method": "paid_cl_odp",
+   "ran_out": 6,
+   "ran_out_covered_95": 3,
+   "replicate": 2,
+   "share_above_95": 0.114458,
+   "share_below_95": 0.099398,
+   "triangles": 332
+  },
+  {
+   "coverage_50": 0.337349,
+   "coverage_95": 0.789157,
+   "mean_interval_score_50": 0.282199,
+   "mean_interval_score_95": 1.008135,
+   "method": "paid_cl_odp_shifted",
+   "ran_out": 6,
+   "ran_out_covered_95": 4,
+   "replicate": 1,
+   "share_above_95": 0.123494,
+   "share_below_95": 0.087349,
+   "triangles": 332
+  }
+ ],
+ "pit_deciles": [
+  {
+   "decile": 0,
+   "triangles": 65
+  },
+  {
+   "decile": 1,
+   "triangles": 30
+  },
+  {
+   "decile": 2,
+   "triangles": 20
+  },
+  {
+   "decile": 3,
+   "triangles": 18
+  },
+  {
+   "decile": 4,
+   "triangles": 21
+  },
+  {
+   "decile": 5,
+   "triangles": 21
+  },
+  {
+   "decile": 6,
+   "triangles": 20
+  },
+  {
+   "decile": 7,
+   "triangles": 20
+  },
+  {
+   "decile": 8,
+   "triangles": 33
+  },
+  {
+   "decile": 9,
+   "triangles": 84
+  }
+ ],
+ "point_estimates": [
+  {
+   "lob": "comauto",
+   "median_error_pct_of_estimate": 0.165587,
+   "median_error_pct_of_premium": 0.019171,
+   "method": "carried",
+   "nonpositive_estimates": 1,
+   "share_over": 0.744681,
+   "triangles": 94
+  },
+  {
+   "lob": "medmal",
+   "median_error_pct_of_estimate": 0.37254,
+   "median_error_pct_of_premium": 0.179465,
+   "method": "carried",
+   "nonpositive_estimates": 0,
+   "share_over": 1.0,
+   "triangles": 6
+  },
+  {
+   "lob": "othliab",
+   "median_error_pct_of_estimate": 0.279913,
+   "median_error_pct_of_premium": 0.041965,
+   "method": "carried",
+   "nonpositive_estimates": 0,
+   "share_over": 0.852273,
+   "triangles": 88
+  },
+  {
+   "lob": "ppauto",
+   "median_error_pct_of_estimate": 0.187586,
+   "median_error_pct_of_premium": 0.014463,
+   "method": "carried",
+   "nonpositive_estimates": 2,
+   "share_over": 0.864583,
+   "triangles": 96
+  },
+  {
+   "lob": "prodliab",
+   "median_error_pct_of_estimate": 0.303204,
+   "median_error_pct_of_premium": 0.084187,
+   "method": "carried",
+   "nonpositive_estimates": 0,
+   "share_over": 0.8,
+   "triangles": 10
+  },
+  {
+   "lob": "wkcomp",
+   "median_error_pct_of_estimate": 0.354357,
+   "median_error_pct_of_premium": 0.051676,
+   "method": "carried",
+   "nonpositive_estimates": 0,
+   "share_over": 0.842105,
+   "triangles": 38
+  },
+  {
+   "lob": "all",
+   "median_error_pct_of_estimate": 0.217644,
+   "median_error_pct_of_premium": 0.023241,
+   "method": "carried",
+   "nonpositive_estimates": 3,
+   "share_over": 0.825301,
+   "triangles": 332
+  },
+  {
+   "lob": "comauto",
+   "median_error_pct_of_estimate": -0.088952,
+   "median_error_pct_of_premium": -0.00811,
+   "method": "paid_bf",
+   "nonpositive_estimates": 0,
+   "share_over": 0.393617,
+   "triangles": 94
+  },
+  {
+   "lob": "medmal",
+   "median_error_pct_of_estimate": -0.77379,
+   "median_error_pct_of_premium": -0.128546,
+   "method": "paid_bf",
+   "nonpositive_estimates": 0,
+   "share_over": 0.166667,
+   "triangles": 6
+  },
+  {
+   "lob": "othliab",
+   "median_error_pct_of_estimate": -0.3127,
+   "median_error_pct_of_premium": -0.028282,
+   "method": "paid_bf",
+   "nonpositive_estimates": 0,
+   "share_over": 0.363636,
+   "triangles": 88
+  },
+  {
+   "lob": "ppauto",
+   "median_error_pct_of_estimate": 0.07904,
+   "median_error_pct_of_premium": 0.005286,
+   "method": "paid_bf",
+   "nonpositive_estimates": 0,
+   "share_over": 0.59375,
+   "triangles": 96
+  },
+  {
+   "lob": "prodliab",
+   "median_error_pct_of_estimate": 0.255663,
+   "median_error_pct_of_premium": 0.066322,
+   "method": "paid_bf",
+   "nonpositive_estimates": 0,
+   "share_over": 0.7,
+   "triangles": 10
+  },
+  {
+   "lob": "wkcomp",
+   "median_error_pct_of_estimate": -0.009677,
+   "median_error_pct_of_premium": -0.001708,
+   "method": "paid_bf",
+   "nonpositive_estimates": 0,
+   "share_over": 0.5,
+   "triangles": 38
+  },
+  {
+   "lob": "all",
+   "median_error_pct_of_estimate": -0.053003,
+   "median_error_pct_of_premium": -0.003757,
+   "method": "paid_bf",
+   "nonpositive_estimates": 0,
+   "share_over": 0.460843,
+   "triangles": 332
+  },
+  {
+   "lob": "comauto",
+   "median_error_pct_of_estimate": -0.020117,
+   "median_error_pct_of_premium": -0.002113,
+   "method": "paid_cc",
+   "nonpositive_estimates": 0,
+   "share_over": 0.489362,
+   "triangles": 94
+  },
+  {
+   "lob": "medmal",
+   "median_error_pct_of_estimate": -0.106268,
+   "median_error_pct_of_premium": -0.007281,
+   "method": "paid_cc",
+   "nonpositive_estimates": 0,
+   "share_over": 0.5,
+   "triangles": 6
+  },
+  {
+   "lob": "othliab",
+   "median_error_pct_of_estimate": 0.061184,
+   "median_error_pct_of_premium": 0.008525,
+   "method": "paid_cc",
+   "nonpositive_estimates": 0,
+   "share_over": 0.556818,
+   "triangles": 88
+  },
+  {
+   "lob": "ppauto",
+   "median_error_pct_of_estimate": 0.075864,
+   "median_error_pct_of_premium": 0.004789,
+   "method": "paid_cc",
+   "nonpositive_estimates": 0,
+   "share_over": 0.65625,
+   "triangles": 96
+  },
+  {
+   "lob": "prodliab",
+   "median_error_pct_of_estimate": 0.177979,
+   "median_error_pct_of_premium": 0.036963,
+   "method": "paid_cc",
+   "nonpositive_estimates": 0,
+   "share_over": 0.8,
+   "triangles": 10
+  },
+  {
+   "lob": "wkcomp",
+   "median_error_pct_of_estimate": 0.108423,
+   "median_error_pct_of_premium": 0.014499,
+   "method": "paid_cc",
+   "nonpositive_estimates": 0,
+   "share_over": 0.657895,
+   "triangles": 38
+  },
+  {
+   "lob": "all",
+   "median_error_pct_of_estimate": 0.059273,
+   "median_error_pct_of_premium": 0.005068,
+   "method": "paid_cc",
+   "nonpositive_estimates": 0,
+   "share_over": 0.584337,
+   "triangles": 332
+  },
+  {
+   "lob": "comauto",
+   "median_error_pct_of_estimate": -0.098243,
+   "median_error_pct_of_premium": -0.00751,
+   "method": "paid_cl",
+   "nonpositive_estimates": 0,
+   "share_over": 0.404255,
+   "triangles": 94
+  },
+  {
+   "lob": "medmal",
+   "median_error_pct_of_estimate": -0.589397,
+   "median_error_pct_of_premium": -0.066651,
+   "method": "paid_cl",
+   "nonpositive_estimates": 0,
+   "share_over": 0.333333,
+   "triangles": 6
+  },
+  {
+   "lob": "othliab",
+   "median_error_pct_of_estimate": -0.017091,
+   "median_error_pct_of_premium": -0.002973,
+   "method": "paid_cl",
+   "nonpositive_estimates": 0,
+   "share_over": 0.488636,
+   "triangles": 88
+  },
+  {
+   "lob": "ppauto",
+   "median_error_pct_of_estimate": 0.060355,
+   "median_error_pct_of_premium": 0.003619,
+   "method": "paid_cl",
+   "nonpositive_estimates": 0,
+   "share_over": 0.604167,
+   "triangles": 96
+  },
+  {
+   "lob": "prodliab",
+   "median_error_pct_of_estimate": 0.239363,
+   "median_error_pct_of_premium": 0.071373,
+   "method": "paid_cl",
+   "nonpositive_estimates": 0,
+   "share_over": 0.7,
+   "triangles": 10
+  },
+  {
+   "lob": "wkcomp",
+   "median_error_pct_of_estimate": 0.050153,
+   "median_error_pct_of_premium": 0.006437,
+   "method": "paid_cl",
+   "nonpositive_estimates": 0,
+   "share_over": 0.578947,
+   "triangles": 38
+  },
+  {
+   "lob": "all",
+   "median_error_pct_of_estimate": 0.011492,
+   "median_error_pct_of_premium": 0.000741,
+   "method": "paid_cl",
+   "nonpositive_estimates": 0,
+   "share_over": 0.512048,
+   "triangles": 332
+  }
+ ],
+ "pricing": {
+  "bailey_sweeps": 30,
+  "base_frequency": 0.084512,
+  "claim_amounts": {
+   "amounts": 26444,
+   "large_claim_share": 0.245488,
+   "large_claims": 41,
+   "mean": 2265.512649,
+   "median": 1172.0,
+   "top_three_amount_claims": 9919
+  },
+  "credibility": {
+   "collective_frequency": 0.102641,
+   "holdout_check": [
+    {
+     "holdout_claims": 7120,
+     "poisson_deviance": 40.03672,
+     "predicted_claims": 7244.053008,
+     "predictor": "credibility",
+     "regions": 22
+    },
+    {
+     "holdout_claims": 7120,
+     "poisson_deviance": 44.163284,
+     "predicted_claims": 7243.844188,
+     "predictor": "own_region",
+     "regions": 22
+    },
+    {
+     "holdout_claims": 7120,
+     "poisson_deviance": 181.130459,
+     "predicted_claims": 7368.595455,
+     "predictor": "collective",
+     "regions": 22
+    }
+   ],
+   "k": 1556.453146,
+   "regions": 22,
+   "regions_by_exposure": [
+    {
+     "claims": 49.0,
+     "credibility": 0.227863,
+     "credibility_frequency": 0.103561,
+     "exposure": 459.320207,
+     "own_frequency": 0.106679,
+     "policies": 1063,
+     "region": "R43"
+    },
+    {
+     "claims": 134.0,
+     "credibility": 0.381781,
+     "credibility_frequency": 0.116679,
+     "exposure": 961.185823,
+     "own_frequency": 0.139411,
+     "policies": 2413,
+     "region": "R21"
+    },
+    {
+     "claims": 99.0,
+     "credibility": 0.382876,
+     "credibility_frequency": 0.102595,
+     "exposure": 965.653083,
+     "own_frequency": 0.102521,
+     "policies": 1767,
+     "region": "R42"
+    },
+    {
+     "claims": 207.0,
+     "credibility": 0.476791,
+     "credibility_frequency": 0.123287,
+     "exposure": 1418.36794,
+     "own_frequency": 0.145942,
+     "policies": 3623,
+     "region": "R94"
+    },
+    {
+     "claims": 162.0,
+     "credibility": 0.544886,
+     "credibility_frequency": 0.094083,
+     "exposure": 1863.462949,
+     "own_frequency": 0.086935,
+     "policies": 4237,
+     "region": "R83"
+    },
+    {
+     "claims": 207.0,
+     "credibility": 0.551702,
+     "credibility_frequency": 0.105635,
+     "exposure": 1915.463499,
+     "own_frequency": 0.108068,
+     "policies": 3671,
+     "region": "R74"
+    },
+    {
+     "claims": 231.0,
+     "credibility": 0.622027,
+     "credibility_frequency": 0.094892,
+     "exposure": 2561.442874,
+     "own_frequency": 0.090184,
+     "policies": 7023,
+     "region": "R23"
+    },
+    {
+     "claims": 355.0,
+     "credibility": 0.646218,
+     "credibility_frequency": 0.117004,
+     "exposure": 2843.012624,
+     "own_frequency": 0.124868,
+     "policies": 6397,
+     "region": "R22"
+    },
+    {
+     "claims": 427.0,
+     "credibility": 0.719889,
+     "credibility_frequency": 0.105597,
+     "exposure": 4000.107267,
+     "own_frequency": 0.106747,
+     "policies": 8353,
+     "region": "R26"
+    },
+    {
+     "claims": 504.0,
+     "credibility": 0.774138,
+     "credibility_frequency": 0.09632,
+     "exposure": 5334.70716,
+     "own_frequency": 0.094476,
+     "policies": 8719,
+     "region": "R25"
+    },
+    {
+     "claims": 540.0,
+     "credibility": 0.782421,
+     "credibility_frequency": 0.09782,
+     "exposure": 5597.03901,
+     "own_frequency": 0.09648,
+     "policies": 13670,
+     "region": "R73"
+    },
+    {
+     "claims": 482.0,
+     "credibility": 0.806557,
+     "credibility_frequency": 0.07976,
+     "exposure": 6489.593071,
+     "own_frequency": 0.074273,
+     "policies": 10333,
+     "region": "R41"
+    },
+    {
+     "claims": 765.0,
+     "credibility": 0.851334,
+     "credibility_frequency": 0.088329,
+     "exposure": 8912.999162,
+     "own_frequency": 0.08583,
+     "policies": 15221,
+     "region": "R54"
+    },
+    {
+     "claims": 946.0,
+     "credibility": 0.855264,
+     "credibility_frequency": 0.102825,
+     "exposure": 9197.306593,
+     "own_frequency": 0.102856,
+     "policies": 21859,
+     "region": "R31"
+    },
+    {
+     "claims": 1077.0,
+     "credibility": 0.879624,
+     "credibility_frequency": 0.095651,
+     "exposure": 11373.451657,
+     "own_frequency": 0.094694,
+     "policies": 24928,
+     "region": "R72"
+    },
+    {
+     "claims": 1243.0,
+     "credibility": 0.884063,
+     "credibility_frequency": 0.104489,
+     "exposure": 11868.515724,
+     "own_frequency": 0.104731,
+     "policies": 28789,
+     "region": "R91"
+    },
+    {
+     "claims": 1612.0,
+     "credibility": 0.918397,
+     "credibility_frequency": 0.092891,
+     "exposure": 17517.006996,
+     "own_frequency": 0.092025,
+     "policies": 30942,
+     "region": "R52"
+    },
+    {
+     "claims": 2144.0,
+     "credibility": 0.934481,
+     "credibility_frequency": 0.096977,
+     "exposure": 22199.362176,
+     "own_frequency": 0.096579,
+     "policies": 33746,
+     "region": "R53"
+    },
+    {
+     "claims": 3144.0,
+     "credibility": 0.939778,
+     "credibility_frequency": 0.127827,
+     "exposure": 24288.991333,
+     "own_frequency": 0.129441,
+     "policies": 55983,
+     "region": "R11"
+    },
+    {
+     "claims": 3143.0,
+     "credibility": 0.948312,
+     "credibility_frequency": 0.109681,
+     "exposure": 28556.030994,
+     "own_frequency": 0.110064,
+     "policies": 63392,
+     "region": "R93"
+    },
+    {
+     "claims": 4053.0,
+     "credibility": 0.958743,
+     "credibility_frequency": 0.111667,
+     "exposure": 36169.466,
+     "own_frequency": 0.112056,
+     "policies": 67735,
+     "region": "R82"
+    },
+    {
+     "claims": 7412.0,
+     "credibility": 0.98139,
+     "credibility_frequency": 0.090534,
+     "exposure": 82077.753837,
+     "own_frequency": 0.090305,
+     "policies": 128158,
+     "region": "R24"
+    }
+   ],
+   "s2": 0.28833,
+   "tau2": 0.000185
+  },
+  "gini": [
+   {
+    "claims": 7120,
+    "distinct_predictions": 29236,
+    "exposure": 71789.865485,
+    "factor": null,
+    "gini": 0.276535,
+    "plan": "minimum_bias",
+    "poisson_deviance": 42136.953849,
+    "policies": 135991,
+    "predicted_claims": 7224.033578
+   },
+   {
+    "claims": 7120,
+    "distinct_predictions": 5,
+    "exposure": 71789.865485,
+    "factor": "bonus_malus",
+    "gini": 0.163148,
+    "plan": "one_way:bonus_malus",
+    "poisson_deviance": 43421.592343,
+    "policies": 135991,
+    "predicted_claims": 7244.715364
+   },
+   {
+    "claims": 7120,
+    "distinct_predictions": 5,
+    "exposure": 71789.865485,
+    "factor": "vehicle_age",
+    "gini": 0.135031,
+    "plan": "one_way:vehicle_age",
+    "poisson_deviance": 43303.263622,
+    "policies": 135991,
+    "predicted_claims": 7219.570995
+   },
+   {
+    "claims": 7120,
+    "distinct_predictions": 6,
+    "exposure": 71789.865485,
+    "factor": "area",
+    "gini": 0.089881,
+    "plan": "one_way:area",
+    "poisson_deviance": 44179.065072,
+    "policies": 135991,
+    "predicted_claims": 7244.445137
+   },
+   {
+    "claims": 7120,
+    "distinct_predictions": 11,
+    "exposure": 71789.865485,
+    "factor": "vehicle_brand",
+    "gini": 0.072371,
+    "plan": "one_way:vehicle_brand",
+    "poisson_deviance": 44174.129823,
+    "policies": 135991,
+    "predicted_claims": 7244.61297
+   },
+   {
+    "claims": 7120,
+    "distinct_predictions": 8,
+    "exposure": 71789.865485,
+    "factor": "driver_age",
+    "gini": 0.06708,
+    "plan": "one_way:driver_age",
+    "poisson_deviance": 44117.619366,
+    "policies": 135991,
+    "predicted_claims": 7248.628905
+   },
+   {
+    "claims": 7120,
+    "distinct_predictions": 7,
+    "exposure": 71789.865485,
+    "factor": "vehicle_power",
+    "gini": 0.027263,
+    "plan": "one_way:vehicle_power",
+    "poisson_deviance": 44343.38797,
+    "policies": 135991,
+    "predicted_claims": 7248.521823
+   },
+   {
+    "claims": 7120,
+    "distinct_predictions": 2,
+    "exposure": 71789.865485,
+    "factor": "fuel",
+    "gini": 0.016833,
+    "plan": "one_way:fuel",
+    "poisson_deviance": 44348.943347,
+    "policies": 135991,
+    "predicted_claims": 7250.543978
+   },
+   {
+    "claims": 7120,
+    "distinct_predictions": 1,
+    "exposure": 71789.865485,
+    "factor": null,
+    "gini": 0.0,
+    "plan": "flat",
+    "poisson_deviance": 44356.749954,
+    "policies": 135991,
+    "predicted_claims": 7248.873951
+   }
+  ],
+  "glm_relative_difference_below": 1e-09,
+  "high_bonus_malus_share": {
+   "all_policies": 0.118959,
+   "drivers_18_20": 0.927964
+  },
+  "ingest": {
+   "claim_amount_total": 60697930.68,
+   "claim_amounts": 26639,
+   "claim_amounts_without_policy": 195,
+   "claims": 36056,
+   "claims_reported": 36102,
+   "exposure": 358360.105463,
+   "exposure_reported": 358499.445463,
+   "holdout_exposure": 71789.865485,
+   "holdout_policies": 135991,
+   "max_claim_count_reported": 16,
+   "policies": 678013,
+   "policies_claim_count_capped": 9,
+   "policies_exposure_capped": 1224,
+   "policies_with_claims_without_amounts": 9116,
+   "train_policies": 542022
+  },
+  "lorenz": {
+   "minimum_bias": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.0099,
+     0.0042
+    ],
+    [
+     0.0198,
+     0.0069
+    ],
+    [
+     0.0299,
+     0.0126
+    ],
+    [
+     0.0399,
+     0.0184
+    ],
+    [
+     0.05,
+     0.0228
+    ],
+    [
+     0.0599,
+     0.0278
+    ],
+    [
+     0.07,
+     0.0346
+    ],
+    [
+     0.08,
+     0.0392
+    ],
+    [
+     0.0899,
+     0.0442
+    ],
+    [
+     0.0999,
+     0.0489
+    ],
+    [
+     0.1099,
+     0.0535
+    ],
+    [
+     0.12,
+     0.0591
+    ],
+    [
+     0.13,
+     0.0649
+    ],
+    [
+     0.1399,
+     0.0698
+    ],
+    [
+     0.1491,
+     0.0747
+    ],
+    [
+     0.1599,
+     0.0817
+    ],
+    [
+     0.1697,
+     0.0888
+    ],
+    [
+     0.1799,
+     0.0955
+    ],
+    [
+     0.1899,
+     0.1001
+    ],
+    [
+     0.2,
+     0.1055
+    ],
+    [
+     0.2099,
+     0.1131
+    ],
+    [
+     0.2199,
+     0.1177
+    ],
+    [
+     0.2297,
+     0.125
+    ],
+    [
+     0.24,
+     0.134
+    ],
+    [
+     0.2499,
+     0.1407
+    ],
+    [
+     0.26,
+     0.1482
+    ],
+    [
+     0.27,
+     0.1566
+    ],
+    [
+     0.2799,
+     0.1636
+    ],
+    [
+     0.29,
+     0.1715
+    ],
+    [
+     0.2993,
+     0.1767
+    ],
+    [
+     0.31,
+     0.1823
+    ],
+    [
+     0.3199,
+     0.1895
+    ],
+    [
+     0.3299,
+     0.1972
+    ],
+    [
+     0.34,
+     0.2035
+    ],
+    [
+     0.35,
+     0.2121
+    ],
+    [
+     0.36,
+     0.2192
+    ],
+    [
+     0.3697,
+     0.2271
+    ],
+    [
+     0.38,
+     0.2362
+    ],
+    [
+     0.39,
+     0.2438
+    ],
+    [
+     0.3992,
+     0.251
+    ],
+    [
+     0.41,
+     0.2596
+    ],
+    [
+     0.4197,
+     0.2662
+    ],
+    [
+     0.43,
+     0.2753
+    ],
+    [
+     0.44,
+     0.2829
+    ],
+    [
+     0.4498,
+     0.2902
+    ],
+    [
+     0.46,
+     0.2975
+    ],
+    [
+     0.47,
+     0.3038
+    ],
+    [
+     0.4799,
+     0.3111
+    ],
+    [
+     0.4898,
+     0.3188
+    ],
+    [
+     0.4995,
+     0.3271
+    ],
+    [
+     0.5094,
+     0.3354
+    ],
+    [
+     0.5199,
+     0.3444
+    ],
+    [
+     0.5299,
+     0.3518
+    ],
+    [
+     0.54,
+     0.3631
+    ],
+    [
+     0.5497,
+     0.3711
+    ],
+    [
+     0.56,
+     0.3792
+    ],
+    [
+     0.57,
+     0.3881
+    ],
+    [
+     0.58,
+     0.3954
+    ],
+    [
+     0.5899,
+     0.4034
+    ],
+    [
+     0.5997,
+     0.411
+    ],
+    [
+     0.6097,
+     0.4191
+    ],
+    [
+     0.6196,
+     0.4282
+    ],
+    [
+     0.6298,
+     0.4389
+    ],
+    [
+     0.6398,
+     0.4473
+    ],
+    [
+     0.65,
+     0.4551
+    ],
+    [
+     0.6598,
+     0.4643
+    ],
+    [
+     0.6699,
+     0.4729
+    ],
+    [
+     0.68,
+     0.4813
+    ],
+    [
+     0.69,
+     0.4902
+    ],
+    [
+     0.6999,
+     0.4986
+    ],
+    [
+     0.71,
+     0.5039
+    ],
+    [
+     0.7194,
+     0.5142
+    ],
+    [
+     0.7297,
+     0.5223
+    ],
+    [
+     0.74,
+     0.5323
+    ],
+    [
+     0.7499,
+     0.5419
+    ],
+    [
+     0.7597,
+     0.5501
+    ],
+    [
+     0.77,
+     0.5604
+    ],
+    [
+     0.78,
+     0.5722
+    ],
+    [
+     0.79,
+     0.5838
+    ],
+    [
+     0.8,
+     0.5976
+    ],
+    [
+     0.81,
+     0.6108
+    ],
+    [
+     0.8199,
+     0.6226
+    ],
+    [
+     0.83,
+     0.6353
+    ],
+    [
+     0.8399,
+     0.6468
+    ],
+    [
+     0.85,
+     0.6603
+    ],
+    [
+     0.86,
+     0.6758
+    ],
+    [
+     0.87,
+     0.6926
+    ],
+    [
+     0.88,
+     0.7063
+    ],
+    [
+     0.89,
+     0.7233
+    ],
+    [
+     0.9,
+     0.7383
+    ],
+    [
+     0.91,
+     0.7538
+    ],
+    [
+     0.92,
+     0.7718
+    ],
+    [
+     0.93,
+     0.7895
+    ],
+    [
+     0.94,
+     0.8073
+    ],
+    [
+     0.95,
+     0.8264
+    ],
+    [
+     0.96,
+     0.8503
+    ],
+    [
+     0.97,
+     0.8753
+    ],
+    [
+     0.98,
+     0.91
+    ],
+    [
+     0.99,
+     0.9549
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "one_way:bonus_malus": [
+    [
+     0.0,
+     0.0
+    ],
+    [
+     0.6294,
+     0.4969
+    ],
+    [
+     0.7634,
+     0.623
+    ],
+    [
+     0.9102,
+     0.8222
+    ],
+    [
+     0.9899,
+     0.9604
+    ],
+    [
+     1.0,
+     1.0
+    ]
+   ]
+  },
+  "n_rating_cells": 45361,
+  "one_way": [
+   {
+    "claim_amounts": 26444,
+    "claims": 36056,
+    "exposure": 358360.105463,
+    "exposure_share": 1.0,
+    "factor": "all",
+    "frequency": 0.100614,
+    "frequency_index": 1.0,
+    "large_claim_share": 0.245488,
+    "level": "All policies",
+    "level_order": 1,
+    "mean_severity": 2265.512649,
+    "median_severity": 1172.0,
+    "policies": 678013
+   },
+   {
+    "claim_amounts": 3364,
+    "claims": 5056,
+    "exposure": 61956.827712,
+    "exposure_share": 0.17289,
+    "factor": "area",
+    "frequency": 0.081605,
+    "frequency_index": 0.811073,
+    "large_claim_share": 0.263626,
+    "level": "A",
+    "level_order": 1,
+    "mean_severity": 2300.722554,
+    "median_severity": 1172.0,
+    "policies": 103957
+   },
+   {
+    "claim_amounts": 2633,
+    "claims": 3800,
+    "exposure": 43001.823931,
+    "exposure_share": 0.119996,
+    "factor": "area",
+    "frequency": 0.088368,
+    "frequency_index": 0.878292,
+    "large_claim_share": 0.48643,
+    "level": "B",
+    "level_order": 2,
+    "mean_severity": 3370.29226,
+    "median_severity": 1172.0,
+    "policies": 75459
+   },
+   {
+    "claim_amounts": 7093,
+    "claims": 9875,
+    "exposure": 104402.523785,
+    "exposure_share": 0.291334,
+    "factor": "area",
+    "frequency": 0.094586,
+    "frequency_index": 0.940087,
+    "large_claim_share": 0.203501,
+    "level": "C",
+    "level_order": 3,
+    "mean_severity": 2060.069425,
+    "median_severity": 1172.0,
+    "policies": 191880
+   },
+   {
+    "claim_amounts": 6458,
+    "claims": 8390,
+    "exposure": 77087.801692,
+    "exposure_share": 0.215113,
+    "factor": "area",
+    "frequency": 0.108837,
+    "frequency_index": 1.081729,
+    "large_claim_share": 0.226416,
+    "level": "D",
+    "level_order": 4,
+    "mean_severity": 2243.186925,
+    "median_severity": 1172.0,
+    "policies": 151596
+   },
+   {
+    "claim_amounts": 6122,
+    "claims": 7804,
+    "exposure": 63785.69427,
+    "exposure_share": 0.177993,
+    "factor": "area",
+    "frequency": 0.122347,
+    "frequency_index": 1.216007,
+    "large_claim_share": 0.152241,
+    "level": "E",
+    "level_order": 5,
+    "mean_severity": 2126.33556,
+    "median_severity": 1172.0,
+    "policies": 137167
+   },
+   {
+    "claim_amounts": 774,
+    "claims": 1131,
+    "exposure": 8125.434074,
+    "exposure_share": 0.022674,
+    "factor": "area",
+    "frequency": 0.139193,
+    "frequency_index": 1.383433,
+    "large_claim_share": 0.097287,
+    "level": "F",
+    "level_order": 6,
+    "mean_severity": 1524.039302,
+    "median_severity": 1172.0,
+    "policies": 17954
+   },
+   {
+    "claim_amounts": 11592,
+    "claims": 18010,
+    "exposure": 225152.650903,
+    "exposure_share": 0.628286,
+    "factor": "bonus_malus",
+    "frequency": 0.07999,
+    "frequency_index": 0.795021,
+    "large_claim_share": 0.133339,
+    "level": "50",
+    "level_order": 1,
+    "mean_severity": 1922.221706,
+    "median_severity": 1172.0,
+    "policies": 384156
+   },
+   {
+    "claim_amounts": 3576,
+    "claims": 4553,
+    "exposure": 47958.467013,
+    "exposure_share": 0.133828,
+    "factor": "bonus_malus",
+    "frequency": 0.094936,
+    "frequency_index": 0.943571,
+    "large_claim_share": 0.120338,
+    "level": "51–60",
+    "level_order": 2,
+    "mean_severity": 1964.603023,
+    "median_severity": 1128.12,
+    "policies": 94446
+   },
+   {
+    "claim_amounts": 5914,
+    "claims": 7057,
+    "exposure": 53039.786794,
+    "exposure_share": 0.148007,
+    "factor": "bonus_malus",
+    "frequency": 0.133051,
+    "frequency_index": 1.322393,
+    "large_claim_share": 0.18323,
+    "level": "61–80",
+    "level_order": 3,
+    "mean_severity": 2068.627778,
+    "median_severity": 1172.0,
+    "policies": 118755
+   },
+   {
+    "claim_amounts": 4106,
+    "claims": 5094,
+    "exposure": 28638.47175,
+    "exposure_share": 0.079915,
+    "factor": "bonus_malus",
+    "frequency": 0.177873,
+    "frequency_index": 1.767874,
+    "large_claim_share": 0.525767,
+    "level": "81–100",
+    "level_order": 4,
+    "mean_severity": 3849.880134,
+    "median_severity": 1172.0,
+    "policies": 72862
+   },
+   {
+    "claim_amounts": 1256,
+    "claims": 1342,
+    "exposure": 3570.729003,
+    "exposure_share": 0.009964,
+    "factor": "bonus_malus",
+    "frequency": 0.375834,
+    "frequency_index": 3.735405,
+    "large_claim_share": 0.131941,
+    "level": "101+",
+    "level_order": 5,
+    "mean_severity": 2038.160478,
+    "median_severity": 1172.0,
+    "policies": 7794
+   },
+   {
+    "claim_amounts": 617,
+    "claims": 643,
+    "exposure": 2584.542839,
+    "exposure_share": 0.007212,
+    "factor": "driver_age",
+    "frequency": 0.248787,
+    "frequency_index": 2.472688,
+    "large_claim_share": 0.832339,
+    "level": "18–20",
+    "level_order": 1,
+    "mean_severity": 13431.196062,
+    "median_severity": 1172.0,
+    "policies": 6816
+   },
+   {
+    "claim_amounts": 1786,
+    "claims": 2198,
+    "exposure": 13642.650424,
+    "exposure_share": 0.03807,
+    "factor": "driver_age",
+    "frequency": 0.161112,
+    "frequency_index": 1.601294,
+    "large_claim_share": 0.249539,
+    "level": "21–25",
+    "level_order": 2,
+    "mean_severity": 2250.959446,
+    "median_severity": 1172.0,
+    "policies": 32079
+   },
+   {
+    "claim_amounts": 2379,
+    "claims": 3093,
+    "exposure": 29167.213819,
+    "exposure_share": 0.081391,
+    "factor": "driver_age",
+    "frequency": 0.106044,
+    "frequency_index": 1.053967,
+    "large_claim_share": 0.182103,
+    "level": "26–30",
+    "level_order": 3,
+    "mean_severity": 2047.241505,
+    "median_severity": 1128.12,
+    "policies": 65594
+   },
+   {
+    "claim_amounts": 5800,
+    "claims": 7522,
+    "exposure": 83897.519011,
+    "exposure_share": 0.234115,
+    "factor": "driver_age",
+    "frequency": 0.089657,
+    "frequency_index": 0.8911,
+    "large_claim_share": 0.217905,
+    "level": "31–40",
+    "level_order": 4,
+    "mean_severity": 2143.749222,
+    "median_severity": 1152.745,
+    "policies": 170097
+   },
+   {
+    "claim_amounts": 6660,
+    "claims": 9165,
+    "exposure": 88099.980203,
+    "exposure_share": 0.245842,
+    "factor": "driver_age",
+    "frequency": 0.10403,
+    "frequency_index": 1.033948,
+    "large_claim_share": 0.035857,
+    "level": "41–50",
+    "level_order": 5,
+    "mean_severity": 1746.669347,
+    "median_severity": 1172.0,
+    "policies": 165185
+   },
+   {
+    "claim_amounts": 5233,
+    "claims": 7254,
+    "exposure": 75700.41601,
+    "exposure_share": 0.211241,
+    "factor": "driver_age",
+    "frequency": 0.095825,
+    "frequency_index": 0.952404,
+    "large_claim_share": 0.066899,
+    "level": "51–60",
+    "level_order": 6,
+    "mean_severity": 1862.940092,
+    "median_severity": 1172.0,
+    "policies": 135014
+   },
+   {
+    "claim_amounts": 2359,
+    "claims": 3558,
+    "exposure": 38321.178531,
+    "exposure_share": 0.106935,
+    "factor": "driver_age",
+    "frequency": 0.092847,
+    "frequency_index": 0.922803,
+    "large_claim_share": 0.175257,
+    "level": "61–70",
+    "level_order": 7,
+    "mean_severity": 1917.599881,
+    "median_severity": 1172.0,
+    "policies": 63863
+   },
+   {
+    "claim_amounts": 1610,
+    "claims": 2623,
+    "exposure": 26946.604625,
+    "exposure_share": 0.075194,
+    "factor": "driver_age",
+    "frequency": 0.097341,
+    "frequency_index": 0.967467,
+    "large_claim_share": 0.306836,
+    "level": "71+",
+    "level_order": 8,
+    "mean_severity": 2728.335689,
+    "median_severity": 1172.0,
+    "policies": 39365
+   },
+   {
+    "claim_amounts": 13450,
+    "claims": 16640,
+    "exposure": 170587.553127,
+    "exposure_share": 0.476023,
+    "factor": "fuel",
+    "frequency": 0.097545,
+    "frequency_index": 0.969501,
+    "large_claim_share": 0.171172,
+    "level": "Diesel",
+    "level_order": 1,
+    "mean_severity": 2051.648621,
+    "median_severity": 1172.0,
+    "policies": 332136
+   },
+   {
+    "claim_amounts": 12994,
+    "claims": 19416,
+    "exposure": 187772.552336,
+    "exposure_share": 0.523977,
+    "factor": "fuel",
+    "frequency": 0.103402,
+    "frequency_index": 1.027708,
+    "large_claim_share": 0.30895,
+    "level": "Regular",
+    "level_order": 2,
+    "mean_severity": 2486.881834,
+    "median_severity": 1172.0,
+    "policies": 345877
+   },
+   {
+    "claim_amounts": 2591,
+    "claims": 3978,
+    "exposure": 30198.131954,
+    "exposure_share": 0.084268,
+    "factor": "region",
+    "frequency": 0.13173,
+    "frequency_index": 1.309263,
+    "large_claim_share": 0.092847,
+    "level": "R11",
+    "level_order": 1,
+    "mean_severity": 1761.181729,
+    "median_severity": 1172.0,
+    "policies": 69791
+   },
+   {
+    "claim_amounts": 77,
+    "claims": 160,
+    "exposure": 1204.341509,
+    "exposure_share": 0.003361,
+    "factor": "region",
+    "frequency": 0.132853,
+    "frequency_index": 1.320421,
+    "large_claim_share": 0.76703,
+    "level": "R21",
+    "level_order": 2,
+    "mean_severity": 6249.978442,
+    "median_severity": 1204.0,
+    "policies": 3026
+   },
+   {
+    "claim_amounts": 314,
+    "claims": 439,
+    "exposure": 3572.840221,
+    "exposure_share": 0.00997,
+    "factor": "region",
+    "frequency": 0.122871,
+    "frequency_index": 1.221218,
+    "large_claim_share": 0.295469,
+    "level": "R22",
+    "level_order": 3,
+    "mean_severity": 2189.888121,
+    "median_severity": 1172.0,
+    "policies": 7994
+   },
+   {
+    "claim_amounts": 220,
+    "claims": 303,
+    "exposure": 3176.882181,
+    "exposure_share": 0.008865,
+    "factor": "region",
+    "frequency": 0.095377,
+    "frequency_index": 0.947946,
+    "large_claim_share": 0.0,
+    "level": "R23",
+    "level_order": 4,
+    "mean_severity": 1488.607182,
+    "median_severity": 1172.0,
+    "policies": 8784
+   },
+   {
+    "claim_amounts": 6475,
+    "claims": 9197,
+    "exposure": 102706.443386,
+    "exposure_share": 0.286601,
+    "factor": "region",
+    "frequency": 0.089546,
+    "frequency_index": 0.890001,
+    "large_claim_share": 0.430195,
+    "level": "R24",
+    "level_order": 5,
+    "mean_severity": 2945.915422,
+    "median_severity": 1128.12,
+    "policies": 160601
+   },
+   {
+    "claim_amounts": 452,
+    "claims": 633,
+    "exposure": 6652.651142,
+    "exposure_share": 0.018564,
+    "factor": "region",
+    "frequency": 0.09515,
+    "frequency_index": 0.945695,
+    "large_claim_share": 0.13116,
+    "level": "R25",
+    "level_order": 6,
+    "mean_severity": 2057.184314,
+    "median_severity": 1128.12,
+    "policies": 10893
+   },
+   {
+    "claim_amounts": 345,
+    "claims": 511,
+    "exposure": 5022.988609,
+    "exposure_share": 0.014017,
+    "factor": "region",
+    "frequency": 0.101732,
+    "frequency_index": 1.011116,
+    "large_claim_share": 0.0,
+    "level": "R26",
+    "level_order": 7,
+    "mean_severity": 1844.342145,
+    "median_severity": 1172.0,
+    "policies": 10492
+   },
+   {
+    "claim_amounts": 944,
+    "claims": 1176,
+    "exposure": 11488.074269,
+    "exposure_share": 0.032057,
+    "factor": "region",
+    "frequency": 0.102367,
+    "frequency_index": 1.017425,
+    "large_claim_share": 0.0,
+    "level": "R31",
+    "level_order": 8,
+    "mean_severity": 1731.662839,
+    "median_severity": 1172.0,
+    "policies": 27285
+   },
+   {
+    "claim_amounts": 468,
+    "claims": 611,
+    "exposure": 8112.487972,
+    "exposure_share": 0.022638,
+    "factor": "region",
+    "frequency": 0.075316,
+    "frequency_index": 0.748565,
+    "large_claim_share": 0.201559,
+    "level": "R41",
+    "level_order": 9,
+    "mean_severity": 2210.045513,
+    "median_severity": 1172.0,
+    "policies": 12990
+   },
+   {
+    "claim_amounts": 92,
+    "claims": 133,
+    "exposure": 1208.635823,
+    "exposure_share": 0.003373,
+    "factor": "region",
+    "frequency": 0.110041,
+    "frequency_index": 1.0937,
+    "large_claim_share": 0.0,
+    "level": "R42",
+    "level_order": 10,
+    "mean_severity": 1319.836848,
+    "median_severity": 1172.0,
+    "policies": 2200
+   },
+   {
+    "claim_amounts": 38,
+    "claims": 57,
+    "exposure": 563.772946,
+    "exposure_share": 0.001573,
+    "factor": "region",
+    "frequency": 0.101105,
+    "frequency_index": 1.004877,
+    "large_claim_share": 0.0,
+    "level": "R43",
+    "level_order": 11,
+    "mean_severity": 2014.055526,
+    "median_severity": 1204.0,
+    "policies": 1326
+   },
+   {
+    "claim_amounts": 1576,
+    "claims": 2010,
+    "exposure": 21930.321165,
+    "exposure_share": 0.061196,
+    "factor": "region",
+    "frequency": 0.091654,
+    "frequency_index": 0.910947,
+    "large_claim_share": 0.0,
+    "level": "R52",
+    "level_order": 12,
+    "mean_severity": 1631.322925,
+    "median_severity": 1128.12,
+    "policies": 38751
+   },
+   {
+    "claim_amounts": 1871,
+    "claims": 2702,
+    "exposure": 27752.793675,
+    "exposure_share": 0.077444,
+    "factor": "region",
+    "frequency": 0.09736,
+    "frequency_index": 0.967655,
+    "large_claim_share": 0.188032,
+    "level": "R53",
+    "level_order": 13,
+    "mean_severity": 2085.008685,
+    "median_severity": 1147.46,
+    "policies": 42122
+   },
+   {
+    "claim_amounts": 800,
+    "claims": 968,
+    "exposure": 11163.008715,
+    "exposure_share": 0.03115,
+    "factor": "region",
+    "frequency": 0.086715,
+    "frequency_index": 0.861859,
+    "large_claim_share": 0.0,
+    "level": "R54",
+    "level_order": 14,
+    "mean_severity": 1631.384725,
+    "median_severity": 1128.12,
+    "policies": 19046
+   },
+   {
+    "claim_amounts": 1055,
+    "claims": 1348,
+    "exposure": 14316.166692,
+    "exposure_share": 0.039949,
+    "factor": "region",
+    "frequency": 0.094159,
+    "frequency_index": 0.935848,
+    "large_claim_share": 0.0,
+    "level": "R72",
+    "level_order": 15,
+    "mean_severity": 1816.245062,
+    "median_severity": 1172.0,
+    "policies": 31329
+   },
+   {
+    "claim_amounts": 369,
+    "claims": 688,
+    "exposure": 7014.428555,
+    "exposure_share": 0.019574,
+    "factor": "region",
+    "frequency": 0.098084,
+    "frequency_index": 0.974851,
+    "large_claim_share": 0.0,
+    "level": "R73",
+    "level_order": 16,
+    "mean_severity": 1461.748699,
+    "median_severity": 1172.0,
+    "policies": 17141
+   },
+   {
+    "claim_amounts": 197,
+    "claims": 259,
+    "exposure": 2395.734542,
+    "exposure_share": 0.006685,
+    "factor": "region",
+    "frequency": 0.108109,
+    "frequency_index": 1.074492,
+    "large_claim_share": 0.0,
+    "level": "R74",
+    "level_order": 17,
+    "mean_severity": 1422.767208,
+    "median_severity": 1128.12,
+    "policies": 4567
+   },
+   {
+    "claim_amounts": 4233,
+    "claims": 5032,
+    "exposure": 45332.587286,
+    "exposure_share": 0.1265,
+    "factor": "region",
+    "frequency": 0.111002,
+    "frequency_index": 1.103246,
+    "large_claim_share": 0.324532,
+    "level": "R82",
+    "level_order": 18,
+    "mean_severity": 2428.136983,
+    "median_severity": 1172.0,
+    "policies": 84752
+   },
+   {
+    "claim_amounts": 141,
+    "claims": 189,
+    "exposure": 2322.274229,
+    "exposure_share": 0.00648,
+    "factor": "region",
+    "frequency": 0.081386,
+    "frequency_index": 0.808892,
+    "large_claim_share": 0.0,
+    "level": "R83",
+    "level_order": 19,
+    "mean_severity": 1304.786028,
+    "median_severity": 1204.0,
+    "policies": 5287
+   },
+   {
+    "claim_amounts": 1068,
+    "claims": 1509,
+    "exposure": 14710.624177,
+    "exposure_share": 0.04105,
+    "factor": "region",
+    "frequency": 0.102579,
+    "frequency_index": 1.019531,
+    "large_claim_share": 0.059087,
+    "level": "R91",
+    "level_order": 20,
+    "mean_severity": 1901.602135,
+    "median_severity": 1186.94,
+    "policies": 35805
+   },
+   {
+    "claim_amounts": 2986,
+    "claims": 3906,
+    "exposure": 35748.981015,
+    "exposure_share": 0.099757,
+    "factor": "region",
+    "frequency": 0.109262,
+    "frequency_index": 1.085952,
+    "large_claim_share": 0.114199,
+    "level": "R93",
+    "level_order": 21,
+    "mean_severity": 2301.079973,
+    "median_severity": 1172.0,
+    "policies": 79315
+   },
+   {
+    "claim_amounts": 132,
+    "claims": 247,
+    "exposure": 1765.935399,
+    "exposure_share": 0.004928,
+    "factor": "region",
+    "frequency": 0.139869,
+    "frequency_index": 1.390158,
+    "large_claim_share": 0.432399,
+    "level": "R94",
+    "level_order": 22,
+    "mean_severity": 3519.564773,
+    "median_severity": 1204.0,
+    "policies": 4516
+   },
+   {
+    "claim_amounts": 1181,
+    "claims": 5205,
+    "exposure": 16696.328729,
+    "exposure_share": 0.046591,
+    "factor": "vehicle_age",
+    "frequency": 0.311745,
+    "frequency_index": 3.098431,
+    "large_claim_share": 0.0,
+    "level": "0",
+    "level_order": 1,
+    "mean_severity": 1985.535495,
+    "median_severity": 1172.0,
+    "policies": 57739
+   },
+   {
+    "claim_amounts": 9910,
+    "claims": 12442,
+    "exposure": 134462.730395,
+    "exposure_share": 0.375217,
+    "factor": "vehicle_age",
+    "frequency": 0.092531,
+    "frequency_index": 0.919667,
+    "large_claim_share": 0.132535,
+    "level": "1–5",
+    "level_order": 2,
+    "mean_severity": 2069.388915,
+    "median_severity": 1172.0,
+    "policies": 262898
+   },
+   {
+    "claim_amounts": 8009,
+    "claims": 9838,
+    "exposure": 98974.296361,
+    "exposure_share": 0.276187,
+    "factor": "vehicle_age",
+    "frequency": 0.0994,
+    "frequency_index": 0.987931,
+    "large_claim_share": 0.154678,
+    "level": "6–10",
+    "level_order": 3,
+    "mean_severity": 1973.413893,
+    "median_severity": 1159.53,
+    "policies": 171594
+   },
+   {
+    "claim_amounts": 5680,
+    "claims": 6610,
+    "exposure": 77954.995407,
+    "exposure_share": 0.217533,
+    "factor": "vehicle_age",
+    "frequency": 0.084793,
+    "frequency_index": 0.842752,
+    "large_claim_share": 0.497853,
+    "level": "11–15",
+    "level_order": 4,
+    "mean_severity": 3135.272197,
+    "median_severity": 1128.12,
+    "policies": 134063
+   },
+   {
+    "claim_amounts": 1664,
+    "claims": 1961,
+    "exposure": 30271.754571,
+    "exposure_share": 0.084473,
+    "factor": "vehicle_age",
+    "frequency": 0.06478,
+    "frequency_index": 0.643846,
+    "large_claim_share": 0.197023,
+    "level": "16+",
+    "level_order": 5,
+    "mean_severity": 2069.252993,
+    "median_severity": 1172.0,
+    "policies": 51719
+   },
+   {
+    "claim_amounts": 6898,
+    "claims": 8639,
+    "exposure": 95314.989578,
+    "exposure_share": 0.265975,
+    "factor": "vehicle_brand",
+    "frequency": 0.090636,
+    "frequency_index": 0.900833,
+    "large_claim_share": 0.198732,
+    "level": "B1",
+    "level_order": 1,
+    "mean_severity": 2096.604543,
+    "median_severity": 1128.12,
+    "policies": 162736
+   },
+   {
+    "claim_amounts": 6805,
+    "claims": 8552,
+    "exposure": 94823.757101,
+    "exposure_share": 0.264605,
+    "factor": "vehicle_brand",
+    "frequency": 0.090188,
+    "frequency_index": 0.896381,
+    "large_claim_share": 0.391589,
+    "level": "B2",
+    "level_order": 2,
+    "mean_severity": 2762.857443,
+    "median_severity": 1172.0,
+    "policies": 159861
+   },
+   {
+    "claim_amounts": 2429,
+    "claims": 2818,
+    "exposure": 28576.436331,
+    "exposure_share": 0.079742,
+    "factor": "vehicle_brand",
+    "frequency": 0.098613,
+    "frequency_index": 0.98011,
+    "large_claim_share": 0.243645,
+    "level": "B3",
+    "level_order": 3,
+    "mean_severity": 2139.967917,
+    "median_severity": 1172.0,
+    "policies": 53395
+   },
+   {
+    "claim_amounts": 1099,
+    "claims": 1312,
+    "exposure": 13770.05608,
+    "exposure_share": 0.038425,
+    "factor": "vehicle_brand",
+    "frequency": 0.095279,
+    "frequency_index": 0.946979,
+    "large_claim_share": 0.262095,
+    "level": "B4",
+    "level_order": 4,
+    "mean_severity": 2316.971074,
+    "median_severity": 1128.12,
+    "policies": 25179
+   },
+   {
+    "claim_amounts": 1662,
+    "claims": 2020,
+    "exposure": 19983.602695,
+    "exposure_share": 0.055764,
+    "factor": "vehicle_brand",
+    "frequency": 0.101083,
+    "frequency_index": 1.004661,
+    "large_claim_share": 0.0,
+    "level": "B5",
+    "level_order": 5,
+    "mean_severity": 1745.516203,
+    "median_severity": 1128.12,
+    "policies": 34753
+   },
+   {
+    "claim_amounts": 1252,
+    "claims": 1462,
+    "exposure": 15677.423599,
+    "exposure_share": 0.043748,
+    "factor": "vehicle_brand",
+    "frequency": 0.093255,
+    "frequency_index": 0.926861,
+    "large_claim_share": 0.0,
+    "level": "B6",
+    "level_order": 6,
+    "mean_severity": 1563.509377,
+    "median_severity": 1128.12,
+    "policies": 28548
+   },
+   {
+    "claim_amounts": 765,
+    "claims": 858,
+    "exposure": 9489.844123,
+    "exposure_share": 0.026481,
+    "factor": "vehicle_brand",
+    "frequency": 0.090412,
+    "frequency_index": 0.898608,
+    "large_claim_share": 0.17075,
+    "level": "B10",
+    "level_order": 7,
+    "mean_severity": 2200.393869,
+    "median_severity": 1165.43,
+    "policies": 17707
+   },
+   {
+    "claim_amounts": 664,
+    "claims": 721,
+    "exposure": 6883.077279,
+    "exposure_share": 0.019207,
+    "factor": "vehicle_brand",
+    "frequency": 0.10475,
+    "frequency_index": 1.041105,
+    "large_claim_share": 0.415782,
+    "level": "B11",
+    "level_order": 8,
+    "mean_severity": 3356.807786,
+    "median_severity": 1128.12,
+    "policies": 13585
+   },
+   {
+    "claim_amounts": 4200,
+    "claims": 8859,
+    "exposure": 64802.378718,
+    "exposure_share": 0.18083,
+    "factor": "vehicle_brand",
+    "frequency": 0.136708,
+    "frequency_index": 1.358738,
+    "large_claim_share": 0.123161,
+    "level": "B12",
+    "level_order": 9,
+    "mean_severity": 2082.641567,
+    "median_severity": 1204.0,
+    "policies": 166024
+   },
+   {
+    "claim_amounts": 539,
+    "claims": 649,
+    "exposure": 6768.032216,
+    "exposure_share": 0.018886,
+    "factor": "vehicle_brand",
+    "frequency": 0.095892,
+    "frequency_index": 0.953069,
+    "large_claim_share": 0.211101,
+    "level": "B13",
+    "level_order": 10,
+    "mean_severity": 2155.156883,
+    "median_severity": 1172.0,
+    "policies": 12178
+   },
+   {
+    "claim_amounts": 131,
+    "claims": 166,
+    "exposure": 2270.507743,
+    "exposure_share": 0.006336,
+    "factor": "vehicle_brand",
+    "frequency": 0.073111,
+    "frequency_index": 0.726653,
+    "large_claim_share": 0.0,
+    "level": "B14",
+    "level_order": 11,
+    "mean_severity": 1692.768626,
+    "median_severity": 1128.12,
+    "policies": 4047
+   },
+   {
+    "claim_amounts": 4003,
+    "claims": 5661,
+    "exposure": 60055.327304,
+    "exposure_share": 0.167584,
+    "factor": "vehicle_power",
+    "frequency": 0.094263,
+    "frequency_index": 0.936879,
+    "large_claim_share": 0.307459,
+    "level": "4",
+    "level_order": 1,
+    "mean_severity": 2350.757789,
+    "median_severity": 1172.0,
+    "policies": 115349
+   },
+   {
+    "claim_amounts": 5115,
+    "claims": 7271,
+    "exposure": 68148.128821,
+    "exposure_share": 0.190167,
+    "factor": "vehicle_power",
+    "frequency": 0.106694,
+    "frequency_index": 1.060431,
+    "large_claim_share": 0.044401,
+    "level": "5",
+    "level_order": 2,
+    "mean_severity": 1727.809803,
+    "median_severity": 1172.0,
+    "policies": 124821
+   },
+   {
+    "claim_amounts": 6305,
+    "claims": 8381,
+    "exposure": 82497.590172,
+    "exposure_share": 0.230209,
+    "factor": "vehicle_power",
+    "frequency": 0.101591,
+    "frequency_index": 1.00971,
+    "large_claim_share": 0.228644,
+    "level": "6",
+    "level_order": 3,
+    "mean_severity": 2281.672772,
+    "median_severity": 1161.32,
+    "policies": 148976
+   },
+   {
+    "claim_amounts": 5593,
+    "claims": 7626,
+    "exposure": 77919.7467,
+    "exposure_share": 0.217434,
+    "factor": "vehicle_power",
+    "frequency": 0.09787,
+    "frequency_index": 0.972728,
+    "large_claim_share": 0.21514,
+    "level": "7",
+    "level_order": 4,
+    "mean_severity": 2221.776714,
+    "median_severity": 1172.0,
+    "policies": 145401
+   },
+   {
+    "claim_amounts": 1645,
+    "claims": 1922,
+    "exposure": 22673.966305,
+    "exposure_share": 0.063271,
+    "factor": "vehicle_power",
+    "frequency": 0.084767,
+    "frequency_index": 0.842496,
+    "large_claim_share": 0.039,
+    "level": "8",
+    "level_order": 5,
+    "mean_severity": 1796.149246,
+    "median_severity": 1172.0,
+    "policies": 46956
+   },
+   {
+    "claim_amounts": 2437,
+    "claims": 3543,
+    "exposure": 30705.73448,
+    "exposure_share": 0.085684,
+    "factor": "vehicle_power",
+    "frequency": 0.115386,
+    "frequency_index": 1.146816,
+    "large_claim_share": 0.544516,
+    "level": "9–10",
+    "level_order": 6,
+    "mean_severity": 3741.635199,
+    "median_severity": 1172.0,
+    "policies": 61439
+   },
+   {
+    "claim_amounts": 1346,
+    "claims": 1652,
+    "exposure": 16359.611681,
+    "exposure_share": 0.045651,
+    "factor": "vehicle_power",
+    "frequency": 0.10098,
+    "frequency_index": 1.003643,
+    "large_claim_share": 0.136309,
+    "level": "11+",
+    "level_order": 7,
+    "mean_severity": 2062.415639,
+    "median_severity": 1172.0,
+    "policies": 35071
+   }
+  ],
+  "relativities": [
+   {
+    "claims": 4101,
+    "exposure": 49386.458686,
+    "factor": "area",
+    "frequency": 0.083039,
+    "is_base": false,
+    "level": "A",
+    "level_order": 1,
+    "one_way_relativity": 0.878895,
+    "relativity": 0.947692
+   },
+   {
+    "claims": 3049,
+    "exposure": 34388.406727,
+    "factor": "area",
+    "frequency": 0.088664,
+    "is_base": false,
+    "level": "B",
+    "level_order": 2,
+    "one_way_relativity": 0.938427,
+    "relativity": 0.977177
+   },
+   {
+    "claims": 7898,
+    "exposure": 83593.430578,
+    "factor": "area",
+    "frequency": 0.094481,
+    "is_base": true,
+    "level": "C",
+    "level_order": 3,
+    "one_way_relativity": 1.0,
+    "relativity": 1.0
+   },
+   {
+    "claims": 6724,
+    "exposure": 61641.452589,
+    "factor": "area",
+    "frequency": 0.109082,
+    "is_base": false,
+    "level": "D",
+    "level_order": 4,
+    "one_way_relativity": 1.154542,
+    "relativity": 1.074482
+   },
+   {
+    "claims": 6254,
+    "exposure": 51049.196606,
+    "factor": "area",
+    "frequency": 0.122509,
+    "is_base": false,
+    "level": "E",
+    "level_order": 5,
+    "one_way_relativity": 1.296654,
+    "relativity": 1.111728
+   },
+   {
+    "claims": 910,
+    "exposure": 6511.294794,
+    "factor": "area",
+    "frequency": 0.139757,
+    "is_base": false,
+    "level": "F",
+    "level_order": 6,
+    "one_way_relativity": 1.479207,
+    "relativity": 1.091637
+   },
+   {
+    "claims": 14472,
+    "exposure": 179967.776383,
+    "factor": "bonus_malus",
+    "frequency": 0.080414,
+    "is_base": true,
+    "level": "50",
+    "level_order": 1,
+    "one_way_relativity": 1.0,
+    "relativity": 1.0
+   },
+   {
+    "claims": 3655,
+    "exposure": 38339.224572,
+    "factor": "bonus_malus",
+    "frequency": 0.095333,
+    "is_base": false,
+    "level": "51–60",
+    "level_order": 2,
+    "one_way_relativity": 1.185524,
+    "relativity": 1.35895
+   },
+   {
+    "claims": 5639,
+    "exposure": 42500.461827,
+    "factor": "bonus_malus",
+    "frequency": 0.132681,
+    "is_base": false,
+    "level": "61–80",
+    "level_order": 3,
+    "one_way_relativity": 1.649965,
+    "relativity": 1.954827
+   },
+   {
+    "claims": 4110,
+    "exposure": 22915.619381,
+    "factor": "bonus_malus",
+    "frequency": 0.179354,
+    "is_base": false,
+    "level": "81–100",
+    "level_order": 4,
+    "one_way_relativity": 2.230367,
+    "relativity": 2.619703
+   },
+   {
+    "claims": 1060,
+    "exposure": 2847.157815,
+    "factor": "bonus_malus",
+    "frequency": 0.372301,
+    "is_base": false,
+    "level": "101+",
+    "level_order": 5,
+    "one_way_relativity": 4.629782,
+    "relativity": 5.549097
+   },
+   {
+    "claims": 496,
+    "exposure": 2058.073354,
+    "factor": "driver_age",
+    "frequency": 0.241002,
+    "is_base": false,
+    "level": "18–20",
+    "level_order": 1,
+    "one_way_relativity": 2.304943,
+    "relativity": 1.121973
+   },
+   {
+    "claims": 1759,
+    "exposure": 10942.317828,
+    "factor": "driver_age",
+    "frequency": 0.160752,
+    "is_base": false,
+    "level": "21–25",
+    "level_order": 2,
+    "one_way_relativity": 1.537432,
+    "relativity": 0.740069
+   },
+   {
+    "claims": 2429,
+    "exposure": 23347.51812,
+    "factor": "driver_age",
+    "frequency": 0.104037,
+    "is_base": false,
+    "level": "26–30",
+    "level_order": 3,
+    "one_way_relativity": 0.995007,
+    "relativity": 0.598523
+   },
+   {
+    "claims": 6034,
+    "exposure": 67165.788469,
+    "factor": "driver_age",
+    "frequency": 0.089837,
+    "is_base": false,
+    "level": "31–40",
+    "level_order": 4,
+    "one_way_relativity": 0.859205,
+    "relativity": 0.707537
+   },
+   {
+    "claims": 7368,
+    "exposure": 70467.51769,
+    "factor": "driver_age",
+    "frequency": 0.104559,
+    "is_base": true,
+    "level": "41–50",
+    "level_order": 5,
+    "one_way_relativity": 1.0,
+    "relativity": 1.0
+   },
+   {
+    "claims": 5876,
+    "exposure": 60405.39323,
+    "factor": "driver_age",
+    "frequency": 0.097276,
+    "is_base": false,
+    "level": "51–60",
+    "level_order": 6,
+    "one_way_relativity": 0.930348,
+    "relativity": 0.962361
+   },
+   {
+    "claims": 2851,
+    "exposure": 30699.787519,
+    "factor": "driver_age",
+    "frequency": 0.092867,
+    "is_base": false,
+    "level": "61–70",
+    "level_order": 7,
+    "one_way_relativity": 0.88818,
+    "relativity": 0.92716
+   },
+   {
+    "claims": 2123,
+    "exposure": 21483.843769,
+    "factor": "driver_age",
+    "frequency": 0.098818,
+    "is_base": false,
+    "level": "71+",
+    "level_order": 8,
+    "one_way_relativity": 0.945099,
+    "relativity": 1.033544
+   },
+   {
+    "claims": 13394,
+    "exposure": 136650.231103,
+    "factor": "fuel",
+    "frequency": 0.098017,
+    "is_base": false,
+    "level": "Diesel",
+    "level_order": 1,
+    "one_way_relativity": 0.945481,
+    "relativity": 0.925783
+   },
+   {
+    "claims": 15542,
+    "exposure": 149920.008875,
+    "factor": "fuel",
+    "frequency": 0.103669,
+    "is_base": true,
+    "level": "Regular",
+    "level_order": 2,
+    "one_way_relativity": 1.0,
+    "relativity": 1.0
+   },
+   {
+    "claims": 4204,
+    "exposure": 13442.871026,
+    "factor": "vehicle_age",
+    "frequency": 0.312731,
+    "is_base": false,
+    "level": "0",
+    "level_order": 1,
+    "one_way_relativity": 3.371209,
+    "relativity": 3.28812
+   },
+   {
+    "claims": 9979,
+    "exposure": 107572.696608,
+    "factor": "vehicle_age",
+    "frequency": 0.092765,
+    "is_base": true,
+    "level": "1–5",
+    "level_order": 2,
+    "one_way_relativity": 1.0,
+    "relativity": 1.0
+   },
+   {
+    "claims": 7919,
+    "exposure": 79232.906221,
+    "factor": "vehicle_age",
+    "frequency": 0.099946,
+    "is_base": false,
+    "level": "6–10",
+    "level_order": 3,
+    "one_way_relativity": 1.077407,
+    "relativity": 1.070625
+   },
+   {
+    "claims": 5250,
+    "exposure": 62160.432343,
+    "factor": "vehicle_age",
+    "frequency": 0.084459,
+    "is_base": false,
+    "level": "11–15",
+    "level_order": 4,
+    "one_way_relativity": 0.910459,
+    "relativity": 0.898085
+   },
+   {
+    "claims": 1584,
+    "exposure": 24161.33378,
+    "factor": "vehicle_age",
+    "frequency": 0.065559,
+    "is_base": false,
+    "level": "16+",
+    "level_order": 5,
+    "one_way_relativity": 0.706723,
+    "relativity": 0.708936
+   },
+   {
+    "claims": 6880,
+    "exposure": 76048.177374,
+    "factor": "vehicle_brand",
+    "frequency": 0.090469,
+    "is_base": true,
+    "level": "B1",
+    "level_order": 1,
+    "one_way_relativity": 1.0,
+    "relativity": 1.0
+   },
+   {
+    "claims": 6889,
+    "exposure": 75841.842623,
+    "factor": "vehicle_brand",
+    "frequency": 0.090834,
+    "is_base": false,
+    "level": "B2",
+    "level_order": 2,
+    "one_way_relativity": 1.004032,
+    "relativity": 1.00251
+   },
+   {
+    "claims": 2252,
+    "exposure": 22895.623154,
+    "factor": "vehicle_brand",
+    "frequency": 0.098359,
+    "is_base": false,
+    "level": "B3",
+    "level_order": 3,
+    "one_way_relativity": 1.087217,
+    "relativity": 0.996588
+   },
+   {
+    "claims": 1034,
+    "exposure": 10982.746927,
+    "factor": "vehicle_brand",
+    "frequency": 0.094148,
+    "is_base": false,
+    "level": "B4",
+    "level_order": 4,
+    "one_way_relativity": 1.040663,
+    "relativity": 0.971004
+   },
+   {
+    "claims": 1636,
+    "exposure": 15937.732379,
+    "factor": "vehicle_brand",
+    "frequency": 0.102649,
+    "is_base": false,
+    "level": "B5",
+    "level_order": 5,
+    "one_way_relativity": 1.134638,
+    "relativity": 1.068223
+   },
+   {
+    "claims": 1172,
+    "exposure": 12579.03743,
+    "factor": "vehicle_brand",
+    "frequency": 0.093171,
+    "is_base": false,
+    "level": "B6",
+    "level_order": 6,
+    "one_way_relativity": 1.029866,
+    "relativity": 0.989842
+   },
+   {
+    "claims": 706,
+    "exposure": 7599.752614,
+    "factor": "vehicle_brand",
+    "frequency": 0.092898,
+    "is_base": false,
+    "level": "B10",
+    "level_order": 7,
+    "one_way_relativity": 1.026847,
+    "relativity": 1.051472
+   },
+   {
+    "claims": 573,
+    "exposure": 5509.593997,
+    "factor": "vehicle_brand",
+    "frequency": 0.104,
+    "is_base": false,
+    "level": "B11",
+    "level_order": 8,
+    "one_way_relativity": 1.14957,
+    "relativity": 1.117227
+   },
+   {
+    "claims": 7133,
+    "exposure": 51882.469566,
+    "factor": "vehicle_brand",
+    "frequency": 0.137484,
+    "is_base": false,
+    "level": "B12",
+    "level_order": 9,
+    "one_way_relativity": 1.519679,
+    "relativity": 1.119258
+   },
+   {
+    "claims": 530,
+    "exposure": 5483.938995,
+    "factor": "vehicle_brand",
+    "frequency": 0.096646,
+    "is_base": false,
+    "level": "B13",
+    "level_order": 10,
+    "one_way_relativity": 1.068276,
+    "relativity": 1.048919
+   },
+   {
+    "claims": 131,
+    "exposure": 1809.324919,
+    "factor": "vehicle_brand",
+    "frequency": 0.072403,
+    "is_base": false,
+    "level": "B14",
+    "level_order": 11,
+    "one_way_relativity": 0.800304,
+    "relativity": 0.84686
+   },
+   {
+    "claims": 4498,
+    "exposure": 47926.758446,
+    "factor": "vehicle_power",
+    "frequency": 0.093852,
+    "is_base": false,
+    "level": "4",
+    "level_order": 1,
+    "one_way_relativity": 0.922523,
+    "relativity": 0.802633
+   },
+   {
+    "claims": 5851,
+    "exposure": 54523.06234,
+    "factor": "vehicle_power",
+    "frequency": 0.107312,
+    "is_base": false,
+    "level": "5",
+    "level_order": 2,
+    "one_way_relativity": 1.054838,
+    "relativity": 0.979417
+   },
+   {
+    "claims": 6715,
+    "exposure": 66005.757507,
+    "factor": "vehicle_power",
+    "frequency": 0.101734,
+    "is_base": true,
+    "level": "6",
+    "level_order": 3,
+    "one_way_relativity": 1.0,
+    "relativity": 1.0
+   },
+   {
+    "claims": 6141,
+    "exposure": 62316.71301,
+    "factor": "vehicle_power",
+    "frequency": 0.098545,
+    "is_base": false,
+    "level": "7",
+    "level_order": 4,
+    "one_way_relativity": 0.968658,
+    "relativity": 0.925082
+   },
+   {
+    "claims": 1521,
+    "exposure": 18158.838762,
+    "factor": "vehicle_power",
+    "frequency": 0.083761,
+    "is_base": false,
+    "level": "8",
+    "level_order": 5,
+    "one_way_relativity": 0.823336,
+    "relativity": 0.741397
+   },
+   {
+    "claims": 2865,
+    "exposure": 24544.970269,
+    "factor": "vehicle_power",
+    "frequency": 0.116725,
+    "is_base": false,
+    "level": "9–10",
+    "level_order": 6,
+    "one_way_relativity": 1.147355,
+    "relativity": 1.070983
+   },
+   {
+    "claims": 1345,
+    "exposure": 13094.139644,
+    "factor": "vehicle_power",
+    "frequency": 0.102718,
+    "is_base": false,
+    "level": "11+",
+    "level_order": 7,
+    "one_way_relativity": 1.009674,
+    "relativity": 0.891391
+   }
+  ],
+  "top_claim_amounts": [
+   {
+    "claim_amount": 1204.0,
+    "claims": 4792
+   },
+   {
+    "claim_amount": 1128.12,
+    "claims": 3056
+   },
+   {
+    "claim_amount": 1172.0,
+    "claims": 2071
+   }
+  ]
+ },
+ "quality_funnel": [
+  {
+   "rule": "All books in the database",
+   "step": 1,
+   "triangles": 772
+  },
+  {
+   "rule": "Complete 10 x 10 square",
+   "step": 2,
+   "triangles": 665
+  },
+  {
+   "rule": "and positive net earned premium every year",
+   "step": 3,
+   "triangles": 462
+  },
+  {
+   "rule": "and positive paid in every known cell",
+   "step": 4,
+   "triangles": 334
+  },
+  {
+   "rule": "and a positive reserve and standard error (scored set)",
+   "step": 5,
+   "triangles": 332
+  }
+ ],
+ "reference_mack_1993": {
+  "mack_se": 2447094.860835,
+  "reserve": 18680855.611924,
+  "ultimate": 53038945.611924
+ },
+ "sensitivity": [
+  {
+   "check_order": 1,
+   "coverage_50": 0.307229,
+   "coverage_95": 0.756024,
+   "subset": "All scored books (headline)",
+   "triangles": 332
+  },
+  {
+   "check_order": 2,
+   "coverage_50": 0.30855,
+   "coverage_95": 0.758364,
+   "subset": "Cumulative paid fell at most twice before the valuation date",
+   "triangles": 269
+  },
+  {
+   "check_order": 3,
+   "coverage_50": 0.277108,
+   "coverage_95": 0.753012,
+   "subset": "Net earned premium above the median",
+   "triangles": 166
+  },
+  {
+   "check_order": 4,
+   "coverage_50": 0.312883,
+   "coverage_95": 0.769939,
+   "subset": "Actual reserve above zero (a lognormal cannot cover zero or less)",
+   "triangles": 326
+  },
+  {
+   "check_order": 5,
+   "coverage_50": 0.35241,
+   "coverage_95": 0.786145,
+   "subset": "Normal instead of lognormal interval",
+   "triangles": 332
+  },
+  {
+   "check_order": 6,
+   "coverage_50": 0.30791,
+   "coverage_95": 0.754237,
+   "subset": "Books failing only the premium rule added back",
+   "triangles": 354
+  }
+ ],
+ "uncertainty": {
+  "companies": 181,
+  "coverage_50_ci": [
+   0.259259,
+   0.356688
+  ],
+  "coverage_95_ci": [
+   0.708207,
+   0.801887
+  ],
+  "draws": 4000,
+  "method": "company-cluster bootstrap, percentile interval",
+  "q1_coverage_95": 0.638554,
+  "q1_minus_rest_ci": [
+   -0.270372,
+   -0.047619
+  ],
+  "rest_coverage_95": 0.795181,
+  "seed": 20071231
+ }
+}

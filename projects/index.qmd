@@ -119,9 +119,9 @@ On 100,000 synthetic policies, driving data raised a fileable Poisson GLM's Gini
 ### [Loss Ledger](loss-ledger.qmd)
 [Insurance claims · reserve forecasts]{.kicker}
 
-I rebuilt chain-ladder reserves for 332 US insurer books, each one insurer group in one line of business, as of 2007 and checked them against payments through 2016. Their nominal 95% intervals caught 76% of outcomes. Bornhuetter–Ferguson's caught 90%, but chain-ladder still scored better on most books.
+I rebuilt chain-ladder reserves for 332 US insurer books, each one insurer group in one line of business, as of 2007 and checked them against payments through 2016. Their nominal 95% intervals caught 76% of outcomes. Bornhuetter–Ferguson's caught 90%, but chain-ladder still scored better on most books. The same repository prices French motor insurance on 678,013 real policies and shows SQL patterns on a synthetic ledger, both kept apart from the reserving result.
 
-[Version 0.1.0]{.tag .status} [SQL]{.tag} [dbt]{.tag} [DuckDB]{.tag} [Reserving]{.tag} [Calibration]{.tag}
+[Version 0.1.0]{.tag .status} [SQL]{.tag} [dbt]{.tag} [DuckDB]{.tag} [Reserving]{.tag} [Pricing]{.tag} [Calibration]{.tag}
 :::
 :::
 
