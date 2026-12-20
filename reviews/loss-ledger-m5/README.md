@@ -12,7 +12,7 @@ tag) and the README row now name all three cases. Pull request: #222.
   (241 data tests, 10 unit tests).
 - `tests/python/test_loss_ledger_numbers.py` runs it against
   `tests/fixtures/loss-ledger-results-a2133e8.json` (the old fixture's keys plus `ledger`); each wrong
-  figure in its table fails its named check: 12 cases, one for every pricing and ledger check, and each fails when its check is deleted.
+  figure in its table fails its named check: 12 cases, covering every ledger check and the test count, and each new case fails when its check is deleted.
 - `case-study-top-<width>-<theme>.png` and `sql-patterns-section-<width>-<theme>.png`: the page's
   top and the new section; `projects-card-<width>-<theme>.png`: the card. Chromium at 375 and 1280 px,
   device scale 2, light and dark, from the rendered `docs/` of dc220c4 (after the review fixes). No horizontal overflow and no
