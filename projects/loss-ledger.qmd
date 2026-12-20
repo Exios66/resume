@@ -10,12 +10,12 @@ image-alt: "Loss Ledger project motif"
 [← All projects](index.qmd){.back}
 
 ::: {.project-nav}
-[Case study](loss-ledger.qmd){aria-current="page"} [Interactive report](https://exios66.github.io/insurance-sql/) [Design](https://github.com/Exios66/insurance-sql/blob/ade6180e88fa1f553dc635c76a65084469dd15a3/DESIGN.md) [Code](https://github.com/Exios66/insurance-sql)
+[Case study](loss-ledger.qmd){aria-current="page"} [Interactive report](https://exios66.github.io/insurance-sql/) [Design](https://github.com/Exios66/insurance-sql/blob/f6d706bd65a825cd9987702366e979691cfc276a/DESIGN.md) [Code](https://github.com/Exios66/insurance-sql)
 :::
 
 # Loss Ledger {.page-title}
 
-[Insurance reserving · SQL, dbt & DuckDB]{.kicker}
+[Insurance reserving and pricing · SQL, dbt & DuckDB]{.kicker}
 
 [Version 0.1.0]{.tag .status}
 
@@ -40,7 +40,7 @@ An insurance data warehouse and reserving backtest, written in SQL. It asks whet
 
 In short, the industry-standard paid chain-ladder method with Mack's (1993) standard errors gave intervals that were far too narrow on real data: its 95% intervals behaved more like 75% intervals. Pooled across lines the central estimate was close, but within lines it ran in opposite directions, from 9.8% short in commercial auto to 6.0% over in private passenger auto. A second test, planned in writing before its final scoring, swapped Mack's interval for a bootstrap one, built by simulating many possible futures from each book's own data, and the shortfall stayed. A third test, under the same plan, tried two methods that anchor the reserve to premium. Bornhuetter–Ferguson's 95% intervals caught 90%, but chain-ladder's still scored better on most books; Cape Cod scored better than chain-ladder on most books while catching only 70%. No method tried both kept its promise and scored better on the typical book. This repeats, on newer data and in SQL, the kind of retrospective test Meyers (2015) ran on the earlier edition of the same database.
 
-Every number on this page comes from the pipeline's run as recorded in [`results/results.json` at ade6180](https://github.com/Exios66/insurance-sql/blob/ade6180e88fa1f553dc635c76a65084469dd15a3/results/results.json), from the CAS Loss Reserve Database file pinned by SHA-256 in the repository. The confidence intervals come from 4,000 resamples of the 181 insurer groups, with a fixed seed.
+Every number on this page comes from the pipeline's run as recorded in [`results/results.json` at f6d706b](https://github.com/Exios66/insurance-sql/blob/f6d706bd65a825cd9987702366e979691cfc276a/results/results.json). Its inputs are the CAS Loss Reserve Database file and, for the pricing case, two French motor files, each pinned by SHA-256 in the repository. The confidence intervals come from 4,000 resamples of the 181 insurer groups, with a fixed seed.
 
 ::: {.caveat}
 **Real data, one valuation date.** These are insurers' own regulatory filings (NAIC Schedule P), aggregated by company, line of business and year, not individual claims. Every book is scored from the same date, so a shock shared by many insurers after 2007 moves many results at once. The confidence intervals allow for books from the same insurer group being related, but not for a shock shared by a whole line or by every book, so the real uncertainty is wider. The insurers posted their own reserves; this tests a standard method on their data, not what they booked.
@@ -60,6 +60,10 @@ Every number on this page comes from the pipeline's run as recorded in [`results
 - **Interval score.** A score for an interval that charges for its width and, more heavily, for each outcome that falls outside it. Lower is better, so a wide interval cannot win just by catching everything.
 - **Pre-registration.** A plan, written before the final results are scored, that fixes how they will be scored and what each result will be allowed to say.
 - **Probability integral transform (PIT).** Where each actual outcome landed in its predicted distribution, from 0 to 1. Honest intervals spread these evenly.
+- **Relativity.** In a rating plan, the factor a price is multiplied by for one level of a rating factor, such as a driver's age band, against that factor's base level.
+- **Bonus-malus.** The French no-claims scale. A new driver starts at 100, each claim-free year takes 5% off down to a floor of 50, and each at-fault claim adds 25%.
+- **GLM (generalized linear model).** The standard model for insurance prices. A Poisson GLM predicts a policy's claim count as a base rate times one relativity per rating factor.
+- **Gini index.** How well a rating plan orders risk: 0 means it cannot tell policies apart, and higher means its cheapest policies really do claim less.
 
 ## The problem
 
@@ -106,7 +110,7 @@ No line reaches its promise. Where outcomes landed in their predicted distributi
 
 ## Is it Mack's formula?
 
-The obvious objection is that the fault lies in Mack's formula, not in the chain-ladder. Before the final SQL run was scored, I wrote down how it would be scored and what each result would let me say ([pre-registration](https://github.com/Exios66/insurance-sql/blob/ade6180e88fa1f553dc635c76a65084469dd15a3/preregistration/m3-method-comparison.md)), and two adversarial reviews attacked the plan first. The plan lists what had already been seen. One reviewer's rough prototype had scored the books once, and the few books that dominated it are why the score is divided by premium and always also given without its five most influential books. The test keeps the same chain-ladder and swaps Mack's interval for the over-dispersed Poisson (ODP) bootstrap of England and Verrall (2002).
+The obvious objection is that the fault lies in Mack's formula, not in the chain-ladder. Before the final SQL run was scored, I wrote down how it would be scored and what each result would let me say ([pre-registration](https://github.com/Exios66/insurance-sql/blob/f6d706bd65a825cd9987702366e979691cfc276a/preregistration/m3-method-comparison.md)), and two adversarial reviews attacked the plan first. The plan lists what had already been seen. One reviewer's rough prototype had scored the books once, and the few books that dominated it are why the score is divided by premium and always also given without its five most influential books. The test keeps the same chain-ladder and swaps Mack's interval for the over-dispersed Poisson (ODP) bootstrap of England and Verrall (2002).
 
 | Interval around the same chain-ladder | Books | In 95% interval | In 50% interval | Outcomes ≤ 0 covered |
 | --- | ---: | ---: | ---: | ---: |
@@ -137,11 +141,27 @@ An adversarial review of the design and the report, before publication, attacked
 
 What changed because of the review: the report stopped calling the central estimate unbiased, since it is close only when opposite errors by line are pooled. It stopped stating a cause for the narrow-quarter result as fact. And it fixed one look-ahead: a data-quality flag that counted paid amounts after 2007.
 
+## A second case: pricing
+
+The repository also prices French motor insurance, as a separate case on separate data. It uses 678,013 real policies from the CASdatasets collection, and none of it touches the reserving finding. Each step is one SQL model, fitted on four policies in five and scored on the fifth.
+
+| Rating plan, on 135,991 held-out policies | Gini index |
+| --- | ---: |
+| All seven rating factors (minimum bias) | 0.277 |
+| Bonus-malus alone | 0.163 |
+| Flat rate, one price for all | 0.000 |
+
+- **Relativities without a GLM library.** Bailey's minimum-bias method runs as a recursive SQL query. Its relativities equal a statsmodels Poisson GLM's to within a relative 10^−9^, because its balance equations are the GLM's own.
+- **One factor at a time overstates.** Drivers aged 18 to 20 claim 2.30 times the base rate on their own, but 1.12 times once the other factors are fitted. Of these drivers, 93% have a bonus-malus of 81 or more.
+- **Credibility.** Bühlmann–Straub weights give the smallest region a weight of 0.23 on its own experience. On held-out policies the blend beat both each region's own frequency and one frequency for all.
+
+The [pricing report](https://exios66.github.io/insurance-sql/pricing.html) has the Lorenz curves, the relativities and the SQL behind each step.
+
 ## What I built
 
 - **A reproducible pipeline.** `uv sync && make all` fetches the data and checks its hash, builds the warehouse and runs every test in about three minutes. `make report` rebuilds the published page from the results file.
-- **Tests that pin the SQL to the textbook.** Mack's worked example (the Taylor–Ashe triangle) flows through the production models and must reproduce the published figures exactly. Forty real books, fitted independently by the `chainladder` Python package straight from the raw file, match to within a relative 10^−9^ on ultimates and 10^−6^ on standard errors. There are 127 dbt data tests and 3 unit tests. A look-ahead test rebuilds the warehouse four times, with every cell after 2007 scaled, negated, emptied or deleted, and fails if any estimate moves. The bootstrap matches the Python reference draw for draw on Taylor–Ashe and 25 real books, and on Taylor–Ashe its mean and spread also agree with the closed-form ODP model. Every sampled Bornhuetter–Ferguson and Cape Cod draw matches a reference too, and `chainladder`'s own versions of both methods give the same point reserves. Unit tests cover volume weighting, the quality rules and the rule that scores a book only when every outcome is known.
-- **The [interactive report](https://exios66.github.io/insurance-sql/).** One generated static page with the quality funnel, a development triangle you can switch between books, every book's interval, the calibration histogram, coverage by line and the method comparison. Each chart has a table view, in light and dark modes. It shows each step's dbt model as written.
+- **Tests that pin the SQL to the textbook.** Mack's worked example (the Taylor–Ashe triangle) flows through the production models and must reproduce the published figures exactly. Forty real books, fitted independently by the `chainladder` Python package straight from the raw file, match to within a relative 10^−9^ on ultimates and 10^−6^ on standard errors. There are 172 dbt data tests and 4 unit tests. A look-ahead test rebuilds the warehouse four times, with every cell after 2007 scaled, negated, emptied or deleted, and fails if any estimate moves. The bootstrap matches the Python reference draw for draw on Taylor–Ashe and 25 real books, and on Taylor–Ashe its mean and spread also agree with the closed-form ODP model. Every sampled Bornhuetter–Ferguson and Cape Cod draw matches a reference too, and `chainladder`'s own versions of both methods give the same point reserves. Unit tests cover volume weighting, the quality rules, the rule that scores a book only when every outcome is known, and a Gini index worked out by hand.
+- **The [interactive report](https://exios66.github.io/insurance-sql/).** A generated static page with the quality funnel, a development triangle you can switch between books, every book's interval, the calibration histogram, coverage by line and the method comparison. Each chart has a table view, in light and dark modes. It shows each step's dbt model as written. A [second page](https://exios66.github.io/insurance-sql/pricing.html) covers the pricing case, with its own charts and SQL.
 
 ## What I learned
 

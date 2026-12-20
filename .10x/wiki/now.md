@@ -2,20 +2,20 @@
 title: Now
 summary: The current state of main, open pull requests, live numbers and the next steps. Rewritten, never appended.
 tags: [state]
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
-# Now (19 December 2026)
+# Now (20 December 2026)
 
 Trust GitHub over this page for merge state: `gh pr list`, `git log origin/main`. Rewrite this page
 when the state changes; move anything that shipped to one line in [History](history.md).
 
 ## Main
 
-`main` is `5162e370` (#205), deployed by GitHub Pages from `main:/docs` to
-https://exios66.github.io/resume/. Recent merges, all on 19 December: #205 professional project
-titles, #204 MORNINGSTAR refresh and vote ledger, #203 tablet covers beside the text, #202 phone
-card jump fix. This wiki (#210) lands after them.
+`main` is `d674391` (#218), deployed by GitHub Pages from `main:/docs` to
+https://exios66.github.io/resume/. Recent merges: #218 Loss Ledger M3b, #209 Mailroom-ML 0.3.1 and
+Neuron Atlas 1.0.0, #210 this wiki, #205 professional project titles. The Loss Ledger M4 pricing
+update is in review as #220.
 
 ## Numbers on main
 
@@ -32,10 +32,9 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
+| #220 | Loss Ledger M4: the pricing case, pinned to insurance-sql `f6d706b`; 68 number checks | in review |
 | #206 | Staging: Studies in Emergence on Home, with #207's Owlcot terminal gateway merged into it | targets `main`; owner inspects before production |
-| #208 | Side-by-side preview of branches and pull requests | open |
-| #209 | Mailroom-ML 0.3.1 and Neuron Atlas 1.0.0 | updated cards, case studies and replication results in this revision |
-| #177 | Hill-climb owner job-search list | long-running, conflicts |
+| #219 | What each project card's case study measured | targets `staging/studies-in-emergence` |
 
 None of these is authorized to merge without the owner's word. Merge order and method: [Workflow](workflow.md).
 

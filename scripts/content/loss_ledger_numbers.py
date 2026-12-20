@@ -3,7 +3,7 @@
 Usage, from the repository root:
     python3 -I scripts/content/loss_ledger_numbers.py RESULTS_JSON projects/loss-ledger.qmd
 
-RESULTS_JSON is results/results.json from Exios66/insurance-sql at the commit the page links (ade6180).
+RESULTS_JSON is results/results.json from Exios66/insurance-sql at the commit the page links (f6d706b).
 The projects index and the README are read from the same checkout as the page. Each number is
 looked for inside the phrase that states it, so a stale figure cannot pass because the same
 number survives elsewhere on the page. Exit status 1 if any check fails.
@@ -156,6 +156,28 @@ for short, full in re.findall(r"at ([0-9a-f]{7})\]\(https://github\.com/Exios66/
 # framing the review asked for
 expect("method applied, not the insurers'", "this tests a standard method on their data, not what they booked")
 expect("Meyers cited", "Meyers (2015)")
+
+# the pricing case (M4): a separate case on separate data
+PR = RESULTS["pricing"]
+GINI = {g["plan"]: g for g in PR["gini"]}
+REL = {(r["factor"], r["level"]): r for r in PR["relativities"]}
+YOUNG = REL[("driver_age", "18–20")]
+CRED = PR["credibility"]
+HOLD = {c["predictor"]: c["poisson_deviance"] for c in CRED["holdout_check"]}
+expect("pricing policies", f"It uses {PR['ingest']['policies']:,} real policies from the CASdatasets collection")
+expect("pricing hold-out", f"| Rating plan, on {PR['ingest']['holdout_policies']:,} held-out policies | Gini index |")
+expect("gini row: all seven", f"| All seven rating factors (minimum bias) | {GINI['minimum_bias']['gini']:.3f} |")
+expect("gini row: bonus-malus", f"| Bonus-malus alone | {GINI['one_way:bonus_malus']['gini']:.3f} |")
+expect("gini row: flat", f"| Flat rate, one price for all | {GINI['flat']['gini']:.3f} |")
+assert PR["glm_relative_difference_below"] == 1e-9
+expect("GLM agreement", "equal a statsmodels Poisson GLM's to within a relative 10^−9^")
+expect("young drivers", f"Drivers aged 18 to 20 claim {YOUNG['one_way_relativity']:.2f} times the base rate on their own, "
+       f"but {YOUNG['relativity']:.2f} times once the other factors are fitted")
+expect("young drivers' bonus-malus", f"Of these drivers, {pct(PR['high_bonus_malus_share']['drivers_18_20'])} have a bonus-malus of 81 or more")
+expect("smallest region's weight", f"give the smallest region a weight of {CRED['regions_by_exposure'][0]['credibility']:.2f} on its own experience")
+# "beat both": credibility's hold-out deviance is below each alternative's
+assert HOLD["credibility"] < min(HOLD["own_region"], HOLD["collective"])
+expect("credibility beat both", "the blend beat both each region's own frequency and one frequency for all")
 
 # index card and README row
 expect("index card", f"I tested {n} forecasts", INDEX)

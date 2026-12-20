@@ -2,7 +2,7 @@
 title: History
 summary: One line per shipped change or milestone, newest first. Full narrative is in .10x/archive/.
 tags: [history]
-updated: 2026-12-19
+updated: 2026-12-20
 ---
 
 # History
@@ -15,6 +15,7 @@ evidence. Long-form notes up to 19 December 2026 are in
 
 | Date | PR or run | What shipped |
 | --- | --- | --- |
+| 2026-12-20 | #220 | Loss Ledger M4: the pricing case (freMTPL2, Gini 0.277), pinned to insurance-sql `f6d706b`; 68 number checks |
 | 2026-12-19 | #218 | Loss Ledger M3b: Bornhuetter–Ferguson, Cape Cod and two benchmarks, pinned to insurance-sql `ade6180`; 58 number checks |
 | 2026-12-19 | #210 | Agent wiki and knowledge graph; review evidence moved to the `evidence` branch |
 | 2026-12-19 | #205 | Professional titles for the five repository-named projects: `experience_gaps` 5 → 0 |
