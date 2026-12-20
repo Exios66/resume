@@ -1,0 +1,49 @@
+{
+ "profile": "slow4g",
+ "timings_s": {
+  "domcontent/load": 2.16,
+  "terminal ready": 2.25,
+  "arrived in sky": 13.3,
+  "hall ready": 14.42,
+  "rooms loaded": 14.66,
+  "in aquarium": 21.85
+ },
+ "museum_captions": [
+  [
+   0.44,
+   "Lighting the gallery\u2026"
+  ],
+  [
+   1.12,
+   "Drag to turn \u00b7 Tap an artifact to approach"
+  ]
+ ],
+ "requests_bytes_by_phase": {
+  "load": [
+   12,
+   318
+  ],
+  "login": [
+   8,
+   1471
+  ],
+  "museum": [
+   1,
+   0
+  ],
+  "aquarium": [
+   6,
+   854
+  ]
+ },
+ "walk_assets_before_opt_in": [],
+ "aquarium_requests": [
+  "assets/emergence/walk.js",
+  "assets/emergence/field-guide.js",
+  "assets/emergence/render-passes.js",
+  "assets/emergence/reef.js",
+  "assets/emergence/rotunda.bin",
+  "assets/emergence/murals.webp"
+ ],
+ "errors": []
+}

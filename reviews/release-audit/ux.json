@@ -1,0 +1,59 @@
+{
+ "tabs_to_command": 12,
+ "no_focus_ring_before_command": [],
+ "focus_after_login": "<button type=\"button\" class=\"scope-exit\">\u2190 Log out</button>",
+ "unnamed_controls_sky": [],
+ "live_regions": [
+  " polite: Fig. II \u00b7 LorenzThe Eternal Return",
+  " status: Type ls for the studies or help for commands.",
+  "placard polite: "
+ ],
+ "museum_entry_by_tab": true,
+ "dialog_semantics": {
+  "tag": "DIALOG",
+  "modal": true,
+  "label": "Museum of Emergence",
+  "focus": "<button class=\"leave\">\u2190 Sky</button>"
+ },
+ "unnamed_controls_museum": [],
+ "museum_tab_order": [
+  "Render quality",
+  "Sound",
+  "Aquarium",
+  "Garden",
+  "Map",
+  "Free walk",
+  "Previous exhibit",
+  "Inspect",
+  "Enter room",
+  "Next exhibit",
+  "Skip to main content\n\n\n\n [NO RING] [OUTSIDE DIALOG]",
+  "\u2190 Sky",
+  "Render quality",
+  "Sound"
+ ],
+ "arrow_moves_exhibit": "02 / 06",
+ "escape_closes_museum": true,
+ "focus_after_close": "<button type=\"button\" class=\"museum-entry\">Museum</button>",
+ "kb_errors": [],
+ "back_button": {
+  "history_length": 3,
+  "url_after": "emergence.html",
+  "still_on_page": true,
+  "museum_open": false
+ },
+ "overflow_after_rotate": false,
+ "context_loss": {
+  "step": "lost",
+  "caption": "The 3D view was interrupted. Choose a room to reopen it."
+ },
+ "after_loss_caption": "The 3D view was interrupted. Choose a room to reopen it.",
+ "rotate_ctx_errors": [],
+ "no_webgl": {
+  "aquarium_enabled": true,
+  "aquarium_title": null,
+  "caption": "Drag to turn \u00b7 Tap an artifact to approach",
+  "errors": [],
+  "after_tap_caption": "3D unavailable. Explore with the map or arrows."
+ }
+}
