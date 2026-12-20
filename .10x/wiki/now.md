@@ -35,6 +35,11 @@ See [Quality bars](quality-bars.md) for what each counts.
 None for the museum. Expansion (new exhibits, environments and plaques) starts only after #206 is
 verified live, as its own follow-up branch and PR. Merge order and method: [Workflow](workflow.md).
 
+The project-card accuracy pass (`fix/project-card-claims`) is stacked on #206's branch and lands after it.
+Every card on Home, Projects and Research states what its case study measured. `tests/python/test_card_claims.py`
+checks each figure against the case study and rejects the old vague wording. When writing a card,
+take numbers and model names from the case study, and say when a result is an upper bound, untested or unpublished.
+
 ## Next steps
 
 - Owner decisions: [Owner](owner.md) lists what is waiting (Clarity ID, #71 employment, cover signoff).

@@ -160,7 +160,8 @@ class MapReduceReloadedTests(unittest.TestCase):
         text = parser.text(card)
         self.assertIn("An early version is live", text)
         self.assertIn("recorded when the site was built", text)
-        self.assertIn("Full-day playback is planned", text)
+        # The card names what is planned precisely: a real historical day, not just "full-day" playback.
+        self.assertIn("Full-day playback of a real historical day is planned", text)
         self.assertIn("not on the live site yet", text)
         self.assertIn("In active development", text)
         self.assertNotIn("current traffic", text)

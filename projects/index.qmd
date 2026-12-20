@@ -44,7 +44,7 @@ Each project links to a case study. For the experiments, data and code behind a 
 ### [Neuron Atlas](neuron-atlas.qmd)
 [Interpretability · live browser model]{.kicker}
 
-Pick one of 8,192 neurons in TinyStories and switch it off. Generate the same story again to see which words change.
+Steer, ablate or clamp any of the 8,192 MLP neurons in the TinyStories-8M model, live in the browser. Only 41 beat every random control in their layer, near the 32 expected by chance; 21 of those still beat 95% of fresh controls on unseen prompts.
 
 [Version 1.0.0]{.tag .status} [TypeScript]{.tag} [Three.js]{.tag} [PyTorch]{.tag} [Interpretability]{.tag}
 :::
@@ -71,7 +71,7 @@ My capstone started with 3,302 public documents. I used them to study when a sma
 
 I built five Python packages to sort claims, contracts, merger agreements, corporate records and correspondence. One of them is a LangGraph pipeline that routes each document to the right extraction step or sends it to a person for review.
 
-I tested four sorters on the same 1,000 labeled documents from my Mailroom Dataset to see how much each cost and how often a mistake slipped through.
+On 1,000 labeled documents from my Mailroom Dataset, the production sorter, qwen3.7-flash, was 99.8% accurate for $0.83 but let 2 errors through unreviewed. Haiku 5.5 was 98.3% accurate for $5.02 and sent 593 documents to review.
 
 [Version 0.10.0]{.tag .status} [LangGraph]{.tag} [Docker]{.tag} [Dataset design]{.tag}
 :::
@@ -80,7 +80,7 @@ I tested four sorters on the same 1,000 labeled documents from my Mailroom Datas
 ### [Mailroom ML](mailroom-ml.qmd)
 [Document classification · confidence calibration]{.kicker}
 
-My classifier sorted 310 of 323 documents correctly. Only 126 met the confidence threshold I set for skipping a second review by a larger model.
+My ModernBERT classifier gave 310 of 323 held-out test documents the right type (96.0%). At a 0.94 confidence cutoff, 126 could skip the LLM check. I picked that cutoff on the same test set, so 126 is an upper bound.
 
 [Version 0.3.1]{.tag .status} [PyTorch]{.tag} [Calibration]{.tag} [ONNX]{.tag} [Modal]{.tag}
 :::
@@ -89,7 +89,7 @@ My classifier sorted 310 of 323 documents correctly. Only 126 met the confidence
 ### [Mailroom Reloaded](mailroom-reloaded.qmd)
 [Document routing · decision logs]{.kicker}
 
-For a document with clean text, one model call identifies the document type and a second extracts the fields. I can replay both steps from the audit log.
+For a document with clean text, the service makes exactly two LLM calls: one to sort it and one to extract its fields. Every run is checkpointed, logged in a hash-chained audit trail and replayable in a browser console. No accuracy or cost results are published yet.
 
 [Version 0.4.2]{.tag .status} [CrewAI Flows]{.tag} [FastAPI]{.tag} [OpenTelemetry]{.tag}
 :::
@@ -98,7 +98,7 @@ For a document with clean text, one model call identifies the document type and 
 ### [RVL-CDIP Classifier](rvl-cdip-classifier.qmd)
 [Scanned documents · prompt testing]{.kicker}
 
-I changed the instructions I gave a vision model and ran it again on the same 800 scans. It classified 665 pages correctly, up from 529.
+Prompt changes alone took a vision LLM, qwen3.7-flash, from 529 to 665 correct on the same 800 RVL-CDIP pages (66.1% to 83.1%). The final prompt scored 99.4% on the 160 pages it was tuned on and 82.6% on a 1,120-page check slice.
 
 [Version 1.0.1]{.tag .status} [OpenRouter]{.tag} [Evaluation]{.tag} [Error analysis]{.tag}
 :::
@@ -111,7 +111,7 @@ I changed the instructions I gave a vision model and ran it again on the same 80
 ### [Telematics Risk Model](telematics-risk.qmd)
 [Usage-based auto insurance]{.kicker}
 
-Hard braking predicted more claims in a simulation of 100,000 insurance policies. When I checked records from 354 drivers in Ireland, that pattern disappeared.
+On 100,000 synthetic policies, driving data raised a fileable Poisson GLM's Gini from 0.28 to 0.56, and LightGBM reached 0.74. In real fleet data from 354 Irish drivers, the harsh-braking effect did not replicate.
 
 [Version 1.0.0]{.tag .status} [GLMs]{.tag} [LightGBM]{.tag} [Credibility]{.tag} [Ratemaking]{.tag}
 :::
@@ -119,7 +119,7 @@ Hard braking predicted more claims in a simulation of 100,000 insurance policies
 ### [Loss Ledger](loss-ledger.qmd)
 [Insurance claims · reserve forecasts]{.kicker}
 
-I tested 332 forecasts of how much insurers would pay over nine years, each for one insurer group and one line of business. The 95% prediction intervals covered just 76% of the actual totals. A method that leans on premium came closer, at 90%, but the standard method still scored better on most forecasts.
+I rebuilt chain-ladder reserves for 332 US insurer books, each one company and one line of business, as of 2007 and checked them against payments through 2016. Their nominal 95% intervals caught 76% of outcomes. Bornhuetter–Ferguson's caught 90%, but chain-ladder still scored better on most books.
 
 [Version 0.1.0]{.tag .status} [SQL]{.tag} [dbt]{.tag} [DuckDB]{.tag} [Reserving]{.tag} [Calibration]{.tag}
 :::
@@ -132,7 +132,7 @@ I tested 332 forecasts of how much insurers would pay over nine years, each for 
 ### [Crypto Signal Research](crypto-signal-research.qmd)
 [Short-term price forecasts · Binance]{.kicker}
 
-I tested 60 trading strategies on 40 days of Bitcoin and Ether trades. Before trading costs, 56 made money. After costs, none did.
+I pre-registered 60 trading variants that predict 5-second returns and tested them on 40 days of Binance Bitcoin and Ether trades: 56 were profitable before costs, none after. The best variant, frozen and run on 20 holdout days, lost 46 basis points a day after costs.
 
 [Python]{.tag} [DuckDB]{.tag} [Walk-forward validation]{.tag} [Deflated Sharpe]{.tag}
 :::
@@ -145,7 +145,7 @@ I tested 60 trading strategies on 40 days of Bitcoin and Ether trades. Before tr
 ### [Mailroom Corpus EDA](mailroom-corpus-eda.qmd)
 [Training data · label quality]{.kicker}
 
-I assembled 3,302 documents for the mailroom projects. To check the contract labels, I verified that all 13,753 annotations still pointed to the right words after processing.
+I assembled 3,302 documents in five classes from CUAD, MAUD, SEC EDGAR, Enron email and four synthetic insurance-claim sources, with the origin of every label recorded. All 13,753 contract-clause annotations still point to exactly the right characters after processing.
 
 [Version 9.3.1]{.tag .status} [Python]{.tag} [pandas]{.tag} [Hugging Face Hub]{.tag} [Provenance]{.tag}
 :::
@@ -154,7 +154,7 @@ I assembled 3,302 documents for the mailroom projects. To check the contract lab
 ### [AeroGlobe](aeroglobe.qmd)
 [Flight data · interactive globe]{.kicker}
 
-An early version is live. Search a route and replay flights recorded when the site was built. Full-day playback is planned but is not on the live site yet.
+An early version is live: a 3D globe that replays flights recorded when the site was built, from OpenSky observations and a labeled sample day. It is not a live feed. Full-day playback of a real historical day is planned but is not on the live site yet.
 
 [In active development]{.tag .status} [TypeScript]{.tag} [CesiumJS]{.tag} [React]{.tag} [Data pipeline]{.tag}
 :::
@@ -167,7 +167,7 @@ An early version is live. Search a route and replay flights recorded when the si
 ### [MapReduce Reloaded](mapreduce-reloaded.qmd)
 [Distributed systems · Go & Python]{.kicker}
 
-I stopped workers in the middle of a job to test my Go implementation of MapReduce. The remaining workers still returned the right word count. Python workers are planned.
+Every feature in the 2004 MapReduce paper runs in my Go implementation with its own test. When I stopped workers in the middle of a job, the remaining workers still returned the right word count. Four workers ran 3.7× faster than one. Python workers are planned.
 
 [Core complete]{.tag .status} [Version 0.5.0]{.tag .status} [Go]{.tag} [Python]{.tag} [gRPC]{.tag} [Docker Compose]{.tag} [Fault tolerance]{.tag}
 :::
@@ -180,7 +180,7 @@ I stopped workers in the middle of a job to test my Go implementation of MapRedu
 ### [Psychometric Digital Twin](psychometric-digital-twin.qmd)
 [Behavioral ML research · UW–Madison]{.kicker}
 
-I asked language models to predict how anxious 241 people felt in group discussions. Even the best prompt and model combination missed by more, on average, than a guess based on the survey mean.
+Four open-weight LLMs predicted how anxious 241 survey respondents felt in group discussions. The best, DeepSeek-R1-Distill-Llama-8B, missed by 5.02 points on a 6–30 scale, worse than always guessing the mean (4.93). Ridge regression missed by 4.49.
 
 [Version 1.0.1]{.tag .status} [scikit-learn]{.tag} [XGBoost]{.tag} [SHAP]{.tag} [vLLM]{.tag}
 :::
@@ -193,7 +193,7 @@ I asked language models to predict how anxious 241 people felt in group discussi
 ### [The Neural Architecture of Truth and Deception](natd.qmd)
 [Cognitive neuroscience research · UW–Parkside]{.kicker}
 
-In our pilot, nine people each spoke with two chatbots. Some bots had instructions to mislead them. Across 18 conversations, a participant flagged deception just once.
+In our pilot, nine participants each held two chatbot conversations; 11 of the 18 used personas instructed to deceive. The deception was flagged in 1 session. Exam scores rose 12.3 points after helpful personas and fell 1.0 after deceitful ones.
 
 [Version 0.1.9]{.tag .status} [Truth-Default Theory]{.tag} [Chatbot personas]{.tag} [Pilot study]{.tag}
 :::
@@ -206,7 +206,7 @@ In our pilot, nine people each spoke with two chatbots. Some bots had instructio
 ### [MORNINGSTAR](llm-personas.qmd)
 [Engineering decisions · AI debate]{.kicker}
 
-One language model plays both sides of an engineering debate, casts the votes and writes the verdict. I haven’t tested whether that improves on a single prompt.
+One language model plays five voting personas, a judge and a scribe. They debate an engineering decision, vote by fixed rules and write a ruling that records risk and dissent. It is a design exploration; I haven’t tested whether it beats a single prompt.
 
 [Version 0.0.4]{.tag .status} [Prompt design]{.tag} [Python]{.tag} [Hash chains]{.tag}
 :::
@@ -215,7 +215,7 @@ One language model plays both sides of an engineering debate, casts the votes an
 ### [Claims Desk MCP](claims-desk-mcp.qmd)
 [Insurance claims · agent permissions]{.kicker}
 
-An AI assistant can check coverage and add notes at this fictional insurance desk. To change a claim’s status, it needs a person’s approval.
+An MCP server gives an AI assistant eight role-checked tools at a fictional insurance claims desk, and every status change needs a person’s confirmation. On 3,060 held-out episodes, GPT-6 Luna matched Haiku 5.5 within a pre-set margin (97.1% against 99.0%) at an eighth of the cost per task.
 
 [MCP]{.tag} [OAuth]{.tag} [Evaluation]{.tag} [OpenTelemetry]{.tag}
 :::
@@ -224,7 +224,7 @@ An AI assistant can check coverage and add notes at this fictional insurance des
 ### [LLM Island](llm-island.qmd)
 [Group behavior · simulated communities]{.kicker}
 
-I built a simulated town to study how rumors spread and who gets blamed. The town runs, but I haven’t published results from experiments with language models yet.
+A simulated island town for studying how rumors spread and who gets blamed, with seven kinds of shock and ten questionnaires the agents answer. Two runs on a mock model produce byte-identical logs. No experiments with real language models are published yet.
 
 [In active development]{.tag .status} [Version 0.1.0]{.tag .status} [Python]{.tag} [Multi-agent simulation]{.tag} [Chaos testing]{.tag}
 :::
@@ -239,7 +239,7 @@ Simulations and games built for fun, outside research. Each runs in the browser 
 ### [Wave Laboratory](wave-laboratory.qmd)
 [Simulation & graphics · runs in the browser]{.kicker}
 
-Put a lifeboat and an aircraft carrier in the same sea. Change the wind, then compare how far each ship rolls and pitches.
+Set the wind and sea state, then place any of 11 hulls, from a lifeboat to an aircraft carrier, and measure how they move. The sea follows published wave spectra, and 40 automated tests check the physics against known results.
 
 [Version 0.3.0]{.tag .status} [TypeScript]{.tag} [Three.js]{.tag} [Physics]{.tag} [Accessibility]{.tag}
 :::
@@ -248,7 +248,7 @@ Put a lifeboat and an aircraft carrier in the same sea. Change the wind, then co
 ### [Langton's Ant](langtons-ant.qmd)
 [Simulation · runs in the browser]{.kicker}
 
-Watch an ant follow two rules on a blank grid. After about 10,000 seemingly random steps, it starts building a diagonal road that repeats every 104 steps.
+A browser simulator for Langton’s ant, 20 published turmite rule sets and a foraging-colony mode. The classic ant moves seemingly at random for about 10,000 steps, then builds a diagonal road that repeats every 104 steps.
 
 [Version 0.1.0]{.tag .status} [TypeScript]{.tag} [Canvas2D]{.tag} [Cellular automata]{.tag} [Testing]{.tag}
 :::
@@ -257,7 +257,7 @@ Watch an ant follow two rules on a blank grid. After about 10,000 seemingly rand
 ### [The Mandalay Bay](degen-llms.qmd)
 [Game systems · CLI, browser & pixel RPG]{.kicker}
 
-Play a hand from the command line, a browser terminal or a pixel art casino. All three versions share a save format. The chips have no cash value.
+A satirical casino with 37 slot machines on 8 floors and 744 make-believe futures and options, playable as a Python command-line game, a browser terminal or a pixel-art RPG. All three share one save format, and the chips are fictional.
 
 [Python]{.tag} [JavaScript]{.tag} [Phaser]{.tag} [Testing]{.tag}
 :::

@@ -80,7 +80,7 @@ I earned my M.S. in Psychology: Data Science in Human Behavior at UW–Madison i
 ### [Digital Mailroom](projects/digital-mailroom.qmd)
 [Capstone · American Family Insurance]{.kicker}
 
-Five Python packages, including a LangGraph pipeline, sort claims, contracts and other mail, then flag uncertain cases for review. I compared four sorters on 1,000 labeled documents from my Mailroom Dataset.
+Digital Mailroom is five Python packages, including a LangGraph pipeline that sorts insurance mail into five classes and sends uncertain documents to a person for review. On 1,000 labeled documents from my Mailroom Dataset, the production sorter, qwen3.7-flash, was 99.8% accurate for $0.83, against 98.3% for $5.02 with Haiku 5.5.
 
 [Version 0.10.0]{.tag .status}
 :::
@@ -89,7 +89,7 @@ Five Python packages, including a LangGraph pipeline, sort claims, contracts and
 ### [Mailroom ML](projects/mailroom-ml.qmd)
 [Training, evaluation & calibration]{.kicker}
 
-My classifier sorted 310 of 323 documents correctly. Only 126 met the confidence threshold I set for skipping a second review by a larger model.
+My ModernBERT classifier gave 310 of 323 held-out test documents the right type (96.0%). At a 0.94 confidence cutoff, 126 could skip the LLM check. I picked that cutoff on the same test set, so 126 is an upper bound.
 
 [Version 0.3.1]{.tag .status}
 :::
@@ -98,7 +98,7 @@ My classifier sorted 310 of 323 documents correctly. Only 126 met the confidence
 ### [Neuron Atlas](projects/neuron-atlas.qmd)
 [Interpretability · live browser model]{.kicker}
 
-Pick one of 8,192 neurons in TinyStories and switch it off. Generate the same story again to see which words change.
+Steer, ablate or clamp any of the 8,192 MLP neurons in the TinyStories-8M model, live in the browser. Only 41 beat every random control in their layer, near the 32 expected by chance; 21 of those still beat 95% of fresh controls on unseen prompts.
 
 [Version 1.0.0]{.tag .status}
 :::
@@ -107,7 +107,7 @@ Pick one of 8,192 neurons in TinyStories and switch it off. Generate the same st
 ### [Telematics Risk Model](projects/telematics-risk.qmd)
 [Insurance pricing · GLMs & boosting]{.kicker}
 
-Hard braking predicted more claims in a simulation of 100,000 insurance policies. When I checked records from 354 drivers in Ireland, that pattern disappeared.
+On 100,000 synthetic policies, driving data raised a fileable Poisson GLM's Gini from 0.28 to 0.56, and LightGBM reached 0.74. In real fleet data from 354 Irish drivers, the harsh-braking effect did not replicate.
 
 [Version 1.0.0]{.tag .status}
 :::
