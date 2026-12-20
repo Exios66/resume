@@ -73,7 +73,7 @@ The aquarium starts still under reduced motion or forced colors. Play and Pause 
 - [x] Light every walkable space with a shared shadow map, reused while the camera holds still. Shadows use depth comparison in the same pass as the materials.
 - [x] Cache the aquarium's reef color and depth while the camera is still, then draw only the animals. Two whale sharks, three rays and 94 fish draw in three instanced batches, each facing along its path (tests/node/emergence.test.cjs).
 - [x] Re-render the Blender panoramas and plinth views at higher resolution. Fix the guided view so the panorama is read before the canvas clears (test_rotunda_walk checks the rendered wall).
-- [x] **Auto** lowers resolution only while moving and returns to full device density when still. **UHD** holds a 3840-pixel long side (3840×2160 at 16:9) and never drops during a turn. [UHD check](../../reviews/museum/uhd.cjs) and screenshots `uhd-walk.png`, `uhd-aquarium.png`, `uhd-garden.png`.
+- [x] **Auto** lowers resolution only while moving and returns to full device density when still. **UHD** raises the long side to at most 3840 pixels (3840×2160 at 16:9 where the device allows it) and does not adapt during a turn; the browser's pixel and device limits still apply. [UHD check](../../reviews/museum/uhd.cjs) and screenshots `uhd-walk.png`, `uhd-aquarium.png`, `uhd-garden.png`.
 
 Frame timing in headless Chromium on SwiftShader (software rendering, 1280×800, Auto quality, holding a turn; the aquarium playing with the camera still). Software rendering is a relative comparison only; it is not a device measurement.
 
@@ -101,7 +101,7 @@ Three project rooms trade some frame rate for up to 3× the pixels while turning
 - [x] Filter every room's sun shadow with a rotated four-tap kernel and a normal offset. Fit the aquarium's light frame to the tank, not the gallery.
 - [x] Weld each animal mesh into indexed geometry with one vertex array per species. The GPU shades 45,988 vertices a frame instead of 245,328, with identical triangles (tests/node/emergence.test.cjs).
 - [x] Under **Auto**, a playing aquarium seen from a still camera starts at full density. It steps down only when the median of 12 frames exceeds 21 ms, and the lower setting becomes a ceiling. A paused view always draws at full density.
-- [x] **Identify** cycles through the six species and highlights the nearest visible animal. Tapping an animal names it. After six seconds without input the controls fade so visitors can watch the tank. Pointer, key, wheel or keyboard focus brings them back; reduced motion turns off the fade transition.
+- [x] **Identify** cycles through the six species and highlights the nearest visible animal. Tapping an animal names it. After five seconds without input the controls fade so visitors can watch the tank. Pointer, key, wheel or keyboard focus brings them back; reduced motion turns off the fade transition.
 
 Frame timing with the [frame-time script](../../reviews/museum/fps.cjs), 1280×800, Auto quality, holding a turn (the aquarium playing with the camera still). Before is staging at 1320063f, which had 99 simpler animals and no water redraw.
 
@@ -144,7 +144,7 @@ Aquarium frame rate at head, Auto quality, the camera still and the tank playing
 
 ## Repeatable review
 
-From the repository root, source the agent environment. Run the commands below after rendering. The capture script overwrites the local review PNGs, so review the diff before committing them.
+From the repository root, source the agent environment. Run the commands below after rendering. Point `SHOTS` at a folder under the gitignored `.10x/evidence/` so captures leave `git status` unchanged, then publish them with `scripts/evidence/publish.py` ([evidence](../../wiki/evidence.md)).
 
 ```sh
 . .autoresearch-tools/env.sh
@@ -155,7 +155,7 @@ RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/browser -n 4
 node --test tests/node/emergence.test.cjs
 .venv/bin/python -m http.server 8729 --bind 127.0.0.1 -d docs
 # In a second shell with the same environment
-node .10x/reviews/museum/spaces.cjs
+SHOTS=.10x/evidence/museum-spaces node .10x/reviews/museum/spaces.cjs   # gitignored; publish per .10x/wiki/evidence.md
 # Optional: record and encode the tour (needs ffmpeg)
 node .10x/reviews/museum/tour.cjs /tmp/tour && python3 .10x/reviews/museum/tour-encode.py /tmp/tour /tmp/tour.mp4
 git diff --check

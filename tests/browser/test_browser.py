@@ -3124,7 +3124,15 @@ def test_walk_reopen_and_second_pointer(site):
             if (!String(input).endsWith('rotunda.bin')) return original(input,init);
             window.fetch = original;
             await new Promise(resolve => {window.releaseMesh = resolve;});
-            return original(input);
+            const response = await original(input), read = response.arrayBuffer.bind(response);
+            // Mark the stale attempt as settled one task after it has read the mesh: everything it does next
+            // (the abort checks, the catch and the finally) runs before that task.
+            response.arrayBuffer = async () => {
+              const bytes = await read();
+              setTimeout(() => {window.staleSettled = true;});
+              return bytes;
+            };
+            return response;
           };
         }""")
         page.locator(".walk").click()
@@ -3133,8 +3141,13 @@ def test_walk_reopen_and_second_pointer(site):
         page.locator(".museum-entry").click()
         with page.expect_response("**/rotunda.bin"):
             page.evaluate("releaseMesh()")
-        expect(page.locator(".walk")).to_be_enabled()
+        page.wait_for_function("window.staleSettled === true")
+        # The canceled attempt must not start a walk in the reopened museum.
+        expect(page.locator(".rotunda")).to_have_attribute("open", "")
         expect(page.locator(".rotunda")).not_to_have_class(re.compile(r"\bwalking\b"))
+        expect(page.locator(".walk-view")).to_have_count(0)
+        expect(page.locator(".walk")).to_be_enabled()
+        expect(page.locator(".walk")).not_to_have_text("Loading…")
         page.locator(".walk").click()
         expect(page.locator(".walk-view")).to_be_visible()
         page.evaluate("""() => {
@@ -3436,6 +3449,31 @@ def test_a_stalled_workstation_plate_cannot_hold_login_or_logout(site):
         page.close()
 
 
+def test_a_right_click_on_the_map_garden_gate_keeps_the_map(site):
+    """On the floor plan, a right click on the garden gate leaves the map open; a left click at the same
+    point opens the garden."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".plan").click()
+        # The gate panel's centre, from rotunda.js floorPlan, in CSS pixels.
+        gate = dialog.locator("canvas").first.evaluate("""c => {
+          const w = c.width, h = c.height, size = Math.min(w*.88, h*.57), r = size*.38;
+          const k = c.clientWidth/w, b = c.getBoundingClientRect();
+          return { x: b.left + (w/2 + r*.65)*k, y: b.top + h*.43*k };
+        }""")
+        page.mouse.click(gate["x"], gate["y"], button="right")
+        page.wait_for_timeout(600)
+        expect(dialog).not_to_have_class(re.compile(r"\bwalking\b"))
+        expect(dialog.locator("canvas").first).to_have_attribute("aria-label", re.compile("^Floor plan"))
+        page.mouse.click(gate["x"], gate["y"])
+        expect(dialog).to_have_attribute("data-space", "7", timeout=20000)
+        expect(dialog).to_have_class(re.compile(r"\bwalking\b"))
+    finally:
+        page.close()
+
+
 def test_museum_ignores_right_clicks_and_quiets_sound_while_it_loads(site):
     """A right click is not a tap on the hall, and Sound turned off before its generator has loaded
     leaves the audio context suspended rather than running."""
@@ -3498,6 +3536,112 @@ def test_late_museum_failure_and_other_studies_leave_the_page_alone(site):
             route.abort()
         page.wait_for_timeout(800)
         assert "Museum unavailable" not in page.locator(".scope output").first.inner_text()
+    finally:
+        page.close()
+
+
+def test_a_museum_reopened_while_loading_reports_once_and_logout_stays_quiet(site):
+    """Closing and reopening the museum while its module is pending leaves one visit on screen: a failure
+    closes that visit and says so once. After logout the same failure leaves the locked prompt alone."""
+    browser, base = site
+    for logout in (False, True):
+        page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="reduce")
+        errors, held = [], []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.route("**/rotunda.js", lambda route: held.append(route))
+        try:
+            page.goto(base + "emergence.html")
+            page.locator(".login").click()
+            expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+            gallery, output = page.locator(".rotunda"), page.locator(".scope output").first
+            page.locator(".museum-entry").click()
+            expect(gallery).to_be_visible()
+            page.keyboard.press("Escape")
+            expect(gallery).to_be_hidden()
+            if logout:
+                page.get_by_role("button", name="Log out").click()
+                expect(page.locator(".scope-bar .host")).to_have_text("guest@owlcot")
+                said = output.inner_text()
+            else:
+                page.locator(".museum-entry").click()
+                expect(gallery).to_be_visible()
+            page.wait_for_function("() => true")
+            assert held, "the museum module was requested"
+            for route in held:
+                route.abort()
+            if logout:
+                page.wait_for_timeout(800)
+                assert output.inner_text() == said
+                expect(page.locator(".owl-card")).to_be_visible()
+            else:
+                expect(gallery).to_be_hidden()
+                expect(output).to_have_text("Museum unavailable. Reload to try again.")
+            assert not errors, errors
+        finally:
+            page.close()
+
+
+def test_a_workstation_failure_during_the_dawn_meter_lets_the_beat_end_once(site):
+    """If the workstation image fails while the dawn meter is on screen, login waits for the beat, which ends
+    once; then the attempt is retired and the session opens without the boot scene or a second beat."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="no-preference")
+    errors, held = [], []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.route("**/workstation-*.webp", lambda route: held.append(route))
+    try:
+        page.goto(base + "emergence.html")
+        page.evaluate("""() => {
+          window.doneMarks = 0;
+          new MutationObserver(() => {
+            const sync = document.querySelector('.dawn-sync');
+            if (sync && sync.classList.contains('done')) window.doneMarks++;
+          }).observe(document.querySelector('.scope'), {subtree: true, attributes: true, attributeFilter: ['class']});
+        }""")
+        page.locator(".login").click()
+        expect(page.locator(".dawn-sync .meter")).to_be_visible()
+        page.wait_for_function("document.querySelector('.dawn-sync .pct').textContent !== ''")
+        assert held, "the workstation image was requested"
+        for route in held:
+            route.abort()
+        expect(page.get_by_role("button", name="Log out")).to_be_visible(timeout=6000)
+        expect(page.locator(".dawn-sync")).to_be_hidden()
+        expect(page.locator(".departure")).to_have_count(0)
+        page.wait_for_timeout(3200)
+        assert page.evaluate("window.doneMarks") == 1
+        expect(page.locator(".dawn-sync")).to_be_hidden()
+        expect(page.locator(".departure")).to_have_count(0)
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_choosing_a_study_before_the_figure_starts_hides_the_lorenz_still(site):
+    """With the figure's idle start held, a study chosen from the terminal hides the Lorenz still at once;
+    the still returns for Lorenz, and the canvas takes over once the figure starts."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="reduce")
+    page.add_init_script("window.requestIdleCallback = fn => { (window.idle ||= []).push(fn); return 1; };")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        section = page.locator("section.emergence")
+        section.locator(".emergence-figure").scroll_into_view_if_needed()
+        page.wait_for_function("(window.idle || []).length > 0")
+        still = section.locator(".emergence-still img").first
+        expect(still).to_be_visible()
+        command = page.locator("#command")
+        for name, title, shown in [("rossler", "A fold in time", False), ("lorenz", "The Eternal Return", True),
+                                   ("neuron", "Between bursts", False)]:
+            command.fill("open " + name)
+            command.press("Enter")
+            expect(section.locator(".emergence-title")).to_have_text(title)
+            expect(still).to_be_visible() if shown else expect(still).to_be_hidden()
+        assert section.locator("canvas").first.is_hidden()
+        page.evaluate("window.idle.splice(0).forEach(fn => fn())")
+        expect(section.locator("canvas").first).to_be_visible()
+        expect(section.locator(".emergence-title")).to_have_text("Between bursts")
     finally:
         page.close()
 
@@ -3730,10 +3874,17 @@ def test_failed_room_image_cannot_unlock_after_logout(site):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
-        page.route("**/workstation-*.webp", lambda route: route.abort())
+        failed = []
+        page.route("**/workstation-*.webp", lambda route: (failed.append(route.request.url), route.abort()))
         page.goto(base + "emergence.html")
         page.locator(".login").click()
-        page.get_by_role("button", name="Log out").click()
+        # The workstation image really failed, and the session opened without its boot scene.
+        logout = page.get_by_role("button", name="Log out")
+        expect(logout).to_be_visible()
+        assert failed, "the workstation image was never requested"
+        expect(page.locator(".departure")).to_have_count(0)
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        logout.click()
         expect(page.locator(".scope-bar .host")).to_have_text("guest@owlcot")
         page.wait_for_timeout(3500)
         scope = page.locator(".scope")
@@ -3904,7 +4055,11 @@ def test_museum_sound_marker_and_short_caption(site):
     try:
         page.emulate_media(forced_colors="active")
         dialog = _open_museum(page, base)
-        expect(dialog.locator(".caption")).to_be_visible()
+        caption = dialog.locator(".caption")
+        expect(caption).to_be_visible()
+        expect(caption).to_be_in_viewport(ratio=.9)
+        box = caption.bounding_box()
+        assert box["y"] >= 0 and box["y"] + box["height"] <= 420, box
         sound = dialog.locator(".sound")
         assert "underline" not in sound.evaluate("b => getComputedStyle(b).textDecorationLine")
         sound.click()
@@ -4026,6 +4181,26 @@ def test_walk_short_steps_and_independent_controls(site, touch):
             start = page.evaluate("pose()[1]")
             page.wait_for_function("v => pose()[1] > v+.15", arg=start, timeout=5000)
             page.keyboard.up("ArrowUp")
+            # The newest key released first: W still walks, and letting go of it stops the walk. Back up first,
+            # so the walk forward stays clear of the exhibit ahead however far a slow frame carries each step.
+            page.wait_for_timeout(200)
+            start = page.evaluate("pose()[1]")
+            page.keyboard.down("s")
+            page.wait_for_function("v => pose()[1] < v-1.2", arg=start, timeout=5000)
+            page.keyboard.up("s")
+            page.wait_for_timeout(200)
+            page.keyboard.down("w")
+            page.keyboard.down("ArrowUp")
+            start = page.evaluate("pose()[1]")
+            page.wait_for_function("v => pose()[1] > v+.1", arg=start, timeout=5000)
+            page.keyboard.up("ArrowUp")
+            start = page.evaluate("pose()[1]")
+            page.wait_for_function("v => pose()[1] > v+.15", arg=start, timeout=5000)
+            page.keyboard.up("w")
+            page.wait_for_timeout(200)
+            still = page.evaluate("pose()")
+            page.wait_for_timeout(300)
+            assert page.evaluate("pose()") == still
             for key, axis, sign in [("s", 1, -1), ("a", 0, -1), ("d", 0, 1),
                                     ("ArrowDown", 1, -1), ("ArrowLeft", 2, -1), ("ArrowRight", 2, 1)]:
                 start = page.evaluate("pose()")[axis]

@@ -58,7 +58,8 @@ reviews:
       instructions: |
         Pandoc Lua filters. Lua patterns work on bytes: multi-byte characters (·, •, –, ≥) must be compared as whole
         strings. Quarto rebuilds tables that contain links, so attributes a filter adds can be dropped.
-        Each behaviour change needs a case in tests/lua/test_site.lua.
+        Each behaviour change needs a case in tests/lua/test_site.lua, or in tests/lua/test_charts.lua for the chart
+        filter (scripts/filters/charts.lua); both run in autoresearch.checks.sh and quick-checks.sh.
     - path: "scripts/build/**"
       instructions: |
         Generators and the post-render step that writes docs/. Output must be deterministic. A script must check its

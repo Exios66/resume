@@ -14,7 +14,7 @@
 //   --prs                main plus every open pull request, labelled with its number, title and base
 //   --host <address>     listen address (default 127.0.0.1); 0.0.0.0 lets a phone or tablet on this network open it
 //   --port <n>           dashboard port (default 4300); builds take the ports after it, one each
-//   --no-fetch           use local refs only (offline)
+//   --no-fetch           skip git fetch; numbered pull requests and --prs still ask gh
 //   --exact              serve bytes exactly as committed: no reload script, so the Refresh button is the only update
 //
 // Every build is a read-only snapshot of its commit's docs/ under .previews/<commit>/ (gitignored), so the
@@ -102,10 +102,20 @@ function snapshot(repo, sha) {
     execFileSync('bash', ['-c', 'set -o pipefail; git archive "$1" docs | tar -x -C "$2"', 'archive', sha, partial],
       { cwd: repo, stdio: ['ignore', 'ignore', 'pipe'] });
     if (!fs.existsSync(path.join(partial, 'docs'))) throw new Error(`${sha.slice(0, 8)}: git archive wrote no docs/`);
-    fs.rmSync(dir, { recursive: true, force: true });
-    fs.renameSync(partial, dir);
+    // Another preview of the same commit may have published first, and may be serving it: keep theirs.
+    try {
+      fs.renameSync(partial, dir);
+    } catch (error) {
+      if (!fs.existsSync(path.join(dir, 'docs'))) throw error;
+    } finally {
+      fs.rmSync(partial, { recursive: true, force: true });
+    }
   }
   return path.join(dir, 'docs');
+}
+
+function loopback(address = '') {
+  return /^(127\.\d+\.\d+\.\d+|::1|::ffff:127\.\d+\.\d+\.\d+)$/.test(address);
 }
 
 function commitInfo(repo, sha) {
@@ -305,9 +315,11 @@ async function startPreview({ repo, requests = ['.'], host = '127.0.0.1', port =
       try {
         const sha = resolve(repo, build, fetch);
         if (sha === build.sha) continue;
-        build.root = snapshot(repo, sha);
+        // Prepare everything first, so a failure leaves the served build, its label and its viewers as they were.
+        const root = snapshot(repo, sha), info = commitInfo(repo, sha);
+        build.root = root;
         build.sha = build.version = sha;
-        build.info = commitInfo(repo, sha);
+        build.info = info;
         build.notify();
         log(`${build.label} is now ${sha.slice(0, 8)}`);
       } catch (error) {
@@ -320,11 +332,17 @@ async function startPreview({ repo, requests = ['.'], host = '127.0.0.1', port =
 
   const board = http.createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    const url = new URL(req.url, 'http://x');
+    let url;
+    try { url = new URL(req.url, 'http://x'); } catch { res.writeHead(400); return res.end(); }
     if (req.method === 'POST' && url.pathname === '/refresh') {
       // A form on this dashboard posts here; refuse a page from another origin that tries to.
       const origin = req.headers.origin;
       if (origin && origin !== `http://${req.headers.host}`) { res.writeHead(403); return res.end(); }
+      // Phones on the network may watch the builds, but only the machine running the preview moves them.
+      if (!loopback(req.socket.remoteAddress)) {
+        res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+        return res.end('Refresh is available on the machine running the preview.');
+      }
       try { await refresh(); } catch { /* listed on the dashboard the redirect opens */ }
       res.writeHead(303, { Location: '/' });
       return res.end();
@@ -415,4 +433,4 @@ if (require.main === module) {
   main(process.argv.slice(2)).catch(error => { console.error(`preview: ${error.message}`); process.exit(1); });
 }
 
-module.exports = { startPreview, locate, ghPulls };
+module.exports = { startPreview, locate, ghPulls, loopback };

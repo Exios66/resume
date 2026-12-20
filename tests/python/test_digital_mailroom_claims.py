@@ -44,7 +44,7 @@ class DigitalMailroomPackageCountTests(unittest.TestCase):
                      "Five Python packages: the LangGraph routing pipeline"):
             self.assertIn(text, study)
         self.assertRegex(study, r"\b5 Python packages: routing pipeline|\b5\s+Python packages\b")
-        self.assertIn("5 Python packages for document-intelligence problems", visible_text(checks.DOCS / "resume.html"))
+        self.assertIn("5 Python packages address document-intelligence problems", visible_text(checks.DOCS / "resume.html"))
 
     def test_readme_and_both_project_cards_say_five_packages(self):
         readme = (checks.ROOT / "README.md").read_text(encoding="utf-8")
@@ -55,9 +55,13 @@ class DigitalMailroomPackageCountTests(unittest.TestCase):
             self.assertRegex(line, r"[Ff]ive Python packages")
         for name in ("index.html", "projects/index.html"):
             with self.subTest(page=name):
-                self.assertIn("Five Python packages and one LangGraph pipeline"
-                              if name == "index.html" else "five Python packages and one LangGraph pipeline",
-                              visible_text(checks.DOCS / name))
+                text = visible_text(checks.DOCS / name)
+                # The LangGraph pipeline is one of the five packages, not a sixth piece.
+                self.assertIn("Five Python packages, including a LangGraph pipeline" if name == "index.html"
+                              else "five Python packages to sort claims", text)
+                self.assertNotIn("and one LangGraph pipeline", text)
+        for line in lines:
+            self.assertNotIn("and one LangGraph pipeline", line)
 
 
 if __name__ == "__main__":

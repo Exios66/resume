@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Draw the still of The Eternal Return that the homepage shows without JavaScript and in print.
+// Draw the still of The Eternal Return that the logged-in terminal shows before its canvas starts and prints.
 // It uses the same integration as the live figure (assets/js/emergence.js), simplifies each path to
 // within a fraction of a drawing unit, and writes a light and a dark SVG to assets/emergence/. The
 // page picks one with <picture>: dark only on a dark screen, so print always gets the light one.

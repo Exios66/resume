@@ -190,16 +190,18 @@ scene.collection.objects.link(bpy.data.objects.new('Gallery', mesh))
 # vertices across materials, so one palette index per vertex is sufficient.
 mesh.calc_loop_triangles()
 assert len(mesh.vertices) < 65536
-with Path('assets/emergence/rotunda.bin').open('wb') as out:
-    out.write(struct.pack('<I', len(mesh.vertices)))
-    colors = [0] * len(mesh.vertices)
-    for face in mesh.polygons:
-        for vertex in face.vertices:
-            colors[vertex] = face.material_index
-    for v in mesh.vertices:
-        out.write(struct.pack('<4h', *(round(c*1000) for c in v.co), colors[v.index]))
-    for tri in mesh.loop_triangles:
-        out.write(struct.pack('<3H', *tri.vertices))
+# Pack the whole mesh before touching the file, so a value out of range leaves the last good mesh in place.
+colors = [0] * len(mesh.vertices)
+for face in mesh.polygons:
+    for vertex in face.vertices:
+        colors[vertex] = face.material_index
+packed = [struct.pack('<I', len(mesh.vertices))]
+packed += [struct.pack('<4h', *(round(c*1000) for c in v.co), colors[v.index]) for v in mesh.vertices]
+packed += [struct.pack('<3H', *tri.vertices) for tri in mesh.loop_triangles]
+target = Path('assets/emergence/rotunda.bin')
+partial = target.with_suffix('.bin.partial')
+partial.write_bytes(b''.join(packed))
+partial.replace(target)
 if '--mesh-only' in sys.argv:
     sys.exit(0)
 

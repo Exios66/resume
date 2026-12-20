@@ -254,12 +254,14 @@ test("whale sharks, mantas and turtles never swim through the swaying kelp", asy
 test("ambient events release their nodes: bubbles share one filter, however long the visit", async () => {
   const { createAmbience } = await import("../../assets/emergence/ambience.js");
   // A minimal Web Audio stand-in that counts the nodes the ambience creates.
-  const made = {};
+  const made = {}, oscillators = [];
   const param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {} });
   const node = kind => {
     made[kind] = (made[kind] || 0) + 1;
-    return { gain: param(), frequency: param(), Q: param(), playbackRate: param(), type: "", buffer: null, loop: false,
-      connect(to) { return to; }, start() {}, stop() {} };
+    const made_ = { gain: param(), frequency: param(), Q: param(), playbackRate: param(), type: "", buffer: null, loop: false,
+      connect(to) { return to; }, start(at = 0) { this.started = at; }, stop(at = 0) { this.stopped = at; } };
+    if (kind === "oscillator") oscillators.push(made_);
+    return made_;
   };
   const ctx = { sampleRate: 8000, currentTime: 0, destination: node("destination"),
     createGain: () => node("gain"), createBiquadFilter: () => node("filter"), createOscillator: () => node("oscillator"),
@@ -274,12 +276,67 @@ test("ambient events release their nodes: bubbles share one filter, however long
   try {
     const ambience = createAmbience(ctx);
     ambience.play("aquarium");
-    const tick = timers.at(-1), built = made.filter;
+    const tick = timers.at(-1), built = made.filter, bed = oscillators.length;
     for (let s = 0; s < 600; s += .25) { ctx.currentTime = s; tick(); }
     assert.equal(made.filter, built, "ten minutes of bubbles add no filters");
     assert.ok(made.oscillator > 200, "bubbles kept rising");
+    // The bed drones on; every bubble after it is scheduled to stop after it starts, so none piles up.
+    const bubbles = oscillators.slice(bed);
+    assert.ok(bubbles.length > 200);
+    for (const o of bubbles) assert.ok(o.stopped > o.started, `a bubble starting at ${o.started} stops at ${o.stopped}`);
   } finally {
     Object.assign(globalThis, saved);
+  }
+});
+
+test("Sound off suspends the context only after the latest stop's full 700 ms fade", async (t) => {
+  const { createAmbience } = await import("../../assets/emergence/ambience.js");
+  const param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {} });
+  const node = () => ({ gain: param(), frequency: param(), Q: param(), playbackRate: param(), type: "", buffer: null, loop: false,
+    connect(to) { return to; }, start() {}, stop() {} });
+  const suspended = [];
+  const ctx = { sampleRate: 8000, currentTime: 0, destination: node(),
+    createGain: node, createBiquadFilter: node, createOscillator: node, createBufferSource: node, createConvolver: node,
+    createBuffer: (c, n) => ({ getChannelData: () => new Float32Array(n), copyToChannel() {} }),
+    resume() {}, suspend() { suspended.push(clock); } };
+  const saved = globalThis.document;
+  globalThis.document = { hidden: false, addEventListener() {} };
+  t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
+  let clock = 0;
+  const wait = ms => { clock += ms; t.mock.timers.tick(ms); };
+  try {
+    const ambience = createAmbience(ctx);
+    ambience.play("aquarium");
+    ambience.stop();
+    wait(699);
+    assert.deepEqual(suspended, [], "a single stop waits for its fade");
+    wait(1);
+    assert.deepEqual(suspended, [700]);
+    // Stop, restart and stop again: the first stop's timer must neither suspend the replay nor cut the second fade short.
+    suspended.length = 0; clock = 0;
+    ambience.play("aquarium");
+    ambience.stop();
+    wait(300);
+    ambience.play("garden");
+    wait(100);
+    ambience.stop();
+    wait(699);
+    assert.deepEqual(suspended, [], "the earlier stop's timer was cleared");
+    wait(1);
+    assert.deepEqual(suspended, [1100]);
+    // Two stops in a row: the second fade gets its full 700 ms too.
+    suspended.length = 0; clock = 0;
+    ambience.play("aquarium");
+    ambience.stop();
+    wait(300);
+    ambience.stop();
+    wait(699);
+    assert.deepEqual(suspended, [], "the first of two stops does not cut the second fade short");
+    wait(1);
+    assert.deepEqual(suspended, [1000]);
+  } finally {
+    t.mock.timers.reset();
+    globalThis.document = saved;
   }
 });
 
@@ -329,10 +386,13 @@ test("the garden crossings join all three paths without letting visitors enter t
     for (const y of [-1.5,4.5]) assert.ok(!gardenPath(x,y));
   for (const [x,y] of [[0,8.3],[0,-6],[7.1,1.5],[-7.1,1.5]]) assert.ok(!gardenPath(x,y));
   // The walk's chart draws the paths from these bounds, so it shows exactly where a visitor can stand.
-  const { gardenBounds } = await import("../../assets/emergence/rooms.js");
-  const { half, centre, outer } = gardenBounds;
-  const charted = (x,y) => Math.abs(x)<centre || (Math.abs(x)>outer && Math.abs(x)<half) || gardenCrossings.some(v=>Math.abs(y-v)<gardenBounds.crossing);
-  for (const x of [1.5,4.9,5.5,-1.5,-4.9,-5.5]) assert.equal(charted(x,0), gardenPath(x,0), `x=${x}`);
+  const { gardenChart } = await import("../../assets/emergence/rooms.js");
+  const rects = gardenChart();
+  const charted = (x,y) => rects.some(([u,v,w,h]) => Math.abs(x-u)<w/2 && Math.abs(y-v)<h/2);
+  // Sample the whole garden and beyond on a grid offset from every edge, including the north crossing at y=8.3.
+  for (let x=-7.53; x<7.6; x+=.05) for (let y=-6.53; y<9; y+=.05)
+    assert.equal(charted(x,y), gardenPath(x,y), `x=${x.toFixed(2)} y=${y.toFixed(2)}`);
+  assert.ok(!charted(3,8.3) && !gardenPath(3,8.3));
   assert.ok(!gardenPath(4.9,0) && gardenPath(1.5,0) && gardenPath(5.5,0));
   const mesh=interior(7);
   assert.equal(mesh.length%12,0);

@@ -222,7 +222,7 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>A test suite.</strong> CI runs ruff and the core pytest suite on every pull request. Re-run on <code translate="no">main</code> on 26 November 2026, 384 tests passed and 55 skipped; the skipped ones need torch, ONNX or Modal, which the core suite does not install.</li>
 </ul>
 <h2 id="how-the-confidence-cutoff-was-chosen">How the confidence cutoff was chosen</h2>
-<p>The fast path takes a document only when the model’s confidence clears a cutoff. Each training run’s own sweep picks the lowest cutoff whose accepted windows stay inside a 2% error budget, with at least 30 windows; the M9b and M9c sweeps also require a band calibration error under 0.05. The model changed between runs, so the cutoff did too, and this page and the technical report name three of them:</p>
+<p>The fast path takes a document only when the model’s confidence clears a cutoff. Each training run’s own sweep picks the lowest cutoff whose accepted windows stay inside a 2% error budget, with at least 30 windows. The M9b and M9c sweeps also require a band calibration error under 0.05. The model changed between runs, so the cutoff did too, and this page and the technical report name three of them:</p>
 <table class="caption-top stack" role="table">
 <thead>
 <tr class="header" role="row">

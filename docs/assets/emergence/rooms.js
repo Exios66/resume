@@ -24,6 +24,17 @@ export function gardenPath(x,y) {
   return Math.abs(x)<half && y>south && y<north &&
     (Math.abs(x)<centre || Math.abs(x)>outer || gardenCrossings.some(v=>Math.abs(y-v)<crossing));
 }
+// The walk's chart draws these rectangles (centre x, centre y, width, depth): the same area gardenPath allows,
+// with each crossing cut at the north and south edges.
+export function gardenChart() {
+  const { half, centre, outer, south, north, crossing } = gardenBounds, mid = (south+north)/2, length = north-south;
+  const rects = [[0,mid,centre*2,length], ...[-1,1].map(side => [side*(outer+half)/2,mid,half-outer,length])];
+  for (const v of gardenCrossings) {
+    const low = Math.max(south,v-crossing), high = Math.min(north,v+crossing);
+    rects.push([0,(low+high)/2,half*2,high-low]);
+  }
+  return rects;
+}
 
 export function interior(id, portrait, kelp = []) {
   let seed = 59;

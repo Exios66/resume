@@ -2,7 +2,8 @@
 // This measures animation-frame cadence on the host GPU, not phone hardware.
 const { chromium } = require(process.cwd() + "/node_modules/playwright");
 const assert = require("node:assert/strict");
-const { BASE = "http://127.0.0.1:8729/", SHOTS } = process.env;
+// STILL=1 holds no key, as a control: the same measurement must then report no turn.
+const { BASE = "http://127.0.0.1:8729/", SHOTS, STILL } = process.env;
 
 async function measure(page, name, mobile) {
   const session = await page.context().newCDPSession(page);
@@ -10,7 +11,8 @@ async function measure(page, name, mobile) {
   const box = await turn.boundingBox();
   const point = { x: box.x + box.width/2, y: box.y + box.height/2 };
   const touch = (type, touchPoints) => session.send("Input.dispatchTouchEvent", {type, touchPoints});
-  if (mobile) await touch("touchStart", [point]);
+  if (STILL) {}
+  else if (mobile) await touch("touchStart", [point]);
   else await page.keyboard.down("ArrowRight");
   const result = await page.evaluate(async () => {
     const c = document.querySelector(".walk-view");
@@ -38,12 +40,14 @@ async function measure(page, name, mobile) {
     return { fps: +(1000*intervals.length/(t-start)).toFixed(1),
       p95ms: +intervals[Math.ceil(intervals.length*.95)-1].toFixed(1),
       over40ms: intervals.filter(x=>x>40).length, sizes:[...sizes],
-      turned: swept>.01 };
+      turned: swept>.01, sweptTurns: +(swept/(2*Math.PI)).toFixed(2) };
   });
-  if (mobile) await touch("touchEnd", []);
+  if (STILL) {}
+  else if (mobile) await touch("touchEnd", []);
   else await page.keyboard.up("ArrowRight");
   await session.detach();
-  assert.ok(result.turned, "the camera must turn during measurement");
+  if (STILL) assert.ok(!result.turned, "a still camera must not count as turning");
+  else assert.ok(result.turned, "the camera must turn during measurement");
   console.log(page.viewportSize().width, name, JSON.stringify(result));
 }
 
@@ -57,7 +61,8 @@ async function measure(page, name, mobile) {
           deviceScaleFactor:mobile?3:1,hasTouch:mobile,isMobile:mobile,reducedMotion:"reduce"});
         const errors = [];
         page.on("pageerror", error => errors.push(error.message));
-        const activate = async selector => mobile ? page.tap(selector) : page.click(selector);
+        // The controls fade after five seconds without input; a pointer move brings them back, as a visitor's would.
+        const activate = async selector => mobile ? page.tap(selector) : (await page.mouse.move(2,400+Math.random()), page.click(selector));
         await page.goto(new URL("emergence.html",BASE).href);
         for (const selector of [".login",".museum-entry",".walk"]) await activate(selector);
         for (const [room,id] of [["hall",-1],["aquarium",6],["garden",7]]) {

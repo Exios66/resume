@@ -41,7 +41,7 @@ I'm interested in AI systems that know when they are unsure: calibrated classifi
 
 Each project has a case study on the [portfolio](https://exios66.github.io/resume/).
 
-1. **[Digital Mailroom](https://exios66.github.io/resume/projects/digital-mailroom.html)** — my capstone with American Family Insurance: five Python packages and one LangGraph pipeline for document routing, prompt experiments, scoring, and deployment.
+1. **[Digital Mailroom](https://exios66.github.io/resume/projects/digital-mailroom.html)** — my capstone with American Family Insurance: five Python packages, including a LangGraph pipeline, for document routing, prompt experiments, scoring, and deployment.
 2. **[Mailroom ML](https://exios66.github.io/resume/projects/mailroom-ml.html)** — a calibrated ModernBERT classifier that handles routine documents and knows when to hand off to an LLM.
 3. **[Neuron Atlas](https://exios66.github.io/resume/projects/neuron-atlas.html)** — explore and steer all 8,192 neurons of TinyStories-8M in the browser, with random-direction controls and replayable findings.
 4. **[Telematics Risk Model](https://exios66.github.io/resume/projects/telematics-risk.html)** — how far driving data should move a driver's price: a boosted model lifts Gini from 0.28 to 0.74, and driving data alone gives 60% of that gain inside a fileable model (synthetic data).
@@ -51,7 +51,7 @@ Each project has a case study on the [portfolio](https://exios66.github.io/resum
 | Project | What it is | Stage |
 | --- | --- | --- |
 | **[Neuron Atlas](https://exios66.github.io/resume/projects/neuron-atlas.html)** | A live TinyStories neuron explorer with matched random-direction controls and replayable steering findings, plus recorded Qwen studies | Interactive study |
-| **[Digital Mailroom](https://exios66.github.io/resume/projects/digital-mailroom.html)** | Five Python packages and one LangGraph pipeline for document routing, prompt experiments, scoring, and deployment | Capstone |
+| **[Digital Mailroom](https://exios66.github.io/resume/projects/digital-mailroom.html)** | Five Python packages, including a LangGraph pipeline, for document routing, prompt experiments, scoring, and deployment | Capstone |
 | **[Mailroom ML](https://exios66.github.io/resume/projects/mailroom-ml.html)** | A calibrated ModernBERT classifier that handles routine documents and knows when to hand off to an LLM | — |
 | **[Mailroom Reloaded](https://exios66.github.io/resume/projects/mailroom-reloaded.html)** | The mailroom rebuilt as one deployable service, with an audit log of every decision | — |
 | **[RVL-CDIP Classifier](https://exios66.github.io/resume/projects/rvl-cdip-classifier.html)** | Zero-shot document classification with vision LLMs: 82.6% on a 1,120-page check slice not used for tuning (overlap with the tuning pages unchecked) against 99.4% on the 160 tuning pages, about $0.0004 a page | — |

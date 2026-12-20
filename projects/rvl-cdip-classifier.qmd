@@ -180,7 +180,7 @@ The repository ships the tools I used to look at the data and watch the runs. Th
 ## What I learned
 
 - **Tuning accuracy is not accuracy.** Fixing named misses one by one pushed the tuning slice to 99.4% while larger slices stayed in the low 80s. Later versions made this worse in places: a longer v16 prompt dropped to 96.2% on the tuning slice and scored 83.8% and 79.4% on two fresh slices.
-- **Simulation needs a measurement behind it.** The Monte Carlo model suggested sending the least-confident pages to a stronger model. When I ran that on the 159 completed tuning-slice pages, accuracy went down slightly for both prompts I tried (v18.1 from 96.2% to 94.3%, v19 from 97.5% to 96.9%) at 7.5 to 7.8 times the cost.
+- **Simulation needs a measurement behind it.** The Monte Carlo model suggested sending the least-confident pages to a stronger model. I ran that on the 159 completed tuning-slice pages. Accuracy went down slightly for both prompts I tried (v18.1 from 96.2% to 94.3%, v19 from 97.5% to 96.9%), at 7.5 to 7.8 times the cost.
 - **More resolution did not help.** Full-size 2550×3300 images doubled prompt tokens and did not improve accuracy in an early comparison.
 
 ## Stack

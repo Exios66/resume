@@ -18,7 +18,8 @@ A mathematical artwork: three dynamical systems integrated live and drawn on a c
 - Scroll draws the run from 25% to 100%; a time slider, follow toggle and study picker take over by
   hand. Starts only when the figure nears the viewport.
 - Reduced motion or forced colours: manual time with the whole run drawn.
-- No JavaScript and print: a still SVG in light and dark from
+- No JavaScript: the terminal asks the visitor to enable it (`emergence.qmd`). Print and the moment before
+  the canvas starts: a still SVG in light and dark from
   `scripts/build/make-emergence-still.cjs` (`--check` mode), lazy-loaded to stay in the Home budget.
 - `partials/emergence/_studies.qmd` holds the markup; equations are static MathML at 1.25rem.
 
@@ -50,11 +51,13 @@ inline it held the main thread for 240–300 ms as the hall opened. Firefox's ha
 bit-stable between loads, so compare it by eye, not by hash. Login warms that panorama (`warmMuseum()`,
 skipped under Save-Data) but never the walk assets. Opening the museum pushes one history entry so
 Back closes it; a lost WebGL context drops the walk, and the next room builds a fresh one.
+The garden chart draws `gardenChart()` from `rooms.js`, the same area `gardenPath()` allows (crossings cut at the
+north and south edges); a Node test samples the two against each other on a grid.
 More in [Pitfalls](../pitfalls.md).
 
 ## Release review
 
 Open Home → Explore → Open the Owlcot terminal → Log in → Museum. No password is required.
-The terminal is at `emergence.html`. The garden and aquarium require WebGL.
+The terminal is at `emergence.html`. The garden and aquarium require WebGL 2; the guided museum does not.
 The [development plan](../../specs/emergence/museum.md) tracks staging review, physical-device checks,
 [owner approval](../owner.md), [evidence](../evidence.md), Pages deployment and recovery. The consolidated release is #206.

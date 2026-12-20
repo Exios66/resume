@@ -89,7 +89,7 @@ I trained one ModernBERT encoder with a document-type head and one subclass head
 
 ## How the confidence cutoff was chosen
 
-The fast path takes a document only when the model's confidence clears a cutoff. Each training run's own sweep picks the lowest cutoff whose accepted windows stay inside a 2% error budget, with at least 30 windows; the M9b and M9c sweeps also require a band calibration error under 0.05. The model changed between runs, so the cutoff did too, and this page and the technical report name three of them:
+The fast path takes a document only when the model's confidence clears a cutoff. Each training run's own sweep picks the lowest cutoff whose accepted windows stay inside a 2% error budget, with at least 30 windows. The M9b and M9c sweeps also require a band calibration error under 0.05. The model changed between runs, so the cutoff did too, and this page and the technical report name three of them:
 
 | Run | Cutoff its sweep picked | Windows accepted (of 541) | Accuracy of accepted windows | Where it appears |
 | --- | ---: | ---: | ---: | --- |

@@ -122,8 +122,11 @@ def test_doctor_requires_a_node_that_detects_module_syntax(tmp_path, version, ok
     root = hc_checkout(tmp_path)
     node = tmp_path / 'bin/node'
     node.parent.mkdir(parents=True)
-    pin = f"Object.defineProperty(process.versions,'node',{{value:'{version}'}})"
-    node.write_text(f'#!{shutil.which("bash")}\nexec "{shutil.which("node")}" -r /dev/stdin "$@" <<\'EOF\'\n{pin}\nEOF\n')
+    # The pin is a regular file: on Linux, preloading /dev/stdin from a heredoc pipe can fail before
+    # the check runs.
+    pin = tmp_path / 'pin.cjs'
+    pin.write_text(f"Object.defineProperty(process.versions,'node',{{value:'{version}'}})\n")
+    node.write_text(f'#!{shutil.which("bash")}\nexec "{shutil.which("node")}" -r "{pin}" "$@"\n')
     node.chmod(0o755)
     env = {**os.environ, 'PATH': f'{node.parent}:{os.environ["PATH"]}'}
     result = subprocess.run(['bash', str(root / 'scripts/hillclimb/hc.sh'), 'doctor'], cwd=root,

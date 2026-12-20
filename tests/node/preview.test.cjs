@@ -5,7 +5,8 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
-const { startPreview, ghPulls } = require("../../scripts/hillclimb/preview.cjs");
+const { startPreview, ghPulls, loopback } = require("../../scripts/hillclimb/preview.cjs");
+const net = require("node:net");
 
 function repository(t) {
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), "preview-"));
@@ -218,6 +219,23 @@ test("symlinks cannot reach outside docs/, and folders redirect to their trailin
     assert.equal(bare.headers.get("location"), "/resume/projects/?view=1");
     assert.match((await get(base + "projects/")).body, /<h1>projects<\/h1>/);
   }
+});
+
+test("only the machine running the preview can refresh it, and a malformed request is refused, not fatal", async (t) => {
+  for (const address of ["127.0.0.1", "127.8.0.1", "::1", "::ffff:127.0.0.1"]) assert.ok(loopback(address), address);
+  for (const address of ["192.168.1.20", "10.0.0.5", "::ffff:192.168.1.20", "fe80::1", "", undefined]) assert.ok(!loopback(address), String(address));
+  const { repo } = repository(t);
+  const preview = await startPreview({ repo, requests: ["main"], port: 0, fetch: false });
+  t.after(() => preview.close());
+  const reply = await new Promise((resolve, reject) => {
+    const socket = net.connect(preview.port, "127.0.0.1", () => socket.write("GET // HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"));
+    let text = "";
+    socket.on("data", (d) => { text += d; });
+    socket.on("end", () => resolve(text));
+    socket.on("error", reject);
+  });
+  assert.match(reply, /^HTTP\/1\.1 (400|404)/);
+  assert.equal((await get(`http://127.0.0.1:${preview.port}/`)).status, 200);
 });
 
 test("a linked 404 page cannot serve a file from outside docs/", async (t) => {

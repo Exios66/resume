@@ -1,6 +1,6 @@
 import { portraitCard } from "./field-guide.js";
 import { compile, sunlight, waterLight, frames, shadowPass, reefPass } from "./render-passes.js";
-import { interior, gardenPath, gardenCrossings, gardenBounds, spaces } from "./rooms.js";
+import { interior, gardenPath, gardenChart, spaces } from "./rooms.js";
 import { shoal, species, counts, casters } from "./reef.js";
 
 const vertex = `#version 300 es
@@ -235,8 +235,18 @@ async function renderer(canvas, tiles, portrait, signal) {
   const [eye, scale, bay] = ["eye","scale","bay"].map(name => gl.getUniformLocation(program,name));
   const atlas = new Image();
   atlas.src = new URL("murals.webp",import.meta.url);
-  await atlas.decode();
-  signal.throwIfAborted();
+  // Closing the museum while the murals load drops the request and this half-built context at once,
+  // so a reopened museum never waits behind an abandoned start.
+  await new Promise((resolve, reject) => {
+    const stop = () => {
+      atlas.removeAttribute("src");
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      reject(signal.reason);
+    };
+    if (signal.aborted) return stop();
+    signal.addEventListener("abort", stop, { once: true });
+    atlas.decode().then(resolve, reject).finally(() => signal.removeEventListener("abort", stop));
+  });
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
@@ -410,10 +420,7 @@ function compass(dialog,bays,poses) {
     if(garden) {
       rect(0,1,16,16,jade);
       // Paths drawn from the same bounds the walk collides with.
-      const {half,centre,outer,south,north,crossing}=gardenBounds, mid=(south+north)/2, length=north-south;
-      rect(0,mid,centre*2,length,path);
-      for(const side of [-1,1]) rect(side*(outer+half)/2,mid,half-outer,length,path);
-      for(const v of gardenCrossings) rect(0,v,half*2,crossing*2,path);
+      for(const [u,v,w,h] of gardenChart()) rect(u,v,w,h,path);
       for(const u of [-3.4,3.4]) for(const v of [-1.5,4.5]) {
         disc(u,v,27,"#154458");
         const palm=u>0 && v>0;

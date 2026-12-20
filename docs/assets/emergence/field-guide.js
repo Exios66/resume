@@ -9,8 +9,9 @@ export function portraitCard(dialog) {
   const ctx=canvas.getContext("2d");
   let previous;
   return (kind,beat) => {
-    canvas.hidden=kind<0;
-    if (kind<0) return;
+    // Without a 2D context the card stays hidden; the species name and the tank carry on.
+    canvas.hidden=kind<0 || !ctx;
+    if (kind<0 || !ctx) return;
     const frame=Math.round(beat*4), key=kind+"/"+frame;
     if(previous===key) return;
     previous=key;
