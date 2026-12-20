@@ -16,6 +16,18 @@ def visible_text(path):
 
 
 class DigitalMailroomPackageCountTests(unittest.TestCase):
+    def test_mailroom_overviews_name_the_dataset_and_explain_review(self):
+        for name in ("index.html", "projects/index.html", "research.html"):
+            with self.subTest(name=name):
+                html = (checks.DOCS / name).read_text(encoding="utf-8")
+                section = html.split('id="digital-mailroom"', 1)[1].split("</section>", 1)[0]
+                card = " ".join(re.sub(r"<[^>]+>", " ", section).split())
+                self.assertIn("Mailroom Dataset", card)
+                self.assertIn("review", card)
+        research = visible_text(checks.DOCS / "research.html")
+        self.assertIn("1,000 labeled documents from the Mailroom Dataset", research)
+        self.assertIn("3,302 public and synthetic documents", research)
+
     def test_no_page_claims_an_old_python_package_count(self):
         stale = re.compile(r"\b(?:ten|10|seven|7)\s+(?:python\s+)?packages\b", re.I)
         for page in checks.DOCS.rglob("*.html"):

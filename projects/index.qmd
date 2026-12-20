@@ -69,7 +69,9 @@ My capstone started with 3,302 public documents. I used them to study when a sma
 ### [Digital Mailroom](digital-mailroom.qmd)
 [Document routing · capstone with American Family Insurance]{.kicker}
 
-For my capstone, I built five Python packages and one LangGraph pipeline to sort legal documents. I tested different prompts by comparing each answer with a known label.
+I built five Python packages and one LangGraph pipeline to sort claims, contracts, merger agreements, corporate records and correspondence. The pipeline routes each document to the right extraction step or sends it to a person for review.
+
+I tested four sorters on the same 1,000 labeled documents from my Mailroom Dataset to see how much each cost and how often a mistake slipped through.
 
 [Version 0.10.0]{.tag .status} [LangGraph]{.tag} [Docker]{.tag} [Dataset design]{.tag}
 :::
