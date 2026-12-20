@@ -36,8 +36,10 @@ None for the museum. Expansion (new exhibits, environments and plaques) starts o
 verified live, as its own follow-up branch and PR. Merge order and method: [Workflow](workflow.md).
 
 The project-card accuracy pass (`fix/project-card-claims`) is stacked on #206's branch and lands after it.
-Every card on Home, Projects and Research states what its case study measured. `tests/python/test_card_claims.py`
-checks each figure against the case study and rejects the old vague wording. When writing a card,
+Once it lands, the cards on Home, Projects and Research will state what their case studies measured.
+`tests/python/test_card_claims.py` checks the figures listed in its `FIGURES` map, each with its surrounding
+words, against the Projects card and the case study, requires each Home and Research card to state at least
+one of them, and rejects the old vague wording. It does not check figures outside that map. When writing a card,
 take numbers and model names from the case study, and say when a result is an upper bound, untested or unpublished.
 
 ## Next steps
