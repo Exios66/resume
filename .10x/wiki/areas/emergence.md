@@ -43,6 +43,11 @@ of showing the section. Code: `assets/emergence/scope.js` and `scope.css`.
 
 Zero-size canvas `drawImage` errors (guard in `draw()`); the picker stays hidden until the figure
 starts, so terminal commands sync the study text through `data-study`; MathML accents need 1.25rem.
+The dawn beat redraws every frame, so `scope.js` paints the stars and pines once per size and palette
+(`night` layers) and draws only the rising star; `test_dawn_beat_reuses_the_painted_night` guards it.
+The museum's 4608×2304 panorama is read back and remapped in a worker (`panorama()` in `rotunda.js`);
+inline it held the main thread for 240–300 ms as the hall opened. Firefox's hall canvas is not
+bit-stable between loads, so compare it by eye, not by hash.
 More in [Pitfalls](../pitfalls.md).
 
 ## Release review

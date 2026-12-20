@@ -45,6 +45,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   window.addEventListener("resize", () => { if (sky.src) loadSky(); });
   let phase = 0, paused = false, visible = true, dawnRise = 1;
   const motion = get(".motion");
+  const night = { key: "", sky: document.createElement("canvas"), trees: document.createElement("canvas") };
   function draw(progress = 1, moving = false) {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
@@ -61,14 +62,56 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     let seed = 743;
     const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
     const dawn = root.dataset.tui === "morningstar";
-    ctx.fillStyle = dawn ? "#ece4ff" : "#d2f9ff";
-    for (let n = 0; field.hidden && n < w * h / 420; n++) {
-      const r = .35 + random() ** 5 * 1.6;
-      ctx.globalAlpha = random() * .54;
-      ctx.fillRect(random() * w, random() * h, r, r);
-    }
     if (field.hidden) {
       const small = matchMedia("(max-width: 800px)").matches;
+      const key = [canvas.width, canvas.height, ratio, dawn, small].join("/");
+      if (night.key !== key) {
+        night.key = key;
+        for (const layer of [night.sky, night.trees]) {
+          layer.width = canvas.width;
+          layer.height = canvas.height;
+        }
+        const sky = night.sky.getContext("2d"), trees = night.trees.getContext("2d");
+        sky.setTransform(ratio, 0, 0, ratio, 0, 0);
+        trees.setTransform(ratio, 0, 0, ratio, 0, 0);
+        sky.fillStyle = dawn ? "#ece4ff" : "#d2f9ff";
+        for (let n = 0; n < w * h / 420; n++) {
+          const r = .35 + random() ** 5 * 1.6;
+          sky.globalAlpha = random() * .54;
+          sky.fillRect(random() * w, random() * h, r, r);
+        }
+        for (let layer = 0; layer < 4; layer++) {
+          trees.fillStyle = (dawn ? ["#2c2152", "#221943", "#181032", "#0b0719"] : ["#1a2b22", "#14221a", "#0e1712", "#070b09"])[layer];
+          for (let j = 0; j < w + 70; j += 5 + random() * 11) {
+            const rise = small ? .19 : .13 + .5 * Math.max(0, (j / w - .3) / .7);
+            const height = h * rise * (1 - layer * .19) * (.58 + random() * .42);
+            trees.beginPath();
+            trees.rect(j - 1, h - height, 2, height);
+            for (let k = 1; k <= 22; k++) {
+              const v = k / 22;
+              const breadth = height * (.01 + .135 * v) * (.55 + random() * .45);
+              const tip = h - height * (1 - v);
+              trees.moveTo(j, tip - height * .12);
+              trees.lineTo(j - breadth, tip);
+              trees.lineTo(j, tip - height * .035);
+              trees.lineTo(j + breadth, tip);
+            }
+            trees.fill();
+          }
+        }
+        trees.shadowBlur = 7;
+        for (let n = 0; n < Math.round(w / 70); n++) {
+          trees.fillStyle = trees.shadowColor = dawn ? (n % 2 ? "#fde68a" : "#f9a8d4") : "#ffb86c";
+          trees.globalAlpha = .35 + random() * .55;
+          trees.beginPath();
+          trees.arc(random() * w, h * (.62 + random() * .34), .9 + random() * .8, 0, 2 * Math.PI);
+          trees.fill();
+        }
+        trees.shadowBlur = 0;
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(night.sky, 0, 0);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       const mx = w * (small ? .83 : .74);
       const card = get(dawn ? ".star-card" : ".owl-card");
       const my = small ? card.offsetTop + (dawn ? 30 : card.offsetHeight / 2) : h * .31;
@@ -117,35 +160,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       ctx.fill();
       }
       ctx.shadowBlur = 0;
-      for (let layer = 0; layer < 4; layer++) {
-        ctx.fillStyle = (dawn ? ["#2c2152", "#221943", "#181032", "#0b0719"] : ["#1a2b22", "#14221a", "#0e1712", "#070b09"])[layer];
-        for (let j = 0; j < w + 70; j += 5 + random() * 11) {
-          const rise = small ? .19 : .13 + .5 * Math.max(0, (j / w - .3) / .7);
-          const height = h * rise * (1 - layer * .19) * (.58 + random() * .42);
-          ctx.beginPath();
-          ctx.rect(j - 1, h - height, 2, height);
-          for (let k = 1; k <= 22; k++) {
-            const v = k / 22;
-            const breadth = height * (.01 + .135 * v) * (.55 + random() * .45);
-            const tip = h - height * (1 - v);
-            ctx.moveTo(j, tip - height * .12);
-            ctx.lineTo(j - breadth, tip);
-            ctx.lineTo(j, tip - height * .035);
-            ctx.lineTo(j + breadth, tip);
-          }
-          ctx.fill();
-        }
-      }
-      ctx.shadowBlur = 7;
-      for (let n = 0; n < Math.round(w / 70); n++) {
-        ctx.fillStyle = ctx.shadowColor = dawn ? (n % 2 ? "#fde68a" : "#f9a8d4") : "#ffb86c";
-        ctx.globalAlpha = .35 + random() * .55;
-        ctx.beginPath();
-        ctx.arc(random() * w, h * (.62 + random() * .34), .9 + random() * .8, 0, 2 * Math.PI);
-        ctx.fill();
-      }
-      ctx.shadowBlur = 0;
       ctx.globalAlpha = 1;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(night.trees, 0, 0);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
       return;
     }
     ctx.globalAlpha = 1;

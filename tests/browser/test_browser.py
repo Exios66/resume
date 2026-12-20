@@ -3392,6 +3392,43 @@ def test_living_rooms_keep_the_view_open(site, width):
         page.close()
 
 
+@pytest.mark.parametrize("worker", ["works", "fails"])
+def test_museum_paints_its_panorama_off_the_main_thread(site, worker):
+    """The hall's panorama is read back and remapped in a worker, and a worker that cannot start
+    (a policy blocking blob: scripts, say) falls back to the page instead of leaving the hall dark."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script("""(() => {
+      const Real = window.Worker, broken = %s;
+      window.__workers = 0;
+      window.Worker = function (url, options) {
+        window.__workers++;
+        if (!broken) return new Real(url, options);
+        const fake = new EventTarget();
+        fake.postMessage = () => setTimeout(() => fake.dispatchEvent(new ErrorEvent("error", { cancelable: true })));
+        fake.terminate = () => {};
+        return fake;
+      };
+    })()""" % ("true" if worker == "fails" else "false"))
+    try:
+        dialog = _open_museum(page, base)
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn", timeout=20000)
+        expect(dialog.locator(".aquarium")).to_be_enabled(timeout=30000)
+        assert page.evaluate("window.__workers") == 1
+        lit = page.evaluate("""() => {
+          const c = [...document.querySelectorAll('.rotunda canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+          const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, seen = new Set();
+          for (let i = 0; i < d.length; i += 4 * 97) seen.add(d[i] << 16 | d[i + 1] << 8 | d[i + 2]);
+          return seen.size;
+        }""")
+        assert lit > 200, lit
+        assert not errors, errors
+    finally:
+        page.close()
+
+
 def test_terminal_captions_stay_short(site):
     """The terminal's captions are short, plain and exact: tagline, motd, boot log, tips, replies,
     the unlock lines and the dawn motd, with no reply line running past 48 characters."""
@@ -3429,6 +3466,39 @@ def test_terminal_captions_stay_short(site):
     finally:
         page.close()
 
+
+
+def test_dawn_beat_reuses_the_painted_night(site):
+    """The dawn beat redraws the terminal sky every frame. The stars and pines never move, so they are
+    painted once and reused: during the beat no pine path is traced on the visible canvas. Retracing
+    them held the beat near 35 frames a second at 1280 px."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="no-preference")
+    try:
+        page.add_init_script("""
+          window.__traced = 0;
+          const lineTo = CanvasRenderingContext2D.prototype.lineTo;
+          CanvasRenderingContext2D.prototype.lineTo = function (...args) {
+            if (this.canvas.isConnected && this.canvas.closest('.scope-screen')) window.__traced++;
+            return lineTo.apply(this, args);
+          };
+        """)
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.wait_for_function("parseInt(document.querySelector('.dawn-sync .pct')?.textContent) >= 10")
+        before = page.evaluate("window.__traced")
+        page.wait_for_function("parseInt(document.querySelector('.dawn-sync .pct').textContent) >= 90")
+        assert page.evaluate("window.__traced") == before, "the beat retraced the pines on the visible canvas"
+        # The night is still drawn: violet pines fill the lower canvas at dawn.
+        violet = page.locator(".scope-screen > canvas").evaluate("""c => {
+          const d = c.getContext('2d').getImageData(0, Math.round(c.height*.75), c.width, Math.round(c.height*.25)).data;
+          let n = 0;
+          for (let i = 0; i < d.length; i += 4) if (d[i+3] > 200 && d[i+2] > d[i+1] && d[i] > d[i+1]) n++;
+          return n;
+        }""")
+        assert violet > 1000, violet
+    finally:
+        page.close()
 
 @pytest.mark.parametrize("turned_on", ["reduced-motion", "forced-colours"])
 def test_dawn_beat_settles_when_motion_preferences_change(site, turned_on):

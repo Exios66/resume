@@ -3,24 +3,88 @@ import { spaces } from "./rooms.js";
 const turn = Math.PI / 3;
 const radius = 5.4;
 
-async function panorama(name) {
-  const image = new Image();
-  image.src = new URL(name + ".webp", import.meta.url);
-  await image.decode();
-  const sheet = document.createElement("canvas");
-  sheet.width = image.width;
-  sheet.height = image.height;
-  const ink = sheet.getContext("2d");
-  ink.drawImage(image, 0, 0);
-  const pixels = ink.getImageData(0, 0, sheet.width, sheet.height);
-  // Compress the shadows into indigo and keep a small set of highlight steps.
+// Compress the shadows into indigo and keep a small set of highlight steps.
+function remap(data) {
   const lut = [31,29,29].map((gain,c) => Uint8Array.from({length:256},
     (_,n) => Math.min(255,[6,8,21][c]+8*Math.floor((n/255)**1.32*gain))));
-  for (let i=0; i<pixels.data.length; i+=4) {
-    for (let c=0;c<3;c++) pixels.data[i+c]=lut[c][pixels.data[i+c]];
+  for (let i=0; i<data.length; i+=4) {
+    for (let c=0;c<3;c++) data[i+c]=lut[c][data[i+c]];
   }
-  sheet.width=0;
-  return { width: pixels.width, height: pixels.height, pixels: new Uint32Array(pixels.data.buffer) };
+}
+
+// Reading back and remapping a 4608×2304 bake held the main thread for 200–300 ms, which froze the
+// museum as it opened. A worker does that work where the browser can; otherwise it runs here as before.
+function painter() {
+  onmessage = async ({ data: { id, url } }) => {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(response.status);
+      const bitmap = await createImageBitmap(await response.blob());
+      const sheet = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const ink = sheet.getContext("2d");
+      ink.drawImage(bitmap, 0, 0);
+      bitmap.close();
+      const pixels = ink.getImageData(0, 0, sheet.width, sheet.height);
+      remap(pixels.data);
+      postMessage({ id, width: pixels.width, height: pixels.height, buffer: pixels.data.buffer }, [pixels.data.buffer]);
+    } catch (error) {
+      postMessage({ id, error: String(error) });
+    }
+  };
+}
+let worker, jobs = 0, inline = !("Worker" in self && "OffscreenCanvas" in self && "createImageBitmap" in self);
+function offThread(url) {
+  if (inline) return Promise.reject(new Error("no worker"));
+  try {
+    worker ||= new Worker(URL.createObjectURL(new Blob([remap + "\n(" + painter + ")();"], { type: "text/javascript" })));
+  } catch (error) {
+    inline = true;
+    return Promise.reject(error);
+  }
+  const id = ++jobs, current = worker;
+  return new Promise((resolve, reject) => {
+    const done = () => {
+      current.removeEventListener("message", reply);
+      current.removeEventListener("error", fail);
+    };
+    const reply = ({ data }) => {
+      if (data.id !== id) return;
+      done();
+      if (data.error) reject(new Error(data.error));
+      else resolve({ width: data.width, height: data.height, pixels: new Uint32Array(data.buffer) });
+    };
+    // A worker that cannot start (a policy that blocks blob: scripts, say) never replies, so every
+    // panorama after it is painted here instead of waiting forever.
+    const fail = event => {
+      event.preventDefault();
+      done();
+      inline = true;
+      reject(new Error("worker failed"));
+    };
+    current.addEventListener("message", reply);
+    current.addEventListener("error", fail);
+    current.postMessage({ id, url });
+  });
+}
+
+async function panorama(name) {
+  const url = new URL(name + ".webp", import.meta.url).href;
+  try {
+    return await offThread(url);
+  } catch {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const sheet = document.createElement("canvas");
+    sheet.width = image.width;
+    sheet.height = image.height;
+    const ink = sheet.getContext("2d");
+    ink.drawImage(image, 0, 0);
+    const pixels = ink.getImageData(0, 0, sheet.width, sheet.height);
+    remap(pixels.data);
+    sheet.width=0;
+    return { width: pixels.width, height: pixels.height, pixels: new Uint32Array(pixels.data.buffer) };
+  }
 }
 
 // Project a rectilinear window into the equirectangular bake.
