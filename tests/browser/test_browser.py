@@ -3708,3 +3708,52 @@ def test_current_writing_link_survives_forced_colors(site):
         expect(current).to_have_css("text-decoration-style", "double")
     finally:
         page.close()
+
+
+@pytest.mark.parametrize("touch", [True, False])
+def test_walk_short_steps_and_independent_controls(site, touch):
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375 if touch else 1280, "height": 812},
+                            has_touch=touch, is_mobile=touch, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".walk").click()
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=20000)
+        page.evaluate("""() => {
+          const gl=document.querySelector('.walk-view').getContext('webgl2');
+          const program=gl.getParameter(gl.CURRENT_PROGRAM);
+          const eye=gl.getUniformLocation(program, 'eye');
+          window.pose=()=>Array.from(gl.getUniform(program,eye));
+        }""")
+        if touch:
+            for room in ("hall", "aquarium", "garden"):
+                if room != "hall":
+                    dialog.locator("." + room).tap()
+                    expect(dialog).to_have_attribute("data-space", "6" if room == "aquarium" else "7", timeout=20000)
+                    expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
+                    expect(dialog.locator('[data-walk="up"]')).to_have_css("pointer-events", "auto")
+                for action, axis, sign in [("up", 1, 1), ("down", 1, -1), ("left", 2, -1), ("right", 2, 1)]:
+                    button = dialog.locator(f'[data-walk="{action}"]')
+                    start = page.evaluate("pose()")[axis]
+                    button.tap()
+                    page.wait_for_function("([i,s,v]) => (pose()[i]-v)*s > .06", arg=[axis, sign, start], timeout=5000)
+                    page.wait_for_timeout(170)
+        else:
+            page.keyboard.down("w")
+            page.keyboard.down("ArrowUp")
+            page.wait_for_function("pose()[1] > .35")
+            page.keyboard.up("w")
+            start = page.evaluate("pose()[1]")
+            page.wait_for_function("v => pose()[1] > v+.15", arg=start, timeout=5000)
+            page.keyboard.up("ArrowUp")
+            for key, axis, sign in [("s", 1, -1), ("a", 0, -1), ("d", 0, 1),
+                                    ("ArrowDown", 1, -1), ("ArrowLeft", 2, -1), ("ArrowRight", 2, 1)]:
+                start = page.evaluate("pose()")[axis]
+                page.keyboard.press(key)
+                page.wait_for_function("([i,s,v]) => (pose()[i]-v)*s > .06", arg=[axis, sign, start], timeout=5000)
+                page.wait_for_timeout(170)
+        stopped = page.evaluate("pose()")
+        page.wait_for_timeout(300)
+        assert page.evaluate("pose()") == stopped
+    finally:
+        page.close()

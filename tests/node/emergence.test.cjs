@@ -353,3 +353,52 @@ test("a lobby wall hides the animals it stands in front of", async () => {
   assert.equal(throughGlass(entrance, 0, 3, -2), false);
   assert.equal(throughGlass(entrance, 0, -5, 1.8), false);
 });
+
+test("Auto holds a steady resolution, sheds sustained load and resets on rotation", async () => {
+  const {frameBudget} = await import("../../assets/emergence/walk.js");
+  for (const room of [6,7]) {
+    const budget=frameBudget();
+    const sample=dt=>budget.sample(room,375,812,2,true,true,dt);
+    for (let i=0;i<120;i++) assert.equal(sample(i===8 ? .08 : 1/60),1624);
+    for (let i=0;i<4;i++) sample(.075);
+    const reduced=sample(1/60);
+    assert.ok(reduced<1624);
+    assert.equal(budget.light,room===6);
+    for (let i=0;i<60;i++) assert.equal(sample(1/60),reduced);
+    assert.equal(budget.sample(room,812,375,2,true,true,0),1624);
+    assert.equal(budget.light,false);
+    assert.equal(budget.sample(room,812,375,2,false,true,.1),3840);
+  }
+});
+
+test("camera culling keeps every potentially visible triangle in the living rooms", async () => {
+  const {interior}=await import("../../assets/emergence/rooms.js");
+  const {roomChunks,visibleRanges}=await import("../../assets/emergence/walk.js");
+  for (const room of [6,7]) {
+    const mesh=interior(room), chunks=roomChunks(mesh);
+    let submitted=0;
+    for (let i=0;i<16;i++) {
+      const angle=i*Math.PI/8, s=Math.sin(angle), c=Math.cos(angle);
+      const x=i%2?5.5:0, y=room===7 && i%3===0?1.5:-4.4, scale=i%2?.72:1.24;
+      const seen=new Uint8Array(mesh.length/12);
+      visibleRanges(chunks,x,y,angle,scale,(start,n)=>{
+        assert.equal(start%3,0);
+        assert.equal(n%3,0);
+        seen.fill(1,start/3,(start+n)/3);
+        submitted+=n;
+      });
+      for(let j=0;j<mesh.length;j+=12) {
+        if(seen[j/12]) continue;
+        let left=true,right=true;
+        for(let k=j;k<j+12;k+=4) {
+          const u=mesh[k]/1000-x,v=mesh[k+1]/1000-y;
+          const depth=u*s+v*c, side=scale*(u*c-v*s);
+          left &&= side < -depth;
+          right &&= side > depth;
+        }
+        assert.ok(left || right);
+      }
+    }
+    assert.ok(submitted < 16*mesh.length/4);
+  }
+});

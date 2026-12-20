@@ -269,71 +269,24 @@ async function renderer(canvas, tiles, portrait, signal) {
   const swim=shoal(gl,program);
   let picked=-1;
   const wing = gl.createBuffer();
-  let loaded = -1, count = 0;
+  let loaded = -1, count = 0, chunks;
   const quality = document.querySelector(".rotunda .quality");
-  let pixels=420, timing=0, samples=0, lastRoom, ceiling=1920, watch=3840, recent=[], light=false;
+  const budget = frameBudget();
   const maxSide = Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
   const draw = (x,y,angle,room,time,moving,elapsed,swimming) => {
     const cw=canvas.clientWidth, ch=canvas.clientHeight;
     if (!cw || !ch) return;
-    // Adapt only while moving. A stationary camera can use the screen's full
-    // pixel density. A fixed UHD choice never drops resolution during a turn.
     const auto=quality.value==="auto";
-    if (lastRoom!==room) {
-      lastRoom=room;
-      pixels=420;
-      ceiling=1920;
-      watch=3840;
-      light=false;
-      recent.length=0;
-      timing=samples=0;
-    }
-    // While watching the aquarium play from a still camera, start at full
-    // density and step down only if this device cannot keep the frame rate.
-    // A slower setting becomes the ceiling, so the view does not pulse.
-    // The median ignores a single hitch such as garbage collection.
-    if (auto && !moving && swimming && elapsed>0) {
-      recent.push(elapsed);
-      // Four frames that all miss 20 FPS are evidence enough; otherwise wait for 12.
-      if (recent.length===12 || (recent.length===4 && Math.min(...recent)>.05)) {
-        recent.sort((p,q)=>p-q);
-        const median=recent[recent.length>>1];
-        if (median>.021) {
-          // Step down in proportion to the shortfall. A device that is still
-          // slow at the lowest resolution, or far below the frame rate at any,
-          // also draws a lighter kelp bed: its cost is in vertices, not pixels.
-          const long=Math.max(canvas.width,canvas.height);
-          if (long<=352 || median>.05) light=true;
-          watch=Math.max(352,Math.round(long*Math.max(.5,Math.min(.84,Math.sqrt(.021/median)))));
-        }
-        recent.length=0;
-      }
-    } else if (auto && moving && elapsed>0) {
-      timing+=elapsed;
-      if (++samples===12) {
-        const average=timing/samples;
-        if (average>.021) {
-          if (room===6 && pixels<=352) light=true;
-          pixels=Math.max(352,Math.round(pixels*.84));
-          ceiling=pixels;
-        }
-        if (average<.0176) pixels=Math.min(ceiling,Math.round(pixels*1.16));
-        timing=samples=0;
-      }
-    } else {
-      timing=samples=0;
-      recent.length=0;
-    }
-    const cap=auto ? (moving ? pixels : swimming ? watch : 3840) : 3840;
-    const density=auto ? Math.min(2,devicePixelRatio) : 3840/Math.max(cw,ch);
+    const continuous = moving || swimming;
+    const densityLimit = Math.min(2,devicePixelRatio);
+    const cap = budget.sample(room,cw,ch,densityLimit,auto,continuous,elapsed);
+    const density=auto ? densityLimit : 3840/Math.max(cw,ch);
     const factor=Math.min(density,cap/Math.max(cw,ch),Math.sqrt(8294400/(cw*ch)),maxSide/Math.max(cw,ch));
     const [w,h]=bufferSize(cw,ch,factor);
     if (w!==canvas.width || h!==canvas.height) {
       canvas.width=w;
       canvas.height=h;
-      // Frame times measured at the old size say nothing about the new one.
-      recent.length=0;
-      timing=samples=0;
+      budget.resetSamples();
     }
     const f=room<0 ? Math.min(w*1.65,h*1.22) : Math.min(w*(room===6?1.64:1.24),h*1.16);
     gl.uniform2f(scale,f/w,f/h);
@@ -355,6 +308,7 @@ async function renderer(canvas, tiles, portrait, signal) {
         }
         gl.bufferData(gl.ARRAY_BUFFER,mesh,gl.STATIC_DRAW);
         count=mesh.length/4;
+        chunks=room>=6 ? roomChunks(mesh) : null;
         loaded=room;
       }
       gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
@@ -367,17 +321,22 @@ async function renderer(canvas, tiles, portrait, signal) {
       else gl.drawElements(gl.TRIANGLES,(bytes.byteLength-offset)/2,gl.UNSIGNED_SHORT,0);
     }
     shadows(room,render,room===6 ? frames.tank : frames.gallery);
+    // Cull only the camera pass. Trees and reef outside the view still cast shadows.
+    function visibleRoom() {
+      if (!chunks) return render();
+      visibleRanges(chunks,x,y,angle,f/w,(first,n)=>gl.drawArrays(gl.TRIANGLES,first,n));
+    }
     draw.view={x,y,angle,sx:f/w,sy:f/h,time};
     const camera=[x,y,Math.sin(angle),Math.cos(angle)], zoom=[f/w,f/h];
     gl.viewport(0,0,w,h);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     if (room===6) {
       const shade=casters(swim.at(time));
-      reef(w,h,[x,y,angle].join(","),render,camera,zoom,time,shade);
-      swim(time,camera,zoom,picked,shade,auto && light);
+      reef(w,h,[x,y,angle].join(","),visibleRoom,camera,zoom,time,shade);
+      swim(time,camera,zoom,picked,shade,auto && budget.light);
       return;
     }
-    if (room>=0) return render();
+    if (room>=0) return visibleRoom();
     drawHall(x,y,angle,f/w);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
@@ -391,7 +350,7 @@ async function renderer(canvas, tiles, portrait, signal) {
     gl.disable(gl.BLEND);
   };
   draw.choose = i => { picked = i; };
-  draw.light = () => light;
+  draw.light = () => budget.light;
   draw.poses = () => swim.poses();
   return draw;
 }
@@ -503,6 +462,76 @@ export function throughGlass(view,u,w,z) {
   return Math.abs(across) < 6.39 && up > .26 && up < 6.34;
 }
 
+// The procedural mesh emits nearby leaves, branches and corals together.
+// Bound complete triangles in metres once on entry, preserving draw order.
+export function roomChunks(mesh) {
+  const chunks=[];
+  for (let start=0; start<mesh.length; start+=12*128) {
+    const end=Math.min(mesh.length,start+12*128);
+    let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity;
+    for (let i=start;i<end;i+=4) {
+      l=Math.min(l,mesh[i]); r=Math.max(r,mesh[i]);
+      b=Math.min(b,mesh[i+1]); t=Math.max(t,mesh[i+1]);
+    }
+    chunks.push({start:start/4,end:end/4,x:(l+r)/2000,y:(b+t)/2000,
+      radius:Math.hypot(r-l,t-b)/2000+.001});
+  }
+  return chunks;
+}
+
+// Reject only bounds wholly beyond a horizontal clip plane. Adjacent visible
+// chunks share one call so a busy view does not issue a draw per plant.
+export function visibleRanges(chunks,x,y,angle,scale,submit) {
+  const s=Math.sin(angle), c=Math.cos(angle), margin=Math.hypot(1,scale);
+  let first=0,end=0;
+  for (const chunk of chunks) {
+    const dx=chunk.x-x, dy=chunk.y-y;
+    if (dx*s+dy*c+chunk.radius*margin < Math.abs(dx*c-dy*s)*scale) {
+      if (first<chunk.start) submit(first,chunk.start-first);
+      first=chunk.end;
+    }
+    end=chunk.end;
+  }
+  if (first<end) submit(first,end-first);
+}
+
+// Keep one Auto budget across starts, stops and turns. Reallocating the
+// drawing buffer also invalidates the aquarium's cached depth and colour.
+export function frameBudget() {
+  let lastRoom, width, height, density, automatic, limit;
+  const times = [];
+  return {
+    light: false,
+    resetSamples() { times.length = 0; },
+    sample(room,w,h,dpr,auto,continuous,dt) {
+      if (room!==lastRoom || width!==w || height!==h || density!==dpr || automatic!==auto) {
+        lastRoom=room; width=w; height=h; density=dpr; automatic=auto;
+        limit=Math.min(1920,Math.max(w,h)*dpr);
+        this.light=false;
+        this.resetSamples();
+      }
+      if (!auto || !continuous) {
+        this.resetSamples();
+        return 3840;
+      }
+      if (dt>0) times.push(dt);
+      // React quickly to sustained stalls. Ignore isolated hitches, including
+      // the first frame after a shader compile or a resolution change.
+      if (times.length===12 || (times.length===4 && Math.min(...times)>.05)) {
+        times.sort((a,b)=>a-b);
+        const median=times[times.length>>1];
+        if (median>.021) {
+          if (room===6 && (limit<=480 || median>.05)) this.light=true;
+          const ratio=Math.max(.5,Math.min(.84,Math.sqrt(.018/median)));
+          limit=Math.max(Math.min(limit,352),Math.round(limit*ratio));
+        }
+        this.resetSamples();
+      }
+      return limit;
+    }
+  };
+}
+
 // Drawing-buffer size for a CSS size and scale factor, never above the UHD
 // pixel budget: rounding both sides up can exceed it, so round down then.
 export function bufferSize(cw,ch,factor) {
@@ -533,7 +562,20 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   pause.onclick = () => { paused = !paused; syncMotion(); };
   calm.onchange = () => { paused = calm.matches; syncMotion(); };
-  const keys = new Set(), pointers = new Map();
+  // Track each physical source independently (W and Up can overlap).
+  // Count simulated time so a tap between animation frames still takes a step.
+  const inputs = new Map();
+  function press(id,action) {
+    if (!active || inputs.get(id)?.down) return;
+    inputs.set(id,{action,down:true,remaining:.1});
+    start();
+  }
+  function release(id) {
+    const input=inputs.get(id);
+    if (!input) return;
+    input.down=false;
+    if (input.remaining<=0) inputs.delete(id);
+  }
   // The species guide. Tap an animal, or step through the species with Identify;
   // the chosen animal keeps a warm rim light as it swims.
   const locator=compass(dialog,bays,draw.poses), card=portraitCard(dialog);
@@ -598,14 +640,14 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     dialog.classList.remove("observing");
     clearTimeout(idle);
     if (active && room >= 6) idle = setTimeout(() => {
-      if (!keys.size && !pointers.size && !drag) dialog.classList.add("observing");
+      if (!inputs.size && !drag) dialog.classList.add("observing");
     }, 5000);
   }
   for (const type of ["pointerdown","pointermove","pointerup","lostpointercapture","keydown","keyup","focusin","wheel"]) dialog.addEventListener(type, wake, {passive:true});
   function paint(dt=0) {
     if (!active) return;
     try {
-      draw(x,y,angle,room,time,keys.size || pointers.size || drag,dt,room===6 && !paused);
+      draw(x,y,angle,room,time,inputs.size || drag,dt,room===6 && !paused);
     } catch (error) {
       // A resize or quality change can fail after a good entry, for example an
       // incomplete UHD target. Leave the walk and return to the guide.
@@ -636,12 +678,19 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (!active || !dialog.open || document.hidden) return;
     const dt = Math.max(0,Math.min(.15,(now-last)/1000));
     last = now;
-    const held = new Set([...keys,...pointers.values()]);
-    const axis = (a,b) => Number(held.has(a))-Number(held.has(b));
+    const held = new Map();
+    for (const [id,input] of inputs) {
+      // A delayed frame must not stretch a released tap into a long stride.
+      const duration=input.down ? dt : Math.min(dt,input.remaining);
+      held.set(input.action,Math.max(duration,held.get(input.action) || 0));
+      input.remaining-=dt;
+      if (!input.down && input.remaining<=0) inputs.delete(id);
+    }
+    const axis = (a,b) => (held.get(a)||0)-(held.get(b)||0);
     const forward = axis("up","down"), right = axis("d","a");
-    angle += axis("right","left")*dt*1.85;
+    angle += axis("right","left")*1.85;
     const steps = Math.max(1,Math.ceil(dt/.04));
-    const stride = 2.7*dt/(steps*Math.max(1,Math.hypot(forward,right)));
+    const stride = 2.7/steps * Math.min(1,dt/(Math.hypot(forward,right)||1));
     const dx = stride*(forward*Math.sin(angle)+right*Math.cos(angle));
     const dy = stride*(forward*Math.cos(angle)-right*Math.sin(angle));
     for (let i=0; i<steps; i++) {
@@ -651,7 +700,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     const swimming = room===6 && !paused;
     if (swimming) time+=dt;
     paint(dt);
-    if (held.size || swimming) frame = requestAnimationFrame(tick);
+    if (active && (held.size || swimming)) frame = requestAnimationFrame(tick);
   }
   function start() {
     if (!frame) {
@@ -660,8 +709,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     }
   }
   function clear() {
-    keys.clear();
-    pointers.clear();
+    inputs.clear();
     drag = null;
     cancelAnimationFrame(frame);
     frame = 0;
@@ -673,12 +721,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function keyboard(e) {
     if (!Object.hasOwn(controls,e.code)) return;
     // A release always counts, even after focus moved to Render quality.
-    if (e.type === "keyup") return void keys.delete(controls[e.code]);
+    if (e.type === "keyup") return release(e.code);
     if (e.target.tagName==="SELECT" || !active) return;
     if (!e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
-      keys.add(controls[e.code]);
-      start();
+      press(e.code,controls[e.code]);
     }
   }
   dialog.addEventListener("keydown",keyboard);
@@ -697,21 +744,24 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   window.addEventListener("focus",regain);
   for (const button of dialog.querySelectorAll("[data-walk]")) {
     button.onpointerdown = e => {
+      if (e.button!==0 || !active) return;
       button.setPointerCapture(e.pointerId);
-      pointers.set(e.pointerId,button.dataset.walk);
-      start();
+      press(e.pointerId,button.dataset.walk);
     };
-    button.onlostpointercapture = e => pointers.delete(e.pointerId);
+    button.onpointerup = e => release(e.pointerId);
+    button.onpointercancel = e => inputs.delete(e.pointerId);
+    button.onlostpointercapture = e => {
+      if (inputs.get(e.pointerId)?.down) inputs.delete(e.pointerId);
+    };
     button.onclick = e => {
       if (e.detail || !active) return;
-      pointers.set(-1,button.dataset.walk);
-      start();
-      setTimeout(() => pointers.delete(-1),180);
+      press(button,button.dataset.walk);
+      release(button);
     };
   }
   const tolerance = e => e.pointerType === "touch" ? 10 : 6;
   canvas.onpointerdown = e => {
-    if (drag || !e.isPrimary) return;
+    if (drag || e.button!==0) return;
     canvas.setPointerCapture(e.pointerId);
     drag = { id:e.pointerId, x:e.clientX, from:[e.clientX,e.clientY], turned:false };
   };

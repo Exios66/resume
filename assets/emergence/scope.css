@@ -419,6 +419,14 @@ html:has(.rotunda[open]) { overflow: hidden; }
 .rotunda:is([data-space="6"],[data-space="7"]) .placard strong { font-size: clamp(22px,2.3vw,32px); margin: 3px 0 1px; }
 .rotunda:is([data-space="6"],[data-space="7"]) :is(.ordinal,.collection) { font-size: 13px; }
 .rotunda:is([data-space="6"],[data-space="7"]) .caption { font-size: 14px; }
+/* A touchscreen has no hover to wake the controls. Keep the four directions
+   in place so the first tap after watching the reef still moves the camera. */
+@media (any-pointer: coarse) {
+  .rotunda.observing .gallery-base:not(:has(:focus-visible)) { opacity: 1; background: none; }
+  .rotunda.observing .gallery-base:not(:has(:focus-visible)) :is(.placard,.species) { opacity: 0; pointer-events: none; }
+  .rotunda.observing .gallery-base:not(:has(:focus-visible)) button[data-walk] { pointer-events: auto; }
+  .rotunda.walking .gallery-nav button[data-walk]:active { background: var(--brass); color: #151925; }
+}
 @media (min-width: 761px) and (min-height: 551px) {
   .rotunda:is([data-space="6"],[data-space="7"]) .compass:not([aria-expanded="true"]) { width: 84px; height: 84px; }
 }

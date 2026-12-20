@@ -201,3 +201,10 @@ git diff --check
 - [ ] Check mobile GPU heat, screen readers and physical touch input before a production release. Keep the route tests and images current if the paths or species order change.
 
 Run the scripts from the repository root with the agent environment loaded, the rendered site served on port 8729 and SHOTS pointing to an existing directory outside docs. The recording is silent. Use a machine with Metal for the illustrated walkthrough.
+
+## Free walk and frame timing · staging #206
+
+- [x] Tap a direction for a short step or hold it to keep moving. Drag to look. On desktop Left and Right turn, Up and Down walk, W and S walk, and A and D strafe. Releasing one key leaves another held key active. The browser regression reads the WebGL camera after short taps in the hall, aquarium and garden.
+- [x] Keep the Auto drawing buffer steady during turns and reduce resolution under sustained load. UHD remains fixed. The camera skips whole groups of triangles outside the horizontal view. The shadow pass keeps the full scene.
+- [x] Check the actual room meshes in the Node suite. Reproduce the browser measurement with `SHOTS=.10x/evidence/walk-pacing node .10x/reviews/museum/walk-pacing.cjs` while serving docs on port 8729. [Frames and controls](https://github.com/Exios66/resume/tree/81cf01662209afe7f1cd75bc40e87be477b9b03c/reviews/walk-pacing)
+- [ ] Repeat on physical phones before making mobile performance claims. Chromium on Apple M2 Metal measured 60 animation frames per second in each room at 375×812 with emulated touch and 1280×812 with the keyboard. The 95th percentile was 16.8 ms and 16.7 ms respectively. Each turn ran for six seconds after 1.5 seconds of warmup. These samples do not measure sustained heat, initial loading or actual display presentation.

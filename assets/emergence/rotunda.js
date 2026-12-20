@@ -256,7 +256,9 @@ export function createGallery(dialog, studies, portrait, observe) {
       find(".ordinal").textContent = "";
       find(".collection").textContent = "The Rotunda";
       find("strong").textContent = "Free walk";
-      find(".caption").textContent = "Hold arrows or WASD to move · Drag to look";
+      find(".caption").textContent = matchMedia("(pointer: coarse)").matches
+        ? "Tap or hold the arrows to move · Drag to look"
+        : "Arrows turn and walk · WASD moves and strafes · Drag to look";
     }
   }
   function leaveWalk() {
