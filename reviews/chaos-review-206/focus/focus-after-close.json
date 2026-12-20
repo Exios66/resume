@@ -1,0 +1,90 @@
+[
+ {
+  "engine": "webkit",
+  "viewport": "375x812",
+  "theme": "light",
+  "cls": "museum-entry",
+  "inClosed": false,
+  "open": false,
+  "visible": true,
+  "reopened_stays_open": true,
+  "shot": "webkit-375-light-focus-after-close.png"
+ },
+ {
+  "engine": "webkit",
+  "viewport": "375x812",
+  "theme": "dark",
+  "cls": "museum-entry",
+  "inClosed": false,
+  "open": false,
+  "visible": true,
+  "reopened_stays_open": true,
+  "shot": "webkit-375-dark-focus-after-close.png"
+ },
+ {
+  "engine": "webkit",
+  "viewport": "1280x800",
+  "theme": "light",
+  "cls": "museum-entry",
+  "inClosed": false,
+  "open": false,
+  "visible": true,
+  "reopened_stays_open": true,
+  "shot": "webkit-1280-light-focus-after-close.png"
+ },
+ {
+  "engine": "webkit",
+  "viewport": "1280x800",
+  "theme": "dark",
+  "cls": "museum-entry",
+  "inClosed": false,
+  "open": false,
+  "visible": true,
+  "reopened_stays_open": true,
+  "shot": "webkit-1280-dark-focus-after-close.png"
+ },
+ {
+  "engine": "chromium",
+  "viewport": "375x812",
+  "theme": "light",
+  "cls": "museum-entry",
+  "inClosed": false,
+  "open": false,
+  "visible": true,
+  "reopened_stays_open": true,
+  "shot": "chromium-375-light-focus-after-close.png"
+ },
+ {
+  "engine": "chromium",
+  "viewport": "375x812",
+  "theme": "dark",
+  "cls": "museum-entry",
+  "inClosed": false,
+  "open": false,
+  "visible": true,
+  "reopened_stays_open": true,
+  "shot": "chromium-375-dark-focus-after-close.png"
+ },
+ {
+  "engine": "chromium",
+  "viewport": "1280x800",
+  "theme": "light",
+  "cls": "museum-entry",
+  "inClosed": false,
+  "open": false,
+  "visible": true,
+  "reopened_stays_open": true,
+  "shot": "chromium-1280-light-focus-after-close.png"
+ },
+ {
+  "engine": "chromium",
+  "viewport": "1280x800",
+  "theme": "dark",
+  "cls": "museum-entry",
+  "inClosed": false,
+  "open": false,
+  "visible": true,
+  "reopened_stays_open": true,
+  "shot": "chromium-1280-dark-focus-after-close.png"
+ }
+]

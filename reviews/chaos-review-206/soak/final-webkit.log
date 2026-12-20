@@ -1,0 +1,21 @@
+{"engine": "webkit", "seed": 10, "ok": true, "seconds": 67, "frames_checked": 2244, "contexts": 4, "lost": 3}
+{"engine": "webkit", "seed": 11, "ok": false}
+seed 11: focus stayed inside the closed museum
+ last actions:
+  touchpad down
+  keydown ArrowLeft
+  touchpad up
+  touchpad left
+  stride KeyA
+  stride KeyW
+  keydown KeyA
+  wait
+  stride ArrowDown+KeyS
+  touchpad right
+  sound
+  stride ArrowUp
+  drag3d 408->344
+  walkbutton
+  leave
+{"engine": "webkit", "seed": 12, "ok": true, "seconds": 63, "frames_checked": 2617, "contexts": 4, "lost": 3}
+{"engine": "webkit", "seed": 13, "ok": true, "seconds": 64, "frames_checked": 2258, "contexts": 6, "lost": 5}

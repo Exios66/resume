@@ -1,0 +1,21 @@
+{"engine": "chromium", "seed": 30, "ok": true, "seconds": 69, "frames_checked": 1837, "contexts": 3, "lost": 2}
+{"engine": "chromium", "seed": 31, "ok": true, "seconds": 70, "frames_checked": 2044, "contexts": 3, "lost": 2}
+{"engine": "chromium", "seed": 32, "ok": true, "seconds": 48, "frames_checked": 591, "contexts": 2, "lost": 1}
+{"engine": "chromium", "seed": 33, "ok": false}
+seed 33: the closed museum is still walking or showing its 3D view
+ last actions:
+  .enter-room
+  hallkey ArrowUp
+  halldrag
+  stride KeyA+KeyW
+  keydown ArrowDown
+  walkbutton
+  halldrag
+  wait
+  escape
+  command 'open nothing'
+  entry
+  halldrag
+  hallkey ArrowLeft
+  .walk
+  escape

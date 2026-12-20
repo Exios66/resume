@@ -1,0 +1,390 @@
+[
+ {
+  "run": "chromium-375-light",
+  "ok": true,
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+  "steps": [],
+  "errors": [],
+  "console": [],
+  "failed": [],
+  "shots": [
+   "chromium-375-light-1-locked.png",
+   "chromium-375-light-2-dawn-beat.png",
+   "chromium-375-light-3-boot.png",
+   "chromium-375-light-4-sky.png",
+   "chromium-375-light-5-hall.png",
+   "chromium-375-light-6-aquarium.png",
+   "chromium-375-light-7-garden.png",
+   "chromium-375-light-8-shutdown.png",
+   "chromium-375-light-9-relocked.png"
+  ],
+  "timings_ms": {
+   "login\u2192unlock": 887,
+   "unlock\u2192meter": 39,
+   "dawn beat (unlock\u2192risen)": 2006,
+   "boot": 5084,
+   "login\u2192sky settled": 10640,
+   "museum\u2192ready": 343,
+   "museum\u2192rooms loaded": 352,
+   "aquarium tap\u2192in": 2952,
+   "logout\u2192locked": 5843
+  },
+  "frames": {
+   "page load": {
+    "frames": 110,
+    "fps": 60.0,
+    "p50": 16.7,
+    "p95": 16.8,
+    "max": 16.8,
+    "long50": 0
+   },
+   "unlock + dawn beat": {
+    "frames": 121,
+    "fps": 60.0,
+    "p50": 16.7,
+    "p95": 16.8,
+    "max": 16.8,
+    "long50": 0
+   },
+   "CRT boot": {
+    "frames": 304,
+    "fps": 59.8,
+    "p50": 16.7,
+    "p95": 16.8,
+    "max": 33.3,
+    "long50": 0
+   },
+   "arrival": {
+    "frames": 110,
+    "fps": 60.0,
+    "p50": 16.7,
+    "p95": 16.8,
+    "max": 16.8,
+    "long50": 0
+   },
+   "museum open": {
+    "frames": 21,
+    "fps": 60.0,
+    "p50": 16.7,
+    "p95": 16.7,
+    "max": 16.7,
+    "long50": 0
+   },
+   "aquarium": {
+    "frames": 40,
+    "fps": 11.5,
+    "p50": 66.7,
+    "p95": 200.1,
+    "max": 300.1,
+    "long50": 30
+   },
+   "garden": {
+    "frames": 180,
+    "fps": 60.0,
+    "p50": 16.7,
+    "p95": 16.8,
+    "max": 16.8,
+    "long50": 0
+   },
+   "shutdown": {
+    "frames": 351,
+    "fps": 60.0,
+    "p50": 16.7,
+    "p95": 16.7,
+    "max": 16.8,
+    "long50": 0
+   }
+  }
+ },
+ {
+  "run": "chromium-375-dark",
+  "ok": true,
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+  "steps": [],
+  "errors": [],
+  "console": [],
+  "failed": [],
+  "shots": [
+   "chromium-375-dark-1-locked.png",
+   "chromium-375-dark-2-dawn-beat.png",
+   "chromium-375-dark-3-boot.png",
+   "chromium-375-dark-4-sky.png",
+   "chromium-375-dark-5-hall.png",
+   "chromium-375-dark-6-aquarium.png",
+   "chromium-375-dark-7-garden.png",
+   "chromium-375-dark-8-shutdown.png",
+   "chromium-375-dark-9-relocked.png"
+  ],
+  "timings_ms": {
+   "login\u2192unlock": 902,
+   "unlock\u2192meter": 29,
+   "dawn beat (unlock\u2192risen)": 1830,
+   "boot": 5084,
+   "login\u2192sky settled": 10629,
+   "museum\u2192ready": 464,
+   "museum\u2192rooms loaded": 468,
+   "aquarium tap\u2192in": 2406,
+   "logout\u2192locked": 5862
+  },
+  "frames": {
+   "page load": {
+    "frames": 110,
+    "fps": 60.0,
+    "p50": 16.7,
+    "p95": 16.8,
+    "max": 16.8,
+    "long50": 0
+   },
+   "unlock + dawn beat": {
+    "frames": 109,
+    "fps": 60.0,
+    "p50": 16.7,
+    "p95": 16.8,
+    "max": 16.8,
+    "long50": 0
+   },
+   "CRT boot": {
+    "frames": 303,
+    "fps": 59.6,
+    "p50": 16.7,
+    "p95": 16.7,
+    "max": 33.3,
+    "long50": 0
+   },
+   "arrival": {
+    "frames": 119,
+    "fps": 60.0,
+    "p50": 16.7,
+    "p95": 16.7,
+    "max": 16.8,
+    "long50": 0
+   },
+   "museum open": {
+    "frames": 21,
+    "fps": 44.4,
+    "p50": 16.7,
+    "p95": 133.3,
+    "max": 133.3,
+    "long50": 1
+   },
+   "aquarium": {
+    "frames": 35,
+    "fps": 10.6,
+    "p50": 83.3,
+    "p95": 200.0,
+    "max": 250.0,
+    "long50": 29
+   },
+   "garden": {
+    "frames": 181,
+    "fps": 60.0,
+    "p50": 16.7,
+    "p95": 16.7,
+    "max": 16.8,
+    "long50": 0
+   },
+   "shutdown": {
+    "frames": 351,
+    "fps": 59.8,
+    "p50": 16.7,
+    "p95": 16.8,
+    "max": 33.4,
+    "long50": 0
+   }
+  }
+ },
+ {
+  "run": "chromium-1280-light",
+  "ok": true,
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+  "steps": [],
+  "errors": [],
+  "console": [],
+  "failed": [],
+  "shots": [
+   "chromium-1280-light-1-locked.png",
+   "chromium-1280-light-2-dawn-beat.png",
+   "chromium-1280-light-3-boot.png",
+   "chromium-1280-light-4-sky.png",
+   "chromium-1280-light-5-hall.png",
+   "chromium-1280-light-6-aquarium.png",
+   "chromium-1280-light-7-garden.png",
+   "chromium-1280-light-8-shutdown.png",
+   "chromium-1280-light-9-relocked.png"
+  ],
+  "timings_ms": {
+   "login\u2192unlock": 1020,
+   "unlock\u2192meter": 78,
+   "dawn beat (unlock\u2192risen)": 1978,
+   "boot": 4619,
+   "login\u2192sky settled": 10571,
+   "museum\u2192ready": 318,
+   "museum\u2192rooms loaded": 321,
+   "aquarium tap\u2192in": 11364,
+   "logout\u2192locked": 5745
+  },
+  "frames": {
+   "page load": {
+    "frames": 99,
+    "fps": 53.0,
+    "p50": 16.7,
+    "p95": 33.4,
+    "max": 50,
+    "long50": 0
+   },
+   "unlock + dawn beat": {
+    "frames": 110,
+    "fps": 55.4,
+    "p50": 16.7,
+    "p95": 33.3,
+    "max": 33.4,
+    "long50": 0
+   },
+   "CRT boot": {
+    "frames": 264,
+    "fps": 57.2,
+    "p50": 16.7,
+    "p95": 16.8,
+    "max": 33.4,
+    "long50": 0
+   },
+   "arrival": {
+    "frames": 112,
+    "fps": 57.9,
+    "p50": 16.7,
+    "p95": 16.8,
+    "max": 33.4,
+    "long50": 0
+   },
+   "museum open": {
+    "frames": 19,
+    "fps": 60.0,
+    "p50": 16.7,
+    "p95": 16.8,
+    "max": 16.8,
+    "long50": 0
+   },
+   "aquarium": {
+    "frames": 16,
+    "fps": 3.2,
+    "p50": 216.7,
+    "p95": 1533.2,
+    "max": 1533.2,
+    "long50": 15
+   },
+   "garden": {
+    "frames": 182,
+    "fps": 60.0,
+    "p50": 16.7,
+    "p95": 16.7,
+    "max": 16.8,
+    "long50": 0
+   },
+   "shutdown": {
+    "frames": 336,
+    "fps": 58.6,
+    "p50": 16.7,
+    "p95": 16.7,
+    "max": 66.7,
+    "long50": 1
+   }
+  }
+ },
+ {
+  "run": "chromium-1280-dark",
+  "ok": true,
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+  "steps": [],
+  "errors": [],
+  "console": [],
+  "failed": [],
+  "shots": [
+   "chromium-1280-dark-1-locked.png",
+   "chromium-1280-dark-2-dawn-beat.png",
+   "chromium-1280-dark-3-boot.png",
+   "chromium-1280-dark-4-sky.png",
+   "chromium-1280-dark-5-hall.png",
+   "chromium-1280-dark-6-aquarium.png",
+   "chromium-1280-dark-7-garden.png",
+   "chromium-1280-dark-8-shutdown.png",
+   "chromium-1280-dark-9-relocked.png"
+  ],
+  "timings_ms": {
+   "login\u2192unlock": 1047,
+   "unlock\u2192meter": 65,
+   "dawn beat (unlock\u2192risen)": 1656,
+   "boot": 5062,
+   "login\u2192sky settled": 10587,
+   "museum\u2192ready": 368,
+   "museum\u2192rooms loaded": 404,
+   "aquarium tap\u2192in": 7742,
+   "logout\u2192locked": 5841
+  },
+  "frames": {
+   "page load": {
+    "frames": 100,
+    "fps": 52.6,
+    "p50": 16.7,
+    "p95": 33.4,
+    "max": 50.0,
+    "long50": 0
+   },
+   "unlock + dawn beat": {
+    "frames": 91,
+    "fps": 54.5,
+    "p50": 16.7,
+    "p95": 33.3,
+    "max": 33.4,
+    "long50": 0
+   },
+   "CRT boot": {
+    "frames": 288,
+    "fps": 56.8,
+    "p50": 16.7,
+    "p95": 33.3,
+    "max": 49.9,
+    "long50": 0
+   },
+   "arrival": {
+    "frames": 115,
+    "fps": 60.0,
+    "p50": 16.7,
+    "p95": 16.7,
+    "max": 16.8,
+    "long50": 0
+   },
+   "museum open": {
+    "frames": 23,
+    "fps": 57.4,
+    "p50": 16.7,
+    "p95": 16.7,
+    "max": 33.3,
+    "long50": 0
+   },
+   "aquarium": {
+    "frames": 12,
+    "fps": 2.2,
+    "p50": 283.4,
+    "p95": 1933.3,
+    "max": 1933.3,
+    "long50": 11
+   },
+   "garden": {
+    "frames": 180,
+    "fps": 60.0,
+    "p50": 16.7,
+    "p95": 16.7,
+    "max": 16.8,
+    "long50": 0
+   },
+   "shutdown": {
+    "frames": 345,
+    "fps": 59.1,
+    "p50": 16.7,
+    "p95": 16.8,
+    "max": 50.0,
+    "long50": 0
+   }
+  }
+ }
+]

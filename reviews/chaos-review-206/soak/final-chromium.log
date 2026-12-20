@@ -1,0 +1,23 @@
+{"engine": "chromium", "seed": 10, "ok": true, "seconds": 66, "frames_checked": 2328, "contexts": 4, "lost": 3}
+{"engine": "chromium", "seed": 11, "ok": true, "seconds": 80, "frames_checked": 3563, "contexts": 5, "lost": 4}
+{"engine": "chromium", "seed": 12, "ok": true, "seconds": 61, "frames_checked": 2865, "contexts": 6, "lost": 5}
+{"engine": "chromium", "seed": 13, "ok": true, "seconds": 57, "frames_checked": 1269, "contexts": 4, "lost": 3}
+{"engine": "chromium", "seed": 14, "ok": true, "seconds": 44, "frames_checked": 411, "contexts": 1, "lost": 0}
+{"engine": "chromium", "seed": 15, "ok": false}
+seed 15: the closed museum is still walking or showing its 3D view
+ last actions:
+  (walk via .garden)
+  keydown ArrowUp
+  drag3d 668->680
+  drag3d 36->993
+  leave
+  command 'help'
+  command 'ls'
+  entry
+  .walk
+  keydown KeyS
+  keyup KeyS
+  sound
+  keyup tap ArrowUp
+  touchpad up
+  escape
