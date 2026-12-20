@@ -2,7 +2,7 @@
 
 tests/fixtures/loss-ledger-results-<sha>.json holds the keys of insurance-sql's
 results/results.json that scripts/content/loss_ledger_numbers.py reads, at the commit the page
-links. The page passes the checker as it stands, and a wrong pricing figure makes it fail.
+links. The page passes the checker as it stands, and a wrong pricing or ledger figure makes it fail.
 """
 import re
 import shutil
@@ -35,19 +35,21 @@ def test_page_matches_its_pinned_results():
     assert result.returncode == 0, result.stdout
 
 
-# a pricing figure on the page, a wrong value, and the check that must catch it
-WRONG_PRICING = [
+# a pricing or ledger figure on the page, a wrong value, and the check that must catch it
+WRONG_FIGURES = [
     ("| All seven rating factors (minimum bias) | 0.277 |", "| All seven rating factors (minimum bias) | 0.271 |", "gini row: all seven"),
     ("| Bonus-malus alone | 0.163 |", "| Bonus-malus alone | 0.613 |", "gini row: bonus-malus"),
     ("claim 2.30 times the base rate", "claim 2.31 times the base rate", "young drivers"),
     ("Of these drivers, 93% have", "Of these drivers, 39% have", "young drivers' bonus-malus"),
     ("a weight of 0.23 on its own experience", "a weight of 0.32 on its own experience", "smallest region's weight"),
     ("on 135,991 held-out policies", "on 135,919 held-out policies", "pricing hold-out"),
+    ("160,904 transactions and 62,233 status versions", "160,904 transactions and 62,323 status versions", "ledger rows"),
+    ("58.7% begin with a 1", "57.8% begin with a 1", "ledger Benford"),
 ]
 
 
-@pytest.mark.parametrize(("right", "wrong", "label"), WRONG_PRICING, ids=[w[2] for w in WRONG_PRICING])
-def test_a_wrong_pricing_figure_fails(tmp_path, right, wrong, label):
+@pytest.mark.parametrize(("right", "wrong", "label"), WRONG_FIGURES, ids=[w[2] for w in WRONG_FIGURES])
+def test_a_wrong_figure_fails(tmp_path, right, wrong, label):
     text = PAGE.read_text(encoding="utf-8")
     assert text.count(right) == 1, f"{right!r} should appear once on the page"
     # the checker reads the projects index and README next to the page, so copy them too
