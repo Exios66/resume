@@ -2,7 +2,7 @@
 title: Reviews
 summary: One line per evidence folder on the evidence branch, what it proves, and how to open it.
 tags: [evidence, history]
-updated: 2026-12-18
+updated: 2026-12-20
 ---
 
 # Reviews
@@ -19,6 +19,9 @@ Add a line here when you publish a new folder.
 | `phone-layout` | 12-18 | #201 | the work in the first phone screen |
 | `project-card-copy` | 12-18 | #200 | card copy rewrite, with `check.cjs` |
 | `projects-intro-and-test-speed` | 12-17 | #197 | projects intro shortened; local test speed |
+| `loss-ledger-m5` | 12-20 | #222 | SQL patterns section, card and the report's case tabs at 375 and 1280 px, both themes; 73 number checks at `a2133e8` |
+| `loss-ledger-m4` | 12-20 | #220 | pricing section at 375 and 1280 px, both themes; 68 number checks, 0 mismatches |
+| `loss-ledger-m3b` | 12-19 | #218 | M3b section and card at 375 and 1280 px, both themes; 58 number checks at `ade6180` |
 | `loss-ledger-m3a` | 12-17 | #194 | M3a section; 47 number checks, 0 mismatches |
 | `loss-ledger-page` | 12-16 | #193 | Loss Ledger page; 36 number checks at `f5c6cb2` |
 | `clarity-analytics` | 12-16 | #192 | Clarity loader stays inert without an ID, GPC and DNT respected |
