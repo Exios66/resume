@@ -457,6 +457,15 @@ def test_mobile_report_charts_are_scrollable_by_keyboard(site):
             expect(chart).to_be_focused()
             page.keyboard.press("ArrowRight")
             page.wait_for_function("el => el.scrollLeft > 0", arg=chart.element_handle())
+        # The themed figures that replaced the other scroll boxes fit a phone instead, so nothing needs a keyboard scroll.
+        themed = page.locator("figure.chart")
+        assert themed.count() >= 5, themed.count()
+        for figure in themed.all():
+            figure.scroll_into_view_if_needed()
+            fit = figure.evaluate("""el => [el.scrollWidth <= el.clientWidth + 1, el.getBoundingClientRect().right <= innerWidth + 1,
+              [...el.querySelectorAll('*')].every(c => c.getBoundingClientRect().right <= innerWidth + 1)]""")
+            assert fit == [True, True, True], (figure.get_attribute("class"), fit)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     finally:
         page.close()
 
