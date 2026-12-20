@@ -3,7 +3,7 @@
 Usage, from the repository root:
     python3 -I scripts/content/loss_ledger_numbers.py RESULTS_JSON projects/loss-ledger.qmd
 
-RESULTS_JSON is results/results.json from Exios66/insurance-sql at the commit the page links (f6d706b).
+RESULTS_JSON is results/results.json from Exios66/insurance-sql at the commit the page links (a2133e8).
 The projects index and the README are read from the same checkout as the page. Each number is
 looked for inside the phrase that states it, so a stale figure cannot pass because the same
 number survives elsewhere on the page. Exit status 1 if any check fails.
@@ -178,6 +178,25 @@ expect("smallest region's weight", f"give the smallest region a weight of {CRED[
 # "beat both": credibility's hold-out deviance is below each alternative's
 assert HOLD["credibility"] < min(HOLD["own_region"], HOLD["collective"])
 expect("credibility beat both", "the blend beat both each region's own frequency and one frequency for all")
+
+# the SQL patterns ledger (M5): synthetic, so only its own counts and the real amounts' Benford figures
+LED = RESULTS["ledger"]
+LC = LED["counts"]
+D1 = LED["benford"]["all amounts"]["digits"][0]
+expect("ledger amounts", f"Only its {LC['claims']:,} claim amounts (the French motor claims that have a policy, to the cent)")
+expect("ledger rows", f"{LC['transactions']:,} transactions and {LC['status_versions']:,} status versions")
+expect("ledger Benford", f"{100 * D1['observed_share']:.1f}% begin with a 1 against Benford's {100 * D1['benford_share']:.1f}%")
+RECUR = LED["recurring_amounts"]
+expect("ledger recurring amounts", f"mostly because {['no', 'one', 'two', 'three', 'four', 'five'][len(RECUR)]} amounts, each beginning with 1, "
+       f"are shared by {sum(r['claims'] for r in RECUR):,} claims between them")
+# "each beginning with 1": every recurring amount's first significant digit is 1
+assert all(f"{r['claim_amount']:e}".startswith("1") for r in RECUR)
+# "none comes near the usual flag": every robust z-score stays inside 3.5 with room to spare
+assert all(abs(a["robust_z"]) < 3 for a in LED["adjuster_screen"])
+EXAMPLE = {r["valuation_date"]: r for r in LED["example"]["as_of"]}
+REOPENED = next(v for v in LED["example"]["versions"] if v["change_reason"] == "reopened")
+assert EXAMPLE[next(d for d in EXAMPLE if d.endswith("-06-30"))]["status"] == "closed" and REOPENED["valid_from"][5:7] == "07"
+expect("ledger example claim", "A claim that was closed on 30 June reads as closed then, though it reopened in July")
 
 # index card and README row
 expect("index card", f"I tested {n} forecasts", INDEX)

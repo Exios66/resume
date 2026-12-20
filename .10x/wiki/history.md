@@ -15,6 +15,8 @@ evidence. Long-form notes up to 19 December 2026 are in
 
 | Date | PR or run | What shipped |
 | --- | --- | --- |
+| 2026-12-20 | #222 | Loss Ledger M5: SQL patterns on a synthetic ledger, pinned to insurance-sql `a2133e8`; 73 number checks; card and lede name all three cases |
+| 2026-12-20 | #221 | README for the M3b evidence folder, and its Reviews line |
 | 2026-12-20 | #220 | Loss Ledger M4: the pricing case (freMTPL2, Gini 0.277), pinned to insurance-sql `f6d706b`; 68 number checks |
 | 2026-12-19 | #218 | Loss Ledger M3b: Bornhuetter–Ferguson, Cape Cod and two benchmarks, pinned to insurance-sql `ade6180`; 58 number checks |
 | 2026-12-19 | #210 | Agent wiki and knowledge graph; review evidence moved to the `evidence` branch |
