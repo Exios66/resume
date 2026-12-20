@@ -12,10 +12,10 @@ when the state changes; move anything that shipped to one line in [History](hist
 
 ## Main
 
-`main` is `d674391` (#218), deployed by GitHub Pages from `main:/docs` to
-https://exios66.github.io/resume/. Recent merges: #218 Loss Ledger M3b, #209 Mailroom-ML 0.3.1 and
-Neuron Atlas 1.0.0, #210 this wiki, #205 professional project titles. The Loss Ledger M4 pricing
-update is in review as #220.
+`main` is `0d9b373` (#221), deployed by GitHub Pages from `main:/docs` to
+https://exios66.github.io/resume/. Recent merges: #221 the M3b evidence README, #220 Loss Ledger M4
+pricing, #218 Loss Ledger M3b, #209 Mailroom-ML 0.3.1 and Neuron Atlas 1.0.0. The Loss Ledger M5
+update (SQL patterns on a synthetic ledger) is in review as #222.
 
 ## Numbers on main
 
@@ -32,7 +32,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #220 | Loss Ledger M4: the pricing case, pinned to insurance-sql `f6d706b`; 68 number checks | in review |
+| #222 | Loss Ledger M5: SQL patterns on a synthetic ledger, pinned to insurance-sql `a2133e8`; 73 number checks | in review |
 | #206 | Staging: Studies in Emergence on Home, with #207's Owlcot terminal gateway merged into it | targets `main`; owner inspects before production |
 | #219 | What each project card's case study measured | targets `staging/studies-in-emergence` |
 
