@@ -186,9 +186,11 @@ D1 = LED["benford"]["all amounts"]["digits"][0]
 expect("ledger amounts", f"Only its {LC['claims']:,} claim amounts (the French motor claims that have a policy, to the cent)")
 expect("ledger rows", f"{LC['transactions']:,} transactions and {LC['status_versions']:,} status versions")
 expect("ledger Benford", f"{100 * D1['observed_share']:.1f}% begin with a 1 against Benford's {100 * D1['benford_share']:.1f}%")
-expect("ledger recurring amounts", f"mostly because {['no', 'one', 'two', 'three', 'four', 'five'][len(LED['recurring_amounts'])]} amounts recur thousands of times")
-# "thousands of times": the most frequent recurring amount must recur at least a thousand times
-assert LED["recurring_amounts"][0]["claims"] >= 1000
+RECUR = LED["recurring_amounts"]
+expect("ledger recurring amounts", f"mostly because {['no', 'one', 'two', 'three', 'four', 'five'][len(RECUR)]} amounts, each beginning with 1, "
+       f"are shared by {sum(r['claims'] for r in RECUR):,} claims between them")
+# "each beginning with 1": every recurring amount's first significant digit is 1
+assert all(f"{r['claim_amount']:e}".startswith("1") for r in RECUR)
 # "none comes near the usual flag": every robust z-score stays inside 3.5 with room to spare
 assert all(abs(a["robust_z"]) < 3 for a in LED["adjuster_screen"])
 EXAMPLE = {r["valuation_date"]: r for r in LED["example"]["as_of"]}

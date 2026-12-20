@@ -173,7 +173,7 @@ Schedule P has no individual claims, so the SQL patterns that need claim-level t
 - **The ledger.** 160,904 transactions and 62,233 status versions. Each claim's payments add back to its real amount to the cent, and every reserve ends at zero.
 - **As-of joins on a type-2 history.** For every quarter end, two as-of joins (`ASOF JOIN`) read each claim's status and balances as they stood on that date. A claim that was closed on 30 June reads as closed then, though it reopened in July.
 - **Gaps and islands.** The difference between two `row_number()` counters turns status versions into open and closed episodes, so a reassignment does not start a new one.
-- **Screening queries, as patterns only.** Benford's first-digit test runs in SQL with its chi-square and p-value. On the real amounts, 58.7% begin with a 1 against Benford's 30.1%, mostly because four amounts recur thousands of times. Robust z-scores per adjuster are shown working, and none comes near the usual flag, as expected when the generator assigns adjusters at random.
+- **Screening queries, as patterns only.** Benford's first-digit test runs in SQL with its chi-square and p-value. On the real amounts, 58.7% begin with a 1 against Benford's 30.1%, mostly because four amounts, each beginning with 1, are shared by 10,750 claims between them. Robust z-scores per adjuster are shown working, and none comes near the usual flag, as expected when the generator assigns adjusters at random.
 - **Each pattern has a dbt unit test on a hand-made fixture**, broken on purpose to see it fail, and is recomputed over the whole ledger in pandas, numpy and scipy. That recomputation caught a real bug: DuckDB's median kept two decimals, so a half-cent median was cut off.
 
 The [SQL patterns page](https://exios66.github.io/insurance-sql/ledger.html) shows each query as written, with an example claim read at three quarter ends.
@@ -191,7 +191,7 @@ The [SQL patterns page](https://exios66.github.io/insurance-sql/ledger.html) sho
 - Backtest hygiene goes past the estimation input. The models never saw the future, but a flag used to choose a sensitivity subset did, and only an outside review caught it. Now a unit test does.
 - Write the test down before scoring it, and say what you have already seen. The pre-registration fixed the measure, the statistic and the wording rule before the SQL bootstrap was scored, so "not distinguishable" is the phrase the plan said the result would earn. It also lists a rough prototype's scores that came before it, because a plan is only as honest as that list.
 - An average can disagree with the typical book. Bornhuetter–Ferguson's average score was better because of a few books where chain-ladder missed badly, while chain-ladder was better on two books in three. The plan required both to agree before calling a method better, and that rule decided the wording.
-- Recompute rather than trust. Rebuilding each ledger query in pandas caught a median that DuckDB had cut to the cent, and a pricing count that moved by one between runs because a sum of logarithms was added up in no fixed order.
+- Recompute rather than trust. Rebuilding each ledger query in pandas caught a median that DuckDB had cut to the cent. Rebuilding the pricing models showed a count moving by one between runs, because a sum of logarithms was added up in no fixed order.
 - The headline needs an error bar. 332 books are not 332 independent trials, so the clustered interval belongs next to the 76%, not in a footnote.
 
 ## Limits

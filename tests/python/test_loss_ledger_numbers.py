@@ -45,6 +45,10 @@ WRONG_FIGURES = [
     ("on 135,991 held-out policies", "on 135,919 held-out policies", "pricing hold-out"),
     ("160,904 transactions and 62,233 status versions", "160,904 transactions and 62,323 status versions", "ledger rows"),
     ("58.7% begin with a 1", "57.8% begin with a 1", "ledger Benford"),
+    ("Only its 26,444 claim amounts", "Only its 26,639 claim amounts", "ledger amounts"),
+    ("mostly because four amounts, each beginning with 1, are shared by 10,750 claims", "mostly because four amounts, each beginning with 1, are shared by 10,570 claims", "ledger recurring amounts"),
+    ("reads as closed then, though it reopened in July", "reads as closed then, though it reopened in August", "ledger example claim"),
+    ("There are 241 dbt data tests and 10 unit tests", "There are 219 dbt data tests and 10 unit tests", "dbt test count"),
 ]
 
 
