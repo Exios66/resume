@@ -4153,6 +4153,10 @@ def test_current_writing_link_survives_forced_colors(site):
         page.close()
 
 
+# Walking distances on a loaded machine: each frame advances at most 0.15 s of walking, so slow frames
+# stretch every distance. The waits check direction and continuation, not speed.
+WALK_WAIT = 20000
+
 @pytest.mark.parametrize("touch", [True, False])
 def test_walk_short_steps_and_independent_controls(site, touch):
     browser, base = site
@@ -4182,7 +4186,7 @@ def test_walk_short_steps_and_independent_controls(site, touch):
                     button = dialog.locator(f'[data-walk="{action}"]')
                     start = page.evaluate("pose()")[axis]
                     button.tap()
-                    page.wait_for_function("([i,s,v]) => (pose()[i]-v)*s > .06", arg=[axis, sign, start], timeout=5000)
+                    page.wait_for_function("([i,s,v]) => (pose()[i]-v)*s > .06", arg=[axis, sign, start], timeout=WALK_WAIT)
                     page.wait_for_timeout(170)
         else:
             page.keyboard.down("w")
@@ -4190,7 +4194,7 @@ def test_walk_short_steps_and_independent_controls(site, touch):
             page.wait_for_function("pose()[1] > .35")
             page.keyboard.up("w")
             start = page.evaluate("pose()[1]")
-            page.wait_for_function("v => pose()[1] > v+.15", arg=start, timeout=5000)
+            page.wait_for_function("v => pose()[1] > v+.15", arg=start, timeout=WALK_WAIT)
             page.keyboard.up("ArrowUp")
             # The newest key released first: W still walks, and letting go of it stops the walk. Back up first,
             # so the walk forward stays clear of the exhibit ahead however far a slow frame carries each step.
@@ -4199,16 +4203,16 @@ def test_walk_short_steps_and_independent_controls(site, touch):
             page.keyboard.down("s")
             # Behind the centre too: on a slow machine each wait overshoots, and the exhibit ahead (y = 3.58)
             # would stop the walk forward before it covers the distances below.
-            page.wait_for_function("v => pose()[1] < Math.min(v-1.2, -1)", arg=start, timeout=5000)
+            page.wait_for_function("v => pose()[1] < Math.min(v-1.2, -1)", arg=start, timeout=WALK_WAIT)
             page.keyboard.up("s")
             page.wait_for_timeout(200)
             page.keyboard.down("w")
             page.keyboard.down("ArrowUp")
             start = page.evaluate("pose()[1]")
-            page.wait_for_function("v => pose()[1] > v+.1", arg=start, timeout=5000)
+            page.wait_for_function("v => pose()[1] > v+.1", arg=start, timeout=WALK_WAIT)
             page.keyboard.up("ArrowUp")
             start = page.evaluate("pose()[1]")
-            page.wait_for_function("v => pose()[1] > v+.15", arg=start, timeout=5000)
+            page.wait_for_function("v => pose()[1] > v+.15", arg=start, timeout=WALK_WAIT)
             page.keyboard.up("w")
             page.wait_for_timeout(200)
             still = page.evaluate("pose()")
@@ -4218,7 +4222,7 @@ def test_walk_short_steps_and_independent_controls(site, touch):
                                     ("ArrowDown", 1, -1), ("ArrowLeft", 2, -1), ("ArrowRight", 2, 1)]:
                 start = page.evaluate("pose()")[axis]
                 page.keyboard.press(key)
-                page.wait_for_function("([i,s,v]) => (pose()[i]-v)*s > .06", arg=[axis, sign, start], timeout=5000)
+                page.wait_for_function("([i,s,v]) => (pose()[i]-v)*s > .06", arg=[axis, sign, start], timeout=WALK_WAIT)
                 page.wait_for_timeout(170)
         stopped = page.evaluate("pose()")
         page.wait_for_timeout(300)
