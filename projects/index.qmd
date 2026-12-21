@@ -134,6 +134,15 @@ I tested 60 trading strategies on 40 days of Bitcoin and Ether trades. Before tr
 
 [Python]{.tag} [DuckDB]{.tag} [Walk-forward validation]{.tag} [Deflated Sharpe]{.tag}
 :::
+
+::: {.card cover="ai-build-out-ledger"}
+### [AI Build-out Ledger](ai-build-out-ledger.qmd)
+[AI stocks · bubble tests]{.kicker}
+
+I record the daily share prices of 20 AI companies, picked with hindsight, in a ledger that is never edited. From ChatGPT's launch to 18 December 2026 the group returned 781%, against 89% for the S&P 500. A statistical test found three stretches of bubble-like growth, all before July 2024.
+
+[Python]{.tag} [DuckDB]{.tag} [Monte Carlo]{.tag} [Data visualization]{.tag}
+:::
 :::
 
 ## Data engineering & visualization {.group-title}

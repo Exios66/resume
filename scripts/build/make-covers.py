@@ -549,6 +549,32 @@ def crypto_signal_research():
     return out
 
 
+def ai_build_out_ledger():
+    # the site's ring: 20 companies, equally spaced because they are equally weighted, each a spoke of
+    # its own length around the index; beside it a ruled ledger page whose entries are never altered.
+    # One entry has a later, different value noted across the margin line instead of written over it.
+    cx, cy, inner = 84, 60, 13
+    reach = (22, 10, 15, 18, 8, 24, 13, 7, 20, 11, 25, 15, 9, 21, 12, 6, 17, 23, 9, 18)
+    out = circle("cv-line cv-faint", cx, cy, inner + 28) + circle("cv-page", cx, cy, inner - 4)
+    for i, length in enumerate(reach):
+        a = 2 * math.pi * i / len(reach) - math.pi / 2
+        x0, y0 = cx + inner * math.cos(a), cy + inner * math.sin(a)
+        x1, y1 = cx + (inner + length) * math.cos(a), cy + (inner + length) * math.sin(a)
+        out += path("cv-accent" if length > 19 else "cv-line", f"M{n(x0)} {n(y0)} L{n(x1)} {n(y1)}")
+        out += circle("cv-dot", x1, y1, 2.2)
+    x, y, w, h, margin = 172, 18, 124, 84, 252
+    out += shaded(x, y, w, h, 4)
+    for i, width in enumerate((44, 52, 38, 56, 47)):
+        row = y + 14 + i * 14
+        out += rect("cv-dotsoft", margin - 10 - width, row - 3, width, 5, 2)
+        out += path("cv-line cv-faint", f"M{x + 8} {row + 6} H{x + w - 8}")
+    out += path("cv-accent", f"M{margin} {y} V{y + h}")
+    note = y + 14 + 2 * 14
+    out += path("cv-line cv-dash", f"M{margin - 8} {note} H{margin + 14}")
+    return out + life("pulse", glow(margin + 22, note, 20) + circle("cv-fill cv-pop", margin + 22, note, 5.5)
+                      + circle("cv-cut", margin + 22, note, 2.2))
+
+
 def claims_desk_mcp():
     # an agent node calls a column of tools through the server; the write it asks for waits on a claim
     # file until a person confirms it (the focal tick), and the record keeps an audit trail
@@ -625,7 +651,7 @@ MOTIFS = {
     "psychometric-digital-twin": psychometric_digital_twin, "natd": natd, "llm-personas": llm_personas,
     "langtons-ant": langtons_ant, "degen-llms": degen_llms, "telematics-risk": telematics_risk,
     "crypto-signal-research": crypto_signal_research, "claims-desk-mcp": claims_desk_mcp,
-    "llm-island": llm_island, "loss-ledger": loss_ledger,
+    "llm-island": llm_island, "loss-ledger": loss_ledger, "ai-build-out-ledger": ai_build_out_ledger,
 }
 
 if __name__ == "__main__":

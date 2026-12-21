@@ -22,6 +22,7 @@ local PROJECTS = {
   { slug = "telematics-risk", label = "Telematics Risk Model" },
   { slug = "loss-ledger", label = "Loss Ledger" },
   { slug = "crypto-signal-research", label = "Crypto Signal Research" },
+  { slug = "ai-build-out-ledger", label = "AI Build-out Ledger" },
   { slug = "mailroom-corpus-eda", label = "Mailroom Corpus EDA" },
   { slug = "aeroglobe", label = "AeroGlobe" },
   { slug = "mapreduce-reloaded", label = "MapReduce Reloaded" },

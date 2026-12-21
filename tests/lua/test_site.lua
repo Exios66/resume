@@ -502,6 +502,20 @@ contains(ll_json, '"name":"Loss Ledger"')
 contains(ll_json, '"url":"https://exios66.github.io/resume/projects/loss-ledger.html"')
 print("loss ledger pager and schema ok")
 
+-- AI Build-out Ledger is registered between Crypto Signal Research and Mailroom Corpus EDA.
+quarto = { doc = { input_file = "projects/ai-build-out-ledger.qmd" }, project = { directory = "" } }
+local ai = Pandoc({ blocks = { { t = "Div", classes = { "page" }, content = {} } },
+  meta = { description = "A record of AI share prices" } })
+local ai_page = ai.blocks[2]
+local ai_pager = ai_page.content[#ai_page.content].text
+contains(ai_pager, '<a class="pager-prev" href="../projects/crypto-signal-research.html" rel="prev">')
+contains(ai_pager, '<a class="pager-next" href="../projects/mailroom-corpus-eda.html" rel="next">')
+local ai_json = ai.blocks[#ai.blocks].text:match('<script type="application/ld%+json">(.-)</script>')
+assert(ai_json, "AI Build-out Ledger schema must be present")
+contains(ai_json, '"name":"AI Build-out Ledger"')
+contains(ai_json, '"url":"https://exios66.github.io/resume/projects/ai-build-out-ledger.html"')
+print("ai build-out ledger pager and schema ok")
+
 -- LLM Island is registered between Claims Desk MCP and Wave Laboratory.
 quarto = { doc = { input_file = "projects/llm-island.qmd" }, project = { directory = "" } }
 local island = Pandoc({ blocks = { { t = "Div", classes = { "page" }, content = {} } },
