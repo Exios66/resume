@@ -33,7 +33,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #224 | Loss Ledger: the Postgres run and query timings (insurance-sql M6b, M6c), pinned to insurance-sql `4b5a186`; 89 number checks | in review |
+| #224 | Loss Ledger: the Postgres run and query timings (insurance-sql M6b, M6c), pinned to insurance-sql `4b5a186`; 90 number checks | in review |
 | #206 | Staging: Studies in Emergence on Home, with #207's Owlcot terminal gateway merged into it | targets `main`; owner inspects before production |
 | #219 | What each project card's case study measured | targets `staging/studies-in-emergence` |
 

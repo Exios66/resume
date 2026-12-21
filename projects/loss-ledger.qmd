@@ -191,11 +191,11 @@ Some models were also very slow there, and finding out why became the casebook's
 | Query and its fix | Engine | Before (s) | After (s) | What the query plan showed |
 | --- | --- | ---: | ---: | --- |
 | A priori loss ratios, once Postgres had statistics | Postgres | 316 | 6.1 | 14 rows expected, 3,340 found |
-| Bootstrap reserve draws, each hash kept once computed | Postgres | 198 | 71 | 16 hash calls, then 7 |
+| Bootstrap reserve draws, 100 per book, each hash kept once computed | Postgres | 198 | 71 | 16 hash calls, then 7 |
 | Mean draw factor by line, averaged before the join | Postgres | 2.4 | 1.5 | 14,240,000 rows out of the join, then 3,560 |
 | One book read from Parquet, file sorted by book | DuckDB | 0.041 | 0.008 | 117 blocks of rows read, then 1 |
 
-In the slowest one, Postgres expected a single row at a step that returned 3,340, so it recomputed the same median once for each of them. That took 307 of the 316 seconds. The middle two rewrites helped DuckDB as well, where both queries were already quick: 1.4 to 1.2 seconds, and 0.137 to 0.092. These are timings from one four-core machine; the ratios will differ on another.
+In the slowest one, Postgres expected a single row at a step that returned 3,340, so it recomputed the same median once for each of them. That took 307 of the 316 seconds. The bootstrap row is a cut-down run on both engines, with 100 draws per book instead of the full 1,000. The middle two rewrites helped DuckDB as well, where both queries were already quick: 1.4 to 1.2 seconds, and 0.137 to 0.092. These are timings from one four-core machine; the ratios will differ on another.
 
 The [query performance page](https://exios66.github.io/insurance-sql/performance.html) shows each query, its plan and its fix.
 

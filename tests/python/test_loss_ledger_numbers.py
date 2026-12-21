@@ -60,6 +60,7 @@ WRONG_FIGURES = [
     ("to within 10^−10^ of the gross sums", "to within 10^−12^ of the gross sums", "postgres tolerance"),
     ("| Before (s) | After (s) |", "| Before (ms) | After (ms) |", "timing units"),
     ("| Postgres | 316 | 6.1 |", "| Postgres | 361 | 6.1 |", "timing: statistics"),
+    ("with 100 draws per book instead", "with 1,000 draws per book instead", "bootstrap workload"),
     ("| 16 hash calls, then 7 |", "| 93 hash calls, then 18 |", "timing: hash"),
     ("| 14,240,000 rows out of the join, then 3,560 |", "| 14,240,001 rows out of the join, then 3,560 |", "timing: pre-aggregation"),
     ("| DuckDB | 0.041 | 0.008 |", "| DuckDB | 0.041 | 0.080 |", "timing: layout"),
@@ -88,6 +89,7 @@ def test_a_wrong_figure_fails(tmp_path, right, wrong, label):
 # a timing record that no longer supports what the page says: (query, engine), the change, and the guard's message
 UNSUPPORTED = [
     (("pre_aggregation", "DuckDB"), lambda c: c.update(same_answer=False), "both versions of every query give the same answer"),
+    (("repeated_hash", "DuckDB"), lambda c: c["plan"].update(draws=1000), "both engines ran the same number of draws"),
     (("planner_statistics", "Postgres"), lambda c: c["before"]["repeated"].update(outer_estimated=3340), "one row expected"),
     (("repeated_hash", "DuckDB"), lambda c: c["after"].update(seconds=2 * c["before"]["seconds"]), "both rewrites helped DuckDB"),
     (("planner_statistics", "Postgres"), lambda c: c["after"]["joins"].update({"Nested Loop": 1}), "the fast plan has more nested loops"),
@@ -103,3 +105,13 @@ def test_a_record_that_does_not_support_the_page_fails(tmp_path, case, change, m
     result = run(PAGE, performance)
     assert result.returncode == 1, result.stdout
     assert f"AssertionError: {message}" in result.stderr, result.stderr
+
+
+def test_a_failed_case_hidden_by_a_passing_duplicate_fails(tmp_path):
+    record = json.loads(pinned_fixture("performance").read_text(encoding="utf-8"))
+    record["cases"].insert(0, {**record["cases"][0], "same_answer": False})
+    performance = tmp_path / "performance.json"
+    performance.write_text(json.dumps(record), encoding="utf-8")
+    result = run(PAGE, performance)
+    assert result.returncode == 1, result.stdout
+    assert "AssertionError: each query is timed once per engine" in result.stderr, result.stderr

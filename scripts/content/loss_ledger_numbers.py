@@ -217,6 +217,7 @@ expect("postgres tolerance", "decimals must agree to within a relative 10^−9^ 
 
 # query performance (M6c), from results/performance.json
 PERF = {(c["id"], c["engine"]): c for c in PERFORMANCE["cases"]}
+assert len(PERF) == len(PERFORMANCE["cases"]), "each query is timed once per engine"
 assert all(c["same_answer"] is True for c in PERF.values()), "both versions of every query give the same answer"
 
 
@@ -234,16 +235,19 @@ def timing(label, case, name, plan):
 
 STATS = PERF["planner_statistics", "Postgres"]
 HASH = PERF["repeated_hash", "Postgres"]
+DRAWS = HASH["plan"]["draws"]
+assert PERF["repeated_hash", "DuckDB"]["plan"]["draws"] == DRAWS, "both engines ran the same number of draws"
 PRE = PERF["pre_aggregation", "Postgres"]
 LAYOUT = PERF["parquet_layout", "DuckDB"]
 timing("timing: statistics", ("planner_statistics", "Postgres"), "A priori loss ratios, once Postgres had statistics",
        f"{STATS['before']['years_estimated']} rows expected, {STATS['plan']['years_actual']:,} found")
-timing("timing: hash", ("repeated_hash", "Postgres"), "Bootstrap reserve draws, each hash kept once computed",
+timing("timing: hash", ("repeated_hash", "Postgres"), f"Bootstrap reserve draws, {DRAWS} per book, each hash kept once computed",
        f"{HASH['before']['hash_calls_in_plan']} hash calls, then {HASH['after']['hash_calls_in_plan']}")
 timing("timing: pre-aggregation", ("pre_aggregation", "Postgres"), "Mean draw factor by line, averaged before the join",
        f"{PRE['before']['join_rows']:,} rows out of the join, then {PRE['after']['join_rows']:,}")
 timing("timing: layout", ("parquet_layout", "DuckDB"), "One book read from Parquet, file sorted by book",
        f"{LAYOUT['before']['row_groups_scanned']} blocks of rows read, then {LAYOUT['after']['row_groups_scanned']}")
+expect("bootstrap workload", f"a cut-down run on both engines, with {DRAWS} draws per book instead of the full 1,000")
 REPEAT = STATS["before"]["repeated"]
 assert REPEAT["outer_estimated"] == 1 and REPEAT["loops"] == REPEAT["outer_actual"], "one row expected, one median per row found"
 expect("repeated median", f"expected a single row at a step that returned {REPEAT['outer_actual']:,}, so it recomputed the same median once for each of them. "
