@@ -71,7 +71,7 @@ My capstone started with 3,302 public documents. I used them to study when a sma
 
 I built five Python packages to sort claims, contracts, merger agreements, corporate records and correspondence. One of them is a LangGraph pipeline that routes each document to the right extraction step or sends it to a person for review.
 
-On 1,000 labeled documents from my Mailroom Dataset, the production sorter, qwen3.7-flash, was 99.8% accurate for $0.83 but let 2 errors through unreviewed. Haiku 5.5 was 98.3% accurate for $5.02 and sent 593 documents to review.
+On 1,000 labeled documents from my Mailroom Dataset, the production sorter, qwen3.7-flash, was 99.8% accurate for $0.83 but let 2 errors through unreviewed. Haiku 5.5 was 98.3% accurate for $5.02 and sent 593 documents to review, at confidence cutoffs set for qwen3.7-flash.
 
 [Version 0.10.0]{.tag .status} [LangGraph]{.tag} [Docker]{.tag} [Dataset design]{.tag}
 :::
@@ -119,7 +119,7 @@ In a synthetic portfolio of 100,000 policies, scored on 15,000 held-out drivers,
 ### [Loss Ledger](loss-ledger.qmd)
 [Insurance claims · reserve forecasts]{.kicker}
 
-I rebuilt chain-ladder reserves for 332 US insurer books, each one insurer group in one line of business, as of 2007 and checked them against payments through 2016. Their nominal 95% intervals caught 76% of outcomes. Bornhuetter–Ferguson's caught 90%, but chain-ladder still scored better on most books. The same repository prices French motor insurance on 678,013 real policies and shows SQL patterns on a synthetic ledger, both kept apart from the reserving result.
+I rebuilt chain-ladder reserves for 332 US insurer books, each one insurer group in one line of business, as of 2007 and checked them against payments through 2016. Their nominal 95% intervals caught 76% of outcomes, and bootstrap intervals 79%. Bornhuetter–Ferguson's caught 90%, but the chain-ladder bootstrap still scored better on 68% of books. The same repository prices French motor insurance on 678,013 real policies and shows SQL patterns on a synthetic ledger, both kept apart from the reserving result.
 
 [Version 0.1.0]{.tag .status} [SQL]{.tag} [dbt]{.tag} [DuckDB]{.tag} [Reserving]{.tag} [Pricing]{.tag} [Calibration]{.tag}
 :::
@@ -167,7 +167,7 @@ An early version is live: a 3D globe that replays flights recorded when the site
 ### [MapReduce Reloaded](mapreduce-reloaded.qmd)
 [Distributed systems · Go & Python]{.kicker}
 
-Every feature in the 2004 MapReduce paper runs in my Go implementation with its own test. When I stopped workers in the middle of a job, the remaining workers still returned the right word count. On a 1 GiB word count, four workers ran 3.7× faster than one (sort 3.1×, grep 2.0×). Python workers are planned.
+Every feature in the 2004 MapReduce paper runs in my Go implementation with its own test. When I stopped workers in the middle of a job, the remaining workers still returned the right word count. On a 1 GiB word count, four workers sharing one 4-CPU virtual machine ran 3.7× faster than one (sort 3.1×, grep 2.0×). Python workers are planned.
 
 [Core complete]{.tag .status} [Version 0.5.0]{.tag .status} [Go]{.tag} [Python]{.tag} [gRPC]{.tag} [Docker Compose]{.tag} [Fault tolerance]{.tag}
 :::

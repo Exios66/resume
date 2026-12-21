@@ -86,7 +86,7 @@ FIGURES = {
                         ("40 automated tests check the physics against known results", "40 that check the physics against known results")],
     "langtons-ant": [("gallery of 20 published rule sets", "20 ready-made rule sets (machines) in the gallery")],
     "mapreduce-reloaded": [("3.7× faster than one", "3.7× faster with four workers than with one"),
-                           ("On a 1 GiB word count, four workers ran 3.7× faster than one", "counting words in 1 GiB of text"),
+                           ("four workers sharing one 4-CPU virtual machine ran 3.7× faster than one", "counting words in 1 GiB of text"),
                            ("(sort 3.1×, grep 2.0×)", "word count 3.7×, sort 3.1× and grep 2.0× faster than one")],
 }
 
@@ -165,6 +165,19 @@ class CardClaimTests(unittest.TestCase):
             if "telematics-risk" in found and "Gini" in found["telematics-risk"]:
                 with self.subTest(page=name, card="telematics-risk", check="held-out"):
                     self.assertIn("15,000 held-out drivers", found["telematics-risk"])
+            if "digital-mailroom" in found and "593" in found["digital-mailroom"]:
+                with self.subTest(page=name, card="digital-mailroom", check="cutoffs"):
+                    # Haiku's review count comes from cutoffs fitted to another model.
+                    self.assertRegex(found["digital-mailroom"], r"cutoffs (were )?(set|fit|fitted) (for|to) qwen3\.7-flash")
+            if "mapreduce-reloaded" in found and "3.7×" in found["mapreduce-reloaded"]:
+                with self.subTest(page=name, card="mapreduce-reloaded", check="one machine"):
+                    # Four processes on one 4-CPU machine, not four machines.
+                    self.assertRegex(found["mapreduce-reloaded"], r"one (4-CPU )?virtual machine")
+            if "loss-ledger" in found and "Bornhuetter" in found["loss-ledger"]:
+                with self.subTest(page=name, card="loss-ledger"):
+                    # 76% is Mack's interval; Bornhuetter–Ferguson was scored against the chain-ladder bootstrap (79%).
+                    self.assertIn("bootstrap intervals 79%", found["loss-ledger"])
+                    self.assertIn("the chain-ladder bootstrap still scored better on 68% of books", found["loss-ledger"])
             if "rvl-cdip-classifier" in found and "1,120" in found["rvl-cdip-classifier"]:
                 with self.subTest(page=name, card="rvl-cdip-classifier"):
                     self.assertIn("not a sealed test", found["rvl-cdip-classifier"])
