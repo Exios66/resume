@@ -33,7 +33,7 @@ css: assets/emergence/scope.css
 █   █ ███ █ █ █  █ ███ █  █ ████ ███  █  █ █ █ █</span>
 <span class="unlimited">             · U N L I M I T E D ·</span></div>
       <h1>Owlcot</h1>
-      <p class="tagline">a tribute to Hermes Chan’s journal</p>
+      <p class="tagline">a tribute to Hermes’s journal</p>
       <div class="boot">
         <div class="bar" aria-hidden="true">[<b>██████████████████████████████</b>] 100%</div>
         <div><span>[ <b>OK</b> ]</span> <a href="https://exios66.github.io/owlcot/">Owlcot</a> · Hermes <span class="dim">— dark forest edition</span></div>
