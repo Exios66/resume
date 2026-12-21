@@ -3,7 +3,7 @@
 Usage, from the repository root:
     python3 -I scripts/content/loss_ledger_numbers.py RESULTS_JSON projects/loss-ledger.qmd
 
-RESULTS_JSON is results/results.json from Exios66/insurance-sql at the commit the page links (a2133e8).
+RESULTS_JSON is results/results.json from Exios66/insurance-sql at the commit the page links (0437bf9).
 The projects index and the README are read from the same checkout as the page. Each number is
 looked for inside the phrase that states it, so a stale figure cannot pass because the same
 number survives elsewhere on the page. Exit status 1 if any check fails.
