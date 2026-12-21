@@ -217,7 +217,7 @@ expect("postgres tolerance", "decimals must agree to within a relative 10^−9^ 
 
 # query performance (M6c), from results/performance.json
 PERF = {(c["id"], c["engine"]): c for c in PERFORMANCE["cases"]}
-assert all(c["same_answer"] is True for c in PERF.values())
+assert all(c["same_answer"] is True for c in PERF.values()), "both versions of every query give the same answer"
 
 
 def secs(x):
@@ -245,15 +245,15 @@ timing("timing: pre-aggregation", ("pre_aggregation", "Postgres"), "Mean draw fa
 timing("timing: layout", ("parquet_layout", "DuckDB"), "One book read from Parquet, file sorted by book",
        f"{LAYOUT['before']['row_groups_scanned']} blocks of rows read, then {LAYOUT['after']['row_groups_scanned']}")
 REPEAT = STATS["before"]["repeated"]
-assert REPEAT["outer_estimated"] == 1 and REPEAT["loops"] == REPEAT["outer_actual"]
+assert REPEAT["outer_estimated"] == 1 and REPEAT["loops"] == REPEAT["outer_actual"], "one row expected, one median per row found"
 expect("repeated median", f"expected a single row at a step that returned {REPEAT['outer_actual']:,}, so it recomputed the same median once for each of them. "
        f"That took {secs(REPEAT['seconds'])} of the {secs(STATS['before']['seconds'])} seconds")
 DUCK = [(PERF[i, "DuckDB"]["before"]["seconds"], PERF[i, "DuckDB"]["after"]["seconds"]) for i in ("repeated_hash", "pre_aggregation")]
-assert all(b > a for b, a in DUCK)
+assert all(b > a for b, a in DUCK), "both rewrites helped DuckDB"
 expect("DuckDB timings", f"{secs(DUCK[0][0])} to {secs(DUCK[0][1])} seconds, and {secs(DUCK[1][0])} to {secs(DUCK[1][1])}")
 WORDS = ["no", "one", "two", "three", "four", "five"]
 LOOPS = [STATS[side]["joins"]["Nested Loop"] for side in ("after", "before")]
-assert LOOPS[0] > LOOPS[1]
+assert LOOPS[0] > LOOPS[1], "the fast plan has more nested loops"
 expect("nested loops", f"the fast version has more of them, {WORDS[LOOPS[0]]} against {WORDS[LOOPS[1]]}")
 expect("timing machine", f"timings from one {WORDS[PERFORMANCE['machine']['cpus']]}-core machine")
 

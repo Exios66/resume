@@ -4,6 +4,7 @@ tests/fixtures/loss-ledger-results-<sha>.json holds the keys of insurance-sql's
 results/results.json that scripts/content/loss_ledger_numbers.py reads, at the commit the page
 links, and loss-ledger-performance-<sha>.json is that commit's results/performance.json. The page passes the checker as it stands, and a wrong pricing, ledger or timing figure makes it fail.
 """
+import json
 import re
 import shutil
 import subprocess
@@ -25,8 +26,9 @@ def pinned_fixture(kind: str = "results") -> Path:
     return fixture
 
 
-def run(page: Path) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, "-I", str(SCRIPT), str(pinned_fixture()), str(page), str(pinned_fixture("performance"))],
+def run(page: Path, performance: Path | None = None) -> subprocess.CompletedProcess:
+    performance = performance or pinned_fixture("performance")
+    return subprocess.run([sys.executable, "-I", str(SCRIPT), str(pinned_fixture()), str(page), str(performance)],
                           capture_output=True, text=True, check=False)
 
 
@@ -81,3 +83,23 @@ def test_a_wrong_figure_fails(tmp_path, right, wrong, label):
     result = run(page)
     assert result.returncode == 1, result.stdout
     assert f"FAIL {label}" in result.stdout, result.stdout
+
+
+# a timing record that no longer supports what the page says: (query, engine), the change, and the guard's message
+UNSUPPORTED = [
+    (("pre_aggregation", "DuckDB"), lambda c: c.update(same_answer=False), "both versions of every query give the same answer"),
+    (("planner_statistics", "Postgres"), lambda c: c["before"]["repeated"].update(outer_estimated=3340), "one row expected"),
+    (("repeated_hash", "DuckDB"), lambda c: c["after"].update(seconds=2 * c["before"]["seconds"]), "both rewrites helped DuckDB"),
+    (("planner_statistics", "Postgres"), lambda c: c["after"]["joins"].update({"Nested Loop": 1}), "the fast plan has more nested loops"),
+]
+
+
+@pytest.mark.parametrize(("case", "change", "message"), UNSUPPORTED, ids=[u[2] for u in UNSUPPORTED])
+def test_a_record_that_does_not_support_the_page_fails(tmp_path, case, change, message):
+    record = json.loads(pinned_fixture("performance").read_text(encoding="utf-8"))
+    change(next(c for c in record["cases"] if (c["id"], c["engine"]) == case))
+    performance = tmp_path / "performance.json"
+    performance.write_text(json.dumps(record), encoding="utf-8")
+    result = run(PAGE, performance)
+    assert result.returncode == 1, result.stdout
+    assert f"AssertionError: {message}" in result.stderr, result.stderr
