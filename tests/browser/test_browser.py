@@ -3802,7 +3802,7 @@ def test_terminal_captions_stay_short(site):
     lines = "e => e.textContent.split('\\n').map(l => l.trim().length)"
     try:
         page.goto(base + "emergence.html")
-        expect(page.locator(".tagline")).to_have_text("a tribute to Hermes Chan’s journal")
+        expect(page.locator(".tagline")).to_have_text("a tribute to Hermes’s journal")
         expect(page.locator(".motd")).to_have_text(
             "owlcot — the way into Jack J. Burleson’s studies.type login to begin · help for commands")
         expect(page.locator(".scope .boot > div").last).to_have_text("[ WARN ] session locked")
