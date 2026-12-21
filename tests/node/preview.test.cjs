@@ -353,3 +353,66 @@ test("live reload still works where a folder tree cannot be watched (Node before
   const next = new TextDecoder().decode((await reader.read()).value);
   assert.notEqual(next, first);
 });
+
+test("a refresh that fails after extracting the new commit leaves the old build, label and viewers as they were", async (t) => {
+  const { repo, git, write } = repository(t);
+  const preview = await startPreview({ repo, requests: ["staging"], port: 0, fetch: false, exact: true });
+  t.after(() => preview.close());
+  const build = preview.builds[0];
+  const url = `http://127.0.0.1:${build.port}/resume/`;
+  const before = { sha: build.sha, root: build.root, subject: build.info.subject };
+  let notified = 0;
+  const notify = build.notify;
+  build.notify = () => { notified++; notify(); };
+
+  git("switch", "-q", "staging");
+  write("docs/index.html", "<html><body><h1>staging fixed</h1></body></html>");
+  git("commit", "-q", "-am", "Fix staging");
+  git("switch", "-q", "main");
+
+  // A git that can archive the new commit but cannot describe it: the failure comes after the snapshot exists.
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), "preview-git-"));
+  t.after(() => fs.rmSync(bin, { recursive: true, force: true }));
+  const real = execFileSync("bash", ["-c", "command -v git"], { encoding: "utf8" }).trim();
+  fs.writeFileSync(path.join(bin, "git"), `#!/bin/sh\n[ "$1" = show ] && { echo "show refused" >&2; exit 1; }\nexec "${real}" "$@"\n`, { mode: 0o755 });
+  const PATH = process.env.PATH;
+  process.env.PATH = `${bin}${path.delimiter}${PATH}`;
+  try {
+    await assert.rejects(preview.refresh(), /staging/);
+  } finally {
+    process.env.PATH = PATH;
+  }
+  assert.ok(fs.existsSync(path.join(repo, ".previews", git("rev-parse", "staging"), "docs")), "the new snapshot was extracted");
+  assert.deepEqual({ sha: build.sha, root: build.root, subject: build.info.subject }, before);
+  assert.equal(notified, 0);
+  assert.match((await get(url)).body, /<h1>staging<\/h1>/);
+
+  // Once git works again, the same commit is swapped in rather than skipped as already current.
+  await preview.refresh();
+  assert.equal(build.sha, git("rev-parse", "staging"));
+  assert.equal(build.info.subject, "Fix staging");
+  assert.equal(notified, 1);
+  assert.match((await get(url)).body, /<h1>staging fixed<\/h1>/);
+});
+
+test("a preview that loses the race to publish a snapshot keeps the winner's copy, which may be serving", async (t) => {
+  const { repo, git } = repository(t);
+  const sha = git("rev-parse", "staging");
+  const dir = path.join(repo, ".previews", sha);
+  // Another preview of the same commit publishes between this one's check and its rename.
+  const rename = fs.renameSync;
+  t.after(() => { fs.renameSync = rename; });
+  fs.renameSync = (from, to) => {
+    if (to === dir) {
+      fs.mkdirSync(path.join(dir, "docs"), { recursive: true });
+      fs.writeFileSync(path.join(dir, "docs", "index.html"), "<html><body><h1>theirs</h1></body></html>");
+    }
+    return rename(from, to);
+  };
+  const preview = await startPreview({ repo, requests: ["staging"], port: 0, fetch: false, exact: true });
+  t.after(() => preview.close());
+  fs.renameSync = rename;
+  assert.equal(preview.builds[0].root, path.join(dir, "docs"));
+  assert.equal((await get(`http://127.0.0.1:${preview.builds[0].port}/resume/`)).body, "<html><body><h1>theirs</h1></body></html>");
+  assert.deepEqual(fs.readdirSync(path.join(repo, ".previews")), [sha], "no partial copy is left behind");
+});
