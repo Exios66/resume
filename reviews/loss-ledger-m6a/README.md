@@ -20,11 +20,11 @@ and the results pin move to 0437bf9. Pull request: #223.
   0437bf9 deploy, with chapter 7 run in the page: "356 rows … on DuckDB v1.4.3 in this browser", no
   page errors, no overflow. All 13 queries also ran on the live page with the expected row counts.
 
-Commands, on b845856; the checker and the suite were rerun on faa5f84, which adds the five checks:
+Commands, on b845856; the checker and the suite were rerun on faa5f84, which adds the five checks, and on 98c7dfd, which answers CodeRabbit's two findings (the provenance sentence and the step that writes the console's tables), with the same results:
 
     python3 -I scripts/content/loss_ledger_numbers.py <insurance-sql 0437bf9 results/results.json> projects/loss-ledger.qmd   # 78 checks, 0 mismatches
     "$QUARTO" render --quiet
-    RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q -n auto tests --deselect tests/python/test_hc_guard.py::test_archive_shots_fails_loudly_when_evidence_cannot_be_rewritten   # 574 passed; 579 at faa5f84
+    RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q -n auto tests --deselect tests/python/test_hc_guard.py::test_archive_shots_fails_loudly_when_evidence_cannot_be_rewritten   # 574 passed; 579 at faa5f84 and 98c7dfd
     node scripts/hillclimb/excellence.cjs --pages projects/loss-ledger.html --skip speed,engines   # excellence_gaps=1 (measure, li 44 cpl), the same on main
     scripts/hillclimb/hc.sh findings          # polish_defects=0
     python3 scripts/hillclimb/kpi.py          # experience_gaps=0, pages_over_budget=0
