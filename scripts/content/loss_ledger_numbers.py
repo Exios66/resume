@@ -1,9 +1,10 @@
 """Check the figures of the Loss Ledger page against the pipeline's results file.
 
 Usage, from the repository root:
-    python3 -I scripts/content/loss_ledger_numbers.py RESULTS_JSON projects/loss-ledger.qmd
+    python3 -I scripts/content/loss_ledger_numbers.py RESULTS_JSON projects/loss-ledger.qmd PERFORMANCE_JSON
 
-RESULTS_JSON is results/results.json from Exios66/insurance-sql at the commit the page links (0437bf9).
+RESULTS_JSON is results/results.json from Exios66/insurance-sql at the commit the page links (4b5a186),
+and PERFORMANCE_JSON is results/performance.json at the same commit.
 The projects index and the README are read from the same checkout as the page. Each number is
 looked for inside the phrase that states it, so a stale figure cannot pass because the same
 number survives elsewhere on the page. Exit status 1 if any check fails.
@@ -15,6 +16,7 @@ from pathlib import Path
 
 RESULTS = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 PAGE_PATH = Path(sys.argv[2])
+PERFORMANCE = json.loads(Path(sys.argv[3]).read_text(encoding="utf-8"))
 ROOT = PAGE_PATH.resolve().parents[1]
 PAGE = PAGE_PATH.read_text(encoding="utf-8")
 INDEX = (ROOT / "projects" / "index.qmd").read_text(encoding="utf-8")
@@ -198,16 +200,62 @@ REOPENED = next(v for v in LED["example"]["versions"] if v["change_reason"] == "
 assert EXAMPLE[next(d for d in EXAMPLE if d.endswith("-06-30"))]["status"] == "closed" and REOPENED["valid_from"][5:7] == "07"
 expect("ledger example claim", "A claim that was closed on 30 June reads as closed then, though it reopened in July")
 
-# the SQL console (M6a): not in results.json, so these are the published facts at the pinned commit.
-# scripts/build_report.py writes these four pages, each opening with one tab per page, and casebook/
+# the SQL console (M6a), Postgres run (M6b) and page list: not in results.json, so these are the published facts at the pinned commit.
+# scripts/build_report.py writes these five pages, each opening with one tab per page, and casebook/
 # holds 13 queries (the insurance-sql README's "13 in all").
-REPORT_PAGES = ["index.html", "pricing.html", "ledger.html", "console.html"]
+REPORT_PAGES = ["index.html", "pricing.html", "ledger.html", "console.html", "performance.html"]
 CASEBOOK_QUERIES = 13
 expect("report pages", f"`make report` rebuilds the {['no', 'one', 'two', 'three', 'four', 'five'][len(REPORT_PAGES)]} published pages")
-expect("report tabs", "A row of tabs at the top of each page moves between the three cases and the SQL console.")
-expect("console link", f"**A [SQL console](https://exios66.github.io/insurance-sql/{REPORT_PAGES[-1]}).**")
+expect("report tabs", "A row of tabs at the top of each page moves between the three cases, the SQL console and the performance page.")
+expect("console link", f"**A [SQL console](https://exios66.github.io/insurance-sql/{REPORT_PAGES[3]}).**")
 expect("casebook queries", f"one standalone query, {CASEBOOK_QUERIES} in all, that reads only the published tables")
 expect("console check", f"A headless-browser check runs all {CASEBOOK_QUERIES} in the console")
+
+# the Postgres run (M6b): tests/test_postgres.py asserts 36 models and holds these tolerances
+expect("postgres models", "`make postgres` builds 36 of them there, bootstrap included")
+expect("postgres tolerance", "decimals must agree to within a relative 10^−9^ (the bootstrap's net reserves to within 10^−10^ of the gross sums they come from)")
+
+# query performance (M6c), from results/performance.json
+PERF = {(c["id"], c["engine"]): c for c in PERFORMANCE["cases"]}
+assert all(c["same_answer"] is True for c in PERF.values())
+
+
+def secs(x):
+    return f"{x:.0f}" if x >= 10 else f"{x:.1f}" if x >= 1 else f"{x:.3f}"
+
+
+expect("timing units", "| Query and its fix | Engine | Before (s) | After (s) | What the query plan showed |")
+
+
+def timing(label, case, name, plan):
+    c = PERF[case]
+    expect(label, f"| {name} | {case[1]} | {secs(c['before']['seconds'])} | {secs(c['after']['seconds'])} | {plan} |")
+
+
+STATS = PERF["planner_statistics", "Postgres"]
+HASH = PERF["repeated_hash", "Postgres"]
+PRE = PERF["pre_aggregation", "Postgres"]
+LAYOUT = PERF["parquet_layout", "DuckDB"]
+timing("timing: statistics", ("planner_statistics", "Postgres"), "A priori loss ratios, once Postgres had statistics",
+       f"{STATS['before']['years_estimated']} rows expected, {STATS['plan']['years_actual']:,} found")
+timing("timing: hash", ("repeated_hash", "Postgres"), "Bootstrap reserve draws, each hash kept once computed",
+       f"{HASH['before']['hash_calls_in_plan']} hash calls, then {HASH['after']['hash_calls_in_plan']}")
+timing("timing: pre-aggregation", ("pre_aggregation", "Postgres"), "Mean draw factor by line, averaged before the join",
+       f"{PRE['before']['join_rows']:,} rows out of the join, then {PRE['after']['join_rows']:,}")
+timing("timing: layout", ("parquet_layout", "DuckDB"), "One book read from Parquet, file sorted by book",
+       f"{LAYOUT['before']['row_groups_scanned']} blocks of rows read, then {LAYOUT['after']['row_groups_scanned']}")
+REPEAT = STATS["before"]["repeated"]
+assert REPEAT["outer_estimated"] == 1 and REPEAT["loops"] == REPEAT["outer_actual"]
+expect("repeated median", f"expected a single row at a step that returned {REPEAT['outer_actual']:,}, so it recomputed the same median once for each of them. "
+       f"That took {secs(REPEAT['seconds'])} of the {secs(STATS['before']['seconds'])} seconds")
+DUCK = [(PERF[i, "DuckDB"]["before"]["seconds"], PERF[i, "DuckDB"]["after"]["seconds"]) for i in ("repeated_hash", "pre_aggregation")]
+assert all(b > a for b, a in DUCK)
+expect("DuckDB timings", f"{secs(DUCK[0][0])} to {secs(DUCK[0][1])} seconds, and {secs(DUCK[1][0])} to {secs(DUCK[1][1])}")
+WORDS = ["no", "one", "two", "three", "four", "five"]
+LOOPS = [STATS[side]["joins"]["Nested Loop"] for side in ("after", "before")]
+assert LOOPS[0] > LOOPS[1]
+expect("nested loops", f"the fast version has more of them, {WORDS[LOOPS[0]]} against {WORDS[LOOPS[1]]}")
+expect("timing machine", f"timings from one {WORDS[PERFORMANCE['machine']['cpus']]}-core machine")
 
 # index card and README row
 expect("index card", f"I tested {n} forecasts", INDEX)

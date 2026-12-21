@@ -1,8 +1,8 @@
-"""The Loss Ledger page's figures against the results file it pins.
+"""The Loss Ledger page's figures against the results files it pins.
 
 tests/fixtures/loss-ledger-results-<sha>.json holds the keys of insurance-sql's
 results/results.json that scripts/content/loss_ledger_numbers.py reads, at the commit the page
-links. The page passes the checker as it stands, and a wrong pricing or ledger figure makes it fail.
+links, and loss-ledger-performance-<sha>.json is that commit's results/performance.json. The page passes the checker as it stands, and a wrong pricing, ledger or timing figure makes it fail.
 """
 import re
 import shutil
@@ -17,16 +17,16 @@ SCRIPT = ROOT / "scripts" / "content" / "loss_ledger_numbers.py"
 PAGE = ROOT / "projects" / "loss-ledger.qmd"
 
 
-def pinned_fixture() -> Path:
+def pinned_fixture(kind: str = "results") -> Path:
     shas = set(re.findall(r"github\.com/Exios66/insurance-sql/blob/([0-9a-f]{40})/", PAGE.read_text(encoding="utf-8")))
     assert len(shas) == 1, f"the page should pin one insurance-sql commit, found {sorted(shas)}"
-    fixture = ROOT / "tests" / "fixtures" / f"loss-ledger-results-{shas.pop()[:7]}.json"
-    assert fixture.exists(), f"{fixture.name} is missing: copy the checker's keys from that commit's results.json"
+    fixture = ROOT / "tests" / "fixtures" / f"loss-ledger-{kind}-{shas.pop()[:7]}.json"
+    assert fixture.exists(), f"{fixture.name} is missing: copy it from that commit's results/ folder"
     return fixture
 
 
 def run(page: Path) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, "-I", str(SCRIPT), str(pinned_fixture()), str(page)],
+    return subprocess.run([sys.executable, "-I", str(SCRIPT), str(pinned_fixture()), str(page), str(pinned_fixture("performance"))],
                           capture_output=True, text=True, check=False)
 
 
@@ -49,11 +49,21 @@ WRONG_FIGURES = [
     ("mostly because four amounts, each beginning with 1, are shared by 10,750 claims", "mostly because four amounts, each beginning with 1, are shared by 10,570 claims", "ledger recurring amounts"),
     ("reads as closed then, though it reopened in July", "reads as closed then, though it reopened in August", "ledger example claim"),
     ("There are 241 dbt data tests and 10 unit tests", "There are 219 dbt data tests and 10 unit tests", "dbt test count"),
-    ("rebuilds the four published pages", "rebuilds the three published pages", "report pages"),
-    ("moves between the three cases and the SQL console.", "moves between the three cases.", "report tabs"),
+    ("rebuilds the five published pages", "rebuilds the four published pages", "report pages"),
+    ("moves between the three cases, the SQL console and the performance page.", "moves between the three cases and the SQL console.", "report tabs"),
     ("**A [SQL console](https://exios66.github.io/insurance-sql/console.html).**", "**A SQL console.**", "console link"),
     ("one standalone query, 13 in all, that", "one standalone query, 12 in all, that", "casebook queries"),
     ("A headless-browser check runs all 13 in", "A headless-browser check runs all 12 in", "console check"),
+    ("`make postgres` builds 36 of them", "`make postgres` builds 63 of them", "postgres models"),
+    ("to within 10^−10^ of the gross sums", "to within 10^−12^ of the gross sums", "postgres tolerance"),
+    ("| Postgres | 316 | 6.1 |", "| Postgres | 361 | 6.1 |", "timing: statistics"),
+    ("| 16 hash calls, then 7 |", "| 93 hash calls, then 18 |", "timing: hash"),
+    ("| 14,240,000 rows out of the join, then 3,560 |", "| 14,240,001 rows out of the join, then 3,560 |", "timing: pre-aggregation"),
+    ("| DuckDB | 0.041 | 0.008 |", "| DuckDB | 0.041 | 0.080 |", "timing: layout"),
+    ("That took 307 of the 316 seconds.", "That took 370 of the 316 seconds.", "repeated median"),
+    ("1.4 to 1.2 seconds, and 0.137 to 0.092", "1.4 to 1.2 seconds, and 0.137 to 0.029", "DuckDB timings"),
+    ("more of them, four against three", "more of them, three against four", "nested loops"),
+    ("one four-core machine", "one two-core machine", "timing machine"),
 ]
 
 
