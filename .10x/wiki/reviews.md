@@ -19,6 +19,7 @@ Add a line here when you publish a new folder.
 | `phone-layout` | 12-18 | #201 | the work in the first phone screen |
 | `project-card-copy` | 12-18 | #200 | card copy rewrite, with `check.cjs` |
 | `projects-intro-and-test-speed` | 12-17 | #197 | projects intro shortened; local test speed |
+| `loss-ledger-m6c` | 12-21 | #224 | The Postgres and query-timing section at 375 and 1280 px, both themes; 89 number checks at `4b5a186` |
 | `loss-ledger-m6a` | 12-21 | #223 | What I built with the SQL console entry at 375 and 1280 px, both themes, and the live console running chapter 7; 78 number checks at `0437bf9` |
 | `loss-ledger-m5` | 12-20 | #222 | SQL patterns section, card and the report's case tabs at 375 and 1280 px, both themes; 73 number checks at `a2133e8` |
 | `loss-ledger-m4` | 12-20 | #220 | pricing section at 375 and 1280 px, both themes; 68 number checks, 0 mismatches |

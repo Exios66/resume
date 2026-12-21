@@ -56,6 +56,7 @@ WRONG_FIGURES = [
     ("A headless-browser check runs all 13 in", "A headless-browser check runs all 12 in", "console check"),
     ("`make postgres` builds 36 of them", "`make postgres` builds 63 of them", "postgres models"),
     ("to within 10^−10^ of the gross sums", "to within 10^−12^ of the gross sums", "postgres tolerance"),
+    ("| Before (s) | After (s) |", "| Before (ms) | After (ms) |", "timing units"),
     ("| Postgres | 316 | 6.1 |", "| Postgres | 361 | 6.1 |", "timing: statistics"),
     ("| 16 hash calls, then 7 |", "| 93 hash calls, then 18 |", "timing: hash"),
     ("| 14,240,000 rows out of the join, then 3,560 |", "| 14,240,001 rows out of the join, then 3,560 |", "timing: pre-aggregation"),
