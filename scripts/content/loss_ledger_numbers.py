@@ -3,7 +3,7 @@
 Usage, from the repository root:
     python3 -I scripts/content/loss_ledger_numbers.py RESULTS_JSON projects/loss-ledger.qmd
 
-RESULTS_JSON is results/results.json from Exios66/insurance-sql at the commit the page links (a2133e8).
+RESULTS_JSON is results/results.json from Exios66/insurance-sql at the commit the page links (0437bf9).
 The projects index and the README are read from the same checkout as the page. Each number is
 looked for inside the phrase that states it, so a stale figure cannot pass because the same
 number survives elsewhere on the page. Exit status 1 if any check fails.
@@ -197,6 +197,17 @@ EXAMPLE = {r["valuation_date"]: r for r in LED["example"]["as_of"]}
 REOPENED = next(v for v in LED["example"]["versions"] if v["change_reason"] == "reopened")
 assert EXAMPLE[next(d for d in EXAMPLE if d.endswith("-06-30"))]["status"] == "closed" and REOPENED["valid_from"][5:7] == "07"
 expect("ledger example claim", "A claim that was closed on 30 June reads as closed then, though it reopened in July")
+
+# the SQL console (M6a): not in results.json, so these are the published facts at the pinned commit.
+# scripts/build_report.py writes these four pages, each opening with one tab per page, and casebook/
+# holds 13 queries (the insurance-sql README's "13 in all").
+REPORT_PAGES = ["index.html", "pricing.html", "ledger.html", "console.html"]
+CASEBOOK_QUERIES = 13
+expect("report pages", f"`make report` rebuilds the {['no', 'one', 'two', 'three', 'four', 'five'][len(REPORT_PAGES)]} published pages")
+expect("report tabs", "A row of tabs at the top of each page moves between the three cases and the SQL console.")
+expect("console link", f"**A [SQL console](https://exios66.github.io/insurance-sql/{REPORT_PAGES[-1]}).**")
+expect("casebook queries", f"one standalone query, {CASEBOOK_QUERIES} in all, that reads only the published tables")
+expect("console check", f"A headless-browser check runs all {CASEBOOK_QUERIES} in the console")
 
 # index card and README row
 expect("index card", f"I tested {n} forecasts", INDEX)
