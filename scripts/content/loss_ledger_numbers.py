@@ -198,6 +198,17 @@ REOPENED = next(v for v in LED["example"]["versions"] if v["change_reason"] == "
 assert EXAMPLE[next(d for d in EXAMPLE if d.endswith("-06-30"))]["status"] == "closed" and REOPENED["valid_from"][5:7] == "07"
 expect("ledger example claim", "A claim that was closed on 30 June reads as closed then, though it reopened in July")
 
+# the SQL console (M6a): not in results.json, so these are the published facts at the pinned commit.
+# scripts/build_report.py writes these four pages, each opening with one tab per page, and casebook/
+# holds 13 queries (the insurance-sql README's "13 in all").
+REPORT_PAGES = ["index.html", "pricing.html", "ledger.html", "console.html"]
+CASEBOOK_QUERIES = 13
+expect("report pages", f"`make report` rebuilds the {['no', 'one', 'two', 'three', 'four', 'five'][len(REPORT_PAGES)]} published pages")
+expect("report tabs", "A row of tabs at the top of each page moves between the three cases and the SQL console.")
+expect("console link", f"**A [SQL console](https://exios66.github.io/insurance-sql/{REPORT_PAGES[-1]}).**")
+expect("casebook queries", f"one standalone query, {CASEBOOK_QUERIES} in all, that reads only the published tables")
+expect("console check", f"A headless-browser check runs all {CASEBOOK_QUERIES} in the console")
+
 # index card and README row
 expect("index card", f"I tested {n} forecasts", INDEX)
 expect("index card coverage", f"The 95% prediction intervals covered just {pct(TOTAL['coverage_95'])} of the actual totals", INDEX)

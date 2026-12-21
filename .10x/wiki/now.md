@@ -32,7 +32,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #223 | Loss Ledger: link the SQL console (insurance-sql M6a), pinned to insurance-sql `0437bf9`; 73 number checks | in review |
+| #223 | Loss Ledger: link the SQL console (insurance-sql M6a), pinned to insurance-sql `0437bf9`; 78 number checks | in review |
 | #206 | Staging: Studies in Emergence on Home, with #207's Owlcot terminal gateway merged into it | targets `main`; owner inspects before production |
 | #219 | What each project card's case study measured | targets `staging/studies-in-emergence` |
 

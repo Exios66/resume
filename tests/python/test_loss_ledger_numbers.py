@@ -49,6 +49,11 @@ WRONG_FIGURES = [
     ("mostly because four amounts, each beginning with 1, are shared by 10,750 claims", "mostly because four amounts, each beginning with 1, are shared by 10,570 claims", "ledger recurring amounts"),
     ("reads as closed then, though it reopened in July", "reads as closed then, though it reopened in August", "ledger example claim"),
     ("There are 241 dbt data tests and 10 unit tests", "There are 219 dbt data tests and 10 unit tests", "dbt test count"),
+    ("rebuilds the four published pages", "rebuilds the three published pages", "report pages"),
+    ("moves between the three cases and the SQL console.", "moves between the three cases.", "report tabs"),
+    ("**A [SQL console](https://exios66.github.io/insurance-sql/console.html).**", "**A SQL console.**", "console link"),
+    ("one standalone query, 13 in all, that", "one standalone query, 12 in all, that", "casebook queries"),
+    ("A headless-browser check runs all 13 in", "A headless-browser check runs all 12 in", "console check"),
 ]
 
 

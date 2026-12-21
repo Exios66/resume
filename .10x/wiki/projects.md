@@ -40,7 +40,7 @@ The five hyphenated repository names now show as professional titles (owner-appr
 ## Checking numbers
 
 - Loss Ledger: `python3 -I scripts/content/loss_ledger_numbers.py <insurance-sql results/results.json> projects/loss-ledger.qmd`
-  (73 checks at `0437bf9`, M3a, M3b, M4 and M5; M6a added the console and no figures). The script asserts the directions the prose states, so a
+  (78 checks at `0437bf9`, M3a, M3b, M4, M5 and M6a; the five M6a checks hold the console's facts, which are not in the results file). The script asserts the directions the prose states, so a
   result that flips fails it rather than leaving a stale sentence.
 - Telematics: `python3 -I scripts/content/telematics_numbers.py <data dir> projects/telematics-risk.qmd`
   (three files from telematics-risk; see the script's docstring for the commit).
