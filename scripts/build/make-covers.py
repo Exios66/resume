@@ -556,18 +556,22 @@ def ai_build_out_ledger():
     cx, cy, inner = 84, 60, 13
     reach = (22, 10, 15, 18, 8, 24, 13, 7, 20, 11, 25, 15, 9, 21, 12, 6, 17, 23, 9, 18)
     out = circle("cv-line cv-faint", cx, cy, inner + 28) + circle("cv-page", cx, cy, inner - 4)
+    spokes, tips = {"cv-line": "", "cv-accent": ""}, ""
     for i, length in enumerate(reach):
         a = 2 * math.pi * i / len(reach) - math.pi / 2
         x0, y0 = cx + inner * math.cos(a), cy + inner * math.sin(a)
         x1, y1 = cx + (inner + length) * math.cos(a), cy + (inner + length) * math.sin(a)
-        out += path("cv-accent" if length > 19 else "cv-line", f"M{n(x0)} {n(y0)} L{n(x1)} {n(y1)}")
-        out += circle("cv-dot", x1, y1, 2.2)
+        spokes["cv-accent" if length > 19 else "cv-line"] += f"M{x0:.0f} {y0:.0f}L{x1:.0f} {y1:.0f}"
+        tips += f"M{x1 - 2:.0f} {y1:.0f}a2 2 0 1 0 4 0a2 2 0 1 0-4 0"
+    out += "".join(path(cls, d) for cls, d in spokes.items()) + path("cv-dot", tips)
     x, y, w, h, margin = 172, 18, 124, 84, 252
     out += shaded(x, y, w, h, 4)
+    rules = ""
     for i, width in enumerate((44, 52, 38, 56, 47)):
         row = y + 14 + i * 14
         out += rect("cv-dotsoft", margin - 10 - width, row - 3, width, 5, 2)
-        out += path("cv-line cv-faint", f"M{x + 8} {row + 6} H{x + w - 8}")
+        rules += f"M{x + 8} {row + 6}H{x + w - 8}"
+    out += path("cv-line cv-faint", rules)
     out += path("cv-accent", f"M{margin} {y} V{y + h}")
     note = y + 14 + 2 * 14
     out += path("cv-line cv-dash", f"M{margin - 8} {note} H{margin + 14}")
