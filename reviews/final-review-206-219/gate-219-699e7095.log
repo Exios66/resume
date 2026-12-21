@@ -1,0 +1,503 @@
+Lua filter tests
+Site filter unit tests passed
+comment stripping ok
+Comment filter unit tests passed (62 cases)
+icon decoration ok
+project schema ok
+loss ledger pager and schema ok
+llm island pager and schema ok
+content image sizing and loading ok
+note page ranges ok
+chart unit tests passed
+Node tests
+TAP version 13
+# Subtest: each study integrates to finite samples of the documented length
+ok 1 - each study integrates to finite samples of the documented length
+  ---
+  duration_ms: 115.424916
+  ...
+# Subtest: the two Lorenz paths start a millionth apart, stay close early and separate later
+ok 2 - the two Lorenz paths start a millionth apart, stay close early and separate later
+  ---
+  duration_ms: 33.484
+  ...
+# Subtest: tilting the Rössler view moves the portrait but not the strip's trace
+ok 3 - tilting the Rössler view moves the portrait but not the strip's trace
+  ---
+  duration_ms: 24.202208
+  ...
+# Subtest: every sample lands inside the 640 × 405 drawing
+ok 4 - every sample lands inside the 640 × 405 drawing
+  ---
+  duration_ms: 106.516459
+  ...
+# Subtest: the committed still matches the generator
+ok 5 - the committed still matches the generator
+  ---
+  duration_ms: 98.640459
+  ...
+# Subtest: the terminal's sky and the figure share one integration per study
+ok 6 - the terminal's sky and the figure share one integration per study
+  ---
+  duration_ms: 114.724833
+  ...
+# Subtest: aquarium trim stops at the glass
+ok 7 - aquarium trim stops at the glass
+  ---
+  duration_ms: 45.808958
+  ...
+# Subtest: the species guide lists every inhabitant in draw order
+ok 8 - the species guide lists every inhabitant in draw order
+  ---
+  duration_ms: 17.54875
+  ...
+# Subtest: every animal faces, pitches and leans along the path it actually swims
+ok 9 - every animal faces, pitches and leans along the path it actually swims
+  ---
+  duration_ms: 19.003917
+  ...
+# Subtest: large animals keep clear of each other, the reef and the tank walls
+ok 10 - large animals keep clear of each other, the reef and the tank walls
+  ---
+  duration_ms: 2024.257584
+  ...
+# Subtest: fish stay inside the water and the shadow casters follow their animals
+ok 11 - fish stay inside the water and the shadow casters follow their animals
+  ---
+  duration_ms: 3.807042
+  ...
+# Subtest: animal meshes carry smooth unit normals that agree with their surfaces
+ok 12 - animal meshes carry smooth unit normals that agree with their surfaces
+  ---
+  duration_ms: 56.768
+  ...
+# Subtest: welded animal meshes draw exactly the original triangles with fewer vertices
+ok 13 - welded animal meshes draw exactly the original triangles with fewer vertices
+  ---
+  duration_ms: 98.353
+  ...
+# Subtest: the aquarium's kelp is planted as swaying plants, not baked into the reef
+ok 14 - the aquarium's kelp is planted as swaying plants, not baked into the reef
+  ---
+  duration_ms: 91.245375
+  ...
+# Subtest: whale sharks, mantas and turtles never swim through the swaying kelp
+ok 15 - whale sharks, mantas and turtles never swim through the swaying kelp
+  ---
+  duration_ms: 2064.806375
+  ...
+# Subtest: ambient events release their nodes: bubbles share one filter, however long the visit
+# (node:13582) ExperimentalWarning: The MockTimers API is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+ok 16 - ambient events release their nodes: bubbles share one filter, however long the visit
+  ---
+  duration_ms: 17.713542
+  ...
+# Subtest: Sound off suspends the context only after the latest stop's full 700 ms fade
+ok 17 - Sound off suspends the context only after the latest stop's full 700 ms fade
+  ---
+  duration_ms: 13.446167
+  ...
+# Subtest: study tubes occupy a clear volume in the three sculpture rooms
+ok 18 - study tubes occupy a clear volume in the three sculpture rooms
+  ---
+  duration_ms: 22.7635
+  ...
+# Subtest: Tide hall resolves both wave fields up to the pier without crossing it
+ok 19 - Tide hall resolves both wave fields up to the pier without crossing it
+  ---
+  duration_ms: 25.663958
+  ...
+# Subtest: the garden crossings join all three paths without letting visitors enter the ponds
+ok 20 - the garden crossings join all three paths without letting visitors enter the ponds
+  ---
+  duration_ms: 59.13725
+  ...
+# Subtest: the UHD buffer never exceeds its pixel budget after rounding
+ok 21 - the UHD buffer never exceeds its pixel budget after rounding
+  ---
+  duration_ms: 5.55025
+  ...
+# Subtest: a lobby wall hides the animals it stands in front of
+ok 22 - a lobby wall hides the animals it stands in front of
+  ---
+  duration_ms: 1.07325
+  ...
+# Subtest: Auto holds a steady resolution, sheds sustained load and resets on rotation
+ok 23 - Auto holds a steady resolution, sheds sustained load and resets on rotation
+  ---
+  duration_ms: 0.290708
+  ...
+# Subtest: camera culling keeps every potentially visible triangle in the living rooms
+ok 24 - camera culling keeps every potentially visible triangle in the living rooms
+  ---
+  duration_ms: 74.30325
+  ...
+# Subtest: the site has been built
+ok 25 - the site has been built
+  ---
+  duration_ms: 1.175
+  ...
+# Subtest: every icon svg carries its own 1em size
+ok 26 - every icon svg carries its own 1em size
+  ---
+  duration_ms: 3.158542
+  ...
+# Subtest: each page has one sprite, after the footer
+ok 27 - each page has one sprite, after the footer
+  ---
+  duration_ms: 5.007417
+  ...
+# Subtest: only one theme-toggle icon is visible before scripts or styles load
+ok 28 - only one theme-toggle icon is visible before scripts or styles load
+  ---
+  duration_ms: 0.609625
+  ...
+# Subtest: the site stylesheet link is cache-busted
+ok 29 - the site stylesheet link is cache-busted
+  ---
+  duration_ms: 3.051375
+  ...
+# Subtest: the site script is loaded once per page and cache-busted
+ok 30 - the site script is loaded once per page and cache-busted
+  ---
+  duration_ms: 2.400792
+  ...
+# Subtest: arrow icons stay smaller than the card titles they follow
+ok 31 - arrow icons stay smaller than the card titles they follow
+  ---
+  duration_ms: 2.190666
+  ...
+# Subtest: each branch is served at /resume/ from its own commit, beside the dashboard
+ok 32 - each branch is served at /resume/ from its own commit, beside the dashboard
+  ---
+  duration_ms: 676.590167
+  ...
+# Subtest: refresh swaps a branch's new commit in on the same port; --exact serves committed bytes
+ok 33 - refresh swaps a branch's new commit in on the same port; --exact serves committed bytes
+  ---
+  duration_ms: 558.392375
+  ...
+# Subtest: a revision without docs/ is refused with a clear message
+ok 34 - a revision without docs/ is refused with a clear message
+  ---
+  duration_ms: 458.834667
+  ...
+# Subtest: open tabs of the working tree hear about a new render
+ok 35 - open tabs of the working tree hear about a new render
+  ---
+  duration_ms: 489.630709
+  ...
+# Subtest: hc.sh preview --prs serves main and every open pull request that gh lists
+ok 36 - hc.sh preview --prs serves main and every open pull request that gh lists
+  ---
+  duration_ms: 893.323792
+  ...
+# Subtest: symlinks cannot reach outside docs/, and folders redirect to their trailing slash as on Pages
+ok 37 - symlinks cannot reach outside docs/, and folders redirect to their trailing slash as on Pages
+  ---
+  duration_ms: 400.065833
+  ...
+# Subtest: only the machine running the preview can refresh it, and a malformed request is refused, not fatal
+ok 38 - only the machine running the preview can refresh it, and a malformed request is refused, not fatal
+  ---
+  duration_ms: 360.327917
+  ...
+# Subtest: a linked 404 page cannot serve a file from outside docs/
+ok 39 - a linked 404 page cannot serve a file from outside docs/
+  ---
+  duration_ms: 444.81725
+  ...
+# Subtest: a branch deleted on origin is served from the local branch, not its stale tracking ref
+ok 40 - a branch deleted on origin is served from the local branch, not its stale tracking ref
+  ---
+  duration_ms: 627.159458
+  ...
+# Subtest: the reload script lands before </body> whatever the page's characters
+ok 41 - the reload script lands before </body> whatever the page's characters
+  ---
+  duration_ms: 240.444166
+  ...
+# Subtest: a failed fetch is an error, not the last commit that was fetched; refresh failures reach the dashboard
+ok 42 - a failed fetch is an error, not the last commit that was fetched; refresh failures reach the dashboard
+  ---
+  duration_ms: 468.624708
+  ...
+# Subtest: --prs reads every page of open pull requests and keeps dots in the repository name
+ok 43 - --prs reads every page of open pull requests and keeps dots in the repository name
+  ---
+  duration_ms: 346.264875
+  ...
+# Subtest: live reload still works where a folder tree cannot be watched (Node before 20 on Linux)
+ok 44 - live reload still works where a folder tree cannot be watched (Node before 20 on Linux)
+  ---
+  duration_ms: 1444.274583
+  ...
+# Subtest: a refresh that fails after extracting the new commit leaves the old build, label and viewers as they were
+ok 45 - a refresh that fails after extracting the new commit leaves the old build, label and viewers as they were
+  ---
+  duration_ms: 638.531916
+  ...
+# Subtest: a preview that loses the race to publish a snapshot keeps the winner's copy, which may be serving
+ok 46 - a preview that loses the race to publish a snapshot keeps the winner's copy, which may be serving
+  ---
+  duration_ms: 210.101833
+  ...
+# Subtest: saved light theme overrides the opposite system preference before paint
+ok 47 - saved light theme overrides the opposite system preference before paint
+  ---
+  duration_ms: 5.023
+  ...
+# Subtest: saved dark theme overrides the opposite system preference before paint
+ok 48 - saved dark theme overrides the opposite system preference before paint
+  ---
+  duration_ms: 0.88
+  ...
+# Subtest: invalid or missing saved theme null, system dark=false
+ok 49 - invalid or missing saved theme null, system dark=false
+  ---
+  duration_ms: 1.018
+  ...
+# Subtest: invalid or missing saved theme null, system dark=true
+ok 50 - invalid or missing saved theme null, system dark=true
+  ---
+  duration_ms: 0.679
+  ...
+# Subtest: invalid or missing saved theme "", system dark=false
+ok 51 - invalid or missing saved theme "", system dark=false
+  ---
+  duration_ms: 1.1895
+  ...
+# Subtest: invalid or missing saved theme "", system dark=true
+ok 52 - invalid or missing saved theme "", system dark=true
+  ---
+  duration_ms: 0.905584
+  ...
+# Subtest: invalid or missing saved theme "sepia", system dark=false
+ok 53 - invalid or missing saved theme "sepia", system dark=false
+  ---
+  duration_ms: 1.007167
+  ...
+# Subtest: invalid or missing saved theme "sepia", system dark=true
+ok 54 - invalid or missing saved theme "sepia", system dark=true
+  ---
+  duration_ms: 0.808708
+  ...
+# Subtest: invalid or missing saved theme "DARK", system dark=false
+ok 55 - invalid or missing saved theme "DARK", system dark=false
+  ---
+  duration_ms: 2.3625
+  ...
+# Subtest: invalid or missing saved theme "DARK", system dark=true
+ok 56 - invalid or missing saved theme "DARK", system dark=true
+  ---
+  duration_ms: 1.566375
+  ...
+# Subtest: invalid or missing saved theme " light ", system dark=false
+ok 57 - invalid or missing saved theme " light ", system dark=false
+  ---
+  duration_ms: 1.458417
+  ...
+# Subtest: invalid or missing saved theme " light ", system dark=true
+ok 58 - invalid or missing saved theme " light ", system dark=true
+  ---
+  duration_ms: 1.280708
+  ...
+# Subtest: storage access errors still allow toggling, system dark=false
+ok 59 - storage access errors still allow toggling, system dark=false
+  ---
+  duration_ms: 1.1995
+  ...
+# Subtest: storage access errors still allow toggling, system dark=true
+ok 60 - storage access errors still allow toggling, system dark=true
+  ---
+  duration_ms: 0.649041
+  ...
+# Subtest: print cancels link navigation and opens one dialog, toggle present=false
+ok 61 - print cancels link navigation and opens one dialog, toggle present=false
+  ---
+  duration_ms: 0.810625
+  ...
+# Subtest: print cancels link navigation and opens one dialog, toggle present=true
+ok 62 - print cancels link navigation and opens one dialog, toggle present=true
+  ---
+  duration_ms: 0.768
+  ...
+# Subtest: theme toggle works on pages without a print button
+ok 63 - theme toggle works on pages without a print button
+  ---
+  duration_ms: 0.591292
+  ...
+# Subtest: pages without either control initialize safely
+ok 64 - pages without either control initialize safely
+  ---
+  duration_ms: 0.727333
+  ...
+# Subtest: motion class is set only without a reduced-motion preference, reduced=false
+ok 65 - motion class is set only without a reduced-motion preference, reduced=false
+  ---
+  duration_ms: 0.600916
+  ...
+# Subtest: motion class is set only without a reduced-motion preference, reduced=true
+ok 66 - motion class is set only without a reduced-motion preference, reduced=true
+  ---
+  duration_ms: 0.377459
+  ...
+# Subtest: theme click adds theme-switching then clears it after the queued cleanup
+ok 67 - theme click adds theme-switching then clears it after the queued cleanup
+  ---
+  duration_ms: 0.976417
+  ...
+# Subtest: reduced-motion theme click does not add theme-switching
+ok 68 - reduced-motion theme click does not add theme-switching
+  ---
+  duration_ms: 0.625334
+  ...
+# Subtest: a second theme click cancels the prior cleanup timer
+ok 69 - a second theme click cancels the prior cleanup timer
+  ---
+  duration_ms: 0.377542
+  ...
+# Subtest: a failing media query does not stop the saved theme or the toggle
+ok 70 - a failing media query does not stop the saved theme or the toggle
+  ---
+  duration_ms: 0.686417
+  ...
+1..70
+# tests 70
+# suites 0
+# pass 70
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8342.627292
+Project versions (latest release tags on GitHub; VERSIONS_OFFLINE=1 skips with a SKIPPED line)
+aeroglobe                  release -        page -        card -                      https://github.com/Exios66/aeroglobe
+claims-desk-mcp            release -        page -        card -                      https://github.com/Exios66/claims-desk-mcp
+crypto-signal-research     release -        page -        card -                      https://github.com/Exios66/crypto-signal-research
+degen-llms                 release -        page -        card -                      https://github.com/Exios66/degen-llms
+digital-mailroom           release 0.10.0   page 0.10.0   card 0.10.0   home 0.10.0   https://github.com/LLM-Mailroom-Services/Digital-Mailroom
+langtons-ant               release -        page 0.1.0    card 0.1.0                  https://github.com/Exios66/langtons-ant
+llm-island                 release -        page 0.1.0    card 0.1.0                  https://github.com/Exios66/llm-island
+llm-personas               release 0.0.4    page 0.0.4    card 0.0.4                  https://github.com/Exios66/LLM_Personas
+loss-ledger                release 0.1.0    page 0.1.0    card 0.1.0                  https://github.com/Exios66/insurance-sql
+mailroom-corpus-eda        release 9.3.1    page 9.3.1    card 9.3.1                  https://github.com/Exios66/Mailroom-Corpus-EDA
+mailroom-ml                release 0.3.1    page 0.3.1    card 0.3.1    home 0.3.1    https://github.com/LLM-Mailroom-Services/mailroom-ml
+mailroom-reloaded          release 0.4.2    page 0.4.2    card 0.4.2                  https://github.com/Exios66/mailroom-reloaded
+mapreduce-reloaded         release 0.5.0    page 0.5.0    card 0.5.0                  https://github.com/Exios66/MapReduce-Reloaded
+natd                       release 0.1.9    page 0.1.9    card 0.1.9                  https://github.com/Exios66/truth-deception-architecture
+neuron-atlas               release 1.0.0    page 1.0.0    card 1.0.0    home 1.0.0    https://github.com/Exios66/LLM_Viz
+psychometric-digital-twin  release 1.0.1    page 1.0.1    card 1.0.1                  https://github.com/Exios66/psych755-jjb
+rvl-cdip-classifier        release 1.0.1    page 1.0.1    card 1.0.1                  https://github.com/Exios66/RVL-CDIP-Classifier
+telematics-risk            release 1.0.0    page 1.0.0    card 1.0.0    home 1.0.0    https://github.com/Exios66/telematics-risk
+wave-laboratory            release 0.3.0    page 0.3.0    card 0.3.0                  https://github.com/Exios66/wave-laboratory
+project versions current: 19 repositories checked
+Python and browser tests (Chromium, Firefox and WebKit)
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+...................................uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 25%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 25%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 25%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 25%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 25%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.uuuuuuuuuuuuuuuuu.uuuuuuuuu.uuuu [ 26%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu..uuuuuuuuuuuuuuuuuuu..uu [ 26%]
+uuuuuuuuuuuuuuuuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuu..uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.uuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.uuuuuu [ 27%]
+uuuuuuu.uuuuuuuuuuuuuuuuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 27%]
+uuuuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 28%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 28%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 28%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 28%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 28%]
+uuuuuuuuuuuuuuuuuuuuuuuuuu......................................uuu.uuuu [ 33%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.uu........................ [ 37%]
+........................uuuuu.uuuuu..uuu.uuuuuuuu..uuuuuu..uuuuuu....... [ 42%]
+...................................uu......uu.uu..uuuuuuuuuuuuuuuuu....u [ 49%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu....... [ 50%]
+.....uu.uuu.uu.uu.uuuuuuuuuu.uu.uuuuuu.uuuu.uuuuu.uuuuuuuu.uuuu.uu.uuuuu [ 53%]
+uuu.uu.uu.uuuuuuuuuuuuuu.uu.uuuuuu.uuuuu.uuuu.uuuuuuuu.u.....u..u.uuuuu. [ 55%]
+u.u..u......u..........u..u..uu.u..uu..u..u....u....uuuu...uuu......uuuu [ 62%]
+.uuuuuuuuuu..uuuuuuuuuuuu...uuuuuuu....................uu.........uu.... [ 68%]
+.............................uuuuuu.uu.uuuu..uuuuuuuuuuuuuuuuuuuuuuuuuuu [ 72%]
+uuuu.uu.uuuuuuu.uuuuuuuuuuuuuuuuuuu..uuuu.uuuu..uuuuuuu.uuuuu..uuuuuuuuu [ 74%]
+uuu...uuuuuu.uuuuuuu.uuuuuuu................................uuuuuuuuuuuu [ 79%]
+uuuuuuu................................................................. [ 89%]
+..F...................................
+=================================== FAILURES ===================================
+___________ test_closing_the_museum_hands_focus_back[Escape-webkit] ____________
+[gw3] darwin -- Python 3.14.7 /Users/morningstar/.t3/worktrees/resume/t3-d8b11a95/.venv/bin/python
+
+site = (<Browser type=<BrowserType name=chromium executable_path=/Users/morningstar/Library/Caches/ms-playwright/chromium-124...Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing> version=156.0.8078.4>, 'http://127.0.0.1:59430/docs/')
+engines = <function engines.<locals>.get at 0x10877ada0>, engine = 'webkit'
+how = 'Escape'
+
+    @pytest.mark.parametrize("engine", ["chromium", "firefox", "webkit"])
+    @pytest.mark.parametrize("how", ["Leave", "Escape", "command"])
+    def test_closing_the_museum_hands_focus_back(site, engines, engine, how):
+        """Focus never stays on a button inside the closed museum (Safari leaves it there by itself)."""
+        _, base = site
+        page = engines(engine).new_page(reduced_motion="reduce")
+        try:
+            page.goto(base + "emergence.html")
+            page.locator(".login").click()
+            expect(page.locator(".museum-entry")).to_be_visible()
+            if how == "command":
+                page.locator("#command").fill("museum")
+                page.locator("#command").press("Enter")
+            else:
+                page.locator(".museum-entry").click()
+            expect(page.locator(".rotunda")).to_be_visible()
+            page.locator(".plan").focus()
+            if how == "Leave":
+                page.locator(".leave").click()
+            else:
+                page.keyboard.press("Escape")
+            expect(page.locator(".rotunda")).to_be_hidden()
+            assert not page.evaluate("document.querySelector('.rotunda').contains(document.activeElement)")
+>           expect(page.locator("#command" if how == "command" else ".museum-entry")).to_be_focused()
+E           AssertionError: Locator expected to be focused
+E           Actual value: inactive 
+E           Call log:
+E             - Expect "to_be_focused" locator(".museum-entry") with timeout 5000ms
+E             - waiting for locator(".museum-entry")
+E               14 × locator resolved to <button type="button" class="museum-entry">Museum</button>
+E                  - unexpected value "inactive"
+E           
+E           Aria snapshot:
+E           - button "Museum"
+
+tests/browser/test_browser.py:4322: AssertionError
+=========================== short test summary info ============================
+FAILED tests/browser/test_browser.py::test_closing_the_museum_hands_focus_back[Escape-webkit]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+!!!!!!!!!!!! xdist.dsession.Interrupted: stopping after 1 failures !!!!!!!!!!!!!
+1 failed, 656 passed, 3197 subtests passed in 431.40s (0:07:11)
+exit=2
