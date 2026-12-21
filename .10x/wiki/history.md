@@ -15,6 +15,7 @@ evidence. Long-form notes up to 19 December 2026 are in
 
 | Date | PR or run | What shipped |
 | --- | --- | --- |
+| 2026-12-21 | #225 | AI Build-out Ledger case study under Quantitative finance, pinned to bubble-tracker `ec9b556`; 47 number checks |
 | 2026-12-21 | #223 | Loss Ledger: the case study links the SQL console from insurance-sql M6a, pinned to `0437bf9`; 78 number checks, five of them for the console |
 | 2026-12-20 | #222 | Loss Ledger M5: SQL patterns on a synthetic ledger, pinned to insurance-sql `a2133e8`; 73 number checks; card and lede name all three cases |
 | 2026-12-20 | #221 | README for the M3b evidence folder, and its Reviews line |
