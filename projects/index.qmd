@@ -111,7 +111,7 @@ Prompt changes alone took a vision LLM, qwen3.7-flash, from 529 to 665 correct o
 ### [Telematics Risk Model](telematics-risk.qmd)
 [Usage-based auto insurance]{.kicker}
 
-On 100,000 synthetic policies, driving data raised a fileable Poisson GLM's Gini from 0.28 to 0.56. LightGBM on all the telematics fields reached 0.74 (0.695 on the GLM's own features). In real fleet data from 354 Irish drivers, the harsh-braking effect did not replicate.
+In a synthetic portfolio of 100,000 policies, scored on 15,000 held-out drivers, driving data raised a fileable Poisson GLM's Gini from 0.28 to 0.56. LightGBM on all the telematics fields reached 0.74 (0.695 on the GLM's own features). In real fleet data from 354 Irish drivers, the harsh-braking effect did not replicate.
 
 [Version 1.0.0]{.tag .status} [GLMs]{.tag} [LightGBM]{.tag} [Credibility]{.tag} [Ratemaking]{.tag}
 :::
@@ -206,7 +206,7 @@ In our pilot, nine participants each held two chatbot conversations; 11 of the 1
 ### [MORNINGSTAR](llm-personas.qmd)
 [Engineering decisions · AI debate]{.kicker}
 
-One language model plays five voting personas, a judge and a scribe. They debate an engineering decision, vote by fixed rules and write a ruling that records risk and dissent. It is a design exploration; I haven’t tested whether it beats a single prompt.
+One language model plays five voting personas, a judge who breaks ties and a scribe who records. The personas debate an engineering decision and vote by fixed rules, and a written ruling records risk and dissent. It is a design exploration; I haven’t tested whether it beats a single prompt.
 
 [Version 0.0.4]{.tag .status} [Prompt design]{.tag} [Python]{.tag} [Hash chains]{.tag}
 :::
@@ -215,7 +215,7 @@ One language model plays five voting personas, a judge and a scribe. They debate
 ### [Claims Desk MCP](claims-desk-mcp.qmd)
 [Insurance claims · agent permissions]{.kicker}
 
-An MCP server gives an AI assistant eight role-checked tools at a fictional insurance claims desk, and every status change needs a person’s confirmation. On 3,060 held-out episodes, GPT-6 Luna matched Haiku 5.5 within a pre-set margin (97.1% against 99.0%) at an eighth of the cost per task.
+An MCP server gives an AI assistant eight role-checked tools at a fictional insurance claims desk, and every status change needs a person’s confirmation. On 3,060 held-out episodes, GPT-6 Luna matched Haiku 5.5 within a pre-set margin (97.1% against 99.0%) at 8.5× lower cost per task ($0.00012 against $0.00102).
 
 [MCP]{.tag} [OAuth]{.tag} [Evaluation]{.tag} [OpenTelemetry]{.tag}
 :::

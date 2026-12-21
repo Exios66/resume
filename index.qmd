@@ -80,7 +80,7 @@ I earned my M.S. in Psychology: Data Science in Human Behavior at UW–Madison i
 ### [Digital Mailroom](projects/digital-mailroom.qmd)
 [Capstone · American Family Insurance]{.kicker}
 
-Digital Mailroom is five Python packages, including a LangGraph pipeline that sorts insurance mail into five classes and sends uncertain documents to a person for review. On 1,000 labeled documents from my Mailroom Dataset, the production sorter, qwen3.7-flash, was 99.8% accurate for $0.83, against 98.3% for $5.02 with Haiku 5.5.
+Digital Mailroom is five Python packages, including a LangGraph pipeline that sorts insurance mail into five classes and sends uncertain documents to a person for review. On 1,000 labeled documents from my Mailroom Dataset, the production sorter, qwen3.7-flash, was 99.8% accurate for $0.83 but let 2 errors through unreviewed. Haiku 5.5 was 98.3% accurate for $5.02 and sent 593 documents to review, at confidence cutoffs set for qwen3.7-flash.
 
 [Version 0.10.0]{.tag .status}
 :::
@@ -107,7 +107,7 @@ Steer, ablate or clamp any of the 8,192 MLP neurons in the TinyStories-8M model,
 ### [Telematics Risk Model](projects/telematics-risk.qmd)
 [Insurance pricing · GLMs & boosting]{.kicker}
 
-On 100,000 synthetic policies, driving data raised a fileable Poisson GLM's Gini from 0.28 to 0.56. LightGBM on all the telematics fields reached 0.74 (0.695 on the GLM's own features). In real fleet data from 354 Irish drivers, the harsh-braking effect did not replicate.
+In a synthetic portfolio of 100,000 policies, scored on 15,000 held-out drivers, driving data raised a fileable Poisson GLM's Gini from 0.28 to 0.56. LightGBM on all the telematics fields reached 0.74 (0.695 on the GLM's own features). In real fleet data from 354 Irish drivers, the harsh-braking effect did not replicate.
 
 [Version 1.0.0]{.tag .status}
 :::

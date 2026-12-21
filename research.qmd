@@ -47,7 +47,7 @@ Always guessing the cohort mean gave an average error of 4.93 points on a 6–30
 ### [MapReduce Reloaded](projects/mapreduce-reloaded.qmd)
 [Distributed systems · CS 544 Honors · Fall 2026]{.kicker}
 
-I rebuilt Google’s MapReduce in Go, with every feature in the 2004 paper tested, and checked that a job still returns the right answer when workers are stopped mid-run. A Python reference implements the same contract, so both languages can be held to the same output bytes.
+I rebuilt Google’s MapReduce in Go, with every feature in the 2004 paper tested, and checked that a job still returns the right answer when workers are stopped mid-run. A Python reference implements the same contract, so both languages can be held to the same output bytes on uncompressed jobs.
 
 On one virtual machine, four workers counted the words in 1 GiB of text 3.7× faster than one worker. The [final report](https://github.com/Exios66/MapReduce-Reloaded/blob/6d93f33318a4d9195114ed59d7ad1343ce7d2c55/docs/report.md) links to the raw timings.
 

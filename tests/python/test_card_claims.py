@@ -47,7 +47,8 @@ FIGURES = {
                      ("Only 41 beat every random control", "Only 41 of 8,192 neurons beat every random control"),
                      ("32 expected by chance", "the 32 that chance alone would give"),
                      ("21 of those still beat 95% of fresh controls", "21 of those 41 still beat 95% of fresh random controls")],
-    "telematics-risk": [("100,000 synthetic policies", "100,000 policies was generated"),
+    "telematics-risk": [("100,000 policies", "100,000 policies was generated"),
+                        ("scored on 15,000 held-out drivers", "0.28 to 0.74 on 15,000 held-out drivers"),
                         ("Gini from 0.28 to 0.56", "Gini 0.28 to 0.56"),
                         ("LightGBM on all the telematics fields reached 0.74", "LightGBM, all telematics fields 0.173 0.742"),
                         ("(0.695 on the GLM’s own features)", "LightGBM, the GLM’s 11 telematics features 0.191 0.695"),
@@ -77,7 +78,8 @@ FIGURES = {
              ("rose 12.3 points", "Exam scores rose 12.3 points"),
              ("fell 1.0 after deceitful", "fell 1.0 point after deceitful ones")],
     "claims-desk-mcp": [("3,060 held-out episodes", "3,060 held-out test episodes"),
-                        ("(97.1% against 99.0%)", "97.1% task success for GPT-6 Luna against 99.0%")],
+                        ("(97.1% against 99.0%)", "97.1% task success for GPT-6 Luna against 99.0%"),
+                        ("8.5× lower cost per task ($0.00012 against $0.00102)", "8.5× cheaper per task than Haiku for Luna ($0.00012 against $0.00102)")],
     "degen-llms": [("37 slot machines on 8 floors", "37 slot machines on 8 floors"),
                    ("744 make-believe futures and options", "744 make-believe futures and options contracts")],
     "wave-laboratory": [("11 hulls, from a lifeboat to an aircraft carrier", "11 parametric hulls, from a lifeboat to an aircraft carrier"),
@@ -90,6 +92,8 @@ FIGURES = {
 
 # Wording the cards used before that was vague, inaccurate or contradicted the case study.
 VAGUE = [
+    "at an eighth of the cost",             # the measured ratio is 8.5×
+    "a judge and a scribe. They",           # only the five personas vote; the judge breaks ties
     "Qwen classified",                      # the model is qwen3.7-flash
     "each one company and one line",        # a book is one insurer group in one line of business
     "126 could skip the LLM check",         # 126 met the confidence test before the other routing checks
@@ -151,6 +155,16 @@ class CardClaimTests(unittest.TestCase):
             if "telematics-risk" in found and "0.74" in found["telematics-risk"]:
                 with self.subTest(page=name, card="telematics-risk"):
                     self.assertIn("LightGBM on all the telematics fields reached 0.74", found["telematics-risk"])
+            if "digital-mailroom" in found and "$5.02" in found["digital-mailroom"]:
+                with self.subTest(page=name, card="digital-mailroom"):
+                    self.assertIn("593", found["digital-mailroom"])
+                    self.assertRegex(found["digital-mailroom"], r"(2|both of its) errors")
+            if "mapreduce-reloaded" in found and "output bytes" in found["mapreduce-reloaded"]:
+                with self.subTest(page=name, card="mapreduce-reloaded"):
+                    self.assertIn("output bytes on uncompressed jobs", found["mapreduce-reloaded"])
+            if "telematics-risk" in found and "Gini" in found["telematics-risk"]:
+                with self.subTest(page=name, card="telematics-risk", check="held-out"):
+                    self.assertIn("15,000 held-out drivers", found["telematics-risk"])
             if "rvl-cdip-classifier" in found and "1,120" in found["rvl-cdip-classifier"]:
                 with self.subTest(page=name, card="rvl-cdip-classifier"):
                     self.assertIn("not a sealed test", found["rvl-cdip-classifier"])
@@ -158,6 +172,7 @@ class CardClaimTests(unittest.TestCase):
     def test_untested_projects_say_so(self):
         projects = cards("projects/index.html")
         self.assertIn("haven’t tested whether it beats a single prompt", projects["llm-personas"])
+        self.assertIn("a judge who breaks ties and a scribe who records", projects["llm-personas"])
         self.assertIn("No accuracy or cost results are published yet", projects["mailroom-reloaded"])
         self.assertIn("No experiments with real language models are published yet", projects["llm-island"])
         self.assertIn("upper bound", projects["mailroom-ml"])
