@@ -37,7 +37,7 @@ I compared four sorters on the same 1,000 labeled documents from the Mailroom Da
 
 I gave four open-weight language models profiles of 241 survey respondents and asked them to predict how anxious each person felt speaking in a group. I compared their predictions with seven statistical and machine learning models.
 
-Always guessing the cohort mean gave an average error of 4.93 points on a 6–30 scale, and Ridge regression reached 4.49. The best language model, DeepSeek-R1-Distill-Llama-8B with the second prompt version, missed by 5.02 points on average across the levels of profile detail. The [technical report](projects/psychometric-digital-twin/report.qmd) breaks down what changed as I gave the models more information.
+Always guessing the cohort mean gave an average error of 4.93 points on a 6–30 scale, and Ridge regression reached 4.49. The best language model, DeepSeek-R1-Distill-Llama-8B with the second prompt version, missed by 5.02 points on average across the levels of profile detail. Ridge is cross-validated, while the language-model scores are single runs and the mean guess is scored on the same people, so these are not a like-for-like ranking. The [technical report](projects/psychometric-digital-twin/report.qmd) breaks down what changed as I gave the models more information.
 
 :::
 :::

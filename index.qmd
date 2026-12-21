@@ -107,7 +107,7 @@ Steer, ablate or clamp any of the 8,192 MLP neurons in the TinyStories-8M model,
 ### [Telematics Risk Model](projects/telematics-risk.qmd)
 [Insurance pricing · GLMs & boosting]{.kicker}
 
-On 100,000 synthetic policies, driving data raised a fileable Poisson GLM's Gini from 0.28 to 0.56, and LightGBM reached 0.74. In real fleet data from 354 Irish drivers, the harsh-braking effect did not replicate.
+On 100,000 synthetic policies, driving data raised a fileable Poisson GLM's Gini from 0.28 to 0.56. LightGBM on all the telematics fields reached 0.74 (0.695 on the GLM's own features). In real fleet data from 354 Irish drivers, the harsh-braking effect did not replicate.
 
 [Version 1.0.0]{.tag .status}
 :::

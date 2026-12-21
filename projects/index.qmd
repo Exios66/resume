@@ -98,7 +98,7 @@ For a document with clean text, the service makes exactly two LLM calls: one to 
 ### [RVL-CDIP Classifier](rvl-cdip-classifier.qmd)
 [Scanned documents · prompt testing]{.kicker}
 
-Prompt changes alone took a vision LLM, qwen3.7-flash, from 529 to 665 correct on the same 800 RVL-CDIP pages (66.1% to 83.1%). The final prompt scored 99.4% on the pages it was tuned on (157 of 158 scored) and 82.6% on a 1,120-page check slice.
+Prompt changes alone took a vision LLM, qwen3.7-flash, from 529 to 665 correct on the same 800 RVL-CDIP pages (66.1% to 83.1%). The final prompt scored 99.4% on the pages it was tuned on (157 of 158 scored) and 82.6% on a 1,120-page check slice whose misses played no part in writing it. That slice is not a sealed test: its overlap with the tuning pages was not checked.
 
 [Version 1.0.1]{.tag .status} [OpenRouter]{.tag} [Evaluation]{.tag} [Error analysis]{.tag}
 :::
@@ -111,7 +111,7 @@ Prompt changes alone took a vision LLM, qwen3.7-flash, from 529 to 665 correct o
 ### [Telematics Risk Model](telematics-risk.qmd)
 [Usage-based auto insurance]{.kicker}
 
-On 100,000 synthetic policies, driving data raised a fileable Poisson GLM's Gini from 0.28 to 0.56, and LightGBM reached 0.74. In real fleet data from 354 Irish drivers, the harsh-braking effect did not replicate.
+On 100,000 synthetic policies, driving data raised a fileable Poisson GLM's Gini from 0.28 to 0.56. LightGBM on all the telematics fields reached 0.74 (0.695 on the GLM's own features). In real fleet data from 354 Irish drivers, the harsh-braking effect did not replicate.
 
 [Version 1.0.0]{.tag .status} [GLMs]{.tag} [LightGBM]{.tag} [Credibility]{.tag} [Ratemaking]{.tag}
 :::
@@ -167,7 +167,7 @@ An early version is live: a 3D globe that replays flights recorded when the site
 ### [MapReduce Reloaded](mapreduce-reloaded.qmd)
 [Distributed systems · Go & Python]{.kicker}
 
-Every feature in the 2004 MapReduce paper runs in my Go implementation with its own test. When I stopped workers in the middle of a job, the remaining workers still returned the right word count. Four workers ran 3.7× faster than one. Python workers are planned.
+Every feature in the 2004 MapReduce paper runs in my Go implementation with its own test. When I stopped workers in the middle of a job, the remaining workers still returned the right word count. On a 1 GiB word count, four workers ran 3.7× faster than one (sort 3.1×, grep 2.0×). Python workers are planned.
 
 [Core complete]{.tag .status} [Version 0.5.0]{.tag .status} [Go]{.tag} [Python]{.tag} [gRPC]{.tag} [Docker Compose]{.tag} [Fault tolerance]{.tag}
 :::
@@ -180,7 +180,7 @@ Every feature in the 2004 MapReduce paper runs in my Go implementation with its 
 ### [Psychometric Digital Twin](psychometric-digital-twin.qmd)
 [Behavioral ML research · UW–Madison]{.kicker}
 
-Four open-weight LLMs predicted how anxious 241 survey respondents felt in group discussions. The best, DeepSeek-R1-Distill-Llama-8B, missed by 5.02 points on a 6–30 scale, worse than always guessing the mean (4.93). Ridge regression missed by 4.49.
+Four open-weight LLMs predicted how anxious 241 survey respondents felt in group discussions. The best, DeepSeek-R1-Distill-Llama-8B, missed by 5.02 points on a 6–30 scale, worse than always guessing the mean (4.93). Cross-validated Ridge regression missed by 4.49. The LLM scores are single runs and the mean guess is scored on the same people, so this is not a like-for-like ranking.
 
 [Version 1.0.1]{.tag .status} [scikit-learn]{.tag} [XGBoost]{.tag} [SHAP]{.tag} [vLLM]{.tag}
 :::
