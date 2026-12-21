@@ -249,10 +249,11 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     !target.closest("[hidden]") && target.getClientRects().length > 0;
   gallery.addEventListener("close", () => {
     const active = document.activeElement;
-    if (gallery.contains(active)) {
+    const lost = !active || active === document.body;
+    if (lost || gallery.contains(active)) {
       const target = [opener, get(".museum-entry")].find(usable);
       if (target) target.focus({ preventScroll: true });
-      else active.blur();
+      else if (!lost) active.blur();
     }
     opener = null;
   });

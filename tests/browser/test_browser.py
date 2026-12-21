@@ -4324,6 +4324,25 @@ def test_closing_the_museum_hands_focus_back(site, engines, engine, how):
         page.close()
 
 
+@pytest.mark.parametrize("engine", ["chromium", "firefox", "webkit"])
+def test_focus_returns_when_the_page_renders_before_the_close_event(site, engines, engine):
+    """The dialog's close event is queued. When a rendering update runs first, as on a busy device,
+    WebKit has already moved focus from the hidden button to the body; it must still come back."""
+    _, base = site
+    page = engines(engine).new_page(reduced_motion="reduce")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        expect(page.locator(".rotunda")).to_be_visible()
+        page.locator(".plan").focus()
+        page.evaluate("requestAnimationFrame(() => document.querySelector('.rotunda').close())")
+        expect(page.locator(".rotunda")).to_be_hidden()
+        expect(page.locator(".museum-entry")).to_be_focused()
+    finally:
+        page.close()
+
+
 def test_museum_modules_load_by_their_versioned_addresses(site):
     """Every museum module and data file is requested by its content-hashed address, so a visitor
     returning just after a deploy cannot pair a new module with a cached old one."""

@@ -277,12 +277,15 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   let opener;
   const usable = target => target && target !== document.body && target.isConnected &&
     !target.closest("[hidden]") && target.getClientRects().length > 0;
+  // The close event is queued, so a rendering update can run first; Safari then has already dropped
+  // focus from the hidden button to the body, and that lost focus is handed back too.
   gallery.addEventListener("close", () => {
     const active = document.activeElement;
-    if (gallery.contains(active)) {
+    const lost = !active || active === document.body;
+    if (lost || gallery.contains(active)) {
       const target = [opener, get(".museum-entry")].find(usable);
       if (target) target.focus({ preventScroll: true });
-      else active.blur();
+      else if (!lost) active.blur();
     }
     opener = null;
   });
