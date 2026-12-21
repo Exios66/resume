@@ -2,10 +2,10 @@
 title: Now
 summary: The current state of main, open pull requests, live numbers and the next steps. Rewritten, never appended.
 tags: [state]
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
-# Now (20 December 2026)
+# Now (21 December 2026)
 
 Trust GitHub over this page for merge state: `gh pr list`, `git log origin/main`. Rewrite this page
 when the state changes; move anything that shipped to one line in [History](history.md).
@@ -17,8 +17,8 @@ Morningstar Unlimited dawn and boot, the Museum of Emergence (six galleries, aqu
 walk), the side-by-side preview (#208), the job-search hill-climb (#177) and the portfolio copy updates.
 GitHub Pages deploys `main:/docs` to https://exios66.github.io/resume/; the museum is reached from
 Home → Explore → **Open the Owlcot terminal** → log in → **Museum** (or type `museum`). Before it,
-`main` was `7a9c67b4` (#222), which added the Loss Ledger's pricing case (#220), the M3b evidence
-README (#221) and its SQL patterns (#222).
+`main` was `faa9635c` (#223), which added the Loss Ledger's pricing case (#220), the M3b evidence
+README (#221), its SQL patterns (#222) and the link to its SQL console (#223).
 
 ## Numbers on main
 
