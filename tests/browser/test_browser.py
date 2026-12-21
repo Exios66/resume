@@ -2364,16 +2364,27 @@ def test_terminal_studies_in_emergence_without_motion_script_or_screen(site):
         expect(page.locator(".emergence-controls")).to_be_hidden()
     finally:
         page.close()
-    context = browser.new_context(viewport={"width": 1280, "height": 900}, java_script_enabled=False, color_scheme="dark")
-    page = context.new_page()
-    try:
-        page.goto(base + "emergence.html#emergence-heading")
-        expect(page.locator(".emergence")).to_have_count(0)
-        expect(page.locator(".scope")).to_be_visible()
-        page.emulate_media(media="print")
-        expect(page.locator(".emergence")).to_have_count(0)
-    finally:
-        context.close()
+    for scheme, width in (("dark", 1280), ("light", 375)):
+        context = browser.new_context(viewport={"width": width, "height": 900}, java_script_enabled=False, color_scheme=scheme)
+        page = context.new_page()
+        try:
+            page.goto(base + "emergence.html#emergence-heading")
+            expect(page.locator(".emergence")).to_have_count(0)
+            expect(page.locator(".scope")).to_be_visible()
+            # The terminal cannot start, so the page shows the first study's finished still instead.
+            still = page.locator(".scope-still img")
+            expect(still).to_be_visible()
+            expect(still).to_have_attribute("alt", re.compile("The Eternal Return, complete"))
+            assert page.evaluate("document.querySelector('.scope-still img').naturalWidth") == 640
+            box = still.bounding_box()
+            assert box["width"] > 200 and box["x"] + box["width"] <= width
+            # The terminal is dark in either site theme, so its caption keeps the terminal's colours.
+            colours = "s => getComputedStyle(document.querySelector(s)).color"
+            assert page.evaluate(colours, ".scope-still figcaption") == page.evaluate(colours, ".scope .tagline")
+            page.emulate_media(media="print")
+            expect(page.locator(".emergence")).to_have_count(0)
+        finally:
+            context.close()
 
 
 @pytest.mark.parametrize("width", [320, 375, 1280])

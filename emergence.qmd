@@ -58,7 +58,9 @@ css: assets/emergence/scope.css
         <span id="tip-help" role="tooltip">List the commands.</span>
       </div>
       </div>
-      <noscript>Enable JavaScript to start the terminal.</noscript>
+      <noscript><p>Enable JavaScript to start the terminal and draw its studies. The first study, complete:</p>
+        <figure class="scope-still"><img src="assets/emergence/eternal-return-dark.svg" width="640" height="405" alt="The Eternal Return, complete: two Lorenz paths that start a millionth of a unit apart trace the same two-lobed shape, while the time strip below shows them falling out of step.">
+        <figcaption>Fig. II · Lorenz, <i>The Eternal Return</i>. Two paths begin a millionth of a unit apart; they return to familiar places, but their histories diverge.</figcaption></figure></noscript>
     </div>
     <div class="field-controls" hidden>
       <div class="flight"><button type="button" class="scope-exit">← Log out</button>

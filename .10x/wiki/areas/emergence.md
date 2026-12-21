@@ -18,7 +18,8 @@ A mathematical artwork: three dynamical systems integrated live and drawn on a c
 - Scroll draws the run from 25% to 100%; a time slider, follow toggle and study picker take over by
   hand. Starts only when the figure nears the viewport.
 - Reduced motion or forced colours: manual time with the whole run drawn.
-- No JavaScript: the terminal asks the visitor to enable it (`emergence.qmd`). Print and the moment before
+- No JavaScript: the terminal asks the visitor to enable it and shows the finished Eternal Return still
+  (dark SVG, `.scope-still` in `emergence.qmd`). Print and the moment before
   the canvas starts: a still SVG in light and dark from
   `scripts/build/make-emergence-still.cjs` (`--check` mode), lazy-loaded to stay in the Home budget.
 - `partials/emergence/_studies.qmd` holds the markup; equations are static MathML at 1.25rem.
