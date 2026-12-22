@@ -15,294 +15,326 @@ TAP version 13
 # Subtest: the site has been built
 ok 1 - the site has been built
   ---
-  duration_ms: 0.639482
+  duration_ms: 0.980861
   type: 'test'
   ...
 # Subtest: every icon svg carries its own 1em size
 ok 2 - every icon svg carries its own 1em size
   ---
-  duration_ms: 2.218836
+  duration_ms: 2.901302
   type: 'test'
   ...
 # Subtest: each page has one sprite, after the footer
 ok 3 - each page has one sprite, after the footer
   ---
-  duration_ms: 3.968569
+  duration_ms: 5.469199
   type: 'test'
   ...
 # Subtest: only one theme-toggle icon is visible before scripts or styles load
 ok 4 - only one theme-toggle icon is visible before scripts or styles load
   ---
-  duration_ms: 0.482606
+  duration_ms: 0.775078
   type: 'test'
   ...
 # Subtest: the site stylesheet link is cache-busted
 ok 5 - the site stylesheet link is cache-busted
   ---
-  duration_ms: 2.400585
+  duration_ms: 3.093557
   type: 'test'
   ...
 # Subtest: the site script is loaded once per page and cache-busted
 ok 6 - the site script is loaded once per page and cache-busted
   ---
-  duration_ms: 2.181714
+  duration_ms: 2.347388
   type: 'test'
   ...
 # Subtest: arrow icons stay smaller than the card titles they follow
 ok 7 - arrow icons stay smaller than the card titles they follow
   ---
-  duration_ms: 0.611045
+  duration_ms: 0.988734
   type: 'test'
   ...
 # Subtest: each branch is served at /resume/ from its own commit, beside the dashboard
 ok 8 - each branch is served at /resume/ from its own commit, beside the dashboard
   ---
-  duration_ms: 387.00402
+  duration_ms: 484.938857
   type: 'test'
   ...
 # Subtest: refresh swaps a branch's new commit in on the same port; --exact serves committed bytes
 ok 9 - refresh swaps a branch's new commit in on the same port; --exact serves committed bytes
   ---
-  duration_ms: 508.397492
+  duration_ms: 498.714419
   type: 'test'
   ...
 # Subtest: a revision without docs/ is refused with a clear message
 ok 10 - a revision without docs/ is refused with a clear message
   ---
-  duration_ms: 428.852498
+  duration_ms: 405.408747
   type: 'test'
   ...
 # Subtest: open tabs of the working tree hear about a new render
 ok 11 - open tabs of the working tree hear about a new render
   ---
-  duration_ms: 540.751862
+  duration_ms: 541.586599
   type: 'test'
   ...
 # Subtest: hc.sh preview --prs serves main and every open pull request that gh lists
 ok 12 - hc.sh preview --prs serves main and every open pull request that gh lists
   ---
-  duration_ms: 424.161415
+  duration_ms: 378.482632
   type: 'test'
   ...
 # Subtest: symlinks cannot reach outside docs/, and folders redirect to their trailing slash as on Pages
 ok 13 - symlinks cannot reach outside docs/, and folders redirect to their trailing slash as on Pages
   ---
-  duration_ms: 410.027219
+  duration_ms: 474.121818
   type: 'test'
   ...
 # Subtest: only the machine running the preview can refresh it, and a malformed request is refused, not fatal
 ok 14 - only the machine running the preview can refresh it, and a malformed request is refused, not fatal
   ---
-  duration_ms: 279.876851
+  duration_ms: 319.168788
   type: 'test'
   ...
 # Subtest: a linked 404 page cannot serve a file from outside docs/
 ok 15 - a linked 404 page cannot serve a file from outside docs/
   ---
-  duration_ms: 420.06274
+  duration_ms: 460.34498
   type: 'test'
   ...
 # Subtest: a branch deleted on origin is served from the local branch, not its stale tracking ref
 ok 16 - a branch deleted on origin is served from the local branch, not its stale tracking ref
   ---
-  duration_ms: 457.376629
+  duration_ms: 476.633023
   type: 'test'
   ...
 # Subtest: the reload script lands before </body> whatever the page's characters
 ok 17 - the reload script lands before </body> whatever the page's characters
   ---
-  duration_ms: 263.659129
+  duration_ms: 259.158982
   type: 'test'
   ...
 # Subtest: a failed fetch is an error, not the last commit that was fetched; refresh failures reach the dashboard
 ok 18 - a failed fetch is an error, not the last commit that was fetched; refresh failures reach the dashboard
   ---
-  duration_ms: 428.909153
+  duration_ms: 411.707029
   type: 'test'
   ...
 # Subtest: --prs reads every page of open pull requests and keeps dots in the repository name
 ok 19 - --prs reads every page of open pull requests and keeps dots in the repository name
   ---
-  duration_ms: 269.83275
+  duration_ms: 280.06956
   type: 'test'
   ...
 # Subtest: live reload still works where a folder tree cannot be watched (Node before 20 on Linux)
 ok 20 - live reload still works where a folder tree cannot be watched (Node before 20 on Linux)
   ---
-  duration_ms: 1502.780369
+  duration_ms: 1529.047932
   type: 'test'
   ...
 # Subtest: a refresh that fails after extracting the new commit leaves the old build, label and viewers as they were
 ok 21 - a refresh that fails after extracting the new commit leaves the old build, label and viewers as they were
   ---
-  duration_ms: 456.190314
+  duration_ms: 470.796597
   type: 'test'
   ...
 # Subtest: a preview that loses the race to publish a snapshot keeps the winner's copy, which may be serving
 ok 22 - a preview that loses the race to publish a snapshot keeps the winner's copy, which may be serving
   ---
-  duration_ms: 277.434843
+  duration_ms: 294.112316
   type: 'test'
   ...
 # Subtest: a file that a render removes while it is being served ends that request, not the preview
 ok 23 - a file that a render removes while it is being served ends that request, not the preview
   ---
-  duration_ms: 276.048987
+  duration_ms: 266.320494
+  type: 'test'
+  ...
+# Subtest: a page served before a refresh reloads when it subscribes after it
+ok 24 - a page served before a refresh reloads when it subscribes after it
+  ---
+  duration_ms: 438.865851
+  type: 'test'
+  ...
+# Subtest: live reload follows docs/ when a render replaces the folder itself
+ok 25 - live reload follows docs/ when a render replaces the folder itself
+  ---
+  duration_ms: 3842.476043
+  type: 'test'
+  ...
+# fatal: expected 'acknowledgments', received 'packfile'
+# warning: push negotiation failed; proceeding anyway with push
+# Subtest: a request under another site's name is refused by the builds and the dashboard
+ok 26 - a request under another site's name is refused by the builds and the dashboard
+  ---
+  duration_ms: 278.979501
+  type: 'test'
+  ...
+# Subtest: a branch named pr/7 and pull request 7 keep separate refs
+ok 27 - a branch named pr/7 and pull request 7 keep separate refs
+  ---
+  duration_ms: 548.79954
+  type: 'test'
+  ...
+# Subtest: printed links put an IPv6 address in brackets
+ok 28 - printed links put an IPv6 address in brackets
+  ---
+  duration_ms: 0.365119
   type: 'test'
   ...
 # Subtest: saved light theme overrides the opposite system preference before paint
-ok 24 - saved light theme overrides the opposite system preference before paint
+ok 29 - saved light theme overrides the opposite system preference before paint
   ---
-  duration_ms: 3.40204
+  duration_ms: 5.228379
   type: 'test'
   ...
 # Subtest: saved dark theme overrides the opposite system preference before paint
-ok 25 - saved dark theme overrides the opposite system preference before paint
+ok 30 - saved dark theme overrides the opposite system preference before paint
   ---
-  duration_ms: 0.760976
+  duration_ms: 0.688048
   type: 'test'
   ...
 # Subtest: invalid or missing saved theme null, system dark=false
-ok 26 - invalid or missing saved theme null, system dark=false
+ok 31 - invalid or missing saved theme null, system dark=false
   ---
-  duration_ms: 0.746193
+  duration_ms: 0.810368
   type: 'test'
   ...
 # Subtest: invalid or missing saved theme null, system dark=true
-ok 27 - invalid or missing saved theme null, system dark=true
+ok 32 - invalid or missing saved theme null, system dark=true
   ---
-  duration_ms: 0.565022
+  duration_ms: 0.675589
   type: 'test'
   ...
 # Subtest: invalid or missing saved theme "", system dark=false
-ok 28 - invalid or missing saved theme "", system dark=false
+ok 33 - invalid or missing saved theme "", system dark=false
   ---
-  duration_ms: 0.515522
+  duration_ms: 0.589715
   type: 'test'
   ...
 # Subtest: invalid or missing saved theme "", system dark=true
-ok 29 - invalid or missing saved theme "", system dark=true
+ok 34 - invalid or missing saved theme "", system dark=true
   ---
-  duration_ms: 0.521728
+  duration_ms: 0.571571
   type: 'test'
   ...
 # Subtest: invalid or missing saved theme "sepia", system dark=false
-ok 30 - invalid or missing saved theme "sepia", system dark=false
+ok 35 - invalid or missing saved theme "sepia", system dark=false
   ---
-  duration_ms: 0.456888
+  duration_ms: 0.851383
   type: 'test'
   ...
 # Subtest: invalid or missing saved theme "sepia", system dark=true
-ok 31 - invalid or missing saved theme "sepia", system dark=true
+ok 36 - invalid or missing saved theme "sepia", system dark=true
   ---
-  duration_ms: 0.690655
+  duration_ms: 0.86052
   type: 'test'
   ...
 # Subtest: invalid or missing saved theme "DARK", system dark=false
-ok 32 - invalid or missing saved theme "DARK", system dark=false
+ok 37 - invalid or missing saved theme "DARK", system dark=false
   ---
-  duration_ms: 0.662752
+  duration_ms: 0.883208
   type: 'test'
   ...
 # Subtest: invalid or missing saved theme "DARK", system dark=true
-ok 33 - invalid or missing saved theme "DARK", system dark=true
+ok 38 - invalid or missing saved theme "DARK", system dark=true
   ---
-  duration_ms: 1.886753
+  duration_ms: 0.981681
   type: 'test'
   ...
 # Subtest: invalid or missing saved theme " light ", system dark=false
-ok 34 - invalid or missing saved theme " light ", system dark=false
+ok 39 - invalid or missing saved theme " light ", system dark=false
   ---
-  duration_ms: 0.616911
+  duration_ms: 0.852446
   type: 'test'
   ...
 # Subtest: invalid or missing saved theme " light ", system dark=true
-ok 35 - invalid or missing saved theme " light ", system dark=true
+ok 40 - invalid or missing saved theme " light ", system dark=true
   ---
-  duration_ms: 0.629631
+  duration_ms: 0.681804
   type: 'test'
   ...
 # Subtest: storage access errors still allow toggling, system dark=false
-ok 36 - storage access errors still allow toggling, system dark=false
+ok 41 - storage access errors still allow toggling, system dark=false
   ---
-  duration_ms: 0.591609
+  duration_ms: 0.856771
   type: 'test'
   ...
 # Subtest: storage access errors still allow toggling, system dark=true
-ok 37 - storage access errors still allow toggling, system dark=true
+ok 42 - storage access errors still allow toggling, system dark=true
   ---
-  duration_ms: 0.383102
+  duration_ms: 0.706228
   type: 'test'
   ...
 # Subtest: print cancels link navigation and opens one dialog, toggle present=false
-ok 38 - print cancels link navigation and opens one dialog, toggle present=false
+ok 43 - print cancels link navigation and opens one dialog, toggle present=false
   ---
-  duration_ms: 0.515263
+  duration_ms: 0.658527
   type: 'test'
   ...
 # Subtest: print cancels link navigation and opens one dialog, toggle present=true
-ok 39 - print cancels link navigation and opens one dialog, toggle present=true
+ok 44 - print cancels link navigation and opens one dialog, toggle present=true
   ---
-  duration_ms: 0.35251
+  duration_ms: 0.411791
   type: 'test'
   ...
 # Subtest: theme toggle works on pages without a print button
-ok 40 - theme toggle works on pages without a print button
+ok 45 - theme toggle works on pages without a print button
   ---
-  duration_ms: 0.372658
+  duration_ms: 0.547888
   type: 'test'
   ...
 # Subtest: pages without either control initialize safely
-ok 41 - pages without either control initialize safely
+ok 46 - pages without either control initialize safely
   ---
-  duration_ms: 0.5051
+  duration_ms: 0.787128
   type: 'test'
   ...
 # Subtest: motion class is set only without a reduced-motion preference, reduced=false
-ok 42 - motion class is set only without a reduced-motion preference, reduced=false
+ok 47 - motion class is set only without a reduced-motion preference, reduced=false
   ---
-  duration_ms: 0.479659
+  duration_ms: 0.775798
   type: 'test'
   ...
 # Subtest: motion class is set only without a reduced-motion preference, reduced=true
-ok 43 - motion class is set only without a reduced-motion preference, reduced=true
+ok 48 - motion class is set only without a reduced-motion preference, reduced=true
   ---
-  duration_ms: 0.442337
+  duration_ms: 0.471668
   type: 'test'
   ...
 # Subtest: theme click adds theme-switching then clears it after the queued cleanup
-ok 44 - theme click adds theme-switching then clears it after the queued cleanup
+ok 49 - theme click adds theme-switching then clears it after the queued cleanup
   ---
-  duration_ms: 0.622682
+  duration_ms: 0.646535
   type: 'test'
   ...
 # Subtest: reduced-motion theme click does not add theme-switching
-ok 45 - reduced-motion theme click does not add theme-switching
+ok 50 - reduced-motion theme click does not add theme-switching
   ---
-  duration_ms: 0.699373
+  duration_ms: 0.456887
   type: 'test'
   ...
 # Subtest: a second theme click cancels the prior cleanup timer
-ok 46 - a second theme click cancels the prior cleanup timer
+ok 51 - a second theme click cancels the prior cleanup timer
   ---
-  duration_ms: 0.544287
+  duration_ms: 0.530965
   type: 'test'
   ...
 # Subtest: a failing media query does not stop the saved theme or the toggle
-ok 47 - a failing media query does not stop the saved theme or the toggle
+ok 52 - a failing media query does not stop the saved theme or the toggle
   ---
-  duration_ms: 0.537387
+  duration_ms: 0.47696
   type: 'test'
   ...
-1..47
-# tests 47
+1..52
+# tests 52
 # suites 0
-# pass 47
+# pass 52
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 7402.452425
+# duration_ms 12732.301466
 Project versions (latest release tags on GitHub; VERSIONS_OFFLINE=1 skips with a SKIPPED line)
 aeroglobe                  release -        page -        card -                      https://github.com/Exios66/aeroglobe
 ai-build-out-ledger        release -        page -        card -                      https://github.com/Exios66/bubble-tracker
@@ -330,15 +362,15 @@ bringing up nodes...
 bringing up nodes...
 
 ........................................................................ [ 10%]
-........................................................................ [ 21%]
-.....uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 21%]
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 21%]
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 21%]
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 21%]
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 21%]
-uuuuuuuuu.uuuuuuuuuuuuuuuuuu.uuuuuuuuuuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 22%]
-uuuuuuuuuuuuuuu..uuuuuuuuuuuuuuuuuuuu..uuuuuuuuuuuuuuuuuuuu.uuuuuuuuuuuu [ 23%]
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu..uuuuuuuuuuuuuuuuuuuuu [ 23%]
+........................................................................ [ 20%]
+......uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 22%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 22%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 22%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 22%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 22%]
+uuuuuuuuuu.uuuuuuuuuuuuuuuuuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuu.uuuuuuuuuuuuu [ 22%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu..uuuuuuuuuuuuuuuuuuuu..uuuuuuuuuuuuuuu [ 23%]
+uuuuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu..uuu [ 23%]
 uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 23%]
 uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 23%]
 uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 23%]
@@ -353,6 +385,7 @@ uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 23%]
 uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 23%]
 uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 23%]
 uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 23%]
+uuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 23%]
 uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 23%]
 uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 23%]
 uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 23%]
@@ -366,33 +399,32 @@ uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 23%]
 uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 23%]
 uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 23%]
 uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 23%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.uuuuuuuuuuuuuuu [ 23%]
 uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 23%]
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 23%]
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 23%]
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.uuuuuuuuuuuuuu..uuuuuuuuuuuuu [ 23%]
-uuuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.uuuuuuuuuuuuuuuuu [ 24%]
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.uuuuuuuuu [ 23%]
+uuuuu.uuuuuuuuuuuuuuuuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 24%]
+u.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 24%]
 uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 24%]
 uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 24%]
 uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 24%]
 uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 24%]
 uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 24%]
 uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 24%]
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 24%]
-uuuuuuuuuuuuuuuuuuuuuuuuuuuuu........................................... [ 30%]
-.....................uuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 33%]
-uu.uu....................ss.................................uuuuuuuuuuuu [ 41%]
-uuuuuuuuuu.uuuuuuuuuuuuuu.uu.uuuuuuuuuuuuuuuuuuu.uuu.uuuu..uuu...uuuu.uu [ 43%]
-uuuuuuuu..uuuuuuuuuuuu..uuuuuuu......................................... [ 49%]
-....................u.u.......u.uuuu.uu.uuu..uuu.uuuuuuuu..uuuuuuu..uuuu [ 55%]
-uu........u.u.u..uuuuuuuu.uuuuuuuuu....uuuuuuuuuuuuuu.uuuuuuuuuuuuuuuuuu [ 58%]
-uuuuuuuuuuuuuuuuuuuuuuuu.uuuuu.uuuuu..uu..uuuuuu..u...uu.u.uuu.uu..uu... [ 60%]
-..uuuuu.uu.uuuu.u..uuuu.u.uuuuuuuu.uuuuu..u...u...................uu.... [ 66%]
-........................................uu............................uu [ 76%]
-uuuu.uu.uuuu..uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu..uu.uuuuuuu.uuuuuuuuuuuuuu [ 77%]
-uuuuu...uuuu.uuuu.............uu....uuuuuuu.uuuuu..uuuuuuuuuuuu...uuuuuu [ 81%]
-.uuuuuuu.uuuuuuu.....................uuuuuuuuuuuuuuuuuuuu............... [ 86%]
-........................................................................ [ 97%]
-..................                                                       [100%]
-683 passed, 2 skipped, 3869 subtests passed in 119.37s (0:01:59)
+uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu........................ [ 27%]
+........................................uuu.uuuuuuuuuuuuuuuuuuuuuuuuuuuu [ 33%]
+uuuuuuuuuuuuuuuuuuuuu.uu...................ss........................... [ 40%]
+......uuuuuuuuuuuu.uuuuuuuuuu.uuuuuuuuuuuuuu.uu.uuuuuuuuuuuuuuuuuuuuuu.u [ 42%]
+uuu..uuu...uuuu.uuuuuuuuuu..uuuuuuuuuuuu..uuuuuuu....................... [ 47%]
+.............................uu.uuu.uuuuu..uuu.uu.uuuuuu..uuuuuu..uuuuuu [ 53%]
+.........................uuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.uuuuuuuuuuuuuuuu [ 56%]
+uuuuuuuuuuuuuuuuu.uuuuu........uu.uu...uuuuuuuuuuuuuuuuu......uuuuu.u..u [ 60%]
+...uuu.uuuu.uuu.uu.uu.u..uu.uuuuuuu.uu................uu................ [ 66%]
+......uuuuu..u..u.uuu.uuuu.uuuu........................uu............... [ 73%]
+..............uuuuuu.uu.uuuu..uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu.uu.uuuu.uu [ 77%]
+u.uuuuuuuuuuuuuuuuuuu..uuuu.uuuu....uuuuuuu.uuuuu..uuuuuuuuuuuu...uuuuuu [ 79%]
+.uuuuuuu.uuuuuuu................uu.....................uuuuuuuuuuuuuuuuu [ 84%]
+uuu..................................................................... [ 94%]
+....................................                                     [100%]
+684 passed, 2 skipped, 3886 subtests passed in 129.70s (0:02:09)
 All checks passed.
 exit 0
