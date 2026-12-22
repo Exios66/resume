@@ -126,7 +126,7 @@ Group-score MAE by tier, with the best classical value and the persona runs. The
 | Llama 3.3 70B Instruct, v1 | 6.05 | 6.07 | 6.07 | 6.08 |
 :::
 
-Averaged across both subscales, DeepSeek also falls behind the forest at the location tier.
+Averaged across both subscales, DeepSeek also falls behind the forest at the employment and location tiers.
 
 ::: {.chart kind="bars" title="Error by tier averaged across both subscales, random forest and DeepSeek version 2 (points, lower is better)" label="Tier and agent" value="Averaged MAE (points)" series="Agent" unit="pts" min="0" max="7" summary="Mean absolute error averaged across the group and interpersonal subscales. Random forest: demographics 5.47, employment 5.35, location 4.75, transit 4.48 points. DeepSeek version 2: 5.08, 5.47, 5.05 and 5.03. Full values in the table below."}
 | Tier and agent | Agent | Averaged MAE (points) |

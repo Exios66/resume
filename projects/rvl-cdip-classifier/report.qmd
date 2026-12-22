@@ -75,7 +75,7 @@ The like-for-like comparison is the 800-image slice: v0 scored 66.1% and v11.8 s
 
 **Source conflict.** The experiment log gives v11.8 on the 320 slice as 87.2% (279/320). The per-run report gives 87.11% (277/318 scored). I use the log value so the table matches the figures, and the two differ by under 0.1 points.
 
-**Error structure on the 1,120 run.** Of the 195 pages it got wrong, 60 come from six kinds of mistake, charted below. In 72 misses (36.9%) the correct class was the model's runner-up.
+**Error structure on the 1,120 run.** Of the 195 pages it got wrong, 67 come from seven kinds of mistake, charted below. In 72 misses (36.9%) the correct class was the model's runner-up.
 
 **Cost.** The 1,120-image run billed $0.4937 against a list-price projection of $0.6815, because about 61 to 63 percent of prompt tokens were cache hits. That is about $0.00044 per image. The v19 run reports an average of $0.000377 per image. Other models I priced from single-image runs cost $0.0033 to $0.0534 per image.
 
@@ -106,7 +106,7 @@ v11.8 accuracy by slice size, with 95% Wilson intervals. The 160-image point is 
 | 1,120 images | 925 of 1,120 | 82.6% | 80.3% | 84.7% |
 :::
 
-Best result for each model on the 160-image tuning slice, with 95% Wilson intervals. The last two ran with earlier prompts, so this is not a controlled comparison.
+The last two models ran with earlier prompts, so this is not a controlled comparison.
 
 ::: {.chart kind="bars" title="Best exact-match accuracy by model, 160-image tuning slice, with 95% intervals" label="Model" value="Accuracy" lower="95% lower" upper="95% upper" unit="%" min="0" max="100" ref="80.1" ref-label="80.1% with prompt v1" interval-label="Wilson interval"}
 | Model | Prompt | Correct | Accuracy | 95% lower | 95% upper |
@@ -118,19 +118,20 @@ Best result for each model on the 160-image tuning slice, with 95% Wilson interv
 | kimi-k3 | earlier | 112 of 160 | 70.0% | 62.5% | 76.6% |
 :::
 
-The 98.7% here and the 99.4% in the prompt-version chart come from two runs of the same prompt on the same slice. One ran at temperature 0.3 with 159 scored rows (157 correct), the other at temperature 0.1 with 158 scored rows (157 correct). The gap is one row that failed to return usable content, so the two are consistent.
+The 98.7% here and the 99.4% in the prompt-version chart come from two runs of the same prompt on the same slice. One ran at temperature 0.3 with 159 scored rows (157 correct), the other at temperature 0.1 with 158 scored rows (157 correct). The gap is one row that returned no usable answer.
 
-That second run missed two pages: a budget it read as an invoice, and a form it read as a presentation. The 1,120-image run got 195 wrong, enough to show a pattern. Budgets, letters and presentations suffer most, at 67% to 70%; the [appendix](appendix.qmd#accuracy-by-document-class) has all 16 classes.
+The temperature 0.3 run missed two pages: a budget it read as an invoice, and a form it read as a presentation. The 1,120-image run shows a pattern: budgets, letters and presentations suffer most, at 67% to 70%; the [appendix](appendix.qmd#accuracy-by-document-class) has all 16 classes.
 
-::: {.chart kind="bars" title="Most common mistakes on the 1,120-image run (pages)" label="Mistake" value="Pages" min="0" max="20"}
+::: {.chart kind="bars" title="Most common misreadings on the 1,120-image run (pages)" label="Mistake" value="Pages" min="0" max="20"}
 | Mistake | Pages |
 | --- | ---: |
-| Letter read as memo | 16 |
-| Budget read as invoice | 12 |
-| Specification read as form | 9 |
-| Invoice read as budget | 8 |
-| Presentation read as scientific report | 8 |
-| Advertisement read as presentation | 7 |
+| Letter as memo | 16 |
+| Budget as invoice | 12 |
+| Specification as form | 9 |
+| Invoice as budget | 8 |
+| Presentation as scientific report | 8 |
+| Advertisement as presentation | 7 |
+| Scientific report as form | 7 |
 :::
 
 Billed cost per image on a linear scale, from `website/data/cost-models.json` in the classifier repository (commit 6e55c0d): single-image runs of four other models, and the 1,120-image qwen3.7-flash run, which billed $0.4937 in all. The totals multiply the per-image cost by the image count.

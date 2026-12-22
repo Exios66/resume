@@ -81,7 +81,7 @@ About 61–63% of prompt tokens were cache hits, which explains the gap between 
 
 ## More votes per page
 
-Asking the same model several times and taking a majority vote helps a little, then flattens. These values are simulated from 1,512 pooled images (`reports/monte_carlo/ensemble_accuracy_vs_k.md`).
+Taking a majority vote over several answers per page helps a little, then flattens. These values are simulated from recorded answers on 1,512 images, which mix models and prompt versions (`reports/monte_carlo/ensemble_accuracy_vs_k.md`).
 
 ::: {.chart kind="interval" title="Simulated accuracy by number of votes, with 95% intervals" label="Votes per page" value="Accuracy" lower="95% lower" upper="95% upper" unit="%" min="80" max="88" signed="false"}
 | Votes per page | Accuracy | 95% lower | 95% upper | Cost |

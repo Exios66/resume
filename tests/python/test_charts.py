@@ -92,6 +92,13 @@ class ChartPageTests(unittest.TestCase):
                 for _, table in pairs:
                     self.assertIsNotNone(table, "the chart's table must follow it")
 
+    def test_no_label_is_cut_short(self):
+        """A label too long for its drawing ends in an ellipsis; shorten it in the source table instead."""
+        for path in sorted(DOCS.rglob("*.html")):
+            cut = re.findall(r'<text class="cat"[^>]*>([^<]*…)', path.read_text(encoding="utf-8"))
+            with self.subTest(path=path.relative_to(DOCS).as_posix()):
+                self.assertEqual(cut, [])
+
     def test_tip_values_match_table_cells(self):
         """Each mark's values come from its own row, in column order (from before to)."""
         mark = re.compile(r'data-tip-value="([^"]*)" data-tip-label="([^"]*)"')
