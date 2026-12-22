@@ -1,18 +1,10 @@
-// Shared atrium panorama and six tightly cropped exhibit views from Blender.
+// The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
+// walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
 import { spaces } from "./rooms.js";
 const turn = Math.PI / 3;
 const radius = 5.4;
 
-// Compress the shadows into indigo and keep a small set of highlight steps.
-function remap(data) {
-  const lut = [31,29,29].map((gain,c) => Uint8Array.from({length:256},
-    (_,n) => Math.min(255,[6,8,21][c]+8*Math.floor((n/255)**1.32*gain))));
-  for (let i=0; i<data.length; i+=4) {
-    for (let c=0;c<3;c++) data[i+c]=lut[c][data[i+c]];
-  }
-}
-
-// Reading back and remapping a 4608×2304 bake held the main thread for 200–300 ms, which froze the
+// Decoding and reading back a 4608×2304 bake held the main thread for 200–300 ms, which froze the
 // museum as it opened. A worker does that work where the browser can; otherwise it runs here as before.
 function painter() {
   onmessage = async ({ data: { id, url } }) => {
@@ -25,7 +17,6 @@ function painter() {
       ink.drawImage(bitmap, 0, 0);
       bitmap.close();
       const pixels = ink.getImageData(0, 0, sheet.width, sheet.height);
-      remap(pixels.data);
       postMessage({ id, width: pixels.width, height: pixels.height, buffer: pixels.data.buffer }, [pixels.data.buffer]);
     } catch (error) {
       postMessage({ id, error: String(error) });
@@ -36,7 +27,11 @@ let worker, jobs = 0, inline = !("Worker" in self && "OffscreenCanvas" in self &
 function offThread(url) {
   if (inline) return Promise.reject(new Error("no worker"));
   try {
-    worker ||= new Worker(URL.createObjectURL(new Blob([remap + "\n(" + painter + ")();"], { type: "text/javascript" })));
+    if (!worker) {
+      const source = URL.createObjectURL(new Blob(["(" + painter + ")();"], { type: "text/javascript" }));
+      worker = new Worker(source);
+      worker.source = source;
+    }
   } catch (error) {
     inline = true;
     return Promise.reject(error);
@@ -48,6 +43,9 @@ function offThread(url) {
       current.removeEventListener("error", fail);
     };
     const reply = ({ data }) => {
+      // The worker has read its source by its first answer.
+      if (current.source) URL.revokeObjectURL(current.source);
+      current.source = null;
       if (data.id !== id) return;
       done();
       if (data.error) reject(new Error(data.error));
@@ -59,12 +57,19 @@ function offThread(url) {
       event.preventDefault();
       done();
       inline = true;
+      retireWorker();
       reject(new Error("worker failed"));
     };
     current.addEventListener("message", reply);
     current.addEventListener("error", fail);
     current.postMessage({ id, url });
   });
+}
+
+function retireWorker() {
+  worker?.terminate();
+  if (worker?.source) URL.revokeObjectURL(worker.source);
+  worker = undefined;
 }
 
 async function panorama(name) {
@@ -81,82 +86,156 @@ async function panorama(name) {
     const ink = sheet.getContext("2d");
     ink.drawImage(image, 0, 0);
     const pixels = ink.getImageData(0, 0, sheet.width, sheet.height);
-    remap(pixels.data);
     sheet.width=0;
     return { width: pixels.width, height: pixels.height, pixels: new Uint32Array(pixels.data.buffer) };
   }
 }
 
-// Project a rectilinear window into the equirectangular bake.
-function room(ctx, source, yaw, focal, horizon) {
+// Project a rectilinear window into the equirectangular bake. Turning reads the nearest texel, which
+// keeps up with a drag; once the view is still, fine blends the four around each point.
+function room(ctx, source, yaw, focal, horizon, fine) {
   const { width, height } = ctx.canvas;
   const scale = source.width / (source.height===source.width ? Math.PI : 2*Math.PI);
   // A turn changes only longitude. Reuse the latitude rows and frame buffer.
   const key = [width,height,scale,focal,horizon].join("/");
   if (source.projection?.key !== key) {
     const frame = ctx.createImageData(width,height);
-    const offsets = new Uint32Array(width*height);
+    const latitude = new Float32Array(width*height);
     const longitude = new Float32Array(width);
     for (let x=0; x<width; x++) {
-      const dx=x-width/2, depth=Math.hypot(dx,focal);
+      const dx=x+.5-width/2, depth=Math.hypot(dx,focal);
       longitude[x]=scale*Math.atan2(dx,focal)+source.width/2;
       for (let y=0; y<height; y++) {
-        offsets[y*width+x]=source.width*Math.floor(scale*(Math.PI/2+Math.atan2(y-horizon,depth)));
+        latitude[y*width+x]=scale*(Math.PI/2+Math.atan2(y+.5-horizon,depth));
       }
     }
-    source.projection={key,frame,offsets,longitude,target:new Uint32Array(frame.data.buffer)};
+    source.projection={key,frame,latitude,longitude,target:new Uint32Array(frame.data.buffer)};
   }
-  const {frame,offsets,longitude,target}=source.projection;
-  const cols=longitude.map(lon => (Math.floor(lon+scale*yaw)+source.width)%source.width);
-  for (let i=0;i<target.length;i++) target[i]=source.pixels[offsets[i]+cols[i%width]];
+  const {frame,latitude,longitude,target}=source.projection, {pixels}=source, w=source.width, last=source.height-2;
+  if (!fine) {
+    const cols=Int32Array.from(longitude,lon => (Math.floor(lon+scale*yaw)%w+w)%w);
+    for (let y=0,i=0;y<height;y++) for (let x=0;x<width;x++,i++) target[i]=pixels[(latitude[i]|0)*w+cols[x]];
+  } else {
+    // Blend two channels at a time in 8-bit fixed point.
+    const left=new Int32Array(width), right=new Int32Array(width), part=new Int32Array(width);
+    longitude.forEach((lon,x) => {
+      const at=((lon+scale*yaw-.5)%w+w)%w, whole=Math.floor(at);
+      left[x]=whole%w; right[x]=(whole+1)%w; part[x]=(at-whole)*256;
+    });
+    for (let y=0,i=0;y<height;y++) for (let x=0;x<width;x++,i++) {
+      const at=Math.max(0,latitude[i]-.5), row=Math.min(last,at|0), v=Math.min(255,(at-row)*256|0), u=part[x], line=row*w;
+      const a=pixels[line+left[x]], b=pixels[line+right[x]], c=pixels[line+w+left[x]], d=pixels[line+w+right[x]];
+      const p=(256-u)*(256-v)>>8, q=u*(256-v)>>8, r=(256-u)*v>>8, s=256-p-q-r;
+      const even=(a&0xff00ff)*p+(b&0xff00ff)*q+(c&0xff00ff)*r+(d&0xff00ff)*s;
+      const odd=(a>>>8&0xff)*p+(b>>>8&0xff)*q+(c>>>8&0xff)*r+(d>>>8&0xff)*s;
+      target[i]=(even>>>8&0xff00ff | odd&0xff00 | 0xff000000)>>>0;
+    }
+  }
   ctx.putImageData(frame, 0, 0);
 }
 
-// Each display is a transparent 384-pixel tile, including the three model traces.
+// Each display is a round enamel dial on a transparent tile, engraved with its subject.
+const tileSize = 768;
+let dial;
+function enamel() {
+  if (dial) return dial;
+  dial = document.createElement("canvas");
+  dial.width = dial.height = tileSize;
+  const pen = dial.getContext("2d"), c = tileSize/2;
+  const ring = (r,width,style) => {
+    pen.beginPath(); pen.arc(c,c,r,0,2*Math.PI);
+    pen.lineWidth=width; pen.strokeStyle=style; pen.stroke();
+  };
+  const glass=pen.createRadialGradient(c,c*.8,c*.05,c,c,c*.86);
+  glass.addColorStop(0,"#16305a"); glass.addColorStop(.6,"#0d1c3a"); glass.addColorStop(1,"#070f22");
+  pen.beginPath(); pen.arc(c,c,c*.97,0,2*Math.PI); pen.fillStyle="#0a1224"; pen.fill();
+  pen.beginPath(); pen.arc(c,c,c*.845,0,2*Math.PI); pen.fillStyle=glass; pen.fill();
+  // A faint polar and square grid, clipped to the glass.
+  pen.save(); pen.clip();
+  pen.lineWidth=1.2; pen.strokeStyle="#8fb7e81c";
+  for (let i=-4;i<=4;i++) {
+    pen.beginPath(); pen.moveTo(c+i*72,0); pen.lineTo(c+i*72,tileSize); pen.moveTo(0,c+i*72); pen.lineTo(tileSize,c+i*72); pen.stroke();
+  }
+  for (let r=72;r<320;r+=72) ring(r,1.2,"#8fb7e826");
+  pen.restore();
+  // Brass catches the light from two sides, as a turned bezel does.
+  const brass=pen.createConicGradient ? pen.createConicGradient(-.6,c,c) : pen.createLinearGradient(0,0,tileSize,tileSize);
+  [[0,"#ffe9bd"],[.16,"#b9783a"],[.34,"#7d4a22"],[.5,"#ffdca0"],[.66,"#a5672f"],[.84,"#7d4a22"],[1,"#ffe9bd"]].forEach(([at,ink]) => brass.addColorStop(at,ink));
+  ring(c*.965,c*.034,brass);
+  ring(c*.852,c*.014,brass);
+  pen.strokeStyle=brass;
+  for (let i=0;i<120;i++) {
+    const a=i*Math.PI/60, long=i%5===0;
+    pen.lineWidth=long ? 5 : 2.4;
+    pen.beginPath();
+    pen.moveTo(c+c*(long ? .875 : .905)*Math.cos(a),c+c*(long ? .875 : .905)*Math.sin(a));
+    pen.lineTo(c+c*.95*Math.cos(a),c+c*.95*Math.sin(a));
+    pen.stroke();
+  }
+  return dial;
+}
 function tile(item, portrait) {
   const art = document.createElement("canvas");
-  art.width = art.height = 384;
+  art.width = art.height = tileSize;
   const pen = art.getContext("2d");
-  const dot = (x,y,color,size=1) => {
-    pen.fillStyle = color;
-    pen.fillRect(Math.round(x*4), Math.round(y*4), Math.round(size*4), Math.round(size*4));
-  };
-  const gold = "#ffc572", ice = "#abfffa", white = "#fffad9", navy = "#0a102b";
-  const plate=pen.createImageData(384,384);
-  const pixels=new Uint32Array(plate.data.buffer);
-  for (let v=0;v<384;v++) for (let u=0;u<384;u++) {
-    const x=u-192, y=v-192, r=Math.hypot(x,y);
-    if (r>188) continue;
-    const az=Math.atan2(y,x), tick=Math.cos(120*az);
-    const rim=r>183 || (r>162 && r<165) || (r>174 && tick>.69) ||
-      (r>167 && Math.cos(24*az)>.987);
-    const brass=Math.cos(az*3+.7)>.25 ? 0xffb2e4ff : 0xff4879bb;
-    const grid=Math.abs(x)%36===0 || Math.abs(y)%36===0 || Math.floor(r)%36===0;
-    pixels[v*384+u]=rim ? brass : r>162 ? 0xff281409 : grid ? 0xff513726 : 0xff351c0d;
-    if (r<158 && (u*u+3*v*v+5*u)%1277===3) pixels[v*384+u]=0xffccbca2;
-  }
-  pen.putImageData(plate,0,0);
+  pen.drawImage(enamel(),0,0);
+  const c = tileSize/2, gold = "#ffc572", ice = "#abfffa", white = "#fffad9";
+  pen.lineCap = pen.lineJoin = "round";
   if (item.study != null) {
+    // The run as one engraved line: the far side recedes, crossings brighten, each path has its colour.
+    pen.globalCompositeOperation = "lighter";
     portrait(item.study).forEach((path, i) => {
-      for (const [x,y,z] of path.slice(-4700)) {
-        dot(48+59*x,48-59*y, i ? gold : z > 0 ? ice : "#398fda",.55);
+      const run = path.slice(-4700), at = ([x,y]) => [c+472*x,c-472*y];
+      for (let k=0;k<run.length-1;k+=6) {
+        const near = run[k][2]+.5;
+        pen.strokeStyle = i ? gold : near>.5 ? ice : "#4aa3f2";
+        for (const [width,alpha] of [[9,.05],[2.3,.34+.42*near]]) {
+          pen.lineWidth = width;
+          pen.globalAlpha = alpha;
+          pen.beginPath();
+          for (let j=k;j<=Math.min(k+6,run.length-1);j++) pen.lineTo(...at(run[j]));
+          pen.stroke();
+        }
       }
     });
   } else if (item.slug === "aeroglobe") {
-    for (let y=-30; y<=30; y+=.25) for (let x=-30; x<=30; x+=.25) {
-      const z = Math.sqrt(900-x*x-y*y);
-      if (!Number.isFinite(z)) continue;
-      const land = Math.sin(x*.26+y*.16)+Math.cos(y*.34)+Math.sin(z*.6+x*.21) > .64;
-      dot(x+48,y+48,z<6 ? ice : land ? (x+y<8 ? "#7cdca9" : "#26978d") :
-        (x+y<8 ? "#237cc6" : "#214590"),.25);
+    const r=232, plate=pen.createImageData(2*r,2*r), light=[-.52,-.56,.64];
+    for (let v=0;v<2*r;v++) for (let u=0;u<2*r;u++) {
+      const x=(u+.5-r)/r, y=(v+.5-r)/r, rr=x*x+y*y;
+      if (rr>1) continue;
+      const z=Math.sqrt(1-rr), X=x*30, Y=y*30, Z=z*30;
+      const height=Math.sin(X*.26+Y*.16)+Math.cos(Y*.34)+Math.sin(Z*.6+X*.21)+.22*Math.sin(X*.9+Z*.7)*Math.cos(Y*.8);
+      const land=height>.64, day=Math.max(0,x*light[0]+y*light[1]+z*light[2]), rim=(1-z)**3;
+      const [R,G,B]=land ? [86,186,134] : height>.44 ? [44,146,196] : [26,92,168];
+      // Meridians and parallels every 30 degrees.
+      const lon=Math.atan2(x,z)*6/Math.PI, lat=Math.asin(y)*6/Math.PI;
+      const line=Math.min(Math.abs(lon-Math.round(lon))*Math.sqrt(1-y*y),Math.abs(lat-Math.round(lat)))<.022 ? 26 : 0;
+      const shade=.16+1.02*day, i=4*(v*2*r+u);
+      plate.data[i]=R*shade+line+90*rim; plate.data[i+1]=G*shade+line+170*rim; plate.data[i+2]=B*shade+line+200*rim;
+      plate.data[i+3]=255*Math.min(1,(1-Math.sqrt(rr))*r);
     }
-    for (let a=-1; a<3.6; a+=.014) {
-      dot(48+38*Math.cos(a),48+13*Math.sin(a)-15*Math.cos(a),gold,2);
-    }
-    for (let j=-6; j<=6; j++) {
-      dot(76+j,27-j,white,3);
-      dot(76+j,27+j*.45,white,2);
-    }
+    const globe=document.createElement("canvas");
+    globe.width=globe.height=2*r;
+    globe.getContext("2d").putImageData(plate,0,0);
+    const route=a => [c+304*Math.cos(a),c+104*Math.sin(a)-120*Math.cos(a)];
+    const arc=(from,to,width,style) => {
+      pen.beginPath();
+      for (let a=from;a<=to;a+=.02) pen.lineTo(...route(a));
+      pen.lineWidth=width; pen.strokeStyle=style; pen.stroke();
+    };
+    // The route passes behind the globe, then across its face to the aircraft.
+    arc(3.3,5.6,5,"#ffc57270");
+    pen.drawImage(globe,c-r,c-r);
+    arc(-.62,3.3,9,gold);
+    const [px,py]=route(-.62);
+    pen.save();
+    pen.translate(px,py);
+    pen.rotate(-1.05);
+    pen.fillStyle=white; pen.strokeStyle="#0b1730"; pen.lineWidth=5;
+    pen.beginPath();
+    for (const [x,y] of [[46,0],[38,-6],[14,-7],[-10,-44],[-22,-44],[-10,-7],[-30,-6],[-40,-20],[-48,-20],[-42,0],[-48,20],[-40,20],[-30,6],[-10,7],[-22,44],[-10,44],[14,7],[38,6]]) pen.lineTo(x,y);
+    pen.closePath(); pen.stroke(); pen.fill();
+    pen.restore();
   } else if (item.slug === "langtons-ant") {
     let x=0, y=0, direction=0;
     const cells = new Set();
@@ -168,16 +247,38 @@ function tile(item, portrait) {
       x += [1,0,-1,0][direction];
       y += [0,1,0,-1][direction];
     }
+    // Later cells are warmer: chaos first, then the highway.
+    let order = 0;
     for (const key of cells) {
-      const [a,b] = key.split(",").map(Number);
-      if (Math.hypot(a,b)<39) dot(48+a,48+b,ice);
+      const [a,b] = key.split(",").map(Number), late = ++order/cells.size;
+      if (Math.hypot(a,b)>=39) continue;
+      pen.fillStyle = late>.93 ? gold : late>.5 ? ice : "#6fd3e6";
+      pen.fillRect(c+a*8+.5,c+b*8+.5,7,7);
     }
-    dot(47+x,47+y,gold,3);
+    pen.fillStyle = white;
+    pen.beginPath(); pen.arc(c+x*8+4,c+y*8+4,10,0,2*Math.PI); pen.fill();
   } else {
-    for (let row=0; row<15; row++) for (let x=-36; x<=36; x++) {
-      const y = (row-7)*3 + 6*Math.sin(x*.16+row*.42) + 3*Math.cos(row-x*.09);
-      if (Math.hypot(x,y)<39) dot(48+x,48+y,row%4 ? ice : gold);
+    // Wave trains seen from above the pier, each crest hiding the one behind it.
+    const span=y => Math.sqrt(Math.max(0,300*300-(y-c)**2));
+    pen.save();
+    pen.beginPath(); pen.arc(c,c,306,0,2*Math.PI); pen.clip();
+    for (let row=0; row<15; row++) {
+      const base=c+(row-7)*36+14, w=span(base)+60, swell=.5+row/14*.7;
+      const height=x => swell*(38*Math.sin(x*.0205+row*.42)+19*Math.cos(row-x*.0125)+7*Math.sin(x*.05+row*2.1));
+      pen.beginPath();
+      for (let x=-w;x<=w;x+=5) pen.lineTo(c+x,base-height(x));
+      pen.strokeStyle=row%4 ? "#abfffa" : gold;
+      pen.globalAlpha=.4+.6*row/14;
+      pen.lineWidth=2.4+row*.16;
+      pen.save();
+      pen.lineTo(c+w,base+90); pen.lineTo(c-w,base+90); pen.closePath();
+      pen.globalAlpha=1; pen.fillStyle="hsl("+(214-row*1.6)+" 62% "+(11+row*1.1)+"%)"; pen.fill();
+      pen.restore();
+      pen.beginPath();
+      for (let x=-w;x<=w;x+=5) pen.lineTo(c+x,base-height(x));
+      pen.stroke();
     }
+    pen.restore();
   }
   return art;
 }

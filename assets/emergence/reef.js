@@ -16,7 +16,7 @@ const unit = a => mul(a,1/(hypot(...a)||1));
 const lerp = (a,b,t) => a.map((v,i) => v+(b[i]-v)*t);
 const bezier = (p,q,r,t) => lerp(lerp(p,q,t),lerp(q,r,t),t);
 
-function builder() {
+export function builder() {
   const data = [];
   // A closed loft. Each section has a center and two half-axes. shape(a,i)
   // returns the section's coefficients along those axes at angle a.
@@ -72,7 +72,7 @@ function builder() {
 }
 
 // Catmull-Rom through a table of [x, halfWidth, halfHeight, centerZ] stations.
-function stations(table, count) {
+export function stations(table, count) {
   const out = [];
   for (let k=0;k<count;k++) {
     const f = k/(count-1)*(table.length-1), i = min(table.length-2, Math.floor(f)), t = f-i;
@@ -82,7 +82,7 @@ function stations(table, count) {
   }
   return out;
 }
-const spine = rows => rows.map(([x,w,h,z]) => ({c:[x,0,z], u:[0,w,0], v:[0,0,h]}));
+export const spine = rows => rows.map(([x,w,h,z]) => ({c:[x,0,z], u:[0,w,0], v:[0,0,h]}));
 
 function whaleShark() {
   const b = builder();
@@ -805,7 +805,7 @@ export function shoal(gl, scene) {
       gl.drawElementsInstanced(gl.TRIANGLES,count,type,0,counts[k]);
     });
     gl.bindVertexArray(null);
-    gl.useProgram(scene);
+    gl.useProgram(scene.program);
   };
   // Plant the room's kelp; returns its rest pose for the static shadow map.
   draw.plant = strands => {

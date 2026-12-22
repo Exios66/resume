@@ -202,7 +202,7 @@
   .scope.unlocking .dawn-sync > div:nth-child(2) { animation-delay: .14s; }
   .scope.unlocking .dawn-sync > div:nth-child(3) { animation-delay: .28s; }
   .scope.unlocking .dawn-sync .mark { animation: star-twinkle 1.6s ease-in-out infinite; }
-  .scope .dawn-sync.done { opacity: 0; transition: opacity .4s; }
+  .scope .dawn-sync.done .meter b { filter: brightness(1.35); transition: filter .3s; }
   @keyframes banner-shine { from { background-position: 100% 0, 0 0; } to { background-position: 0 0, 0 0; } }
   @keyframes star-flare { 0% { color: var(--fg-faint); } 55% { color: var(--accent-bright); text-shadow: 0 0 12px var(--accent); } }
   @keyframes sync-in { from { opacity: 0; transform: translateY(5px); } }
@@ -306,10 +306,13 @@
   @keyframes scope-arrive-title { from { opacity: 0; transform: translateY(5px); } }
 }
 
-body:has(.departure[open]) { overflow: hidden; }
-/* The login scene opens from the terminal's own black, so the cut into the monitor reads as one shot. */
+html:not(.measuring) body:has(.departure[open]) { overflow: hidden; }
+/* While the page's shell stands behind the monitor's glass (scope.js, dock), the page around it goes dark. */
+.dock-veil { position: fixed; inset: 0; z-index: 1098; background: #04030a; opacity: 0; pointer-events: none; }
+.observatory .scope.docked { position: relative; z-index: 1099; will-change: transform; }
+/* The logout scene starts on the same sky as the page, so only the controls fade. */
 @media (prefers-reduced-motion: no-preference) {
-  .scope dialog.departure[open] { animation: owl-handoff .4s ease-out both; }
+  .scope dialog.departure.over[open] { animation: owl-handoff .4s ease-out; }
   @keyframes owl-handoff { from { opacity: 0; } }
 }
 .scope dialog.departure {
@@ -322,8 +325,10 @@ body:has(.departure[open]) { overflow: hidden; }
   padding: 0;
   border: 0;
   margin: 0;
-  background: var(--bg-deep);
+  overflow: hidden;
+  background: none;
 }
+.scope dialog.departure::backdrop { background: none; }
 .scope .departure canvas { z-index: 0; }
 .scope .departure button { position: absolute; right: 16px; top: max(16px, env(safe-area-inset-top)); }
 

@@ -45,15 +45,68 @@ uniform vec4 sunFrame;
 vec3 lightSpace(vec3 p) {
   return vec3((p.xy-sunFrame.xy*p.z-vec2(0.,sunFrame.z))/sunFrame.w,-p.z*.113);
 }`;
-export const frames = { gallery:[-.58,.37,0,12], tank:[.12,.3,4.5,15] };
+// What moves in each room, shared by the camera and the shadow pass so a shadow
+// always follows its object. A vertex's material carries a phase in its fraction:
+// room 0 turns its clock rings, room 1 its globe, room 3 rides its boat on the
+// swell and room 7 lets its petals fall. The wave field is the one rooms.js meshes
+// at t = 0; each component travels at a quarter of its deep-water speed.
+export const swell = `
+uniform float clockTime;
+vec3 swell(vec2 p) {
+  return vec3(2.*p.x+.7*p.y-1.14*clockTime, 3.*p.y+p.x-1.39*clockTime, p.x-p.y-.93*clockTime);
+}
+`;
+// hall is the room's number: a constant in the camera's shaders (walk.js), a uniform in the shadow pass.
+export const movement = `
+${swell}
+vec3 moved(vec3 p, float w) {
+  float phase = fract(w);
+  if (hall == 0 && phase == .5) {
+    float s = sign(p.x), a = s*clockTime*.09, c = cos(a), d = sin(a);
+    vec2 q = vec2(p.x-s*4.94, p.z-2.96);
+    vec2 r = vec2(q.x*c-q.y*d, q.x*d+q.y*c);
+    return vec3(s*4.94+r.x, p.y+s*(r.y-q.y)*.58/2.81, 2.96+r.y);
+  }
+  if (hall == 1 && phase == .25) {
+    float a = clockTime*.16, c = cos(a), d = sin(a);
+    vec2 q = p.xy-vec2(0.,3.);
+    return vec3(q.x*c-q.y*d, 3.+q.x*d+q.y*c, p.z);
+  }
+  if (hall == 3) {
+    if (w == 11.) { vec3 k = swell(p.xy); p.z = .1+.54*sin(k.x)+.24*cos(k.y)+.38*sin(k.z); }
+    if (phase == .5) {
+      float roll = .055*sin(clockTime*.8), pitch = .045*sin(clockTime*.62+.7);
+      vec3 q = p-vec3(0.,5.,.9);
+      q.yz += vec2(-q.z,q.y)*roll;
+      q.xz += vec2(-q.z,q.x)*pitch;
+      p = q+vec3(0.,5.,.9+.07*sin(clockTime*.93));
+    }
+  }
+  if (hall == 7) {
+    if (phase > 0.) {
+      // Petals share one phase per triangle, so each drifts down whole and starts again above.
+      float drop = fract(phase*7.31+clockTime*.035);
+      p.z = max(.012, p.z-4.5*drop+.03*sin(clockTime*2.6+phase*90.+p.x*22.));
+      p.xy += vec2(sin(clockTime*.7+phase*51.),cos(clockTime*.53+phase*37.))*.24*(1.-drop*.6);
+    } else if (p.z > .3 && (w==5. || w==8. || (w>=13. && w<=15.) || w==17. || w==18. || w==20. || w==21. || w==27. || w==30. || (w==19. && abs(p.x)>2.6))) {
+      // Every leaf and flower leans on one slow breeze, more the higher it is. Painted timber does not.
+      p.xy += vec2(.016,.01)*min(p.z,5.)*sin(clockTime*.8+p.x*.5+p.y*.35);
+    }
+  }
+  return p;
+}`;
+export const frames = { gallery:[-.58,.37,0,12], tank:[.12,.3,4.5,15], garden:[-.58,.37,10,19.5] };
 
 export function shadowPass(gl, scene) {
   const program=compile(gl,`#version 300 es
   layout(location=0) in vec4 point;
+  uniform highp int hall;
   ${sunlight}
+  ${movement}
   void main(){
-    gl_Position = (point.w==6. || point.w==9.) ? vec4(2.,2.,2.,1.) :
-      vec4(lightSpace(point.xyz*.001),1.);
+    // The sky, open water, moving waves and falling petals cast no shadow.
+    bool none = point.w==6. || point.w==9. || point.w==24. || point.w==25. || (hall==3 && point.w==11.) || (hall==7 && fract(point.w)>0.);
+    gl_Position = none ? vec4(2.,2.,2.,1.) : vec4(lightSpace(moved(point.xyz*.001,point.w)),1.);
   }`,`#version 300 es
   precision highp float;
   void main(){}`);
@@ -65,14 +118,18 @@ export function shadowPass(gl, scene) {
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);
   complete(gl);
-  gl.uniform1i(gl.getUniformLocation(scene,"shade"),2);
-  const own=gl.getUniformLocation(program,"sunFrame"), theirs=gl.getUniformLocation(scene,"sunFrame");
-  let last;
-  return (id,render,frame) => {
-    if (last===id) return;
-    gl.uniform4f(theirs,...frame);
+  const own=gl.getUniformLocation(program,"sunFrame");
+  const [hall,clock]=["hall","clockTime"].map(name=>gl.getUniformLocation(program,name));
+  let last, drawn;
+  // The map is reused until the room changes, or until its moving parts do in the rooms that have them.
+  return (id,render,frame,time) => {
+    const moment=[0,1,3].includes(id) ? time : 0;
+    if (last===id && drawn===moment) return;
+    drawn=moment;
     gl.useProgram(program);
     gl.uniform4f(own,...frame);
+    gl.uniform1i(hall,id);
+    gl.uniform1f(clock,moment);
     gl.bindFramebuffer(gl.FRAMEBUFFER,buffer);
     gl.viewport(0,0,1536,1536);
     gl.clear(gl.DEPTH_BUFFER_BIT);
@@ -81,7 +138,7 @@ export function shadowPass(gl, scene) {
     render();
     gl.disable(gl.POLYGON_OFFSET_FILL);
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-    gl.useProgram(scene);
+    gl.useProgram(scene.program);
     last=id;
   };
 }
@@ -127,7 +184,14 @@ vec3 waterSurface(vec3 world, float t) {
     water+=edge*(vec3(.08,.26,.29)*(swell-.45)+
       vec3(.51,.84,.81)*(.38*lace+.56*glint+.14*ripple));
   }
-  if (world.z<-1.1) water += vec3(.1,.3,.32)*caustic(world.xy*1.3,t)*.6;
+  if (world.z<-1.1) {
+    // Rippled sand between the rocks, lost to the blue as the tank deepens.
+    float drift=noise(world.xy*.8);
+    float ripple=.5+.5*sin(world.y*9.+world.x*1.4+drift*7.);
+    vec3 sand=vec3(.19,.36,.37)*(.72+.2*ripple+.3*drift);
+    water=mix(water,sand,exp(-max(0.,world.y)*.17)*.85);
+    water+=vec3(.16,.4,.4)*caustic(world.xy*1.3,t)*.7;
+  }
   // Marine snow on a 3D grid, so no flat wall lines it up into rows.
   vec3 q = world*13.+vec3(sin(world.y*.7+t*.11)*2.,0.,t*.5), f = fract(q)-.5, c = floor(q);
   if (hash(vec2(c.x+c.y*57.,c.z))>.97 && length(f)<.2) water += .2;
@@ -214,9 +278,10 @@ export function reefPass(gl,scene) {
   gl.uniform1i(gl.getUniformLocation(composite,"still"),3);
   gl.uniform1i(gl.getUniformLocation(composite,"depths"),4);
   const [eye,scale,clock,shadow]=["eye","scale","clockTime","casters"].map(name=>gl.getUniformLocation(composite,name));
-  gl.useProgram(scene);
+  gl.useProgram(scene.program);
   let width, height, color, depth, previous;
-  return (w,h,view,render,camera,zoom,time,casters) => {
+  // target is the framebuffer the frame is being built in, or null for the screen.
+  const pass = (w,h,view,render,camera,zoom,time,casters,target) => {
     if (w!==width || h!==height) {
       gl.bindFramebuffer(gl.FRAMEBUFFER,buffer);
       if (color) { gl.deleteTexture(color); gl.deleteTexture(depth); }
@@ -232,10 +297,10 @@ export function reefPass(gl,scene) {
       gl.clearColor(0,0,0,0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       render();
-      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
       gl.clearColor(.045,.06,.13,1);
       previous=view;
     }
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target);
     gl.useProgram(composite);
     gl.uniform4f(eye,...camera);
     gl.uniform2f(scale,...zoom);
@@ -244,6 +309,163 @@ export function reefPass(gl,scene) {
     gl.depthFunc(gl.ALWAYS);
     gl.drawArrays(gl.TRIANGLES,0,3);
     gl.depthFunc(gl.LESS);
-    gl.useProgram(scene);
+    gl.useProgram(scene.program);
+  };
+  // Give the full-size cache back while nobody is looking at the tank.
+  pass.release = () => {
+    if (color) { gl.deleteTexture(color); gl.deleteTexture(depth); }
+    color=depth=width=height=previous=undefined;
+  };
+  return pass;
+}
+
+// The last step of a frame: smooth the edges, then let lamps, traces and bright water
+// glow. The scene is drawn into a multisampled target whose alpha says how much each
+// pixel emits; the glow is that light blurred at a quarter and a sixteenth of the size.
+// begin() returns the framebuffer to draw into, or null when effects are off and the
+// scene goes straight to the screen. end() writes the finished picture.
+export function finishPass(gl,scene) {
+  const cover=`#version 300 es
+  void main(){
+    gl_Position=vec4(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.,0.,1.);
+  }`;
+  const head=`#version 300 es
+  precision highp float;
+  uniform sampler2D image, wide;
+  uniform vec2 texel;
+  out vec4 color;
+  `;
+  const programs={
+    // Keep the emitted light, and a little of anything brighter than white marble.
+    bright:compile(gl,cover,head+`void main(){
+      vec2 uv=gl_FragCoord.xy*texel*4.;
+      vec3 sum=vec3(0.);
+      for (int i=0;i<4;i++) {
+        vec4 c=texture(image,uv+(vec2(i%2,i/2)*2.-1.)*texel);
+        float light=dot(c.rgb,vec3(.3,.59,.11));
+        sum+=c.rgb*max(c.a,.55*smoothstep(.86,1.,light));
+      }
+      color=vec4(sum*.25,1.);
+    }`),
+    shrink:compile(gl,cover,head+`void main(){
+      vec2 uv=gl_FragCoord.xy*texel*4.;
+      vec3 sum=vec3(0.);
+      for (int i=0;i<4;i++) sum+=texture(image,uv+(vec2(i%2,i/2)*2.-1.)*texel).rgb;
+      color=vec4(sum*.25,1.);
+    }`),
+    // A nine-tap Gaussian in five bilinear reads along texel.
+    blur:compile(gl,cover,head+`void main(){
+      vec2 uv=gl_FragCoord.xy/vec2(textureSize(image,0));
+      vec3 sum=texture(image,uv).rgb*.227;
+      sum+=(texture(image,uv+texel*1.385).rgb+texture(image,uv-texel*1.385).rgb)*.3162;
+      sum+=(texture(image,uv+texel*3.231).rgb+texture(image,uv-texel*3.231).rgb)*.0703;
+      color=vec4(sum,1.);
+    }`),
+    finish:compile(gl,cover,head+`uniform sampler2D close;
+    void main(){
+      vec3 rgb=texelFetch(image,ivec2(gl_FragCoord.xy),0).rgb;
+      vec2 uv=gl_FragCoord.xy*texel;
+      vec3 glow=texture(close,uv).rgb*.38+texture(wide,uv).rgb*.62;
+      // Screen the glow on, so it lifts dark stone and never burns out a lamp.
+      rgb=1.-(1.-rgb)*(1.-min(glow,vec3(1.))*.72);
+      float grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+      color=vec4(rgb+(grain-.5)/255.,1.);
+    }`)
+  };
+  const at={};
+  for (const [name,program] of Object.entries(programs)) {
+    gl.useProgram(program);
+    at[name]=gl.getUniformLocation(program,"texel");
+    gl.uniform1i(gl.getUniformLocation(program,"image"),6);
+    gl.uniform1i(gl.getUniformLocation(program,"wide"),7);
+    gl.uniform1i(gl.getUniformLocation(program,"close"),8);
+  }
+  gl.useProgram(scene.program);
+  const most=gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA8,gl.SAMPLES)?.[0] ?? 0;
+  let width, height, samples, made=[], many, one, picture, levels;
+  const own=(kind,thing)=>{ made.push(()=>gl["delete"+kind](thing)); return thing; };
+  function release() {
+    for (const drop of made) drop();
+    made=[];
+    width=height=undefined;
+  }
+  function store(format,w,h,where) {
+    gl.bindRenderbuffer(gl.RENDERBUFFER,own("Renderbuffer",gl.createRenderbuffer()));
+    gl.renderbufferStorageMultisample(gl.RENDERBUFFER,samples,format,w,h);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER,where,gl.RENDERBUFFER,gl.getParameter(gl.RENDERBUFFER_BINDING));
+  }
+  function surface(w,h) {
+    const buffer=own("Framebuffer",gl.createFramebuffer());
+    gl.bindFramebuffer(gl.FRAMEBUFFER,buffer);
+    const tex=own("Texture",attachment(gl,6,false,w,h,gl.LINEAR));
+    return {buffer,tex,w,h};
+  }
+  function build(w,h) {
+    release();
+    // Four samples up to about 2.7 million pixels, two up to 5, none above: a UHD
+    // buffer is already finer than the screen, and its samples would cost 250 MB.
+    samples=Math.min(most, w*h<=2.7e6 ? 4 : w*h<=5e6 ? 2 : 0);
+    picture=surface(w,h);
+    one=picture.buffer;
+    if (samples>1) {
+      many=own("Framebuffer",gl.createFramebuffer());
+      gl.bindFramebuffer(gl.FRAMEBUFFER,many);
+      store(gl.RGBA8,w,h,gl.COLOR_ATTACHMENT0);
+    } else {
+      samples=0;
+      many=one;
+    }
+    store(gl.DEPTH_COMPONENT24,w,h,gl.DEPTH_ATTACHMENT);
+    complete(gl);
+    levels=[4,16].map(k => [0,1].map(() => surface(Math.max(1,Math.ceil(w/k)),Math.max(1,Math.ceil(h/k)))));
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    gl.activeTexture(gl.TEXTURE0);
+    width=w;
+    height=h;
+  }
+  function pass(name,from,to,x,y) {
+    gl.useProgram(programs[name]);
+    gl.uniform2f(at[name],x,y);
+    gl.bindTexture(gl.TEXTURE_2D,from.tex);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,to?.buffer ?? null);
+    gl.viewport(0,0,to?.w ?? width,to?.h ?? height);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  return {
+    release,
+    begin(w,h,rich) {
+      if (!rich) { release(); return null; }
+      if (w!==width || h!==height) build(w,h);
+      return many;
+    },
+    end() {
+      if (many!==one) {
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER,many);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,one);
+        gl.blitFramebuffer(0,0,width,height,0,0,width,height,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+        // A tiled phone GPU need not write the samples or depth back to memory.
+        gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]);
+      }
+      gl.disable(gl.DEPTH_TEST);
+      gl.activeTexture(gl.TEXTURE6);
+      const [[a,b],[c,d]]=levels;
+      pass("bright",picture,a,1/width,1/height);
+      pass("blur",a,b,1/a.w,0);
+      pass("blur",b,a,0,1/a.h);
+      pass("shrink",a,c,1/a.w,1/a.h);
+      pass("blur",c,d,1/c.w,0);
+      pass("blur",d,c,0,1/c.h);
+      gl.activeTexture(gl.TEXTURE7);
+      gl.bindTexture(gl.TEXTURE_2D,c.tex);
+      gl.activeTexture(gl.TEXTURE8);
+      gl.bindTexture(gl.TEXTURE_2D,a.tex);
+      gl.activeTexture(gl.TEXTURE6);
+      pass("finish",picture,null,1/width,1/height);
+      // Leave nothing bound that the next frame draws into.
+      for (const unit of [6,7,8]) { gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D,null); }
+      gl.activeTexture(gl.TEXTURE0);
+      gl.enable(gl.DEPTH_TEST);
+      gl.useProgram(scene.program);
+    }
   };
 }

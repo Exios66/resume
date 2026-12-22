@@ -110,6 +110,7 @@ css: assets/emergence/scope.css
       <a hidden>Case study ↗</a>
       <button class="observe" hidden>Open study</button>
       <button class="species" hidden aria-label="Identify the next species">Identify</button>
+      <button class="feed" hidden>Feed the koi</button>
       <button aria-label="Next exhibit">→</button>
     </div>
   </div>

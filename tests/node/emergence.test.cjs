@@ -376,6 +376,53 @@ test("Tide hall resolves both wave fields up to the pier without crossing it", a
   assert.equal(samples,2*98*90*6);
 });
 
+test("the koi keep to their pond, swim smoothly and come when they are fed", async () => {
+  const { life, feeding, crowd, visitors, piers, feedingLasts } = await import("../../assets/emergence/pond.js");
+  const { pond, pondField, pondBed, pads, gardenPath } = await import("../../assets/emergence/garden.js");
+  const koi = visitors[0][2], step = 1/30, out = new Float32Array(crowd*8);
+  assert.deepEqual([...life(3,null)],[...life(3,null)], "the same moment always looks the same");
+  const swim = (from,to,feed) => {
+    let before;
+    for (let t=from;t<to;t+=step) {
+      life(t,feed(t),out);
+      assert.ok(out.every(Number.isFinite));
+      for (let i=0;i<koi;i++) {
+        const [x,y,z] = out.subarray(i*8,i*8+3);
+        assert.ok(pondField(x,y)<.8, `fish ${i} leaves the water at t=${t.toFixed(2)}`);
+        assert.ok(z<pond.level-.08 && z>pondBed(x,y)+.1, `fish ${i} breaks the surface or the floor`);
+        if (before) assert.ok(Math.hypot(x-before[i*8],y-before[i*8+1],z-before[i*8+2])<2.6*step, `fish ${i} jumps at t=${t.toFixed(2)}`);
+      }
+      before = out.slice();
+    }
+  };
+  swim(0,30,() => null);
+  // Undisturbed loops never pass through a pier, and most fish are out in the open.
+  let open = 0, seen = 0;
+  for (let t=0;t<900;t+=.4) {
+    life(t,null,out);
+    for (let i=0;i<koi;i++) {
+      const x = out[i*8], y = out[i*8+1];
+      assert.ok(piers.every(([u,v]) => Math.hypot(x-u,y-v)>.25), `fish ${i} meets a pier at t=${t.toFixed(1)}`);
+      seen++;
+      if (!gardenPath(x,y)) open++;
+    }
+  }
+  assert.ok(open/seen>.65, `only ${open/seen} of the koi are clear of the bridge`);
+  // A second handful while the first is still in the water does not make any fish jump.
+  const first = feeding(3.4,14.6,40), second = feeding(-3,15,46,first), third = feeding(3,12,52,second);
+  swim(38,82,t => t<40 ? null : t<46 ? first : t<52 ? second : third);
+  life(46,first,out);
+  const near = Array.from({length:koi},(_,i) => Math.hypot(out[i*8]-first.x,out[i*8+1]-first.y)).filter(d => d<1.2).length;
+  assert.ok(near>=12, `only ${near} fish came to the food`);
+  life(40+feedingLasts,first,out);
+  assert.deepEqual([...out.subarray(0,koi*8)],[...life(40+feedingLasts,null).subarray(0,koi*8)], "every fish goes back to its own way");
+  // Food thrown at a lily pad, a bank or the bridge lands in clear water.
+  for (const [x,y] of [[-3.05,12.2],[-3.75,13.15],[9,30],[0,14.4],[-4.6,14.4],[2.75,18.05]]) {
+    const feed = feeding(x,y,0);
+    assert.ok(pondField(feed.x,feed.y)<.45);
+    assert.ok(pads.every(([u,v,r]) => Math.hypot(feed.x-u,feed.y-v)>r+.5), `food at ${x}, ${y} lands on a pad`);
+  }
+});
 test("the garden crossings join all three paths without letting visitors enter the ponds", async () => {
   const { gardenPath, gardenCrossings, interior } = await import("../../assets/emergence/rooms.js");
   for (const y of gardenCrossings)
@@ -384,15 +431,19 @@ test("the garden crossings join all three paths without letting visitors enter t
     for (let i=-45;i<=75;i++) assert.ok(gardenPath(x,i/10));
   for (const x of [-3.35,3.35])
     for (const y of [-1.5,4.5]) assert.ok(!gardenPath(x,y));
-  for (const [x,y] of [[0,8.3],[0,-6],[7.1,1.5],[-7.1,1.5]]) assert.ok(!gardenPath(x,y));
+  for (const [x,y] of [[0,22.7],[0,-6],[7.1,1.5],[-7.1,1.5]]) assert.ok(!gardenPath(x,y));
   // The walk's chart draws the paths from these bounds, so it shows exactly where a visitor can stand.
   const { gardenChart } = await import("../../assets/emergence/rooms.js");
   const rects = gardenChart();
   const charted = (x,y) => rects.some(([u,v,w,h]) => Math.abs(x-u)<w/2 && Math.abs(y-v)<h/2);
-  // Sample the whole garden and beyond on a grid offset from every edge, including the north crossing at y=8.3.
-  for (let x=-7.53; x<7.6; x+=.05) for (let y=-6.53; y<9; y+=.05)
+  // Sample the whole garden and beyond on a grid offset from every edge, including the shore walk at y=8.3.
+  for (let x=-7.53; x<7.6; x+=.05) for (let y=-6.53; y<23.6; y+=.05)
     assert.equal(charted(x,y), gardenPath(x,y), `x=${x.toFixed(2)} y=${y.toFixed(2)}`);
   assert.ok(!charted(3,8.3) && !gardenPath(3,8.3));
+  // From the entrance a visitor can walk the bridge, the terrace and both wisteria tunnels round again.
+  for (let y=-5.8;y<22.5;y+=.05) assert.ok(gardenPath(0,y), "the middle walk breaks at y="+y.toFixed(2));
+  for (const x of [-6,6]) for (let y=-5.8;y<22.5;y+=.05) assert.ok(gardenPath(x,y));
+  for (let x=-6.9;x<7;x+=.05) assert.ok(gardenPath(x,21));
   assert.ok(!gardenPath(4.9,0) && gardenPath(1.5,0) && gardenPath(5.5,0));
   const mesh=interior(7);
   assert.equal(mesh.length%12,0);
