@@ -15,6 +15,7 @@ evidence. Long-form notes up to 19 December 2026 are in
 
 | Date | PR or run | What shipped |
 | --- | --- | --- |
+| 2026-12-22 | #228 | Telematics Risk Model: version badge to 1.1.0 on the case study and both cards; links pinned to `1a2c129` |
 | 2026-12-22 | #227 | Telematics Risk Model: corrected headline (+0.40 Gini like for like, was +0.46), low-credit pricing gap, scoring and monitoring, from the 1.1.0 run; 78 number checks now in the gate |
 | 2026-12-22 | #224 | Loss Ledger M6b and M6c: the reserving models on Postgres 16 and four queries timed before and after a fix, pinned to insurance-sql `4b5a186`; 90 number checks |
 | 2026-12-21 | #223 | Loss Ledger: the case study links the SQL console from insurance-sql M6a, pinned to `0437bf9`; 78 number checks, five of them for the console |
