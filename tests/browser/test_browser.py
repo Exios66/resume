@@ -3136,6 +3136,40 @@ def test_aquarium_kelp_sways_with_the_water(site):
         page.close()
 
 
+def test_no_footstep_or_note_starts_with_a_click(site):
+    """A minute of walking on stone and wood, rendered offline: no lone sample jumps out. A note's gain used to pass
+    everything until its first event, so about one footstep in ten let a sample through at full level."""
+    browser, base = site
+    page = browser.new_page()
+    try:
+        page.goto(base + "emergence.html")
+        found = page.evaluate("""async () => {
+          const { createAmbience } = await import("./assets/emergence/ambience.js");
+          const ctx = new OfflineAudioContext(2, 44100*30, 44100), own = OfflineAudioContext.prototype;
+          const halt = own.suspend.bind(ctx), go = own.resume.bind(ctx);
+          ctx.resume = ctx.suspend = () => Promise.resolve();
+          const ambience = createAmbience(ctx);
+          ambience.stand(0, 0, 0, 7);
+          ambience.play("garden");
+          let steps = 0;
+          for (let t = .5; t < 29; t += .137) halt(t).then(() => {
+            ambience.stand(++steps%2*.75, 0, 0, 7, 0, steps%4 < 2 ? "stone" : "wood");
+            go();
+          });
+          const heard = (await own.startRendering.call(ctx)).getChannelData(0);
+          ambience.stop();
+          let clicks = 0, peak = 0;
+          for (let i = 1; i < heard.length-1; i++) {
+            peak = Math.max(peak, Math.abs(heard[i]));
+            if (Math.min(Math.abs(heard[i]-heard[i-1]), Math.abs(heard[i]-heard[i+1])) > .12) clicks++;
+          }
+          return { steps, clicks, peak };
+        }""")
+        assert found["steps"] > 200 and .02 < found["peak"] < .6 and found["clicks"] == 0, found
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize("width", [375, 1280])
 def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
     """Sound stays silent until pressed. Then each space plays its own generated bed: the garden is

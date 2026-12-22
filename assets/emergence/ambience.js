@@ -110,9 +110,11 @@ export function createAmbience(ctx) {
     o.connect(to);
     o.start();
   }
+  // Notes start from a silent gain. A new gain node passes everything until its first event, and a source that
+  // starts within the same sample would let one through at full level: a click.
   // A short note: a sine that glides from one pitch to another under an envelope.
   function note(to, at, from, glide, length, level, attack = .006) {
-    const o = ctx.createOscillator(), g = ctx.createGain();
+    const o = ctx.createOscillator(), g = gain(0);
     o.frequency.setValueAtTime(from, at);
     o.frequency.exponentialRampToValueAtTime(glide, at+length);
     g.gain.setValueAtTime(0, at);
@@ -127,7 +129,7 @@ export function createAmbience(ctx) {
   let hiss;
   function puff(to, at, length, level, rate = 1) {
     hiss ??= seamless(ctx, 1.5, white);
-    const s = ctx.createBufferSource(), g = ctx.createGain();
+    const s = ctx.createBufferSource(), g = gain(0);
     s.buffer = hiss;
     s.playbackRate.value = rate;
     g.gain.setValueAtTime(0, at);
@@ -140,7 +142,7 @@ export function createAmbience(ctx) {
   // A gliding call: up to a height, then down, with a softer octave above it.
   function call(to, at, from, high, end, length, level) {
     for (const [ratio, share] of [[1,1],[2.01,.22],[3.02,.07]]) {
-      const o = ctx.createOscillator(), g = ctx.createGain();
+      const o = ctx.createOscillator(), g = gain(0);
       o.frequency.setValueAtTime(from*ratio, at);
       o.frequency.exponentialRampToValueAtTime(high*ratio, at+length*.45);
       o.frequency.exponentialRampToValueAtTime(end*ratio, at+length);
