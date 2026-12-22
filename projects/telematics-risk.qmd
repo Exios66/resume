@@ -19,7 +19,14 @@ image-alt: "Telematics Risk Model project motif"
 
 [Version 1.1.0]{.tag .status}
 
+::: {.page-cover cover="telematics-risk"}
+:::
+
 A pricing study for usage-based insurance (UBI), where the insurer records how a customer drives (telematics). It asks which drivers are likely to claim, and how far their driving data should move their price beyond the traditional rating plan. The answer is a model and also a price list a regulator could review: five driver tiers, each with a capped discount or surcharge. It comes with fairness checks and with commands that price drivers and monitor the plan.
+
+::: {.actions}
+[Open the interactive report](https://exios66.github.io/telematics-risk/){.btn .primary} [View the code](https://github.com/Exios66/telematics-risk){.btn}
+:::
 
 ## At a glance
 
@@ -87,18 +94,18 @@ Gini here is the exposure-weighted claim-frequency Gini; A/E is actual-to-expect
 
 Compared on the same bootstrap resamples, driving data adds +0.28 Gini within the GLM (95% interval +0.24 to +0.31) and +0.40 within the boosted model (+0.37 to +0.45). Boosting alone adds +0.05, and both together give +0.46 (+0.42 to +0.50).
 
-::: {.chart kind="bars" title="Claim-frequency Gini on 15,000 test drivers, by model" label="Model" value="Gini" min="0" max="0.8" decimals="3"}
-| Model | Gini |
-| --- | ---: |
-| GLM, traditional factors | 0.284 |
-| GLM, traditional + telematics | 0.561 |
-| GLM + top 3 interactions | 0.564 |
-| LightGBM, traditional factors | 0.338 |
-| LightGBM, GLM's features | 0.696 |
-| LightGBM, all telematics fields | 0.742 |
+::: {.chart kind="bars" title="Claim-frequency Gini on 15,000 test drivers, by model, with 95% intervals" label="Model" value="Gini" lower="95% lower" upper="95% upper" interval-label="95% interval" min="0" max="0.8"}
+| Model | Gini | 95% lower | 95% upper |
+| --- | ---: | ---: | ---: |
+| GLM, traditional factors | 0.284 | 0.24 | 0.32 |
+| GLM, traditional + telematics | 0.561 | 0.53 | 0.59 |
+| GLM + top 3 interactions | 0.564 | 0.53 | 0.60 |
+| LightGBM, traditional factors | 0.338 | 0.29 | 0.38 |
+| LightGBM, GLM's features | 0.696 | 0.67 | 0.72 |
+| LightGBM, all telematics fields | 0.742 | 0.71 | 0.77 |
 :::
 
-The GLM an insurer could file captures 61% of that total. Of the boosted model's further +0.18, +0.13 is flexibility on the GLM's own features and +0.05 comes from using every device field. Its top three interactions add only +0.003 to the GLM, which is within noise. Mileage dominates, followed by the share of insured days driven and policy term. The share of driving done on Thursdays ranks sixth, which has no behavioural explanation and is exactly the kind of feature to keep out of a filed plan.
+The GLM an insurer could file captures 61% of that total. Of the boosted model's further +0.18, +0.13 is flexibility on the GLM's own features and +0.05 comes from using every device field. Its top three interactions add only +0.003 to the GLM, which is within noise. Mileage dominates, followed by the share of insured days driven and policy term. The share of driving done on Thursdays ranks sixth, which has no behavioral explanation and is exactly the kind of feature to keep out of a filed plan.
 
 ## Pricing and credibility
 
@@ -114,7 +121,7 @@ Sex and credit score are contested rating factors, so every model is refit witho
 
 For pricing people with low credit scores, it does not. Without sex and credit, claims from drivers scoring under 700 run at 1.54 times what the filed GLM expects (1.31 to 1.80), and at 1.22 times for the boosted model. The Gini alone hides that gap. With every factor in the model the gap closes. None of the 15 groups by sex, age, region and credit score is out of line.
 
-::: {.chart kind="bars" title="Actual-to-expected claims by credit score, filed GLM refit without sex and credit" label="Credit score" value="Actual-to-expected" min="0" max="1.6" decimals="2"}
+::: {.chart kind="bars" title="Actual-to-expected claims by credit score, filed GLM refit without sex and credit" label="Credit score" value="Actual-to-expected" min="0" max="1.6" decimals="2" ref="1" ref-label="as expected"}
 | Credit score | Actual-to-expected |
 | --- | ---: |
 | Under 700 | 1.54 |

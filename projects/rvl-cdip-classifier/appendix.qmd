@@ -28,7 +28,7 @@ Supporting tables for the [RVL-CDIP case study](../rvl-cdip-classifier.qmd). All
 | 800 | Not the tuning slice | 83.1% (665/800) |
 | 1,120 balanced | Not the tuning slice; shares at least 320 images with the 800 | 82.6% (925/1,120) |
 
-The tuning number is an upper bound, not a generalisation result. The 1,120 slice overlaps the 800 slice, so those two results are not independent.
+The tuning number is an upper bound, not a generalization result. The 1,120 slice overlaps the 800 slice, so those two results are not independent.
 
 ## Prompt history
 

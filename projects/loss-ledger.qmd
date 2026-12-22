@@ -19,7 +19,14 @@ image-alt: "Loss Ledger project motif"
 
 [Version 0.1.0]{.tag .status}
 
+::: {.page-cover cover="loss-ledger"}
+:::
+
 An insurance data warehouse and reserving backtest, written in SQL. It asks whether the uncertainty intervals actuaries put around a reserve mean what they say. I took 332 real US insurer books as they stood at the end of 2007. For each, I rebuilt the standard estimate of what it still owed and its 95% interval. Then I checked every interval against what was actually paid by 2016. The same repository also prices French motor insurance on real policies and shows claim-level SQL patterns on a synthetic ledger, each kept apart from the reserving finding.
+
+::: {.actions}
+[Open the interactive report](https://exios66.github.io/insurance-sql/){.btn .primary} [View the code](https://github.com/Exios66/insurance-sql){.btn}
+:::
 
 ## At a glance
 
@@ -101,7 +108,7 @@ Checking the promise needs the future, and the CAS Loss Reserve Database provide
 
 "Above" and "below" are outcomes outside the 95% interval on each side; an honest interval puts 2.5% on each. Median error is the estimate minus the actual, as a share of the estimate, so a positive number means the method over-reserved. Medical malpractice and product liability have too few books to read on their own.
 
-::: {.chart kind="bars" title="Share of actual outcomes inside the nominal 95% interval, by line (an honest interval reaches 95%)" label="Line of business" value="In 95% interval" unit="%" min="0" max="100"}
+::: {.chart kind="bars" title="Share of actual outcomes inside the nominal 95% interval, by line" label="Line of business" value="In 95% interval" unit="%" min="0" max="100" ref="95" ref-label="an honest interval reaches 95%"}
 | Line of business | In 95% interval |
 | --- | ---: |
 | Commercial auto liability | 79 |
@@ -113,7 +120,7 @@ Checking the promise needs the future, and the CAS Loss Reserve Database provide
 | All lines | 76 |
 :::
 
-No line reaches its promise. Where outcomes landed in their predicted distributions piles up at both ends: 65 and 84 books in the lowest and highest tenths, against about 33 each for honest intervals. That is the signature of intervals that are too narrow rather than off-centre. The direction of the misses differs by line: in private passenger auto they fell mostly below the interval, while in commercial auto, other liability and workers' compensation they fell mostly above.
+No line reaches its promise. Where outcomes landed in their predicted distributions piles up at both ends: 65 and 84 books in the lowest and highest tenths, against about 33 each for honest intervals. That is the signature of intervals that are too narrow rather than off-center. The direction of the misses differs by line: in private passenger auto they fell mostly below the interval, while in commercial auto, other liability and workers' compensation they fell mostly above.
 
 ## Is it Mack's formula?
 
@@ -158,7 +165,7 @@ The repository also prices French motor insurance, as a separate case on separat
 | Bonus-malus alone | 0.163 |
 | Flat rate, one price for all | 0.000 |
 
-- **Relativities without a GLM library.** Bailey's minimum-bias method runs as a recursive SQL query. Its relativities equal a statsmodels Poisson GLM's to within a relative 10^−9^, because its balance equations are the GLM's own.
+- **Relativities without a GLM library.** Bailey's minimum-bias method runs as a recursive SQL query. Its relativities match a statsmodels Poisson GLM's to within one part in a billion, because its balance equations are the GLM's own.
 - **One factor at a time overstates.** Drivers aged 18 to 20 claim 2.30 times the base rate on their own, but 1.12 times once the other factors are fitted. Of these drivers, 93% have a bonus-malus of 81 or more.
 - **Credibility.** Bühlmann–Straub weights give the smallest region a weight of 0.23 on its own experience. On held-out policies the blend beat both each region's own frequency and one frequency for all.
 

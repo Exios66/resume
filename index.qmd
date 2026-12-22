@@ -14,6 +14,8 @@ description: "Explore Jack J. Burleson’s work in data engineering, machine lea
 I build data pipelines and machine learning systems. My research starts with a question from psychology. How do we tell when a person or a model is too confident?
 :::
 
+[Open to full-time machine learning, data science and AI safety roles starting January 2027.]{.availability}
+
 ::: {.contact}
 [Madison, WI · Open to relocation]{.chip}
 [LinkedIn[: linkedin.com/in/jackjburleson]{.print-only translate="no"}](https://www.linkedin.com/in/jackjburleson){.chip}
@@ -30,16 +32,16 @@ I build data pipelines and machine learning systems. My research starts with a q
 ```{=html}
 <div class="fieldwork">
   <div class="forecast">
-    <div class="field-label">Loss Ledger / Insurance</div>
-    <h2>How often did the prediction hold?</h2>
-    <p>I checked forecast ranges for 332 insurance books (one insurer group’s line of business each) against nine years of actual payouts. Pick a range.</p>
+    <div class="field-label">Insurance claims · SQL</div>
+    <h2>Were the payout ranges wide enough?</h2>
+    <p>I used records through 2007 to forecast insurance claim payouts. For each of the 332 forecasts, I checked whether the amount paid by 2016 fell between the low and high estimates.</p>
     <fieldset>
-      <legend>Prediction interval</legend>
+      <legend>What share of payouts should fall within the range?</legend>
       <input id="wide" type="radio" name="interval" checked><label for="wide">95%</label>
       <input id="narrow" type="radio" name="interval"><label for="narrow">50%</label>
-      <div class="coverage" aria-live="polite">
-        <div class="wide-readout"><strong>76%</strong> inside the 95% interval</div>
-        <div class="narrow-readout"><strong>31%</strong> inside the 50% interval</div>
+      <div class="coverage" aria-live="polite" aria-atomic="true">
+        <div class="wide-readout"><strong>76%</strong> fell inside the range<span>That’s 19 percentage points below the 95% target.</span></div>
+        <div class="narrow-readout"><strong>31%</strong> fell inside the range<span>That’s 19 percentage points below the 50% target.</span></div>
         <svg viewBox="0 0 400 100" aria-hidden="true" focusable="false">
           <defs>
             <pattern id="hits" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="6.5" fill="#83efcf"/></pattern>
@@ -51,16 +53,16 @@ I build data pipelines and machine learning systems. My research starts with a q
         </svg>
       </div>
     </fieldset>
-    <div class="field-key">Each dot is one percentage point. Solid dots show payouts inside the interval.</div>
-    <a href="projects/loss-ledger.html">See the backtest →</a>
+    <div class="field-key">Each dot represents 1% of forecasts.<br><span>Inside the range</span> <span>Outside the range</span></div>
+    <a href="projects/loss-ledger.html">How I tested the forecasts →</a>
   </div>
-  <nav class="field-index" aria-label="Research by discipline">
-    <div class="field-label">Research by discipline</div>
-    <a href="projects/neuron-atlas.html"><span>Data visualization &amp; ML</span>How do you steer a language model?</a>
-    <a href="projects/digital-mailroom.html"><span>Data engineering</span>Which documents need a larger model?</a>
-    <a href="research.html#cognitive-neuroscience-lab-uwparkside"><span>Computational neuroscience</span>What can brain signals (EEG) reveal about mental workload?</a>
-    <a href="projects/psychometric-digital-twin.html"><span>Behavioral modeling</span>Can AI predict how people answer a survey?</a>
-    <a href="research.html#alignment-gym"><span>AI governance &amp; safety</span>Facing replacement, would an AI assistant use private facts as leverage?</a>
+  <nav class="field-index" aria-label="Research questions">
+    <div class="field-label">Research questions</div>
+    <a href="projects/neuron-atlas.html"><span>Language models</span>Can one neuron change the story a model writes?</a>
+    <a href="projects/digital-mailroom.html"><span>Document automation</span>Which documents can software route without human review?</a>
+    <a href="research.html#cognitive-neuroscience-lab-uwparkside"><span>Cognitive neuroscience</span>What can brain activity tell us about mental effort?</a>
+    <a href="projects/psychometric-digital-twin.html"><span>Survey research</span>Can AI predict how anxious someone feels in a group discussion?</a>
+    <a href="research.html#alignment-gym"><span>AI safety</span>Would an AI assistant use a coworker’s secret to avoid shutdown?</a>
   </nav>
 </div>
 ```
@@ -78,7 +80,7 @@ I earned my M.S. in Psychology: Data Science in Human Behavior at UW–Madison i
 ### [Digital Mailroom](projects/digital-mailroom.qmd)
 [Capstone · American Family Insurance]{.kicker}
 
-Five Python packages and one LangGraph pipeline handle incoming legal documents. I built the tools to compare routing costs and check the results against known labels.
+My capstone is five Python packages, including a LangGraph pipeline that sorts an insurer's mail and sends uncertain documents to a person for review. On 1,000 labeled documents from my Mailroom Dataset, the production sorter (qwen3.7-flash) was 99.8% accurate for $0.83, a sixth of Haiku 5.5's bill. Two errors still passed unreviewed.
 
 [Version 0.10.0]{.tag .status}
 :::
@@ -87,7 +89,7 @@ Five Python packages and one LangGraph pipeline handle incoming legal documents.
 ### [Mailroom ML](projects/mailroom-ml.qmd)
 [Training, evaluation & calibration]{.kicker}
 
-My classifier sorted 310 of 323 documents correctly. Only 126 met the confidence threshold I set for skipping a second review by a larger model.
+A mid-sized text model, ModernBERT, that names a document's type and says how sure it is. It got 310 of 323 held-out test documents right (96.0%). At a 0.94 confidence cutoff, 126 were confident enough to skip the LLM check, before the other routing checks. That is an upper bound, because I picked the cutoff on the same test set.
 
 [Version 0.3.1]{.tag .status}
 :::
@@ -96,16 +98,32 @@ My classifier sorted 310 of 323 documents correctly. Only 126 met the confidence
 ### [Neuron Atlas](projects/neuron-atlas.qmd)
 [Interpretability · live browser model]{.kicker}
 
-Pick one of 8,192 neurons in TinyStories and switch it off. Generate the same story again to see which words change.
+Push one neuron in a small language model and watch its story change, live in your browser. I also tested whether single neurons matter. Of the 8,192 MLP neurons in TinyStories-8M, only 41 beat every random control in their layer, near the 32 expected by chance; 21 of those still beat 95% of fresh controls on unseen prompts.
 
 [Version 1.0.0]{.tag .status}
+:::
+
+::: {.card cover="claims-desk-mcp"}
+### [Claims Desk MCP](projects/claims-desk-mcp.qmd)
+[AI agents · permissions & evaluation]{.kicker}
+
+An AI assistant works a fictional insurer's claims desk through eight role-checked tools, and a person confirms every status change. Over 3,060 held-out episodes, GPT-6 Luna matched Haiku 5.5 within a pre-set margin at 8.5× lower cost per task ($0.00012 against $0.00102). Two models still got around a blocked rule, one allowed step at a time, so I tightened the server.
+:::
+
+::: {.card cover="loss-ledger"}
+### [Loss Ledger](projects/loss-ledger.qmd)
+[Insurance reserving · SQL]{.kicker}
+
+When an insurer's forecast says it is 95% sure, is it? In SQL, I rebuilt a standard reserve forecast for 332 real books of business and checked it against nine years of payments. The nominal 95% intervals caught 76% of outcomes. The same SQL reproduces the method's published worked example exactly.
+
+[Version 0.1.0]{.tag .status}
 :::
 
 ::: {.card cover="telematics-risk"}
 ### [Telematics Risk Model](projects/telematics-risk.qmd)
 [Insurance pricing · GLMs & boosting]{.kicker}
 
-Hard braking predicted more claims in a simulation of 100,000 insurance policies. When I checked records from 354 drivers in Ireland, that pattern disappeared.
+How much does driving data improve car-insurance pricing? In a synthetic portfolio, scored on 15,000 held-out drivers, it raised the Gini from 0.28 to 0.56 for a pricing model simple enough to file with a regulator. (Gini measures how well a model ranks risky drivers; higher is better.) LightGBM on all the telematics fields reached 0.74. In real fleet data from 354 Irish drivers, the harsh-braking effect did not replicate.
 
 [Version 1.1.0]{.tag .status}
 :::

@@ -54,7 +54,7 @@ Prompts run from v0, a short baseline, to v19, a variant that tells each call to
 - **v11** — estimate-versus-bill rule for budget and invoice. *98.7% (156/158).*
 - **v11.8** — form-versus-budget and memo-versus-letter fixes for the three remaining misses. *99.4% (157/158).*
 - **v16** — v11.9 plus two worked examples. *96.2% on the tuning slice, 83.8% and 79.4% on two fresh slices.*
-- **v19** — vote preamble added to v18.1. *96.9% (155/160, counting one failed call as a miss).*
+- **v19** — vote preamble added to v18.1. *96.9% (155/160, counting one failed call as a miss; 155 of the 159 completed rows is 97.5%).*
 :::
 
 Two things stand out. The v10 jump (+6.4 points over v9's 91.1%) came from writing rules for every v9 miss, which is tuning in the strict sense. And the last steps to 99.4% fixed three named images. I also kept a harder 56-row evaluation set made from earlier failures, where v11.8 scored 18 of 56 (32.1%), below v11.7's 20 of 56. I fixed one trade-off and introduced others, so I stopped treating the 160-image slice as evidence of generalization.
@@ -163,7 +163,22 @@ The simulations bootstrap from a pooled corpus of 5,599 rows covering 1,512 imag
 - **Reasoning-trace analysis.** Of 1,913 rows with reasoning, 1,832 traces parsed into the prompt's checks and 1,301 stop explicitly. The mean stop is at check 9.4 of 14 and the error rate is 17.1%. Words quoted in the stopping evidence are scored by how much earlier the stop comes and how much the error rate rises, weighted by frequency. "minutes" (11 traces, 82% error), "routing" (10 traces, 90%) and "variance" (10 traces, 100%) score highest. The counts are small, so these are leads and not findings.
 - **Confusion pairs.** In the pooled corpus the largest are budget read as invoice (63), letter as memo (63), specification as form (52), invoice as form (51), budget as form (40) and handwritten as letter (34).
 
-![Ten words associated with the model stopping earlier and erring more, scored by how much earlier it stops and how much the error rate rises, against a 17.1% baseline error.](figures/f9_hasty_stop.svg){.fig fig-alt="Horizontal bar chart of the ten words with the highest hasty-score, from minutes at 1.89 down to survey at 0.71, with routing, variance, products, addresses, introduction, process, meeting and food between them." width="100%"}
+::: {.chart kind="bars" title="Words associated with an earlier stop and more errors (hastiness score)" label="Word" value="Hastiness score" min="0" max="2" decimals="2"}
+| Word | Hastiness score | Traces | Error rate |
+| --- | ---: | ---: | ---: |
+| minutes | 1.89 | 11 | 82% |
+| routing | 1.54 | 10 | 90% |
+| variance | 1.53 | 10 | 100% |
+| products | 1.28 | 19 | 63% |
+| addresses | 1.12 | 15 | 60% |
+| introduction | 1.02 | 12 | 58% |
+| process | 0.98 | 17 | 65% |
+| meeting | 0.93 | 31 | 74% |
+| food | 0.74 | 9 | 78% |
+| survey | 0.71 | 67 | 37% |
+:::
+
+The score adds how much earlier the check stops to how far the error rate rises above the 17.1% baseline, weighted by how often the word appears.
 
 ### Data exploration and observability tools
 

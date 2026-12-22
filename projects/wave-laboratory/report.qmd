@@ -36,27 +36,27 @@ This is a simulation tool. It has been checked against analytic and textbook res
 
 | Model | Role | Key parameters and notes |
 | --- | --- | --- |
-| JONSWAP | Developing wind sea | α, peak frequency ω~p~, peak enhancement γ (3.3 used for focused groups), σ = 0.07 below and 0.09 above the peak; normalised so 4√m₀ = H~s~ |
-| Pierson–Moskowitz | Fully developed sea | JONSWAP with γ = 1, normalised to H~s~ |
-| Bretschneider | Two-parameter sea | Same family as above, normalised to H~s~ |
-| TMA | Finite-depth correction | Kitaigorodskii depth factor, applied when depth is under 1000 m; H~s~ re-normalised |
+| JONSWAP | Developing wind sea | α, peak frequency ω~p~, peak enhancement γ (3.3 used for focused groups), σ = 0.07 below and 0.09 above the peak; normalized so 4√m₀ = H~s~ |
+| Pierson–Moskowitz | Fully developed sea | JONSWAP with γ = 1, normalized to H~s~ |
+| Bretschneider | Two-parameter sea | Same family as above, normalized to H~s~ |
+| TMA | Finite-depth correction | Kitaigorodskii depth factor, applied when depth is under 1000 m; H~s~ re-normalized |
 | Hasselmann et al. (1973) | Fetch-limited wind sea | Growth with fetch, capped at the fully developed limit, H~s~ ≈ 0.209 U²/g |
 | Regular (Airy) | Single analytic wave | η = a cos θ; a second-order Stokes harmonic is added when choppiness is above zero |
 | NewWave (Tromans et al. 1991) | Focused rogue group | 40 linear components between 0.6 ω~p~ and 3 ω~p~, phased so crests coincide at a chosen place and time |
 
-Directional spreading is one of cos-2s, Mitsuyasu (frequency dependent) or Donelan–Banner sech², each normalised so the integral over direction is 1. A uniform surface current Doppler-shifts the whole sea.
+Directional spreading is one of cos-2s, Mitsuyasu (frequency dependent) or Donelan–Banner sech², each normalized so the integral over direction is 1. A uniform surface current Doppler-shifts the whole sea.
 
 **Surface synthesis.** The surface is a sum of four periodic cascades with sizes 1024, 256, 64 and 16 m. The first three are evaluated by the CPU physics on 128 by 128 grids; the fourth runs to the grid limit and is visual only. Initial amplitudes h₀(k) are made once on the CPU from a counter-based hash of the system seed, cascade and wavenumber index, so every grid resolution sees the same sea. Horizontal choppy displacement uses a choppiness factor, and the Jacobian of the displacement flags folding: J below zero marks a breaking crest, which drives foam.
 
 **Rogue waves.** A focused wave adds to the background sea, so the crest at the focus sits above it by the chosen crest amplitude. The inspector compares the equivalent steepness with the Miche limit, 0.142 tanh(kh). The note records Draupner as 18.5 m over 11.9 m, a crest-to-H~s~ ratio of 1.55, in a typical recorded range of 1.2 to 1.6.
 
-**Ships.** Hull forces come from integrating pressure over the instantaneous wetted hull, as hydrostatics plus Froude–Krylov, sampled on up to 280 water columns. Added mass uses strip theory with Lewis-form sections and a three-dimensional end reduction. Radiation damping is tuned to 15 per cent of critical in heave and pitch, and roll damping follows an Ikeda-type decomposition. Wind acts through frontal and lateral areas with drag coefficients of 0.7 and 0.9. Square sails, flooding through watertight compartments with free-surface loss of stability, and an elastic catenary anchor line are modelled; each has its own section in the physics note.
+**Ships.** Hull forces come from integrating pressure over the instantaneous wetted hull, as hydrostatics plus Froude–Krylov, sampled on up to 280 water columns. Added mass uses strip theory with Lewis-form sections and a three-dimensional end reduction. Radiation damping is tuned to 15 per cent of critical in heave and pitch, and roll damping follows an Ikeda-type decomposition. Wind acts through frontal and lateral areas with drag coefficients of 0.7 and 0.9. Square sails, flooding through watertight compartments with free-surface loss of stability, and an elastic catenary anchor line are modeled; each has its own section in the physics note.
 
 **Weather.** Gusts come from 24 Fourier modes drawn from a von Kármán spectrum, carried downwind as frozen turbulence. Whitecap coverage follows Monahan and O'Muircheartaigh (1980), visibility follows Koschmieder's law with a rain term, and lightning is visual only.
 
 **Instruments.** Welch's method gives spectra from Hann-windowed segments with 50 per cent overlap, scaled so the integrated density equals the signal variance. Zero-up-crossing statistics follow IAHR and PIANC conventions. Motion-sickness incidence follows O'Hanlon and McCauley (1974).
 
-**Underwater optics.** Jerlov water types give diffuse attenuation coefficients K~d~ for red, green and blue. They drive rendering only, not the physics. Light is attenuated as c·e^−K~d~·d^ plus in-scattered colour, and from below the surface shows the rippled sky inside Snell's window (48.6°) and a mirror outside it.
+**Underwater optics.** Jerlov water types give diffuse attenuation coefficients K~d~ for red, green and blue. They drive rendering only, not the physics. Light is attenuated as c·e^−K~d~·d^ plus in-scattered color, and from below the surface shows the rippled sky inside Snell's window (48.6°) and a mirror outside it.
 
 ### Architecture
 
@@ -109,7 +109,7 @@ The longer statistical checks live in `*.validation.ts` files and run with `pnpm
 | `vessel/vessel.waves.validation.ts` | Heave RAO close to 1 for 20 s head seas; slamming and green water in steep head seas |
 | `vessel/vessel.manoeuvring.validation.ts` | Plausible steady speeds, 30° autopilot turns without large overshoot, rudder sign and rate limit |
 | `vessel/vessel.wind.validation.ts` | Leeway and heel in a beam wind, carrier course holding, square-rig sailing, reefing in a storm |
-| `vessel/flooding.validation.ts`, `damage.validation.ts` | Flooding and damage behaviour, including Torricelli decay and flooded-barge roll period |
+| `vessel/flooding.validation.ts`, `damage.validation.ts` | Flooding and damage behavior, including Torricelli decay and flooded-barge roll period |
 | `vessel/mooring.validation.ts` | A trawler in a 15 m/s wind settles at a chain pull of 3.9 kN against a 3.8 kN wind load; a cargo ship stays within its watch circle in a 2 m swell; the anchor drags in a 45 m/s gale |
 | `vessel/vessel.perf.validation.ts` | Performance check |
 
@@ -133,7 +133,7 @@ The `overview-light`, `overview-dark` and `rogue-wave` captures below were made 
 
 ![Light theme overview with a moderate sea and a container ship.](figures/overview-light.jpg){.fig fig-alt="The app in light theme: a container ship with a white wake on a blue-green sea, scene list on the left, sea-state panel on the right and playback controls below." width="100%"}
 
-![Dark theme hurricane preset with a tanker and a carrier.](figures/overview-dark.jpg){.fig fig-alt="The app in dark theme in a hurricane. Rain streaks across a grey sea, a dark hull is faintly visible, and the sea-state panel reports an 11.23 m significant height and sea state 8." width="100%"}
+![Dark theme hurricane preset with a tanker and a carrier.](figures/overview-dark.jpg){.fig fig-alt="The app in dark theme in a hurricane. Rain streaks across a gray sea, a dark hull is faintly visible, and the sea-state panel reports an 11.23 m significant height and sea state 8." width="100%"}
 
 ![Rogue wave preset following a container ship.](figures/rogue-wave.jpg){.fig fig-alt="Dark theme view following a container ship through a rough sea. The side panel explains a 12 m focused crest in an 8 m significant-height sea peaking at 75 seconds." width="100%"}
 
@@ -167,14 +167,14 @@ The live demo is the production build committed to `docs/` on `main` by `pnpm de
 ## Engineering quality
 
 - **Types and lint.** Strict TypeScript, ESLint with jsx-a11y and Prettier.
-- **Accessibility.** Axe-core runs with WCAG 2.0, 2.1 and 2.2 A and AA tags on the desktop app, in both themes and with a dialog open, and on phone viewports. The 3D view is keyboard operable, and everything it shows is also available as text. Colour tokens meet AA contrast in both themes.
+- **Accessibility.** Axe-core runs with WCAG 2.0, 2.1 and 2.2 A and AA tags on the desktop app, in both themes and with a dialog open, and on phone viewports. The 3D view is keyboard operable, and everything it shows is also available as text. Color tokens meet AA contrast in both themes.
 - **Phones.** Below 900 px the scene, inspector and dock share one cell; the browser tests check no horizontal overflow, touch editing and the More menu on a Pixel 7 and an iPhone 14 in both orientations. Touch targets are at least 44 px on touch devices, with one exemption. The camera and overlay controls drawn on top of the 3D view stay shorter (32 px in the stylesheet) so they do not cover the sea. Range sliders are 36 px.
 - **Contracts.** Plain TypeScript interfaces separate vessels, renderer and simulation.
 - **Robustness.** A lost WebGL context is rebuilt, and phones and software renderers use a coarser mesh.
 
 ## Limitations and next steps
 
-What the physics note says is not modelled or is simplified:
+What the physics note says is not modeled or is simplified:
 
 - Current: no refraction by current gradients, no shear with depth, no wave steepening against an opposing current. The inspector warns when an opposing current exceeds half the peak group velocity, and again past blocking.
 - Flooding: no sloshing dynamics, no cross-flooding time, 100 per cent permeability, floodwater adds weight but not inertia, one lumped breach per compartment.

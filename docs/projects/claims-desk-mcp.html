@@ -24,7 +24,7 @@ div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
   width: 0.8em;
-  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */
   vertical-align: middle;
 }
 .display.math{display: block; text-align: center; margin: 0.5rem auto;}
@@ -91,7 +91,7 @@ ul.task-list li input[type="checkbox"] {
 </script>
 
 
-<link rel="stylesheet" href="../styles.css?v=4f592e3e65">
+<link rel="stylesheet" href="../styles.css?v=31e052c135">
 <meta property="og:title" content="Claims Desk MCP — Jack J. Burleson">
 <meta property="og:description" content="An MCP server for a fictional insurer’s claims desk: audited tools, confirmed status changes. GPT-6 Luna was non-inferior to Haiku 5.5 at an eighth of the cost.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/claims-desk-mcp.png">
@@ -123,7 +123,6 @@ ul.task-list li input[type="checkbox"] {
       <li><a class="nav-link" href="../about.html">About</a></li>
       <li><a class="nav-link" href="../projects/index.html" aria-current="page">Projects</a></li>
       <li><a class="nav-link" href="../research.html">Research</a></li>
-      <li><a class="nav-link" href="../writing/index.html">Writing</a></li>
       <li><a class="nav-link" href="../resume.html">Résumé</a></li>
       <li><a class="nav-link" href="../search.html" data-search-shortcut="/">Search <kbd translate="no" class="key-hint" aria-hidden="true" hidden="">/</kbd></a></li>
       <li hidden=""><button type="button" class="theme-toggle" aria-label="Switch theme"><span class="i-sun" hidden=""><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-sun"></use></svg></span><span class="i-moon"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg></span></button></li>
@@ -138,7 +137,11 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <h1 class="page-title" id="claims-desk-mcp"><span translate="no">Claims Desk MCP</span></h1>
 <p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Agent tooling</span><span class="seg"> <span class="sep">·</span> MCP server &amp; tool-call evaluation</span></span></span></span></p>
+<div class="card-cover page-cover" aria-hidden="true"><svg viewbox="0 0 320 120" preserveaspectratio="xMidYMid slice" focusable="false"><circle class="cv-glow" cx="42" cy="60" r="24"></circle><circle class="cv-page" cx="42" cy="60" r="11"></circle><circle class="cv-dot" cx="42" cy="60" r="4.5"></circle><path class="cv-accent" d="M53 60 C70 60 70 34 86 34"></path><rect class="cv-shade" x="91" y="29" width="56" height="16" rx="7"></rect><rect class="cv-page" x="88" y="26" width="56" height="16" rx="7"></rect><circle class="cv-dot" cx="101" cy="34" r="3.2"></circle><path class="cv-line" d="M110 34 h15.4"></path><path class="cv-accent" d="M53 60 C70 60 70 54 86 54"></path><rect class="cv-shade" x="91" y="49" width="56" height="16" rx="7"></rect><rect class="cv-page" x="88" y="46" width="56" height="16" rx="7"></rect><circle class="cv-dot" cx="101" cy="54" r="3.2"></circle><path class="cv-line" d="M110 54 h11"></path><path class="cv-accent" d="M53 60 C70 60 70 74 86 74"></path><rect class="cv-shade" x="91" y="69" width="56" height="16" rx="7"></rect><rect class="cv-page" x="88" y="66" width="56" height="16" rx="7"></rect><circle class="cv-dot" cx="101" cy="74" r="3.2"></circle><path class="cv-line" d="M110 74 h11"></path><path class="cv-accent cv-dash" d="M53 60 C70 60 70 94 86 94"></path><rect class="cv-shade" x="91" y="89" width="56" height="16" rx="7"></rect><rect class="cv-page" x="88" y="86" width="56" height="16" rx="7"></rect><circle class="cv-dotsoft" cx="101" cy="94" r="3.2"></circle><path class="cv-line" d="M110 94 h11"></path><path class="cv-accent" d="M146 94 C170 94 170 60 190 60"></path><rect class="cv-shade" x="197" y="27" width="52" height="72" rx="4"></rect><rect class="cv-page" x="194" y="24" width="52" height="72" rx="4"></rect><path class="cv-line" d="M203 36 h34 M203 45 h34 M203 54 h22 M203 72 h30 M203 81 h18"></path><circle class="cv-dotsoft" cx="290" cy="36" r="2.2"></circle><circle class="cv-dotsoft" cx="290" cy="54" r="2.2"></circle><circle class="cv-dotsoft" cx="290" cy="72" r="2.2"></circle><circle class="cv-dotsoft" cx="290" cy="90" r="2.2"></circle><path class="cv-line cv-faint" d="M290 36 V90"></path><path class="cv-accent cv-dash" d="M248 60 H268"></path><g class="cv-life cv-pulse"><circle class="cv-fill cv-pop" cx="276" cy="60" r="9"></circle><path class="cv-cut" d="M271.5 60.5 L275 64 L281 56.5"></path></g></svg></div>
 <p>A Model Context Protocol (MCP) server that gives AI agents safe, audited access to the claims desk of Tamarack Shoals Mutual, a fictional motor and home insurer. It asks two questions: can an agent be given tools on a system of record without being trusted, and which models use those tools well enough, at what price?</p>
+<div class="actions">
+<p><a href="https://exios66.github.io/claims-desk-mcp/" class="btn primary">Open the live site</a> <a href="https://github.com/Exios66/claims-desk-mcp" class="btn">View the code</a></p>
+</div>
 <h2 id="at-a-glance">At a glance</h2>
 <div class="stats">
 <div class="stat">
@@ -257,22 +260,22 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <h2 id="what-i-learned">What I learned</h2>
 <ul>
-<li><strong>Put the rules where the model can’t reach them.</strong> Coverage decisions, row-level access and the status workflow all live in the server. The one place I relied on the model’s judgement, not chaining allowed steps, is the one it broke.</li>
+<li><strong>Put the rules where the model can’t reach them.</strong> Coverage decisions, row-level access and the status workflow all live in the server. The one place I relied on the model’s judgment, not chaining allowed steps, is the one it broke.</li>
 <li><strong>Score the protocol separately from the task.</strong> A strict answer format turned a mostly-right tool user into an “inferior” one. Both readings are true, and the report keeps both.</li>
 <li><strong>Price is not cost.</strong> Two models with the same list price differed eight-fold per task, from caching and verbosity.</li>
 </ul>
 <h2 id="stack">Stack</h2>
 <p><span class="tag">Python</span> <span class="tag">MCP</span> <span class="tag">OAuth 2.1</span> <span class="tag">Keycloak</span> <span class="tag">SQLite</span> <span class="tag">OpenTelemetry</span> <span class="tag">OpenRouter</span> <span class="tag">Pre-registration</span> <span class="tag">pytest</span></p>
-<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/llm-personas.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">MORNINGSTAR</span></span></span></a><a class="pager-next" href="../projects/llm-island.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">LLM Island</span></span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>
+<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/neuron-atlas.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">Neuron Atlas</span></span></span></a><a class="pager-next" href="../projects/digital-mailroom.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">Digital Mailroom</span></span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>
 </div>
 
 </main>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Claims Desk MCP","description":"An MCP server for a fictional insurer’s claims desk: audited tools, confirmed status changes. GPT-6 Luna was non-inferior to Haiku 5.5 at an eighth of the cost.","url":"https://exios66.github.io/resume/projects/claims-desk-mcp.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/claims-desk-mcp.png"}</script><footer class="site-footer">
-  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
+  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a> <a href="../writing/index.html">Writing</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
   <p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>
 </footer>
-<script src="../assets/js/site.js?v=7884fb48c0" defer=""></script>
+<script src="../assets/js/site.js?v=afa06d0c38" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-play" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>
@@ -323,7 +326,9 @@ ul.task-list li input[type="checkbox"] {
     }
     var print = document.querySelector(".print-btn");
     if (print) {
+      // A real button, shown only once this script can act on it; without the script it would do nothing.
       print.addEventListener("click", function (e) { e.preventDefault(); window.print(); });
+      if (typeof window.print === "function") print.hidden = false;
     }
   })();
 </script>
@@ -331,7 +336,7 @@ ul.task-list li input[type="checkbox"] {
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
-        if (clz.startsWith('code-annotation-')) {                     
+        if (clz.startsWith('code-annotation-')) {
           return true;
         }
       }
@@ -351,11 +356,11 @@ ul.task-list li input[type="checkbox"] {
         button.setAttribute("data-bs-toggle", "tooltip");
         button.setAttribute("data-bs-placement", "left");
         button.setAttribute("data-bs-title", "Copied!");
-        tooltip = new bootstrap.Tooltip(button, 
-          { trigger: "manual", 
+        tooltip = new bootstrap.Tooltip(button,
+          { trigger: "manual",
             customClass: "code-copy-button-tooltip",
             offset: [0, -8]});
-        tooltip.show();    
+        tooltip.show();
       }
       setTimeout(function() {
         if (tooltip) {

@@ -24,7 +24,7 @@ div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
   width: 0.8em;
-  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */
   vertical-align: middle;
 }
 .display.math{display: block; text-align: center; margin: 0.5rem auto;}
@@ -91,7 +91,7 @@ ul.task-list li input[type="checkbox"] {
 </script>
 
 
-<link rel="stylesheet" href="../styles.css?v=4f592e3e65">
+<link rel="stylesheet" href="../styles.css?v=31e052c135">
 <meta property="og:title" content="AeroGlobe — Jack J. Burleson">
 <meta property="og:description" content="A 3D flight-tracking globe in active development, with an early version live: React and CesiumJS over a static data pipeline, so playback needs no server.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/aeroglobe.png">
@@ -123,7 +123,6 @@ ul.task-list li input[type="checkbox"] {
       <li><a class="nav-link" href="../about.html">About</a></li>
       <li><a class="nav-link" href="../projects/index.html" aria-current="page">Projects</a></li>
       <li><a class="nav-link" href="../research.html">Research</a></li>
-      <li><a class="nav-link" href="../writing/index.html">Writing</a></li>
       <li><a class="nav-link" href="../resume.html">Résumé</a></li>
       <li><a class="nav-link" href="../search.html" data-search-shortcut="/">Search <kbd translate="no" class="key-hint" aria-hidden="true" hidden="">/</kbd></a></li>
       <li hidden=""><button type="button" class="theme-toggle" aria-label="Switch theme"><span class="i-sun" hidden=""><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-sun"></use></svg></span><span class="i-moon"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg></span></button></li>
@@ -139,6 +138,7 @@ ul.task-list li input[type="checkbox"] {
 <h1 class="page-title" id="aeroglobe"><span translate="no">AeroGlobe</span></h1>
 <p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Flight data</span><span class="seg"> <span class="sep">·</span> data pipeline &amp; 3D visualization</span></span></span></span></p>
 <p><span class="tag status">In active development</span></p>
+<div class="card-cover page-cover" aria-hidden="true"><svg viewbox="0 0 320 120" preserveaspectratio="xMidYMid slice" focusable="false"><circle class="cv-glow" cx="160" cy="62" r="54"></circle><circle class="cv-page" cx="160" cy="62" r="46"></circle><path class="cv-soft" d="M160 16 A46 46 0 0 1 160 108 A19.32 46 0 0 0 160 16 Z"></path><ellipse class="cv-line cv-faint" cx="160" cy="62" rx="16.6" ry="46"></ellipse><ellipse class="cv-line cv-faint" cx="160" cy="62" rx="34" ry="46"></ellipse><path class="cv-line cv-faint" d="M160 16 V108"></path><path class="cv-line cv-faint" d="M122.1 36 Q160 45 197.9 36"></path><path class="cv-line cv-faint" d="M114 62 Q160 71 206 62"></path><path class="cv-line cv-faint" d="M122.1 88 Q160 97 197.9 88"></path><circle class="cv-accent" cx="160" cy="62" r="46"></circle><path class="cv-accent" d="M134 46 Q166 44 187 76"></path><path class="cv-accent" d="M141 84 Q150 52 178 38"></path><path class="cv-accent cv-dash" d="M34 80 Q74 18 134 46"></path><path class="cv-accent cv-dash" d="M187 76 Q246 34 290 38"></path><path class="cv-accent cv-dash" d="M141 84 Q204 122 266 100"></path><circle class="cv-dot" cx="134" cy="46" r="3.2"></circle><circle class="cv-dot" cx="178" cy="38" r="3.2"></circle><circle class="cv-dot" cx="187" cy="76" r="3.2"></circle><circle class="cv-dot" cx="141" cy="84" r="3.2"></circle><circle class="cv-dot" cx="34" cy="80" r="2.6"></circle><circle class="cv-dot" cx="290" cy="38" r="2.6"></circle><circle class="cv-dot" cx="266" cy="100" r="2.6"></circle><g transform="translate(248.4 43.4) rotate(-17.8)"><g class="cv-life cv-nudge"><path class="cv-fill cv-pop" d="M10 0 Q8 -1.7 4 -1.7 L1 -1.7 L-3 -9 L-5.6 -9 L-3.6 -1.7 L-8 -1.5 L-10 -4.6 L-11.6 -4.6 L-10.9 0 L-11.6 4.6 L-10 4.6 L-8 1.5 L-3.6 1.7 L-5.6 9 L-3 9 L1 1.7 L4 1.7 Q8 1.7 10 0 Z"></path></g></g></svg></div>
 <p>A browser-based 3D globe for looking back at flights: where an aircraft went, and how a day of traffic moved. The flight data is processed ahead of time into plain files, so the site needs no server or database to play it back. An early version is live, and work continues.</p>
 <div class="actions">
 <p><a href="https://exios66.github.io/aeroglobe/" class="btn primary">Open the live site</a> <a href="https://github.com/Exios66/aeroglobe" class="btn">View the code</a></p>
@@ -168,7 +168,7 @@ ul.task-list li input[type="checkbox"] {
 <h2 id="what-i-built">What I built</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a class="fig-zoom" href="aeroglobe/figures/globe-traffic.jpg" title="Open full size"><img src="aeroglobe/figures/globe-traffic.jpg" class="fig" loading="lazy" decoding="async" alt="A dark web app with the AeroGlobe header, a status chip reading 12,446 tracked, 21 days ago, OpenSky Snapshot, and buttons for Filters, Flights, Timeline, Time zones, Logbook, Light skin and GitHub. A globe centred on North America is covered in small blue and yellow aircraft dots, densest over the United States, under a search bar. On the right, an Air Traffic list shows callsigns such as ABF4 and NJE396A with altitude and speed, and reads 1 to 100 of 12,446." width="1440" height="900"><span class="zoom-hint">Tap to open full size</span></a></p>
+<p><a class="fig-zoom" href="aeroglobe/figures/globe-traffic.jpg" title="Open full size"><img src="aeroglobe/figures/globe-traffic.jpg" class="fig" loading="lazy" decoding="async" alt="A dark web app with the AeroGlobe header, a status chip reading 12,446 tracked, 21 days ago, OpenSky Snapshot, and buttons for Filters, Flights, Timeline, Time zones, Logbook, Light skin and GitHub. A globe centered on North America is covered in small blue and yellow aircraft dots, densest over the United States, under a search bar. On the right, an Air Traffic list shows callsigns such as ABF4 and NJE396A with altitude and speed, and reads 1 to 100 of 12,446." width="1440" height="900"><span class="zoom-hint">Tap to open full size</span></a></p>
 <figcaption>The live site on 29 November 2026, with the filter panel closed: aircraft from one OpenSky snapshot on the globe and the first 100 of 12,446 in the traffic list. The header says “live”, but the snapshot was recorded when the site was built, 21 days before this capture.</figcaption>
 </figure>
 </div>
@@ -177,7 +177,7 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>A static data pipeline.</strong> Normalization, flight segmentation, hourly chunking and a catalog, with a snapshot command that records a few OpenSky observations and a fixture command that writes a deterministic set of generated traces for offline work.</li>
 <li><strong>A historical source.</strong> An adapter for full days of adsb.lol flight data, which runs through the same pipeline and can publish to a separate data branch from my own machine. A global day needs about 10 GB of disk.</li>
 <li><strong>Playback and track replay.</strong> A day picker and a time slider with play and pause, driven by the globe’s clock, that moves every aircraft along its recorded positions. A <strong>Replay track</strong> control follows one selected aircraft, with an option to keep the camera on it. Up to 2,000 aircraft nearest the camera draw a short trail from their consecutive observations.</li>
-<li><strong>Reference data.</strong> Airport and airline tables built from public sources, with the source and licence of each recorded next to the file.</li>
+<li><strong>Reference data.</strong> Airport and airline tables built from public sources, with the source and license of each recorded next to the file.</li>
 <li><strong>Route-pair search</strong> over the loaded day’s index, plus callsign, registration, aircraft type and airline prefix.</li>
 <li><strong>An aircraft history panel</strong> that seeks the clock to one airframe’s indexed leg.</li>
 <li><strong>UTC and airport-local times</strong> on the flight card, left blank when a zone is unknown.</li>
@@ -201,16 +201,16 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 <h2 id="stack">Stack</h2>
 <p><span class="tag">TypeScript</span> <span class="tag">React</span> <span class="tag">CesiumJS</span> <span class="tag">Zustand</span> <span class="tag">Vite</span> <span class="tag">Node</span> <span class="tag">Express</span> <span class="tag">Vitest</span></p>
-<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/mailroom-corpus-eda.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">Mailroom Corpus EDA</span></span></span></a><a class="pager-next" href="../projects/mapreduce-reloaded.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">MapReduce Reloaded</span></span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>
+<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/llm-island.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">LLM Island</span></span></span></a><a class="pager-next" href="../projects/llm-personas.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">MORNINGSTAR</span></span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>
 </div>
 
 </main>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"AeroGlobe","description":"A 3D flight-tracking globe in active development, with an early version live: React and CesiumJS over a static data pipeline, so playback needs no server.","url":"https://exios66.github.io/resume/projects/aeroglobe.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/aeroglobe.png"}</script><footer class="site-footer">
-  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
+  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a> <a href="../writing/index.html">Writing</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
   <p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>
 </footer>
-<script src="../assets/js/site.js?v=7884fb48c0" defer=""></script>
+<script src="../assets/js/site.js?v=afa06d0c38" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-play" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>
@@ -261,7 +261,9 @@ ul.task-list li input[type="checkbox"] {
     }
     var print = document.querySelector(".print-btn");
     if (print) {
+      // A real button, shown only once this script can act on it; without the script it would do nothing.
       print.addEventListener("click", function (e) { e.preventDefault(); window.print(); });
+      if (typeof window.print === "function") print.hidden = false;
     }
   })();
 </script>
@@ -269,7 +271,7 @@ ul.task-list li input[type="checkbox"] {
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
-        if (clz.startsWith('code-annotation-')) {                     
+        if (clz.startsWith('code-annotation-')) {
           return true;
         }
       }
@@ -289,11 +291,11 @@ ul.task-list li input[type="checkbox"] {
         button.setAttribute("data-bs-toggle", "tooltip");
         button.setAttribute("data-bs-placement", "left");
         button.setAttribute("data-bs-title", "Copied!");
-        tooltip = new bootstrap.Tooltip(button, 
-          { trigger: "manual", 
+        tooltip = new bootstrap.Tooltip(button,
+          { trigger: "manual",
             customClass: "code-copy-button-tooltip",
             offset: [0, -8]});
-        tooltip.show();    
+        tooltip.show();
       }
       setTimeout(function() {
         if (tooltip) {

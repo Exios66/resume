@@ -17,7 +17,14 @@ image-alt: "Crypto Signal Research project motif"
 
 [Quantitative finance · market microstructure]{.kicker}
 
-A pre-registered study of whether the last few seconds of trading predict the next few seconds of Bitcoin and Ether prices, and whether that prediction is worth anything after trading costs. It is: the prediction holds on days the model never saw. It isn't worth anything: the edge covers well under half the cost of trading on it. Pre-registered means the hypotheses, the pass rule and the list of strategies were written down before the final test days were downloaded.
+::: {.page-cover cover="crypto-signal-research"}
+:::
+
+A pre-registered study with two questions. Do the last few seconds of trading predict the next few seconds of Bitcoin and Ether prices? Yes: the prediction holds on days the model never saw. Is that prediction worth anything after trading costs? No: the edge covers well under half the cost of trading on it. Pre-registered means the hypotheses, the pass rule and the list of strategies were written down before the final test days were downloaded.
+
+::: {.actions}
+[View the code](https://github.com/Exios66/crypto-signal-research){.btn .primary}
+:::
 
 ## At a glance
 
@@ -113,7 +120,7 @@ The pre-registered economic test needed positive net holdout P&L. It failed.
 
 ## Limits
 
-- **Trades only, no order book.** Spreads are inferred from trades (about one tick), and queue position and depth are not modelled, so a passive, market-making version cannot be tested with this data.
+- **Trades only, no order book.** Spreads are inferred from trades (about one tick), and queue position and depth are not modeled, so a passive, market-making version cannot be tested with this data.
 - **Regular fees.** High-volume tiers and maker rebates would cut costs by up to ten times; the conclusion is for a taker at regular fees.
 - **One venue, 60 days.** 20 holdout days give wide intervals for the weaker effects, H3 especially.
 - **Fills at the last price,** with no latency or market impact. Both would shrink the gross edge further.
@@ -124,6 +131,6 @@ The pre-registered economic test needed positive net holdout P&L. It failed.
 
 ## Data
 
-Contains data from Binance Vision, CC BY-NC-SA 4.0; the charts and tables derived from it carry the same licence. No raw data is stored in the repository, and no trading signals are offered.
+Contains data from Binance Vision, CC BY-NC-SA 4.0; the charts and tables derived from it carry the same license. No raw data is stored in the repository, and no trading signals are offered.
 
 :::

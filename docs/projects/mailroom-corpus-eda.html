@@ -24,7 +24,7 @@ div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
   width: 0.8em;
-  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */
   vertical-align: middle;
 }
 .display.math{display: block; text-align: center; margin: 0.5rem auto;}
@@ -91,7 +91,7 @@ ul.task-list li input[type="checkbox"] {
 </script>
 
 
-<link rel="stylesheet" href="../styles.css?v=4f592e3e65">
+<link rel="stylesheet" href="../styles.css?v=31e052c135">
 <meta property="og:title" content="Mailroom Corpus EDA — Jack J. Burleson">
 <meta property="og:description" content="The data engineering behind the mailroom dataset: 3,302 public documents, with identity, provenance, label separation and an audit of every published number.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/mailroom-corpus-eda.png">
@@ -123,7 +123,6 @@ ul.task-list li input[type="checkbox"] {
       <li><a class="nav-link" href="../about.html">About</a></li>
       <li><a class="nav-link" href="../projects/index.html" aria-current="page">Projects</a></li>
       <li><a class="nav-link" href="../research.html">Research</a></li>
-      <li><a class="nav-link" href="../writing/index.html">Writing</a></li>
       <li><a class="nav-link" href="../resume.html">Résumé</a></li>
       <li><a class="nav-link" href="../search.html" data-search-shortcut="/">Search <kbd translate="no" class="key-hint" aria-hidden="true" hidden="">/</kbd></a></li>
       <li hidden=""><button type="button" class="theme-toggle" aria-label="Switch theme"><span class="i-sun" hidden=""><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-sun"></use></svg></span><span class="i-moon"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg></span></button></li>
@@ -139,6 +138,7 @@ ul.task-list li input[type="checkbox"] {
 <h1 class="page-title" id="mailroom-corpus-eda"><span translate="no">Mailroom Corpus EDA</span></h1>
 <p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Data engineering</span><span class="seg"> <span class="sep">·</span> dataset build, audit &amp; publishing</span></span></span></span></p>
 <p><span class="tag status">Version 9.3.1</span></p>
+<div class="card-cover page-cover" aria-hidden="true"><svg viewbox="0 0 320 120" preserveaspectratio="xMidYMid slice" focusable="false"><rect class="cv-shade" x="25" y="17" width="22" height="28" rx="3"></rect><rect class="cv-page" x="22" y="14" width="22" height="28" rx="3"></rect><path class="cv-line" d="M27 22 h12 M27 28 h12 M27 34 h7"></path><rect class="cv-shade" x="61" y="11" width="22" height="28" rx="3"></rect><rect class="cv-page" x="58" y="8" width="22" height="28" rx="3"></rect><path class="cv-line" d="M63 16 h12 M63 22 h8 M63 28 h12"></path><rect class="cv-shade" x="43" y="49" width="22" height="28" rx="3"></rect><rect class="cv-page" x="40" y="46" width="22" height="28" rx="3"></rect><path class="cv-line" d="M45 54 h12 M45 60 h10 M45 66 h5"></path><rect class="cv-shade" x="81" y="43" width="22" height="28" rx="3"></rect><rect class="cv-page" x="78" y="40" width="22" height="28" rx="3"></rect><path class="cv-line" d="M83 48 h12 M83 54 h12 M83 60 h7"></path><rect class="cv-shade" x="27" y="81" width="22" height="28" rx="3"></rect><rect class="cv-page" x="24" y="78" width="22" height="28" rx="3"></rect><path class="cv-line" d="M29 86 h12 M29 92 h8 M29 98 h12"></path><rect class="cv-shade" x="67" y="79" width="22" height="28" rx="3"></rect><rect class="cv-page" x="64" y="76" width="22" height="28" rx="3"></rect><path class="cv-line" d="M69 84 h12 M69 90 h10 M69 96 h5"></path><path class="cv-line" d="M108 26 C143 26 131 60 166 60"></path><path class="cv-accent" d="M108 60 C143 60 131 60 166 60"></path><path class="cv-line" d="M108 94 C143 94 131 60 166 60"></path><path class="cv-shade" d="M171 31 V93 A36 10 0 0 0 243 93 V31 Z"></path><path class="cv-page" d="M168 28 V90 A36 10 0 0 0 240 90 V28"></path><path class="cv-line" d="M168 49 A36 10 0 0 0 240 49"></path><path class="cv-line" d="M168 70 A36 10 0 0 0 240 70"></path><ellipse class="cv-page" cx="204" cy="28" rx="36" ry="10"></ellipse><ellipse class="cv-soft" cx="204" cy="28" rx="36" ry="10"></ellipse><circle class="cv-glow" cx="274" cy="60" r="26"></circle><path class="cv-accent" d="M243 60 H258"></path><g class="cv-life cv-pulse"><circle class="cv-fill cv-pop" cx="274" cy="60" r="15"></circle><path class="cv-tick" d="M266.5 60.5 l5 5 l9 -10.5"></path></g></svg></div>
 <p>My document-sorting (mailroom) projects all depend on one dataset of 3,302 business documents. This repository is how I built it from public sources, cleaned it, checked it and published it. The correct answers (labels) are stored apart from the text, so a model being tested cannot read them.</p>
 <div class="actions">
 <p><a href="https://github.com/Exios66/Mailroom-Corpus-EDA" class="btn primary">View the code</a> <a href="https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset" class="btn">Dataset on Hugging Face</a></p>
@@ -156,7 +156,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 </div>
 <h2 id="the-problem">The problem</h2>
-<p>I could not find a public dataset that looks like a mailroom: contracts, merger agreements, corporate filings, emails and insurance claims arriving together. The only way to get one was to assemble it from sources that were never meant to sit side by side. They differ in format, licence, labelling, length and quality.</p>
+<p>I could not find a public dataset that looks like a mailroom: contracts, merger agreements, corporate filings, emails and insurance claims arriving together. The only way to get one was to assemble it from sources that were never meant to sit side by side. They differ in format, license, labeling, length and quality.</p>
 <p>Assembling the pieces is the smaller job. The harder part is being able to say, for every document, where it came from, what its label means, who produced the label, and whether a model scored on it could have seen the answer.</p>
 <h2 id="approach">Approach</h2>
 <figure class="diagram" role="img" aria-labelledby="eda-cap" tabindex="0"><svg translate="no" viewbox="0 0 800 250" aria-hidden="true" focusable="false"><defs><marker id="eda-ah" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="8" markerheight="8" orient="auto"><path d="M0 0L10 5L0 10z"></path></marker></defs><rect class="d-box" x="0" y="30" width="140" height="120" rx="8" fill="none" stroke="currentColor"></rect><text x="70.0" y="60" text-anchor="middle" font-weight="600">Public sources</text><text x="70.0" y="79" text-anchor="middle">CUAD, MAUD</text><text x="70.0" y="96" text-anchor="middle">SEC EDGAR</text><text x="70.0" y="113" text-anchor="middle">Enron email</text><text x="70.0" y="130" text-anchor="middle">insurance sets</text><rect class="d-box" x="165" y="30" width="140" height="120" rx="8" fill="none" stroke="currentColor"></rect><text x="235.0" y="60" text-anchor="middle" font-weight="600">Build</text><text x="235.0" y="79" text-anchor="middle">stable ids</text><text x="235.0" y="96" text-anchor="middle">provenance</text><text x="235.0" y="113" text-anchor="middle">hash checks</text><rect class="d-box d-accent" x="330" y="30" width="140" height="120" rx="8" fill="none" stroke="currentColor"></rect><text x="400.0" y="60" text-anchor="middle" font-weight="600">Hub dataset</text><text x="400.0" y="79" text-anchor="middle">blind config</text><text x="400.0" y="96" text-anchor="middle">labels kept</text><text x="400.0" y="113" text-anchor="middle">in a second one</text><rect class="d-box" x="495" y="30" width="140" height="120" rx="8" fill="none" stroke="currentColor"></rect><text x="565.0" y="60" text-anchor="middle" font-weight="600">Audit P0 to P6</text><text x="565.0" y="79" text-anchor="middle">integrity</text><text x="565.0" y="96" text-anchor="middle">composition</text><text x="565.0" y="113" text-anchor="middle">intent coverage</text><rect class="d-box" x="660" y="30" width="140" height="120" rx="8" fill="none" stroke="currentColor"></rect><text x="730.0" y="60" text-anchor="middle" font-weight="600">Reports</text><text x="730.0" y="79" text-anchor="middle">30 figures</text><text x="730.0" y="96" text-anchor="middle">18 interactive</text><text x="730.0" y="113" text-anchor="middle">17 tables</text><path class="d-arrow" d="M140 90.0H163" marker-end="url(#eda-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M305 90.0H328" marker-end="url(#eda-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M470 90.0H493" marker-end="url(#eda-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M635 90.0H658" marker-end="url(#eda-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M565.0 150V205H400.0V152" marker-end="url(#eda-ah)" fill="none" stroke="currentColor"></path><text class="d-muted" x="482.5" y="225" text-anchor="middle" font-size="13">audits read the published data back from the Hub</text><text class="d-accent" x="400.0" y="20" text-anchor="middle" font-size="12">labels never in the blind config</text></svg><figcaption id="eda-cap"><span class="scroll-hint" aria-hidden="true">Scroll sideways to see the whole diagram. </span><span translate="no">Mailroom Corpus EDA</span> data flow: public sources are built into the mailroom dataset with stable identifiers and provenance; the dataset is published with the labels in a separate configuration from the blind documents; the audit pipeline downloads the published data back from the Hub and writes figures, tables and a summary report.</figcaption></figure>
@@ -164,9 +164,9 @@ ul.task-list li input[type="checkbox"] {
 <p>The design rule that shaped the most work is label separation. The main configuration a model reads has four columns: a filename, the document text, a prompt and a metadata blob. It has no label column. All ground truth lives in a second configuration that is joined on filename. A model working on the first configuration cannot see an expected class, an intent or a clause annotation.</p>
 <h2 id="what-i-built">What I built</h2>
 <ul>
-<li><strong>Sources, with licences tracked.</strong> Contracts from CUAD and SEC EDGAR exhibits, merger agreements from MAUD, corporate records from EDGAR filings, correspondence from a deduplicated Enron corpus, and insurance claims from four sources, which are all recorded as synthetic. I left out three candidate insurance samples because they carry a non-commercial licence.</li>
+<li><strong>Sources, with licenses tracked.</strong> Contracts from CUAD and SEC EDGAR exhibits, merger agreements from MAUD, corporate records from EDGAR filings, correspondence from a deduplicated Enron corpus, and insurance claims from four sources, which are all recorded as synthetic. I left out three candidate insurance samples because they carry a non-commercial license.</li>
 <li><strong>Identity and provenance.</strong> Each row has a stable document id, derived from its source and filename and not from its row position, plus content hashes. A rebuild changes none of them. Each label also records how it was produced: a verified join, a model, a person, a heuristic, source-native, or synthetic.</li>
-<li><strong>Fixing correspondence intent.</strong> Many email rows had no intent label. I hydrated them by an exact match on a hash of the normalised body against a larger Enron corpus and against AESLC. I ran a constrained model pass on the rest and recorded which path produced each label. All 1,000 rows now have one of eight intents.</li>
+<li><strong>Fixing correspondence intent.</strong> Many email rows had no intent label. I hydrated them by an exact match on a hash of the normalized body against a larger Enron corpus and against AESLC. I ran a constrained model pass on the rest and recorded which path produced each label. All 1,000 rows now have one of eight intents.</li>
 <li><strong>Hardened export.</strong> The exporter keeps metadata types uniform and handles the Unicode line separators that break JSON Lines readers. A byte-verify script compares a local export against what is on the Hub.</li>
 <li><strong>An audit pipeline.</strong> Integrity, composition, 30 static figures, 18 interactive figures, 17 tables (at aed84818), and a summary report, all rerunnable. The figures are also published as a <a href="https://exios66.github.io/Mailroom-Corpus-EDA/">live report⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>.</li>
 <li><strong>Tests.</strong> 1,114 tests cover identity, the integrity audit, ground-truth quality rules, fixtures and the revision builders. Re-run on 26 November 2026, 1,046 passed and 67 skipped because a sibling repository, local data or an opt-in live check was not present. One failed in the labeling review portal; the <a href="../projects/mailroom-corpus-eda/report.html#tests">technical report</a> has the details.</li>
@@ -271,23 +271,23 @@ ul.task-list li input[type="checkbox"] {
 <li>Once a dataset has several sources, provenance is part of the data. Recording how each label was made turned “this is 100% filled” into a claim I could check.</li>
 <li>A published report can be wrong without anything crashing. After I moved a count out of the blind metadata to stop it leaking, the audit kept reading the old location and reported 0 of 152 consistent. It had been checking the wrong place, not finding a bug in the data. I fixed the audit and added a test.</li>
 <li>Deterministic builds pay for themselves. Because a rebuild gives the same bytes, a change that should not touch any row is something I can prove, not something I hope.</li>
-<li>Public sources need unglamorous work: checking licences, handling odd characters, and writing down the known gaps instead of hiding them.</li>
+<li>Public sources need unglamorous work: checking licenses, handling odd characters, and writing down the known gaps instead of hiding them.</li>
 </ul>
 <h2 id="dataset-citation">Cite the dataset</h2>
 <p><em>mailroom-dataset</em> (revision <code translate="no">v9.2</code>) [Data set]. Hugging Face, repository <code translate="no">Lucius-Morningstar/mailroom-dataset</code>. <a href="https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset/tree/v9.2">Versioned dataset and card⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>. Accessed 6 November 2026.</p>
 <p>This is a repository citation, not a claim of a peer-reviewed publication or a DOI. Record the revision and configuration used (<code translate="no">default</code> or <code translate="no">ground_truth</code>) when reproducing results. The dataset card records the component sources and their separate license and attribution requirements; citing the combined corpus does not replace those obligations.</p>
 <h2 id="stack">Stack</h2>
 <p><span class="tag">Python</span> <span class="tag">pandas</span> <span class="tag">PyArrow</span> <span class="tag">Hugging Face Hub</span> <span class="tag">Plotly</span> <span class="tag">matplotlib</span> <span class="tag">pytest</span></p>
-<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/ai-build-out-ledger.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">AI Build-out Ledger</span></span></span></a><a class="pager-next" href="../projects/aeroglobe.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">AeroGlobe</span></span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>
+<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/rvl-cdip-classifier.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">RVL-CDIP Classifier</span></span></span></a><a class="pager-next" href="../projects/mailroom-reloaded.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">Mailroom Reloaded</span></span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>
 </div>
 
 </main>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Mailroom Corpus EDA","description":"The data engineering behind the mailroom dataset: 3,302 public documents, with identity, provenance, label separation and an audit of every published number.","url":"https://exios66.github.io/resume/projects/mailroom-corpus-eda.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/mailroom-corpus-eda.png"}</script><footer class="site-footer">
-  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
+  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a> <a href="../writing/index.html">Writing</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
   <p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>
 </footer>
-<script src="../assets/js/site.js?v=7884fb48c0" defer=""></script>
+<script src="../assets/js/site.js?v=afa06d0c38" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>
@@ -338,7 +338,9 @@ ul.task-list li input[type="checkbox"] {
     }
     var print = document.querySelector(".print-btn");
     if (print) {
+      // A real button, shown only once this script can act on it; without the script it would do nothing.
       print.addEventListener("click", function (e) { e.preventDefault(); window.print(); });
+      if (typeof window.print === "function") print.hidden = false;
     }
   })();
 </script>
@@ -346,7 +348,7 @@ ul.task-list li input[type="checkbox"] {
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
-        if (clz.startsWith('code-annotation-')) {                     
+        if (clz.startsWith('code-annotation-')) {
           return true;
         }
       }
@@ -366,11 +368,11 @@ ul.task-list li input[type="checkbox"] {
         button.setAttribute("data-bs-toggle", "tooltip");
         button.setAttribute("data-bs-placement", "left");
         button.setAttribute("data-bs-title", "Copied!");
-        tooltip = new bootstrap.Tooltip(button, 
-          { trigger: "manual", 
+        tooltip = new bootstrap.Tooltip(button,
+          { trigger: "manual",
             customClass: "code-copy-button-tooltip",
             offset: [0, -8]});
-        tooltip.show();    
+        tooltip.show();
       }
       setTimeout(function() {
         if (tooltip) {

@@ -19,7 +19,14 @@ image-alt: "MORNINGSTAR project motif"
 
 [Version 0.0.4]{.tag .status}
 
+::: {.page-cover cover="llm-personas"}
+:::
+
 A framework that makes a language model argue before it decides. An engineering decision is run as a courtroom hearing: personas with fixed roles debate, vote by fixed rules and issue a written ruling that records the risk and any dissent. It is a design exploration, and I have not tested whether it gives better decisions than a plain prompt. The repository is called LLM_Personas, and MORNINGSTAR is the name of the court inside it.
+
+::: {.actions}
+[Read the court record](https://exios66.github.io/LLM_Personas/){.btn .primary} [View the code](https://github.com/Exios66/LLM_Personas){.btn}
+:::
 
 ## At a glance
 

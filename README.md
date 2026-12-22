@@ -41,33 +41,42 @@ I'm interested in AI systems that know when they are unsure: calibrated classifi
 
 Each project has a case study on the [portfolio](https://exios66.github.io/resume/).
 
-1. **[Digital Mailroom](https://exios66.github.io/resume/projects/digital-mailroom.html)** — my capstone with American Family Insurance: five Python packages and one LangGraph pipeline for document routing, prompt experiments, scoring, and deployment.
+1. **[Digital Mailroom](https://exios66.github.io/resume/projects/digital-mailroom.html)** — my capstone with American Family Insurance: five Python packages, including a LangGraph pipeline, for document routing, prompt experiments, scoring, and deployment.
 2. **[Mailroom ML](https://exios66.github.io/resume/projects/mailroom-ml.html)** — a calibrated ModernBERT classifier that handles routine documents and knows when to hand off to an LLM.
 3. **[Neuron Atlas](https://exios66.github.io/resume/projects/neuron-atlas.html)** — explore and steer all 8,192 neurons of TinyStories-8M in the browser, with random-direction controls and replayable findings.
-4. **[Telematics Risk Model](https://exios66.github.io/resume/projects/telematics-risk.html)** — how far driving data should move a driver's price: driving data and a boosted model lift Gini from 0.28 to 0.74, and a fileable model with driving data captures 61% of that gain (synthetic data).
+4. **[Claims Desk MCP](https://exios66.github.io/resume/projects/claims-desk-mcp.html)** — an AI assistant works a fictional insurer's claims desk through role-checked tools, with a person confirming every status change; models scored on 3,060 held-out episodes.
+5. **[Loss Ledger](https://exios66.github.io/resume/projects/loss-ledger.html)** — a SQL backtest of a standard insurance reserving method on 332 real books: its nominal 95% intervals caught 76% of outcomes.
+6. **[Telematics Risk Model](https://exios66.github.io/resume/projects/telematics-risk.html)** — how far driving data should move a driver's price: driving data and a boosted model lift Gini from 0.28 to 0.74, and a fileable model with driving data captures 61% of that gain (synthetic data).
 
 ## Selected work
 
 | Project | What it is | Stage |
 | --- | --- | --- |
 | **[Neuron Atlas](https://exios66.github.io/resume/projects/neuron-atlas.html)** | A live TinyStories neuron explorer with matched random-direction controls and replayable steering findings, plus recorded Qwen studies | Interactive study |
-| **[Digital Mailroom](https://exios66.github.io/resume/projects/digital-mailroom.html)** | Five Python packages and one LangGraph pipeline for document routing, prompt experiments, scoring, and deployment | Capstone |
+| **[Claims Desk MCP](https://exios66.github.io/resume/projects/claims-desk-mcp.html)** | An MCP server for a fictional insurer's claims desk with role-based tools, person-confirmed status changes and a pre-registered 3,060-episode model comparison | — |
+| **[Digital Mailroom](https://exios66.github.io/resume/projects/digital-mailroom.html)** | Five Python packages, including a LangGraph pipeline, for document routing, prompt experiments, scoring, and deployment | Capstone |
 | **[Mailroom ML](https://exios66.github.io/resume/projects/mailroom-ml.html)** | A calibrated ModernBERT classifier that handles routine documents and knows when to hand off to an LLM | — |
-| **[Mailroom Reloaded](https://exios66.github.io/resume/projects/mailroom-reloaded.html)** | The mailroom rebuilt as one deployable service, with an audit log of every decision | — |
 | **[RVL-CDIP Classifier](https://exios66.github.io/resume/projects/rvl-cdip-classifier.html)** | Zero-shot document classification with vision LLMs: 82.6% on a 1,120-page check slice not used for tuning (overlap with the tuning pages unchecked) against 99.4% on the 160 tuning pages, about $0.0004 a page | — |
-| **[Telematics Risk Model](https://exios66.github.io/resume/projects/telematics-risk.html)** | Usage-based insurance pricing: telematics and gradient boosting lift Gini from 0.28 to 0.74, an explainable GLM with telematics captures 61% of that, and the tiers are credibility-weighted, fairness-tested and monitored | — |
 | **[Loss Ledger](https://exios66.github.io/resume/projects/loss-ledger.html)** | A reserving backtest in SQL (dbt on DuckDB) on 332 real US insurer books: chain-ladder's nominal 95% intervals caught 76% of what was actually paid nine years later, and 64% where they were narrowest. The same repository prices French motor insurance and shows claim-level SQL on a synthetic ledger | — |
+| **[Telematics Risk Model](https://exios66.github.io/resume/projects/telematics-risk.html)** | Usage-based insurance pricing: telematics and gradient boosting lift Gini from 0.28 to 0.74, an explainable GLM with telematics captures 61% of that, and the tiers are credibility-weighted, fairness-tested and monitored | — |
 | **[Crypto Signal Research](https://exios66.github.io/resume/projects/crypto-signal-research.html)** | A pre-registered study of 333 million Binance trades: second-scale BTC and ETH returns are predictable out of sample, but the edge never covers a taker's trading cost | — |
 | **[AI Build-out Ledger](https://exios66.github.io/resume/projects/ai-build-out-ledger.html)** | An append-only record of 20 AI companies' share prices with an equal-weight index and the Phillips–Shi–Yu bubble test: +775.9% from ChatGPT's launch to 21 December 2026 against +89.6% for the S&P 500, for companies picked with hindsight. A [live site](https://exios66.github.io/bubble-tracker/) carries the latest close | — |
-| **[Mailroom Corpus EDA](https://exios66.github.io/resume/projects/mailroom-corpus-eda.html)** | The data engineering behind the mailroom dataset: 3,302 documents from public sources, with provenance, label separation and an audit pipeline | — |
-| **[AeroGlobe](https://exios66.github.io/resume/projects/aeroglobe.html)** | A 3D flight-tracking globe built around a static data pipeline, with an [early version live](https://exios66.github.io/aeroglobe/) | WIP |
 | **[MapReduce Reloaded](https://exios66.github.io/resume/projects/mapreduce-reloaded.html)** | A from-scratch MapReduce rebuild with a 24-item paper mapping, S3 storage, compression, fault injection and a small-scale VM evaluation | Core complete |
 | **[Psychometric Digital Twin](https://exios66.github.io/resume/projects/psychometric-digital-twin.html)** | LLM "digital twin" personas against seven classical models on 241 survey respondents — the personas did not beat simple baselines | — |
-| **[The Neural Architecture of Truth and Deception](https://exios66.github.io/resume/projects/natd.html)** | A pilot study of nine people and 18 sessions with helpful and deceitful chatbot personas; the physiological, EEG and eye-tracking data are withheld until authenticated | — |
-| **[MORNINGSTAR](https://exios66.github.io/resume/projects/llm-personas.html)** | A courtroom of LLM personas that argue, vote, and rule on engineering decisions | — |
-| **[Claims Desk MCP](https://exios66.github.io/resume/projects/claims-desk-mcp.html)** | An MCP server for a fictional insurer's claims desk with role-based tools, person-confirmed status changes and a pre-registered 3,060-episode model comparison | — |
-| **[LLM Island](https://exios66.github.io/resume/projects/llm-island.html)** | A sandbox where LLM agents live in a simulated island town, for studying group dynamics; simulator and tests built, no real-model experiment published yet | WIP |
 | **[Wave Laboratory](https://exios66.github.io/resume/projects/wave-laboratory.html)** | A real-time 3D ocean and ship-motion sandbox that runs in the browser | — |
+
+### More work
+
+Parts of the capstone, a pilot study, smaller projects and work that has no results yet.
+
+| Project | What it is | Stage |
+| --- | --- | --- |
+| **[Mailroom Corpus EDA](https://exios66.github.io/resume/projects/mailroom-corpus-eda.html)** | The data engineering behind the mailroom dataset: 3,302 documents from public sources, with provenance, label separation and an audit pipeline | — |
+| **[Mailroom Reloaded](https://exios66.github.io/resume/projects/mailroom-reloaded.html)** | The mailroom rebuilt as one deployable service, with an audit log of every decision | — |
+| **[The Neural Architecture of Truth and Deception](https://exios66.github.io/resume/projects/natd.html)** | A pilot study of nine people and 18 sessions with helpful and deceitful chatbot personas; the physiological, EEG and eye-tracking data are withheld until authenticated | — |
+| **[LLM Island](https://exios66.github.io/resume/projects/llm-island.html)** | A sandbox where LLM agents live in a simulated island town, for studying group dynamics; simulator and tests built, no real-model experiment published yet | WIP |
+| **[AeroGlobe](https://exios66.github.io/resume/projects/aeroglobe.html)** | A 3D flight-tracking globe built around a static data pipeline, with an [early version live](https://exios66.github.io/aeroglobe/) | WIP |
+| **[MORNINGSTAR](https://exios66.github.io/resume/projects/llm-personas.html)** | A courtroom of LLM personas that argue, vote, and rule on engineering decisions | — |
 | **[Langton's Ant](https://exios66.github.io/resume/projects/langtons-ant.html)** | A browser simulator for Langton's ant and other turmites on an unbounded grid, with an ant-colony mode, live charts and a pinned determinism test | — |
 | **[The Mandalay Bay](https://exios66.github.io/resume/projects/degen-llms.html)** | A satirical casino resort simulator, play chips only | — |
 
@@ -102,7 +111,7 @@ Site pages stay at the paths that become their public URLs. Everything that supp
 │   ├── setup-agent.sh        # one-time environment setup
 │   ├── filters/              # Pandoc/Quarto Lua filters
 │   ├── build/                # post-render, motif, social-image and PDF generators
-│   └── hillclimb/            # audit, KPI, screenshot and translation-sweep tooling
+│   └── hillclimb/            # audit, KPI, screenshot, branch-preview and translation-sweep tooling
 ├── tests/
 │   ├── lua/                  # filter unit tests
 │   ├── node/                 # theme, script and built-page icon tests

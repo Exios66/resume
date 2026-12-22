@@ -24,7 +24,7 @@ div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
   width: 0.8em;
-  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */
   vertical-align: middle;
 }
 .display.math{display: block; text-align: center; margin: 0.5rem auto;}
@@ -91,7 +91,7 @@ ul.task-list li input[type="checkbox"] {
 </script>
 
 
-<link rel="stylesheet" href="../styles.css?v=4f592e3e65">
+<link rel="stylesheet" href="../styles.css?v=31e052c135">
 <meta property="og:title" content="Langton’s Ant — Jack J. Burleson">
 <meta property="og:description" content="A browser simulator for Langton’s ant, other turmites and foraging ant colonies: rules up to 32 colors and 16 states, 20 published machines and live charts.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/langtons-ant.png">
@@ -123,7 +123,6 @@ ul.task-list li input[type="checkbox"] {
       <li><a class="nav-link" href="../about.html">About</a></li>
       <li><a class="nav-link" href="../projects/index.html" aria-current="page">Projects</a></li>
       <li><a class="nav-link" href="../research.html">Research</a></li>
-      <li><a class="nav-link" href="../writing/index.html">Writing</a></li>
       <li><a class="nav-link" href="../resume.html">Résumé</a></li>
       <li><a class="nav-link" href="../search.html" data-search-shortcut="/">Search <kbd translate="no" class="key-hint" aria-hidden="true" hidden="">/</kbd></a></li>
       <li hidden=""><button type="button" class="theme-toggle" aria-label="Switch theme"><span class="i-sun" hidden=""><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-sun"></use></svg></span><span class="i-moon"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg></span></button></li>
@@ -139,6 +138,7 @@ ul.task-list li input[type="checkbox"] {
 <h1 class="page-title" id="langtons-ant">Langton’s Ant</h1>
 <p><span class="kicker">Simulation in the browser</span></p>
 <p><span class="tag status">Version 0.1.0</span></p>
+<div class="card-cover page-cover" aria-hidden="true"><svg viewbox="0 0 320 120" preserveaspectratio="xMidYMid slice" focusable="false"><path class="cv-grid" d="M0 0 V120 M8 0 V120 M16 0 V120 M24 0 V120 M32 0 V120 M40 0 V120 M48 0 V120 M56 0 V120 M64 0 V120 M72 0 V120 M80 0 V120 M88 0 V120 M96 0 V120 M104 0 V120 M112 0 V120 M120 0 V120 M128 0 V120 M136 0 V120 M144 0 V120 M152 0 V120 M160 0 V120 M168 0 V120 M176 0 V120 M184 0 V120 M192 0 V120 M200 0 V120 M208 0 V120 M216 0 V120 M224 0 V120 M232 0 V120 M240 0 V120 M248 0 V120 M256 0 V120 M264 0 V120 M272 0 V120 M280 0 V120 M288 0 V120 M296 0 V120 M304 0 V120 M312 0 V120 M320 0 V120 M0 0 H320 M0 8 H320 M0 16 H320 M0 24 H320 M0 32 H320 M0 40 H320 M0 48 H320 M0 56 H320 M0 64 H320 M0 72 H320 M0 80 H320 M0 88 H320 M0 96 H320 M0 104 H320 M0 112 H320 M0 120 H320"></path><circle class="cv-glow" cx="178" cy="26" r="26"></circle><path class="cv-fill" d="M184 24h8v4h-8zM148 28h8v4h-8zM176 28h4v4h-4zM192 28h4v4h-4zM128 32h8v4h-8zM144 32h4v4h-4zM156 32h4v4h-4zM168 32h8v4h-8zM180 32h4v4h-4zM196 32h4v4h-4zM124 36h4v4h-4zM136 36h4v4h-4zM148 36h4v4h-4zM160 36h16v4h-16zM196 36h4v4h-4zM120 40h12v4h-12zM144 40h4v4h-4zM164 40h12v4h-12zM192 40h4v4h-4zM120 44h4v4h-4zM128 44h24v4h-24zM164 44h16v4h-16zM192 44h4v4h-4zM148 48h12v4h-12zM168 48h8v4h-8zM180 48h8v4h-8zM196 48h4v4h-4zM128 52h16v4h-16zM156 52h12v4h-12zM172 52h8v4h-8zM196 52h4v4h-4zM132 56h24v4h-24zM180 56h4v4h-4zM196 56h4v4h-4zM136 60h4v4h-4zM144 60h4v4h-4zM156 60h8v4h-8zM176 60h12v4h-12zM196 60h4v4h-4zM136 64h4v4h-4zM148 64h8v4h-8zM164 64h12v4h-12zM180 64h4v4h-4zM196 64h4v4h-4zM136 68h4v4h-4zM148 68h24v4h-24zM196 68h4v4h-4zM144 72h8v4h-8zM172 72h12v4h-12zM192 72h4v4h-4zM132 76h4v4h-4zM156 76h16v4h-16zM176 76h4v4h-4zM184 76h8v4h-8zM132 80h4v4h-4zM140 80h8v4h-8zM168 80h12v4h-12zM136 84h8v4h-8zM160 84h4v4h-4zM172 84h4v4h-4zM140 88h8v4h-8zM164 88h8v4h-8z"></path><circle class="cv-under" cx="178" cy="26" r="7"></circle><circle class="cv-accent cv-pop" cx="178" cy="26" r="7"></circle><g transform="translate(178 26) rotate(-90)"><g class="cv-life cv-nudge"><path class="cv-fill cv-pop" d="M4 0 L-2.5 -3.2 L-1 0 L-2.5 3.2 Z"></path></g></g></svg></div>
 <p>Langton’s ant is a two-rule program that walks over a grid. After about ten thousand steps of apparent noise, it starts building an endless road. This is a browser simulator for that ant and the wider family of two-dimensional Turing machines called turmites, with a second mode in which many ants forage, recruit and fight through evaporating pheromone trails. I wrote the engines, the renderers and the interface. The mathematics of what turmites do comes from the literature listed at the bottom of this page, not from me.</p>
 <div class="actions">
 <p><a href="https://exios66.github.io/langtons-ant/" class="btn primary">Open the simulator</a> <a href="https://github.com/Exios66/langtons-ant" class="btn">View the code</a></p>
@@ -175,7 +175,7 @@ ul.task-list li input[type="checkbox"] {
 <p>Each colony has workers, scouts and soldiers. Delivered food goes into the nest store, ants eat from it, and the store pays for new ants. Ants die of hunger, age or combat, and the dead become food. Rival colonies that meet fight and mark the spot with alarm pheromone, which draws soldiers, and a colony under attack raises more of them. Five scenarios set the stage: foraging trails, Deneubourg’s double bridge, two rivals, a four-way war and a maze. Food and walls can be painted in while a run is going, and sliders change evaporation, diffusion, wander, regrowth and aggression live.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a class="fig-zoom" href="langtons-ant/figures/colony-four-way-war.jpg" title="Open full size"><img src="langtons-ant/figures/colony-four-way-war.jpg" class="fig" loading="lazy" decoding="async" alt="A screenshot of colony mode in the dark theme. A walled rectangular arena holds a large yellow-green food patch in the center, smaller patches near the edges and grey wall segments around the center. Four colonies, one in each corner, have laid glowing trails in blue, red, green and amber that run to the food patches. A bar along the top reads ticks 1,111, frames per second 28, ants 327 and food left 11,037. The panel on the right shows the Four-way war scenario, its seed, and a live chart of ants alive per colony, starting at 100 each and drifting between 60 and 100." width="1280" height="720"><span class="zoom-hint">Tap to open full size</span></a></p>
+<p><a class="fig-zoom" href="langtons-ant/figures/colony-four-way-war.jpg" title="Open full size"><img src="langtons-ant/figures/colony-four-way-war.jpg" class="fig" loading="lazy" decoding="async" alt="A screenshot of colony mode in the dark theme. A walled rectangular arena holds a large yellow-green food patch in the center, smaller patches near the edges and gray wall segments around the center. Four colonies, one in each corner, have laid glowing trails in blue, red, green and amber that run to the food patches. A bar along the top reads ticks 1,111, frames per second 28, ants 327 and food left 11,037. The panel on the right shows the Four-way war scenario, its seed, and a live chart of ants alive per colony, starting at 100 each and drifting between 60 and 100." width="1280" height="720"><span class="zoom-hint">Tap to open full size</span></a></p>
 <figcaption>Four-way war at tick 1,111, seed <code translate="no">0x00c0ffee</code>: four colonies in the corners of a walled arena.</figcaption>
 </figure>
 </div>
@@ -192,7 +192,7 @@ ul.task-list li input[type="checkbox"] {
 <h2 id="results">Results</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a class="fig-zoom" href="langtons-ant/figures/turmite-analytics.jpg" title="Open full size"><img src="langtons-ant/figures/turmite-analytics.jpg" class="fig" loading="lazy" decoding="async" alt="A screenshot of turmite mode in the dark theme. On a deep navy canvas, a diagonal road of repeating gold cells runs from the top edge down to an irregular gold cluster in the middle. A bar along the top reads steps 17,004, frames per second 60, ants 1, bounding box 153 by 183, grid 32.0 KB and highway 9,900. The panel on the right shows two line charts against steps, distance from start in cells and painted cells, each with a dashed vertical line labelled highway where the distance curve turns from flat to steeply rising, and a bar of cell colors reading 1,530 painted cells. An overview map sits in the lower left." width="1280" height="720"><span class="zoom-hint">Tap to open full size</span></a></p>
+<p><a class="fig-zoom" href="langtons-ant/figures/turmite-analytics.jpg" title="Open full size"><img src="langtons-ant/figures/turmite-analytics.jpg" class="fig" loading="lazy" decoding="async" alt="A screenshot of turmite mode in the dark theme. On a deep navy canvas, a diagonal road of repeating gold cells runs from the top edge down to an irregular gold cluster in the middle. A bar along the top reads steps 17,004, frames per second 60, ants 1, bounding box 153 by 183, grid 32.0 KB and highway 9,900. The panel on the right shows two line charts against steps, distance from start in cells and painted cells, each with a dashed vertical line labeled highway where the distance curve turns from flat to steeply rising, and a bar of cell colors reading 1,530 painted cells. An overview map sits in the lower left." width="1280" height="720"><span class="zoom-hint">Tap to open full size</span></a></p>
 <figcaption>The classic ant (rule RL) in the Starry Night palette at step 17,004, with the highway detector’s estimate of 9,900 in the top bar and the live charts in the panel.</figcaption>
 </figure>
 </div>
@@ -242,16 +242,16 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 <h2 id="stack">Stack</h2>
 <p><span class="tag">TypeScript</span> <span class="tag">Vite</span> <span class="tag">Canvas2D</span> <span class="tag">Vitest</span></p>
-<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/wave-laboratory.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">Wave Laboratory</span></span></span></a><a class="pager-next" href="../projects/degen-llms.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">The Mandalay Bay</span></span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>
+<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/llm-personas.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">MORNINGSTAR</span></span></span></a><a class="pager-next" href="../projects/degen-llms.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">The Mandalay Bay</span></span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>
 </div>
 
 </main>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Langton's Ant","description":"A browser simulator for Langton’s ant, other turmites and foraging ant colonies: rules up to 32 colors and 16 states, 20 published machines and live charts.","url":"https://exios66.github.io/resume/projects/langtons-ant.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/langtons-ant.png"}</script><footer class="site-footer">
-  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
+  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a> <a href="../writing/index.html">Writing</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
   <p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>
 </footer>
-<script src="../assets/js/site.js?v=7884fb48c0" defer=""></script>
+<script src="../assets/js/site.js?v=afa06d0c38" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-play" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>
@@ -302,7 +302,9 @@ ul.task-list li input[type="checkbox"] {
     }
     var print = document.querySelector(".print-btn");
     if (print) {
+      // A real button, shown only once this script can act on it; without the script it would do nothing.
       print.addEventListener("click", function (e) { e.preventDefault(); window.print(); });
+      if (typeof window.print === "function") print.hidden = false;
     }
   })();
 </script>
@@ -310,7 +312,7 @@ ul.task-list li input[type="checkbox"] {
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
-        if (clz.startsWith('code-annotation-')) {                     
+        if (clz.startsWith('code-annotation-')) {
           return true;
         }
       }
@@ -330,11 +332,11 @@ ul.task-list li input[type="checkbox"] {
         button.setAttribute("data-bs-toggle", "tooltip");
         button.setAttribute("data-bs-placement", "left");
         button.setAttribute("data-bs-title", "Copied!");
-        tooltip = new bootstrap.Tooltip(button, 
-          { trigger: "manual", 
+        tooltip = new bootstrap.Tooltip(button,
+          { trigger: "manual",
             customClass: "code-copy-button-tooltip",
             offset: [0, -8]});
-        tooltip.show();    
+        tooltip.show();
       }
       setTimeout(function() {
         if (tooltip) {

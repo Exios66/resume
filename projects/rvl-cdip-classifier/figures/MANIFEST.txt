@@ -2,8 +2,9 @@ f3_model_comparison.svg <- source repo: RVL-CDIP-Classifier/website/figures/f3_m
 f4_confusion_heatmap.svg <- source repo: RVL-CDIP-Classifier/website/figures/f4_confusion_heatmap.svg
 f5_per_class_accuracy.svg <- source repo: RVL-CDIP-Classifier/website/figures/f5_per_class_accuracy.svg
 f7_ensemble_vs_k.svg <- source repo: RVL-CDIP-Classifier/website/figures/f7_ensemble_vs_k.svg
-f9_hasty_stop.svg <- source repo: RVL-CDIP-Classifier/website/figures/f9_hasty_stop.svg (unchanged)
 
 The accuracy-arc and slice-size charts (formerly f1 and f2) are themed charts drawn by
 scripts/filters/charts.lua from tables in the page source, with 95% Wilson intervals from the correct
 counts in the report (v1 125/156 to v11.8 157/158; slices 157/158, 279/320, 424/476, 665/800, 925/1,120).
+The hastiness-score chart (formerly f9) is a themed chart too: its ten values are the ones labelled on
+RVL-CDIP-Classifier/website/figures/f9_hasty_stop.svg.

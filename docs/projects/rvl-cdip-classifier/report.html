@@ -24,7 +24,7 @@ div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
   width: 0.8em;
-  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */
   vertical-align: middle;
 }
 .display.math{display: block; text-align: center; margin: 0.5rem auto;}
@@ -125,7 +125,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </script>
 
 
-<link rel="stylesheet" href="../../styles.css?v=4f592e3e65">
+<link rel="stylesheet" href="../../styles.css?v=31e052c135">
 <meta property="og:title" content="RVL-CDIP Classifier: technical report — Jack J. Burleson">
 <meta property="og:description" content="Method, iteration history, results and limits of a prompt-only, zero-shot RVL-CDIP classifier built on an off-the-shelf vision model.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/rvl-cdip-classifier.png">
@@ -157,7 +157,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <li><a class="nav-link" href="../../about.html">About</a></li>
       <li><a class="nav-link" href="../../projects/index.html" aria-current="page">Projects</a></li>
       <li><a class="nav-link" href="../../research.html">Research</a></li>
-      <li><a class="nav-link" href="../../writing/index.html">Writing</a></li>
       <li><a class="nav-link" href="../../resume.html">Résumé</a></li>
       <li><a class="nav-link" href="../../search.html" data-search-shortcut="/">Search <kbd translate="no" class="key-hint" aria-hidden="true" hidden="">/</kbd></a></li>
       <li hidden=""><button type="button" class="theme-toggle" aria-label="Switch theme"><span class="i-sun" hidden=""><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-sun"></use></svg></span><span class="i-moon"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg></span></button></li>
@@ -233,7 +232,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>v11</strong> — estimate-versus-bill rule for budget and invoice. <em>98.7% (156/158).</em></li>
 <li><strong>v11.8</strong> — form-versus-budget and memo-versus-letter fixes for the three remaining misses. <em>99.4% (157/158).</em></li>
 <li><strong>v16</strong> — v11.9 plus two worked examples. <em>96.2% on the tuning slice, 83.8% and 79.4% on two fresh slices.</em></li>
-<li><strong>v19</strong> — vote preamble added to v18.1. <em>96.9% (155/160, counting one failed call as a miss).</em></li>
+<li><strong>v19</strong> — vote preamble added to v18.1. <em>96.9% (155/160, counting one failed call as a miss; 155 of the 159 completed rows is 97.5%).</em></li>
 </ul>
 </div>
 <p>Two things stand out. The v10 jump (+6.4 points over v9’s 91.1%) came from writing rules for every v9 miss, which is tuning in the strict sense. And the last steps to 99.4% fixed three named images. I also kept a harder 56-row evaluation set made from earlier failures, where v11.8 scored 18 of 56 (32.1%), below v11.7’s 20 of 56. I fixed one trade-off and introduced others, so I stopped treating the 160-image slice as evidence of generalization.</p>
@@ -579,12 +578,81 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><p><strong>Reasoning-trace analysis.</strong> Of 1,913 rows with reasoning, 1,832 traces parsed into the prompt’s checks and 1,301 stop explicitly. The mean stop is at check 9.4 of 14 and the error rate is 17.1%. Words quoted in the stopping evidence are scored by how much earlier the stop comes and how much the error rate rises, weighted by frequency. “minutes” (11 traces, 82% error), “routing” (10 traces, 90%) and “variance” (10 traces, 100%) score highest. The counts are small, so these are leads and not findings.</p></li>
 <li><p><strong>Confusion pairs.</strong> In the pooled corpus the largest are budget read as invoice (63), letter as memo (63), specification as form (52), invoice as form (51), budget as form (40) and handwritten as letter (34).</p></li>
 </ul>
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img src="figures/f9_hasty_stop.svg" class="fig" loading="lazy" decoding="async" alt="Horizontal bar chart of the ten words with the highest hasty-score, from minutes at 1.89 down to survey at 0.71, with routing, variance, products, addresses, introduction, process, meeting and food between them." width="706" height="427"></p>
-<figcaption>Ten words associated with the model stopping earlier and erring more, scored by how much earlier it stops and how much the error rate rises, against a 17.1% baseline error.</figcaption>
-</figure>
-</div>
+<figure class="chart chart-bars"><figcaption class="chart-title" id="chart-evidence-5-title" tabindex="-1">Words associated with an earlier stop and more errors (hastiness score)</figcaption><div class="chart-body" tabindex="0" role="group" aria-label="Words associated with an earlier stop and more errors (hastiness score), scrollable"><svg translate="no" viewbox="0 0 640 438" width="640" height="438" role="group" aria-label="Words associated with an earlier stop and more errors (hastiness score): minutes 1.89; routing 1.54; variance 1.53; products 1.28; addresses 1.12; introduction 1.02; process 0.98; meeting 0.93; food 0.74; survey 0.71. Full values in the table below."><line class="grid" x1="140" y1="10" x2="140" y2="410" fill="none" stroke="#e2e8eb"></line><text class="tick" x="140" y="428" text-anchor="middle">0</text><line class="grid" x1="251" y1="10" x2="251" y2="410" fill="none" stroke="#e2e8eb"></line><text class="tick" x="251" y="428" text-anchor="middle">0.5</text><line class="grid" x1="362" y1="10" x2="362" y2="410" fill="none" stroke="#e2e8eb"></line><text class="tick" x="362" y="428" text-anchor="middle">1</text><line class="grid" x1="473" y1="10" x2="473" y2="410" fill="none" stroke="#e2e8eb"></line><text class="tick" x="473" y="428" text-anchor="middle">1.5</text><line class="grid" x1="584" y1="10" x2="584" y2="410" fill="none" stroke="#e2e8eb"></line><text class="tick" x="584" y="428" text-anchor="middle">2</text><g class="mark" tabindex="0" role="img" aria-label="minutes: 1.89" data-tip-value="1.89" data-tip-label="minutes" data-source-row="1"><rect class="hit" x="-5" y="10" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="128" y="34.5" text-anchor="end">minutes</text><path class="bar c1" d="M140 20 H555.6 Q559.6 20 559.6 24 V36 Q559.6 40 555.6 40 H140 Z" fill="#008b9a" stroke="none"></path><text class="val" x="565.6" y="34.5" text-anchor="start">1.89</text></g><g class="mark" tabindex="0" role="img" aria-label="routing: 1.54" data-tip-value="1.54" data-tip-label="routing" data-source-row="2"><rect class="hit" x="-5" y="50" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="128" y="74.5" text-anchor="end">routing</text><path class="bar c1" d="M140 60 H477.9 Q481.9 60 481.9 64 V76 Q481.9 80 477.9 80 H140 Z" fill="#008b9a" stroke="none"></path><text class="val" x="487.9" y="74.5" text-anchor="start">1.54</text></g><g class="mark" tabindex="0" role="img" aria-label="variance: 1.53" data-tip-value="1.53" data-tip-label="variance" data-source-row="3"><rect class="hit" x="-5" y="90" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="128" y="114.5" text-anchor="end">variance</text><path class="bar c1" d="M140 100 H475.7 Q479.7 100 479.7 104 V116 Q479.7 120 475.7 120 H140 Z" fill="#008b9a" stroke="none"></path><text class="val" x="485.7" y="114.5" text-anchor="start">1.53</text></g><g class="mark" tabindex="0" role="img" aria-label="products: 1.28" data-tip-value="1.28" data-tip-label="products" data-source-row="4"><rect class="hit" x="-5" y="130" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="128" y="154.5" text-anchor="end">products</text><path class="bar c1" d="M140 140 H420.2 Q424.2 140 424.2 144 V156 Q424.2 160 420.2 160 H140 Z" fill="#008b9a" stroke="none"></path><text class="val" x="430.2" y="154.5" text-anchor="start">1.28</text></g><g class="mark" tabindex="0" role="img" aria-label="addresses: 1.12" data-tip-value="1.12" data-tip-label="addresses" data-source-row="5"><rect class="hit" x="-5" y="170" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="128" y="194.5" text-anchor="end">addresses</text><path class="bar c1" d="M140 180 H384.6 Q388.6 180 388.6 184 V196 Q388.6 200 384.6 200 H140 Z" fill="#008b9a" stroke="none"></path><text class="val" x="394.6" y="194.5" text-anchor="start">1.12</text></g><g class="mark" tabindex="0" role="img" aria-label="introduction: 1.02" data-tip-value="1.02" data-tip-label="introduction" data-source-row="6"><rect class="hit" x="-5" y="210" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="128" y="234.5" text-anchor="end">introduction</text><path class="bar c1" d="M140 220 H362.4 Q366.4 220 366.4 224 V236 Q366.4 240 362.4 240 H140 Z" fill="#008b9a" stroke="none"></path><text class="val" x="372.4" y="234.5" text-anchor="start">1.02</text></g><g class="mark" tabindex="0" role="img" aria-label="process: 0.98" data-tip-value="0.98" data-tip-label="process" data-source-row="7"><rect class="hit" x="-5" y="250" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="128" y="274.5" text-anchor="end">process</text><path class="bar c1" d="M140 260 H353.6 Q357.6 260 357.6 264 V276 Q357.6 280 353.6 280 H140 Z" fill="#008b9a" stroke="none"></path><text class="val" x="363.6" y="274.5" text-anchor="start">0.98</text></g><g class="mark" tabindex="0" role="img" aria-label="meeting: 0.93" data-tip-value="0.93" data-tip-label="meeting" data-source-row="8"><rect class="hit" x="-5" y="290" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="128" y="314.5" text-anchor="end">meeting</text><path class="bar c1" d="M140 300 H342.5 Q346.5 300 346.5 304 V316 Q346.5 320 342.5 320 H140 Z" fill="#008b9a" stroke="none"></path><text class="val" x="352.5" y="314.5" text-anchor="start">0.93</text></g><g class="mark" tabindex="0" role="img" aria-label="food: 0.74" data-tip-value="0.74" data-tip-label="food" data-source-row="9"><rect class="hit" x="-5" y="330" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="128" y="354.5" text-anchor="end">food</text><path class="bar c1" d="M140 340 H300.3 Q304.3 340 304.3 344 V356 Q304.3 360 300.3 360 H140 Z" fill="#008b9a" stroke="none"></path><text class="val" x="310.3" y="354.5" text-anchor="start">0.74</text></g><g class="mark" tabindex="0" role="img" aria-label="survey: 0.71" data-tip-value="0.71" data-tip-label="survey" data-source-row="10"><rect class="hit" x="-5" y="370" width="650" height="40" fill="transparent" stroke="none"></rect><text class="cat" x="128" y="394.5" text-anchor="end">survey</text><path class="bar c1" d="M140 380 H293.6 Q297.6 380 297.6 384 V396 Q297.6 400 293.6 400 H140 Z" fill="#008b9a" stroke="none"></path><text class="val" x="303.6" y="394.5" text-anchor="start">0.71</text></g></svg></div><template class="chart-narrow"><svg translate="no" class="chart-narrow" viewbox="0 0 256 618" width="256" height="618" role="group" aria-label="Words associated with an earlier stop and more errors (hastiness score): minutes 1.89; routing 1.54; variance 1.53; products 1.28; addresses 1.12; introduction 1.02; process 0.98; meeting 0.93; food 0.74; survey 0.71. Full values in the table below."><line class="grid" x1="14" y1="10" x2="14" y2="590" fill="none" stroke="#e2e8eb"></line><text class="tick" x="14" y="608" text-anchor="middle">0</text><line class="grid" x1="64" y1="10" x2="64" y2="590" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="113" y1="10" x2="113" y2="590" fill="none" stroke="#e2e8eb"></line><text class="tick" x="113" y="608" text-anchor="middle">1</text><line class="grid" x1="163" y1="10" x2="163" y2="590" fill="none" stroke="#e2e8eb"></line><line class="grid" x1="212" y1="10" x2="212" y2="590" fill="none" stroke="#e2e8eb"></line><text class="tick" x="212" y="608" text-anchor="middle">2</text><g class="mark" tabindex="0" role="img" aria-label="minutes: 1.89" data-tip-value="1.89" data-tip-label="minutes" data-source-row="1"><rect class="hit" x="-5" y="10" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="23" text-anchor="start">minutes</text><path class="bar c1" d="M14 38 H197 Q201 38 201 42 V54 Q201 58 197 58 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="207" y="53" text-anchor="start">1.89</text></g><g class="mark" tabindex="0" role="img" aria-label="routing: 1.54" data-tip-value="1.54" data-tip-label="routing" data-source-row="2"><rect class="hit" x="-5" y="68" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="81" text-anchor="start">routing</text><path class="bar c1" d="M14 96 H162 Q166 96 166 100 V112 Q166 116 162 116 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="172" y="111" text-anchor="start">1.54</text></g><g class="mark" tabindex="0" role="img" aria-label="variance: 1.53" data-tip-value="1.53" data-tip-label="variance" data-source-row="3"><rect class="hit" x="-5" y="126" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="139" text-anchor="start">variance</text><path class="bar c1" d="M14 154 H161 Q165 154 165 158 V170 Q165 174 161 174 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="171" y="169" text-anchor="start">1.53</text></g><g class="mark" tabindex="0" role="img" aria-label="products: 1.28" data-tip-value="1.28" data-tip-label="products" data-source-row="4"><rect class="hit" x="-5" y="184" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="197" text-anchor="start">products</text><path class="bar c1" d="M14 212 H137 Q141 212 141 216 V228 Q141 232 137 232 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="147" y="227" text-anchor="start">1.28</text></g><g class="mark" tabindex="0" role="img" aria-label="addresses: 1.12" data-tip-value="1.12" data-tip-label="addresses" data-source-row="5"><rect class="hit" x="-5" y="242" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="255" text-anchor="start">addresses</text><path class="bar c1" d="M14 270 H121 Q125 270 125 274 V286 Q125 290 121 290 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="131" y="285" text-anchor="start">1.12</text></g><g class="mark" tabindex="0" role="img" aria-label="introduction: 1.02" data-tip-value="1.02" data-tip-label="introduction" data-source-row="6"><rect class="hit" x="-5" y="300" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="313" text-anchor="start">introduction</text><path class="bar c1" d="M14 328 H111 Q115 328 115 332 V344 Q115 348 111 348 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="121" y="343" text-anchor="start">1.02</text></g><g class="mark" tabindex="0" role="img" aria-label="process: 0.98" data-tip-value="0.98" data-tip-label="process" data-source-row="7"><rect class="hit" x="-5" y="358" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="371" text-anchor="start">process</text><path class="bar c1" d="M14 386 H107 Q111 386 111 390 V402 Q111 406 107 406 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="117" y="401" text-anchor="start">0.98</text></g><g class="mark" tabindex="0" role="img" aria-label="meeting: 0.93" data-tip-value="0.93" data-tip-label="meeting" data-source-row="8"><rect class="hit" x="-5" y="416" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="429" text-anchor="start">meeting</text><path class="bar c1" d="M14 444 H102 Q106 444 106 448 V460 Q106 464 102 464 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="112" y="459" text-anchor="start">0.93</text></g><g class="mark" tabindex="0" role="img" aria-label="food: 0.74" data-tip-value="0.74" data-tip-label="food" data-source-row="9"><rect class="hit" x="-5" y="474" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="487" text-anchor="start">food</text><path class="bar c1" d="M14 502 H83 Q87 502 87 506 V518 Q87 522 83 522 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="93" y="517" text-anchor="start">0.74</text></g><g class="mark" tabindex="0" role="img" aria-label="survey: 0.71" data-tip-value="0.71" data-tip-label="survey" data-source-row="10"><rect class="hit" x="-5" y="532" width="266" height="58" fill="transparent" stroke="none"></rect><text class="cat" x="0" y="545" text-anchor="start">survey</text><path class="bar c1" d="M14 560 H80 Q84 560 84 564 V576 Q84 580 80 580 H14 Z" fill="#008b9a" stroke="none"></path><text class="val" x="90" y="575" text-anchor="start">0.71</text></g></svg></template><p class="chart-tools"><a href="#chart-evidence-5-data" aria-label="View exact values for Words associated with an earlier stop and more errors (hastiness score)">View exact values</a></p><p class="scroll-hint">Scroll sideways to see the whole chart.</p></figure>
+<table id="chart-evidence-5-data" class="chart-source caption-top stack" tabindex="-1" aria-labelledby="chart-evidence-5-title" role="table">
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Word</th>
+<th style="text-align: right;" role="columnheader">Hastiness score</th>
+<th style="text-align: right;" role="columnheader">Traces</th>
+<th style="text-align: right;" role="columnheader">Error rate</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Word">minutes</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Hastiness score">1.89</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Traces">11</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Error rate">82%</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Word">routing</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Hastiness score">1.54</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Traces">10</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Error rate">90%</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Word">variance</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Hastiness score">1.53</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Traces">10</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Error rate">100%</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Word">products</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Hastiness score">1.28</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Traces">19</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Error rate">63%</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Word">addresses</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Hastiness score">1.12</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Traces">15</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Error rate">60%</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Word">introduction</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Hastiness score">1.02</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Traces">12</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Error rate">58%</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Word">process</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Hastiness score">0.98</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Traces">17</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Error rate">65%</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Word">meeting</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Hastiness score">0.93</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Traces">31</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Error rate">74%</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Word">food</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Hastiness score">0.74</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Traces">9</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Error rate">78%</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Word">survey</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Hastiness score">0.71</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Traces">67</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Error rate">37%</td>
+</tr>
+</tbody>
+</table>
+<p class="chart-return"><a href="#chart-evidence-5-title" aria-label="Return to chart: Words associated with an earlier stop and more errors (hastiness score)">Return to chart</a></p>
+<p>The score adds how much earlier the check stops to how far the error rate rises above the 17.1% baseline, weighted by how often the word appears.</p>
 <h3 id="data-exploration-and-observability-tools">Data exploration and observability tools</h3>
 <p>These are in the repository and are linked from the case study as well.</p>
 <table class="caption-top stack" role="table">
@@ -648,16 +716,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
 <h2 id="credits">Credits</h2>
 <p>Built with co-author Grant Mooslin, advised by Siddharth Suresh. Dataset: <span translate="no">RVL-CDIP</span> (Harley, Ufkes and Derpanis, 2015).</p>
-<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../../projects/mailroom-reloaded.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">Mailroom Reloaded</span></span></span></a><a class="pager-next" href="../../projects/telematics-risk.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">Telematics Risk Model</span></span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>
+<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../../projects/mailroom-ml.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">Mailroom ML</span></span></span></a><a class="pager-next" href="../../projects/mailroom-corpus-eda.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">Mailroom Corpus EDA</span></span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>
 </div>
 
 </main>
 <footer class="site-footer">
-  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
+  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a> <a href="../../writing/index.html">Writing</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
   <p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>
 </footer>
-<script src="../../assets/js/site.js?v=7884fb48c0" defer=""></script>
+<script src="../../assets/js/site.js?v=afa06d0c38" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-play" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>
@@ -708,7 +776,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     }
     var print = document.querySelector(".print-btn");
     if (print) {
+      // A real button, shown only once this script can act on it; without the script it would do nothing.
       print.addEventListener("click", function (e) { e.preventDefault(); window.print(); });
+      if (typeof window.print === "function") print.hidden = false;
     }
   })();
 </script>
@@ -716,7 +786,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
-        if (clz.startsWith('code-annotation-')) {                     
+        if (clz.startsWith('code-annotation-')) {
           return true;
         }
       }
@@ -736,11 +806,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         button.setAttribute("data-bs-toggle", "tooltip");
         button.setAttribute("data-bs-placement", "left");
         button.setAttribute("data-bs-title", "Copied!");
-        tooltip = new bootstrap.Tooltip(button, 
-          { trigger: "manual", 
+        tooltip = new bootstrap.Tooltip(button,
+          { trigger: "manual",
             customClass: "code-copy-button-tooltip",
             offset: [0, -8]});
-        tooltip.show();    
+        tooltip.show();
       }
       setTimeout(function() {
         if (tooltip) {

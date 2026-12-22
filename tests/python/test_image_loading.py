@@ -26,7 +26,8 @@ def test_every_content_image_has_intrinsic_dimensions_and_loading_policy():
 
 
 def test_a_first_image_below_the_fold_stays_lazy():
-    parser = ContentParser(checks.DOCS / 'projects/mailroom-ml.html')
+    # The case study's figures are now themed charts and a table; the report keeps a saved image.
+    parser = ContentParser(checks.DOCS / 'projects/mailroom-ml/report.html')
     elements = parser.elements
     first_h2 = next(i for i, (tag, _, _) in enumerate(elements) if tag == 'h2')
     first_image = next(i for i, (tag, _, _) in enumerate(elements) if tag == 'img')

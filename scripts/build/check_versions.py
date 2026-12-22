@@ -34,6 +34,10 @@ NAV = re.compile(r"::: \{\.project-nav\}\n(.*?)\n:::", re.S)
 CODE_LINK = re.compile(r"\[Code\]\((https://github\.com/[\w.-]+/[\w.-]+)")
 CARD = re.compile(r"::: \{\.card[^}]*\}\n(.*?)\n:::", re.S)
 
+# Case studies without a card on projects/index.qmd: two belong to the Digital Mailroom capstone, whose
+# section links them, and the pilot study is listed on Research. Every other project needs a card.
+WITHOUT_CARD = {"mailroom-corpus-eda", "mailroom-reloaded", "natd"}
+
 
 class Unreachable(Exception):
     """GitHub could not be reached for a repository."""
@@ -121,7 +125,8 @@ def check(slugs=None, tags_of=remote_tags, manifest_of=remote_manifest):
         page, card = shown_versions(qmd), shown_versions(card_for(index, slug))
         featured = card_for(home, f"projects/{slug}")
         home_card = shown_versions(featured)
-        places = [("case study", page), ("projects card", card)] + ([("home page card", home_card)] if featured else [])
+        places = [("case study", page)] + ([] if slug in WITHOUT_CARD else [("projects card", card)]) \
+            + ([("home page card", home_card)] if featured else [])
         if not repo:
             if page or card or home_card:
                 problems.append(f"{slug}: shows a version but has no Code link to check it against")

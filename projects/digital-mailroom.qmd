@@ -19,13 +19,20 @@ image-alt: "Digital Mailroom project motif"
 
 [Version 0.10.0]{.tag .status} [UW–Madison · Capstone · February – December 2026]{.tag}
 
+::: {.page-cover cover="digital-mailroom"}
+:::
+
 A system that reads incoming business documents, decides what each one is, pulls out its key facts and sends it to the right place. Its design goal is to send each document to the cheapest step that can handle it, and to keep costlier large language model (LLM) calls for the documents that need them. It was my master's capstone project with American Family Insurance, built on LangGraph, a framework for multi-step LLM workflows, and tested on a dataset I assembled from public sources.
+
+::: {.actions}
+[Dataset on Hugging Face](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset){.btn .primary} [Evaluation sandbox](https://github.com/Exios66/local-mailroom-sandbox){.btn}
+:::
 
 ## At a glance
 
 ::: {.stats}
 ::: {.stat}
-[5]{.stat-value} [Python packages: entity extraction, classification, routing, scalable workflows]{.stat-label}
+[5]{.stat-value} [Python packages: routing pipeline, scoring engine, test sandbox, trace visualizer, corpus analysis]{.stat-label}
 :::
 ::: {.stat}
 [1]{.stat-value} [LangGraph pipeline joining document routing, prompt experiments, rule-based scoring, data and deployment]{.stat-label}
@@ -48,7 +55,7 @@ The capstone with American Family Insurance asks how to cut the cost of AI infer
 
 ## Approach
 
-The design is one LangGraph pipeline that joins legal-document routing, prompt experiments, deterministic scoring, dataset management and deployment in a single graph. Deterministic scoring means answers are marked by fixed rules against known labels, so the same answer always gets the same score. The idea behind the cost goal is to send each document to the cheapest step that can handle it, and to reserve an LLM call for documents where that matters.
+One LangGraph pipeline takes each document from intake to extraction. It sorts the document, sends it to the extraction step built for that type, and hands it to a person when confidence is low. Its answers are then scored without another model. Deterministic scoring means they are marked by fixed rules against known labels, so the same answer always gets the same score.
 
 {{< include ../partials/diagrams/_digital-mailroom.qmd >}}
 
@@ -56,8 +63,8 @@ I split the work into five packages so each part can be tested and swapped on it
 
 ## What I built
 
-- **Five Python packages** covering entity extraction, classification, routing and scalable workflows.
-- **One LangGraph pipeline** that joins legal-document routing, prompt experiments, deterministic scoring, dataset management and deployment.
+- **Five Python packages:** the LangGraph routing pipeline, a scoring engine for every metric, a local and GPU test sandbox, a pixel-art trace visualizer, and the corpus analysis.
+- **One graph for the whole job.** Routing, prompt experiments, scoring, dataset management and deployment share a single LangGraph pipeline.
 - **Prompt experiments and deterministic scoring**, so prompt choices are judged by fixed rules against known labels instead of by another model.
 - **Dataset management** for the public-source dataset described below.
 - **A reproducible Docker environment** so results can be rerun end to end.
@@ -134,7 +141,7 @@ non-transferable license to use the Software during the Term.
 
 ## What sorting costs
 
-The first step of the pipeline sorts each document into one of five classes, and a document the sorter is unsure about goes to a person. In the project's [sandbox](https://github.com/Exios66/local-mailroom-sandbox) I ran four sorters over the same 1,000 labelled documents. For each I recorded the bill, the accuracy, and how many documents it sent to a person at its confidence cutoffs. A misroute is a wrong class that passed without review. Two are LLM sorters running the pipeline's own sorting prompt: Haiku 5.5, and qwen3.7-flash, the model the staging pipeline uses. Two are decision models: jev-1.14 and Luna. A decision model answers a fixed set of questions with a choice or a probability and does not write free text.
+The first step of the pipeline sorts each document into one of five classes, and a document the sorter is unsure about goes to a person. In the project's [sandbox](https://github.com/Exios66/local-mailroom-sandbox) I ran four sorters over the same 1,000 labeled documents. For each I recorded the bill, the accuracy, and how many documents it sent to a person at its confidence cutoffs. A misroute is a wrong class that passed without review. Two are LLM sorters running the pipeline's own sorting prompt: Haiku 5.5, and qwen3.7-flash, the model the staging pipeline uses. Two are decision models: jev-1.14 and Luna. A decision model answers a fixed set of questions with a choice or a probability and does not write free text.
 
 ::: {.chart kind="bars" title="Billed cost to sort 1,000 documents (US dollars)" label="Sorter" value="Billed per 1,000 documents ($)" min="0" max="6" summary="Billed cost for the same 1,000 documents: Haiku 5.5 $5.02, Luna $1.25, qwen3.7-flash $0.83, jev-1.14 $0.52 at list price. Accuracy, review and misroutes are in the table below."}
 | Sorter | Billed per 1,000 documents ($) | Class accuracy | Sent to a person | Misroutes | Estimated review hours |
@@ -155,7 +162,7 @@ Numbers come from the comparison report at [`b878486`](https://github.com/Exios6
 
 The capstone ran from February to December 2026. Its results are published here as each one is finished. The sorter comparison above is the first, and other experiments are still in development and testing. The classifier work that feeds the pipeline is public too:
 
-- [Mailroom ML](mailroom-ml.qmd): the ModernBERT classifier, its calibration and its routing gate. The full numbers are in its [technical report](mailroom-ml/report.qmd).
+- [Mailroom ML](mailroom-ml.qmd): the ModernBERT classifier, its calibration and its routing gate. The case study has the current M9c results; its [technical report](mailroom-ml/report.qmd) has the earlier runs in full.
 - [Mailroom Reloaded](mailroom-reloaded.qmd): a related pipeline that uses that classifier as its first stage.
 - [RVL-CDIP classifier study](rvl-cdip-classifier.qmd): a prompt-and-model study on a 16-class public document benchmark, with cost projections.
 

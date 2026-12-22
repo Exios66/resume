@@ -54,6 +54,7 @@ WRONG_FIGURES = [
      "row 0: LightGBM, traditional factors"),
     (PAGE, "| LightGBM, traditional factors | 0.338 |", "| LightGBM, traditional factors | 0.383 |",
      "row -1: LightGBM, traditional factors"),
+    (PAGE, "| 0.338 | 0.29 | 0.38 |", "| 0.338 | 0.29 | 0.39 |", "row -1: LightGBM, traditional factors"),
     (PAGE, "×0.75, ×1.20 and ×1.25", "×0.70, ×1.15 and ×1.25", "filed factors"),
     (PAGE, "k = 36", "k = 44", "credibility"),
     (PAGE, "run at 1.54 times", "run at 1.45 times", "credit gap"),

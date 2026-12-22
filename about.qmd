@@ -1,26 +1,28 @@
 ---
 pagetitle: "About — Jack J. Burleson"
-description: "About Jack J. Burleson: skills, background and an M.S. in Psychology: Data Science in Human Behavior (UW–Madison), a psychology degree focused on data science."
+description: "Jack J. Burleson on his work in psychology, machine learning and data engineering, from EEG research at UW–Parkside to document processing at UW–Madison."
 ---
 
 ::: {.page}
 
 # About {.page-title}
 
-I hold a Master of Science in Psychology: Data Science in Human Behavior from UW–Madison (December 2026). It is a psychology degree with a heavy concentration in data science: roughly 95% of the coursework is data science and data engineering. It was my formal data science training, the preparation to work as a data scientist or data analyst.
+I studied psychology at both UW–Parkside and UW–Madison. At Parkside, I worked in the Cognitive Neuroscience Lab, where I ran EEG recordings and designed a study on how people respond to a chatbot that’s been told to mislead them. I wanted to know whether they’d catch it and what they’d remember afterward.
 
-It builds on my B.S. in Psychology (neuroscience concentration, sociology minor) from UW–Parkside, which gave me the research design, statistics and behavioral science that the data science now complements.
+Most of my graduate work at Madison was in data science and data engineering. I used survey responses from 241 people to see how well a language model could predict an individual’s answers. For my capstone with American Family Insurance, I built [Digital Mailroom](projects/digital-mailroom.qmd) and assembled the [Mailroom Dataset](projects/mailroom-corpus-eda.qmd) from 3,302 publicly sourced documents.
 
-I build AI systems from start to finish: multi-agent document pipelines, transformer fine-tuning and calibration, LLM evaluation, computer vision classification, and behavioral prediction models. Before graduate school I spent five years in high-volume logistics and operations, working on quality assurance, documentation, and process improvement. That background is why I care about error rates, reproducibility, and cost as much as accuracy.
+I spent five years working in distribution at Meijer, much of it while I was in school. Part of my job was tracking down the source of errors across 64 deliveries a day. I still like that part of the work. When a model misroutes a document, I want to know what it read, where it went wrong and how many other documents it sent to the same place.
 
 ## Interests
 
-- **Document AI:** reading, sorting, and extracting information from real-world paperwork. See the [document-intelligence projects](projects/index.qmd).
-- **Evaluation and calibration:** held-out testing, confidence that means something, and honest error analysis. See [Crypto Signal Research](projects/crypto-signal-research.qmd) and [Claims Desk MCP](projects/claims-desk-mcp.qmd).
-- **Pricing and risk:** how far a signal should move a price, and whether a regulator could review the result. See the [Telematics Risk Model](projects/telematics-risk.qmd).
-- **Mechanistic interpretability:** testing what model interventions actually change, with matched controls. See [Neuron Atlas](projects/neuron-atlas.qmd).
-- **Simulation and graphics:** physics-based, interactive software in the browser. See [Wave Laboratory](projects/wave-laboratory.qmd).
-- **Behavior and cognition:** what predicts how people act, and where models of people go wrong.
+I keep coming back to the question of when to trust a model.
+
+- How often do people [catch a chatbot giving them bad advice](projects/natd.qmd)?
+- Which [documents](projects/index.qmd#document-intelligence) can I route automatically, and which [claims decisions](projects/claims-desk-mcp.qmd) should require a supervisor?
+- How much should someone’s [driving history](projects/telematics-risk.qmd) change their insurance premium?
+- If a model can predict the next few seconds of [Bitcoin and Ether prices](projects/crypto-signal-research.qmd), does the advantage cover the cost of a trade?
+
+I also enjoy building things you can experiment with in a browser. In [Neuron Atlas](projects/neuron-atlas.qmd) you can change part of a language model and see how its predictions change. In [Wave Laboratory](projects/wave-laboratory.qmd) you can watch waves interact as you adjust the simulation.
 
 ## Technical skills
 
@@ -28,14 +30,22 @@ I build AI systems from start to finish: multi-agent document pipelines, transfo
 **Languages & Data**
 : Python (pandas, NumPy, scikit-learn, PyTorch, Hugging Face, PyArrow), R, MATLAB, SQL, Parquet, Hive, JavaScript/TypeScript, Git
 
+    [Used in [Loss Ledger](projects/loss-ledger.qmd) (SQL), [Mailroom Corpus EDA](projects/mailroom-corpus-eda.qmd) (pandas, PyArrow) and [Neuron Atlas](projects/neuron-atlas.qmd) (TypeScript, PyTorch)]{.used-in}
+
 **Machine Learning**
 : transformer fine-tuning, neural networks, regularization & penalized models (Lasso/Ridge), ensemble methods (random forests, bagging), resampling methods, model evaluation & calibration, cross-validation, SHAP/feature importance, error analysis, computer vision
 
+    [Used in [Mailroom ML](projects/mailroom-ml.qmd) (fine-tuning, calibration), [Psychometric Digital Twin](projects/psychometric-digital-twin.qmd) (Ridge, random forest, SHAP) and [Telematics Risk Model](projects/telematics-risk.qmd) (boosting)]{.used-in}
+
 **AI Engineering**
-: LangGraph (LangChain), multi-agent pipelines, LLM eval harnesses (incl. bias & robustness evals), Prompt Engineering, model serving (vLLM, Ollama, LM Studio, OpenRouter), ONNX + FastAPI deployment on Modal
+: LangGraph (LangChain), multi-agent pipelines, LLM evaluation (bias and robustness), prompt engineering, model serving (vLLM, Ollama, LM Studio, OpenRouter), ONNX + FastAPI deployment on Modal
+
+    [Used in [Digital Mailroom](projects/digital-mailroom.qmd) (LangGraph), [Claims Desk MCP](projects/claims-desk-mcp.qmd) (LLM evaluation) and [RVL-CDIP Classifier](projects/rvl-cdip-classifier.qmd) (prompt engineering, vision)]{.used-in}
 
 **Engineering & Cloud Services**
 : Docker, gRPC, Apache Spark, PySpark, HDFS, shell scripting (bash), pytest, Quarto, CHTC (high-throughput computing), AWS, Azure, GCP
+
+    [Used in [MapReduce Reloaded](projects/mapreduce-reloaded.qmd) (gRPC, Docker) and [Mailroom Reloaded](projects/mailroom-reloaded.qmd) (Docker, pytest)]{.used-in}
 :::
 
 ## Education
@@ -49,10 +59,9 @@ I build AI systems from start to finish: multi-agent document pipelines, transfo
 *M.S., Psychology: Data Science in Human Behavior*. **GPA: 3.85**
 :::
 
-- A psychology master's with a heavy data science concentration: roughly 95% of coursework is data science and data engineering. Formal data science training that builds on an undergraduate foundation in neuroscience research, experimental design, and statistical analysis.
-- Advanced training in machine learning (neural networks, regularized and ensemble models, transformer fine-tuning and LLM evaluation), statistical modeling, and large-scale data systems (Spark, gRPC services, HDFS, Parquet, SQL, Docker).
-- Industry capstone with American Family Insurance ([Digital Mailroom](projects/digital-mailroom.qmd)), and [graduate research](research.qmd) on LLM personas and distributed systems.
-- Excellence in Data Science Scholarship, awarded through the Graduate School in Fall 2026.
+Roughly 95% of my coursework was in data science and data engineering. I studied statistical modeling, trained and evaluated machine learning models, and built distributed systems with Spark, HDFS and gRPC.
+
+My [graduate research](research.qmd) included work on language models and survey responses. I completed [Digital Mailroom](projects/digital-mailroom.qmd) with American Family Insurance and received the Graduate School’s Excellence in Data Science Scholarship in fall 2026.
 :::
 
 ::: {.entry}
@@ -66,8 +75,9 @@ I build AI systems from start to finish: multi-agent document pipelines, transfo
 Concentration: Neuroscience. **GPA: 3.93**
 :::
 
-- Coursework spanning cognitive and computational neuroscience, psychological theory, clinical psychology, psychopharmacology, psychometrics, psychological statistics, and early data science preparation — plus philosophy, neuroethics, and pre-law.
-- Minor in Sociology; Provost's List (7x), Dean's List (8x), Distinguished Achievement Award (2025), and Psychological Research Certification (300 lab hours).
+I minored in sociology and studied cognitive and computational neuroscience, clinical psychology, psychopharmacology, psychometrics and statistics. I also took courses in philosophy, neuroethics and pre-law.
+
+I completed 300 lab hours for my Psychological Research Certification and received the Distinguished Achievement Award in 2025. I made the Provost’s List seven times and the Dean’s List eight times.
 :::
 
 ## Research training

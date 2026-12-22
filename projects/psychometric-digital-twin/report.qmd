@@ -40,7 +40,7 @@ The survey was collected through Prolific and Qualtrics for the course. Two Prol
 
 Group means differ by employment. Full-time (n = 148) is 13.32, part-time (n = 31) is 16.16 and other (n = 62) is 16.95. Mean group CA also falls with public-transit use, from 17.38 for riders who never use transit (n = 50) to 12.84 for those riding eight or more days a month (n = 55).
 
-![Mean PRCA scores by employment status in the analysed cohort.](figures/ca-by-employment.jpg){.fig fig-alt="Grouped bar chart of mean group and interpersonal PRCA scores for full-time, part-time and other employment. Full-time is lowest at 13.32 and 12.99. Part-time is 16.16 and 16.10. Other is highest at 16.95 and 16.56." width="100%"}
+![Mean PRCA scores by employment status in the analyzed cohort.](figures/ca-by-employment.jpg){.fig fig-alt="Grouped bar chart of mean group and interpersonal PRCA scores for full-time, part-time and other employment. Full-time is lowest at 13.32 and 12.99. Part-time is 16.16 and 16.10. Other is highest at 16.95 and 16.56." width="100%"}
 
 ### Persona tiers
 
@@ -53,7 +53,7 @@ Each tier adds to the one before it.
 | demos | Age, sex, country, student status |
 | employment | Employment status |
 | geo | Survey latitude and longitude |
-| transit | Public-transit, ride-share, licence and car-access answers |
+| transit | Public-transit, ride-share, license and car-access answers |
 | full | Two open-text answers (LLM prompts only) |
 
 Prompts are a second-person narrative ("You are a ...") with the request to report one's own scores as JSON. Version 1 used full-precision coordinates and a soft JSON request. Version 2 rounded coordinates to one decimal, skipped follow-up transit questions when the answer was "never", asked for the two subscales independently and used guided JSON. Version 3 added three single-cue tiers (ride-share only, public transit only, open text only). The classical models see the first four tiers only.

@@ -15,6 +15,7 @@ evidence. Long-form notes up to 19 December 2026 are in
 
 | Date | PR or run | What shipped |
 | --- | --- | --- |
+| 2026-12-22 | portfolio sweep | Site-wide polish on `main`, without the museum: question-first cards with checked figures (from #219), twelve featured projects (from #229), the finished non-museum parts of #206 (#177 copy, #208 preview tool, native Mailroom ML charts), full-width interval charts, a drawing and buttons at the top of every case study, Research drawings, skills linked to projects |
 | 2026-12-22 | #228 | Telematics Risk Model: version badge to 1.1.0 on the case study and both cards; links pinned to `1a2c129` |
 | 2026-12-22 | #227 | Telematics Risk Model: corrected headline (+0.40 Gini like for like, was +0.46), low-credit pricing gap, scoring and monitoring, from the 1.1.0 run; 78 number checks now in the gate |
 | 2026-12-22 | #224 | Loss Ledger M6b and M6c: the reserving models on Postgres 16 and four queries timed before and after a fix, pinned to insurance-sql `4b5a186`; 90 number checks |
