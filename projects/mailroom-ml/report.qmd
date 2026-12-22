@@ -162,7 +162,7 @@ Training cost on Modal was estimated at about $6.0 for three epochs and $7.79 fo
 
 ## Figures
 
-All six figures come from the earlier 3-epoch Arm B run. Its document-type accuracy matches the final run, but its calibration and fast-path numbers do not. The coverage chart is a saved image; on narrow screens, scroll it sideways to read its labels.
+All six figures come from the earlier 3-epoch Arm B run. Its document-type accuracy matches the final run, but its calibration and fast-path numbers do not.
 
 Which type each test-split document was routed to, from the earlier 3-epoch Arm B run. Rows are the true type and columns the predicted type; the bold cell is the correct one.
 

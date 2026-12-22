@@ -40,10 +40,10 @@ FIGURES = {
                          ("for $5.02", "against $5.02 for Haiku 5.5"),
                          ("sent 593 documents to review", "where Haiku sent 593")],
     "mailroom-ml": [("310 of 323", "(310 / 323)"),
-                    ("126 were confident enough to skip the LLM check, before the other routing checks",
+                    ("126 were confident enough to skip the language-model check, before the other routing checks",
                      "(126 of 323), before the other routing checks: an upper bound"),
                     ("0.94 confidence cutoff", "picks 0.94 as the confidence cutoff")],
-    "neuron-atlas": [("8,192 MLP neurons", "8,192 neurons tested"),
+    "neuron-atlas": [("8,192 neurons", "8,192 neurons tested"),
                      ("only 41 beat every random control", "Only 41 of 8,192 neurons beat every random control"),
                      ("32 expected by chance", "the 32 that chance alone would give"),
                      ("21 of those still beat 95% of fresh controls", "21 of those 41 still beat 95% of fresh random controls")],
@@ -104,10 +104,32 @@ VAGUE = [
 ]
 
 
-# The cards Home and Research feature, each checked against FIGURES above.
-FEATURED = {"index.html": {"digital-mailroom", "mailroom-ml", "neuron-atlas", "telematics-risk",
-                           "claims-desk-mcp", "loss-ledger"},
-            "research.html": {"digital-mailroom", "mapreduce-reloaded", "psychometric-digital-twin"}}
+# The figures each Home and Research card states, as (phrase on the card, phrase in its case study) pairs.
+# These cards are shorter than their Projects cards, so each page lists its own: changing one number fails.
+STATED = {
+    "index.html": {
+        "digital-mailroom": [("99.8% accurate", "99.8% against 98.3% class accuracy"),
+                             ("for $0.83, a sixth of Haiku 5.5’s bill", "The production model costs a sixth of Haiku’s bill"),
+                             ("Two errors still passed unreviewed", "It let 2 wrong classes through without review")],
+        "mailroom-ml": FIGURES["mailroom-ml"],
+        "neuron-atlas": FIGURES["neuron-atlas"],
+        "telematics-risk": FIGURES["telematics-risk"],
+        "claims-desk-mcp": [pair for pair in FIGURES["claims-desk-mcp"] if "97.1%" not in pair[0]],
+        "loss-ledger": [("332 real books of business", "332"),
+                        ("The nominal 95% intervals caught 76% of outcomes", "76% of actual outcomes fell inside the nominal 95% intervals")],
+    },
+    "research.html": {
+        "digital-mailroom": [("3,302 public and synthetic documents", "3,302"),
+                             ("for $0.83", "$0.83 billed to sort 1,000 documents"),
+                             ("for $5.02", "against $5.02 for Haiku 5.5")],
+        "psychometric-digital-twin": [("241 survey respondents", "241 survey respondents analyzed"),
+                                      ("average error of 4.93 points", "always predicting the cohort mean gives 4.93"),
+                                      ("Ridge regression reached 4.49", "Ridge reaches 4.49"),
+                                      ("missed by 5.02 points", "5.02 (DeepSeek, second prompt version)")],
+        "mapreduce-reloaded": [("counted the words in 1 GiB of text 3.7× faster than one worker",
+                                "3.7× faster with four workers than with one")],
+    },
+}
 
 
 # (card, figure, caveat): a card that states the figure must also match the caveat, on every page.
@@ -139,19 +161,21 @@ class CardClaimTests(unittest.TestCase):
                     self.assertIn(study_phrase, study(slug))
 
     def test_home_and_research_cards_state_figures_from_their_case_studies(self):
-        # Home and Research cards are shorter than their Projects cards. Checked page by page,
-        # every listed card on each page must state at least one of its checked figures, and the
-        # cards each page is meant to carry must be there, so a dropped card cannot pass unseen.
-        for name, expected in FEATURED.items():
+        for name, featured in STATED.items():
+            found = cards(name)
             with self.subTest(page=name, check="cards present"):
-                self.assertLessEqual(expected, set(cards(name)), f"{name} is missing a featured card")
-        for name in ("index.html", "research.html"):
-            for slug, text in cards(name).items():
-                if slug not in FIGURES:
-                    continue
-                with self.subTest(page=name, card=slug):
-                    stated = [card for card, _ in FIGURES[slug] if card in text]
-                    self.assertTrue(stated, f"{slug} on {name} states none of its checked figures")
+                self.assertEqual(set(featured), {slug for slug in found if slug in FIGURES})
+            for slug, pairs in featured.items():
+                for card_phrase, study_phrase in pairs:
+                    with self.subTest(page=name, card=slug, figure=card_phrase):
+                        self.assertIn(card_phrase, found.get(slug, ""))
+                        self.assertIn(study_phrase, study(slug))
+
+    def test_a_changed_home_figure_is_caught(self):
+        """The review's example: 0.99 in place of 0.56 left every other listed phrase intact."""
+        wrong = cards("index.html")["telematics-risk"].replace("0.28 to 0.56", "0.28 to 0.99")
+        self.assertIn("0.99", wrong)
+        self.assertTrue([pair for pair, _ in STATED["index.html"]["telematics-risk"] if pair not in wrong])
 
     def test_cards_avoid_vague_or_contradicted_wording(self):
         for name in PAGES:

@@ -12,17 +12,16 @@ when the state changes; move anything that shipped to one line in [History](hist
 
 ## Main
 
-`main` was at `a51f733e` (#225) when the portfolio sweep branched from it. This page is on the sweep's branch, so once that
-lands `main` carries the sweep too: see its line in [History](history.md). GitHub Pages deploys `main:/docs` to
-https://exios66.github.io/resume/. The Owlcot terminal and the Museum of Emergence are not on `main`.
+`main` carries the portfolio sweep (#230, approved by the owner on 22 December): see its line in [History](history.md). GitHub
+Pages deploys `main:/docs` to https://exios66.github.io/resume/. The Owlcot terminal and the Museum of Emergence are not on `main`.
 
 ## Numbers on main
 
 | Metric | Value | Bar |
 | --- | ---: | --- |
 | `polish_defects` | 0 | gate, must stay 0 |
-| `experience_gaps` | 0 | #205 applied the owner's titles; now a regression guard |
-| `excellence_gaps` | 3 | line averages of 42–44 characters on Loss Ledger, Mailroom ML and MapReduce, pulled down by short last lines and code chips (measured at `a51f733e`) |
+| `experience_gaps` | 0 | regression guard; since #230 it counts project cards, not projects, without a cover (three projects have no card by design) |
+| `excellence_gaps` | 0 | was 3 before #230 |
 | `pages_over_budget` | 0 | gate |
 
 See [Quality bars](quality-bars.md) for what each counts.
@@ -31,12 +30,11 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #230 (the sweep) | Site-wide polish, built on `main` alone | needs the owner's approval |
 | #206 | Owlcot terminal and Museum of Emergence | in active development (owner, 22 December): better graphics, a fuller aquarium and garden, and a Digital Mailroom room |
-| #229 | Twelve featured projects | included in the sweep; close once it lands |
-| #219 | Card claims checked against case studies | included in the sweep; close once it lands |
+| #229 | Twelve featured projects | superseded by #230; close |
+| #219 | Card claims checked against case studies | superseded by #230; close |
 
-After the sweep lands, merge `main` into #206. The shared pages and files overlap, so take the sweep's side for the site's prose,
+Merge `main` into #206 next. The shared pages and files overlap, so take `main`'s side for the site's prose,
 cards and charts, and #206's side for the terminal and museum. Nothing merges without the owner's word: [Workflow](workflow.md).
 
 `tests/python/test_card_claims.py` checks the figures in its `FIGURES` map, with their surrounding words, against the card and the

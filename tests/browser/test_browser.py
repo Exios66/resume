@@ -307,7 +307,7 @@ def test_research_drawings_fit_their_column_and_stay_legible(site, width):
                 if (el.scrollWidth > el.clientWidth + 1) faults.push('scrolls');
                 const texts = [...svg.querySelectorAll('text')], box = t => t.getBBox();
                 const size = parseFloat(getComputedStyle(svg).fontSize) * svg.getBoundingClientRect().width / view.width;
-                if (width >= 375 && size < 12) faults.push('text ' + size.toFixed(1) + 'px');
+                if (size < (width >= 375 ? 14 : width < 720 ? 12 : 13)) faults.push('text ' + size.toFixed(1) + 'px');
                 texts.forEach((text, i) => {
                     const a = box(text);
                     if (a.x < 0 || a.x + a.width > view.width || a.y + a.height > view.height) faults.push('clipped: ' + text.textContent);

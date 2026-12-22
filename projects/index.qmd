@@ -44,7 +44,7 @@ Each project links to a case study. For the experiments, data and code behind a 
 ### [Neuron Atlas](neuron-atlas.qmd)
 [Interpretability · live browser model]{.kicker}
 
-Push one neuron in a small language model and watch its story change, live in your browser. I also tested whether single neurons matter. Of the 8,192 MLP neurons in TinyStories-8M, only 41 beat every random control in their layer, near the 32 expected by chance; 21 of those still beat 95% of fresh controls on unseen prompts.
+Push one neuron in a small language model and watch its story change, live in your browser. I also tested whether single neurons matter. Of the 8,192 neurons in TinyStories-8M, only 41 beat every random control in their layer, near the 32 expected by chance; 21 of those still beat 95% of fresh controls on unseen prompts.
 
 [Version 1.0.0]{.tag .status} [TypeScript]{.tag} [Three.js]{.tag} [PyTorch]{.tag} [Interpretability]{.tag}
 :::
@@ -87,7 +87,7 @@ I built five Python packages to sort claims, contracts, merger agreements, corpo
 ### [Mailroom ML](mailroom-ml.qmd)
 [Document classification · confidence calibration]{.kicker}
 
-A mid-sized text model, ModernBERT, that names a document's type and says how sure it is. It got 310 of 323 held-out test documents right (96.0%). At a 0.94 confidence cutoff, 126 were confident enough to skip the LLM check, before the other routing checks. That is an upper bound, because I picked the cutoff on the same test set.
+A mid-sized text model, ModernBERT, that names a document's type and says how sure it is. It got 310 of 323 held-out test documents right (96.0%). At a 0.94 confidence cutoff, 126 were confident enough to skip the language-model check, before the other routing checks. That is an upper bound, because I picked the cutoff on the same test set.
 
 [Version 0.3.1]{.tag .status} [PyTorch]{.tag} [Calibration]{.tag} [ONNX]{.tag} [Modal]{.tag}
 :::

@@ -647,7 +647,7 @@ h1.page-title + p .kicker, h1.page-title + .kicker { margin-top: 0; }
 /* A small drawing beside its text: it fits a phone, so it never scrolls. */
 .diagram-compact svg { min-width: 0; max-width: 26rem; margin-inline: auto; font-size: 13px; }
 .page.gallery figure.diagram-compact { margin: 18px 0; padding: 18px 16px 14px; }
-@media (max-width: 720px) { .page.gallery figure.diagram-compact { padding: 16px 10px 14px; } .diagram-compact svg { font-size: 14px; } }
+@media (max-width: 720px) { .page.gallery figure.diagram-compact { padding: 16px 4px 14px; } .diagram-compact svg { font-size: 15.4px; } }
 @media (min-width: 1140px) {
   .with-figure { display: grid; grid-template-columns: minmax(0, 38rem) minmax(0, 1fr); column-gap: 64px; align-items: start; }
   .page.gallery .with-figure > figure { position: sticky; top: 96px; margin: 4px 0 0; }

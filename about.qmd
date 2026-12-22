@@ -7,7 +7,7 @@ description: "Jack J. Burleson on his work in psychology, machine learning and d
 
 # About {.page-title}
 
-I studied psychology at both UW–Parkside and UW–Madison. At Parkside, I worked in the Cognitive Neuroscience Lab, where I ran EEG recordings and designed a study on how people respond to a chatbot that’s been told to mislead them. I wanted to know whether they’d catch it and what they’d remember afterward.
+I studied psychology at both UW–Parkside and UW–Madison. At Parkside, I worked in the Cognitive Neuroscience Lab, where I recorded brain activity with EEG and designed a study on how people respond to a chatbot that’s been told to mislead them. I wanted to know whether they’d catch it and what they’d remember afterward.
 
 Most of my graduate work at Madison was in data science and data engineering. I used survey responses from 241 people to see how well a language model could predict an individual’s answers. For my capstone with American Family Insurance, I built [Digital Mailroom](projects/digital-mailroom.qmd) and assembled the [Mailroom Dataset](projects/mailroom-corpus-eda.qmd) from 3,302 publicly sourced documents.
 

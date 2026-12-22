@@ -89,7 +89,7 @@ My capstone is five Python packages, including a LangGraph pipeline that sorts a
 ### [Mailroom ML](projects/mailroom-ml.qmd)
 [Training, evaluation & calibration]{.kicker}
 
-A mid-sized text model, ModernBERT, that names a document's type and says how sure it is. It got 310 of 323 held-out test documents right (96.0%). At a 0.94 confidence cutoff, 126 were confident enough to skip the LLM check, before the other routing checks. That is an upper bound, because I picked the cutoff on the same test set.
+A mid-sized text model, ModernBERT, that names a document's type and says how sure it is. It got 310 of 323 held-out test documents right (96.0%). At a 0.94 confidence cutoff, 126 were confident enough to skip the language-model check, before the other routing checks. That is an upper bound, because I picked the cutoff on the same test set.
 
 [Version 0.3.1]{.tag .status}
 :::
@@ -98,7 +98,7 @@ A mid-sized text model, ModernBERT, that names a document's type and says how su
 ### [Neuron Atlas](projects/neuron-atlas.qmd)
 [Interpretability · live browser model]{.kicker}
 
-Push one neuron in a small language model and watch its story change, live in your browser. I also tested whether single neurons matter. Of the 8,192 MLP neurons in TinyStories-8M, only 41 beat every random control in their layer, near the 32 expected by chance; 21 of those still beat 95% of fresh controls on unseen prompts.
+Push one neuron in a small language model and watch its story change, live in your browser. I also tested whether single neurons matter. Of the 8,192 neurons in TinyStories-8M, only 41 beat every random control in their layer, near the 32 expected by chance; 21 of those still beat 95% of fresh controls on unseen prompts.
 
 [Version 1.0.0]{.tag .status}
 :::
@@ -137,7 +137,7 @@ How much does driving data improve car-insurance pricing? In a synthetic portfol
 
 I came to machine learning through psychology, and it shapes what I work on. A model, like a person, is most useful when it knows the limits of what it knows. So I build calibrated classifiers, evaluations that survive a second look, and pipelines that hand hard cases to a stronger model or a person instead of guessing. Five years in high-volume logistics before graduate school taught me that an error rate and a cost per item matter as much as accuracy.
 
-Away from documents, I turn physics into software you can play with, and I study how people think. My research has used EEG, tested whether people notice a chatbot told to deceive them, and asked whether an LLM can stand in for a survey respondent. So far it cannot beat simple baselines.
+Away from documents, I turn physics into software you can play with, and I study how people think. My research has recorded brain activity with EEG, tested whether people notice a chatbot told to deceive them, and asked whether a large language model can stand in for a survey respondent. So far it cannot beat simple baselines.
 :::
 
 ## Explore
