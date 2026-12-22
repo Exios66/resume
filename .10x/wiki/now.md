@@ -31,7 +31,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| The sweep | Site-wide polish, built on `main` alone | needs the owner's approval |
+| #230 (the sweep) | Site-wide polish, built on `main` alone | needs the owner's approval |
 | #206 | Owlcot terminal and Museum of Emergence | in active development (owner, 22 December): better graphics, a fuller aquarium and garden, and a Digital Mailroom room |
 | #229 | Twelve featured projects | included in the sweep; close once it lands |
 | #219 | Card claims checked against case studies | included in the sweep; close once it lands |
