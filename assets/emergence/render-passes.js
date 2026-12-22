@@ -3,6 +3,7 @@
 import { acts, begun } from "./exhibits.js";
 import { tank } from "./aquarium.js";
 import { sea } from "./water.js";
+import { spout, spoutBeat } from "./places.js";
 export const netUnit = 13;
 export function compile(gl, vertex, fragment) {
   const program = gl.createProgram();
@@ -103,12 +104,19 @@ vec3 moved(vec3 p, float w) {
     }
   }
   if (hall == 7) {
-    if (phase > 0.) {
+    if (w == 33.) {
+      // The bamboo spout fills, tips, empties and knocks back against its stone once a beat (places.js).
+      const float pivot = ${spout[0][0].toFixed(3)};
+      float beat = fract(clockTime/${spoutBeat.toFixed(1)}), tip = smoothstep(.915,.945,beat)*(1.-pow(smoothstep(.968,1.,beat),2.));
+      float a = .30-.12*beat-.70*tip-.05*exp(-beat*70.)*abs(sin(beat*260.)), c = cos(a), d = sin(a);
+      vec2 q = vec2(p.x-pivot, p.z-.46);
+      p.x = pivot+q.x*c-q.y*d; p.z = q.x*d+q.y*c+.46;
+    } else if (phase > 0.) {
       // Petals share one phase per triangle, so each drifts down whole and starts again above.
       float drop = fract(phase*7.31+clockTime*.035);
       p.z = max(.012, p.z-4.5*drop+.03*sin(clockTime*2.6+phase*90.+p.x*22.));
       p.xy += vec2(sin(clockTime*.7+phase*51.),cos(clockTime*.53+phase*37.))*.24*(1.-drop*.6);
-    } else if (p.z > .3 && (w==5. || w==8. || (w>=13. && w<=15.) || w==17. || w==18. || w==20. || w==21. || w==27. || w==30. || (w==19. && abs(p.x)>2.6))) {
+    } else if (p.z > .3 && (w==5. || w==8. || (w>=13. && w<=15.) || w==17. || w==18. || w==20. || w==21. || w==27. || (w>=30. && w<=32.) || (w==19. && abs(p.x)>2.6))) {
       // Every leaf and flower leans on one slow breeze, more the higher it is. Painted timber does not.
       p.xy += vec2(.016,.01)*min(p.z,5.)*sin(clockTime*.8+p.x*.5+p.y*.35);
     }

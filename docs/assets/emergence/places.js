@@ -1,7 +1,7 @@
 // Where the museum's sounds come from, in the metres of each room's own plan. The things that make
 // them are drawn at the same places: air stones by motes.js, the falls, spout and chimes by garden.js.
 import { columns, alcoves, tunnel, dome, tank } from "./aquarium.js?v=cd30e53eec";
-import { pond } from "./garden.js?v=4496f24f6f";
+import { pond, pads } from "./garden.js?v=ef462a4889";
 
 export { airStones } from "./aquarium.js?v=cd30e53eec";
 export const fountain = [[0,0]];
@@ -12,6 +12,7 @@ export const pools = [[-3.4,-1.5],[3.4,-1.5],[-3.4,4.5],[3.4,4.5]];
 export const falls = [[3.55,18.5]];
 export const chimes = [[-1.9,20.1]];
 export const spout = [[-4.35,10.35]];
+export const frogs = pads.slice(0,3).map(([x,y]) => [x,y]);
 export const shore = [[-2.3,pond.y-1.6],[2.5,pond.y+1.2]];
 // The spout tips once in this many seconds of the garden's own clock.
 export const spoutBeat = 17;

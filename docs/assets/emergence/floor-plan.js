@@ -1,6 +1,6 @@
 // The museum's plan: six rooms as wings round the rotunda, the aquarium under its pool and the
 // glasshouse garden to the east. Shares the first-person view's bay index and distance.
-import { spaces } from "./rooms.js?v=882d99c471";
+import { spaces } from "./rooms.js?v=0f0674409e";
 
 // The visitor on the plan: the night watch's owl, one square per pixel.
 const owl = [

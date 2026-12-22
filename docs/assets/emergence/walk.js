@@ -1,17 +1,19 @@
 import { portraitCard } from "./field-guide.js?v=08555bab4c";
-import { compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=5f862717fa";
-import { interior, gardenPath, gardenChart, spaces } from "./rooms.js?v=882d99c471";
-import { shoal, species, counts, casters, firsts, swimmers } from "./reef.js?v=08df2e85c4";
-import { pond, pondField, overWater, residents } from "./garden.js?v=4496f24f6f";
+import { compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=6a51f7ca20";
+import { interior, gardenPath, gardenChart, spaces } from "./rooms.js?v=0f0674409e";
+import { shoal, species, counts, casters, firsts, swimmers } from "./reef.js?v=beeb0bbfd7";
+import { pond, pondField, overWater, residents } from "./garden.js?v=ef462a4889";
 import { tank, tunnel, dome, decks, alcoves, columns, columnRadius, bathysphere, lamps, aquariumPath, clearSight } from "./aquarium.js?v=cd30e53eec";
 import { skins, skinSize } from "./skins.js?v=7769bb7424";
-import { glassPass } from "./glass.js?v=d54f25718d";
+import { glassPass } from "./glass.js?v=a2508909a1";
 import { creased, surfaces } from "./surfaces.js?v=eb3c497950";
 import { sea, caustics, net } from "./water.js?v=5e4132d44d";
-import { motesPass } from "./motes.js?v=1b35c64c7d";
-import { paving, spoutBeat } from "./places.js?v=47379727ff";
+import { motesPass } from "./motes.js?v=308bd941d2";
+import { paving, spoutBeat } from "./places.js?v=245b71aef1";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=1087187b2d";
-import { gardenLife, visitors, feeding, feedingLasts, pondLight } from "./pond.js?v=31d46d0e68";
+import { crowns } from "./flora.js?v=59ffdfcf72";
+import { croaks, caller } from "./fauna.js?v=004a8a9b6e";
+import { gardenLife, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=b6b553ca17";
 
 const vertex = `#version 300 es
 layout(location=0) in vec4 point;
@@ -73,6 +75,9 @@ ${swell}
 ${begun}
 ${glowing}
 ${pondLight}
+#if hall==7 && PLAIN
+${crowns}
+#endif
 #if hall==6
 uniform sampler2D grown;
 ${sea}
@@ -247,6 +252,9 @@ vec4 paintedSky(vec3 d) {
   }
   return vec4(rgb,.5*smoothstep(.84,.97,min(rgb.r,rgb.g)));
 }
+#if hall==7 && SKY
+${poolLight}
+#endif
 // Joints between paving slabs in running bond, one pixel wide at any distance, and each slab's shade.
 vec2 paving(vec2 p, vec2 size) {
   vec2 g=p/size;
@@ -326,29 +334,24 @@ void main() {
 #endif
 #if hall==7
   if(material==11) {
-    // Garden pools: still water that mirrors the painted night above the trees.
-    vec2 drift=vec2(noise(world.xy*3.1+clockTime*.25),noise(world.xy*3.1+8.-clockTime*.21))-.5;
-    vec3 wave=normalize(vec3(drift*.16,1.));
-    vec3 ray=normalize(world-vec3(eye.xy,1.8));
-    vec3 mirror=paintedSky(reflect(ray,wave)).rgb;
-    float facing=pow(1.-max(0.,-dot(ray,wave)),3.);
-    vec3 rgb=mix(vec3(.012,.16,.19),mirror,.22+.62*facing);
-    rgb+=vec3(.07,.32,.28)*caustic(world.xy*1.1,clockTime*.7)*.45*(.35+.65*lit(vec3(0,0,1)));
-    color=vec4(pixelate(rgb),0.);
+    // Garden pools: a pebbled bed seen through moving water, and the painted night on top of it.
+    color=vec4(pixelate(pool(world,vec3(eye.xy,1.8),lit(vec3(0,0,1)),clockTime)),0.);
     return;
   }
 #endif
 #if hall==7
   if (material==25) {
     // The koi pond's surface, laid over what swims below it: clear underfoot, a mirror far off.
-    vec2 drift=vec2(noise(world.xy*2.6+clockTime*.22),noise(world.xy*2.6+8.-clockTime*.19))-.5;
-    vec3 wave=normalize(vec3(drift*.13+ripples(world.xy,clockTime)*.16,1.));
     vec3 ray=normalize(world-vec3(eye.xy,1.8));
-    float facing=pow(1.-max(0.,-dot(ray,wave)),3.);
+    vec2 slope=stir(world.xy,length(world.xy-eye.xy),clockTime)+ripples(world.xy,clockTime)*.17;
+    vec3 wave=normalize(vec3(-slope,1.));
+    float facing=.02+.98*pow(1.-max(0.,-dot(ray,wave)),4.);
     vec3 mirror=paintedSky(reflect(ray,wave)).rgb;
-    float sun=pow(max(0.,dot(reflect(ray,wave),normalize(vec3(-.58,.37,1.)))),90.)*lit(vec3(0,0,1));
-    float foam=smoothstep(.52,.75,noise(world.xy*13.-clockTime*vec2(.8,1.1)))*exp(-3.2*length(world.xy-vec2(3.7,18.5)));
-    color=vec4(pixelate(mirror*1.05+vec3(1.,.86,.6)*sun*.8+foam),clamp(.09+.80*facing+sun*.5+foam*.8,0.,.94));
+    float moon=pow(max(0.,dot(reflect(ray,wave),normalize(vec3(-.58,.37,1.)))),140.)*lit(vec3(0,0,1));
+    // The falls whiten the water where they land, in cells that open and drift away.
+    float d=length(world.xy-vec2(3.62,18.42)), cells=lightNet(world.xy*.52-vec2(.06,-.09)*clockTime,clockTime*3.,.6);
+    float foam=smoothstep(.10,.62,cells+.9*exp(-d*2.6)-.25)*exp(-1.55*max(0.,d-.25));
+    color=vec4(pixelate(mirror*1.05+vec3(1.,.88,.66)*moon+foam*vec3(.72,.86,.86)),clamp(.05+.90*facing+moon*.6+foam*.75,0.,.95));
     return;
   }
 #endif
@@ -356,12 +359,12 @@ void main() {
 #if part==2
   color=vec4(0.);
 #else
-  const vec3 palette[31] = vec3[31](vec3(.95,.58,.21),vec3(.88,.78,.68),
+  const vec3 palette[34] = vec3[34](vec3(.95,.58,.21),vec3(.88,.78,.68),
     vec3(.12,.16,.255),vec3(.07,.38,.37),vec3(.56,1.,1.),vec3(1.,.86,.50),
     vec3(0),vec3(0),vec3(1.,.35,.65),vec3(0),vec3(.42,.57,.72),
     vec3(.04,.40,.53),vec3(.47,.25,.145),vec3(1.,.55,.66),vec3(.21,.58,.29),vec3(.42,.73,.43),
     vec3(0),vec3(.60,.42,.90),vec3(.97,.92,.82),vec3(.78,.16,.10),vec3(.20,.36,.92),vec3(.09,.36,.20),
-    vec3(.52,.47,.40),vec3(.16,.32,.13),vec3(.62,.85,.90),vec3(0),vec3(1.,.74,.38),vec3(1.,.50,.10),vec3(.96,.95,.92),vec3(.40,.41,.42),vec3(.72,.16,.08));
+    vec3(.52,.47,.40),vec3(.16,.32,.13),vec3(.62,.85,.90),vec3(0),vec3(1.,.74,.38),vec3(1.,.50,.10),vec3(.96,.95,.92),vec3(.40,.41,.42),vec3(.72,.16,.08),vec3(1.,.70,.79),vec3(.72,.16,.08),vec3(.56,.62,.27));
   // Lay the stone along the face it is cut into, so fluting and steps keep its scale.
   vec3 side=abs(n);
   // Round things are lit as round, facing whichever way their triangle does.
@@ -411,30 +414,41 @@ void main() {
   }
 #endif
   if(material>=13) base*=.74+.40*grain.g;
-#if hall==7
-  // A crown of blossom or maple is built of blocks. Cover its faces with jittered clusters, each a tone of its
-  // own and tilted its own way, which hides the blocks, until they are too far off to tell apart.
-  if ((material==13 || material==30) && phase<=0. && max(side.x,max(side.y,side.z))>.995) {
-    vec2 wide=fwidth(p)*8.5;
-    float clear=1.-smoothstep(.3,.9,max(wide.x,wide.y));
+#if hall==7 && PLAIN
+  if (material==31 || material==32) {
+    // Two layers of flowers, or of maple leaves, over the shade between them, until they are too far off
+    // to tell apart.
+    // Laid along whichever of seven directions a face is nearest to, so none is drawn long.
+    bool maple=material==32;
+    vec3 a, b;
+    faceAxes(side,a,b);
+    if (dot(side,vec3(.57735))>max(side.x,max(side.y,side.z))) {
+      vec3 d=sign(flatFace)*.57735;
+      a=normalize(vec3(d.y,-d.x,0.)); b=cross(d,a);
+      p=vec2(dot(world,a),dot(world,b))+d.xy*3.;
+    }
+    vec2 wide=fwidth(p)*6.4;
+    float clear=1.-smoothstep(.32,1.,max(wide.x,wide.y)), drift=smoothstep(.25,.8,noise3(world*1.6));
+    base=maple ? mix(vec3(.46,.045,.035),vec3(.90,.36,.07),drift) : mix(vec3(.90,.47,.60),vec3(1.,.76,.82),drift);
+    base*=.72+.42*grain.g;
     if (clear>0.) {
-      // Only the four nearest cells can hold the nearest cluster: none strays more than a quarter cell.
-      vec2 g=p*8.5+1.9*vec2(noise(p*3.7),noise(p*3.7+9.)), cell=floor(g-.5), own=vec2(0.), off=vec2(0.);
-      float near=9., next=9.;
-      for (int i=0;i<4;i++) {
-        vec2 k=cell+vec2(i&1,i>>1);
-        float h=hash(k);
-        vec2 q=g-k-.5-(vec2(h,fract(h*57.31))-.5)*.5;
-        float d=dot(q,q);
-        if (d<near) { next=near; near=d; own=k; off=q; } else next=min(next,d);
+      vec4 f=flowerAt(p,6.4,0.,maple);
+      float under=0.;
+      if (f.z<0.) { f=flowerAt(p,7.9,3.,maple); under=1.; }
+      vec3 c=(maple ? vec3(.19,.025,.03) : vec3(.50,.15,.29))*(.6+.6*grain.g);
+      if (f.z>=0.) {
+        if (maple) {
+          c=mix(mix(vec3(.50,.04,.035),vec3(.98,.46,.08),drift),vec3(1.,.70,.20),smoothstep(.72,1.,f.w))*(.72+.75*f.z);
+          c*=.86+.14*smoothstep(.02,.05,abs(sin((atan(f.y,f.x)+f.w)*2.5))*f.z);
+        } else {
+          c=mix(vec3(.97,.55,.68),vec3(1.,.90,.92),smoothstep(.10,.50,f.z)*.75+.5*(f.w-.45));
+          c=mix(c,vec3(.80,.13,.34),smoothstep(.20,.05,f.z));
+          c=mix(c,vec3(1.,.84,.42),step(.72,fract(atan(f.y,f.x)*1.432+f.w))*smoothstep(.05,.0,abs(f.z-.17)));
+        }
+        c*=(1.-.40*under)*(.86+.28*f.w);
+        n=normalize(n+((a*f.x+b*f.y)*(maple ? .5 : 1.1)+(vec3(fract(f.w*7.13),fract(f.w*31.7),fract(f.w*91.3))-.5)*.75)*clear);
       }
-      near=sqrt(near);
-      float tone=hash(own+9.), gap=smoothstep(-.05,.35,sqrt(next)-near);
-      base*=mix(1.,(1.12-.42*near)*(.86+.14*gap)*(.80+.42*tone),clear);
-      if (material==13) base=mix(base,vec3(1.,.86,.90),clear*gap*(.6*step(.72,tone)+.35*(1.-smoothstep(.05,.3,near))));
-      vec3 tilt=vec3(fract(tone*7.13),fract(tone*31.7),fract(tone*91.3))-vec3(.5,.5,.35);
-      vec3 lean=side.z>max(side.x,side.y) ? vec3(off,0.) : side.x>side.y ? vec3(0.,off) : vec3(off.x,0.,off.y);
-      n=normalize(n+(tilt*1.5+lean*.7)*clear);
+      base=mix(base,c,clear);
     }
   }
 #endif
@@ -734,13 +748,20 @@ void main() {
 #else
     // Stems and piers fade into the green below the waterline.
     if (world.z<-.1 && pondField(world.xy)<1.) rgb=mix(rgb*vec3(.55,.82,.78),vec3(.012,.115,.125),1.-exp((world.z+.1)*2.2));
-    if(material==13) {
-      // Petals transmit rose light even on the shaded underside of a branch.
-      float bloom=noise3(world*2.3);
-      rgb=mix(rgb,mix(vec3(.93,.36,.55),vec3(1.,.72,.80),bloom),.42)*(.80+.34*sky)+vec3(.10,.045,.05)*grain.r;
+    if (material==13 || material==18 || material==30 || material==31 || material==32) {
+      // Petals and thin leaves pass light on: a crown glows from within, most where the moon is behind it.
+      float behind=pow(max(0.,-dot(view,light)),2.);
+      vec3 lit1=base*(material==32 ? vec3(1.15,.95,.8) : vec3(1.04,.86,.90));
+      rgb=mix(rgb,lit1*(.86+.30*sky+.9*behind),.46);
     }
 #endif
     rgb*=vec3(1.05,1.,.93);
+    // Night mist lies on the pond and thins with height; a sight line gathers it as it passes through.
+    vec3 line=world-vec3(eye.xy,1.8);
+    float drop=min(-.05,world.z-1.8), low=(exp(-2.6*max(0.,world.z+.1))-exp(-4.9))/(-2.6*drop);
+    vec2 over=eye.xy+line.xy*.72;
+    float bank=smoothstep(1.5,.55,pondField(over))*(.45+.9*noise(over*.55+vec2(clockTime*.045,-clockTime*.03)));
+    rgb=mix(rgb,vec3(.30,.47,.50),(1.-exp(-.30*bank*low*length(line)))*step(world.z,1.7)*(1.-.7*glow));
   }
 #endif
 #if hall<0
@@ -1561,10 +1582,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       if (seen) found.push({ ...seen, key:"r"+k, text, at:() => [x,y,z] });
     });
     let i = 0;
-    visitors.forEach(([name,latin,n,note,reach],k) => {
+    visitors.forEach(([name,latin,n,note,reach,above=0],k) => {
       for (const end=i+n;i<end;i++) {
-        const o = i*8, seen = sight(poses.subarray(o,o+3),reach,rect);
-        if (seen) found.push({ ...seen, key:"v"+k, moving:i, text:[name,latin,note], at:() => draw.poses().subarray(o,o+3) });
+        const o = i*8, at = () => { const p = draw.poses(); return [p[o],p[o+1],p[o+2]+above]; }, seen = sight(at(),reach,rect);
+        if (seen) found.push({ ...seen, key:"v"+k, moving:i, text:[name,latin,note], at });
       }
     });
     return found.sort((a,b) => a.z-b.z);
@@ -1697,7 +1718,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   for (const type of ["pointerdown","pointermove","pointerup","lostpointercapture","keydown","keyup","focusin","wheel"]) dialog.addEventListener(type, wake, {passive:true, ...own});
   // Tell the page where the visitor stands, so what they hear can follow; at most eight times a second.
-  let heard = 0, knocked;
+  let heard = 0, knocked, called;
   function tell() {
     const now = performance.now();
     if (now-heard < 120) return;
@@ -1711,9 +1732,12 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       mass = Math.min(1,Math.max(0,mass))**2;
     }
     dialog.dispatchEvent(new CustomEvent("stand",{ detail:[x,y,angle,room,mass,room===7 ? paving(x,y) : "stone"] }));
-    const beat = room===7 ? Math.floor(time/spoutBeat) : undefined;
-    if (beat !== undefined && knocked !== undefined && beat === knocked+1) dialog.dispatchEvent(new CustomEvent("cue",{ detail:"spout" }));
-    knocked = beat;
+    // What knocks or calls in the garden does so by the garden's clock. Nothing is made up for after a pause.
+    const cue = (count, before, name) => { if (count-before>0 && count-before<3) dialog.dispatchEvent(new CustomEvent("cue",{ detail:name })); return count; };
+    if (room===7) {
+      knocked = cue(Math.floor(time/spoutBeat),knocked,"spout");
+      called = cue(croaks(time),called,"frog"+caller(croaks(time)));
+    } else knocked = called = undefined;
   }
   function paint(dt=0) {
     if (!active) return;

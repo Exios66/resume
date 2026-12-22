@@ -55,7 +55,8 @@ export function interior(id, portrait, kelp = []) {
     const unit=v => { const d=Math.hypot(...v); return v.map(c=>c/d); };
     const cross=(a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
     const last=points.length-1;
-    let side=[1,0,0], before;
+    // Any direction will do to start from but the limb's own.
+    let side=Math.abs(unit(points[1].map((c,k)=>c-points[0][k]))[0])>.95 ? [0,1,0] : [1,0,0], before;
     points.forEach((p,i) => {
       const along=unit(points[Math.min(last,i+1)].map((c,k)=>c-points[Math.max(0,i-1)][k]));
       const up=unit(cross(along,side));
@@ -127,45 +128,9 @@ export function interior(id, portrait, kelp = []) {
       }
     }
   }
-  function foliage(x,y,z,rx,ry,rz,m) {
-    if(rx<.1) return box(x,y,z,.082,.082,.082,m);
-    const size=.21;
-    const dims=[rx,ry,rz].map(r=>2*Math.ceil(r/size)+1);
-    voxels([x,y,z],size,dims,(i,j,k)=>{
-      const edge=(i*size/rx)**2+(j*size/ry)**2+(k*size/rz)**2;
-      if(edge>1+.23*sin(i*13+j*17+k*5)) return;
-      if(m===14 && (i+j+k)%3===0) return 15;
-      if(m===13 && k>=1 && (i-j)%5===0) return 8;
-      return m;
-    });
-  }
-  // A tree's crown as one volume: overlapping clumps share their inside, so none of it is meshed.
-  function canopy(clumps,rx,ry,rz,m,fringe=80) {
-    const size=.21, low=[0,1,2].map(c=>Math.min(...clumps.map(q=>q[c]))), high=[0,1,2].map(c=>Math.max(...clumps.map(q=>q[c])));
-    const centre=low.map((v,c)=>(v+high[c])/2);
-    const dims=[rx,ry,rz].map((r,c)=>2*Math.ceil(((high[c]-low[c])/2+r*1.1)/size)+1);
-    voxels(centre,size,dims,(i,j,k)=>{
-      const x=centre[0]+i*size, y=centre[1]+j*size, z=centre[2]+k*size, ragged=1+.23*sin(i*13+j*17+k*5);
-      for (const [u,v,w] of clumps) if (((x-u)/rx)**2+((y-v)/ry)**2+((z-w)/rz)**2<ragged)
-        return m;
-    });
-    // Loose clusters stand off the blocks and break up their outline.
-    let seed=7+Math.round(Math.abs(centre[0]*131+centre[1]*17))%997;
-    const any=()=>(seed=seed*16807%2147483647)/2147483647;
-    for (const [u,v,w] of clumps) for (let j=0;j<fringe;j++) {
-      const up=2*any()-1, a=any()*tau, flat=Math.sqrt(1-up*up), far=1.03+.16*any();
-      const c=[u+rx*far*flat*cos(a),v+ry*far*flat*sin(a),w+rz*far*up];
-      if (clumps.some(([x,y,z])=>((c[0]-x)/rx)**2+((c[1]-y)/ry)**2+((c[2]-z)/rz)**2<.94)) continue;
-      const r=.055+.055*any(), b=any()*tau, tip=any()*2-1;
-      const e=[r*cos(b),r*sin(b),r*.5*tip], f=[-r*sin(b)*tip,r*cos(b)*tip,r*(1-.4*Math.abs(tip))];
-      const at=(p,q)=>c.map((v,k)=>v+p*e[k]+q*f[k]);
-      tri(at(-1,-.35),at(.1,-.9),at(.95,.2),m);
-      tri(at(-1,-.35),at(.95,.2),at(-.2,1),m);
-    }
-  }
   // A boulder: a sphere pushed in and out by a few waves, wider than it is tall, its foot buried.
   function rock(x,y,z,rx,ry,rz,m) {
-    const rows=8, around=15, turn=x*5.1+y*3.7;
+    const large=Math.max(rx,ry)>.34, rows=large ? 8 : 6, around=large ? 15 : 10, turn=x*5.1+y*3.7;
     const at=(i,j)=>{
       const a=PI*i/rows, b=tau*(j%around)/around, u=sin(a)*cos(b), v=sin(a)*sin(b), w=cos(a);
       const r=1+.16*sin(3.1*u+2.3*v+turn)+.13*sin(4.7*w-3.9*u+turn*1.7)+.07*sin(9*v+7*w+turn);
@@ -371,7 +336,7 @@ export function interior(id, portrait, kelp = []) {
   } else if (id===6) {
     aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random },kelp);
   } else {
-    garden({ box, rod, limb, curve, quad, tri, bud, bead, rock, canopy, random });
+    garden({ box, rod, limb, curve, quad, tri, bud, bead, rock, random });
   }
   // The sky encloses everything a visitor can see; the garden is longer than the other wings, and the
   // aquarium's halls have walls and ceilings of their own.

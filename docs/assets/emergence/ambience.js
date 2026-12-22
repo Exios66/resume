@@ -10,7 +10,7 @@
 // Over each bed lie sources with a place of their own: the falls, a stream of
 // bubbles, the wind chime. stand() tells them where the visitor is and which way
 // they face, so each grows as they walk up to it and moves across as they turn.
-import { airStones, falls, skeleton, jellies, outlets, pools, chimes, shore, spout, fountain, immersed } from "./places.js?v=47379727ff";
+import { airStones, falls, skeleton, jellies, outlets, pools, chimes, frogs, shore, spout, fountain, immersed } from "./places.js?v=245b71aef1";
 const { random, sin, cos, PI, hypot, min, max } = Math;
 
 // A stereo buffer whose end runs smoothly into its start, so it can loop.
@@ -305,6 +305,24 @@ export function createAmbience(ctx) {
           if (random() < .5) note(to, at+.09, 380, 820, .06, .018, .004);
           puff(to, at+.02, .16, .010, .7);
         } },
+        // Three frogs take turns (fauna.js keeps their time): a creak of nine quick pulses, each frog at its own pitch.
+        ...frogs.map((place, k) => ({ at:[place], reach:2.6, level:.5, cue:"frog"+k, build() {}, event(to, at) {
+          const g = gain(0), pitch = [1720, 1960, 1540][k];
+          for (let j = 0; j < 9; j++) {
+            g.gain.setValueAtTime(.0001, at+j*.021);
+            g.gain.linearRampToValueAtTime(.085*Math.sin((j+1.5)*.29), at+j*.021+.005);
+            g.gain.linearRampToValueAtTime(.0001, at+j*.021+.017);
+          }
+          for (const [ratio, share] of [[1,1],[2.02,.55]]) {
+            const o = ctx.createOscillator(), part = gain(share);
+            o.frequency.setValueAtTime(pitch*ratio*.93, at);
+            o.frequency.linearRampToValueAtTime(pitch*ratio, at+.08);
+            o.connect(part).connect(g);
+            o.start(at);
+            o.stop(at+.21);
+          }
+          g.connect(to);
+        } })),
         // The bamboo spout fills, tips and knocks on its stone.
         { at:spout, reach:3.4, level:.9, cue:"spout", build() {}, event(to, at) {
           for (const [f, length, level] of [[196,.16,.07],[612,.07,.05],[1190,.035,.022]]) note(to, at, f*1.06, f, length, level, .001);

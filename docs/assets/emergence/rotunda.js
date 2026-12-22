@@ -1,7 +1,7 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces } from "./rooms.js?v=882d99c471";
-import { floorPlan } from "./floor-plan.js?v=e95646b880";
+import { spaces } from "./rooms.js?v=0f0674409e";
+import { floorPlan } from "./floor-plan.js?v=6e919c4d87";
 const turn = Math.PI / 3;
 const radius = 5.4;
 
@@ -423,7 +423,7 @@ export function createGallery(dialog, studies, portrait, observe) {
     const selected = index;
     walkButton.textContent = "Loading…";
     try {
-      const { createWalk } = await import("./walk.js?v=4dc2b23a35");
+      const { createWalk } = await import("./walk.js?v=7f0db86254");
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       if (request.signal.aborted || !dialog.open) return;
@@ -709,7 +709,7 @@ export function createGallery(dialog, studies, portrait, observe) {
     context ??= new Context();
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=89d4059d42").then(({createAmbience}) => {
+    ambienceReady ??= import("./ambience.js?v=d36029e51b").then(({createAmbience}) => {
       ambience = createAmbience(context);
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());

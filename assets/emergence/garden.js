@@ -1,6 +1,7 @@
 // The glass garden: its plan, its planting and the koi pond at the north end. The plan below is the
 // single source for where a visitor can stand (walk.js), what the chart draws and where the koi swim.
-const { cos, sin, PI, abs, min, max, hypot } = Math;
+import { flora } from "./flora.js";
+const { cos, sin, PI, abs, min, max, hypot, sqrt } = Math;
 const tau = PI*2;
 
 export const gardenCrossings = [-4.5,1.5,7.5];
@@ -61,197 +62,16 @@ export const residents = [
   [-4.3,18.9,3.4,1.3,"Japanese maple","Acer palmatum","Autumn takes away the green and leaves the red that shades the leaf."],
   [6,15,2.7,2,"Wisteria tunnel","Wisteria floribunda","The vines climb clockwise; those of its Chinese cousin climb the other way."],
   [-3.75,16.9,.9,.7,"Red-crowned crane","Grus japonensis","Pairs dance together for years. The Tancho koi wears its red cap."],
-  [3.55,18.5,.8,1,"Rock cascade","","It stirs air into the water, which the koi need."]
+  [3.55,18.5,.8,1,"Rock cascade","","It stirs air into the water, which the koi need."],
+  [-5.55,23.3,.7,1,"Dahlias","Dahlia pinnata","Each new petal turns 137.5° from the last, so no petal ever hides another."],
+  [-4.35,10.35,.5,.7,"Bamboo spout","Shishi-odoshi","Water fills the cane until it tips. Its knock was first meant to startle deer."],
+  [-1.9,20.1,2.3,.5,"Glass wind bells","Fūrin","The paper strip catches air too light to feel. People hang them to hear a breeze on a hot day."],
+  [8.4,3.9,2.2,1.4,"Bamboo grove","Phyllostachys","A culm comes up as wide as it will ever be, and reaches its full height in one season."]
 ];
 
-export function garden({ box, rod, limb, curve, quad, tri, bud, bead, rock, canopy, random }) {
-  const sides = [-1,1];
-  // --- materials: 12 wood, 13 rose, 14 leaf, 15 pale leaf, 17 violet, 18 cream, 19 vermilion, 20 blue,
-  // 21 deep leaf, 22 gravel, 23 moss, 24 falling water, 26 lantern glass, 27 orange, 28 feather, 29 granite,
-  // 30 maple (walk.js, palette).
-
-  // A leaf blade: a folded strip from its base along a heading, rising then drooping. cut narrows
-  // every other step, which splits the edge as wind splits a banana leaf.
-  function blade([x,y,z], a, length, width, rise, droop, m, cut = 0, steps = 6) {
-    const c = cos(a), s = sin(a);
-    const at = (t,w) => [x+c*length*t-s*w, y+s*length*t+c*w, z+length*(rise*t-droop*t*t)-abs(w)*.32];
-    const half = i => i<=0 || i>=steps ? 0 : width*sin(PI*(i/steps)**.8)*(cut && i%2 ? 1-cut : 1);
-    for (let i=0;i<steps;i++) for (const e of sides) {
-      const p = i/steps, q = (i+1)/steps;
-      tri(at(p,0),at(q,0),at(q,e*half(i+1)),m);
-      if (i) tri(at(p,0),at(q,e*half(i+1)),at(p,e*half(i)),m);
-    }
-  }
-  // Petals in cupped rings around a gold heart.
-  function lotus(x,y,z,r,m,rings=[[8,1,.35],[7,.74,.75],[5,.44,1]]) {
-    rings.forEach(([n,reach,lift],k) => {
-      for (let j=0;j<n;j++) {
-        const a = tau*(j+k*.5)/n, w = tau/n*.62;
-        const at = (t,u,h) => [x+r*t*cos(a+u),y+r*t*sin(a+u),z+r*h];
-        const tip = at(reach,0,lift*1.05), left = at(reach*.68,-w,lift*.5), right = at(reach*.68,w,lift*.5), base = at(.1,0,.02), fold = at(reach*.62,0,lift*.36);
-        for (const [p,q] of [[left,tip],[tip,right],[right,base],[base,left]]) tri(fold,p,q,k===2 && m===13 ? 18 : m);
-      }
-    });
-    bud(x,y,z+r*.24,r*.17,5,.8);
-  }
-  function flower(x,y,z,r,m,heart=true) {
-    for(let j=0;j<5;j++) {
-      const a=tau*j/5;
-      const tip=t=>[x+r*cos(t),y+r*sin(t),z+r*(.4+.4*sin(t))];
-      tri([x,y,z],tip(a),tip(a+.95),m);
-    }
-    if (heart) for(let j=0;j<4;j++) { const p=t=>[x+r*.2*cos(t*PI/2),y+r*.2*sin(t*PI/2),z+r*.12]; tri(p(j),p(j+1),[x,y,z+r*.36],5); }
-  }
-  // A floating pad with its notch; a giant one turns up a red rim.
-  function pad(x,y,r,m,rim=0) {
-    const n = r>.3 ? 22 : 11, turn = random()*tau, z = -.088+random()*.008;
-    const at = (j,k,h=0) => { const a = turn+(rim ? j/n : .035+.93*j/n)*tau; return [x+r*k*cos(a),y+r*k*sin(a),z+h]; };
-    for (let j=0;j<n;j++) {
-      tri([x,y,z+.004],at(j,1),at(j+1,1),rim ? (j%2 ? 15 : 14) : m);
-      if (rim) { quad(at(j,1),at(j+1,1),at(j+1,1.05,rim),at(j,1.05,rim),15); quad(at(j,1.06),at(j+1,1.06),at(j+1,1.065,rim),at(j,1.065,rim),13); }
-    }
-  }
-  function cherry(x,y,h,lean,m=13,sprays=8) {
-    const clumps=[];
-    const fork=[x+lean,y+.14,h*.58];
-    limb([[x,y,-.05],[x+lean*.12,y+.01,h*.09],[x+lean*.42,y+.09,h*.3],fork,[fork[0]-lean*.2,fork[1],fork[2]+.24]],[.36,.23,.18,.17,.09],12,8);
-    for(let j=0;j<9;j++) {
-      const a=j*2.4, reach=.8+random()*1.12;
-      const q=[fork[0]+reach*cos(a),y+reach*sin(a),h+.56*cos(j*1.7)];
-      const elbow=[x+lean+.7*cos(a),y+.6*sin(a),q[2]-.47];
-      limb([[fork[0],fork[1],fork[2]-.12],[fork[0]+(elbow[0]-fork[0])*.5,fork[1]+(elbow[1]-fork[1])*.5,fork[2]+(elbow[2]-fork[2])*.36],elbow,q],[.115,.088,.066,.03],12);
-      clumps.push(q);
-      // Drooping sprays with pale tips and deeper rose petals in shade.
-      for(let k=0;k<sprays;k++) {
-        const b=a+2.4*k, dx=.8*cos(b), dy=.72*sin(b);
-        const tip=[q[0]+dx,q[1]+dy,q[2]-.2-random()*.77];
-        rod(q,tip,.014,12);
-        flower(...tip,.12,m!==13 ? m : k%3 ? 13 : 18,false);
-        if (m===13) flower(tip[0]-.13,tip[1],tip[2]+.16,.1,8,false);
-      }
-    }
-    canopy(clumps,.99,.85,.52,m);
-  }
-  function frond(x,y,z,a,length,drop,w,m,n=10) {
-    const leaf=(t,s)=>[x+cos(a)*length*t-sin(a)*s,y+sin(a)*length*t+cos(a)*s,z+1.1*sin(t*2.9)*length*.6-t*drop-abs(s)];
-    for(let k=0;k<n;k++) {
-      const t=k/n;
-      for(const s of sides) tri(leaf(t,0),leaf(t+1.2/n,0),leaf(t+2/n,s*w*sin(PI*(t+.06))),m);
-    }
-  }
-  function palm(x,y,h) {
-    limb([0,.12,.35,.6,.85,1].map(t=>[x+.3*t*t,y,h*t]),[.19,.135,.115,.105,.10,.13],12,8);
-    for(let j=0;j<13;j++) frond(x+.3,y,h,j*2.4,1.1+random()*1.25,(j%4)*.33,.43,j%3?14:15);
-  }
-  function treeFern(x,y,h) {
-    limb([[x,y,-.05],[x+.05,y,h*.4],[x-.03,y+.06,h]],[.17,.12,.14],12,7);
-    for (let j=0;j<16;j++) frond(x-.03,y+.06,h-.05,j*2.4,1.25+random()*.55,.35+(j%3)*.32,.3,j%4 ? 21 : 15,14);
-    // Young fronds uncurl from the crown.
-    for (let j=0;j<3;j++) curve(12,t=>{ const a=t*5.2, r=.17*(1-t*.72), b=j*2.1; const u=.14+r*sin(a), v=.42+r*(1-cos(a))+t*.05; return [x+cos(b)*u,y+sin(b)*u,h+v*(t<.02?.1:1)]; },.016,15);
-  }
-  function traveller(x,y,h,face) {
-    limb([[x,y,-.05],[x,y,h*.5],[x,y,h]],[.2,.15,.13],12,8);
-    for (let j=-6;j<=6;j++) {
-      const a = j*.215, u = sin(a), v = cos(a), c = cos(face), s = sin(face);
-      const at = t => [x+c*u*t,y+s*u*t,h+v*t-.1*t*t];
-      limb([at(0),at(.55),at(1.1)],[.045,.03,.024],15,4);
-      // Paddle blades stand in the plane of the fan, torn along their veins.
-      const n=8, w=i=>.3*sin(PI*min(1,(i+.6)/(n+.6)))*(i%2 ? .72 : 1), p=(i,e)=>{ const t=1.05+1.45*i/n; const q=at(t); return [q[0]+c*v*e*w(i),q[1]+s*v*e*w(i),q[2]-u*e*w(i)]; };
-      for (let i=0;i<n;i++) for (const e of sides) {
-        const mid=at(1.05+1.45*i/n), next=at(1.05+1.45*(i+1)/n);
-        tri(mid,next,i<n-1 ? p(i+1,e) : next,j%3 ? 14 : 15); tri(mid,i<n-1 ? p(i+1,e) : next,p(i,e),j%3 ? 14 : 15);
-      }
-    }
-  }
-  function strelitzia(x,y,size=1) {
-    for (let j=0;j<8;j++) {
-      const a=j*2.4, h=(.5+random()*.45)*size, r=.2*size, foot=[x+.05*cos(a),y+.05*sin(a),-.02], top=[x+r*cos(a),y+r*sin(a),h];
-      rod(foot,top,.014,14);
-      blade(top,a,.5*size,.12*size,1.15,.72,j%3 ? 21 : 14);
-    }
-    for (let j=0;j<4;j++) {
-      const a=j*1.7+.6, h=(1.02+random()*.28)*size, q=[x+.24*cos(a),y+.24*sin(a),h];
-      limb([[x,y,0],[x+.09*cos(a),y+.09*sin(a),h*.6],q],[.017,.014,.018],14,5);
-      const c=cos(a), s=sin(a), along=(t,u,w=0)=>[q[0]+c*t*size-s*w,q[1]+s*t*size+c*w,q[2]+u*size];
-      // A beak, held level, from which the crest opens.
-      tri(along(-.03,.02),along(.31,.045),along(.06,-.03,.03),19); tri(along(-.03,.02),along(.06,-.03,-.03),along(.31,.045),19);
-      for (let k=0;k<5;k++) {
-        const t=.02+k*.034, lean=-.1+k*.075, w=k%2 ? .018 : -.018;
-        tri(along(t,.02,w),along(t+lean+.035,.17,w+.02),along(t+lean,.29-.02*k,w),27); tri(along(t,.02,w),along(t+lean,.29-.02*k,w),along(t+lean-.035,.17,w-.02),27);
-      }
-      tri(along(.09,.03),along(.34,.13,.014),along(.17,.03,-.012),20); tri(along(.09,.03),along(.17,.03,.012),along(.34,.13,-.014),20);
-    }
-  }
-  function monstera(x,y,size=1) {
-    for (let j=0;j<12;j++) {
-      const a=j*2.4, h=(.45+.5*random()+(j%3)*.22)*size, r=(.16+.3*random())*size, top=[x+r*cos(a),y+r*sin(a),h];
-      limb([[x,y,-.03],[x+r*.4*cos(a),y+r*.4*sin(a),h*.7],top],[.02,.016,.012],14,4);
-      blade(top,a,.72*size,.31*size,.32,.8,j%3 ? 21 : 14,.48,10);
-    }
-  }
-  function heliconia(x,y,size=1) {
-    for (let j=0;j<7;j++) { const a=j*2.4; const top=[x+.16*cos(a),y+.16*sin(a),(.7+random()*.5)*size]; rod([x,y,0],top,.016,14); blade(top,a,.85*size,.16*size,.95,.85,j%2 ? 14 : 21,.18,7); }
-    for (let j=0;j<4;j++) {
-      const a=j*1.57+.4, reach=.42*size, h=1.55*size;
-      const at=t=>[x+cos(a)*reach*(1-(1-t)**2),y+sin(a)*reach*(1-(1-t)**2),h*(1-(1-min(1,t*1.5))**2)-max(0,t-.55)*1.75*size];
-      curve(12,at,.012,19);
-      for (let k=0;k<9;k++) {
-        const q=at(.56+k*.05), e=k%2 ? 1 : -1, w=(.15-.009*k)*size;
-        const out=[q[0]-sin(a)*e*w,q[1]+cos(a)*e*w,q[2]+.05*size];
-        tri(q,out,[q[0]+cos(a)*.02,q[1]+sin(a)*.02,q[2]-.062*size],19); tri(q,[q[0]-cos(a)*.02,q[1]-sin(a)*.02,q[2]-.062*size],out,19);
-        bead(...out,.014*size,5);
-      }
-    }
-  }
-  // An arching spray of moth orchids from a hanging moss basket.
-  function orchid(x,y,z,m) {
-    rod([x,y,z],[x,y,z+.7],.006,2);
-    bud(x,y,z-.02,.15,23,.7);
-    for (let j=0;j<6;j++) blade([x,y,z+.03],j*1.05,.34,.055,.35,1.1,21,0,4);
-    for (let j=0;j<3;j++) {
-      const a=j*2.1+x, at=t=>[x+cos(a)*.5*t,y+sin(a)*.5*t,z+.05+.62*t-.72*t*t];
-      curve(7,at,.006,14);
-      for (let k=0;k<5;k++) {
-        const q=at(.42+k*.145), r=.066, f=a+(k%2 ? .5 : -.5), c=cos(f), s=sin(f);
-        const p=(u,v,w=0)=>[q[0]-s*u*r+c*w*r,q[1]+c*u*r+s*w*r,q[2]+v*r];
-        // Two broad petals, three sepals and a deep lip.
-        for (const e of sides) { tri(p(0,0),p(e*1.15,-.15),p(e*.95,.75),m); }
-        tri(p(-.33,.1),p(.33,.1),p(0,1.1),m); for (const e of sides) tri(p(0,0),p(e*.2,-.95),p(e*.75,-.7),m);
-        tri(p(-.2,-.1,.3),p(.2,-.1,.3),p(0,-.5,.5),m===17 ? 5 : 8);
-      }
-    }
-  }
-  // Wisteria racemes: tapering chains of paired florets.
-  function raceme(x,y,z,length) {
-    for (let k=0;k<9;k++) {
-      const t=k/9, r=.085*(1-t*.8), a=k*2.4+x*7, v=z-length*t, m=t>.62 ? 18 : 17;
-      for (const e of [0,2.1,4.2]) tri([x,y,v],[x+r*cos(a+e),y+r*sin(a+e),v-.02],[x+r*.7*cos(a+e+.9),y+r*.7*sin(a+e+.9),v-length/9*1.05],m);
-    }
-  }
-  function lantern(x,y,z=0,size=1) {
-    // A low stone snow-viewing lantern: splayed legs, a lit chamber and a broad cap.
-    for (let j=0;j<4;j++) { const a=PI/4+j*PI/2; limb([[x+.2*size*cos(a),y+.2*size*sin(a),z-.04],[x+.17*size*cos(a),y+.17*size*sin(a),z+.13*size],[x+.09*size*cos(a),y+.09*size*sin(a),z+.24*size]],[.045*size,.05*size,.05*size],29,5); }
-    box(x,y,z+.27*size,.36*size,.36*size,.06*size,29);
-    box(x,y,z+.39*size,.2*size,.2*size,.2*size,26);
-    for (const u of sides) for (const v of sides) box(x+u*.115*size,y+v*.115*size,z+.39*size,.04*size,.04*size,.2*size,29);
-    const n=10, ring=(k,h)=>j=>[x+k*size*cos(j*tau/n),y+k*size*sin(j*tau/n),z+h*size];
-    const rings=[ring(.40,.475),ring(.42,.52),ring(.26,.59),ring(.09,.66),ring(.001,.67)];
-    for (let i=0;i<rings.length-1;i++) for (let j=0;j<n;j++) quad(rings[i](j),rings[i](j+1),rings[i+1](j+1),rings[i+1](j),29);
-    bud(x,y,z+.71*size,.055*size,29);
-  }
-  function crane(x,y,a,feeding) {
-    const z=-.1, c=cos(a), s=sin(a), p=(u,v,w=0)=>[x+c*u-s*w,y+s*u+c*w,z+v];
-    for (const w of [.05,-.06]) { const lift=!feeding && w<0; limb(lift ? [p(.02,.62,w),p(.17,.43,w),p(.02,.33,w)] : [p(.02,.62,w),p(-.02,.32,w),p(.02,-.12,w)],[.016,.011,.009],2,4); }
-    limb([p(-.42,.60),p(-.26,.68),p(-.05,.73),p(.12,.76),p(.24,.83)],[.02,.105,.145,.115,.045],28,9);
-    // Black secondaries fall over the tail as a bustle.
-    for (let j=-2;j<=2;j++) limb([p(-.12,.77,j*.045),p(-.34,.70,j*.06),p(-.46,.55,j*.05)],[.03,.035,.006],2,4);
-    const neck=feeding ? [[.24,.83],[.40,.80],[.50,.60],[.55,.32],[.60,.14]] : [[.24,.83],[.35,.95],[.33,1.12],[.31,1.27],[.36,1.38]];
-    limb(neck.map(([u,v])=>p(u,v)),[.05,.034,.027,.024,.026],2,6);
-    const [hu,hv]=neck[4], d=feeding ? [.45,-.9] : [1,-.08];
-    limb([p(hu-.045,hv+.01),p(hu,hv+.012),p(hu+.045*d[0],hv+.045*d[1])],[.012,.034,.016],28,6);
-    limb([p(hu+.03*d[0],hv+.03*d[1]),p(hu+.19*d[0],hv+.19*d[1])],[.012,.002],22,4);
-    bud(...p(hu-.004,hv+.031),.021,19,.6);
-  }
+export function garden(kit) {
+  const { box, rod, limb, curve, quad, tri, bud, rock, random } = kit, sides = [-1,1];
+  const { blade, bloom, flower, lotus, pad, dahlia, bamboo, cherry, raceme, palm, treeFern, traveller, strelitzia, monstera, heliconia, orchid, lantern, crane } = flora(kit);
 
   // --- The three old walks, their pools and their planting ---
   box(0,0,-.24,19,18,.32,11);
@@ -266,19 +86,29 @@ export function garden({ box, rod, limb, curve, quad, tri, bud, bead, rock, cano
     for(const s of sides) box(s*9.6,i,.65,.22,.22,1.5,3);
   }
   for(let i=1;i<20;i++) box(9.6*cos(i*PI/20),9,1.4+7.4*sin(i*PI/20),.05,30,.05,0);
+  // A lamp for the walk: a stone foot, a paper light in a timber frame and a hipped bronze roof.
+  function lamp(x,y) {
+    box(x,y,.05,.32,.32,.16,29); box(x,y,.38,.115,.115,.56,12); box(x,y,.68,.31,.31,.045,12);
+    box(x,y,.865,.215,.215,.32,26);
+    for (const u of sides) for (const v of sides) box(x+u*.125,y+v*.125,.865,.032,.032,.34,12);
+    for (const z of [.80,.94]) for (const u of sides) { box(x+u*.112,y,z,.012,.23,.014,12); box(x,y+u*.112,z,.23,.012,.014,12); }
+    const e=.25, rim=[[x-e,y-e,1.045],[x+e,y-e,1.045],[x+e,y+e,1.045],[x-e,y+e,1.045]], up=rim.map(([u,v])=>[u,v,1.085]), top=rim.map(([u,v])=>[x+(u-x)*.22,y+(v-y)*.22,1.22]);
+    quad(...rim,12);
+    for (let j=0;j<4;j++) { const k=(j+1)%4; quad(rim[j],rim[k],up[k],up[j],3); quad(up[j],up[k],top[k],top[j],3); }
+    quad(...top,3); bud(x,y,1.245,.035,0,1.3);
+  }
   for (const s of sides) {
-    for (let i=0;i<32;i++) {
-      const x=s*(7.65+random()*1.7),y=random()*15-6,h=2+random()*3.7;
-      rod([x,y,0],[x,y,h],.06,14);
-      for(let k=1;k<=8;k++) {
-        const z=h*k/8,a=random()*tau;
-        box(x,y,z,.15,.15,.035,0);
-        tri([x,y,z],[x+cos(a)*.65,y+sin(a)*.65,z+.21],[x+.06,y,z+.2],15);
-      }
+    // Bamboo stands in groves, taller toward the glass.
+    for (let i=0;i<28;i++) {
+      const a=random()*tau, k=random()**.6, x=s*(8.55+.85*k*cos(a)), y=[-4.1,-.2,3.9,7.6][i%4]+1.35*k*sin(a);
+      bamboo(x,y,2.7+random()*1.6+1.5*max(0,abs(x)-8.2));
     }
     for (const y of [-1.5,4.5]) {
       const x=3.35*s;
-      box(x,y,.025,1.32,1.36,.26,2);
+      // An island of stones and moss for each tree.
+      for (let j=0;j<13;j++) { const a=j*tau/13+y; rock(x+.72*cos(a),y+.74*sin(a),-.02,.21+.05*sin(j*2.3),.19,.17+.06*sin(j*5),29); }
+      { const rim=j=>{ const a=j*tau/18; return [x+.80*cos(a),y+.82*sin(a),-.02]; }, mid=j=>{ const a=j*tau/18; return [x+.5*cos(a),y+.52*sin(a),.13]; };
+        for (let j=0;j<18;j++) { quad(rim(j),rim(j+1),mid(j+1),mid(j),23); tri(mid(j),mid(j+1),[x,y,.18],23); } }
       if (y<0 || s<0) cherry(x,y,3.63+random()*.5,-s*.42);
       else palm(x,y,3.05);
       for (let j=0;j<30;j++) {
@@ -289,14 +119,13 @@ export function garden({ box, rod, limb, curve, quad, tri, bud, bead, rock, cano
       if (y>0) pad(x-s*1.12,y-1.2,.42,14,.05);
       for(const t of sides) {
         const v=y+t*1.34;
-        box(s*2.11,v,.39,.25,.25,.9,2);
-        box(s*2.11,v,.96,.26,.26,.28,26);
-        box(s*2.11,v,1.15,.44,.44,.09,3);
+        lamp(s*2.11,v);
         for(let j=0;j<10;j++) {
           const u=s*(2.51+j*.18),z=.28+random()*.68;
-          rod([u,v,0],[u,v,z],.018,14);
-          if (j%4===2) lotus(u,v,z,.13,17,[[7,1,.5],[5,.6,.9]]);
-          else flower(u,v,z,.135,j%3?8:5);
+          if (j%5===1) { dahlia(u,v,z*.7+.24,.155,j>4 ? [8,13,18] : [27,5,18]); continue; }
+          rod([u,v,0],[u,v,z],.012,14);
+          if (j%2) blade([u,v,.02],j*2.4,.24,.03,1.5,1,14,0,3);
+          flower(u,v,z,.115,[8,17,18,13,5][(j+(t>0 ? 2 : 0))%5]);
         }
       }
     }
@@ -376,10 +205,26 @@ export function garden({ box, rod, limb, curve, quad, tri, bud, bead, rock, cano
   }
   fall(4.12,19.0,1.22,.62,.17,.28); fall(3.93,18.72,.66,-.09,.25,.36);
   // Shore planting, stone lanterns and the crane pair.
-  strelitzia(4.42,10.2); strelitzia(-4.5,9.75,.85); monstera(-4.55,11.1,.62); heliconia(4.62,11.5,.72);
+  strelitzia(4.42,10.2); strelitzia(-4.75,11.7,.85); monstera(-4.75,12.6,.55); heliconia(4.62,11.5,.72);
   cherry(-4.45,18.9,3.75,.45,30);
   lantern(-4.45,17.55,-.04,1.15); lantern(4.35,12.9,-.04,1); lantern(-2.35,9.45,-.04,1); lantern(2.35,9.45,-.04,1);
   crane(-3.75,16.9,-.7,false); crane(-3.3,17.75,.35,true);
+
+  // The bamboo spout: water fills the cane, tips it, and its heel falls back on the stone (places.js).
+  {
+    const [x,y]=[-4.35,10.35], z=.46;
+    limb([[x-.42,y,z],[x-.2,y,z],[x+.06,y,z],[x+.30,y,z]],[.047,.045,.045,.043],33,8);
+    for (const u of [-.17,.09]) limb([[x+u-.012,y,z],[x+u+.012,y,z]],[.053,.053],33,8);
+    rod([x-.02,y-.13,z],[x-.02,y+.13,z],.011,12);
+    for (const s of sides) limb([[x-.02,y+s*.13,-.05],[x-.02,y+s*.13,z+.07]],[.026,.024],15,6);
+    limb([[x+.30,y+.46,-.05],[x+.30,y+.46,.98]],[.034,.031],15,7);
+    limb([[x+.30,y+.52,.86],[x+.30,y+.2,.84],[x+.30,y-.01,.79]],[.024,.022,.020],14,6);
+    rod([x+.30,y-.015,.80],[x+.295,y-.02,.52],.011,24);
+    rock(x-.41,y,.08,.17,.16,.20,29);
+    for (let j=0;j<11;j++) { const a=j*tau/11; rock(x+.50+.36*cos(a),y-.05+.33*sin(a),.03,.12,.11,.11+.03*sin(j*3),29); }
+    const c=[x+.50,y-.05,.045]; for (let j=0;j<12;j++) tri(c,[c[0]+.32*cos(j*tau/12),c[1]+.29*sin(j*tau/12),.045],[c[0]+.32*cos((j+1)*tau/12),c[1]+.29*sin((j+1)*tau/12),.045],11);
+    for (let j=0;j<6;j++) blade([x+.95*cos(j*1.1+.6)-.05,y+.62*sin(j*1.1+.6),-.02],j*1.7,.42,.03,1.3,1.1,j%2 ? 21 : 14,0,4);
+  }
 
   // --- Wisteria tunnels over the side walks ---
   for (const s of sides) {
@@ -426,14 +271,28 @@ export function garden({ box, rod, limb, curve, quad, tri, bud, bead, rock, cano
   for (let k=0;k<4;k++) curve(14,t=>{ const e=-1+2*t, p=k<2 ? roof(e,k ? 1 : -1) : roof(k===2 ? 1 : -1,e); return [p[0],p[1],p[2]-.02]; },.035,0);
   bud(0,cy,4.38,.13,0,1.5);
   for (const [u,v] of [[0,cy],[-1.25,y0+.1],[1.25,y0+.1]]) { rod([u,v,2.0],[u,v,2.6],.008,2); bud(u,v,1.88,.15,26,1.05); box(u,v,2.04,.12,.12,.025,2); box(u,v,1.71,.12,.12,.025,2); }
+  // Glass bells under the eave, each with a paper strip to catch the wind.
+  for (let j=0;j<3;j++) {
+    const u=-2.15+j*.25, v=20.1, z=2.36+.05*(j%2);
+    rod([u,v,z+.05],[u,v,2.86],.004,2);
+    limb([[u,v,z+.066],[u,v,z+.045],[u,v,z],[u,v,z-.045]],[.02,.054,.068,.060],4,10);
+    rod([u,v,z-.16],[u,v,z],.003,2);
+    quad([u-.028,v,z-.16],[u+.028,v,z-.16],[u+.028,v+.012,z-.40],[u-.028,v+.012,z-.40],j===1 ? 13 : 18);
+  }
   // A low table set for tea.
   box(0,23.55,.34,1.25,.7,.05,12); for (const u of sides) for (const v of sides) box(u*.52,23.55+v*.26,.17,.05,.05,.32,12);
   bud(-.2,23.55,.45,.1,19,.8); limb([[-.12,23.55,.45],[-.03,23.55,.47],[.0,23.55,.53]],[.02,.014,.01],19,5); curve(8,t=>[-.2+.08*cos(t*PI),23.55,.5+.1*sin(t*PI)],.008,2);
   for (const [u,v] of [[.2,23.4],[.34,23.66],[.12,23.74]]) { limb([[u,v,.365],[u,v,.4],[u,v,.425]],[.018,.034,.038],18,8); }
   for (const u of sides) { box(u*.95,23.5,.04,.5,.5,.07,19); }
   cherry(0,27.1,3.9,.2,13,3); cherry(-5.2,25.6,3.5,.4,30,3); cherry(5.1,25.7,3.7,-.35,13,3);
-  traveller(-3,27.6,1.7,.2); traveller(3.2,27.8,1.9,-.25); treeFern(-7.6,24.6,2.3); treeFern(7.5,24.4,1.9);
-  for (const s of sides) { lantern(s*3.35,23.1,-.02,1.35); monstera(s*4.6,24,.9); strelitzia(s*2.95,24.9,1); palm(s*8.3,26,3.4); }
+  traveller(-3,27.6,1.7,.2); traveller(3.2,27.8,1.9,-.25); treeFern(-7.6,24.6,2.3); treeFern(8.4,24.9,1.9);
+  for (const s of sides) { lantern(s*3.35,23.1,-.02,1.35); monstera(s<0 ? -4.6 : 3.9,s<0 ? 24 : 25.1,.9); strelitzia(s*2.95,24.9,1); palm(s*8.3,26,3.4); }
+
+  // Dahlias along the terrace, in drifts of one colour.
+  for (const s of sides) for (let i=0;i<9;i++) {
+    const a=i*2.4, r=.30*sqrt(i), c=[[8,13,18],[27,5,18],[17,13,18]][(i/3|0)%3];
+    dahlia((s<0 ? -5.55 : 4.75)+r*1.1*cos(a),23.3+r*.55*sin(a),.42+.09*(i%4)+.04*i,.135+.02*(i%3),c);
+  }
 
   // Petals in the air. Each carries its own phase and falls 4.5 m from here, then starts again.
   for (let i=0;i<460;i++) {
