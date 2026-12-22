@@ -16,7 +16,9 @@ PROJECT_REPOS = (
     ("Digital-Mailroom", "https://github.com/LLM-Mailroom-Services/Digital-Mailroom"),
     ("Mailroom-ML", "https://github.com/LLM-Mailroom-Services/mailroom-ml"),
     ("RVL-CDIP-Classifier", "https://github.com/Exios66/RVL-CDIP-Classifier"),
+    ("Claims Desk MCP", "https://github.com/Exios66/claims-desk-mcp"),
     ("Telematics Risk Model", "https://github.com/Exios66/telematics-risk"),
+    ("Loss Ledger", "https://github.com/Exios66/insurance-sql"),
     ("Psychometric Digital Twin", "https://github.com/Exios66/psych755-jjb"),
     ("Neuron Atlas", "https://github.com/Exios66/LLM_Viz"),
     ("MapReduce-Reloaded", "https://github.com/Exios66/MapReduce-Reloaded"),
@@ -181,7 +183,7 @@ class ResumeContentTests(unittest.TestCase):
                 with self.subTest(category=label, skill=skill):
                     self.assertIn(skill, value)
 
-    def test_seven_projects_in_order_link_to_public_repositories_only(self):
+    def test_nine_projects_in_order_link_to_public_repositories_only(self):
         entries = self.entries("Projects")
         self.assertEqual(len(entries), len(PROJECT_REPOS))
         actual = []
@@ -206,6 +208,9 @@ class ResumeContentTests(unittest.TestCase):
                                     "29 prompt versions", "cost projections"),
             "Telematics Risk Model": ("100,000 synthetic policies", "Gini from 0.28 to 0.74", "61% of the gain",
                                       "fileable Poisson GLM", "fairness-tested"),
+            "Claims Desk MCP": ("eight role-checked, audited tools", "non-inferior to Claude Haiku 5.5",
+                                "97.1% vs 99.0% task success", "8.5× lower cost"),
+            "Loss Ledger": ("332 real US insurer books", "nominal 95% intervals caught 76% of outcomes"),
             "Psychometric Digital Twin": ("241 complete respondents from 252 matched survey records", "factor analysis",
                                           "Ollama/OpenRouter/vLLM", "bias by demographic group"),
             "Neuron Atlas": ("8,192", "random-direction controls", "TypeScript GPT-Neo",
