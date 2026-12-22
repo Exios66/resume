@@ -46,8 +46,9 @@ A projection is an estimate from the last reported speed, heading and climb. It 
 | Source | Use | Terms |
 | --- | --- | --- |
 | OpenSky recording | The 8 November 2026 traffic in the live demo | CC BY-NC 4.0; © The OpenSky Network |
-| adsb.lol daily files | Full historical days, built on my own machine | ODbL; © adsb.lol contributors |
+| adsb.lol daily files | Full historical days: the pipeline can process them, but none is published yet | ODbL; © adsb.lol contributors |
 | Simulated day | More than 2,000 generated flights between real airports, labeled as simulated | Project code |
+| OurAirports and OpenFlights | Airport and airline names | Public domain (OurAirports); ODbL (OpenFlights). See the [source list](https://github.com/Exios66/aeroglobe/blob/0423d1c6e07f/pipeline/inputs/SOURCES.md) |
 | NASA Earth Observatory | Day and night imagery | See the repository's [source list](https://github.com/Exios66/aeroglobe/blob/0423d1c6e07f/public/textures/SOURCES.md) |
 | Natural Earth | Coastlines and borders | Public domain |
 | OpenStreetMap | Time zones and optional street tiles | ODbL; © OpenStreetMap contributors |
@@ -62,7 +63,7 @@ A full global day needs about 10 GB of disk and roughly 6 GB of memory at build 
 | Motion between reports, and an hour of labeled projection | Decoding data off the main thread |
 | Orbit and chase cameras with flight instruments | Inferred routes between airports |
 | Search, filters and a guided tour | — |
-| Route-pair search over the loaded day's index | — |
+| Route-pair search over the loaded day's index (the short real recording has no known routes) | — |
 | Aircraft history panel | — |
 | Time-zone overlay | — |
 | In-browser personal logbook | — |

@@ -184,7 +184,7 @@ Set the wind and sea state, then place any of 11 hulls, from a lifeboat to an ai
 ### [AeroGlobe](aeroglobe.qmd)
 [Flight data · interactive globe]{.kicker}
 
-What did one minute of the world's air traffic look like on 8 November 2026? AeroGlobe draws 11,483 recorded aircraft on a 3D Earth, lit by the Sun as it was then, and lets you fly behind any of them. A motion model carries them forward for up to an hour, labeled as projected. It is not a live feed. A full real day is planned but not published yet.
+What did the world's air traffic look like at 18:58 UTC on 8 November 2026? AeroGlobe draws 11,483 recorded aircraft on a 3D Earth, lit by the Sun as it was then, and lets you fly behind any of them. A motion model carries them forward for up to an hour, labeled as projected. It is not a live feed. A full real day is planned but not published yet.
 
 [In active development]{.tag .status} [TypeScript]{.tag} [CesiumJS]{.tag} [WebGL]{.tag} [React]{.tag} [Data pipeline]{.tag}
 :::

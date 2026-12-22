@@ -192,14 +192,14 @@ class PortfolioAdditionTests(unittest.TestCase):
         caveat = self.one(parser, "div", **{"class": "caveat"})
         # The live build is the 22 December gh-pages deploy of 0423d1c. The page must say which part of the
         # demo is recorded, which is projected and which is simulated.
-        self.assertIn("about a minute of real traffic recorded on 8 November 2026", parser.text(caveat))
+        self.assertIn("about half a minute of real traffic recorded on 8 November 2026", parser.text(caveat))
         self.assertIn("not a live feed", parser.text(caveat))
         self.assertIn("carries the traffic forward for up to an hour, and a second day is simulated", parser.text(caveat))
         self.assertIn("No full real day is published yet", parser.text(caveat))
         caveat_links = [checks.attr(attrs, "href") for tag, attrs in parser.children(caveat) if tag == "a"]
         self.assertEqual(caveat_links, [
             "https://exios66.github.io/aeroglobe/",
-            "https://github.com/Exios66/aeroglobe/blob/0423d1c6e07f/README.md"])
+            "https://github.com/Exios66/aeroglobe/blob/623641717d2e/README.md"])
         planned = self.one(parser, "h2", id="what-is-planned")
         self.assertEqual(parser.text(planned), "What is planned")
         body = self.one(parser, "div", **{"class": "page"})
