@@ -2,7 +2,7 @@
 title: History
 summary: One line per shipped change or milestone, newest first. Full narrative is in .10x/archive/.
 tags: [history]
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # History
@@ -15,6 +15,7 @@ evidence. Long-form notes up to 19 December 2026 are in
 
 | Date | PR or run | What shipped |
 | --- | --- | --- |
+| 2026-12-22 | #227 | Telematics Risk Model: corrected headline (+0.40 Gini like for like, was +0.46), low-credit pricing gap, scoring and monitoring, from the 1.1.0 run; 78 number checks now in the gate |
 | 2026-12-21 | #223 | Loss Ledger: the case study links the SQL console from insurance-sql M6a, pinned to `0437bf9`; 78 number checks, five of them for the console |
 | 2026-12-20 | #222 | Loss Ledger M5: SQL patterns on a synthetic ledger, pinned to insurance-sql `a2133e8`; 73 number checks; card and lede name all three cases |
 | 2026-12-20 | #221 | README for the M3b evidence folder, and its Reviews line |
