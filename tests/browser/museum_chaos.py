@@ -480,6 +480,7 @@ class MuseumChaos:
             box = canvas.bounding_box() if canvas.is_visible() else None
             if box:
                 x, y = box["x"] + rng.random() * box["width"], box["y"] + rng.random() * box["height"]
+                self.arriving = self.calm()     # a room still loading can open under the click, which then lands on its floor
                 page.mouse.click(x, y)
                 return f"({x:.0f}, {y:.0f})"
         elif choice == "plan":

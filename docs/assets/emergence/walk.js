@@ -1489,12 +1489,22 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     }
     return Math.hypot(a,b) <= 5.65 && bays.every(([bx,by]) => Math.hypot(a-bx,b-by) >= 1.82);
   }
+  let crawl = 0;
   function tick(now) {
     frame = 0;
     if (!active || !dialog.open || document.hidden) return;
     // A room moving by itself needs no more than 60 frames a second; walking takes all the screen offers.
     if (!inputs.size && !drag && now-last<12) { frame = requestAnimationFrame(tick); return; }
     const dt = Math.max(0,Math.min(.15,(now-last)/1000));
+    // UHD never adapts, so a device that needs seconds for a frame would leave the visitor stuck in it.
+    const quality = dialog.querySelector(".quality");
+    crawl = quality.value==="uhd" && now-last>1000 ? crawl+1 : 0;
+    if (crawl>1) {
+      crawl = 0;
+      quality.value = "auto";
+      quality.dispatchEvent(new Event("change"));
+      dialog.querySelector(".caption").textContent = "UHD is too slow on this device. Quality is back on Auto.";
+    }
     last = now;
     const held = new Map();
     for (const [id,input] of inputs) {
@@ -1690,7 +1700,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       y = near ? 2.9*Math.cos(angle) : 0;
       if (room >= 0) {
         x = angle = 0;
-        y = -4.4;
+        // With motion on, the visitor walks in from the door.
+        y = calm.matches ? -4.4 : -5.8;
       }
       active = true;
       syncMotion();
@@ -1699,8 +1710,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       // The room comes up out of the dark, like eyes adjusting at the door.
       if (active && !calm.matches) {
         canvas.animate([{opacity:0},{opacity:1}],{duration:520,easing:"cubic-bezier(.3,0,.2,1)"});
-        // And the visitor walks in through it.
-        if (room >= 0) { y = -5.8; walkTo({ x:0, y:-4.4 }); }
+        if (room >= 0) walkTo({ x:0, y:-4.4 });
       }
       wake();
     },

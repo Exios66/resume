@@ -4072,6 +4072,37 @@ def test_aquarium_drag_release_keys_and_failed_target(site):
         page.close()
 
 
+def test_uhd_steps_down_when_the_device_needs_seconds_for_a_frame(site):
+    """UHD never adapts. Where each frame takes over a second the museum goes back to Auto and says so; one long
+    pause, as when a laptop sleeps, changes nothing."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 640, "height": 400}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".walk").click()
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=20000)
+        # Drawing costs nothing here and each frame reports the time the test gives it, so only the clock is slow.
+        page.evaluate("""() => {
+          const gl = document.querySelector('.walk-view').getContext('webgl2');
+          gl.drawElements = gl.drawArrays = gl.drawElementsInstanced = gl.clear = gl.blitFramebuffer = () => {};
+          const later = window.requestAnimationFrame.bind(window);
+          window.gap = 0; window.shift = 0;
+          window.requestAnimationFrame = f => later(now => { shift += gap; f(now+shift); });
+        }""")
+        quality = dialog.locator(".quality")
+        quality.select_option("uhd")
+        page.keyboard.down("ArrowLeft")
+        page.wait_for_timeout(300)
+        page.evaluate("shift += 5000")
+        page.wait_for_timeout(300)
+        expect(quality).to_have_value("uhd")
+        page.evaluate("gap = 1500")
+        expect(quality).to_have_value("auto", timeout=WALK_WAIT)
+        expect(dialog.locator(".caption")).to_have_text("UHD is too slow on this device. Quality is back on Auto.")
+    finally:
+        page.close()
+
+
 def test_museum_sound_marker_and_short_caption(site):
     """Sound shows its pressed state without colour, and a short landscape screen keeps the caption."""
     browser, base = site
