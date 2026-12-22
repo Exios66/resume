@@ -343,7 +343,7 @@ def test_site_search_contents_list_and_pager(site):
 
         page.goto(base + "projects/mailroom-ml.html")
         page.locator(".project-pager a", has_text="Next project").click()
-        expect(page.get_by_role("heading", level=1)).to_have_text("Mailroom Reloaded")
+        expect(page.get_by_role("heading", level=1)).to_have_text("RVL-CDIP Classifier")
     finally:
         page.close()
 
