@@ -118,7 +118,7 @@ def check(facts, page, index, readme):
     expect("builders", f"{count.get(capacity['names'])} companies that sell servers, networking, power and data centers returned {100 * capacity['return']:,.0f}%")
     expect("financing circle", f"The {count.get(circle['names'])} chip, cloud and AI-lab companies that finance one another returned {100 * circle['return']:.0f}%")
     holds("the builders ran furthest", capacity["return"] == max(s["return"] for s in sleeves.values()), sleeves)
-    holds("beta reads as about twice", 1.9 <= facts["beta"] <= 2.1, facts["beta"])
+    expect("beta", f"moved 1%, the index tended to move about {facts['beta']:.0f}% the same way (a **beta** of {facts['beta']:.2f})")
     expect("below the peak", f"On {last} it stood {-100 * facts['below_peak']:.1f}% below its {date.fromisoformat(facts['peak']):%B} peak")
     expect("ten-year yield", f"rose from {facts['ten_year'][0]:.2f}% to {facts['ten_year'][1]:.2f}%")
     expect("yield correlation", f"almost no correlation with the index ({facts['yield_correlation']:.2f})")
@@ -139,6 +139,8 @@ def check(facts, page, index, readme):
     holds("seven views", facts["views"] == 7, facts["views"])
     expect("series tested", f"With {facts['tested']} series tested")
 
+    expect("card company count", f"daily share prices of {facts['n_names']} AI companies", index)
+    expect("README company count", f"record of {facts['n_names']} AI companies' share prices", readme)
     expect("card returns", f"to {last} the group returned {100 * facts['index_return']:.0f}%, against {100 * funds['SPY']:.0f}% for the S&P 500", index)
     expect("card stretches", "found three stretches of bubble-like growth, all before July 2024" if len(mine) == 3 else "?", index)
     expect("README returns", f"{total}% from ChatGPT's launch to {last} against {spy}% for the S&P 500", readme)

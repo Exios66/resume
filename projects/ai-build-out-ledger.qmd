@@ -82,7 +82,7 @@ The ledger holds 31,020 daily price rows for the companies and 13 benchmark fund
 :::
 
 - **The builders ran furthest.** Six companies that sell servers, networking, power and data centers returned 1,851% as a group. The ten chip, cloud and AI-lab companies that finance one another returned 419%.
-- **The ride was rough.** On average the index moved about twice as much as the S&P 500 from day to day. On 21 December 2026 it stood 29.5% below its June peak.
+- **The ride was rough.** On a day when the S&P 500 moved 1%, the index tended to move about 2% the same way (a **beta** of 2.03). On 21 December 2026 it stood 29.5% below its June peak.
 - **Interest rates explain little of it.** The 10-year Treasury yield rose from 3.68% to 5.02%, and its daily changes had almost no correlation with the index (0.03).
 
 ### Was it a bubble?

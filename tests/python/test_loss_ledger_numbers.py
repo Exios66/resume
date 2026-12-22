@@ -1,9 +1,10 @@
-"""The Loss Ledger page's figures against the results file it pins.
+"""The Loss Ledger page's figures against the results files it pins.
 
 tests/fixtures/loss-ledger-results-<sha>.json holds the keys of insurance-sql's
 results/results.json that scripts/content/loss_ledger_numbers.py reads, at the commit the page
-links. The page passes the checker as it stands, and a wrong pricing or ledger figure makes it fail.
+links, and loss-ledger-performance-<sha>.json is that commit's results/performance.json. The page passes the checker as it stands, and a wrong pricing, ledger or timing figure makes it fail.
 """
+import json
 import re
 import shutil
 import subprocess
@@ -17,16 +18,17 @@ SCRIPT = ROOT / "scripts" / "content" / "loss_ledger_numbers.py"
 PAGE = ROOT / "projects" / "loss-ledger.qmd"
 
 
-def pinned_fixture() -> Path:
+def pinned_fixture(kind: str = "results") -> Path:
     shas = set(re.findall(r"github\.com/Exios66/insurance-sql/blob/([0-9a-f]{40})/", PAGE.read_text(encoding="utf-8")))
     assert len(shas) == 1, f"the page should pin one insurance-sql commit, found {sorted(shas)}"
-    fixture = ROOT / "tests" / "fixtures" / f"loss-ledger-results-{shas.pop()[:7]}.json"
-    assert fixture.exists(), f"{fixture.name} is missing: copy the checker's keys from that commit's results.json"
+    fixture = ROOT / "tests" / "fixtures" / f"loss-ledger-{kind}-{shas.pop()[:7]}.json"
+    assert fixture.exists(), f"{fixture.name} is missing: copy it from that commit's results/ folder"
     return fixture
 
 
-def run(page: Path) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, "-I", str(SCRIPT), str(pinned_fixture()), str(page)],
+def run(page: Path, performance: Path | None = None) -> subprocess.CompletedProcess:
+    performance = performance or pinned_fixture("performance")
+    return subprocess.run([sys.executable, "-I", str(SCRIPT), str(pinned_fixture()), str(page), str(performance)],
                           capture_output=True, text=True, check=False)
 
 
@@ -49,11 +51,24 @@ WRONG_FIGURES = [
     ("mostly because four amounts, each beginning with 1, are shared by 10,750 claims", "mostly because four amounts, each beginning with 1, are shared by 10,570 claims", "ledger recurring amounts"),
     ("reads as closed then, though it reopened in July", "reads as closed then, though it reopened in August", "ledger example claim"),
     ("There are 241 dbt data tests and 10 unit tests", "There are 219 dbt data tests and 10 unit tests", "dbt test count"),
-    ("rebuilds the four published pages", "rebuilds the three published pages", "report pages"),
-    ("moves between the three cases and the SQL console.", "moves between the three cases.", "report tabs"),
+    ("rebuilds the five published pages", "rebuilds the four published pages", "report pages"),
+    ("moves between the three cases, the SQL console and the performance page.", "moves between the three cases and the SQL console.", "report tabs"),
     ("**A [SQL console](https://exios66.github.io/insurance-sql/console.html).**", "**A SQL console.**", "console link"),
     ("one standalone query, 13 in all, that", "one standalone query, 12 in all, that", "casebook queries"),
     ("A headless-browser check runs all 13 in", "A headless-browser check runs all 12 in", "console check"),
+    ("`make postgres` builds 36 of them", "`make postgres` builds 63 of them", "postgres models"),
+    ("to within 10^−10^ of the gross sums", "to within 10^−12^ of the gross sums", "postgres tolerance"),
+    ("| Before (s) | After (s) |", "| Before (ms) | After (ms) |", "timing units"),
+    ("| Postgres | 316 | 6.1 |", "| Postgres | 361 | 6.1 |", "timing: statistics"),
+    ("with 100 draws per book instead", "with 1,000 draws per book instead", "bootstrap workload"),
+    ("| 16 hash calls, then 7 |", "| 93 hash calls, then 18 |", "timing: hash"),
+    ("| 14,240,000 rows out of the join, then 3,560 |", "| 14,240,001 rows out of the join, then 3,560 |", "timing: pre-aggregation"),
+    ("| DuckDB | 0.041 | 0.008 |", "| DuckDB | 0.041 | 0.080 |", "timing: layout"),
+    ("That took 307 of the 316 seconds.", "That took 370 of the 316 seconds.", "repeated median"),
+    ("1.4 to 1.2 seconds, and 0.137 to 0.092", "1.4 to 1.2 seconds, and 0.137 to 0.029", "DuckDB timings"),
+    ("more of them, four against three", "more of them, three against four", "nested loops"),
+    ("In the slowest one, Postgres", "In the quickest one, Postgres", "repeated median"),
+    ("one four-core machine", "one two-core machine", "timing machine"),
 ]
 
 
@@ -70,3 +85,60 @@ def test_a_wrong_figure_fails(tmp_path, right, wrong, label):
     result = run(page)
     assert result.returncode == 1, result.stdout
     assert f"FAIL {label}" in result.stdout, result.stdout
+
+
+# a timing record that no longer supports what the page says: (query, engine), the change, and the guard's message
+UNSUPPORTED = [
+    (("pre_aggregation", "DuckDB"), lambda c: c.update(same_answer=False), "both versions of every query give the same answer"),
+    (("repeated_hash", "DuckDB"), lambda c: c["plan"].update(draws=1000), "both engines ran the same number of draws"),
+    (("repeated_hash", "Postgres"), lambda c: c["before"].update(seconds=400), "the statistics query is the slowest"),
+    (("planner_statistics", "Postgres"), lambda c: c["before"]["repeated"].update(outer_estimated=3340), "one row expected"),
+    (("repeated_hash", "DuckDB"), lambda c: c["after"].update(seconds=2 * c["before"]["seconds"]), "both rewrites helped DuckDB"),
+    (("planner_statistics", "Postgres"), lambda c: c["after"]["joins"].update({"Nested Loop": 1}), "the fast plan has more nested loops"),
+]
+
+
+@pytest.mark.parametrize(("case", "change", "message"), UNSUPPORTED, ids=[u[2] for u in UNSUPPORTED])
+def test_a_record_that_does_not_support_the_page_fails(tmp_path, case, change, message):
+    record = json.loads(pinned_fixture("performance").read_text(encoding="utf-8"))
+    change(next(c for c in record["cases"] if (c["id"], c["engine"]) == case))
+    performance = tmp_path / "performance.json"
+    performance.write_text(json.dumps(record), encoding="utf-8")
+    result = run(PAGE, performance)
+    assert result.returncode == 1, result.stdout
+    assert f"AssertionError: {message}" in result.stderr, result.stderr
+
+
+def test_a_failed_case_hidden_by_a_passing_duplicate_fails(tmp_path):
+    record = json.loads(pinned_fixture("performance").read_text(encoding="utf-8"))
+    record["cases"].insert(0, {**record["cases"][0], "same_answer": False})
+    performance = tmp_path / "performance.json"
+    performance.write_text(json.dumps(record), encoding="utf-8")
+    result = run(PAGE, performance)
+    assert result.returncode == 1, result.stdout
+    assert "AssertionError: each query is timed once per engine" in result.stderr, result.stderr
+
+
+def run_with(tmp_path, change) -> subprocess.CompletedProcess:
+    record = json.loads(pinned_fixture("performance").read_text(encoding="utf-8"))
+    change(record)
+    performance = tmp_path / "performance.json"
+    performance.write_text(json.dumps(record), encoding="utf-8")
+    return run(PAGE, performance)
+
+
+def test_a_full_size_bootstrap_timing_fails(tmp_path):
+    def full_size(record):
+        for c in record["cases"]:
+            if c["id"] == "repeated_hash":
+                c["plan"]["draws"] = 1000
+
+    result = run_with(tmp_path, full_size)
+    assert result.returncode == 1, result.stdout
+    assert "AssertionError: the timed bootstrap is smaller than the full 1,000 draws" in result.stderr, result.stderr
+
+
+def test_a_count_past_the_word_list_is_a_named_mismatch(tmp_path):
+    result = run_with(tmp_path, lambda record: record["machine"].update(cpus=6))
+    assert result.returncode == 1, result.stdout
+    assert "FAIL timing machine" in result.stdout, result.stderr
