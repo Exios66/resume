@@ -1,9 +1,10 @@
 // Owned by the walk's WebGL context. Reuse the same shadow map as the camera
 // moves, and reuse the reef's color and depth while only the animals move.
 import { acts, begun } from "./exhibits.js?v=1087187b2d";
-import { tank } from "./aquarium.js?v=cd30e53eec";
-import { sea } from "./water.js?v=5e4132d44d";
-import { spout, spoutBeat } from "./places.js?v=245b71aef1";
+import { tank } from "./aquarium.js?v=ac1468cc9a";
+import { sea } from "./water.js?v=04387997ae";
+import { spout, spoutBeat } from "./places.js?v=9f88baea87";
+import { pivots } from "./landmarks.js?v=552a04073f";
 export const netUnit = 13;
 export function compile(gl, vertex, fragment) {
   const program = gl.createProgram();
@@ -81,6 +82,13 @@ vec3 moved(vec3 p, float w) {
     vec2 q = vec2(p.x-s*4.94, p.z-2.96);
     vec2 r = vec2(q.x*c-q.y*d, q.x*d+q.y*c);
     return vec3(s*4.94+r.x, p.y+s*(r.y-q.y)*.58/2.81, 2.96+r.y);
+  }
+  // The landmarks that turn, each about its own axis (landmarks.js). The orrery's worlds keep their own years.
+  if (hall == 0 ? (w < 4. || w >= 10. && w < 11.) && phase > .05 && phase < .35 : (hall == 1 || hall == 3 || hall == 4) && (w < 4. || w >= 18.) && abs(phase-.6) < .001) {
+    vec2 axis = ${Object.entries(pivots).map(([k,[x,y]]) => `hall == ${k} ? vec2(${x.toFixed(3)},${y.toFixed(3)}) : `).join("")}vec2(0.);
+    float a = clockTime*(hall == 0 ? .62*pow(.1/phase,1.5) : hall == 1 ? 1.1 : hall == 3 ? .9 : .16), c = cos(a), d = sin(a);
+    vec2 q = p.xy-axis;
+    return vec3(axis+vec2(q.x*c-q.y*d,q.x*d+q.y*c),p.z);
   }
   if (hall == 1 && phase == .25) {
     float a = clockTime*.16, c = cos(a), d = sin(a);

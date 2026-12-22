@@ -415,9 +415,9 @@ export const species = [
 export const counts = species.map(s => s[2]);
 export const total = counts.reduce((a,b) => a+b);
 export const reach = species.map(s => s[4]);
-// Where each species begins in draw order.
 // The radius of a ball that holds the whole animal and its stroke, for an animal of size one.
 const girth = [3.6,.8,2.2,1.25,.8,.8,1.75,2.5,.8,.75,.95,.75,.95,.75,1.3,2.6];
+// Where each species begins in draw order.
 export const firsts = counts.map((_,k) => counts.slice(0,k).reduce((a,b) => a+b,0));
 const [,,mantasAt,turtlesAt,sardinesAt,,hammersAt,raysAt,,,goldiesAt] = firsts;
 // Those before the sea goldies swim somewhere and face the way they go; the rest hold their place.

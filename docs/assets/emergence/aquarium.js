@@ -143,7 +143,8 @@ export function aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random 
     for (const z of [.42,top-.55,top-.42]) box(x,y,z,w+.05,d+.05,.035,0);
   };
   const height = 7.4;
-  wall(-6.8,6.8,-6.75,-6.45,0,height,2);
+  // The south wall stands open round the door to the rotunda (landmarks.js).
+  wall(-6.8,-1.3,-6.75,-6.45,0,height,2); wall(1.3,6.8,-6.75,-6.45,0,height,2); wall(-1.3,1.3,-6.75,-6.45,3.4,height,2);
   wall(-6.8,-6.5,-6.75,0,0,height,2);
   wall(6.5,6.8,-6.75,-6.2,0,height,2); wall(6.5,6.8,-3,0,0,height,2); wall(6.5,6.8,-6.2,-3,doorway,height,2);
   wall(-6.8,6.8,-6.75,.3,height,height+.2,2);

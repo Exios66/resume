@@ -571,6 +571,64 @@ test("the garden crossings join all three paths without letting visitors enter t
   assert.ok(mesh.every(Number.isFinite));
 });
 
+test("every room is built from finite points, and only the garden's pond is set apart", async () => {
+  const { interior, spaces } = await import("../../assets/emergence/rooms.js");
+  const runs = emergence.studies.map((s) => s.seeds.map((seed) => emergence.integrate(s, seed)));
+  const line = i => runs[i].map(run => run.map((_,k) => [.4*Math.sin(k*.01),.4*Math.cos(k*.013),.3*Math.sin(k*.007)]));
+  for (let room=0; room<spaces.length; room++) {
+    const mesh = interior(room,line);
+    assert.equal(mesh.length%12,0);
+    assert.ok(mesh.every(Number.isFinite), "room "+room+" has a point that is nowhere");
+    assert.equal(mesh.solid < mesh.length/4, room===7);
+  }
+});
+
+test("each room's door is where a visitor sees it, and only from in front", async () => {
+  const { door, throughDoor } = await import("../../assets/emergence/landmarks.js");
+  for (const room of [0,3,6,7]) {
+    const y = -2, far = y-door.at(room);
+    assert.ok(throughDoor(room,0,y,0,-1,0), "straight ahead at eye height");
+    assert.ok(throughDoor(room,0,y,0,-1,(door.spring+door.half-1.85)/far), "just under the crown");
+    assert.ok(!throughDoor(room,0,y,0,-1,(door.spring+door.half-1.75)/far), "over the crown");
+    assert.ok(!throughDoor(room,0,y,(door.half+.05)/far,-1,0), "beside the opening");
+    assert.ok(!throughDoor(room,0,y,0,-1,-1.85/far), "the floor in front of it");
+    assert.ok(!throughDoor(room,0,y,0,1,0), "facing the exhibit");
+  }
+});
+
+test("the fireflies fall into step and out again, one frog calls at a time, and nobody stands in a flower bed", async () => {
+  const { swarm, chorus, beat, croaks, puff, caller } = await import("../../assets/emergence/fauna.js");
+  const { life, visitors, crowd } = await import("../../assets/emergence/pond.js");
+  const { pondField, pads, gardenPath } = await import("../../assets/emergence/garden.js");
+  // Kuramoto's measure of agreement: 1 when all flash together, near 0 when each keeps its own time.
+  const together = t => {
+    let u = 0, v = 0;
+    for (let i=0; i<swarm; i++) { const a = beat(i,t)*2*Math.PI; u += Math.cos(a); v += Math.sin(a); }
+    return Math.hypot(u,v)/swarm;
+  };
+  let low = 1, high = 0;
+  for (let t=0; t<chorus; t+=.5) { low = Math.min(low,together(t)); high = Math.max(high,together(t)); }
+  assert.ok(low<.35 && high>.9, `agreement runs from ${low.toFixed(2)} to ${high.toFixed(2)}`);
+  let calls = 0;
+  for (let t=0; t<400; t+=.05) {
+    // One throat may still be going down as the next fills, but two are never full together.
+    const blown = [0,1,2].filter(i => puff(i,t)>.6);
+    assert.ok(blown.length<2, "two frogs call at once at t="+t.toFixed(2));
+    calls += blown.length;
+  }
+  assert.ok(calls>20, "the frogs are heard");
+  assert.ok([1,2,3].every(n => caller(n)>=0 && caller(n)<3) && croaks(400)>croaks(0));
+  const first = name => visitors.slice(0,visitors.findIndex(v => v[0]===name)).reduce((n,v) => n+v[2],0);
+  const at = life(20,null), frogs = first("Japanese tree frogs");
+  assert.equal(at.length,crowd*8);
+  for (let i=0; i<3; i++) {
+    const [x,y] = at.subarray((frogs+i)*8), [u,v,r] = pads[i];
+    assert.ok(Math.hypot(x-u,y-v)<r*.8, `frog ${i} sits on its pad`);
+  }
+  const [px,py] = at.subarray(first("Peacock")*8);
+  assert.ok(pondField(px,py)>1 && !gardenPath(px,py), "the peacock keeps to the bank, off the path");
+});
+
 test("the UHD buffer never exceeds its pixel budget after rounding", async () => {
   const { bufferSize } = await import("../../assets/emergence/walk.js");
   for (const [cw, ch] of [[1600, 1000], [1920, 1080], [1280, 800], [1366, 1024], [375, 812]]) {

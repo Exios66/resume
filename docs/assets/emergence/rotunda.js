@@ -1,7 +1,7 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces } from "./rooms.js?v=0f0674409e";
-import { floorPlan } from "./floor-plan.js?v=6e919c4d87";
+import { spaces } from "./rooms.js?v=00ad2d84e1";
+import { floorPlan } from "./floor-plan.js?v=dfee2c73c5";
 const turn = Math.PI / 3;
 const radius = 5.4;
 
@@ -423,7 +423,7 @@ export function createGallery(dialog, studies, portrait, observe) {
     const selected = index;
     walkButton.textContent = "Loading…";
     try {
-      const { createWalk } = await import("./walk.js?v=7f0db86254");
+      const { createWalk } = await import("./walk.js?v=790cd426d6");
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       if (request.signal.aborted || !dialog.open) return;
@@ -709,7 +709,7 @@ export function createGallery(dialog, studies, portrait, observe) {
     context ??= new Context();
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=d36029e51b").then(({createAmbience}) => {
+    ambienceReady ??= import("./ambience.js?v=addd2afadd").then(({createAmbience}) => {
       ambience = createAmbience(context);
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());
@@ -733,6 +733,8 @@ export function createGallery(dialog, studies, portrait, observe) {
   dialog.addEventListener("exhibit",event => { if (sounding()) ambience?.mark(event.detail); });
   // The walk says where the visitor is, a few times a second, and when something in view knocks.
   dialog.addEventListener("stand",event => ambience?.stand(...(standing = event.detail)));
+  // The door at the back of a room leads out to the hall.
+  dialog.addEventListener("leave",leaveWalk);
   dialog.addEventListener("cue",event => ambience?.cue(event.detail));
   dialog.addEventListener("close",quiet);
   return () => {

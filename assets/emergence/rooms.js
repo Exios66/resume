@@ -2,6 +2,7 @@
 // Each surface is a non-indexed triangle list in the Blender mesh's input format.
 import { garden, pondSurface } from "./garden.js";
 import { aquarium } from "./aquarium.js";
+import { doorway, landmark } from "./landmarks.js";
 import { parting, runsOf, tracePoint } from "./exhibits.js";
 const { cos, sin, PI } = Math;
 const tau = PI*2;
@@ -299,6 +300,8 @@ export function interior(id, portrait, kelp = []) {
     }
     curve(220,t=>[4.44*cos(13.46*t),4.44*sin(13.46*t),.65+7.5*t],.048,5,.001,.998);
     for(let i=0;i<20;i++) {
+      // The bay in front of the door stands open.
+      if (i===15) continue;
       const a=i*tau/20;
       const x=5*cos(a),y=5*sin(a);
       rod([x,y,0],[x,y,7.8],.14,12);
@@ -338,6 +341,8 @@ export function interior(id, portrait, kelp = []) {
   } else {
     garden({ box, rod, limb, curve, quad, tri, bud, bead, rock, random });
   }
+  doorway(id,{ box, rod, quad, tri, bud });
+  landmark(id,{ box, rod, limb, curve, quad, tri, bud, bead, rock });
   // The sky encloses everything a visitor can see; the garden is longer than the other wings, and the
   // aquarium's halls have walls and ceilings of their own.
   if (id===7) box(0,9,8,58,58,44,6);

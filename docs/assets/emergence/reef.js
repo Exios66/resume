@@ -3,10 +3,10 @@
 // walk shader can light skins with caustics, wet highlights and countershading.
 // Markings live in the shader, keyed to these rest coordinates, so they travel
 // with each body as it bends.
-import { compile, waterLight, castShadow, casterCount } from "./render-passes.js?v=6a51f7ca20";
-import { tank, tunnel, dome, columns } from "./aquarium.js?v=cd30e53eec";
-import { sea } from "./water.js?v=5e4132d44d";
-import { moonJelly, seaNettle, jellyPass } from "./jellies.js?v=6f4f70e89b";
+import { compile, waterLight, castShadow, casterCount } from "./render-passes.js?v=36efc38ef3";
+import { tank, tunnel, dome, columns } from "./aquarium.js?v=ac1468cc9a";
+import { sea } from "./water.js?v=04387997ae";
+import { moonJelly, seaNettle, jellyPass } from "./jellies.js?v=4bb79421b7";
 import { add, sub, mul, unit, builder, stations, spine, weld, flat, sheet } from "./mesh.js?v=e566d5f341";
 const { sin, cos, PI, hypot, atan2, sqrt, min, max, abs } = Math;
 const tau = 2*PI;
@@ -415,9 +415,9 @@ export const species = [
 export const counts = species.map(s => s[2]);
 export const total = counts.reduce((a,b) => a+b);
 export const reach = species.map(s => s[4]);
-// Where each species begins in draw order.
 // The radius of a ball that holds the whole animal and its stroke, for an animal of size one.
 const girth = [3.6,.8,2.2,1.25,.8,.8,1.75,2.5,.8,.75,.95,.75,.95,.75,1.3,2.6];
+// Where each species begins in draw order.
 export const firsts = counts.map((_,k) => counts.slice(0,k).reduce((a,b) => a+b,0));
 const [,,mantasAt,turtlesAt,sardinesAt,,hammersAt,raysAt,,,goldiesAt] = firsts;
 // Those before the sea goldies swim somewhere and face the way they go; the rest hold their place.

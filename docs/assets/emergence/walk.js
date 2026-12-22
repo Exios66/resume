@@ -1,19 +1,20 @@
 import { portraitCard } from "./field-guide.js?v=08555bab4c";
-import { compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=6a51f7ca20";
-import { interior, gardenPath, gardenChart, spaces } from "./rooms.js?v=0f0674409e";
-import { shoal, species, counts, casters, firsts, swimmers } from "./reef.js?v=beeb0bbfd7";
+import { compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=36efc38ef3";
+import { interior, gardenPath, gardenChart, spaces } from "./rooms.js?v=00ad2d84e1";
+import { shoal, species, counts, reach, casters, firsts, swimmers } from "./reef.js?v=703aa80102";
 import { pond, pondField, overWater, residents } from "./garden.js?v=ef462a4889";
-import { tank, tunnel, dome, decks, alcoves, columns, columnRadius, bathysphere, lamps, aquariumPath, clearSight } from "./aquarium.js?v=cd30e53eec";
+import { tank, tunnel, dome, decks, alcoves, columns, columnRadius, bathysphere, lamps, aquariumPath, clearSight } from "./aquarium.js?v=ac1468cc9a";
 import { skins, skinSize } from "./skins.js?v=7769bb7424";
-import { glassPass } from "./glass.js?v=a2508909a1";
+import { glassPass } from "./glass.js?v=cfa2318fd1";
 import { creased, surfaces } from "./surfaces.js?v=eb3c497950";
-import { sea, caustics, net } from "./water.js?v=5e4132d44d";
-import { motesPass } from "./motes.js?v=308bd941d2";
-import { paving, spoutBeat } from "./places.js?v=245b71aef1";
+import { sea, caustics, net } from "./water.js?v=04387997ae";
+import { motesPass } from "./motes.js?v=eff84fcf23";
+import { paving, spoutBeat } from "./places.js?v=9f88baea87";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=1087187b2d";
 import { crowns } from "./flora.js?v=59ffdfcf72";
+import { door, pivots, throughDoor } from "./landmarks.js?v=552a04073f";
 import { croaks, caller } from "./fauna.js?v=004a8a9b6e";
-import { gardenLife, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=b6b553ca17";
+import { gardenLife, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=4ea70e9e52";
 
 const vertex = `#version 300 es
 layout(location=0) in vec4 point;
@@ -575,11 +576,34 @@ void main() {
 #endif
 #if PLAIN
   float spike=0., rest=1.;
+#if hall>=0
+  // The hall's light comes through the door behind the visitor and falls along the floor.
+  {
+    const float front=hall==6 ? ${door.at(6).toFixed(2)} : ${door.at(0).toFixed(2)};
+    vec3 to=vec3(0.,front-.6,1.5)-world;
+    float far=dot(to,to), spread=abs(world.x)/max(.4,world.y-front+2.);
+    rgb+=base*vec3(1.,.62,.30)*(.25+.75*max(0.,dot(n,to*inversesqrt(far))))*(world.y>front ? 2.6*smoothstep(.75,.25,spread) : 3.2)/(1.6+far);
+  }
+#endif
+#if hall==0
+  // The orrery's lamp lights its worlds on the side that faces it.
+  {
+    vec3 to=vec3(${pivots[0].map(v => v.toFixed(2)).join(",")},5.35)-world;
+    float far=dot(to,to);
+    rgb+=base*vec3(1.,.78,.48)*max(0.,dot(n,to*inversesqrt(far)))*2.4/(.5+far);
+  }
+#endif
 #if hall==2
   // A spike lights the bark itself as it passes, and the stand goes dark between bursts.
   spike=world.z>.05 ? burst(world.z+.30*(world.y+5.)) : 0.;
   rest-=.8*acting(${lasts(2)});
   if (material==3 && world.z>.05) { rgb+=spike*vec3(1.05,.42,.36); glow=.75*spike; }
+  // The nucleus of the great cell lights the cell from inside.
+  {
+    vec3 to=vec3(0.,7.6,6.5)-world;
+    float far=dot(to,to);
+    if (material==3) rgb+=base*vec3(2.2,.75,1.5)*(.3+.7*max(0.,dot(n,to*inversesqrt(far))))*2.2/(.6+far);
+  }
 #endif
   if(material==4 || material==5 || material==8) {
     rgb=base;
@@ -1525,7 +1549,6 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   const locator=compass(dialog,bays,draw.poses), card=portraitCard(dialog);
   let selected=-1;
   const identify = dialog.querySelector(".species");
-  const reach = [2.6,.55,1.7,.9,.55,.55];
   let guide = -1, idle;
   const groupOf = i => { let k = 0; while (i >= counts[k]) i -= counts[k++]; return k; };
   function project(i, poses, rect) {
@@ -1655,8 +1678,21 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     goal = { ...to, from:Math.hypot(to.x-x,to.y-y), stuck:0 };
     start();
   }
+  // Whether a point on the picture lies in the doorway back to the hall.
+  function onDoor(px,py,rect) {
+    if (room < 0) return false;
+    const v = draw.view, side = (2*px/rect.width-1)/v.sx, c = Math.cos(v.angle), s = Math.sin(v.angle);
+    return throughDoor(room,v.x,v.y,s+side*c,c-side*s,(1-2*py/rect.height-v.lift)/v.sy);
+  }
+  // Out through the door: walk up to it, then the page goes back to the hall.
+  function depart() {
+    const leave = () => dialog.dispatchEvent(new CustomEvent("leave")), v = draw.view;
+    if (calm.matches) return leave();
+    walkTo({ x:0, y:-5.8, face:v.angle+Math.atan2(Math.sin(Math.PI-v.angle),Math.cos(Math.PI-v.angle)), then:leave });
+  }
   function tapped(e) {
     const rect = canvas.getBoundingClientRect(), px = e.clientX-rect.left, py = e.clientY-rect.top;
+    if (onDoor(px,py,rect)) return depart();
     if (room === 6 ? pick(e) : room === 7 ? touch(e) : false) return;
     if (acts[room] && !paused) {
       const { at, reach:wide } = acts[room], seen = sight(at,wide,rect);
@@ -1870,7 +1906,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     }
     goal.stuck = Math.hypot(x-was[0],y-was[1]) < go*.3 ? goal.stuck+dt : 0;
     const faced = goal.face === undefined || Math.abs(goal.face-angle) < .004;
-    if (left < .02 && faced || goal.stuck > .25 && faced) goal = null;
+    if (left < .02 && faced || goal.stuck > .25 && faced) {
+      const { then } = goal;
+      goal = null;
+      then?.();
+    }
   }
   function start() {
     if (!frame) {
@@ -1950,6 +1990,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (!calm.matches && drag.turned && e.timeStamp-drag.stamp < 60) spin = Math.max(-2.6,Math.min(2.6,drag.rate));
   };
   canvas.onpointermove = e => {
+    if (!drag && e.pointerType === "mouse") {
+      const rect = canvas.getBoundingClientRect();
+      canvas.style.cursor = onDoor(e.clientX-rect.left,e.clientY-rect.top,rect) ? "pointer" : "";
+    }
     if (drag?.id !== e.pointerId) return;
     // A drag out and back ends where it began, but it turned the view: not a tap.
     if (Math.abs(e.clientX-drag.from[0]) >= tolerance(e)) drag.turned = true;

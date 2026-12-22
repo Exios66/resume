@@ -733,6 +733,8 @@ export function createGallery(dialog, studies, portrait, observe) {
   dialog.addEventListener("exhibit",event => { if (sounding()) ambience?.mark(event.detail); });
   // The walk says where the visitor is, a few times a second, and when something in view knocks.
   dialog.addEventListener("stand",event => ambience?.stand(...(standing = event.detail)));
+  // The door at the back of a room leads out to the hall.
+  dialog.addEventListener("leave",leaveWalk);
   dialog.addEventListener("cue",event => ambience?.cue(event.detail));
   dialog.addEventListener("close",quiet);
   return () => {

@@ -6,6 +6,7 @@ RUN_BROWSER_TESTS=1 python -m pytest -q tests/browser/test_browser.py
 
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import math
 import os
 from pathlib import Path
 import re
@@ -2855,6 +2856,27 @@ def test_museum_rooms_and_living_collections(site):
         page.close()
 
 
+# Every animal of the aquarium that the opening view shows at a moment of its clock: projected here from the
+# pose data and the walk's camera, and only those no wall hides.
+_SEEN_IN_TANK = """async clock => {
+  const { aquarium, counts, species } = await import('./assets/emergence/reef.js');
+  const { throughGlass } = await import('./assets/emergence/walk.js');
+  const p = aquarium(clock), c = document.querySelector('.walk-view').getBoundingClientRect();
+  const f = Math.min(c.width*1.64, c.height*1.16), eye = { x: 0, y: -4.4 }, seen = [];
+  let i = 0;
+  counts.forEach((n, k) => {
+    for (const end = i+n; i < end; i++) {
+      const [x, y, z, size] = p.subarray(i*8, i*8+4), far = y-eye.y;
+      const nx = (x-eye.x)*f/c.width/far, ny = (z-1.8)*f/c.height/far+.07;
+      if (far < .6 || Math.abs(nx) > 1 || Math.abs(ny) > 1 || !throughGlass(eye, x, y, z)) continue;
+      seen.push({ i, name: species[k][0], latin: species[k][1], z: far, nx, ny, x: c.left+(1+nx)/2*c.width, y: c.top+(1-ny)/2*c.height,
+        r: Math.max(16, species[k][4]*size*f/c.width/far*c.width/2) });
+    }
+  });
+  return seen;
+}"""
+
+
 @pytest.mark.parametrize("width", [375, 1280])
 def test_aquarium_species_guide_and_observing(site, width):
     """Tapping an animal names its species and lights its rim; Identify steps through every species;
@@ -2883,28 +2905,13 @@ def test_aquarium_species_guide_and_observing(site, width):
           window.uniform=name=>gl.getUniform(program,gl.getUniformLocation(program,name));
         }""")
         clock = page.evaluate("uniform('clockTime')")
-        # Project every animal from the same pose data and camera the walk uses, then
-        # tap the first large animal well inside the view that nothing nearer covers.
-        at = page.evaluate("""async clock => {
-          const { aquarium, counts, species } = await import('./assets/emergence/reef.js');
-          const p = aquarium(clock), c = document.querySelector('.walk-view').getBoundingClientRect();
-          const f = Math.min(c.width*1.64, c.height*1.16), reach = [2.6,.55,1.7,.9,.55,.55];
-          const group = i => { let k = 0; while (i >= counts[k]) i -= counts[k++]; return k; };
-          const view = i => {
-            const o = i*8, z = p[o+1]+4.4, x = p[o]*f/c.width/z, y = (p[o+2]-1.8)*f/c.height/z+.07;
-            return { z, nx: x, ny: y, x: c.left+(1+x)/2*c.width, y: c.top+(1-y)/2*c.height,
-              r: Math.max(16, reach[group(i)]*p[o+3]*f/c.width/z*c.width/2) };
-          };
-          const all = Array.from({length: p.length/8}, (_, i) => view(i));
-          for (const i of [0,1,8,9,6,7]) {
-            const a = all[i];
-            if (Math.abs(a.nx) > .8 || Math.abs(a.ny) > .8) continue;
-            // The tap below drifts 12 px down before release, and the release point picks.
-            if (a.r < 20 || all.some((o, j) => j !== i && o.z > .6 && o.z < a.z && Math.hypot(o.x-a.x, o.y-a.y-12) < o.r)) continue;
-            const [name, latin] = species[group(i)];
-            return { name, latin, x: a.x, y: a.y };
-          }
-        }""", clock)
+        # Tap the largest animal well inside the view that nothing nearer covers. The tap below drifts
+        # 12 px down before release, and the release point picks.
+        seen = page.evaluate(_SEEN_IN_TANK, clock)
+        clear = [a for a in seen if abs(a["nx"]) < .8 and abs(a["ny"]) < .8 and not any(
+            o["z"] < a["z"] and math.hypot(o["x"] - a["x"], o["y"] - a["y"] - 12) < o["r"] for o in seen)]
+        assert clear, "an animal stands clear in the opening view"
+        at = max(clear, key=lambda a: a["r"])
         # A tap that drifts vertically still counts: only sideways movement turns the view.
         page.mouse.move(at["x"], at["y"])
         page.mouse.down()
@@ -2914,24 +2921,12 @@ def test_aquarium_species_guide_and_observing(site, width):
         expect(dialog.locator(".collection")).to_have_text("Species guide")
         expect(dialog.locator(".caption")).to_contain_text(at["latin"])
         # Identify visits every species with an animal in view, each exactly once per cycle.
-        visible = set(page.evaluate("""async clock => {
-          const { aquarium, counts, species } = await import('./assets/emergence/reef.js');
-          const p = aquarium(clock), c = document.querySelector('.walk-view').getBoundingClientRect();
-          const f = Math.min(c.width*1.64, c.height*1.16), names = [];
-          let first = 0;
-          counts.forEach((n, k) => {
-            for (let i = first; i < first+n; i++) {
-              const o = i*8, z = p[o+1]+4.4, x = p[o]*f/c.width/z, y = (p[o+2]-1.8)*f/c.height/z+.07;
-              if (z >= .6 && Math.abs(x) <= 1 && Math.abs(y) <= 1) { names.push(species[k][0]); break; }
-            }
-            first += n;
-          });
-          return names;
-        }""", clock))
+        visible = {a["name"] for a in seen}
         assert len(visible) >= 4
         names = []
         for _ in range(len(visible)):
-            dialog.locator(".species").click()
+            # From the keyboard: a frame drawn in software can outlast the wait that fades the controls.
+            dialog.locator(".species").press("Enter")
             names.append(dialog.locator("strong").text_content())
         assert sorted(names) == sorted(visible), names
         portrait = dialog.locator(".field-art")
@@ -2964,6 +2959,50 @@ def test_aquarium_species_guide_and_observing(site, width):
         page.close()
 
 
+@pytest.mark.parametrize("motion", ["no-preference", "reduce"])
+def test_museum_room_door_leads_back_to_the_hall(site, motion):
+    """Behind the visitor every room has a door with the hall's light in it. A tap on it leaves the room; a tap
+    on the wall beside it does not."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 700, "height": 500}, reduced_motion=motion)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".enter-room").press("Enter")
+        expect(dialog).to_have_attribute("data-space", "0", timeout=20000)
+        canvas = dialog.locator(".walk-view")
+        page.evaluate("""() => {
+          const gl = document.querySelector('.walk-view').getContext('webgl2');
+          const program = gl.getParameter(gl.CURRENT_PROGRAM);
+          window.camera = () => Array.from(gl.getUniform(program, gl.getUniformLocation(program, 'eye')));
+        }""")
+        # Turn about with the keys until the door is ahead.
+        page.keyboard.down("ArrowLeft")
+        page.wait_for_function("camera()[3] < -.97", timeout=20000)
+        page.keyboard.up("ArrowLeft")
+        page.wait_for_timeout(400)
+        # Where a point beside or in the doorway is on the picture, from the walk's own camera.
+        spot = lambda x, z: page.evaluate("""async ([u, w]) => {
+          const { door } = await import('./assets/emergence/landmarks.js');
+          const c = document.querySelector('.walk-view').getBoundingClientRect(), [x, y, sin, cos] = camera();
+          const f = Math.min(c.width*1.24, c.height*1.16), dx = u-x, dy = door.at(0)-y, far = dx*sin+dy*cos;
+          return [c.left+(1+(dx*cos-dy*sin)*f/c.width/far)/2*c.width, c.top+(1-((w-1.8)*f/c.height/far+.07))/2*c.height];
+        }""", [x, z])
+        page.mouse.move(*spot(0, 1.4))
+        expect(canvas).to_have_css("cursor", "pointer")
+        page.mouse.click(*spot(1.6, 3.6))
+        page.wait_for_timeout(300)
+        expect(dialog).to_have_attribute("data-space", "0")
+        page.mouse.click(*spot(0, 1.4))
+        expect(dialog).not_to_have_attribute("data-space", "0", timeout=20000)
+        expect(dialog.locator(".walk")).to_have_text("Free walk")
+        expect(dialog.locator("strong")).to_have_text("The Eternal Return")
+        assert not errors
+    finally:
+        page.close()
+
+
 def test_aquarium_tap_names_the_nearest_animal(site):
     """Where two animals overlap on screen, a tap names the one in front."""
     browser, base = site
@@ -2978,25 +3017,13 @@ def test_aquarium_tap_names_the_nearest_animal(site):
         expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
         # Reduced motion opens the tank paused at clock 0, so the poses are fixed.
         expect(dialog.locator(".pause-reef")).to_have_text("Play")
-        spot = page.evaluate("""async () => {
-          const { aquarium, counts, species } = await import('./assets/emergence/reef.js');
-          const p = aquarium(0), c = document.querySelector('.walk-view').getBoundingClientRect();
-          const f = Math.min(c.width*1.64, c.height*1.16), reach = [2.6,.55,1.7,.9,.55,.55];
-          const group = i => { let k = 0; while (i >= counts[k]) i -= counts[k++]; return k; };
-          const seen = [];
-          for (let i = 0; i < p.length/8; i++) {
-            const o = i*8, z = p[o+1]+4.4, x = p[o]*f/c.width/z, y = (p[o+2]-1.8)*f/c.height/z+.07;
-            if (z < .6 || Math.abs(x) > .9 || Math.abs(y) > .9) continue;
-            seen.push({ i, z, k: group(i), x: c.left+(1+x)/2*c.width, y: c.top+(1-y)/2*c.height,
-              r: Math.max(16, reach[group(i)]*p[o+3]*f/c.width/z*c.width/2) });
-          }
-          // A farther animal of another species whose centre lies inside a nearer one.
-          // Tapping that centre, the nearer animal covers the point and must win.
-          for (const far of seen) for (const near of seen)
-            if (near.z < far.z - .5 && near.k !== far.k && Math.hypot(far.x-near.x, far.y-near.y) < near.r*.8
-                && seen.every(o => o.z >= near.z || Math.hypot(far.x-o.x, far.y-o.y) >= o.r))
-              return { x: far.x, y: far.y, near: species[near.k][0], far: species[far.k][0] };
-        }""")
+        # A farther animal of another species whose centre lies inside a nearer one.
+        # Tapping that centre, the nearer animal covers the point and must win.
+        seen = page.evaluate(_SEEN_IN_TANK, 0)
+        spot = next(({"x": far["x"], "y": far["y"], "near": near["name"]} for far in seen for near in seen
+                     if near["z"] < far["z"] - .5 and near["name"] != far["name"] and max(abs(far["nx"]), abs(far["ny"])) < .8
+                     and math.hypot(far["x"] - near["x"], far["y"] - near["y"]) < near["r"] * .8
+                     and all(o["z"] >= near["z"] or math.hypot(far["x"] - o["x"], far["y"] - o["y"]) >= o["r"] for o in seen)), None)
         assert spot, "the opening view has overlapping animals"
         page.mouse.click(spot["x"], spot["y"])
         expect(dialog.locator(".collection")).to_have_text("Species guide")
@@ -3032,14 +3059,17 @@ def test_aquarium_kelp_sways_with_the_water(site):
         expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
         expect(dialog.locator(".pause-reef")).to_have_text("Pause")
         kelp = page.evaluate("""async () => {
-          const { models, weld } = await import('./assets/emergence/reef.js');
-          return [weld(models.kelp()).index.length, weld(models.kelp(true)).index.length];
+          const { models } = await import('./assets/emergence/reef.js');
+          const { weld } = await import('./assets/emergence/mesh.js');
+          return [models.kelp(), models.kelp(false, true), models.kelp(true)].map(m => weld(m).index.length);
         }""")
         plants = lambda: page.evaluate(
             "sizes => window.instanced.filter(d => sizes.includes(d.count)).slice(-4)", kelp)
         page.wait_for_function("() => window.instanced.length > 40")
         early = plants()
-        assert early and all((d["count"], d["n"]) in [(kelp[0], 172), (kelp[1], 86)] for d in early), early
+        # A frame draws the plants in view, whole when near and simpler beyond, or the light bed of a slow device.
+        assert early and all(0 < d["n"] <= 176 for d in early), early
+        assert any(d["n"] > 20 for d in early), early
         # Kelp sways on the running clock (slow software rendering advances it slowly).
         page.wait_for_function("""([sizes, from]) => window.instanced.some(d => sizes.includes(d.count) && d.clock > from + .5)""",
                                arg=[kelp, early[-1]["clock"]], timeout=30000)
@@ -3106,7 +3136,8 @@ def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
         def heard(space):
             page.mouse.move(5, 5)
             page.mouse.move(9, 9)
-            dialog.locator("." + space).click()
+            # From the keyboard: a frame drawn in software can outlast the wait that fades the controls.
+            dialog.locator("." + space).press("Enter")
             expect(dialog).to_have_attribute("data-space", "6" if space == "aquarium" else "7", timeout=20000)
             page.wait_for_timeout(3500)
             return page.evaluate("listen()")
@@ -4020,19 +4051,9 @@ def test_aquarium_drag_release_keys_and_failed_target(site):
           const program = gl.getParameter(gl.CURRENT_PROGRAM);
           window.camera = () => Array.from(gl.getUniform(program, gl.getUniformLocation(program, 'eye')));
         }""")
-        # The nearest visible animal at the paused opening pose.
-        spot = page.evaluate("""async () => {
-          const { aquarium } = await import('./assets/emergence/reef.js');
-          const p = aquarium(0), c = document.querySelector('.walk-view').getBoundingClientRect();
-          const f = Math.min(c.width*1.64, c.height*1.16);
-          let best;
-          for (let i = 0; i < p.length/8; i++) {
-            const o = i*8, z = p[o+1]+4.4, x = p[o]*f/c.width/z, y = (p[o+2]-1.8)*f/c.height/z+.07;
-            if (z < .6 || Math.abs(x) > .6 || Math.abs(y) > .6) continue;
-            if (!best || z < best.z) best = { z, x: c.left+(1+x)/2*c.width, y: c.top+(1-y)/2*c.height };
-          }
-          return best;
-        }""")
+        # The nearest animal near the middle of the paused opening pose.
+        spot = min((a for a in page.evaluate(_SEEN_IN_TANK, 0) if max(abs(a["nx"]), abs(a["ny"])) < .6),
+                   key=lambda a: a["z"], default=None)
         assert spot, "an animal is in view at the opening pose"
         page.mouse.move(spot["x"], spot["y"])
         page.mouse.down()
