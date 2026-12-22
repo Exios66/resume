@@ -10,12 +10,12 @@ image-alt: "Loss Ledger project motif"
 [← All projects](index.qmd){.back}
 
 ::: {.project-nav}
-[Case study](loss-ledger.qmd){aria-current="page"} [Interactive report](https://exios66.github.io/insurance-sql/) [Design](https://github.com/Exios66/insurance-sql/blob/0437bf91436aed46367a9e6ffc77b1c647468bf9/DESIGN.md) [Code](https://github.com/Exios66/insurance-sql)
+[Case study](loss-ledger.qmd){aria-current="page"} [Interactive report](https://exios66.github.io/insurance-sql/) [Design](https://github.com/Exios66/insurance-sql/blob/4b5a186dbf87c6f48cf9b551dd5c9ad7aaedc7a9/DESIGN.md) [Code](https://github.com/Exios66/insurance-sql)
 :::
 
 # Loss Ledger {.page-title}
 
-[Insurance reserving, pricing and SQL patterns · SQL, dbt & DuckDB]{.kicker}
+[Insurance reserving, pricing and SQL patterns · SQL, dbt, DuckDB & Postgres]{.kicker}
 
 [Version 0.1.0]{.tag .status}
 
@@ -40,7 +40,7 @@ An insurance data warehouse and reserving backtest, written in SQL. It asks whet
 
 In short, the industry-standard paid chain-ladder method with Mack's (1993) standard errors gave intervals that were far too narrow on real data: its 95% intervals behaved more like 75% intervals. Pooled across lines the central estimate was close, but within lines it ran in opposite directions, from 9.8% short in commercial auto to 6.0% over in private passenger auto. A second test, planned in writing before its final scoring, swapped Mack's interval for a bootstrap one, built by simulating many possible futures from each book's own data, and the shortfall stayed. A third test, under the same plan, tried two methods that anchor the reserve to premium. Bornhuetter–Ferguson's 95% intervals caught 90%, but chain-ladder's still scored better on most books; Cape Cod scored better than chain-ladder on most books while catching only 70%. No method tried both kept its promise and scored better on the typical book. This repeats, on newer data and in SQL, the kind of retrospective test Meyers (2015) ran on the earlier edition of the same database.
 
-Every result on this page comes from the pipeline's run as recorded in [`results/results.json` at 0437bf9](https://github.com/Exios66/insurance-sql/blob/0437bf91436aed46367a9e6ffc77b1c647468bf9/results/results.json). Figures that describe the code rather than its results, such as test tolerances and the console's 13 queries, come from [the repository at the same commit](https://github.com/Exios66/insurance-sql/tree/0437bf91436aed46367a9e6ffc77b1c647468bf9). Its inputs are the CAS Loss Reserve Database file and, for the pricing case and the synthetic ledger, two French motor files, each pinned by SHA-256 in the repository. The confidence intervals come from 4,000 resamples of the 181 insurer groups, with a fixed seed.
+Every result on this page comes from the pipeline's run as recorded in [`results/results.json` at 4b5a186](https://github.com/Exios66/insurance-sql/blob/4b5a186dbf87c6f48cf9b551dd5c9ad7aaedc7a9/results/results.json). The query timings come from [`results/performance.json`](https://github.com/Exios66/insurance-sql/blob/4b5a186dbf87c6f48cf9b551dd5c9ad7aaedc7a9/results/performance.json) there. Figures that describe the code rather than its results, such as test tolerances and the console's 13 queries, come from [the repository at the same commit](https://github.com/Exios66/insurance-sql/tree/4b5a186dbf87c6f48cf9b551dd5c9ad7aaedc7a9). Its inputs are the CAS Loss Reserve Database file and, for the pricing case and the synthetic ledger, two French motor files, each pinned by SHA-256 in the repository. The confidence intervals come from 4,000 resamples of the 181 insurer groups, with a fixed seed.
 
 ::: {.caveat}
 **Real data, one valuation date.** These are insurers' own regulatory filings (NAIC Schedule P), aggregated by company, line of business and year, not individual claims. Every book is scored from the same date, so a shock shared by many insurers after 2007 moves many results at once. The confidence intervals allow for books from the same insurer group being related, but not for a shock shared by a whole line or by every book, so the real uncertainty is wider. The insurers posted their own reserves; this tests a standard method on their data, not what they booked.
@@ -68,6 +68,8 @@ Every result on this page comes from the pipeline's run as recorded in [`results
 - **Type-2 history (slowly changing dimension).** A table that keeps every version of a record, each with the dates it was valid, instead of overwriting it.
 - **As-of join.** A join that reads, for each row, the latest matching row on or before its date.
 - **Gaps and islands.** Finding runs of consecutive rows that share a value, such as a claim's status, in plain SQL.
+- **Query plan.** The steps a database chooses for running a query: which tables it reads, in what order it joins them, and how many rows it expects at each step.
+- **Planner statistics.** The row counts and value samples a database keeps about its tables, from which it makes those guesses.
 - **Benford's law.** In many collections of numbers that span several orders of magnitude, the first digit is 1 about 30% of the time and 9 under 5%.
 
 ## The problem
@@ -115,7 +117,7 @@ No line reaches its promise. Where outcomes landed in their predicted distributi
 
 ## Is it Mack's formula?
 
-The obvious objection is that the fault lies in Mack's formula, not in the chain-ladder. Before the final SQL run was scored, I wrote down how it would be scored and what each result would let me say ([pre-registration](https://github.com/Exios66/insurance-sql/blob/0437bf91436aed46367a9e6ffc77b1c647468bf9/preregistration/m3-method-comparison.md)), and two adversarial reviews attacked the plan first. The plan lists what had already been seen. One reviewer's rough prototype had scored the books once, and the few books that dominated it are why the score is divided by premium and always also given without its five most influential books. The test keeps the same chain-ladder and swaps Mack's interval for the over-dispersed Poisson (ODP) bootstrap of England and Verrall (2002).
+The obvious objection is that the fault lies in Mack's formula, not in the chain-ladder. Before the final SQL run was scored, I wrote down how it would be scored and what each result would let me say ([pre-registration](https://github.com/Exios66/insurance-sql/blob/4b5a186dbf87c6f48cf9b551dd5c9ad7aaedc7a9/preregistration/m3-method-comparison.md)), and two adversarial reviews attacked the plan first. The plan lists what had already been seen. One reviewer's rough prototype had scored the books once, and the few books that dominated it are why the score is divided by premium and always also given without its five most influential books. The test keeps the same chain-ladder and swaps Mack's interval for the over-dispersed Poisson (ODP) bootstrap of England and Verrall (2002).
 
 | Interval around the same chain-ladder | Books | In 95% interval | In 50% interval | Outcomes ≤ 0 covered |
 | --- | ---: | ---: | ---: | ---: |
@@ -178,12 +180,31 @@ Schedule P has no individual claims, so the SQL patterns that need claim-level t
 
 The [SQL patterns page](https://exios66.github.io/insurance-sql/ledger.html) shows each query as written, with an example claim read at three quarter ends.
 
+## The same SQL on a second engine
+
+The reserving models also run on Postgres 16, from the same SQL files. `make postgres` builds 36 of them there, bootstrap included. A test then compares every table with DuckDB's. The rows, text and integers must be the same, and decimals must agree to within a relative 10^−9^ (the bootstrap's net reserves to within 10^−10^ of the gross sums they come from). Pricing and the synthetic ledger stay on DuckDB.
+
+The comparison earned its place. Postgres drops the remainder when it divides one integer by another, and DuckDB does not, so the bootstrap's bias adjustment came out as exactly 1 on Postgres. The models ran without an error, and only the comparison showed that every bootstrap table was off.
+
+Some models were also very slow there, and finding out why became the casebook's last chapter. It times four queries before and after one fix each, and checks that both versions give the same answer.
+
+| Query and its fix | Engine | Before (s) | After (s) | What the query plan showed |
+| --- | --- | ---: | ---: | --- |
+| A priori loss ratios, once Postgres had statistics | Postgres | 316 | 6.1 | 14 rows expected, 3,340 found |
+| Bootstrap reserve draws, 100 per book, each hash kept once computed | Postgres | 198 | 71 | 16 hash calls, then 7 |
+| Mean draw factor by line, averaged before the join | Postgres | 2.4 | 1.5 | 14,240,000 rows out of the join, then 3,560 |
+| One book read from Parquet, file sorted by book | DuckDB | 0.041 | 0.008 | 117 blocks of rows read, then 1 |
+
+In the slowest one, Postgres expected a single row at a step that returned 3,340, so it recomputed the same median once for each of them. That took 307 of the 316 seconds. The bootstrap row is a cut-down run on both engines, with 100 draws per book instead of the full 1,000. The middle two rewrites helped DuckDB as well, where both queries were already quick: 1.4 to 1.2 seconds, and 0.137 to 0.092. These are timings from one four-core machine; the ratios will differ on another.
+
+The [query performance page](https://exios66.github.io/insurance-sql/performance.html) shows each query, its plan and its fix.
+
 ## What I built
 
-- **A reproducible pipeline.** `uv sync && make all` fetches the data and checks its hash, builds the warehouse and runs every test in about three minutes. `make results` writes the results file and the console's Parquet tables, and `make report` rebuilds the four published pages from them.
+- **A reproducible pipeline.** `uv sync && make all` lints the SQL, fetches the data and checks its hash, builds the warehouse and runs every test in about five minutes. Then `make results` writes the results file and the console's Parquet tables, and `make report` rebuilds the five published pages from them.
 - **Tests that pin the SQL to the textbook.** Mack's worked example (the Taylor–Ashe triangle) flows through the production models and must reproduce the published figures exactly. Forty real books, fitted independently by the `chainladder` Python package straight from the raw file, match to within a relative 10^−9^ on ultimates and 10^−6^ on standard errors. The bootstrap matches the Python reference draw for draw on Taylor–Ashe and 25 real books, and on Taylor–Ashe its mean and spread also agree with the closed-form ODP model. Every sampled Bornhuetter–Ferguson and Cape Cod draw matches a reference too, and `chainladder`'s own versions of both methods give the same point reserves.
 - **Tests that guard the method and the timeline.** There are 241 dbt data tests and 10 unit tests. Unit tests cover volume weighting, the quality rules, the rule that scores a book only when every outcome is known, a Gini index worked out by hand, and each SQL pattern on the synthetic ledger. A look-ahead test rebuilds the warehouse four times, with every cell after 2007 scaled, negated, emptied or deleted, and fails if any estimate moves.
-- **The [interactive report](https://exios66.github.io/insurance-sql/).** A generated static page with the quality funnel, a development triangle you can switch between books, every book's interval, the calibration histogram, coverage by line and the method comparison. Each chart has a table view, in light and dark modes. It shows each step's dbt model as written. A [second page](https://exios66.github.io/insurance-sql/pricing.html) covers the pricing case, with its own charts and SQL, and a [third](https://exios66.github.io/insurance-sql/ledger.html) the SQL patterns on the synthetic ledger, marked synthetic throughout. A row of tabs at the top of each page moves between the three cases and the SQL console.
+- **The [interactive report](https://exios66.github.io/insurance-sql/).** A generated static page with the quality funnel, a development triangle you can switch between books, every book's interval, the calibration histogram, coverage by line and the method comparison. Each chart has a table view, in light and dark modes. It shows each step's dbt model as written. A [second page](https://exios66.github.io/insurance-sql/pricing.html) covers the pricing case, with its own charts and SQL, and a [third](https://exios66.github.io/insurance-sql/ledger.html) the SQL patterns on the synthetic ledger, marked synthetic throughout. A row of tabs at the top of each page moves between the three cases, the SQL console and the performance page.
 - **A [SQL console](https://exios66.github.io/insurance-sql/console.html).** The SQL behind each chapter is also written as one standalone query, 13 in all, that reads only the published tables. The console runs them in the reader's browser on DuckDB-WASM, and the tables download as Parquet for anyone who would rather use their own DuckDB. A test requires each query to reproduce its chapter's dbt model to within a relative 10^−9^. A headless-browser check runs all 13 in the console and compares every row with DuckDB outside the browser.
 
 ## What I learned
@@ -193,6 +214,7 @@ The [SQL patterns page](https://exios66.github.io/insurance-sql/ledger.html) sho
 - Write the test down before scoring it, and say what you have already seen. The pre-registration fixed the measure, the statistic and the wording rule before the SQL bootstrap was scored, so "not distinguishable" is the phrase the plan said the result would earn. It also lists a rough prototype's scores that came before it, because a plan is only as honest as that list.
 - An average can disagree with the typical book. Bornhuetter–Ferguson's average score was better because of a few books where chain-ladder missed badly, while chain-ladder was better on two books in three. The plan required both to agree before calling a method better, and that rule decided the wording.
 - Recompute rather than trust. Rebuilding each ledger query in pandas caught a median that DuckDB had cut to the cent. Rebuilding the pricing models showed a count moving by one between runs, because a sum of logarithms was added up in no fixed order.
+- Read the plan before naming the cause. I first blamed the slow Postgres model on nested loops. The plan showed that the fast version has more of them, four against three; the cost was one step inside one loop.
 - The headline needs an error bar. 332 books are not 332 independent trials, so the clustered interval belongs next to the 76%, not in a footnote.
 
 ## Limits
