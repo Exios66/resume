@@ -418,11 +418,13 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .reader {
   box-sizing: border-box; position: fixed; inset: 0 0 0 auto; width: min(780px,62vw); max-width: none; height: 100dvh; max-height: none;
   margin: 0; padding: 0; border: 0; border-left: 3px solid #d7a968; background: var(--bg); color: var(--ink);
-  box-shadow: -30px 0 80px #02060fa6; overflow: hidden; animation: reader-in .36s cubic-bezier(.2,.8,.2,1);
+  box-shadow: -30px 0 80px #02060fa6; overflow: hidden; grid-template-rows: auto minmax(0,1fr); --away: 100% 0; translate: var(--away); pointer-events: none;
+  transition: translate .36s cubic-bezier(.2,.8,.2,1), overlay .36s allow-discrete, display .36s allow-discrete;
 }
-.reader[open] { display: grid; grid-template-rows: auto minmax(0,1fr); }
-.reader::backdrop { background: #04081573; animation: reader-dim .36s; }
-@keyframes reader-in { from { transform: translateX(48px); opacity: 0; } }
+.reader[open] { display: grid; translate: 0 0; pointer-events: auto; }
+.reader::backdrop { background: #04081500; transition: background-color .36s, overlay .36s allow-discrete, display .36s allow-discrete; }
+.reader[open]::backdrop { background-color: #04081573; }
+@starting-style { .reader[open] { translate: var(--away); } .reader[open]::backdrop { background-color: #04081500; } }
 @keyframes reader-dim { from { opacity: 0; } }
 .reader-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--rule); background: var(--paper); }
 .reader-bar :is(a,button) {
@@ -444,10 +446,10 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .rotunda > canvas { transition: translate .36s cubic-bezier(.2,.8,.2,1); }
 @media (min-width: 761px) { .rotunda:has(+ .reader[open]) > canvas { translate: calc(min(780px,62vw) / -2); } }
 @media (max-width: 760px) {
-  .reader { inset: auto 0 0; width: 100%; height: calc(100dvh - 56px); border-left: 0; border-top: 3px solid #d7a968; border-radius: 16px 16px 0 0; box-shadow: 0 -20px 60px #02060fa6; }
-  @keyframes reader-in { from { transform: translateY(64px); opacity: 0; } }
+  .reader { --away: 0 100%; inset: auto 0 0; width: 100%; height: calc(100dvh - 56px); border-left: 0; border-top: 3px solid #d7a968; border-radius: 16px 16px 0 0; box-shadow: 0 -20px 60px #02060fa6; }
 }
-@media (prefers-reduced-motion: reduce) { .reader, .reader::backdrop { animation: none; } .rotunda > canvas { transition: none; } }
+@supports not (overlay: auto) { .rotunda:not(:has(+ .reader[open])) > canvas { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .reader, .reader::backdrop, .rotunda > canvas { transition: none; } }
 @media (forced-colors: active) { .reader { border-color: CanvasText; } }
 @font-face { font-family: "La Belle Aurore"; font-display: swap; src: url("../fonts/la-belle-aurore-latin.woff2") format("woff2"); }
 .book {

@@ -3136,6 +3136,43 @@ def test_aquarium_kelp_sways_with_the_water(site):
         page.close()
 
 
+@pytest.mark.parametrize("width", [1000, 1600])
+def test_the_reading_panel_covers_the_edge_the_exhibit_leaves_bare(site, width):
+    """The exhibit steps aside for the panel. Opening and closing, each moment of both slides is checked: the panel
+    always reaches the exhibit's edge, and it leaves with its page still on it. Closing used to drop the panel at once
+    and show a blank strip while the exhibit came back."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 720}, reduced_motion="no-preference")
+    try:
+        dialog = _open_museum(page, base)
+        moments = """async press => {
+          document.querySelector(press).click();
+          const panel = document.querySelector(".reader"), canvas = document.querySelector(".rotunda > canvas:not([hidden])");
+          const sliding = () => [panel, canvas].flatMap(e => e.getAnimations()).filter(a => a.transitionProperty === "translate");
+          for (let k = 0; k < 8 && sliding().length < 2; k++) await new Promise(requestAnimationFrame);
+          const all = document.getAnimations().filter(a => a.transitionProperty), seen = [];
+          all.forEach(a => a.pause());
+          for (const at of [1, 60, 120, 200, 300, 355]) {
+            all.forEach(a => { a.currentTime = at; });
+            const p = panel.getBoundingClientRect(), c = canvas.getBoundingClientRect();
+            seen.push({ at, bare: Math.max(0, Math.min(innerWidth, p.left)-c.right), shown: getComputedStyle(panel).display,
+              page: panel.querySelector(".reader-body").childElementCount });
+          }
+          all.forEach(a => a.finish());
+          return { slides: sliding().length, all: all.length, seen };
+        }"""
+        opening = page.evaluate(moments, ".gallery-nav .observe")
+        assert opening["all"] and all(m["bare"] < 1.5 for m in opening["seen"]), opening
+        expect(page.locator(".reader h1, .reader h2").first).to_be_visible()
+        closing = page.evaluate(moments, ".reader-close")
+        assert all(m["bare"] < 1.5 and m["shown"] == "grid" and m["page"] for m in closing["seen"]), closing
+        expect(page.locator(".reader")).to_be_hidden()
+        page.wait_for_function("!document.querySelector('.reader-body').childElementCount")
+        dialog.locator(".gallery-nav > button").last.click()
+    finally:
+        page.close()
+
+
 def test_no_empty_animal_card_shows_on_the_way_into_a_room(site):
     """The card that names an animal is made with the 3D view, before the first frame that could hide it, and
     used to stand empty beside the title until then."""

@@ -163,7 +163,8 @@ export function createReader(gallery, models, { enterSky, hold }) {
   };
   panel.addEventListener("close", () => {
     turn++;
-    body.replaceChildren();
+    // The page leaves with the panel, and is let go of once that has slid away.
+    Promise.allSettled(panel.getAnimations().map(slide => slide.finished)).then(() => { if (!panel.open) body.replaceChildren(); });
     hold(false);
     // Safari leaves focus nowhere after a mouse press, so it is handed back to what opened the panel.
     if (gallery.open && !gallery.contains(document.activeElement)) opener?.focus({ preventScroll:true });
