@@ -73,6 +73,11 @@ which room it opens and the order they are met in. Rooms 6 and 7 are the aquariu
 are each the single source of their plan: where a visitor can stand, what hides what, and what the chart draws.
 `reader.js` is the reading panel: a second dialog beside the museum's that shows a project's own page, fetched from
 `docs/`, so a change to a case study needs nothing here. While it is open `walk.hold(true)` stops the room.
+On a wide screen the exhibit steps aside for it, so the panel stays in the top layer and slides out with the exhibit
+(`--away` in `scope.css`); closed at once, it left a bare strip while the exhibit slid back.
+In `ambience.js` make every envelope with `gain(0)`: a gain node starts at 1, and one sample of that is a click.
+The Tide hall's boat floats on `sea()` in `render-passes.js`, the same waves the water is drawn from; `shelter()` and
+`undrawn` in `exhibits.js` keep the water out of its hull.
 `guestbook.js` is the guest book on the lectern, a third dialog that loads when it is first opened. It exists only
 where `data-guest-book` on the museum's dialog holds an address. Its rules (`guestbook-rules.js`) are checked again by
 the store, `scripts/guestbook/Code.gs`; a Node test keeps the two copies the same, and
