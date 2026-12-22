@@ -57,6 +57,10 @@ and method: [Workflow](workflow.md).
   `.10x/reviews/museum/chaos.py --base https://exios66.github.io/resume/`), then the physical iPhone and
   Android checks in the [development plan](../specs/emergence/museum.md); expansion follows as separate PRs,
   each extending the chaos harness with its rooms and controls. See [Studies in Emergence](areas/emergence.md).
+- After #206 lands, a pull request of its own makes the test suite faster and the same on every platform (owner's
+  request, 22 December 2026). Baseline that day with four workers and software-drawn 3D: 839 passed, 2 skipped in
+  17:07, then the four chaos runs. Every test stays; time per test is measured first, then waits, worker balance
+  and a way to run one area alone.
 - Next hill-climb segment: fix the measure bar for nested lists (MapReduce artefact) at a segment
   boundary ([Hill-climb](areas/hillclimb.md)).
 - In-flight branches that still add files under `.10x/reviews/` must publish them with
