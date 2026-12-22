@@ -107,7 +107,7 @@ Pick one of 8,192 neurons in TinyStories and switch it off. Generate the same st
 
 Hard braking predicted more claims in a simulation of 100,000 insurance policies. When I checked records from 354 drivers in Ireland, that pattern disappeared.
 
-[Version 1.0.0]{.tag .status}
+[Version 1.1.0]{.tag .status}
 :::
 
 :::
