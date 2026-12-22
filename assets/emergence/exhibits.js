@@ -1,3 +1,5 @@
+import { sorting, wall } from "./mailroom.js";
+
 // What each study room's exhibit does when a visitor sets it going, and what its caption says meanwhile.
 // "since" is the seconds since then on the room's own clock, or below zero at rest. The camera, the depth
 // pass and the shadow pass all move the exhibit through begun(), so its shadow never leaves it.
@@ -35,6 +37,9 @@ export const acts = [
   { label: "Start the ant", lasts: 18, at: [0,4.8,3.2], reach: 2.7, said: [[0,"The tiles return in the order the ant last turned them."],
     [15,"Out of the disorder comes the highway, and it never stops."]] }
 ];
+// The sorting hall is room 8. Its letters are carried by mailroom.js.
+acts[8] = { label: "Sort the mail", lasts: sorting.lasts, at: [0,wall.y,3.5], reach: 1.9, said: [[0,"Each letter drops to the gate, where it is read once."],
+  [sorting.second,"Less than 95% sure? It goes round for a second reading."], [sorting.person,"Still in doubt, so this one goes to the desk. A person decides."]] };
 const seconds = i => acts[i].lasts.toFixed(1);
 
 // The two Lorenz runs share a line until the gap between them shows. Returns when, as a share of the run.

@@ -423,7 +423,10 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .rotunda :is(.enter-room,.begin) { color: #151925; background: var(--brass); border-color: var(--brass); }
 .rotunda .tools > [aria-pressed="true"] { color: var(--brass); box-shadow: -1px -1px 0 #f2d29d2e, inset 0 -3px 0 var(--brass); }
 .rotunda .sound[aria-pressed="true"] { text-decoration: underline 2px; text-underline-offset: 4px; } /* a marker forced colours keep */
-@media (hover: hover) { .rotunda :is(button,a,select):hover { background: #fff0c7; border-color: #fff0c7; color: #081426; } }
+@media (hover: hover) {
+  .rotunda :is(button,a,select):hover { background: #fff0c7; border-color: #fff0c7; color: #081426; }
+  .rotunda .tools > [aria-pressed="true"]:hover { color: #081426; }
+}
 .rotunda .gallery-nav button:active { background: var(--brass); color: #151925; }
 .rotunda :focus-visible { outline: 3px solid #a9faff; outline-offset: 3px; }
 .rotunda :disabled { opacity: .72; cursor: wait; }
@@ -452,6 +455,43 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda:is([data-space="6"],[data-space="7"]) .gallery-top { padding-bottom: 12px; }
   .rotunda:is([data-space="6"],[data-space="7"]) .gallery-base { padding-block: 24px max(14px,env(safe-area-inset-bottom)); gap: 10px; }
 }
+/* The reading panel: a page from the catalogue, laid beside the exhibit. It keeps the site's own paper and ink. */
+.reader {
+  box-sizing: border-box; position: fixed; inset: 0 0 0 auto; width: min(780px,62vw); max-width: none; height: 100dvh; max-height: none;
+  margin: 0; padding: 0; border: 0; border-left: 3px solid #d7a968; background: var(--bg); color: var(--ink);
+  box-shadow: -30px 0 80px #02060fa6; overflow: hidden; animation: reader-in .36s cubic-bezier(.2,.8,.2,1);
+}
+.reader[open] { display: grid; grid-template-rows: auto minmax(0,1fr); }
+.reader::backdrop { background: #04081573; animation: reader-dim .36s; }
+@keyframes reader-in { from { transform: translateX(48px); opacity: 0; } }
+@keyframes reader-dim { from { opacity: 0; } }
+.reader-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--rule); background: var(--paper); }
+.reader-bar :is(a,button) {
+  box-sizing: border-box; min-height: 44px; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 10px; background: none; color: var(--accent);
+  font: 550 .9rem/1.4 var(--sans); text-decoration: none; cursor: pointer;
+}
+.reader-bar .reader-close { margin-left: auto; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+@media (hover: hover) { .reader-bar :is(.reader-back,.reader-full):hover { background: var(--accent-soft); border-color: var(--brand); } .reader-close:hover { filter: brightness(1.12); } }
+.reader :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.reader-body { overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: 16px; }
+.reader-body:focus-visible { outline-offset: -3px; }
+.reader-body .page { max-width: none; margin: 0; padding: 30px clamp(18px,3vw,40px) 56px; border-radius: 0; box-shadow: none; }
+/* Wide diagrams break out of the site's column on a wide window. Here the panel is the column. */
+.reader-body .page figure.diagram { margin-inline: 0; }
+@media (min-width: 1000px) { .reader-body .diagram svg { min-width: 0; } }
+.reader-body h1.page-title { font-size: clamp(1.9rem,1.2rem + 1.8vw,2.8rem); }
+.reader-body canvas { display: block; width: 100%; aspect-ratio: 640/405; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); }
+.reader-body math { font-size: 1.15rem; margin: 8px 0 20px; }
+.reader-note { padding: 40px clamp(18px,3vw,40px); color: var(--muted); }
+/* The exhibit steps aside, so it stands in the middle of what is left of the view. */
+.rotunda > canvas { transition: translate .36s cubic-bezier(.2,.8,.2,1); }
+@media (min-width: 761px) { .rotunda:has(+ .reader[open]) > canvas { translate: calc(min(780px,62vw) / -2); } }
+@media (max-width: 760px) {
+  .reader { inset: auto 0 0; width: 100%; height: calc(100dvh - 56px); border-left: 0; border-top: 3px solid #d7a968; border-radius: 16px 16px 0 0; box-shadow: 0 -20px 60px #02060fa6; }
+  @keyframes reader-in { from { transform: translateY(64px); opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) { .reader, .reader::backdrop { animation: none; } .rotunda > canvas { transition: none; } }
+@media (forced-colors: active) { .reader { border-color: CanvasText; } }
 .rotunda .pin {
   position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none;
 }

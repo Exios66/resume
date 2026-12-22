@@ -2,8 +2,10 @@
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
 import { spaces } from "./rooms.js";
 import { floorPlan } from "./floor-plan.js";
+import { bays, tour, isGallery, swing } from "./bays.js";
+import { kinds } from "./mailroom.js";
+import { createReader } from "./reader.js";
 const turn = Math.PI / 3;
-const radius = 5.4;
 
 // Decoding and reading back a 4608×2304 bake held the main thread for 200–300 ms, which froze the
 // museum as it opened. A worker does that work where the browser can; otherwise it runs here as before.
@@ -258,6 +260,41 @@ function tile(item, portrait) {
     }
     pen.fillStyle = white;
     pen.beginPath(); pen.arc(c+x*8+4,c+y*8+4,10,0,2*Math.PI); pen.fill();
+  } else if (item.slug === "digital-mailroom") {
+    // The sorting tree over its pigeonholes: one letter's path in white, the gate in rose, each kind in its colour.
+    const inks = ["#8fefff","#ffbd61","#ff6bad","#4fd3a0","#b79bff"], shares = kinds.map(([,n]) => n), all = shares.reduce((a,b) => a+b);
+    const cols = 33, rows = 8, foot = (u,v) => { const a = (u-.5)*2.05; return [c+(306-v*21)*Math.sin(a),c+(306-v*21)*Math.cos(a)-8]; };
+    let k = 0, sum = shares[0];
+    const middles = shares.map(() => []);
+    for (let i=0;i<cols;i++) {
+      while ((i+.5)/cols*all > sum) sum += shares[++k];
+      middles[k].push((i+.5)/cols);
+      for (let j=0;j<rows;j++) {
+        const [x,y] = foot((i+.5)/cols,j), seed = Math.sin(i*12.9+j*78.2)*43758.5, own = seed-Math.floor(seed);
+        pen.save();
+        pen.translate(x,y);
+        pen.rotate(-((i+.5)/cols-.5)*2.05);
+        pen.globalAlpha = .34+.6*own*own; pen.fillStyle = inks[k];
+        pen.fillRect(-7.2,-7.2,14.4,14.4);
+        pen.restore();
+      }
+    }
+    pen.globalAlpha = 1;
+    const gx = c, gy = c-128, line = (draw,width,style) => { pen.beginPath(); draw(); pen.lineWidth = width; pen.strokeStyle = style; pen.stroke(); };
+    line(() => { pen.moveTo(c,c-318); pen.lineTo(gx,gy-46); },5,gold);
+    const branch = m => { const u = m[(m.length-1)>>1] ?? .5, [x,y] = foot(u,rows+.6); pen.moveTo(gx,gy+30); pen.bezierCurveTo(gx+(x-gx)*.35,gy-(Math.abs(x-gx)>60 ? 34 : -40),x,y-150,x,y); };
+    middles.forEach((m,i) => { line(() => branch(m),13,"#0b1730"); line(() => branch(m),5.5,i===3 ? white : gold); });
+    line(() => pen.ellipse(gx,gy,84,20,0,0,2*Math.PI),4,gold);
+    const gem = (r,style) => { pen.beginPath(); pen.moveTo(gx,gy-r*1.35); pen.lineTo(gx+r,gy); pen.lineTo(gx,gy+r*1.35); pen.lineTo(gx-r,gy); pen.closePath(); pen.fillStyle = style; pen.fill(); };
+    gem(43,"#0b1730"); gem(36,"#ff6bad"); gem(17,"#ffd0e4");
+    for (const [x,y,tilt] of [[c,c-248,.12],[c+118,c-92,.5]]) {
+      pen.save();
+      pen.translate(x,y); pen.rotate(tilt);
+      pen.fillStyle = white; pen.strokeStyle = "#0b1730"; pen.lineWidth = 5;
+      pen.beginPath(); pen.rect(-34,-22,68,44); pen.stroke(); pen.fill();
+      pen.lineWidth = 3.5; pen.beginPath(); pen.moveTo(-32,-20); pen.lineTo(0,4); pen.lineTo(32,-20); pen.stroke();
+      pen.restore();
+    }
   } else {
     // Wave trains seen from above the pier, each crest hiding the one behind it.
     const span=y => Math.sqrt(Math.max(0,300*300-(y-c)**2));
@@ -284,19 +321,20 @@ function tile(item, portrait) {
   return art;
 }
 
-export function createGallery(dialog, studies, portrait, observe) {
+export function createGallery(dialog, models, portrait, observe) {
   const find = selector => dialog.querySelector(selector);
   const canvas = find("canvas");
   const ctx = canvas.getContext("2d");
   const step = find(".approach"), link = find("a"), open = find(".observe");
-  const study = (i, caption) => ({ ...studies[i], study: i, caption });
+  const study = (i, caption) => ({ ...models.studies[i], study: i, caption });
   const exhibits = [
     study(1, "Two nearly identical starting points diverge in the Lorenz system."),
     { slug: "aeroglobe", title: "AeroGlobe", caption: "Follow recorded aircraft positions across a three-dimensional globe." },
     study(0, "Watch a model neuron switch between rapid firing and silence."),
     { slug: "wave-laboratory", title: "Wave Laboratory", caption: "See how a spectrum of ocean waves sets a ship in motion." },
     study(2, "Trace the Rössler spiral as it stretches and folds back on itself."),
-    { slug: "langtons-ant", title: "Langton’s Ant", caption: "After thousands of turns, a repeating highway emerges from two simple rules." }
+    { slug: "langtons-ant", title: "Langton’s Ant", caption: "After thousands of turns, a repeating highway emerges from two simple rules." },
+    { slug: "digital-mailroom", title: "Digital Mailroom", caption: "Easy letters take the cheapest path. Doubtful ones get a second reading, or a person." }
   ];
   const tiles = exhibits.map(item => tile(item, portrait));
   const rooms = [], pending = [];
@@ -333,10 +371,10 @@ export function createGallery(dialog, studies, portrait, observe) {
     for (const move of moves.splice(0)) move.cancel();
     lift();
   }
-  // Where a dial stands in the close-up, in the drawing buffer.
-  const closeUp = () => {
-    const w = canvas.width, h = canvas.height, f = Math.min(w*.78,h*.66);
-    return { center:w/2, y:h*.43-.485*f/2.5, radius:1.87*f/5 };
+  // Where the chosen dial stands in its close-up, in the drawing buffer.
+  const closeUp = (i = index) => {
+    const w = canvas.width, h = canvas.height, f = Math.min(w*.78,h*.66), { r, stand, z, size } = bays[i];
+    return { center:w/2, y:h*.43-(z-1.8)*f/(r-stand), radius:size*f/(r-stand)/2 };
   };
   // Maps one dial onto another, as a CSS transform about the top left corner.
   const onto = (from, to) => {
@@ -344,7 +382,7 @@ export function createGallery(dialog, studies, portrait, observe) {
     return "translate("+(to.center-k*from.center)*css+"px,"+(to.y-k*from.y)*css+"px) scale("+k+")";
   };
   // Take the picture before the view changes. toward: the dial being approached, if any.
-  function carry(toward) {
+  function carry(toward, to) {
     drop();
     if (reduced.matches || walking || !dialog.open || canvas.width < 2 || !map && !rooms[view()]) return;
     cover = document.createElement("canvas");
@@ -354,7 +392,7 @@ export function createGallery(dialog, studies, portrait, observe) {
     cover.height = canvas.height;
     cover.getContext("2d").drawImage(canvas,0,0);
     canvas.after(cover);
-    if (toward) glide(cover,[{ transform:"none" },{ transform:onto(toward,closeUp()) }],560,{ fill:"forwards" });
+    if (toward) glide(cover,[{ transform:"none" },{ transform:onto(toward,closeUp(to)) }],560,{ fill:"forwards" });
   }
   // The new view is painted: let it through, once an approach has all but arrived.
   function reveal(away) {
@@ -429,7 +467,7 @@ export function createGallery(dialog, studies, portrait, observe) {
       if (request.signal.aborted || !dialog.open) return;
       walk = ready;
       const choose = () => {
-        if (destination < 0 || destination > 5) return;
+        if (destination < 0 || isGallery(destination)) return;
         index = selected;
         show();
       };
@@ -438,7 +476,7 @@ export function createGallery(dialog, studies, portrait, observe) {
       drop();
       if (!walking && !reduced.matches) {
         // Through the dial into its room, or into the dark for the galleries further off.
-        const dial = destination>=0 && destination<6 && !map && targets.find(t => t.i === index);
+        const dial = destination>=0 && !isGallery(destination) && !map && targets.find(t => t.i === index);
         const door = dial && { ...closeUp(), radius:closeUp().radius*1.7, y:canvas.height*.46 };
         await glide(canvas,[{ opacity:1, transform:"none" },{ opacity:0, transform:door ? onto(dial,door) : "translate(-6%,-6%) scale(1.12)" }],380,
           { fill:"forwards", easing:"cubic-bezier(.5,0,.9,.6)" }).finished.catch(() => {});
@@ -456,10 +494,10 @@ export function createGallery(dialog, studies, portrait, observe) {
       walkButton.textContent = destination>=0 ? "← Hall" : "End walk";
       if (destination>=0) {
         enter.hidden = true;
-        open.hidden = destination>=6 || !!exhibits[index].slug;
-        link.hidden = destination>=6 || !exhibits[index].slug;
+        open.hidden = isGallery(destination) || !!exhibits[index].slug;
+        link.hidden = isGallery(destination) || !exhibits[index].slug;
         find(".ordinal").textContent = "";
-        find(".collection").textContent = destination>=6 ? "Living collections" : exhibits[index].title;
+        find(".collection").textContent = isGallery(destination) ? "Living collections" : exhibits[index].title;
         find("strong").textContent = spaces[destination][0];
         find(".caption").textContent = spaces[destination][1];
       }
@@ -476,7 +514,7 @@ export function createGallery(dialog, studies, portrait, observe) {
     }
   }
   walkButton.onclick = () => walking ? leaveWalk() : visit(-1);
-  enter.onclick = () => visit(index);
+  enter.onclick = () => visit(bays[index].room);
   find(".aquarium").onclick = () => visit(6);
   find(".garden").onclick = () => visit(7);
   dialog.addEventListener("close",() => {
@@ -517,25 +555,25 @@ export function createGallery(dialog, studies, portrait, observe) {
       canvas.height=h;
     }
     if (map) {
-      layout = floorPlan(ctx, tiles, index, near, turn);
+      layout = floorPlan(ctx, tiles, index, near);
       return;
     }
     const f = Math.min(w*.78, h*(near ? .66 : .52));
     const horizon = h * (near ? .43 : .5);
     targets.length = 0;
     const still = drag == null && !turning;
-    room(ctx, rooms[view()], near ? 0 : index*turn+yaw, f, horizon, still);
+    room(ctx, rooms[view()], near ? 0 : bays[index].turn+yaw, f, horizon, still);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = still ? "high" : "low";
     exhibits.forEach((_, i) => {
-      const a = (i-index)*turn;
-      const x = radius*Math.sin(a), y = radius*Math.cos(a)-(near ? 2.9 : 0);
+      const { r, z, size:breadth } = bays[i], a = bays[i].turn-bays[index].turn;
+      const x = r*Math.sin(a), y = r*Math.cos(a)-(near ? bays[index].stand : 0);
       const depth = y*Math.cos(yaw)+x*Math.sin(yaw);
       if (depth < .5) return;
-      const size = 1.87*f/depth;
+      const size = breadth*f/depth, middle = horizon-(z-1.8)*f/depth;
       const center = w/2 + f*(x*Math.cos(yaw)-y*Math.sin(yaw))/depth;
-      targets.push({ i, center, y: horizon-.485*f/depth, radius: size/2 });
-      ctx.drawImage(tiles[i], center-size/2, horizon-1.42*f/depth, size, size);
+      targets.push({ i, center, y: middle, radius: size/2 });
+      ctx.drawImage(tiles[i], center-size/2, middle-size/2, size, size);
     });
   }
   function show() {
@@ -544,15 +582,17 @@ export function createGallery(dialog, studies, portrait, observe) {
     yaw = 0;
     const item = exhibits[index];
     enter.hidden = false;
-    find(".ordinal").textContent = (index+1)+" of "+exhibits.length;
-    find(".collection").textContent = spaces[index][0];
+    find(".ordinal").textContent = (tour.indexOf(index)+1)+" of "+exhibits.length;
+    find(".collection").textContent = spaces[bays[index].room][0];
     find("strong").textContent = item.title;
     find(".caption").textContent = near ? item.caption : "Drag to turn. Tap an exhibit to step closer.";
     step.textContent = near ? "Step back" : "Step closer";
     // There is nothing to step toward on the plan.
     step.hidden = map && !walking;
-    link.hidden = !near || !item.slug;
-    open.hidden = !near || !!item.slug;
+    // On foot, only an exhibit within reach can be read about.
+    const away = walking && !near;
+    link.hidden = away || !item.slug;
+    open.hidden = away || !!item.slug;
     if (item.slug) link.href = "projects/"+item.slug+".html";
     else link.removeAttribute("href");
     if (walking) return;
@@ -591,12 +631,14 @@ export function createGallery(dialog, studies, portrait, observe) {
   }
   // Set while stepping back, so the hall opens out from the exhibit just left.
   let leaving = null;
-  function move(delta, close = false) {
-    const offset = yaw - delta*turn;
+  // The exhibit so many stops further round.
+  const along = delta => tour[(tour.indexOf(index)+delta+tour.length)%tour.length];
+  function move(delta, close = false) { visitBay(along(delta),close); }
+  function visitBay(next, close = false) {
+    const offset = yaw - swing(index,next);
     const rotate = !map && !close && !near && !reduced.matches && rooms[0] &&
-      Math.abs(offset) > .02 && Math.abs(offset) <= turn;
-    const next = (index+delta+exhibits.length)%exhibits.length;
-    if (near !== close || near && next !== index) carry(close && !near && !map ? targets.find(t => t.i === next) : null);
+      Math.abs(offset) > .02 && Math.abs(offset) <= turn+.01;
+    if (near !== close || near && next !== index) carry(close && !near && !map ? targets.find(t => t.i === next) : null,next);
     leaving = near && !close && !map;
     index = next;
     near = close;
@@ -620,11 +662,20 @@ export function createGallery(dialog, studies, portrait, observe) {
     plan.textContent = map ? "Close map" : "Map";
     plan.setAttribute("aria-pressed", String(map));
     canvas.setAttribute("aria-label", map ? "Floor plan of the rotunda: six exhibit rooms around the aquarium pool, "+
-      "with the garden gate to the east. Tap a room, the pool or the gate." : panoramaName);
+      "with the garden gate to the east and the mailroom to the west. Tap a room, the pool or the gate." : panoramaName);
     show();
   };
   step.onclick = () => move(0, !near);
-  open.onclick = () => observe(exhibits[index].study);
+  // The case study, or a study's notes, opens beside the exhibit. The link stays a link, so a visitor can
+  // still open the page itself in a tab of its own.
+  const reader = createReader(dialog,models,{ enterSky:observe, hold:on => walk?.hold(on) });
+  open.onclick = () => reader.notes(exhibits[index].study);
+  link.onclick = event => {
+    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    reader.read(link.href,exhibits[index].title);
+  };
+  link.onpointerenter = link.onfocus = () => { if (link.href) reader.expect(link.href); };
   find(".gallery-nav button:first-child").onclick = () => move(-1, near);
   find(".gallery-nav button:last-child").onclick = () => move(1, near);
   dialog.onkeydown = event => {
@@ -671,9 +722,12 @@ export function createGallery(dialog, studies, portrait, observe) {
       // Labels sit on top and open their space: the Aquarium label works like its pool.
       // The visitor stands above the gate panel and the inner ring, so a tap on it
       // selects the room it stands in rather than the garden, the pool or the centre.
-      const room = () => move(Math.round(Math.atan2(x,-y)/turn)-index,true);
+      // Six wings share the ring; the sorting hall has the narrow way between the last two of them.
+      const west = Math.abs(Math.atan2(-y,-x)) < .13;
+      const room = () => visitBay(west ? 6 : (Math.round(Math.atan2(x,-y)/turn)+6)%6,true);
       if (within(layout.pool) && !walkButton.disabled) visit(6);
-      else if (within(layout.figure)) room();
+      else if (within(layout.figure)) near ? visitBay(index,true) : room();
+      else if (within(layout.post)) visitBay(6,true);
       else if (within(layout.gate) && !walkButton.disabled) visit(7);
       else if (d < .27 && !walkButton.disabled) visit(6);
       else if (d < .45) move(0);
@@ -683,7 +737,7 @@ export function createGallery(dialog, studies, portrait, observe) {
     if (Math.abs(dx)>25) move(Math.sign(dx), near);
     else {
       const hit = targets.find(t => Math.hypot(t.center-px,t.y-py) <= t.radius);
-      if (!near) move(hit ? hit.i-index : 0, true);
+      if (!near) visitBay(hit ? hit.i : index, true);
       else if (hit && hit.i === index) (link.hidden ? open : link).click();
     }
   };

@@ -5,7 +5,7 @@
 //
 // Names (atrium plinth plinth1 …) bake only those views, so several runs can share the work.
 //
-// Writes atrium.webp (4608×2304, the whole view from the centre) and plinth.webp to plinth5.webp
+// Writes atrium.webp (4608×2304, the whole view from the centre) and plinth.webp to plinth6.webp
 // (2048×2048, the 180° in front of each exhibit). Both are equirectangular, and neither holds the
 // exhibits' dials: rotunda.js draws those over the bake so they stay sharp and can be tapped.
 // Run it after a change to the hall's mesh, murals, materials, lights or finishing pass.
@@ -35,7 +35,7 @@ async function bake({ width, height, span, x, y, facing, quality }) {
   if (!window.draw) {
     const { renderer } = await import("/assets/emergence/walk.js");
     const clear = Object.assign(document.createElement("canvas"), { width: 1, height: 1 });
-    window.draw = await renderer(document.querySelector("canvas"), Array(6).fill(clear), null, new AbortController().signal);
+    window.draw = await renderer(document.querySelector("canvas"), Array(7).fill(clear), null, new AbortController().signal);
   }
   const view = document.querySelector("canvas"), slices = Math.round(span * 12 / Math.PI);
   const step = span / slices, sheet = new OffscreenCanvas(width, height), ink = sheet.getContext("2d");
@@ -81,11 +81,10 @@ async function bake({ width, height, span, x, y, facing, quality }) {
     tab.on("pageerror", error => { throw error; });
     await tab.goto("http://127.0.0.1:" + server.address().port + "/");
     const jobs = [["atrium", { width: 4608, height: 2304, span: 2 * Math.PI, x: 0, y: 0, facing: 0, quality: .8 }]];
-    for (let i = 0; i < 6; i++) {
-      const facing = i * Math.PI / 3;
-      jobs.push(["plinth" + (i || ""), { width: 2048, height: 2048, span: Math.PI,
-        x: 2.9 * Math.sin(facing), y: 2.9 * Math.cos(facing), facing, quality: .8 }]);
-    }
+    // bays.js knows where a visitor stands before each exhibit.
+    const stops = await tab.evaluate(async () => (await import("/assets/emergence/bays.js")).bays);
+    stops.forEach(({ turn, stand }, i) => jobs.push(["plinth" + (i || ""), { width: 2048, height: 2048, span: Math.PI,
+      x: stand * Math.sin(turn), y: stand * Math.cos(turn), facing: turn, quality: .8 }]));
     const wanted = process.argv.slice(3);
     for (const [name, job] of jobs) {
       if (wanted.length && !wanted.includes(name)) continue;

@@ -95,11 +95,25 @@ The site has one English source (`lang="en"`) and no translated copies. Readers 
 
 On the homepage, open Owlcot, log in, then choose **Museum** or enter `museum`. Left and right turn one bay. Up approaches the display and down steps back. **Map** shows the same position from above. Escape returns to the sky.
 
-The six entries in `assets/emergence/rotunda.js` are ordered clockwise. To change a display, replace its entry and its drawing in `tile()`. A project slug points to `projects/<slug>.html`. Study entries use the same model indices and normalized trajectories as the sky. The globe and wave tiles are illustrations. The ant tile plots the cells after 11,000 steps. Keep six entries per rotunda so the 60-degree turns match the rendered arches.
+The seven entries in `assets/emergence/rotunda.js` match the places in `assets/emergence/bays.js`: six bays 60 degrees apart, and the Digital Mailroom on the west pier between the last two. `bays.js` holds where each dial hangs, how big it is, where a visitor stands before it, which room it opens and the order they are met in. To change a display, replace its entry and its drawing in `tile()`. A project slug points to `projects/<slug>.html`. Study entries use the same model indices and normalized trajectories as the sky. The globe and wave tiles are illustrations. The ant tile plots the cells after 11,000 steps. The mesh has six arches and six piers, so a further exhibit needs a pier or a new hall.
 
 **Enter room** opens the selected project environment. **Aquarium** and **Garden** open the living collections. These actions and **Free walk** load the indexed Blender mesh and WebGL 2 renderer on demand. Hold W/S to walk, A/D to strafe, or the arrows to walk and turn. Drag to look around. Approach a medallion to open it. **End walk** returns to the guide. See the [museum development plan](../.10x/specs/emergence/museum.md) for geometry, collision limits, proof and remaining work.
 
-Only a change to the architecture needs Blender. The normal site build uses the checked-in atrium panorama, six plinth views, mural atlas and `assets/emergence/rotunda.bin`. The dedicated rooms are procedural meshes in `rooms.js`, the garden's plan and planting are in `garden.js`, its koi and insects in `pond.js` and the reef's animals in `reef.js`. The guided hall is baked from the walk's own renderer, so both show the same hall: run `node scripts/build/make-hall.cjs` after any change to the hall's mesh, murals, materials, lights or finishing pass (it takes view names, so separate runs can share the work: `make-hall.cjs <folder> atrium`). Without it the 2D hall and the 3D walk drift apart. To rebuild them with Blender's Python module in a separate environment, install [`uv`](https://docs.astral.sh/uv/) (needed only for this rebuild, not for routine site builds) and run from the repository root with the agent environment loaded.
+Only a change to the architecture needs Blender. The normal site build uses the checked-in atrium panorama, seven exhibit views, mural atlas and `assets/emergence/rotunda.bin`. The dedicated rooms are procedural meshes:
+
+| Module | Holds |
+| --- | --- |
+| `rooms.js` | the study rooms, their texts and the tools every room is built with |
+| `exhibits.js`, `landmarks.js` | what each exhibit does when set going; the door and the landmark of each room |
+| `reader.js` | the reading panel: a project's own page, or a study's notes, beside its exhibit |
+| `mailroom.js` | the sorting hall: its letters, pigeonholes, tree and desk, and the chute in the hall |
+| `aquarium.js`, `glass.js`, `places.js` | the aquarium's plan, walls and galleries; its glass; where its sounds come from |
+| `reef.js`, `jellies.js`, `skins.js`, `field-guide.js` | the animals, their skins and their cards |
+| `garden.js`, `flora.js`, `pond.js`, `fauna.js` | the garden's plan, planting, koi and other animals |
+| `water.js`, `surfaces.js`, `motes.js`, `ceiling.js` | light in water, reflections, drifting motes and the hall's painted vault |
+| `mesh.js`, `render-passes.js`, `walk.js` | shared mesh tools, the shadow, reef and finishing passes, and the walk itself |
+
+ The guided hall is baked from the walk's own renderer, so both show the same hall: run `node scripts/build/make-hall.cjs` after any change to the hall's mesh, murals, materials, lights or finishing pass (it takes view names, so separate runs can share the work: `make-hall.cjs <folder> atrium`). Without it the 2D hall and the 3D walk drift apart. To rebuild them with Blender's Python module in a separate environment, install [`uv`](https://docs.astral.sh/uv/) (needed only for this rebuild, not for routine site builds) and run from the repository root with the agent environment loaded.
 
 ```sh
 uv venv .autoresearch-tools/blender --python 3.11

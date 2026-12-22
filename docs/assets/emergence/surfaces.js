@@ -107,6 +107,8 @@ vec3 surroundings(vec3 d) {
   vec3 low=vec3(.10,.05,.04), level=vec3(.86,.40,.22), high=vec3(.18,.12,.28), lamp=vec3(.60,.95,.95);
 #elif hall==5
   vec3 low=vec3(.02,.05,.06), level=vec3(.08,.36,.38), high=vec3(.02,.08,.11), lamp=vec3(.70,1.,.96);
+#elif hall==8
+  vec3 low=vec3(.05,.035,.04), level=vec3(.60,.35,.20), high=vec3(.12,.11,.26), lamp=vec3(1.,.84,.56);
 #elif hall==7
   vec3 low=vec3(.05,.07,.05), level=vec3(.72,.40,.44), high=vec3(.16,.16,.34), lamp=vec3(1.,.80,.52);
 #else

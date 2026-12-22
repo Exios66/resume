@@ -1,6 +1,8 @@
-// The museum's plan: six rooms as wings round the rotunda, the aquarium under its pool and the
-// glasshouse garden to the east. Shares the first-person view's bay index and distance.
-import { spaces } from "./rooms.js?v=00ad2d84e1";
+// The museum's plan: six rooms as wings round the rotunda, the aquarium under its pool, the glasshouse
+// garden to the east and the round sorting hall to the west. Shares the first-person view's bays.
+import { spaces } from "./rooms.js?v=60e3e7002e";
+import { bays } from "./bays.js?v=80499a329c";
+import { kinds } from "./mailroom.js?v=fc7f9c51ac";
 
 // The visitor on the plan: the night watch's owl, one square per pixel.
 const owl = [
@@ -15,7 +17,8 @@ const plumage = { k:"#0a1124", b:"#8a6547", l:"#e9d3a8", o:"#fff2c9", g:"#ffb347
 const floors = ["#34398c","#216b95","#86285f","#17757a","#9a4a34","#1a6b57"];
 
 // Returns where everything is, in the drawing buffer's pixels, for taps.
-export function floorPlan(ctx, tiles, index, near, turn) {
+export function floorPlan(ctx, tiles, index, near) {
+  const turn = Math.PI/3, wings = tiles.slice(0,6), post = bays[6];
   const { width, height } = ctx.canvas;
   const size = Math.min(width*.88, height*.57);
   const cx = width/2, cy = height*.43;
@@ -91,9 +94,31 @@ export function floorPlan(ctx, tiles, index, near, turn) {
   outline(house);
   ctx.lineWidth=size*.0055; ctx.strokeStyle="#8fdcb8"; ctx.stroke();
 
+  // The sorting hall: a short passage, then a round floor of walnut with its wall of pigeonholes behind.
+  const here = index===6, m = (u,v) => [cx-size*u,cy+size*v], drum = { u:.438, r:.094 }, neck = .3;
+  const round = grow => {
+    ctx.beginPath();
+    ctx.lineTo(...m(.24,-.024-grow)); ctx.lineTo(...m(neck,-.036-grow));
+    ctx.arc(...m(drum.u,0),size*(drum.r+grow),-.42,.42,true);
+    ctx.lineTo(...m(neck,.036+grow)); ctx.lineTo(...m(.24,.024+grow));
+    ctx.closePath();
+  };
+  round(.009); ctx.fillStyle=ink; ctx.fill();
+  round(0); ctx.fillStyle="#5b331d"; ctx.fill();
+  const [mx,my] = m(drum.u,0), all = kinds.reduce((n,kind) => n+kind[1],0), arc = 1.36;
+  kinds.reduce((from,[,n],k) => {
+    // Each kind of document takes its share of the wall.
+    const to = from+2*arc*n/all;
+    ctx.beginPath(); ctx.arc(mx,my,size*.080,Math.PI-arc+from+.02,Math.PI-arc+to-.02);
+    ctx.lineCap="butt"; ctx.lineWidth=size*.017; ctx.strokeStyle=["#8fefff","#ffbd61","#ff6bad","#4fd3a0","#b79bff"][k]; ctx.stroke();
+    return to;
+  },0);
+  ctx.lineCap="round";
+  round(0); ctx.lineWidth=size*(here ? .008 : .0045); ctx.strokeStyle=here ? "#ffd891" : "#d7a968"; ctx.stroke();
+
   // The six wings, each a hall that runs out from the rotunda to a lit end wall.
   const wide = size*.114, near_ = size*.20, far = size*.512;
-  tiles.forEach((_,i) => {
+  wings.forEach((_,i) => {
     const here = i===index;
     ctx.save();
     ctx.translate(cx,cy);
@@ -133,19 +158,20 @@ export function floorPlan(ctx, tiles, index, near, turn) {
   }
   ring(size*.232,size*.006,brass);
   ring(size*.113,size*.005,brass);
-  // A doorway for every wing and one for the garden.
+  // A doorway for every wing, one for the garden and one for the sorting hall.
   for (let i=0; i<6; i++) sector(size*.224,size*.240,i*turn-.24,i*turn+.24,i===index ? "#ffd891" : floors[i]);
   sector(size*.224,size*.240,Math.PI/2-.075,Math.PI/2+.075,"#a9bdb4");
+  sector(size*.224,size*.240,post.turn-.10,post.turn+.10,here ? "#ffd891" : "#5b331d");
   for (let i=0; i<6; i++) for (const side of [-.125,.125]) {
     const [x,y] = at(size*.232,(i+.5)*turn+side);
     spot(x,y,size*.0125,"#c9bfb3");
     ctx.lineWidth=size*.004; ctx.strokeStyle=ink; ctx.stroke();
   }
-  const dx = Math.sin(index*turn), dy = -Math.cos(index*turn);
+  const dx = Math.sin(bays[index].turn), dy = -Math.cos(bays[index].turn);
   // The walk to the chosen exhibit, one stud a pace.
   for (let i=size*.13; i<r*.68; i+=size*.022) spot(cx+dx*i,cy+dy*i,size*.0042,"#ffe3a0");
   tiles.forEach((tile,i) => {
-    const [x,y] = at(r,i*turn), side = size*(i === index ? .225 : .178);
+    const own = i<6, [x,y] = own ? at(r,i*turn) : m(drum.u-.012,0), side = size*(own ? i===index ? .225 : .178 : here ? .134 : .118);
     if (i === index) {
       const glow = ctx.createRadialGradient(x,y,side*.4,x,y,side*.72);
       glow.addColorStop(0,"#ffd68a99"); glow.addColorStop(1,"#ffd68a00");
@@ -192,14 +218,21 @@ export function floorPlan(ctx, tiles, index, near, turn) {
     ctx.fillRect(vx+(i-5)*scale,vy+(j-7)*scale,scale,scale);
   }));
   // Rooms are named past the end of their wing, clear of its walls.
-  tiles.forEach((_,i)=>{
+  wings.forEach((_,i)=>{
     const above=i<2 || i===5, [x,y]=at(r,i*turn);
     const clear=size*(i%3 ? .180 : .146);
     tag(spaces[i][0],x,y+(above ? -clear : clear+font*.72),i===index ? "#ffe2a0" : "#f1f6ff");
   });
   tag("Garden",long ? cx+size*(.5+(end-.5)*.56) : cx+size*.4525,long ? cy+size*half+font*1.25 : cy+font*.35,"#ffd5e2");
+  // The sorting hall's name goes beside it, or where the screen ends too soon, over its foot.
+  const name = spaces[post.room][0], beside = cx-size*(drum.u+drum.r+.02);
+  const fits = beside-ctx.measureText(name).width > font*.5;
+  if (fits) ctx.textAlign="right";
+  tag(name,fits ? beside : cx-size*drum.u,cy+(fits ? font*.35 : size*.088),here ? "#ffe2a0" : "#f1f6ff");
+  ctx.textAlign="center";
+  const mail={x:cx-size*(.24+drum.u+drum.r)/2,y:cy,w:size*(drum.u+drum.r-.24),h:size*2*drum.r};
   const pool={x:cx,y:cy+size*.136-font*.35,w:ctx.measureText("Aquarium").width+font,h:font*1.6};
   tag("Aquarium",cx,cy+size*.136,"#a8f6ff");
   const figure={x:vx+.5*scale,y:vy,w:11*scale,h:14*scale};
-  return { cx,cy,r,gate,pool,figure };
+  return { cx,cy,r,gate,pool,figure,post:mail };
 }

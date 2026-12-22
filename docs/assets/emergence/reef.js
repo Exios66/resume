@@ -3,10 +3,10 @@
 // walk shader can light skins with caustics, wet highlights and countershading.
 // Markings live in the shader, keyed to these rest coordinates, so they travel
 // with each body as it bends.
-import { compile, waterLight, castShadow, casterCount } from "./render-passes.js?v=36efc38ef3";
+import { compile, waterLight, castShadow, casterCount } from "./render-passes.js?v=379dc7115c";
 import { tank, tunnel, dome, columns } from "./aquarium.js?v=ac1468cc9a";
 import { sea } from "./water.js?v=04387997ae";
-import { moonJelly, seaNettle, jellyPass } from "./jellies.js?v=4bb79421b7";
+import { moonJelly, seaNettle, jellyPass } from "./jellies.js?v=4ed80118d5";
 import { add, sub, mul, unit, builder, stations, spine, weld, flat, sheet } from "./mesh.js?v=e566d5f341";
 const { sin, cos, PI, hypot, atan2, sqrt, min, max, abs } = Math;
 const tau = 2*PI;

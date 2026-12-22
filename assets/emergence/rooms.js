@@ -2,6 +2,7 @@
 // Each surface is a non-indexed triangle list in the Blender mesh's input format.
 import { garden, pondSurface } from "./garden.js";
 import { aquarium } from "./aquarium.js";
+import { mailroom, letterChute, chute } from "./mailroom.js";
 import { doorway, landmark } from "./landmarks.js";
 import { parting, runsOf, tracePoint } from "./exhibits.js";
 const { cos, sin, PI } = Math;
@@ -14,15 +15,17 @@ export const spaces = [
   ["Tide hall", "Cross the pier between two model wave fields."],
   ["Spiral pavilion", "Look through the rising helix at the Rössler attractor."],
   ["The lattice", "Trace the ant’s highway through a tiled canyon."],
-  ["Grand aquarium", "Whale sharks, mantas, turtles and shoals in a living reef."],
-  ["Glass garden", "Follow the lily pools to the koi pond and the tea pavilion."]
+  ["Grand aquarium", "Walk through the reef in a glass tunnel, then on to the jellies."],
+  ["Glass garden", "Follow the lily pools to the koi pond and the tea pavilion."],
+  ["Sorting hall", "A pigeonhole for each of the 3,302 documents in the Mailroom Dataset."]
 ];
 
 // Kelp in the aquarium is animated with the animals, so the room lists each
 // plant in kelp (holdfast x, y, height, index) instead of meshing it.
 export { gardenCrossings, gardenBounds, gardenPath, gardenChart } from "./garden.js";
 
-export function interior(id, portrait, kelp = []) {
+// Everything rooms are made from. Each piece adds its triangles to data.
+function workshop() {
   let seed = 59;
   const random = () => (seed = (seed*16807)%2147483647)/2147483647;
   const data = [];
@@ -143,12 +146,28 @@ export function interior(id, portrait, kelp = []) {
       if (i>0) tri(a,c,d,m);
     }
   }
+  return { data, random, box, rod, limb, curve, quad, tri, bud, bead, rock, voxels };
+}
+// The mailroom's letter chute, as triangles in the hall's own millimetres, turned to face its pier.
+export function pierChute() {
+  const kit=workshop(), s=sin(chute.turn), c=cos(chute.turn);
+  letterChute(kit);
+  const mesh=new Float32Array(kit.data);
+  for (let i=0;i<mesh.length;i+=4) {
+    const [x,y]=mesh.subarray(i,i+2);
+    mesh[i]=x*c+y*s; mesh[i+1]=y*c-x*s;
+  }
+  return mesh;
+}
+
+export function interior(id, portrait, kelp = []) {
+  const { data, random, box, rod, limb, curve, quad, tri, bud, bead, rock, voxels } = workshop();
   const sides = [-1,1];
   // The horizon is outside the walkable deck. Each wing has its own envelope.
   // Draw the surrounding sky last so opaque geometry rejects hidden pixels.
-  const pathWidth = [7.5,9,6.8,3.6,7,5,13,4.2][id];
-  const deckY=id===6?-3.5:0, deckLength=id===6?7:14;
-  box(0,deckY,-.18,pathWidth,deckLength,.35,[2,2,3,12,1,2,2,1][id]);
+  const pathWidth = [7.5,9,6.8,3.6,7,5,13,4.2,14.5][id];
+  const deckY=id===6?-3.5:id===8?.8:0, deckLength=id===6?7:id===8?15.8:14;
+  box(0,deckY,-.18,pathWidth,deckLength,.35,[2,2,3,12,1,2,2,1,2][id]);
   for (const s of sides) box(s*(pathWidth/2-.1),deckY,.006,.044,deckLength,.012,id===1?4:0);
 
   if ([0,2,4].includes(id)) {
@@ -338,6 +357,8 @@ export function interior(id, portrait, kelp = []) {
       box(i*.38,j*.38,.01,.364,.364,.02,(i+j)%2?2:1);
   } else if (id===6) {
     aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random },kelp);
+  } else if (id===8) {
+    mailroom({ box, rod, curve, quad, tri, bud });
   } else {
     garden({ box, rod, limb, curve, quad, tri, bud, bead, rock, random });
   }

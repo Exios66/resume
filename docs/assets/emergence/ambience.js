@@ -11,6 +11,7 @@
 // bubbles, the wind chime. stand() tells them where the visitor is and which way
 // they face, so each grows as they walk up to it and moves across as they turn.
 import { airStones, falls, skeleton, jellies, outlets, pools, chimes, frogs, shore, spout, fountain, immersed } from "./places.js?v=9f88baea87";
+import { sorting } from "./mailroom.js?v=fc7f9c51ac";
 const { random, sin, cos, PI, hypot, min, max } = Math;
 
 // A stereo buffer whose end runs smoothly into its start, so it can loop.
@@ -441,6 +442,11 @@ export function createAmbience(ctx) {
       for (let k = 0; k < 6; k++) note(out, t+2+k*.2, 440*2**(k*2/12), 440*2**(k*2/12), .5, .014);
     }
   ];
+  // Letters: a soft click at the gate for each, and a bell on the desk when one needs a person.
+  marks[8] = (out, t) => {
+    for (let k = 0; k < 24; k++) { const f = 620+90*(k*5%7); note(out, t+1.5+k*.36, f, f*.8, .07, .013, .004); }
+    for (const [f, at] of [[1318, 0], [1976, .02]]) note(out, t+sorting.person+at, f, f, 1.8, .012, .004);
+  };
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) ctx.suspend();
     else if (playing) ctx.resume();

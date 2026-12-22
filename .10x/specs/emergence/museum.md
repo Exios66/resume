@@ -2,7 +2,7 @@
 
 [Progress and review in #211](https://github.com/Exios66/resume/pull/211) · [Build instructions](../../../.github/BUILDING.md#museum-of-emergence) · [Capture set](../../reviews/museum/)
 
-A visitor starts at the old monitor, opens a local Owlcot session, and explores a museum of experiments and project case studies. The six exhibits share a central hall. Each opens a dedicated 3D space. The map center opens the grand aquarium and a separate path leads to the glass garden. A visitor who cannot use 3D can still reach every study and case study through the guide; the aquarium and garden need WebGL 2.
+A visitor starts at the old monitor, opens a local Owlcot session, and explores a museum of experiments and project case studies. The seven exhibits share a central hall. Each opens a dedicated 3D space. The map center opens the grand aquarium and a separate path leads to the glass garden. A visitor who cannot use 3D can still reach every study and case study through the guide; the aquarium and garden need WebGL 2.
 
 ## Checkpoint ledger
 
@@ -32,14 +32,15 @@ A check means implemented and exercised on the branch. Only the release section 
 
 ## Exhibit inventory
 
-| Clockwise bay | Display | Action |
+| Clockwise stop | Display | Action |
 |---|---|---|
 | 1 | The Eternal Return | Lorenz, study index 1 |
 | 2 | AeroGlobe | projects/aeroglobe.html |
 | 3 | Between bursts | Hindmarsh–Rose, index 0 |
 | 4 | Wave Laboratory | projects/wave-laboratory.html |
 | 5 | A fold in time | Rössler, index 2 |
-| 6 | Langton’s Ant | projects/langtons-ant.html |
+| 6 (west pier) | Digital Mailroom | projects/digital-mailroom.html |
+| 7 | Langton’s Ant | projects/langtons-ant.html |
 
 In the guide, select a medallion or step closer. In Free walk, use W/S or up/down to walk, A/D to strafe, left/right to turn, or drag to look. Hold the on-screen arrows on touch devices. Approach and face the object to reveal the action. The sky retains rotation, time controls, equations and study details. The map represents the guided stops and the central tank. End walk returns to the last selected display, without saving an exact camera pose.
 
@@ -59,8 +60,9 @@ In the guide, select a medallion or step closer. In Free walk, use W/S or up/dow
 | Tide hall | A wooden pier cuts through two illustrative wave fields with ribs, deck lights and a sail. This scene is separate from the validated project simulator. |
 | Spiral pavilion | A rising helix surrounds the Rössler trace. The steps are architectural, with walking confined to the ground floor. |
 | The lattice | A black and white path winds visually through a stepped grid to a mosaic of cells after 11,000 ant steps, its highway climbing toward the roof. |
-| Grand aquarium | A dark viewing lobby, broad tank window, reef shelf and open water give two whale sharks with remoras, two reef mantas, two hawksbill turtles, a sardine bait ball and a fusilier stream (194 animals) room to swim. 172 giant kelp plants sway on the reef. |
-| Glass garden | A planted aisle passes pools, bamboo, flowering trees, ground cover and low lanterns beneath a curved glasshouse frame. |
+| Sorting hall | A round wall of 3,302 pigeonholes, one for each document in the Mailroom Dataset and in blocks as large as its five kinds are, stands behind a brass sorting tree. A letter drops to a rose gate, is read, and leaves by the tube of its kind; a doubtful one goes round a ring for a second reading, and the last of the doubt goes to a desk with a green lamp, for a person. |
+| Grand aquarium | One loop through the water: a south hall, a glass tunnel that widens to a dome, a gallery of jellies, a long east gallery and two passages with small tanks. |
+| Glass garden | A promenade and two outer walks pass lily pools, palms, blossom and a rose bower to the koi pond, its bridge, a terrace and a tea pavilion. |
 
 ### Living collections and limits
 
@@ -177,7 +179,7 @@ git diff --check
 ### Later expansion, separate from the first release
 
 - [ ] Give the floor plan a live position and heading. Preserve the exact camera coordinates across guide and map changes. Verify return within one movement step and reject stale poses outside the floor.
-- [ ] Extend the walk through a dial (December 22) into continuous doorway crossings on foot. Extract stable exhibit IDs, room transforms and saved spawn points before exceeding six bays. Test both directions and add static room previews for visitors without WebGL.
+- [ ] Extend the walk through a dial (December 22) into continuous doorway crossings on foot. `bays.js` now holds every exhibit's place, stand and room, and each room has a door back to the hall; what remains is one shared space on both sides of a door, and static room previews for visitors without WebGL.
 - [ ] Add new exhibits only with a verified destination, a source for each result, a distinct tile, an accessible caption and a route back. Keep quantitative results on the source case study unless an automated comparison checks the gallery copy.
 - [ ] Compare the new room against the first on low-power hardware. Attach fresh screenshots, measurements and regression results to its own PR before enabling the doorway.
 
@@ -282,3 +284,28 @@ Median milliseconds to finish one frame at 640×400 in headless Chromium on Swif
 | The lattice | 243 | 245 | 256 |
 
 Twin orbits costs more because it now holds both Lorenz runs, and its shadow moves with its clocks.
+
+## December 22 · A larger building: the tank from inside, landmarks and the mailroom
+
+Work on `claude/nice-bell-1dynua`, after the section above. The owner pointed to [Slopwater](https://games.tslop.org/slopwater-opus/) for the quality of its water and materials. It was studied for technique only: no code, texture or model was copied, and the plan, palette and dithered finish are ours.
+
+- [x] Rebuild the aquarium as a walk through the tank. `aquarium.js` is the single source of its plan: where a visitor can stand, which walls hide what, what the chart draws, how much water a sight line crosses and where an animal may swim. A Node test walks the loop from the south hall back to itself, and others keep every animal clear of the glass, the reef, the walls and the other large ones.
+- [x] Light the water as water. It absorbs red first and scatters blue along each sight line, sunbeams stand in it, a net of caustics traced from real wave normals falls on the reef, the sand and the animals, and the tunnel's glass bends and reflects what is behind it (`water.js`, `glass.js`, `surfaces.js`, `motes.js`).
+- [x] Add ten species with skins grown by a reaction-diffusion pass (`skins.js`), a gallery of jellies and two small tanks. **Identify** and a tap name every one of the sixteen. Only animals in view are drawn, with coarser models at a distance.
+- [x] Replant the garden: blossom crowns, a pebbled pool floor seen through moving water, a peacock, frogs whose throats fill as they call, moths, and fireflies that fall into step and out again (`flora.js`, `fauna.js`).
+- [x] Give sounds places. A fall, an air stone, a frog or a passing whale shark is heard from where it is as the visitor walks and turns, footsteps follow the floor, and the dome is quieter and deeper than the hall (`places.js`, `ambience.js`). A Node test checks distances, sides and floors.
+- [x] Look up and down: drag, Page Up and Page Down, or **Look up**. The hall's ceiling is now a painted night (`ceiling.js`): a constellation over the way to each exhibit, a koi over the garden, the moon's phases between them, and an eclipse over the pool. Its flat lid is seen through to a dome, so it deepens as a visitor walks under it.
+- [x] Give every study room the hall's lit door behind the visitor, which a tap opens, and one landmark: an orrery, a control tower with a turning radar, a great neuron, a lighthouse, a turning helix, a brass ant (`landmarks.js`).
+- [x] Bring in the Digital Mailroom, the portfolio's centrepiece, as the seventh exhibit. In the hall it is a brass and glass letter chute on the west pier, across from the garden gate, as the lobbies of the 1930s had. `mailroom.js` holds the room; its counts come from the case study's appendix, and a Node test compares the two. **Sort the mail** sends two dozen letters through in the dataset's proportions, three of them for a second reading and one to the desk.
+
+- [x] Read about an exhibit without leaving it. **Case study** and **Study notes** open beside the exhibit, from the hall, on foot or in its room (`reader.js`). A case study is the project's own page, fetched whole, so nothing is written twice; its appendix opens in the same panel, other addresses in a tab of their own. The room and the visitor stand still meanwhile. Escape, Close, the browser's Back or a press beside the panel return to the exhibit.
+- [x] Prove the way round. One browser test presses every button, key and drag in all ten spaces at 375 and 1280 px, and lists every button each space may show. Another walks each space from end to end by drag and key and checks that every deck, path and exhibit was reached.
+
+| What the room shows | What the case study says |
+|---|---|
+| 127 × 26 = 3,302 holes in five blocks | contracts 600, correspondence 1,000, merger agreements 152, insurance claims 1,100, corporate records 450 |
+| Each letter is read once at a gate | the classify gate: at least 95% sure |
+| Three go round a ring and through again | one more classification for a document below the gate |
+| One is laid on the desk under a lamp | what is still unsure goes to a person |
+
+The number of doubtful letters in a round is chosen so that a visitor sees each path. It is not the project's rate, and the room does not state one.

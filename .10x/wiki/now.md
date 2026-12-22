@@ -42,8 +42,10 @@ See [Quality bars](quality-bars.md) for what each counts.
 | #219 | What each project card's case study measured | stacked on #206; restack onto `main` after #206 lands |
 
 #226 (the museum polish: koi garden, reflections, per-room shaders, clean release, seamless boot and shutdown) landed on
-staging as `e8b2d708`. The next museum round is on `claude/nice-bell-1dynua`, not yet a pull request: exhibits that
-perform when touched, movement instead of cuts, tap-to-walk and the redrawn map ([spec](../specs/emergence/museum.md)).
+staging as `e8b2d708`. The next museum round is on `claude/nice-bell-1dynua`, not yet a pull request: the aquarium as a loop through the
+tank, a replanted garden, sounds with places, landmarks, a painted ceiling, the Digital Mailroom as the seventh
+exhibit, and case studies read beside their exhibits ([spec](../specs/emergence/museum.md)). A visitors' book
+comes next; where its signatures are kept is the owner's decision.
 
 Museum expansion (new exhibits, environments and plaques) starts only after #206 is verified live, as its
 own follow-up branch and PR. Nothing merges without the owner's word. Merge order

@@ -144,7 +144,7 @@ export function shadowPass(gl, scene) {
   ${movement}
   void main(){
     // The sky, open water, moving waves and falling petals cast no shadow.
-    bool none = point.w==6. || point.w==9. || point.w==24. || point.w==25. || (hall==3 && point.w==11.) || ((hall==0 || hall==4) && point.w>8. && point.w<9.) || (hall==7 && fract(point.w)>0.);
+    bool none = point.w==6. || point.w==9. || point.w==24. || point.w==25. || (hall==3 && point.w==11.) || ((hall==0 || hall==4) && point.w>8. && point.w<9.) || (hall==7 && fract(point.w)>0.) || (hall==8 && point.w>=34. && point.w<36.);
     place = point.xyz*.001;
     phase = fract(point.w);
     material = int(point.w);

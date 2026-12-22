@@ -1,6 +1,6 @@
 // Owned by the walk's WebGL context. Reuse the same shadow map as the camera
 // moves, and reuse the reef's color and depth while only the animals move.
-import { acts, begun } from "./exhibits.js?v=1087187b2d";
+import { acts, begun } from "./exhibits.js?v=34b448bcbf";
 import { tank } from "./aquarium.js?v=ac1468cc9a";
 import { sea } from "./water.js?v=04387997ae";
 import { spout, spoutBeat } from "./places.js?v=9f88baea87";
@@ -144,7 +144,7 @@ export function shadowPass(gl, scene) {
   ${movement}
   void main(){
     // The sky, open water, moving waves and falling petals cast no shadow.
-    bool none = point.w==6. || point.w==9. || point.w==24. || point.w==25. || (hall==3 && point.w==11.) || ((hall==0 || hall==4) && point.w>8. && point.w<9.) || (hall==7 && fract(point.w)>0.);
+    bool none = point.w==6. || point.w==9. || point.w==24. || point.w==25. || (hall==3 && point.w==11.) || ((hall==0 || hall==4) && point.w>8. && point.w<9.) || (hall==7 && fract(point.w)>0.) || (hall==8 && point.w>=34. && point.w<36.);
     place = point.xyz*.001;
     phase = fract(point.w);
     material = int(point.w);

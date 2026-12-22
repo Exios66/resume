@@ -3,6 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
+const { readFileSync } = require("node:fs");
 const emergence = require("../../assets/js/emergence.js");
 
 const ROOT = path.resolve(__dirname, "..", "..");
@@ -594,6 +595,62 @@ test("each room's door is where a visitor sees it, and only from in front", asyn
     assert.ok(!throughDoor(room,0,y,0,-1,-1.85/far), "the floor in front of it");
     assert.ok(!throughDoor(room,0,y,0,1,0), "facing the exhibit");
   }
+});
+
+test("the sorting hall holds one pigeonhole for each document the case study counts", async () => {
+  const { kinds, wall, post, hole, letters, posted, sorting, mailroomPath, desk } = await import("../../assets/emergence/mailroom.js");
+  const page = readFileSync(path.join(ROOT, "projects/digital-mailroom/appendix.qmd"), "utf8").replace(/,/g, "");
+  const total = kinds.reduce((sum, [, n]) => sum+n, 0);
+  assert.equal(total, 3302);
+  assert.equal(wall.columns*wall.rows, total);
+  for (const [kind, n] of kinds) assert.match(page, new RegExp("\\b"+n+"\\b"), kind+" is not "+n+" in the appendix");
+  // A letter goes to a hole of its own kind: the wall is filled column by column, kind after kind.
+  post.forEach((kind, k) => {
+    if (kind > 4) return assert.equal(hole(k), null);
+    const n = hole(k)[0]*wall.rows+hole(k)[1], from = kinds.slice(0, kind).reduce((sum, v) => sum+v[1], 0);
+    assert.ok(n >= from && n < from+kinds[kind][1], `letter ${k} lies in another kind's block`);
+  });
+  // Whatever the moment, every letter is somewhere inside the hall, moves without a jump and never turns inside out.
+  const rows = (time, since) => { const at = letters(time, since); return post.map((_, k) => at.subarray(8*k, 8*k+8)); };
+  for (const since of [-1, 0]) {
+    let before = null;
+    for (let t = 0; t < (since < 0 ? 70 : sorting.lasts); t += .02) {
+      const now = rows(t, since < 0 ? -1 : t);
+      now.forEach((l, k) => {
+        assert.ok(l.every(Number.isFinite), `letter ${k} at ${t}`);
+        if (l[6] > 0) assert.ok(l[2] > .8 && l[2] < 9.6 && Math.hypot(l[0], l[1]-wall.y) < wall.r, `letter ${k} leaves the hall at ${t}`);
+        if (before && l[6] > 0 && before[k][6] > 0) assert.ok(Math.hypot(...[0, 1, 2].map(c => l[c]-before[k][c])) < .35, `letter ${k} jumps at ${t}`);
+      });
+      before = now;
+    }
+  }
+  // A round leaves nothing of its own behind, and exactly one of its letters is laid on the desk.
+  assert.deepEqual([...letters(3, sorting.lasts)], [...letters(3, -1)]);
+  const landed = rows(3, sorting.person+1.8).filter(l => l[6] > 0 && Math.abs(l[0]-desk[0]) < .5 && Math.abs(l[1]-desk[1]) < .4 && l[2] < 1);
+  assert.equal(landed.length, 1);
+  assert.ok(posted(0, 8).some(v => v > 0), "a hole lights as its letter goes in");
+  // A visitor can go round the tree and along the wall, but not through the tree, the desk or the wall.
+  for (const [x, y] of [[0, -4.4], [-1.7, 1.4], [0, 3.4], [0, 7.2], [-5.8, 1.4], [5.8, 3]]) assert.ok(mailroomPath(x, y), `${x}, ${y}`);
+  for (const [x, y] of [[0, 1.4], desk, [0, 7.8], [-6.4, -3], [0, -6]]) assert.ok(!mailroomPath(x, y), `${x}, ${y}`);
+});
+
+test("the hall's seven exhibits are met in order, and each is stood before from open floor", async () => {
+  const { bays, tour, swing, isGallery } = await import("../../assets/emergence/bays.js");
+  const { spaces } = await import("../../assets/emergence/rooms.js");
+  const { constellations } = await import("../../assets/emergence/ceiling.js");
+  assert.deepEqual(tour, [0, 1, 2, 3, 4, 6, 5]);
+  assert.deepEqual(bays.map(b => b.room), [0, 1, 2, 3, 4, 5, 8]);
+  assert.ok(bays.every(b => spaces[b.room] && !isGallery(b.room)));
+  // One step round is always the short way, and seven of them come back to the start.
+  const steps = tour.map((i, k) => swing(i, tour[(k+1)%tour.length]));
+  assert.ok(steps.every(a => a > 0 && a < Math.PI/3+.01), steps.join(" "));
+  assert.ok(Math.abs(steps.reduce((a, b) => a+b)-2*Math.PI) < 1e-9);
+  for (const { turn, stand } of bays) {
+    const x = stand*Math.sin(turn), y = stand*Math.cos(turn);
+    assert.ok(bays.every(b => Math.hypot(b.x-x, b.y-y) >= b.clear), `the spot at ${turn} is inside a plinth`);
+  }
+  // The ceiling has a figure straight over every exhibit.
+  for (const { turn } of bays) assert.ok(constellations.some(c => c.name && Math.abs(c.turn-turn) < 1e-6), `nothing over ${turn}`);
 });
 
 test("the fireflies fall into step and out again, one frog calls at a time, and nobody stands in a flower bed", async () => {

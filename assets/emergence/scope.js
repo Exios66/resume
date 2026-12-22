@@ -300,7 +300,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     try {
       const { createGallery } = await import("./rotunda.js");
       if (field.hidden || !gallery.open) return;
-      museum ??= createGallery(gallery, models.studies, portrait, i => {
+      museum ??= createGallery(gallery, models, portrait, i => {
         gallery.close();
         select(i);
         canvas.scrollIntoView({ block: "center" });
@@ -335,6 +335,13 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       return;
     }
     if (!entry) return;
+    // With a case study open beside an exhibit, Back is one page back in it, or back to the exhibit.
+    const reader = document.querySelector(".reader[open]");
+    if (reader) {
+      reader.querySelector(".reader-bar button:not([hidden])").click();
+      remember();
+      return;
+    }
     entry = false;
     history.scrollRestoration = "auto";
     if (gallery.open) gallery.close();

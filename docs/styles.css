@@ -255,7 +255,7 @@ p { margin: 0 0 12px; }
   body { font-size: 17px; line-height: 1.65; }
 }
 @media (min-width: 721px) {
-  .page:not(.home, .resume-page) :is(p, ul, ol, dl, blockquote):not(nav *, :has(> .tag, > .chip, > .btn, > img, > a > img)) { max-width: 37em; }
+  .page:not(.home, .resume-page) :is(p, ul, ol, dl, blockquote):not(nav *, .sample-doc > p, :has(> .tag, > .chip, > .btn, > img, > a > img)) { max-width: 37em; }
   .page:not(.home, .resume-page) .caveat { max-width: calc(37em + 36px); }
 }
 @media (min-width: 721px) and (max-width: 864px) {

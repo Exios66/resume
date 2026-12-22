@@ -1,6 +1,6 @@
 import { portraitCard } from "./field-guide.js";
 import { compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js";
-import { interior, gardenPath, gardenChart, spaces } from "./rooms.js";
+import { interior, pierChute, gardenPath, gardenChart, spaces } from "./rooms.js";
 import { shoal, species, counts, reach, casters, firsts, swimmers } from "./reef.js";
 import { pond, pondField, overWater, residents } from "./garden.js";
 import { tank, tunnel, dome, decks, alcoves, columns, columnRadius, bathysphere, lamps, aquariumPath, clearSight } from "./aquarium.js";
@@ -12,6 +12,9 @@ import { motesPass } from "./motes.js";
 import { paving, spoutBeat } from "./places.js";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js";
 import { crowns } from "./flora.js";
+import { carried, pigeonholes, letters, posted, post, mailroomPath, desk, gate, wall } from "./mailroom.js";
+import { bays, tour, isGallery } from "./bays.js";
+import { vault } from "./ceiling.js";
 import { door, pivots, throughDoor } from "./landmarks.js";
 import { croaks, caller } from "./fauna.js";
 import { gardenLife, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js";
@@ -20,7 +23,8 @@ const vertex = `#version 300 es
 layout(location=0) in vec4 point;
 layout(location=1) in vec4 smoothed;
 uniform vec4 eye;
-uniform vec2 scale, bay;
+uniform vec2 scale;
+uniform vec4 dial;
 // How far the horizon is raised above the middle of the picture.
 uniform float lift;
 out vec3 world, soft;
@@ -30,6 +34,9 @@ out float phase;
 // The depth pass must land every triangle exactly where the shaded pass does.
 invariant gl_Position;
 ${movement}
+#if hall==8
+${carried}
+#endif
 void main() {
   uv = vec2(0.);
   soft = vec3(0.);
@@ -42,12 +49,17 @@ void main() {
     gl_Position = vec4(2.,2.,2.,1.);
     return;
   }
-  if (length(bay) > .5) {
+  if (dial.w > 0.) {
+    // A dial faces the centre: dial holds the middle of it and its breadth.
     uv = vec2(gl_VertexID % 2, gl_VertexID / 2);
-    world = vec3(bay*5.4 + vec2(bay.y,-bay.x)*(uv.x-.5)*1.87, 3.22-uv.y*1.87);
+    vec2 bay = normalize(dial.xy);
+    world = vec3(dial.xy + vec2(bay.y,-bay.x)*(uv.x-.5)*dial.w, dial.z+(.5-uv.y)*dial.w);
     material = 7;
   } else {
     world = moved(point.xyz * .001, point.w);
+#if hall==8
+    if (material==34 || material==35) world = delivered(point.xyz*.001,point.w);
+#endif
     // What an exhibit has moved is lit by its faces: its smooth normals describe it at rest.
     if (distance(world,point.xyz*.001)<1e-4) soft = smoothed.xyz;
   }
@@ -78,6 +90,25 @@ ${glowing}
 ${pondLight}
 #if hall==7 && PLAIN
 ${crowns}
+#endif
+#if hall<0
+${vault}
+#endif
+#if hall==8
+${pigeonholes}
+// The sorting hall by lamplight: a warm glow under the cornice, the gate over the tree and the lamp on the desk.
+vec3 lamplight(vec3 p, vec3 n) {
+  vec3 sum=vec3(.40,.31,.28)+vec3(.16,.15,.20)*max(0.,n.z);
+  // What the round wall throws back into the room.
+  sum+=vec3(.62,.36,.18)*smoothstep(9.,2.,abs(length(p.xy-vec2(0.,${wall.y.toFixed(2)}))-6.))*smoothstep(5.,0.,p.z)*.55;
+  vec3 to=vec3(${gate.map(v => v.toFixed(2)).join(",")})-p;
+  float far=dot(to,to);
+  sum+=vec3(1.,.70,.56)*(.35+.65*max(0.,dot(n,to*inversesqrt(far))))*8.5/(5.+far);
+  to=lampAt-p; far=dot(to,to);
+  // The green shade lets the light out below it alone.
+  sum+=vec3(1.,.80,.46)*(.3+.7*max(0.,dot(n,to*inversesqrt(far))))*2.4/(.22+far)*smoothstep(-.02,.10,to.z);
+  return sum;
+}
 #endif
 #if hall==6
 uniform sampler2D grown;
@@ -232,7 +263,8 @@ vec4 openSky(vec3 d) {
 // Each project room looks out on its bay's painting. The sky is a cube, so one painting fills
 // each wall flat and undistorted; its neighbours are mirrored, which joins them at the corners.
 vec4 paintedSky(vec3 d) {
-  float k=hall==7 ? 5. : float(hall);
+  // Beyond the mailroom lies the city, as the first bay sees it.
+  float k=hall==7 ? 5. : hall==8 ? 0. : float(hall);
   vec2 wall=abs(d.x)>abs(d.y) ? vec2(d.y*sign(d.x),d.z)/abs(d.x) : vec2(d.x*sign(d.y),d.z)/abs(d.y);
   vec2 p=vec2(.5+.5*wall.x,.68-.5*wall.y);
   // Below the horizon the water slides in rows, one texel at a time.
@@ -244,8 +276,9 @@ vec4 paintedSky(vec3 d) {
   // Overhead the painting gives way to its own night: the colour of its top row, and pixel stars.
   if (above>0.) {
     vec2 tile=vec2(mod(k,3.),floor(k/3.));
-    vec3 night=vec3(0);
-    for (int i=0;i<4;i++) night+=.25*texture(paintings,(vec2(.08+.28*float(i),.02)+tile)/vec2(3,2)).rgb;
+    // The darkest of a few places along that row, so that a painted star never tints the whole sky.
+    vec3 night=vec3(1.);
+    for (int i=0;i<4;i++) night=min(night,texture(paintings,(vec2(.08+.28*float(i),.02)+tile)/vec2(3,2)).rgb);
     vec2 cell=floor(vec2(wall.x,wall.y)*150.);
     float star=step(.9965,fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453));
     night=night*(1.-.5*smoothstep(0.,.9,above))+star*vec3(.42,.46,.44)*fract(cell.x*.37+cell.y*.71);
@@ -360,12 +393,12 @@ void main() {
 #if part==2
   color=vec4(0.);
 #else
-  const vec3 palette[34] = vec3[34](vec3(.95,.58,.21),vec3(.88,.78,.68),
+  const vec3 palette[37] = vec3[37](vec3(.95,.58,.21),vec3(.88,.78,.68),
     vec3(.12,.16,.255),vec3(.07,.38,.37),vec3(.56,1.,1.),vec3(1.,.86,.50),
     vec3(0),vec3(0),vec3(1.,.35,.65),vec3(0),vec3(.42,.57,.72),
     vec3(.04,.40,.53),vec3(.47,.25,.145),vec3(1.,.55,.66),vec3(.21,.58,.29),vec3(.42,.73,.43),
     vec3(0),vec3(.60,.42,.90),vec3(.97,.92,.82),vec3(.78,.16,.10),vec3(.20,.36,.92),vec3(.09,.36,.20),
-    vec3(.52,.47,.40),vec3(.16,.32,.13),vec3(.62,.85,.90),vec3(0),vec3(1.,.74,.38),vec3(1.,.50,.10),vec3(.96,.95,.92),vec3(.40,.41,.42),vec3(.72,.16,.08),vec3(1.,.70,.79),vec3(.72,.16,.08),vec3(.56,.62,.27));
+    vec3(.52,.47,.40),vec3(.16,.32,.13),vec3(.62,.85,.90),vec3(0),vec3(1.,.74,.38),vec3(1.,.50,.10),vec3(.96,.95,.92),vec3(.40,.41,.42),vec3(.72,.16,.08),vec3(1.,.70,.79),vec3(.72,.16,.08),vec3(.56,.62,.27),vec3(.95,.88,.76),vec3(1.,.70,.30),vec3(.30,.165,.09));
   // Lay the stone along the face it is cut into, so fluting and steps keep its scale.
   vec3 side=abs(n);
   // Round things are lit as round, facing whichever way their triangle does.
@@ -537,6 +570,23 @@ void main() {
 #endif
   vec3 light=normalize(vec3(sunFrame.xy,1.));
   vec3 view=normalize(vec3(eye.xy,1.8)-world);
+#if hall<0
+  if (world.z>8.6 && n.z<-.5) {
+    vec4 night=nightVault(world,-view);
+    color=vec4(pixelate(night.rgb),night.a);
+    return;
+  }
+#endif
+#if hall==8 && GROUND
+  if (material==36) {
+    // Light pours down the wall from under its cornice and fades toward the counter.
+    float wash=1.05*smoothstep(${(wall.low-1.2).toFixed(2)},${(wall.low+wall.rows*wall.step).toFixed(2)},world.z);
+    vec3 inward=normalize(vec3(-world.x,${wall.y.toFixed(2)}-world.y,0.));
+    vec4 held=pigeonhole(world,-view,lamplight(world,inward)*.82+vec3(1.,.72,.42)*wash*wash*.62);
+    color=vec4(pixelate(held.rgb),held.a);
+    return;
+  }
+#endif
   float face=max(0.,dot(n,light));
   float shadow=lit(n);
   float sky=.5+.5*n.z;
@@ -585,6 +635,20 @@ void main() {
     rgb+=base*vec3(1.,.62,.30)*(.25+.75*max(0.,dot(n,to*inversesqrt(far))))*(world.y>front ? 2.6*smoothstep(.75,.25,spread) : 3.2)/(1.6+far);
   }
 #endif
+#if hall==8
+  vec3 lamps_=lamplight(world,n);
+  // Brass keeps its reflections and only warms to the lamps; everything else is lit by them.
+  rgb=material==0 ? rgb*.80+vec3(.80,.56,.30)*min(lamps_,vec3(1.1))*.20 : mix(rgb,base*lamps_*ease,.62);
+  if (material==34 || material==35) {
+    // A letter is lit from both sides, so it reads whichever way it lies; its seal has the colour of its kind.
+    int k=int(phase*${post.length}.);
+    vec4 how=mail[2*k+1];
+    vec3 ink=inks[kindOf[k]];
+    rgb=material==35 ? ink*(.62+.5*how.w) : base*(.62+.30*abs(n.z)+.12*n.x)+ink*how.w*.55;
+    glow=.16+.5*how.w;
+  }
+  if (material==14) { rgb=vec3(.10,.42,.22)*(1.1+.5*max(0.,-n.y))+vec3(.5,.9,.5)*fresnel*.25; glow=.30; }
+#endif
 #if hall==0
   // The orrery's lamp lights its worlds on the side that faces it.
   {
@@ -608,6 +672,16 @@ void main() {
   if(material==4 || material==5 || material==8) {
     rgb=base;
     glow=material==8 ? .15 : .55;
+#if hall==8
+    // The gate brightens as each letter passes through it.
+    if (material==8 && abs(world.x)<.5 && abs(world.y-${gate[1].toFixed(2)})<.5) {
+      float reading=0.;
+      for (int k=0;k<${post.length};k++) reading+=mail[2*k+1].z*exp(-14.*dot(mail[2*k].xyz-world,mail[2*k].xyz-world));
+      reading=min(1.,reading);
+      rgb=base*(.55+.35*n.z+.25*n.x)+vec3(.10,.12,.16)*fresnel+vec3(1.,.82,.80)*reading*.7;
+      glow=.22+.7*reading;
+    } else if (material!=8) { rgb=base*.92; glow=.7; }
+#endif
     if (material==8 && (hall==0 || hall==4)) { rgb=phase>.5 ? vec3(1.,.88,.60) : vec3(.80,1.,1.); glow=1.; }
     else if (traced(world,phase,material) || (hall==2 && phase>0. && world.y>1.6 && abs(world.x)<1.9)) {
       // The trace is coloured by model time, and lights run along it in that order.
@@ -798,7 +872,7 @@ void main() {
     if (material==5) { rgb=vec3(1.,.88,.62); glow=.85; }
   }
 #endif
-#if hall!=6
+#if hall!=6 && hall!=8
   vec3 mist=hall==4?vec3(.58,.28,.22):hall==2?vec3(.16,.05,.18):vec3(.10,.17,.29);
   rgb=mix(rgb,mist,smoothstep(5.,18.,dist)*.45*(1.-.6*glow));
 #endif
@@ -851,14 +925,14 @@ async function build(gl, canvas, tiles, portrait, signal) {
       const [vert,frag] = [vertex,fragment].map(source => source.replace("\n","\n#define hall ("+room+")\n#define part ("+part+")\n"));
       const program = compile(gl,vert,frag);
       set = { program };
-      for (const name of ["eye","scale","bay","clockTime","lift","koi","fed","since","heads"]) set[name] = gl.getUniformLocation(program,name);
+      for (const name of ["eye","scale","dial","clockTime","lift","koi","fed","since","heads","mail","posted"]) set[name] = gl.getUniformLocation(program,name);
       gl.useProgram(program);
       for (const [name,unit] of [["medal",0],["paintings",1],["shade",2],["grains",5],["grown",12]]) gl.uniform1i(gl.getUniformLocation(program,name),unit);
       gl.uniform4f(gl.getUniformLocation(program,"sunFrame"),...frame);
       if (part===0) {
         const depthOnly = source => {
           const outline = { program:compile(gl,vert,source) };
-          for (const name of ["eye","scale","clockTime","lift","since","heads"]) outline[name] = gl.getUniformLocation(outline.program,name);
+          for (const name of ["eye","scale","clockTime","lift","since","heads","mail"]) outline[name] = gl.getUniformLocation(outline.program,name);
           return outline;
         };
         set.outline = depthOnly(outlined);
@@ -875,20 +949,24 @@ async function build(gl, canvas, tiles, portrait, signal) {
   gl.clearColor(.045,.06,.13,1);
   const gallery = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,gallery);
-  const vertices=new Int16Array(bytes,4,(offset-4)/2);
+  // The hall's own mesh, and after it the letter chute on its west pier, which has no inside to hide.
+  const hallMesh=new Int16Array(bytes,4,(offset-4)/2), added=pierChute(), extra=welded(added);
+  const vertices=new Int16Array(hallMesh.length+extra.vertices.length);
+  vertices.set(hallMesh); vertices.set(extra.vertices,hallMesh.length);
   gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
   gl.vertexAttribPointer(0,4,gl.SHORT,false,0,0);
   gl.enableVertexAttribArray(0);
   const galleryIndex = gl.createBuffer();
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,galleryIndex);
-  const indices=new Uint16Array(bytes,offset);
+  const hallIndex=new Uint16Array(bytes,offset), indices=new Uint16Array(hallIndex.length+extra.index.length);
+  indices.set(hallIndex); indices.set(extra.index.map(i => i+hallMesh.length/4),hallIndex.length);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
   // Blender exports adjacent prisms together. Bound each run once, then
   // coalesce visible runs without rebuilding the index buffer on turns.
   const runs=[];
-  for (let start=0;start<indices.length;start+=384) {
+  for (let start=0;start<hallIndex.length;start+=384) {
     let left=Infinity, right=-Infinity, near=Infinity, far=-Infinity;
-    const end=Math.min(start+384,indices.length);
+    const end=Math.min(start+384,hallIndex.length);
     for (let i=start;i<end;i++) {
       const j=4*indices[i], x=vertices[j]*.001, y=vertices[j+1]*.001;
       left=Math.min(left,x); right=Math.max(right,x);
@@ -906,8 +984,9 @@ async function build(gl, canvas, tiles, portrait, signal) {
       if (run.start>start) gl.drawElements(gl.TRIANGLES,run.start-start,gl.UNSIGNED_SHORT,2*start);
       start=run.end;
     }
-    if (start<indices.length) gl.drawElements(gl.TRIANGLES,indices.length-start,gl.UNSIGNED_SHORT,2*start);
+    if (start<hallIndex.length) gl.drawElements(gl.TRIANGLES,hallIndex.length-start,gl.UNSIGNED_SHORT,2*start);
     gl.disable(gl.CULL_FACE);
+    gl.drawElements(gl.TRIANGLES,extra.index.length,gl.UNSIGNED_SHORT,2*hallIndex.length);
   }
   const medals = tiles.map(tile => {
     const texture = gl.createTexture();
@@ -993,6 +1072,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
     const since=started!==null && time-started<acts[room]?.lasts ? time-started : -1;
     if (room!==loaded && (room===0 || room===4)) traced=runsOf(room,portrait);
     const lead=since>=0 && (room===0 || room===4) && heads(room,traced,since);
+    const mail=room===8 && letters(time,since), filled=mail && posted(time,since);
     // Take up a part's program with everything this frame needs.
     const eaten=meal && time-meal.at<feedingLasts, fish=room===7 && life.at(time,meal,frame);
     const ready = part => {
@@ -1000,10 +1080,11 @@ async function build(gl, canvas, tiles, portrait, signal) {
       gl.uniform2f(at.scale,f/w,f/h);
       gl.uniform1f(at.lift,lift);
       gl.uniform4f(at.eye,x,y,Math.sin(angle),Math.cos(angle));
-      gl.uniform2f(at.bay,0,0);
+      gl.uniform4f(at.dial,0,0,0,0);
       gl.uniform1f(at.clockTime,time);
       gl.uniform1f(at.since,since);
       if (lead) gl.uniform3fv(at.heads,lead);
+      if (mail) { gl.uniform4fv(at.mail,mail); gl.uniform4fv(at.posted,filled); }
       if (fish) {
         gl.uniform4fv(at.koi,fish);
         gl.uniform4f(at.fed,eaten ? meal.x : 0,eaten ? meal.y : 0,eaten ? time-meal.at : 0,eaten ? 1 : 0);
@@ -1034,7 +1115,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
         count=mesh.length/4-surface;
         parts=sorted.ends.map((end,k) => {
           const start=k ? sorted.ends[k-1] : 0;
-          return { start, count:end-start, chunks:room>=6 ? roomChunks(sorted.mesh.subarray(4*start,4*end)) : null };
+          return { start, count:end-start, chunks:isGallery(room) ? roomChunks(sorted.mesh.subarray(4*start,4*end)) : null };
         });
         loaded=room;
       }
@@ -1051,7 +1132,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
     }
     function render() {
       if (room>=0) gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
-      else gl.drawElements(gl.TRIANGLES,(bytes.byteLength-offset)/2,gl.UNSIGNED_SHORT,0);
+      else gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
     }
     const main=room<0 ? -1 : 0;
     ready(main);
@@ -1071,6 +1152,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
       gl.uniform1f(outline.lift,lift);
       gl.uniform1f(outline.since,since);
       if (lead) gl.uniform3fv(outline.heads,lead);
+      if (mail) gl.uniform4fv(outline.mail,mail);
       gl.colorMask(false,false,false,false);
       parts.forEach(submit);
       gl.colorMask(true,true,true,true);
@@ -1116,25 +1198,25 @@ async function build(gl, canvas, tiles, portrait, signal) {
       gl.depthMask(true);
       gl.disable(gl.BLEND);
     } else if (room>=0) visibleRoom();
-    else drawRotunda(x,y,angle,f/w,ready(-1).bay);
+    else drawRotunda(x,y,angle,f/w,ready(-1).dial);
     if (target) finish.end({scale:zoom,lift,eye:camera,time,pools:room===7,polish:polish[room+1],floor:room===5 ? .02 : 0,deep:!auto || budget.deep,sea:room===6 && (!auto || budget.deep)});
     // Every frame ends in the room's main program.
     stage(room,main,frame);
   };
-  function drawRotunda(x,y,angle,scaleX,bay) {
+  function drawRotunda(x,y,angle,scaleX,dial) {
     drawHall(x,y,angle,scaleX);
     gl.enable(gl.BLEND);
     // Colour is premultiplied; alpha keeps the glow of what stands behind.
     gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
     gl.depthMask(false);
     medals.forEach((texture,i) => {
-      gl.uniform2f(bay,Math.sin(i*Math.PI/3),Math.cos(i*Math.PI/3));
+      gl.uniform4f(dial,bays[i].x,bays[i].y,bays[i].z,bays[i].size);
       gl.bindTexture(gl.TEXTURE_2D,texture);
       gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
     });
     gl.depthMask(true);
     gl.disable(gl.BLEND);
-    gl.uniform2f(bay,0,0);
+    gl.uniform4f(dial,0,0,0,0);
   }
   // Out of sight, hold only the meshes, shaders and small textures that make coming back
   // instant; every buffer the size of the screen goes back to the device.
@@ -1184,7 +1266,7 @@ function stone() {
 }
 
 // The compass is a local plan. Expand it in place without leaving the walk.
-function compass(dialog,bays,poses) {
+function compass(dialog,poses) {
   const button=document.createElement("button"), chart=document.createElement("canvas");
   button.className="compass";
   button.setAttribute("aria-expanded","false");
@@ -1204,13 +1286,14 @@ function compass(dialog,bays,poses) {
     if(last && last[0]===room && last[1]===x && last[2]===y && last[3]===angle && last[4]===stamp && last[5]===large) return;
     if(!last || room!==last[0] || large!==last[5]) button.setAttribute("aria-label",(large?"Shrink":"Expand")+" map of "+(spaces[room]?.[0]||"the rotunda"));
     last=[room,x,y,angle,stamp,large];
-    const garden=room===7, hall=room<0, sea=room===6, zoom=garden?9.6:sea?9.4:18, middle=garden?8.4:sea?7.8:0, shift=sea?2.1:0;
+    const garden=room===7, hall=room<0, sea=room===6, zoom=garden?9.6:sea?9.4:18, middle=garden?8.4:sea?7.8:room===8?.8:0, shift=sea?2.1:0;
     const bearing=bearings[(Math.round(angle*4/Math.PI)%8+8)%8];
     const offset=Math.round(Math.abs(x));
     const position=offset ? offset+" m "+(x<0?"west":"east")+" of centre" : "centred";
     const route=garden ? "Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides."
-      : hall ? "Clockwise from north: "+spaces.slice(0,6).map(s=>s[0]).join(", ")+"."
+      : hall ? "Clockwise from north: "+tour.map(i=>spaces[bays[i].room][0]).join(", ")+"."
       : sea ? "A glass tunnel leads north through the tank, under a dome half way, to the gallery of jellies. A second gallery returns along the east side. Identify names what is in view."
+      : room===8 ? "The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right."
       : "The exhibit is at the north end.";
     const where=position+", "+Math.round(hall?Math.abs(y):y+5.86)+" m "+
       (hall && y<0?"south":"north")+" of "+(hall?"the centre":"the entrance");
@@ -1281,7 +1364,13 @@ function compass(dialog,bays,poses) {
       if(large) { label("South hall",0,-4.1,14); label("Jellies",0,21.4,14); }
     } else if(hall) {
       disc(0,0,122,"#174359");disc(0,0,99,path);disc(0,0,29,"#158ba1");
-      bays.forEach(([u,v],i)=>{disc(u,v,large?23:25,"#0b2334");disc(u,v,large?5:9,gold);if(large) label(spaces[i][0],u,v-1.75);});
+      bays.forEach(({x:u,y:v,room:to},i)=>{const own=i<6;disc(u,v,own?(large?23:25):14,"#0b2334");disc(u,v,large?5:own?9:7,gold);if(large) label(spaces[to][0],u,v-(own?1.75:1.05));});
+    } else if(room===8) {
+      // The round wall in its five blocks, the tree, the desk and the floor between.
+      disc(0,wall.y,wall.r*zoom,"#6b3b1e"); rect(0,(wall.y-7.05)/2,2*wall.r,wall.y+7.05,"#6b3b1e");
+      disc(0,wall.y,6.6*zoom,path); rect(0,(wall.y-7.05)/2,13.2,wall.y+7.05,path);
+      disc(0,wall.y,1.2*zoom,gold); disc(0,wall.y,.4*zoom,"#ff6cae"); rect(desk[0],desk[1],1.4,.8,"#6b3b1e"); disc(desk[0]+.42,desk[1]+.16,3,"#7fe0a4");
+      if(large) { label("Pigeonholes",0,wall.y+5.4,14); label("Desk",desk[0],desk[1]-1.1,14); }
     } else {
       const w=limits[room][0]*2, end=limits[room][1];
       rect(0,(end-5.86)/2,w,end+5.86,path);
@@ -1308,11 +1397,11 @@ function joined(a,b) {
   return both;
 }
 
-// 0 for plain surfaces, 1 for the garden's ground and stone, 2 for sky and water, which light themselves.
+// 0 for plain surfaces, 1 for the garden's ground and stone and the mailroom's wall, 2 for sky and water, which light themselves.
 export function partOf(material,room) {
   const m=Math.floor(material);
   if (m===6 || m===9 || m===11 && (room===3 || room===7)) return 2;
-  return room===7 && (m>=22 && m<=24 || m===29 || m===30) ? 1 : 0;
+  return room===8 && m===36 || room===7 && (m>=22 && m<=24 || m===29 || m===30) ? 1 : 0;
 }
 // Sort a triangle list into its parts, each in its first order. ends[k] is the corner after part k.
 export function inParts(mesh,room) {
@@ -1475,7 +1564,7 @@ export function bufferSize(cw,ch,factor) {
   return [w,h];
 }
 // How much a floor mirrors when seen at a glancing angle: the rotunda first, then each space in order.
-const polish=[.62,.55,.5,.6,.16,.5,.62,.6,.10];
+const polish=[.62,.55,.5,.6,.16,.5,.62,.6,.10,.58];
 const limits=[[3.34,1],[4,1],[2.76,.99],[1.46,4.12],[3,.95],[2.13,4]];
 
 export async function createWalk(dialog, tiles, update, unavailable, portrait, signal) {
@@ -1486,7 +1575,6 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   // Everything this view adds to the page goes with it: a lost GPU context, a failed draw or a
   // long-closed museum retires the view, and the next room builds a fresh one.
   const life = new AbortController(), own = { signal: life.signal };
-  const bays = tiles.map((_,i) => [5.4*Math.sin(i*Math.PI/3),5.4*Math.cos(i*Math.PI/3)]);
   let x, y, angle, frame, last, drag, active = false, room = -1, time = 0;
   // Eased motion: forward, sideways and turning speeds as a share of full, and a drag's leftover spin.
   let ahead = 0, aside = 0, turning = 0, spin = 0;
@@ -1546,7 +1634,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   play.onclick = perform;
   // The species guide. Tap an animal, or step through the species with Identify;
   // the chosen animal keeps a warm rim light as it swims.
-  const locator=compass(dialog,bays,draw.poses), card=portraitCard(dialog);
+  const locator=compass(dialog,draw.poses), card=portraitCard(dialog);
   let selected=-1;
   const identify = dialog.querySelector(".species");
   let guide = -1, idle;
@@ -1702,13 +1790,13 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       // An exhibit in the rotunda: walk up to it and face it.
       const v = draw.view;
       let best = null;
-      bays.forEach(([bx,by],i) => {
-        const seen = sight([bx,by,2.3],.95,rect);
+      bays.forEach(({x:bx,y:by,z,size},i) => {
+        const seen = sight([bx,by,z],size*.51,rect);
         if (seen && Math.hypot(seen.x-px,seen.y-py) < seen.r && (!best || seen.z < best.z)) best = { z:seen.z, i };
       });
       if (best) {
-        const face = best.i*Math.PI/3, near = v.angle+Math.atan2(Math.sin(face-v.angle),Math.cos(face-v.angle));
-        return walkTo({ x:2.9*Math.sin(face), y:2.9*Math.cos(face), face:near });
+        const { turn:face, stand } = bays[best.i], near = v.angle+Math.atan2(Math.sin(face-v.angle),Math.cos(face-v.angle));
+        return walkTo({ x:stand*Math.sin(face), y:stand*Math.cos(face), face:near });
       }
     }
     const spot = level(px,py,rect,0);
@@ -1748,7 +1836,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function wake() {
     dialog.classList.remove("observing");
     clearTimeout(idle);
-    if (active && room >= 6) idle = setTimeout(() => {
+    if (active && isGallery(room)) idle = setTimeout(() => {
       if (!inputs.size && !drag) dialog.classList.add("observing");
     }, 5000);
   }
@@ -1786,7 +1874,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       retire("draw");
       return;
     }
-    locator.draw(room,x,y,angle,room>=6?Math.floor(time*8):0);
+    locator.draw(room,x,y,angle,isGallery(room)?Math.floor(time*8):0);
     const spot = room===7 && chosen?.at(), seen = spot && sight(spot,.3,canvas.getBoundingClientRect());
     pin.hidden = !seen;
     if (seen) pin.style.transform = "translate("+seen.x.toFixed(1)+"px,"+seen.y.toFixed(1)+"px)";
@@ -1797,25 +1885,26 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     tell();
     if (room >= 0) return;
     let target = -1;
-    bays.forEach(([bx,by],i) => {
+    bays.forEach(({x:bx,y:by,r,stand},i) => {
       const d = Math.hypot(bx-x,by-y);
-      if (d < 3.2 && ((bx-x)*Math.sin(angle)+(by-y)*Math.cos(angle))/d > .92) target = i;
+      if (d < r-stand+.7 && ((bx-x)*Math.sin(angle)+(by-y)*Math.cos(angle))/d > .92) target = i;
     });
     update(target);
   }
   function inside(a,b) {
     if (room === 7) return gardenPath(a,b);
     if (room === 6) return aquariumPath(a,b);
+    if (room === 8) return mailroomPath(a,b);
     if (room >= 0) {
       const [width,end]=limits[room];
       return Math.abs(a)<width && b> -5.86 && b<end;
     }
-    return Math.hypot(a,b) <= 5.65 && bays.every(([bx,by]) => Math.hypot(a-bx,b-by) >= 1.82);
+    return Math.hypot(a,b) <= 5.65 && bays.every(({x:bx,y:by,clear}) => Math.hypot(a-bx,b-by) >= clear);
   }
   let crawl = 0;
   function tick(now) {
     frame = 0;
-    if (!active || !dialog.open || document.hidden) return;
+    if (!active || reading || !dialog.open || document.hidden) return;
     // A room moving by itself needs no more than 60 frames a second; walking takes all the screen offers.
     if (!inputs.size && !drag && now-last<12) { frame = requestAnimationFrame(tick); return; }
     const dt = Math.max(0,Math.min(.15,(now-last)/1000));
@@ -1944,6 +2033,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   window.addEventListener("blur",clear,own);
   // Returning to the page redraws once, so Auto restores its stationary size
   // even when the visitor does not move again.
+  let reading = false;
   function regain() {
     syncMotion();
     if (active && !frame) paint();
@@ -2036,12 +2126,19 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   dialog.prepend(canvas,mark);
   return {
     dispose,
+    // While a visitor reads beside it, the room keeps the moment it was left at.
+    hold(on) {
+      if (reading === on) return;
+      reading = on;
+      if (on) clear();
+      else regain();
+    },
     enter(index,near,destination) {
       clear();
       locator.reset();
       room = destination;
       pause.hidden = room < 0;
-      identify.hidden = room < 6;
+      identify.hidden = !isGallery(room);
       identify.setAttribute("aria-label",room===7 ? "Identify the next thing in view" : "Identify the next species");
       chosen = undefined;
       named.clear();
@@ -2051,9 +2148,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       performed = null;
       if (acts[room]) play.textContent = acts[room].label;
       canvas.setAttribute("aria-label",room<0 ? "Rotunda" : dialog.querySelector("strong").textContent);
-      angle = index*Math.PI/3;
-      x = near ? 2.9*Math.sin(angle) : 0;
-      y = near ? 2.9*Math.cos(angle) : 0;
+      const { turn, stand } = bays[index];
+      angle = turn;
+      x = near ? stand*Math.sin(angle) : 0;
+      y = near ? stand*Math.cos(angle) : 0;
       if (room >= 0) {
         x = angle = 0;
         // With motion on, the visitor walks in from the door.

@@ -1,7 +1,7 @@
 """Seeded chaos runs through the Morningstar museum, shared by the browser suite and the soak script.
 
 A run logs in, then takes a few hundred random visitor actions: terminal commands, hall drags and
-map taps, entering rooms, held and overlapping keys, touch arrows, drags, quality changes, resizes,
+map taps, entering rooms, reading case studies, held and overlapping keys, touch arrows, drags, quality changes, resizes,
 reduced motion, blur, hidden tabs, WebGL context loss, logout and reopening. Optional faults delay or
 abort the museum's assets. After every action it checks invariants that hold whatever the visitor does:
 
@@ -10,7 +10,8 @@ abort the museum's assets. After every action it checks invariants that hold wha
   moves no faster than walking pace or lands on an entry point (never teleports elsewhere);
 - once every input is released, the camera stops (no stuck key) and, with the museum closed,
   nothing keeps drawing the 3D view;
-- a closed museum keeps no audio playing, holds no focus, and never stacks GPU contexts.
+- a closed museum keeps no audio playing, holds no focus, and never stacks GPU contexts;
+- a case study open beside an exhibit closes with the museum, and nobody walks while it is read.
 
 The same seed replays the same actions, so a failure prints the seed and the last actions to replay.
 """
@@ -66,8 +67,16 @@ INSTRUMENT = r"""
 SPEED = 2.7          # metres per second, walk.js
 CATCH_UP = .15       # after a stalled frame the walk catches up by at most 0.15 s of walking in one step
 WINDOW = 1000        # ms: over a longer window the camera cannot outrun walking pace plus one catch-up
-BAYS = [(5.4 * math.sin(i * math.pi / 3), 5.4 * math.cos(i * math.pi / 3)) for i in range(6)]
-LIMITS = [(3.34, 1), (4, 1), (2.76, .99), (1.46, 4.12), (3, .95), (2.13, 4), (6.05, -.86)]
+# Where each exhibit of the hall stands, how near its foot a visitor can walk, and the spot before it. The
+# seventh, the mailroom's, hangs on the west pier.
+BAYS = [(5.4 * math.sin(i * math.pi / 3), 5.4 * math.cos(i * math.pi / 3), 1.82) for i in range(6)] + [(-6.02, 0, .95)]
+STOPS = [(2.9 * math.sin(i * math.pi / 3), 2.9 * math.cos(i * math.pi / 3)) for i in range(6)] + [(-4.25, 0)]
+LIMITS = [(3.34, 1), (4, 1), (2.76, .99), (1.46, 4.12), (3, .95), (2.13, 4)]
+# The aquarium's loop: the south hall, the tunnel (which widens to a dome), the north gallery, and the two
+# passages and the long gallery that lead back. Its columns and the bathysphere stand in the way.
+AQUARIUM = [(-6.05, 6.05, -5.86, -.86), (-.86, .86, -1, 17), (-6.05, 6.05, 16.86, 21.4),
+            (5.9, 17.15, -5.7, -3.5), (14.86, 17.15, -5.7, 21.4), (5.9, 17.15, 19.5, 21.4)]
+STANDING = [(-3.7, 19.4, .92), (3.7, 19.4, .92), (-4.75, -4.75, .86)]
 # The garden, as (left, right, south, north): the promenade, the two outer walks, three crossings (the last
 # stops at the pond's shore), the bridge, its viewing deck and the terrace.
 GARDEN = [(-1.75, 1.75, -5.86, 9.25), (-7, -5.03, -5.86, 22.6), (5.03, 7, -5.86, 22.6),
@@ -79,16 +88,23 @@ def walkable(space, x, y):
     """The walkable area of each space, written out independently of walk.js's inside()."""
     if space == 7:
         return any(left < x < right and south < y < north for left, right, south, north in GARDEN)
-    if 0 <= space <= 6:
+    if space == 6:
+        return (math.hypot(x, y - 8) < 2.2 or any(left < x < right and south < y < north for left, right, south, north in AQUARIUM)
+                ) and all(math.hypot(x - u, y - v) > r + .4 for u, v, r in STANDING)
+    if space == 8:
+        # The sorting hall: round to the north, straight to the south, with the tree and the desk in it.
+        clear = math.hypot(x, y - 1.4) >= 1.45 and not (abs(x - 2.75) < 1.15 and abs(y + .15) < .9)
+        return clear and y > -5.86 and (abs(x) < 6.2 if y < 1.4 else math.hypot(x, y - 1.4) < 6.2)
+    if space >= 0:
         width, end = LIMITS[space]
         return abs(x) < width and -5.86 < y < end
-    return math.hypot(x, y) <= 5.65 and all(math.hypot(x - bx, y - by) >= 1.82 for bx, by in BAYS)
+    return math.hypot(x, y) <= 5.65 and all(math.hypot(x - bx, y - by) >= clear for bx, by, clear in BAYS)
 
 
 def entry_points(space):
     if space >= 0:
         return [(0, -4.4), (0, -5.8)]      # with motion on, a visitor walks in from the door
-    return [(0, 0)] + [(2.9 * math.sin(i * math.pi / 3), 2.9 * math.cos(i * math.pi / 3)) for i in range(6)]
+    return [(0, 0), *STOPS]
 
 
 COMMANDS = ["museum", "ls", "help", "math", "rotate 45", "rotate 999", "open neuron", "open lorenz",
@@ -100,7 +116,7 @@ STATE = """after => {
           const d = document.querySelector('.rotunda'), c = window.__chaos;
           const visible = s => { const e = document.querySelector(s); return !!e && !e.hidden && !e.disabled && e.offsetParent !== null; };
           return {
-            open: !!d?.open, walking: !!d?.classList.contains('walking'),
+            open: !!d?.open, reading: !!document.querySelector('.reader')?.open, walking: !!d?.classList.contains('walking'),
             space: d?.dataset.space === undefined ? null : +d.dataset.space,
             views: document.querySelectorAll('canvas.walk-view').length,
             shown: [...document.querySelectorAll('canvas.walk-view')].filter(v => !v.hidden).length,
@@ -110,7 +126,7 @@ STATE = """after => {
             audio: c.audio.map(a => a.state),
             focusInClosed: !d?.open && !!d?.contains(document.activeElement),
             visible: Object.fromEntries(['.login','.museum-entry','.walk','.enter-room','.aquarium','.garden','.plan',
-              '.approach','.observe','.sound','.species','.feed','.begin','.pause-reef','.quality','.leave','[data-walk="up"]']
+              '.approach','.gaze','.observe','.gallery-nav a','.sound','.species','.feed','.begin','.pause-reef','.quality','.leave','[data-walk="up"]']
               .map(s => [s, visible(s)])),
           };
         }"""
@@ -129,6 +145,7 @@ class MuseumChaos:
         self.checked = 0          # sequence number of the last camera sample checked
         self.page_id = None
         self.frames, self.gpu = 0, {}   # totals across every document the run visits (Back can replace it)
+        self.reading = False      # a case study was open at the last check
         self.arriving = False     # a tap has just sent a visitor who asked for less motion straight to a spot
         self.eased = False        # motion was allowed at some point since the camera last came to rest
         self.recent = []          # recent camera samples (time, x, y) in the current stretch of walking
@@ -203,6 +220,13 @@ class MuseumChaos:
             self.fail("the closed museum is still walking or showing its 3D view")
         if state["frozen"] and self.history and not self.history[-1].startswith("lose"):
             self.fail("a lost GPU context is still on screen as a frozen 3D view")
+        if state["reading"] and not state["open"]:
+            self.fail("a case study is still open over the closed museum")
+        if state["reading"] and self.reading and state["page"] == self.page_id:
+            for _, _, x, y, *_ in state["eyes"]:
+                if self.recent and math.hypot(x - self.recent[-1][1], y - self.recent[-1][2]) > 1e-6:
+                    self.fail(f"the visitor walked to ({x:.3f}, {y:.3f}) behind an open case study")
+        self.reading = state["reading"]
         if state["focusInClosed"]:
             self.fail("focus stayed inside the closed museum")
         # GPU contexts: a new one only replaces a lost one (the first entry makes the first).
@@ -313,7 +337,16 @@ class MuseumChaos:
                 options.append((8, "entry"))
             if v[".login"]:
                 options.append((30, "login"))
+        elif state["reading"]:
+            # The panel is over the museum: these are what a visitor can reach.
+            options += [(3, "escape"), (3, ".reader-close"), (2, "back"), (2, "beside"), (3, "follow"), (4, "wheel"), (3, "keydown"),
+                        (3, "keyup"), (2, "resize"), (1, "motion"), (1, "blur"), (1, "hide"), (2, "wait")]
+            if state["walking"]:
+                options.append((1, "lose"))
         else:
+            for name in (".observe", ".gallery-nav a"):
+                if v[name]:
+                    options.append((2, name))
             options += [(3, "escape"), (1, "leave"), (1, "quality"), (2, "wait"), (1, "resize"), (1, "sound"),
                         (1, "back")]
             if state["walking"]:
@@ -325,6 +358,8 @@ class MuseumChaos:
                     options.append((2, "species"))
                 if v[".feed"]:
                     options.append((2, ".feed"))
+                if v[".gaze"]:
+                    options += [(2, ".gaze"), (2, "nod")]
                 if v[".begin"]:
                     options.append((3, ".begin"))
                 if v[".pause-reef"]:
@@ -332,7 +367,7 @@ class MuseumChaos:
             else:
                 options += [(4, "hallkey"), (4, "halldrag"), (3, "hallclick"), (3, "plan")]
                 for name, weight in ((".walk", 5), (".enter-room", 4), (".aquarium", 3), (".garden", 3),
-                                     (".approach", 2), (".observe", 1)):
+                                     (".approach", 2)):
                     if v[name]:
                         options.append((weight, name))
         choice = rng.choices([o[1] for o in options], [o[0] for o in options])[0]
@@ -423,6 +458,10 @@ class MuseumChaos:
         elif choice == "tap3d":
             self.arriving = self.calm()
             page.mouse.click(rng.randint(20, w - 20), rng.randint(int(h * .2), int(h * .7)))
+        elif choice == "beside":
+            page.mouse.click(12, h // 2 if w > 760 else 20)
+        elif choice == "follow":
+            self.click(rng.choice([".reader-back", ".reader .project-nav a:has-text('Appendix')", ".reader .project-nav a:has-text('Case study')"]))
         elif choice == "wheel":
             page.mouse.wheel(rng.randint(-300, 300), rng.randint(-300, 300))
         elif choice == "lose":
@@ -461,6 +500,10 @@ class MuseumChaos:
                 page.wait_for_timeout(rng.randint(0, 500))
                 page.mouse.up()
             return name
+        elif choice == "nod":
+            key = rng.choice(["PageUp", "PageDown"])
+            page.keyboard.press(key, delay=rng.randint(0, 400))
+            return key
         elif choice == "species":
             self.click(".species")
         elif choice == "pause":

@@ -67,8 +67,14 @@ materials into plain, ground, and sky or water). Before this, every room paid fo
 branches, and a garden frame cost seven times what it should in software rendering. Read the current
 program afresh in tests, and take the room from its source (`#define hall (7)`), not from a uniform.
 `exhibits.js` holds what each study room's exhibit does when set going: its shader movement, trace geometry,
-captions and timing. `floor-plan.js` draws the map. `garden.js` holds the garden's plan and planting, `pond.js` its koi, insects and feeding. The guided hall is
-baked from the walk's renderer by `scripts/build/make-hall.cjs`; rerun it after changing the hall's look.
+captions and timing. `bays.js` is the one list of the hall's exhibits: where each hangs, where a visitor stands,
+which room it opens and the order they are met in. Rooms 6 and 7 are the aquarium and the garden; ask
+`isGallery(room)` rather than comparing numbers, because the sorting hall is room 8. `aquarium.js` and `garden.js`
+are each the single source of their plan: where a visitor can stand, what hides what, and what the chart draws.
+`reader.js` is the reading panel: a second dialog beside the museum's that shows a project's own page, fetched from
+`docs/`, so a change to a case study needs nothing here. While it is open `walk.hold(true)` stops the room.
+`BUILDING.md` lists every module. The guided hall is baked from the walk's renderer by
+`scripts/build/make-hall.cjs`; rerun it after changing the hall's look.
 `dispose()` in `walk.js` and `retireWorker()` in `rotunda.js` run a minute after the museum closes.
 More in [Pitfalls](../pitfalls.md).
 
