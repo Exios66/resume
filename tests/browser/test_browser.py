@@ -1440,8 +1440,12 @@ def test_dark_theme_plate_is_for_transparent_figures_only(site):
     try:
         page.goto(base + "projects/neuron-atlas.html")
         expect(page.locator('img.fig[src$=".jpg"]').first).to_have_css("padding", "0px")
-        page.goto(base + "projects/mailroom-ml/report.html")
-        plated = page.locator('img.fig:not([src$=".jpg"])').first
+        # Every saved figure is a JPEG now, so put a transparent one in place of the first to test the rule.
+        page.locator("img.fig").first.evaluate("""img => {
+            img.removeAttribute('srcset');
+            img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'/%3E#figure.svg";
+        }""")
+        plated = page.locator('img.fig[src$=".svg"]').first
         expect(plated).to_have_css("padding", "10px")
         expect(plated).to_have_css("background-color", "rgb(255, 255, 255)")
     finally:
