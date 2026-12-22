@@ -149,7 +149,23 @@ function locate(root, url) {
   } catch { return null; }
 }
 
+// A render clears docs/ and writes it again, so a file can go at any point after it was found. That costs the
+// one request, which the reload after the render repeats; it must not stop the preview.
 function send(req, res, file, status, inject) {
+  try {
+    answer(req, res, file, status, inject);
+  } catch (error) {
+    if (res.headersSent) return res.destroy();
+    res.writeHead(503, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'Retry-After': '1' });
+    res.end(`This file changed while it was being read (${error.code || error.message}). Reload the page.`);
+  }
+}
+
+function stream(res, file, range) {
+  fs.createReadStream(file, range).on('error', () => res.destroy()).pipe(res);
+}
+
+function answer(req, res, file, status, inject) {
   const type = TYPES[path.extname(file).toLowerCase()] || 'application/octet-stream';
   const headers = { 'Content-Type': type, 'Cache-Control': 'no-store', 'Accept-Ranges': 'bytes' };
   if (inject && type.startsWith('text/html')) {
@@ -173,11 +189,11 @@ function send(req, res, file, status, inject) {
     }
     res.writeHead(206, { ...headers, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': end - start + 1 });
     if (req.method === 'HEAD') return res.end();
-    return fs.createReadStream(file, { start, end }).pipe(res);
+    return stream(res, file, { start, end });
   }
   res.writeHead(status, { ...headers, 'Content-Length': size });
   if (req.method === 'HEAD') return res.end();
-  fs.createReadStream(file).pipe(res);
+  stream(res, file);
 }
 
 // One server per build, so absolute /resume/ links (the 404 page uses them) behave as on Pages.

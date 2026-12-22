@@ -1018,7 +1018,7 @@ export function visibleRanges(chunks,x,y,angle,scale,submit) {
 // Keep one Auto budget across starts, stops and turns. Reallocating the
 // drawing buffer also invalidates the aquarium's cached depth and colour.
 export function frameBudget() {
-  let lastRoom, width, height, density, automatic, limit;
+  let lastRoom, width, height, density, automatic, limit, stalls = 0;
   const times = [];
   return {
     light: false,
@@ -1038,6 +1038,9 @@ export function frameBudget() {
         return 3840;
       }
       if (dt>0) times.push(dt);
+      // Short taps never gather a run of samples, so three stalled frames in a row count across them.
+      if (dt>0) stalls = dt>=.15 ? stalls+1 : 0;
+      if (stalls>=3) this.effects=false;
       // React quickly to sustained stalls. Ignore isolated hitches, including
       // the first frame after a shader compile or a resolution change.
       if (times.length===12 || (times.length===4 && Math.min(...times)>.05) || (times.length===2 && Math.min(...times)>=.15)) {

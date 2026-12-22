@@ -549,3 +549,20 @@ test("sorting a room into parts and sharing its corners keeps every triangle", a
     assert.deepEqual(key(mesh), key(list));
   }
 });
+
+test("a device that stalls on every short tap drops the glow, and one hitch does not", async () => {
+  const { frameBudget } = await import("../../assets/emergence/walk.js");
+  const tap = (budget, ...frames) => {
+    for (const dt of frames) budget.sample(7, 375, 812, 2, true, true, dt);
+    budget.sample(7, 375, 812, 2, true, false, 0);   // the tap ends and the room stands still
+  };
+  const slow = frameBudget();
+  tap(slow, .15);
+  tap(slow, .15);
+  assert.equal(slow.effects, true, "two single stalls can be two shader compiles");
+  tap(slow, .15);
+  assert.equal(slow.effects, false);
+  const quick = frameBudget();
+  for (let i = 0; i < 9; i++) tap(quick, .15, .008, .008);
+  assert.equal(quick.effects, true, "a stall followed by quick frames is a hitch");
+});

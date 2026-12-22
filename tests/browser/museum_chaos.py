@@ -68,16 +68,17 @@ CATCH_UP = .15       # after a stalled frame the walk catches up by at most 0.15
 WINDOW = 1000        # ms: over a longer window the camera cannot outrun walking pace plus one catch-up
 BAYS = [(5.4 * math.sin(i * math.pi / 3), 5.4 * math.cos(i * math.pi / 3)) for i in range(6)]
 LIMITS = [(3.34, 1), (4, 1), (2.76, .99), (1.46, 4.12), (3, .95), (2.13, 4), (6.05, -.86)]
-GARDEN = dict(half=7, centre=1.75, outer=5.03, south=-5.86, north=8.18, crossing=.94)
-CROSSINGS = (-4.5, 1.5, 7.5)
+# The garden, as (left, right, south, north): the promenade, the two outer walks, three crossings (the last
+# stops at the pond's shore), the bridge, its viewing deck and the terrace.
+GARDEN = [(-1.75, 1.75, -5.86, 9.25), (-7, -5.03, -5.86, 22.6), (5.03, 7, -5.86, 22.6),
+          (-7, 7, -5.44, -3.56), (-7, 7, .56, 2.44), (-7, 7, 6.56, 8.18),
+          (-.9, .9, 9.2, 20.3), (-2.05, 2.05, 12.75, 16.05), (-7, 7, 20.25, 22.6)]
 
 
 def walkable(space, x, y):
     """The walkable area of each space, written out independently of walk.js's inside()."""
     if space == 7:
-        g = GARDEN
-        return (abs(x) < g["half"] and g["south"] < y < g["north"] and
-                (abs(x) < g["centre"] or abs(x) > g["outer"] or any(abs(y - v) < g["crossing"] for v in CROSSINGS)))
+        return any(left < x < right and south < y < north for left, right, south, north in GARDEN)
     if 0 <= space <= 6:
         width, end = LIMITS[space]
         return abs(x) < width and -5.86 < y < end
@@ -109,7 +110,7 @@ STATE = """after => {
             audio: c.audio.map(a => a.state),
             focusInClosed: !d?.open && !!d?.contains(document.activeElement),
             visible: Object.fromEntries(['.login','.museum-entry','.walk','.enter-room','.aquarium','.garden','.plan',
-              '.approach','.observe','.sound','.species','.pause-reef','.quality','.leave','[data-walk="up"]']
+              '.approach','.observe','.sound','.species','.feed','.pause-reef','.quality','.leave','[data-walk="up"]']
               .map(s => [s, visible(s)])),
           };
         }"""
@@ -299,6 +300,8 @@ class MuseumChaos:
                     options.append((4, "touchpad"))
                 if v[".species"]:
                     options.append((2, "species"))
+                if v[".feed"]:
+                    options.append((2, ".feed"))
                 if v[".pause-reef"]:
                     options.append((1, "pause"))
             else:

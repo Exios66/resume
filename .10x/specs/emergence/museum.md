@@ -223,7 +223,7 @@ Work on `claude/nice-bell-1dynua`, based on staging at `98274108`.
 - [x] Join the workstation scenes: the page docks into the monitor's glass when the boot starts and comes back out of it after the shutdown. The CRT closes to a line and opens again from the same line.
 - [x] One toolbar for the museum's tools, two even rows on a phone, no backdrop blur over the 3D view. `test_museum_controls_fit_every_screen` checks four sizes for overlap, clipping and 44 px targets.
 
-Median milliseconds to finish one frame at 640×400 in headless Chromium on SwiftShader (software rendering, 4 CPUs, five frames at each room's entrance). Read it across a row only: it compares versions on one machine and is not a device measurement. Glow and four-sample edges are the first things Auto gives up, after two frames slower than 150 ms or a 12-frame median over 21 ms.
+Median milliseconds to finish one frame at 640×400 in headless Chromium on SwiftShader (software rendering, 4 CPUs, five frames at each room's entrance). Read it across a row only: it compares versions on one machine and is not a device measurement. Glow and four-sample edges are the first things Auto gives up, after two frames slower than 150 ms in one movement, three in a row across short taps, or a 12-frame median over 21 ms. UHD, chosen by hand, skips this budget: on a CPU each frame takes seconds.
 
 | Space | Staging | Now, glow and smooth edges off | Now, everything on |
 |---|---:|---:|---:|
