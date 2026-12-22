@@ -573,7 +573,6 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     dawnRise = 0;
     morning(true);
     await dawnSync(id);
-    if (id === attempt) root.classList.remove("unlocking");
   }
   // A short held beat after the unlock: the morning star rises out of the pines while a meter
   // aligns the terminal to it, then the monitor boots. It always ends, so the boot is never held up.
@@ -604,6 +603,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         if (syncOwner !== id || id !== attempt) return resolve();
         dawnRise = 1;
         draw();
+        root.classList.remove("unlocking");
         sync.classList.add("done");
         // The full meter stays up: the monitor's glass closes over it (boot), so the page never jumps.
         setTimeout(resolve, 300);

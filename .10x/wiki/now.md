@@ -2,22 +2,23 @@
 title: Now
 summary: The current state of main, open pull requests, live numbers and the next steps. Rewritten, never appended.
 tags: [state]
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-# Now (21 December 2026)
+# Now (22 December 2026)
 
 Trust GitHub over this page for merge state: `gh pr list`, `git log origin/main`. Rewrite this page
 when the state changes; move anything that shipped to one line in [History](history.md).
 
 ## Main
 
-`main` carries #206, the squash of `staging/studies-in-emergence`: the Owlcot terminal, the
+`main` is at `faa9635c` (#223). #206 is open and waits for the owner. This page is on its branch, so once it lands
+`main` carries the squash of `staging/studies-in-emergence`: the Owlcot terminal, the
 Morningstar Unlimited dawn and boot, the Museum of Emergence (six galleries, aquarium, garden, free
 walk), the side-by-side preview (#208), the job-search hill-climb (#177) and the portfolio copy updates.
 GitHub Pages deploys `main:/docs` to https://exios66.github.io/resume/; the museum is reached from
-Home → Explore → **Open the Owlcot terminal** → log in → **Museum** (or type `museum`). Before it,
-`main` was `faa9635c` (#223), which added the Loss Ledger's pricing case (#220), the M3b evidence
+Home → Explore → **Open the Owlcot terminal** → log in → **Museum** (or type `museum`). 
+#223 and the ones before it added the Loss Ledger's pricing case (#220), the M3b evidence
 README (#221), its SQL patterns (#222) and the link to its SQL console (#223).
 
 ## Numbers on main
@@ -35,6 +36,10 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
+| #206 | The release above | open; all 51 review threads resolved; needs the owner's approval |
+| `claude/nice-bell-1dynua` | Museum polish: koi garden, per-room shaders, clean release, seamless boot and shutdown, one toolbar | branch from staging, no pull request yet; should land in staging before #206 |
+| #224 | Loss Ledger's Postgres run and query timings | targets `main` |
+| #225 | AI Build-out Ledger case study and layout fixes | targets `main` |
 | #219 | What each project card's case study measured | stacked on #206; restack onto `main` after #206 lands |
 
 Museum expansion (new exhibits, environments and plaques) starts only after #206 is verified live, as its

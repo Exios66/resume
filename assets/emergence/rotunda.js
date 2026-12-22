@@ -283,98 +283,119 @@ function tile(item, portrait) {
   return art;
 }
 
+// The visitor on the plan: the night watch's owl, one square per pixel.
+const owl = [
+  " kk     kk ", " kbk   kbk ", " kbbkkkbbk ", " kbbbbbbbk ",
+  "kbooobooobk", "kbokobokobk", "kbooogooobk", "kbbbbgbbbbk",
+  "kblwlwlwlbk", "kblllwlllbk", "kbblwlwlbbk", " kbblllbbk ",
+  "  kbbbbbk  ", "   kgkgk   "
+];
+const plumage = { k:"#0a1124", b:"#8a6547", l:"#e9d3a8", o:"#fff2c9", g:"#ffb347", w:"#b98d5f" };
+
 // A walkable plan shares the first-person view's bay index and distance.
 function floorPlan(ctx, tiles, index, near) {
   const { width, height } = ctx.canvas;
   const size = Math.min(width*.88, height*.57);
   const cx = width/2, cy = height*.43;
-  const r = size*.38;
-  ctx.imageSmoothingEnabled = false;
-  ctx.fillStyle = "#090e21";
+  const r = size*.38, brass = "#d7a968", unit = Math.min(width/375,height/800);
+  const at = (radius,a) => [cx+radius*Math.sin(a),cy-radius*Math.cos(a)];
+  const disc = (radius,style) => { ctx.beginPath(); ctx.arc(cx,cy,radius,0,2*Math.PI); ctx.fillStyle=style; ctx.fill(); };
+  const ring = (radius,line,style) => { ctx.beginPath(); ctx.arc(cx,cy,radius,0,2*Math.PI); ctx.lineWidth=line; ctx.strokeStyle=style; ctx.stroke(); };
+  // One sector of a ring, in turns from north.
+  const sector = (inner,outer,from,to,style) => {
+    ctx.beginPath();
+    ctx.arc(cx,cy,outer,from-Math.PI/2,to-Math.PI/2);
+    ctx.arc(cx,cy,inner,to-Math.PI/2,from-Math.PI/2,true);
+    ctx.closePath(); ctx.fillStyle=style; ctx.fill();
+  };
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  const night = ctx.createRadialGradient(cx,cy,size*.1,cx,cy,Math.max(width,height)*.7);
+  night.addColorStop(0,"#142544"); night.addColorStop(1,"#070b1a");
+  ctx.fillStyle = night;
   ctx.fillRect(0,0,width,height);
-  const bronze = 0xff5187ac;
-  const plate=ctx.getImageData(0,0,width,height);
-  const pixels=new Uint32Array(plate.data.buffer);
-  for (let y=-size/2; y<size/2; y++) for (let x=-size/2; x<size/2; x++) {
-    const d = Math.hypot(x,y)/size;
-    if (d>.5) continue;
-    const angle = Math.atan2(x,-y);
-    const facet = Math.abs(Math.sin(3*angle));
-    let color = facet<.31 ? 0xff564524 : 0xff3c2d15;
-    if (d<.22) color = facet<.8 ? 0xff685323 : 0xff4b391c;
-    if (d<.11) color = 0xff332310;
-    if (d>.49 || Math.abs(d-.47)<.004 || Math.abs(d-.22)<.005 ||
-        Math.abs(d-.11)<.004 || (d>.42 && Math.sin(60*angle)>.83)) color = bronze;
-    pixels[Math.round(cy+y)*width+Math.round(cx+x)]=color;
+  // Walls, then the paved ring, laid as the hall's own chequer.
+  disc(size*.492,"#0a1326");
+  for (let i=0; i<6; i++) sector(size*.23,size*.468,(i-.5)*turn+.05,(i+.5)*turn-.05,i===index ? "#1f4c5e" : "#173247");
+  for (let ringIndex=0; ringIndex<3; ringIndex++) for (let k=0; k<24; k++) {
+    if ((k+ringIndex)%2) continue;
+    const step = size*.038, inner = size*.115+ringIndex*step;
+    sector(inner,inner+step,k*Math.PI/12,(k+1)*Math.PI/12,"#1d3b55");
   }
-  ctx.putImageData(plate,0,0);
+  ring(size*.488,size*.007,brass);
+  ring(size*.47,size*.0025,brass);
+  ring(size*.23,size*.005,brass);
+  ring(size*.113,size*.005,brass);
+  // Twin columns stand between the bays.
+  for (let i=0; i<6; i++) for (const side of [-.055,.055]) {
+    const [x,y] = at(size*.432,(i+.5)*turn+side);
+    ctx.beginPath(); ctx.arc(x,y,size*.0125,0,2*Math.PI); ctx.fillStyle="#c9bfb3"; ctx.fill();
+    ctx.lineWidth=size*.004; ctx.strokeStyle="#0a1326"; ctx.stroke();
+  }
   const dx = Math.sin(index*turn), dy = -Math.cos(index*turn);
-  for (let i=0; i<r*.83; i+=4) {
-    ctx.fillStyle = "#ffe398";
-    ctx.fillRect(Math.round(cx+dx*i),Math.round(cy+dy*i),2,2);
+  // The walk to the chosen exhibit, one stud a pace.
+  for (let i=size*.13; i<r*.68; i+=size*.022) {
+    ctx.beginPath(); ctx.arc(cx+dx*i,cy+dy*i,size*.0042,0,2*Math.PI); ctx.fillStyle="#ffe3a0"; ctx.fill();
   }
   tiles.forEach((tile,i) => {
-    const x = cx+r*Math.sin(i*turn), y = cy-r*Math.cos(i*turn);
-    const side = Math.round(size*(i === index ? .25 : .19));
-    ctx.drawImage(tile,Math.round(x-side/2),Math.round(y-side/2),side,side);
+    const [x,y] = at(r,i*turn), side = size*(i === index ? .25 : .19);
+    if (i === index) {
+      const glow = ctx.createRadialGradient(x,y,side*.4,x,y,side*.78);
+      glow.addColorStop(0,"#ffd68a88"); glow.addColorStop(1,"#ffd68a00");
+      ctx.fillStyle = glow;
+      ctx.fillRect(x-side,y-side,2*side,2*side);
+    }
+    ctx.drawImage(tile,x-side/2,y-side/2,side,side);
   });
-  const visitor = [
-    "   kkkkk   ", "  krrrrrk  ", " krrooorok ", " kkkkkkkkk ",
-    "  khppphk  ", "  kpkpkpk  ", "  kpppppk  ", " krroorrrk ",
-    " kbgwwgbbk ", " kpbwwbbpk ", "  kbbbbbk  ", "  kkkkkkk  ",
-    "  koo koo  ", "  kkk kkk  "
-  ];
-  const palette = {k:"#101324", r:"#cb413a", o:"#ffa84c", h:"#704333",
-    p:"#ffdda4", b:"#395abb", w:"#f3f2cf", g:"#eec059"};
-  const scale = Math.max(1,Math.round(size/105));
   // The central pool opens the ocean tank from the floor plan.
-  ctx.fillStyle = "#0d4c69";
-  ctx.beginPath();
-  ctx.arc(cx,cy,size*.097,0,Math.PI*2);
-  ctx.fill();
+  const water = ctx.createRadialGradient(cx,cy-size*.03,size*.01,cx,cy,size*.1);
+  water.addColorStop(0,"#2aa3c4"); water.addColorStop(1,"#0b3d5c");
+  disc(size*.1,water);
+  ctx.lineCap = ctx.lineJoin = "round";
   for (let j=-1; j<=1; j++) {
     ctx.beginPath();
-    for (let x=-.06; x<=.06; x+=.002) ctx.lineTo(cx+size*x,cy+size*(.036*j+.009*Math.sin(x*88)));
-    ctx.strokeStyle = "#a4ecf5";
-    ctx.lineWidth = size*.008;
+    for (let x=-.055; x<=.055; x+=.0025) ctx.lineTo(cx+size*x,cy+size*(.034*j+.008*Math.sin(x*92+j)));
+    ctx.strokeStyle = j ? "#9fe6f2a0" : "#d6fbff";
+    ctx.lineWidth = size*.0065;
     ctx.stroke();
   }
+  const scale = Math.max(1,Math.round(size/105));
   const distance = near ? r*.55 : -r*.48;
   const vx = Math.round(cx+distance*dx), vy = Math.round(cy+distance*dy);
   // Label each stop and put the garden gate inside the plan, apart from
   // the central aquarium. Keep hit testing in drawing-buffer coordinates.
-  const unit=Math.min(width/375,height/800);
+  const font=Math.round(Math.min(18*unit,size*.039));
   ctx.textAlign="center";
-  ctx.font="bold "+Math.round(Math.min(18*unit,size*.039))+"px system-ui";
-  ctx.lineWidth=Math.max(3,unit*4);
-  ctx.strokeStyle="#081223";
+  ctx.font="600 "+font+"px "+getComputedStyle(ctx.canvas).fontFamily;
   function tag(text,x,y,color) {
-    ctx.fillStyle=color;
+    ctx.lineWidth=Math.max(3,font*.26);
+    ctx.strokeStyle="#0a1326";
     ctx.strokeText(text,x,y);
+    ctx.fillStyle=color;
     ctx.fillText(text,x,y);
   }
   const gate={x:cx+r*.65,y:cy,w:size*.29,h:size*.13};
-  ctx.fillStyle="#134038";
-  ctx.fillRect(gate.x-gate.w/2,gate.y-gate.h/2,gate.w,gate.h);
-  ctx.strokeStyle="#64b89b";ctx.lineWidth=2*unit;
-  ctx.strokeRect(gate.x-gate.w/2,gate.y-gate.h/2,gate.w,gate.h);
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(gate.x-gate.w/2,gate.y-gate.h/2,gate.w,gate.h,size*.022);
+  else ctx.rect(gate.x-gate.w/2,gate.y-gate.h/2,gate.w,gate.h);
+  const lawn=ctx.createLinearGradient(0,gate.y-gate.h/2,0,gate.y+gate.h/2);
+  lawn.addColorStop(0,"#1f6350"); lawn.addColorStop(1,"#0f3a34");
+  ctx.fillStyle=lawn; ctx.fill();
+  ctx.lineWidth=size*.004; ctx.strokeStyle="#7fd0ac"; ctx.stroke();
   // The visitor stands on the plan above the gate panel, under the text labels.
-  visitor.forEach((row,j) => [...row].forEach((pixel,i) => {
+  owl.forEach((row,j) => [...row].forEach((pixel,i) => {
     if (pixel === " ") return;
-    ctx.fillStyle = palette[pixel];
+    ctx.fillStyle = plumage[pixel];
     ctx.fillRect(vx+(i-5)*scale,vy+(j-7)*scale,scale,scale);
   }));
-  ctx.strokeStyle="#081223";ctx.lineWidth=Math.max(3,unit*4);
   tiles.forEach((_,i)=>{
-    const a=i*turn;
     const above=i===1 || i===5;
     const offset=(i===index?.161:.127)*(above?-1:1);
-    tag(spaces[i][0],cx+r*Math.sin(a),cy-r*Math.cos(a)+size*offset,i===index?"#ffe2a0":"#e0eeff");
+    const [x,y]=at(r,i*turn);
+    tag(spaces[i][0],x,y+size*offset,i===index?"#ffe2a0":"#e0eeff");
   });
-  ctx.strokeStyle="#071d20";ctx.lineWidth=3*unit;
-  tag("✿ Garden",gate.x,gate.y+size*.014,"#ffceda");
-  const font=Math.round(Math.min(18*unit,size*.039)), pool={x:cx,y:cy+size*.136-font*.35,
-    w:ctx.measureText("Aquarium").width+font,h:font*1.6};
+  tag("✿ Garden",gate.x,gate.y+size*.014,"#ffd5e2");
+  const pool={x:cx,y:cy+size*.136-font*.35,w:ctx.measureText("Aquarium").width+font,h:font*1.6};
   tag("Aquarium",cx,cy+size*.136,"#a8f6ff");
   const figure={x:vx+.5*scale,y:vy,w:11*scale,h:14*scale};
   return { cx,cy,r,gate,pool,figure };
@@ -402,7 +423,7 @@ export function createGallery(dialog, studies, portrait, observe) {
   const targets = [];
   const reduced = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
   let animation;
-  let index = 0, near = false, yaw = 0, drag;
+  let index = 0, near = false, yaw = 0, drag, turning = false;
   const walkButton = find(".walk");
   const enter = find(".enter-room");
   let walk, walking = false, target, loading;
@@ -514,7 +535,19 @@ export function createGallery(dialog, studies, portrait, observe) {
       walkButton.textContent = "Free walk";
     }
     leaveWalk();
+    // Close-ups are quick to fetch again. The 3D rooms and the panorama are not, so they wait a
+    // minute in case the visitor comes back, and then everything goes: GPU, worker and pixels.
+    rooms.length = Math.min(rooms.length,1);
+    canvas.width = canvas.height = 1;
+    clearTimeout(resting);
+    resting = setTimeout(() => {
+      walk?.dispose();
+      walk = undefined;
+      rooms.length = 0;
+      retireWorker();
+    },60000);
   });
+  let resting;
   const quality=find(".quality");
   quality.onchange=()=>paint();
   function paint() {
@@ -534,8 +567,10 @@ export function createGallery(dialog, studies, portrait, observe) {
     const f = Math.min(w*.78, h*(near ? .66 : .52));
     const horizon = h * (near ? .43 : .5);
     targets.length = 0;
-    room(ctx, rooms[view()], near ? 0 : index*turn+yaw, f, horizon);
-    ctx.imageSmoothingEnabled = false;
+    const still = drag == null && !turning;
+    room(ctx, rooms[view()], near ? 0 : index*turn+yaw, f, horizon, still);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = still ? "high" : "low";
     exhibits.forEach((_, i) => {
       const a = (i-index)*turn;
       const x = radius*Math.sin(a), y = radius*Math.cos(a)-(near ? 2.9 : 0);
@@ -544,21 +579,20 @@ export function createGallery(dialog, studies, portrait, observe) {
       const size = 1.87*f/depth;
       const center = w/2 + f*(x*Math.cos(yaw)-y*Math.sin(yaw))/depth;
       targets.push({ i, center, y: horizon-.485*f/depth, radius: size/2 });
-      ctx.drawImage(tiles[i], Math.round(center-size/2), Math.round(horizon-1.42*f/depth),
-        Math.round(size), Math.round(size));
+      ctx.drawImage(tiles[i], center-size/2, horizon-1.42*f/depth, size, size);
     });
   }
   function show() {
     cancelAnimationFrame(animation);
+    turning = false;
     yaw = 0;
     const item = exhibits[index];
     enter.hidden = false;
-    find(".ordinal").textContent = String(index+1).padStart(2,"0")+" / "+String(exhibits.length).padStart(2,"0");
+    find(".ordinal").textContent = (index+1)+" of "+exhibits.length;
     find(".collection").textContent = spaces[index][0];
     find("strong").textContent = item.title;
     find(".caption").textContent = near ? item.caption : "Drag to turn · Tap an artifact to approach";
     step.textContent = near ? "Back" : "Inspect";
-    step.classList.toggle("back", near);
     link.hidden = !near || !item.slug;
     open.hidden = !near || !!item.slug;
     if (item.slug) link.href = "projects/"+item.slug+".html";
@@ -598,6 +632,7 @@ export function createGallery(dialog, studies, portrait, observe) {
       function tick(now) {
         const t = Math.min(1, Math.max(0, (now-start)/300));
         yaw = offset * (1-t)*(1-t)*(1+2*t);
+        turning = t < 1;
         paint();
         if (t < 1 && dialog.open) animation = requestAnimationFrame(tick);
       }
@@ -630,14 +665,24 @@ export function createGallery(dialog, studies, portrait, observe) {
     // A right or middle click is not a tap on the map or a drag of the view.
     if (!event.isPrimary || event.button !== 0) return;
     cancelAnimationFrame(animation);
+    turning = false;
     canvas.setPointerCapture(event.pointerId);
     drag = event.clientX;
   };
   canvas.onpointermove = event => {
+    if (drag == null) point(event);
     if (drag == null || !event.isPrimary || map || near) return;
     yaw = Math.max(-turn, Math.min(turn, (drag-event.clientX)/canvas.clientWidth*2));
     paint();
   };
+  // A mouse shows what it can open: an exhibit in the hall, or a stop on the plan.
+  function point(event) {
+    if (event.pointerType !== "mouse") return;
+    const px = event.offsetX*canvas.width/canvas.clientWidth, py = event.offsetY*canvas.height/canvas.clientHeight;
+    const hit = map ? layout && Math.hypot(px-layout.cx,py-layout.cy) < layout.r*1.4
+      : targets.some(t => Math.hypot(t.center-px,t.y-py) <= t.radius && (!near || t.i === index));
+    canvas.classList.toggle("can-open",!!hit);
+  }
   canvas.onpointerup = event => {
     if (drag == null || !event.isPrimary) return;
     const dx = drag-event.clientX;
@@ -711,6 +756,7 @@ export function createGallery(dialog, studies, portrait, observe) {
   new MutationObserver(() => ambience?.scene(space())).observe(dialog,{attributes:true,attributeFilter:["data-space"]});
   dialog.addEventListener("close",quiet);
   return () => {
+    clearTimeout(resting);
     show();
     listen();
   };

@@ -99,13 +99,14 @@ The six entries in `assets/emergence/rotunda.js` are ordered clockwise. To chang
 
 **Enter room** opens the selected project environment. **Aquarium** and **Garden** open the living collections. These actions and **Free walk** load the indexed Blender mesh and WebGL 2 renderer on demand. Hold W/S to walk, A/D to strafe, or the arrows to walk and turn. Drag to look around. Approach a medallion to open it. **End walk** returns to the guide. See the [museum development plan](../.10x/specs/emergence/museum.md) for geometry, collision limits, proof and remaining work.
 
-Only a change to the architecture needs Blender. The normal site build uses the checked-in atrium panorama, six cropped plinth views, mural atlas and `assets/emergence/rotunda.bin`. The dedicated rooms and animals are procedural meshes in `rooms.js` and `reef.js`. Keep the atlas and panoramas synchronized. To rebuild them with Blender's Python module in a separate environment, install [`uv`](https://docs.astral.sh/uv/) (needed only for this rebuild, not for routine site builds) and run from the repository root with the agent environment loaded.
+Only a change to the architecture needs Blender. The normal site build uses the checked-in atrium panorama, six plinth views, mural atlas and `assets/emergence/rotunda.bin`. The dedicated rooms are procedural meshes in `rooms.js`, the garden's plan and planting are in `garden.js`, its koi and insects in `pond.js` and the reef's animals in `reef.js`. The guided hall is baked from the walk's own renderer, so both show the same hall: run `node scripts/build/make-hall.cjs` after any change to the hall's mesh, murals, materials, lights or finishing pass (it takes view names, so separate runs can share the work: `make-hall.cjs <folder> atrium`). Without it the 2D hall and the 3D walk drift apart. To rebuild them with Blender's Python module in a separate environment, install [`uv`](https://docs.astral.sh/uv/) (needed only for this rebuild, not for routine site builds) and run from the repository root with the agent environment loaded.
 
 ```sh
 uv venv .autoresearch-tools/blender --python 3.11
 uv pip install --python .autoresearch-tools/blender/bin/python bpy==4.3.0 numpy==1.26.4 pillow==13.0.0
 node scripts/build/make-murals.cjs
 .autoresearch-tools/blender/bin/python scripts/build/make-rotunda.py
+node scripts/build/make-hall.cjs
 "$QUARTO" render emergence.qmd
 RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/browser/test_browser.py -k 'rotunda or museum_rooms or walk_reopen'
 ```

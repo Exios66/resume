@@ -529,3 +529,23 @@ test("camera culling keeps every potentially visible triangle in the living room
     assert.ok(submitted < 16*mesh.length/4);
   }
 });
+
+test("sorting a room into parts and sharing its corners keeps every triangle", async () => {
+  const { interior } = await import(path.join(ROOT, "assets/emergence/rooms.js"));
+  const { inParts, partOf, welded } = await import(path.join(ROOT, "assets/emergence/walk.js"));
+  for (const room of [3, 7]) {
+    const list = interior(room), { mesh, ends } = inParts(list, room), { vertices, index } = welded(mesh);
+    assert.equal(mesh.length, list.length);
+    assert.equal(ends[2], list.length / 4);
+    assert.ok(vertices.length < mesh.length * .6, "corners are shared");
+    let part = 0;
+    for (let i = 0; i < index.length; i++) {
+      while (i >= ends[part]) part++;
+      for (let c = 0; c < 4; c++) if (vertices[4*index[i]+c] !== mesh[4*i+c]) assert.fail(`corner ${i} moved`);
+      if (partOf(mesh[4*i+3], room) !== part) assert.fail(`corner ${i} is in part ${part}`);
+    }
+    // The same triangles, in any order.
+    const key = data => { const sums = [0,0,0,0]; for (let i = 0; i < data.length; i++) sums[i%4] += Math.fround(data[i]); return sums.map(v => v.toFixed(2)); };
+    assert.deepEqual(key(mesh), key(list));
+  }
+});

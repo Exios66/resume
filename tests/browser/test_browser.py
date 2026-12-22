@@ -2813,18 +2813,19 @@ def test_museum_rooms_and_living_collections(site):
         expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
         page.evaluate("""() => {
           const gl=document.querySelector('.walk-view').getContext('webgl2');
-          const program=gl.getParameter(gl.CURRENT_PROGRAM);
-          window.uniform=name=>gl.getUniform(program,gl.getUniformLocation(program,name));
+          window.uniform=name=>{ const p=gl.getParameter(gl.CURRENT_PROGRAM); return gl.getUniform(p,gl.getUniformLocation(p,name)); };
+          // Each room has its own programs, so the one in use names the room being drawn.
+          window.hall=()=>Number(gl.getShaderSource(gl.getAttachedShaders(gl.getParameter(gl.CURRENT_PROGRAM))[0]).match(/#define hall \\((-?\\d+)\\)/)[1]);
         }""")
-        assert page.evaluate("uniform('hall')") == 6
+        assert page.evaluate("hall()") == 6
         assert page.evaluate("uniform('clockTime')") == 0
         paused = dialog.locator(".walk-view").screenshot()
         # The controls fade after 6 s still (by design); moving the pointer brings them back,
         # as it would for a visitor, so a slow run cannot click into the faded bar.
-        dialog.locator(".walk-view").hover(position={"x": 40, "y": 40})
+        dialog.locator(".walk-view").hover(position={"x": 180, "y": 300})
         page.get_by_role("button", name="Play aquarium").click()
         page.wait_for_function("uniform('clockTime') > .2")
-        dialog.locator(".walk-view").hover(position={"x": 60, "y": 60})
+        dialog.locator(".walk-view").hover(position={"x": 200, "y": 320})
         page.get_by_role("button", name="Pause aquarium").click()
         assert dialog.locator(".walk-view").screenshot() != paused
         stopped = page.evaluate("uniform('clockTime')")
@@ -2832,15 +2833,16 @@ def test_museum_rooms_and_living_collections(site):
         assert page.evaluate("uniform('clockTime')") == stopped
         dialog.locator(".garden").click()
         expect(dialog.locator("strong")).to_have_text("Glass garden")
-        assert page.evaluate("uniform('hall')") == 7
-        expect(dialog.locator(".pause-reef")).to_be_hidden()
+        assert page.evaluate("hall()") == 7
+        # Every room moves now, so every room has the switch. The garden opens still here too.
+        expect(dialog.locator(".pause-reef")).to_have_text("Play")
         dialog.locator(".walk").click()
         dialog.locator(".plan").click()
         for i, title in enumerate(["Twin orbits", "Flight deck", "Axon grove",
                                    "Tide hall", "Spiral pavilion", "The lattice"]):
             dialog.locator(".enter-room").click()
             expect(dialog.locator("strong")).to_have_text(title)
-            assert page.evaluate("uniform('hall')") == i
+            assert page.evaluate("hall()") == i
             if i % 2:
                 slug = ["aeroglobe", "wave-laboratory", "langtons-ant"][i//2]
                 expect(dialog.locator("a")).to_have_attribute("href", f"projects/{slug}.html")
@@ -3962,7 +3964,7 @@ def test_museum_map_visitor_tap_selects_the_room_beneath(site):
     try:
         dialog = _open_museum(page, base)
         dialog.get_by_role("button", name="Next exhibit").click()
-        expect(dialog.locator(".ordinal")).to_have_text("02 / 06")
+        expect(dialog.locator(".ordinal")).to_have_text("2 of 6")
         dialog.locator(".plan").click()
         # The visitor's head at bay 1, from rotunda.js floorPlan, in CSS pixels.
         hit = dialog.locator("canvas").first.evaluate("""c => {
@@ -3976,7 +3978,7 @@ def test_museum_map_visitor_tap_selects_the_room_beneath(site):
         }""")
         assert .27 < hit["d"] < .45, hit
         page.mouse.click(hit["x"], hit["y"])
-        expect(dialog.locator(".ordinal")).to_have_text(f"0{hit['room'] + 1} / 06")
+        expect(dialog.locator(".ordinal")).to_have_text(f"{hit['room'] + 1} of 6")
         assert hit["room"] != 1
     finally:
         page.close()
@@ -4179,9 +4181,8 @@ def test_walk_short_steps_and_independent_controls(site, touch):
         expect(dialog.locator(".walk-view")).to_be_visible(timeout=20000)
         page.evaluate("""() => {
           const gl=document.querySelector('.walk-view').getContext('webgl2');
-          const program=gl.getParameter(gl.CURRENT_PROGRAM);
-          const eye=gl.getUniformLocation(program, 'eye');
-          window.pose=()=>Array.from(gl.getUniform(program,eye));
+          // Each room draws with programs of its own, so ask for the one in use every time.
+          window.pose=()=>{ const program=gl.getParameter(gl.CURRENT_PROGRAM); return Array.from(gl.getUniform(program,gl.getUniformLocation(program,'eye'))); };
         }""")
         if touch:
             for room in ("hall", "aquarium", "garden"):
@@ -4458,5 +4459,136 @@ def test_leaving_and_reopening_at_once_keeps_the_museum_open(site, order):
         page.go_back()
         expect(dialog).to_be_hidden()
         expect(page).to_have_url(re.compile(r"emergence\.html$"))
+    finally:
+        page.close()
+
+
+CONTROL_FAULTS = """d => {
+  const seen = [...d.querySelectorAll('button,a,select')].filter(e => e.checkVisibility()).map(e => [e.className || e.textContent, e.getBoundingClientRect()]);
+  const faults = [];
+  seen.forEach(([name, a], i) => {
+    if (a.left < 0 || a.top < 0 || a.right > innerWidth + .5 || a.bottom > innerHeight + .5) faults.push('off screen: ' + name);
+    if (a.width < 43.5 || a.height < 43.5) faults.push('small: ' + name);
+    for (const [other, b] of seen.slice(i + 1))
+      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1)
+        faults.push('overlap: ' + name + ' and ' + other);
+  });
+  for (const e of d.querySelectorAll('.tools > *'))
+    if (e.checkVisibility() && e.scrollWidth > e.clientWidth + 1) faults.push('clipped: ' + e.className);
+  return faults;
+}"""
+
+
+@pytest.mark.parametrize("width,height", [(320, 640), (375, 812), (812, 375), (1280, 800)])
+def test_museum_controls_fit_every_screen(site, width, height):
+    """The hall, a close-up, the garden with its two extra buttons and the aquarium keep every control on
+    screen, thumb-sized, unclipped and clear of its neighbours."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        assert dialog.evaluate(CONTROL_FAULTS) == []
+        page.keyboard.press("ArrowRight")
+        page.keyboard.press("ArrowUp")
+        expect(dialog.locator("a")).to_be_visible()
+        assert dialog.evaluate(CONTROL_FAULTS) == []
+        for room, space in ((".garden", "7"), (".aquarium", "6")):
+            expect(dialog.locator(room)).to_be_enabled(timeout=20000)
+            dialog.locator(room).click()
+            expect(dialog).to_have_attribute("data-space", space, timeout=30000)
+            page.mouse.move(width / 2, height / 2)
+            assert dialog.evaluate(CONTROL_FAULTS) == [], room
+    finally:
+        page.close()
+
+
+def test_museum_gives_everything_back(site):
+    """A lost graphics context leaves one compass behind, not one per loss; closing the museum shrinks
+    the 3D buffer at once; and a minute later the context, its canvas and the decoder are all gone."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 800, "height": 600}, reduced_motion="reduce")
+    page.add_init_script("""window.workers = 0; const W = Worker;
+      window.Worker = class extends W { constructor(...a) { super(...a); workers++; } terminate() { workers--; super.terminate(); } };""")
+    try:
+        page.clock.install()
+        dialog = _open_museum(page, base)
+        for loss in range(3):
+            expect(dialog.locator(".aquarium")).to_be_enabled(timeout=20000)
+            dialog.locator(".aquarium").click()
+            expect(dialog).to_have_attribute("data-space", "6", timeout=30000)
+            assert page.evaluate("[document.querySelectorAll('.compass').length, document.querySelectorAll('.walk-view').length]") == [1, 1]
+            if loss < 2:
+                page.evaluate("document.querySelector('.walk-view').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+                expect(dialog).not_to_have_attribute("data-space", "6", timeout=5000)
+        page.mouse.move(400, 300)
+        dialog.locator(".leave").click()
+        expect(dialog).to_be_hidden()
+        assert page.evaluate("(c => [c.width, c.height])(document.querySelector('.walk-view'))") == [1, 1]
+        page.clock.run_for(61000)
+        assert page.evaluate("[document.querySelectorAll('.walk-view').length, document.querySelectorAll('.compass').length, workers]") == [0, 0, 0]
+        # And it all comes back.
+        page.locator(".museum-entry").click()
+        expect(dialog.locator(".aquarium")).to_be_enabled(timeout=20000)
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6", timeout=30000)
+    finally:
+        page.close()
+
+
+def test_garden_guide_names_its_life_and_feeds_the_koi(site):
+    """Identify steps through what is in view and pins it, Feed calls the koi, and Pause stops the garden."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 640}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        dialog = _open_museum(page, base)
+        expect(dialog.locator(".garden")).to_be_enabled(timeout=20000)
+        dialog.locator(".garden").click()
+        expect(dialog).to_have_attribute("data-space", "7", timeout=30000)
+        # A garden that stands still has no koi to call.
+        expect(dialog.locator(".feed")).to_be_hidden()
+        names = set()
+        for _ in range(4):
+            page.mouse.move(180, 300)
+            dialog.locator(".species").click()
+            expect(dialog.locator(".collection")).to_have_text("Garden guide")
+            expect(dialog.locator(".pin")).not_to_have_attribute("hidden", "")
+            names.add(dialog.locator("strong").inner_text())
+        assert len(names) >= 3, names
+        dialog.locator(".pause-reef").press("Enter")
+        expect(dialog.locator(".pause-reef")).to_have_text("Pause")
+        dialog.locator(".feed").press("Enter")
+        expect(dialog.locator("strong")).to_have_text("Nishikigoi")
+        expect(dialog.locator(".caption")).to_contain_text("The koi are gathering")
+        dialog.locator(".pause-reef").press("Enter")
+        expect(dialog.locator(".pause-reef")).to_have_text("Play")
+        expect(dialog.locator(".feed")).to_be_hidden()
+        still = dialog.locator(".walk-view").screenshot(timeout=60000)
+        page.wait_for_timeout(400)
+        assert dialog.locator(".walk-view").screenshot(timeout=60000) == still
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_a_phone_sees_one_moon(site):
+    """A tall screen looks above the painted sky. That night used to be the painting upside down, with a
+    second moon in it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        page.keyboard.press("ArrowRight")
+        expect(dialog.locator(".enter-room")).to_be_enabled(timeout=20000)
+        dialog.locator(".enter-room").click()
+        expect(dialog).to_have_attribute("data-space", "1", timeout=30000)
+        bright = page.evaluate("""() => new Promise(done => requestAnimationFrame(() => {
+          const c = document.querySelector('.walk-view'), k = document.createElement('canvas');
+          dispatchEvent(new Event('resize'));  // draw in this task, so the buffer can be read
+          requestAnimationFrame(() => { k.width = 94; k.height = 203; const x = k.getContext('2d'); x.drawImage(c, 0, 0, 94, 203);
+            const d = x.getImageData(0, 0, 94, 30).data; let n = 0;
+            for (let i = 0; i < d.length; i += 4) if (d[i] + d[i+1] + d[i+2] > 420) n++; done([n, d[3]]); }); }))""")
+        assert bright[1] == 255 and bright[0] <= 12, bright
     finally:
         page.close()

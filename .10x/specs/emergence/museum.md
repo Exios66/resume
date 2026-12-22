@@ -209,3 +209,19 @@ Run the scripts from the repository root with the agent environment loaded, the 
 - [x] Keep the Auto drawing buffer steady during turns and reduce resolution under sustained load. UHD remains fixed. The camera skips whole groups of triangles outside the horizontal view. The shadow pass keeps the full scene.
 - [x] Check the actual room meshes in the Node suite. Reproduce the browser measurement with `SHOTS=.10x/evidence/walk-pacing node .10x/reviews/museum/walk-pacing.cjs` while serving docs on port 8729. [Frames and controls](https://github.com/Exios66/resume/tree/81cf01662209afe7f1cd75bc40e87be477b9b03c/reviews/walk-pacing)
 - [ ] Repeat on physical phones before making mobile performance claims. Chromium on Apple M2 Metal measured 60 animation frames per second in each room at 375×812 with emulated touch and 1280×812 with the keyboard. The 95th percentile was 16.8 ms and 16.7 ms respectively. Each turn ran for six seconds after 1.5 seconds of warmup. These samples do not measure sustained heat, initial loading or actual display presentation.
+
+## December 22 · Koi garden, one renderer and a clean exit
+
+Work on `claude/nice-bell-1dynua`, based on staging at `98274108`.
+
+- [x] Expand the garden north from the last crossing: a koi pond with a vermilion bridge and viewing deck, a rock cascade, giant water lilies, lotus, two wisteria tunnels, a terrace and a tea pavilion. New planting: strelitzia, heliconia, monstera, orchids, tree ferns, traveller's palms and maples. `gardenPath()` and `gardenChart()` stay one definition; a Node test walks the grid to y = 22.7.
+- [x] Give the pond 26 koi in six pattern groups with 18 butterflies, 7 dragonflies, 3 hummingbirds and 46 fireflies (`pond.js`). **Feed the koi**, or a tap on the water, drops pellets and the koi gather. A Node test keeps every koi inside the pond, clear of jumps, and close to the food.
+- [x] **Identify** works in the garden as it does in the aquarium: it names the nearest animal or plant in view and pins it. Every room now has Play and Pause.
+- [x] Compile the main shader per room and per part of a room, with the room's number as a constant, and draw depth before colour. Meshes share their corners through an index buffer. The reef's positions cost a quarter of the time they did.
+- [x] Bake the guided hall from the walk's renderer (`scripts/build/make-hall.cjs`), so the guide and the walk match. `atrium.webp` went from 1,070 KB to 495 KB.
+- [x] Release what the visitor no longer sees. A lost context used to leave its compass, card and listeners behind; closing the museum kept about 111 MB of textures. Closing now drops screen-sized buffers at once, and a minute later the context, canvas, panoramas and worker (`test_museum_gives_everything_back`).
+- [x] Join the workstation scenes: the page docks into the monitor's glass when the boot starts and comes back out of it after the shutdown. The CRT closes to a line and opens again from the same line.
+- [x] One toolbar for the museum's tools, two even rows on a phone, no backdrop blur over the 3D view. `test_museum_controls_fit_every_screen` checks four sizes for overlap, clipping and 44 px targets.
+
+FRAMECOSTS
+

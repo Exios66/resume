@@ -156,8 +156,16 @@ vec4 paintedSky(vec3 d) {
   p=1.-abs(1.-abs(p));
   p=clamp(p,.0025,.9975);
   vec3 rgb=texture(paintings,(p+vec2(mod(k,3.),floor(k/3.)))/vec2(3,2)).rgb;
-  // The painting reflects overhead and darkens there, instead of smearing its top row.
-  rgb*=1.-.78*smoothstep(0.,.55,above);
+  // Overhead the painting gives way to its own night: the colour of its top row, and pixel stars.
+  if (above>0.) {
+    vec2 tile=vec2(mod(k,3.),floor(k/3.));
+    vec3 night=vec3(0);
+    for (int i=0;i<4;i++) night+=.25*texture(paintings,(vec2(.08+.28*float(i),.02)+tile)/vec2(3,2)).rgb;
+    vec2 cell=floor(vec2(wall.x,wall.y)*150.);
+    float star=step(.9965,fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453));
+    night=night*(1.-.5*smoothstep(0.,.9,above))+star*vec3(.42,.46,.44)*fract(cell.x*.37+cell.y*.71);
+    rgb=mix(rgb,night,smoothstep(0.,.07,above));
+  }
   return vec4(rgb,.5*smoothstep(.84,.97,min(rgb.r,rgb.g)));
 }
 // Joints between paving slabs in running bond, one pixel wide at any distance, and each slab's shade.
@@ -686,7 +694,8 @@ async function build(gl, canvas, tiles, portrait, signal) {
       if (room>=0) gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
       else gl.drawElements(gl.TRIANGLES,(bytes.byteLength-offset)/2,gl.UNSIGNED_SHORT,0);
     }
-    scene.program=null;
+    const main=room<0 ? -1 : 0;
+    ready(main);
     shadows(room,render,frame,time);
     // Cull only the camera pass. Trees and reef outside the view still cast shadows.
     function submit({start,count,chunks}) {
@@ -737,6 +746,8 @@ async function build(gl, canvas, tiles, portrait, signal) {
     } else if (room>=0) visibleRoom();
     else drawRotunda(x,y,angle,f/w,ready(-1).bay);
     if (target) finish.end();
+    // Every frame ends in the room's main program.
+    stage(room,main,frame);
   };
   function drawRotunda(x,y,angle,scaleX,bay) {
     drawHall(x,y,angle,scaleX);
