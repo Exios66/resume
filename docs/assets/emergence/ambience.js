@@ -211,6 +211,24 @@ export function createAmbience(ctx) {
       if (bed.gain) bed.gain.gain.setTargetAtTime(key === name ? 1 : 0, now, .6);
     }
   }
+  // What each study room's exhibit sounds like as it sets off, laid over the hall's bed.
+  const marks = [
+    // Two voices in unison until one drifts away from the other.
+    (out, t) => { for (const end of [330, 392]) { note(out, t, 330, 330, 3.5, .012, .4); note(out, t+3.4, 330, end, 5, .012, .3); } },
+    // Engines opening up.
+    (out, t) => { note(out, t, 62, 172, 5, .05, 1.2); note(out, t, 93, 259, 5, .022, 1.4); },
+    // Six spikes at the pace they climb the fibers.
+    (out, t) => { for (let k = 0; k < 6; k++) note(out, t+k*.42, 190, 520, .16, .035, .01); },
+    // The group arriving: two swells, the second higher.
+    (out, t) => { note(out, t+1, 70, 88, 5, .05, 2); note(out, t+5, 82, 118, 5, .05, 2); },
+    // A turn that widens, then falls back to where it began.
+    (out, t) => { [220,247,277,330,370,440,220].forEach((f, k) => note(out, t+k*.55, f, f, 1.6, .014, .05)); },
+    // Many small steps, then an even climb.
+    (out, t) => {
+      for (let k = 0; k < 14; k++) note(out, t+k*.13, 330+random()*520|0, 330+random()*520|0, .09, .01);
+      for (let k = 0; k < 6; k++) note(out, t+2+k*.2, 440*2**(k*2/12), 440*2**(k*2/12), .5, .014);
+    }
+  ];
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) ctx.suspend();
     else if (playing) ctx.resume();
@@ -228,6 +246,7 @@ export function createAmbience(ctx) {
       timer = setInterval(tick, 250);
     },
     scene,
+    mark(room) { if (playing && !document.hidden) marks[room]?.(ready("hall").gain, ctx.currentTime+.03); },
     stop() {
       playing = false;
       clearInterval(timer);

@@ -66,7 +66,8 @@ uniforms, so new material code belongs inside the `#if` of the room and part tha
 materials into plain, ground, and sky or water). Before this, every room paid for every other room's
 branches, and a garden frame cost seven times what it should in software rendering. Read the current
 program afresh in tests, and take the room from its source (`#define hall (7)`), not from a uniform.
-`garden.js` holds the garden's plan and planting, `pond.js` its koi, insects and feeding. The guided hall is
+`exhibits.js` holds what each study room's exhibit does when set going: its shader movement, trace geometry,
+captions and timing. `floor-plan.js` draws the map. `garden.js` holds the garden's plan and planting, `pond.js` its koi, insects and feeding. The guided hall is
 baked from the walk's renderer by `scripts/build/make-hall.cjs`; rerun it after changing the hall's look.
 `dispose()` in `walk.js` and `retireWorker()` in `rotunda.js` run a minute after the museum closes.
 More in [Pitfalls](../pitfalls.md).

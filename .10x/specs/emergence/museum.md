@@ -58,7 +58,7 @@ In the guide, select a medallion or step closer. In Free walk, use W/S or up/dow
 | Axon grove | Forked fibers surround a three-dimensional section of the Hindmarsh–Rose trajectory. |
 | Tide hall | A wooden pier cuts through two illustrative wave fields with ribs, deck lights and a sail. This scene is separate from the validated project simulator. |
 | Spiral pavilion | A rising helix surrounds the Rössler trace. The steps are architectural, with walking confined to the ground floor. |
-| The lattice | A black and white path winds visually through a stepped grid to a mosaic of cells after 11,000 ant steps. |
+| The lattice | A black and white path winds visually through a stepped grid to a mosaic of cells after 11,000 ant steps, its highway climbing toward the roof. |
 | Grand aquarium | A dark viewing lobby, broad tank window, reef shelf and open water give two whale sharks with remoras, two reef mantas, two hawksbill turtles, a sardine bait ball and a fusilier stream (194 animals) room to swim. 172 giant kelp plants sway on the reef. |
 | Glass garden | A planted aisle passes pools, bamboo, flowering trees, ground cover and low lanterns beneath a curved glasshouse frame. |
 
@@ -177,7 +177,7 @@ git diff --check
 ### Later expansion, separate from the first release
 
 - [ ] Give the floor plan a live position and heading. Preserve the exact camera coordinates across guide and map changes. Verify return within one movement step and reject stale poses outside the floor.
-- [ ] Extend the current button transitions into continuous doorway crossings. Extract stable exhibit IDs, room transforms and saved spawn points before exceeding six bays. Test both directions and add static room previews for visitors without WebGL.
+- [ ] Extend the walk through a dial (December 22) into continuous doorway crossings on foot. Extract stable exhibit IDs, room transforms and saved spawn points before exceeding six bays. Test both directions and add static room previews for visitors without WebGL.
 - [ ] Add new exhibits only with a verified destination, a source for each result, a distinct tile, an accessible caption and a route back. Keep quantitative results on the source case study unless an automated comparison checks the gallery copy.
 - [ ] Compare the new room against the first on low-power hardware. Attach fresh screenshots, measurements and regression results to its own PR before enabling the doorway.
 
@@ -244,3 +244,41 @@ Median milliseconds to finish one frame at 640×400 in headless Chromium on Swif
 | Glass garden | 243 | 256 | 569 |
 
 The garden's mesh grew from 56,236 to 129,120 triangles. Real GPU timing, phones and Windows (D3D) are not measured for this change.
+
+## December 22 · Exhibits that perform, and no more cuts
+
+Work on `claude/nice-bell-1dynua`, based on staging at `e8b2d708` (after #226).
+
+- [x] Let every study room's exhibit answer a visitor (`exhibits.js`). One button, or a tap on the exhibit, sets it going from its first moment, and the caption says what it shows. The performance runs on the room's clock, so Pause holds it, and the camera, depth and shadow passes share one movement (`begun`). Afterwards the room is pixel for pixel what it was (`test_each_exhibit_performs_and_comes_back_to_rest`).
+
+| Room | Button | What happens, and what it is true to |
+|---|---|---|
+| Twin orbits | Release two paths | Both recorded Lorenz runs are drawn from the start, each led by a bead. They share one line until the gap between them passes 5% of the figure; the caption turns at that moment, worked out from the runs. |
+| Flight deck | Send a flight | An aircraft leaves its stand, takes off in front of the visitor, laps the globe twice and lands where it began. Illustrative, like the globe's routes. |
+| Axon grove | Fire the neuron | Six spikes climb the fibers, a silence, then six more: the burst rhythm of the Hindmarsh–Rose study. The timing is illustrative. |
+| Tide hall | Send a wave | The swell settles and a wave group crosses the hall, lifting the boat. Its crests run at twice the speed of the group, as deep-water waves do. |
+| Spiral pavilion | Trace the fold | The Rössler run is drawn again; it glows gold where it leaves its disc and folds back. |
+| The lattice | Start the ant | The tiles return in the order the ant last turned them, highway last. |
+
+- [x] Turn the lattice's mosaic the right way up. It was laid upside down, so the highway ran down through the floor (z from −1.2 to 0.3 m) and could not be seen; it now climbs, as it does on the hall's dial. A Node test keeps the lowest tile above the floor and the highway above 5 m.
+- [x] Move instead of cutting. Stepping closer carries the hall toward the dial until the close-up is ready, stepping back opens the hall out from it, a room is entered through its dial and walked into, and leaving steps back out. The compositor moves a picture of the view being left (`carry` and `reveal` in `rotunda.js`), which exists only while it moves. Less motion asked for means the plain change of view as before.
+- [x] Tap the floor to walk there, or an exhibit in the rotunda to walk up to it. A brass ring marks the spot. A tap past the edge goes as far as the floor does; any walking key takes over. Under reduced motion the visitor arrives at once.
+- [x] Ease walking and turning in and out, and let a drag coast to a stop. Reduced motion keeps the immediate start and stop.
+- [x] Draw the map as the building: each room a wing in the color it is lit in, the glasshouse garden with its pond, bridge and pavilion to the east (its full length where the screen is wide enough), and a whale shark under the central pool. It moved to `floor-plan.js`.
+- [x] Lead each view with one solid brass button. Tools that are on are marked with brass text and a line instead of a fill. Captions are plain sentences.
+- [x] Give each exhibit a short sound of its own as it sets off, only when Sound is on.
+- [x] Leave out of the depth and shadow passes whatever a trace has yet to draw, so it neither shows nor hides anything (`test_a_trace_shows_nothing_of_what_it_has_yet_to_draw`). A room at rest keeps the plain depth program.
+- [ ] Listen to those sounds on real speakers, and feel the walk's easing on a real GPU and a phone. Neither is possible in the build environment.
+
+Median milliseconds to finish one frame at 640×400 in headless Chromium on SwiftShader (4 CPUs, nine frames, everything on). Read it across a row only; it is not a device measurement.
+
+| Room | Staging `e8b2d708` | At rest | Performing |
+|---|---:|---:|---:|
+| Twin orbits | 136 | 170 | 172 |
+| Flight deck | 110 | 115 | 116 |
+| Axon grove | 164 | 165 | 170 |
+| Tide hall | 142 | 144 | 134 |
+| Spiral pavilion | 119 | 122 | 136 |
+| The lattice | 243 | 245 | 256 |
+
+Twin orbits costs more because it now holds both Lorenz runs, and its shadow moves with its clocks.

@@ -4498,6 +4498,13 @@ def test_museum_controls_fit_every_screen(site, width, height):
             expect(dialog).to_have_attribute("data-space", space, timeout=30000)
             page.mouse.move(width / 2, height / 2)
             assert dialog.evaluate(CONTROL_FAULTS) == [], room
+        # A study room, with its exhibit's button.
+        dialog.locator(".walk").click()
+        dialog.locator(".enter-room").click()
+        expect(dialog).to_have_attribute("data-space", "1", timeout=30000)
+        dialog.locator(".pause-reef").click()
+        expect(dialog.locator(".begin")).to_be_visible()
+        assert dialog.evaluate(CONTROL_FAULTS) == [], "study room"
     finally:
         page.close()
 
@@ -4718,15 +4725,16 @@ def test_garden_crowns_carry_clusters_and_their_shadows_sway(site):
     """Blossom covers the crowns in small clusters instead of flat blocks, and the shadow map follows the
     breeze: stopping only the shadows' clock changes the shade on the path."""
     browser, base = site
-    seen = {}
+    seen, stopped = {}, []
     for sway in (True, False):
         page = browser.new_page(viewport={"width": 480, "height": 300})
         try:
             if not sway:
                 def still(route):
                     body = route.fetch().text()
-                    assert body.count("!budget.deep ? 0 : time)") == 1
-                    route.fulfill(body=body.replace("!budget.deep ? 0 : time)", "!budget.deep ? 0 : 0)"), content_type="text/javascript")
+                    # Checked below: a failure in here would leave the request, and the test, waiting for good.
+                    stopped.append(body.count("!budget.deep ? 0 : time,"))
+                    route.fulfill(body=body.replace("!budget.deep ? 0 : time,", "!budget.deep ? 0 : 0,"), content_type="text/javascript")
                 page.route("**/assets/emergence/walk.js*", still)
             page.goto(base + "404.html")
             seen[sway] = page.evaluate("""async () => {""" + LIVE_ROOM + """
@@ -4740,9 +4748,206 @@ def test_garden_crowns_carry_clusters_and_their_shadows_sway(site):
             }""")
         finally:
             page.close()
+    assert stopped == [1], stopped
     moved = [abs(a - b) for a, b in zip(seen[True]["path"], seen[False]["path"])]
     assert seen[True]["rough"] > 8, seen[True]["rough"]  # 10.3 with clusters, 6.4 with flat blocks
     assert max(moved) > 20, max(moved)
+
+
+def _walk_pose(page):
+    page.evaluate("""() => {
+      const gl = document.querySelector('.walk-view').getContext('webgl2');
+      window.pose = () => { const p = gl.getParameter(gl.CURRENT_PROGRAM); return Array.from(gl.getUniform(p, gl.getUniformLocation(p, 'eye'))); };
+      window.since = () => { const p = gl.getParameter(gl.CURRENT_PROGRAM); return gl.getUniform(p, gl.getUniformLocation(p, 'since')); };
+    }""")
+
+
+@pytest.mark.parametrize("room", range(6))
+def test_each_exhibit_performs_and_comes_back_to_rest(site, room):
+    """Set going, each study room's exhibit changes what the visitor sees; once it is over the room is, pixel
+    for pixel, the one that was never touched. The lattice holds nothing back but the tiles yet to come."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 480, "height": 300})
+    try:
+        page.goto(base + "404.html")
+        live = LIVE_ROOM.replace("() => []", "i => window.portrait(i)")
+        page.evaluate("""() => { const run = shift => Array.from({ length: 4700 }, (_, k) => [Math.sin(k*.02+shift*k*1e-4)*.45, Math.cos(k*.026)*.45, Math.sin(k*.011)*.45]);
+          window.portrait = i => i === 1 ? [run(0), run(1)] : [run(0)]; }""")
+        seen = page.evaluate("async room => {" + live + """
+          const { acts } = await import(new URL('assets/emergence/exhibits.js', document.baseURI));
+          const at = (time, begun) => { draw.begin(begun); draw(0, -2, 0, room, time, false, 0, false); return read(canvas).data; };
+          const apart = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]) > 40) n++; return n; };
+          const over = 10+acts[room].lasts+.1;
+          return { going: Math.max(...[2.6, 5, 9].map(s => apart(at(10+s, null), at(10+s, 10)))), after: apart(at(over, null), at(over, 10)) };
+        }""", room)
+    finally:
+        page.close()
+    assert seen["going"] > 150, seen
+    assert seen["after"] == 0, seen
+
+
+@pytest.mark.parametrize("room", [0, 4])
+def test_a_trace_shows_nothing_of_what_it_has_yet_to_draw(site, room):
+    """Two paths share their first two thirds and part after that. While that part is being drawn the two rooms are the
+    same picture, shadows and reflections included, but for a pixel or two: a path still to come neither shows nor hides."""
+    browser, base = site
+    seen = []
+    for later in (1, -1):
+        page = browser.new_page(viewport={"width": 480, "height": 300})
+        try:
+            page.goto(base + "404.html")
+            live = LIVE_ROOM.replace("() => []", "i => window.portrait(i)")
+            page.evaluate("""later => { const run = shift => Array.from({ length: 4700 }, (_, k) => { const s = k < 3200 ? 1 : later;
+                return [Math.sin(k*.02+shift*k*1e-4)*.45, Math.cos(k*.026)*.45, s*Math.sin((k-3200)*.011)*.45]; });
+              window.portrait = i => i === 1 ? [run(0), run(1)] : [run(0)]; }""", later)
+            seen.append(page.evaluate("async room => {" + live + """
+              const at = (time, begun) => { draw.begin(begun); draw(0, -2, 0, room, time, false, 0, false); return Array.from(read(canvas).data); };
+              return { drawing: at(16, 10), rest: at(16, null) };
+            }""", room))
+        finally:
+            page.close()
+    apart = {k: sum(a != b for a, b in zip(seen[0][k], seen[1][k])) for k in ("drawing", "rest")}
+    assert apart["rest"] > 1000, apart
+    # Of 432,000 colour values. Two edge pixels differ; skipping the undrawn path in the depth pass alone gave 2,945.
+    assert apart["drawing"] < 24, apart
+
+
+def test_an_exhibit_is_set_going_by_button_or_touch_and_says_what_it_shows(site):
+    """The room's one brass button and a tap on the exhibit both start it, the caption follows, and pausing the
+    room puts the button away because nothing would move."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".enter-room").click()
+        expect(dialog).to_have_attribute("data-space", "0", timeout=20000)
+        begin = dialog.locator(".begin")
+        expect(begin).to_be_hidden()
+        dialog.locator(".pause-reef").click()
+        expect(begin).to_have_text("Release two paths")
+        _walk_pose(page)
+        assert page.evaluate("since()") == -1
+        begin.click()
+        expect(dialog.locator(".caption")).to_contain_text("a millionth apart")
+        page.wait_for_function("since() > .3", timeout=WALK_WAIT)
+        before = page.evaluate("since()")
+        # The traced shape hangs in the middle of the view, a little above the horizon.
+        page.mouse.click(640, 400)
+        page.wait_for_function("v => since() >= 0 && since() < v", arg=before, timeout=WALK_WAIT)
+        dialog.locator(".pause-reef").click()
+        expect(begin).to_be_hidden()
+        dialog.locator(".walk").click()
+        expect(begin).to_be_hidden()
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("motion", ["no-preference", "reduce"])
+def test_a_tap_on_the_floor_walks_there(site, motion):
+    """The visitor walks to the tapped spot under a ring that marks it, or stands there at once when they ask
+    for less motion. A key takes over, and a tap beyond the floor's edge goes as far as the floor does."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 960, "height": 600}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        page.emulate_media(reduced_motion=motion)
+        dialog.locator(".walk").click()
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=20000)
+        _walk_pose(page)
+        assert page.evaluate("pose()[1]") == 0
+        ring = dialog.locator(".footing")
+        page.mouse.click(480, 420)
+        if motion == "reduce":
+            page.wait_for_function("pose()[1] > .8", timeout=WALK_WAIT)
+            expect(ring).to_be_hidden()
+        else:
+            # The ring is drawn round a point, so its element has no size of its own.
+            expect(ring).not_to_have_attribute("hidden", "")
+            page.wait_for_function("pose()[1] > .8", timeout=WALK_WAIT)
+            expect(ring).to_be_hidden(timeout=WALK_WAIT)
+        x, y = page.evaluate("pose().slice(0, 2)")
+        assert abs(x) < .1 and .8 < y < 4, (x, y)
+        page.keyboard.press("ArrowDown")
+        page.wait_for_function("v => pose()[1] < v-.06", arg=y, timeout=WALK_WAIT)
+    finally:
+        page.close()
+
+
+def test_stepping_closer_and_back_moves_through_the_hall(site):
+    """With motion allowed the view being left is carried toward the dial until the close-up is ready, and
+    gives its pixels back afterwards. With less motion asked for, the view simply changes."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    held = []
+    try:
+        page.route("**/plinth.webp", lambda route: held.append(route))
+        dialog = _open_museum(page, base)
+        page.emulate_media(reduced_motion="no-preference")
+        cover = dialog.locator(".carried")
+        expect(cover).to_have_count(0)
+        dialog.locator(".approach").click()
+        expect(dialog.locator(".caption")).to_have_text("Lighting the gallery…")
+        page.wait_for_timeout(700)
+        # The close-up is still on its way: the approach has arrived and the hall is still in view.
+        near = cover.evaluate("c => ({ zoom: new DOMMatrix(getComputedStyle(c).transform).a, opacity: +getComputedStyle(c).opacity, shown: c.checkVisibility() })")
+        assert near["shown"] and near["opacity"] == 1 and near["zoom"] > 2, near
+        assert held, "the close-up was requested"
+        held[0].continue_()
+        expect(cover).to_have_count(0, timeout=10000)
+        expect(dialog.locator(".caption")).to_contain_text("Lorenz")
+        page.emulate_media(reduced_motion="reduce")
+        dialog.locator(".approach").click()
+        expect(cover).to_have_count(0)
+        expect(dialog.locator(".approach")).to_have_text("Step closer")
+    finally:
+        page.close()
+
+
+def test_one_brass_button_leads_every_museum_view(site):
+    """The hall, a close-up, the map and a study room each offer a single filled button, the way on."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    filled = """d => [...d.querySelectorAll('button,a,select')].filter(e => e.checkVisibility() && getComputedStyle(e).backgroundColor === 'rgb(242, 210, 157)').map(e => e.textContent.trim())"""
+    try:
+        dialog = _open_museum(page, base)
+        assert dialog.evaluate(filled) == ["Enter room"]
+        dialog.locator(".approach").click()
+        expect(dialog.locator(".observe")).to_be_visible()
+        page.mouse.move(640, 300)
+        page.wait_for_timeout(250)
+        assert dialog.evaluate(filled) == ["Enter room"]
+        dialog.locator(".plan").click()
+        # There is nothing to step toward on the map.
+        expect(dialog.locator(".approach")).to_be_hidden()
+        page.mouse.move(640, 300)
+        page.wait_for_timeout(250)
+        assert dialog.evaluate(filled) == ["Enter room"]
+        dialog.locator(".enter-room").click()
+        expect(dialog).to_have_attribute("data-space", "0", timeout=20000)
+        dialog.locator(".pause-reef").click()
+        page.mouse.move(640, 300)
+        page.wait_for_timeout(250)
+        assert dialog.evaluate(filled) == ["Release two paths"]
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width,height", [(375, 812), (1280, 800)])
+def test_the_map_opens_the_garden_from_its_glasshouse(site, width, height):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".plan").click()
+        # On a wide screen the garden reaches far beyond the wings; its pavilion end opens it too.
+        size = min(width * .88, height * .57)
+        page.mouse.click(width / 2 + size * (.47 if width < 600 else .95), height * .43)
+        expect(dialog).to_have_attribute("data-space", "7", timeout=20000)
+    finally:
+        page.close()
 
 
 def test_garden_guide_names_its_life_and_feeds_the_koi(site):

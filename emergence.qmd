@@ -107,11 +107,12 @@ css: assets/emergence/scope.css
       <button data-walk="up" aria-label="Walk forward">↑</button>
       <button data-walk="down" aria-label="Walk backward">↓</button>
       <button data-walk="right" aria-label="Turn right">↷</button>
-      <button class="approach">Step closer ↑</button>
+      <button class="approach">Step closer</button>
       <button class="enter-room">Enter room</button>
       <a hidden>Case study ↗</a>
       <button class="observe" hidden>Open study</button>
       <button class="species" hidden aria-label="Identify the next species">Identify</button>
+      <button class="begin" hidden></button>
       <button class="feed" hidden>Feed the koi</button>
       <button aria-label="Next exhibit">→</button>
     </div>

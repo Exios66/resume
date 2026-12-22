@@ -1,6 +1,7 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces } from "./rooms.js?v=566418bcb8";
+import { spaces } from "./rooms.js?v=28edf608bd";
+import { floorPlan } from "./floor-plan.js?v=50fc3606fe";
 const turn = Math.PI / 3;
 const radius = 5.4;
 
@@ -283,124 +284,6 @@ function tile(item, portrait) {
   return art;
 }
 
-// The visitor on the plan: the night watch's owl, one square per pixel.
-const owl = [
-  " kk     kk ", " kbk   kbk ", " kbbkkkbbk ", " kbbbbbbbk ",
-  "kbooobooobk", "kbokobokobk", "kbooogooobk", "kbbbbgbbbbk",
-  "kblwlwlwlbk", "kblllwlllbk", "kbblwlwlbbk", " kbblllbbk ",
-  "  kbbbbbk  ", "   kgkgk   "
-];
-const plumage = { k:"#0a1124", b:"#8a6547", l:"#e9d3a8", o:"#fff2c9", g:"#ffb347", w:"#b98d5f" };
-
-// A walkable plan shares the first-person view's bay index and distance.
-function floorPlan(ctx, tiles, index, near) {
-  const { width, height } = ctx.canvas;
-  const size = Math.min(width*.88, height*.57);
-  const cx = width/2, cy = height*.43;
-  const r = size*.38, brass = "#d7a968", unit = Math.min(width/375,height/800);
-  const at = (radius,a) => [cx+radius*Math.sin(a),cy-radius*Math.cos(a)];
-  const disc = (radius,style) => { ctx.beginPath(); ctx.arc(cx,cy,radius,0,2*Math.PI); ctx.fillStyle=style; ctx.fill(); };
-  const ring = (radius,line,style) => { ctx.beginPath(); ctx.arc(cx,cy,radius,0,2*Math.PI); ctx.lineWidth=line; ctx.strokeStyle=style; ctx.stroke(); };
-  // One sector of a ring, in turns from north.
-  const sector = (inner,outer,from,to,style) => {
-    ctx.beginPath();
-    ctx.arc(cx,cy,outer,from-Math.PI/2,to-Math.PI/2);
-    ctx.arc(cx,cy,inner,to-Math.PI/2,from-Math.PI/2,true);
-    ctx.closePath(); ctx.fillStyle=style; ctx.fill();
-  };
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
-  const night = ctx.createRadialGradient(cx,cy,size*.1,cx,cy,Math.max(width,height)*.7);
-  night.addColorStop(0,"#142544"); night.addColorStop(1,"#070b1a");
-  ctx.fillStyle = night;
-  ctx.fillRect(0,0,width,height);
-  // Walls, then the paved ring, laid as the hall's own chequer.
-  disc(size*.492,"#0a1326");
-  for (let i=0; i<6; i++) sector(size*.23,size*.468,(i-.5)*turn+.05,(i+.5)*turn-.05,i===index ? "#1f4c5e" : "#173247");
-  for (let ringIndex=0; ringIndex<3; ringIndex++) for (let k=0; k<24; k++) {
-    if ((k+ringIndex)%2) continue;
-    const step = size*.038, inner = size*.115+ringIndex*step;
-    sector(inner,inner+step,k*Math.PI/12,(k+1)*Math.PI/12,"#1d3b55");
-  }
-  ring(size*.488,size*.007,brass);
-  ring(size*.47,size*.0025,brass);
-  ring(size*.23,size*.005,brass);
-  ring(size*.113,size*.005,brass);
-  // Twin columns stand between the bays.
-  for (let i=0; i<6; i++) for (const side of [-.055,.055]) {
-    const [x,y] = at(size*.432,(i+.5)*turn+side);
-    ctx.beginPath(); ctx.arc(x,y,size*.0125,0,2*Math.PI); ctx.fillStyle="#c9bfb3"; ctx.fill();
-    ctx.lineWidth=size*.004; ctx.strokeStyle="#0a1326"; ctx.stroke();
-  }
-  const dx = Math.sin(index*turn), dy = -Math.cos(index*turn);
-  // The walk to the chosen exhibit, one stud a pace.
-  for (let i=size*.13; i<r*.68; i+=size*.022) {
-    ctx.beginPath(); ctx.arc(cx+dx*i,cy+dy*i,size*.0042,0,2*Math.PI); ctx.fillStyle="#ffe3a0"; ctx.fill();
-  }
-  tiles.forEach((tile,i) => {
-    const [x,y] = at(r,i*turn), side = size*(i === index ? .25 : .19);
-    if (i === index) {
-      const glow = ctx.createRadialGradient(x,y,side*.4,x,y,side*.78);
-      glow.addColorStop(0,"#ffd68a88"); glow.addColorStop(1,"#ffd68a00");
-      ctx.fillStyle = glow;
-      ctx.fillRect(x-side,y-side,2*side,2*side);
-    }
-    ctx.drawImage(tile,x-side/2,y-side/2,side,side);
-  });
-  // The central pool opens the ocean tank from the floor plan.
-  const water = ctx.createRadialGradient(cx,cy-size*.03,size*.01,cx,cy,size*.1);
-  water.addColorStop(0,"#2aa3c4"); water.addColorStop(1,"#0b3d5c");
-  disc(size*.1,water);
-  ctx.lineCap = ctx.lineJoin = "round";
-  for (let j=-1; j<=1; j++) {
-    ctx.beginPath();
-    for (let x=-.055; x<=.055; x+=.0025) ctx.lineTo(cx+size*x,cy+size*(.034*j+.008*Math.sin(x*92+j)));
-    ctx.strokeStyle = j ? "#9fe6f2a0" : "#d6fbff";
-    ctx.lineWidth = size*.0065;
-    ctx.stroke();
-  }
-  const scale = Math.max(1,Math.round(size/105));
-  const distance = near ? r*.55 : -r*.48;
-  const vx = Math.round(cx+distance*dx), vy = Math.round(cy+distance*dy);
-  // Label each stop and put the garden gate inside the plan, apart from
-  // the central aquarium. Keep hit testing in drawing-buffer coordinates.
-  const font=Math.round(Math.min(18*unit,size*.039));
-  ctx.textAlign="center";
-  ctx.font="600 "+font+"px "+getComputedStyle(ctx.canvas).fontFamily;
-  function tag(text,x,y,color) {
-    ctx.lineWidth=Math.max(3,font*.26);
-    ctx.strokeStyle="#0a1326";
-    ctx.strokeText(text,x,y);
-    ctx.fillStyle=color;
-    ctx.fillText(text,x,y);
-  }
-  const gate={x:cx+r*.65,y:cy,w:size*.29,h:size*.13};
-  ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(gate.x-gate.w/2,gate.y-gate.h/2,gate.w,gate.h,size*.022);
-  else ctx.rect(gate.x-gate.w/2,gate.y-gate.h/2,gate.w,gate.h);
-  const lawn=ctx.createLinearGradient(0,gate.y-gate.h/2,0,gate.y+gate.h/2);
-  lawn.addColorStop(0,"#1f6350"); lawn.addColorStop(1,"#0f3a34");
-  ctx.fillStyle=lawn; ctx.fill();
-  ctx.lineWidth=size*.004; ctx.strokeStyle="#7fd0ac"; ctx.stroke();
-  // The visitor stands on the plan above the gate panel, under the text labels.
-  owl.forEach((row,j) => [...row].forEach((pixel,i) => {
-    if (pixel === " ") return;
-    ctx.fillStyle = plumage[pixel];
-    ctx.fillRect(vx+(i-5)*scale,vy+(j-7)*scale,scale,scale);
-  }));
-  tiles.forEach((_,i)=>{
-    const above=i===1 || i===5;
-    const offset=(i===index?.161:.127)*(above?-1:1);
-    const [x,y]=at(r,i*turn);
-    tag(spaces[i][0],x,y+size*offset,i===index?"#ffe2a0":"#e0eeff");
-  });
-  tag("✿ Garden",gate.x,gate.y+size*.014,"#ffd5e2");
-  const pool={x:cx,y:cy+size*.136-font*.35,w:ctx.measureText("Aquarium").width+font,h:font*1.6};
-  tag("Aquarium",cx,cy+size*.136,"#a8f6ff");
-  const figure={x:vx+.5*scale,y:vy,w:11*scale,h:14*scale};
-  return { cx,cy,r,gate,pool,figure };
-}
-
 export function createGallery(dialog, studies, portrait, observe) {
   const find = selector => dialog.querySelector(selector);
   const canvas = find("canvas");
@@ -427,6 +310,60 @@ export function createGallery(dialog, studies, portrait, observe) {
   const walkButton = find(".walk");
   const enter = find(".enter-room");
   let walk, walking = false, target, loading;
+  // The view being left stays up as a picture and moves with the visitor: toward the exhibit on the way in,
+  // away from it on the way back. Both are moved by the compositor, so a close-up still arriving never stalls them.
+  // The picture is on the page only while it moves.
+  let cover = null;
+  const moves = [];
+  const glide = (node, frames, duration, options) => {
+    const move = node.animate(frames,{ duration, easing:"cubic-bezier(.45,0,.15,1)", ...options });
+    moves.push(move);
+    return move;
+  };
+  let parting = false;
+  function lift() {
+    if (cover) {
+      cover.width = cover.height = 1;
+      cover.remove();
+    }
+    cover = null;
+    parting = false;
+  }
+  function drop() {
+    for (const move of moves.splice(0)) move.cancel();
+    lift();
+  }
+  // Where a dial stands in the close-up, in the drawing buffer.
+  const closeUp = () => {
+    const w = canvas.width, h = canvas.height, f = Math.min(w*.78,h*.66);
+    return { center:w/2, y:h*.43-.485*f/2.5, radius:1.87*f/5 };
+  };
+  // Maps one dial onto another, as a CSS transform about the top left corner.
+  const onto = (from, to) => {
+    const css = canvas.clientWidth/canvas.width, k = to.radius/from.radius;
+    return "translate("+(to.center-k*from.center)*css+"px,"+(to.y-k*from.y)*css+"px) scale("+k+")";
+  };
+  // Take the picture before the view changes. toward: the dial being approached, if any.
+  function carry(toward) {
+    drop();
+    if (reduced.matches || walking || !dialog.open || canvas.width < 2 || !map && !rooms[view()]) return;
+    cover = document.createElement("canvas");
+    cover.className = "carried";
+    cover.setAttribute("aria-hidden","true");
+    cover.width = canvas.width;
+    cover.height = canvas.height;
+    cover.getContext("2d").drawImage(canvas,0,0);
+    canvas.after(cover);
+    if (toward) glide(cover,[{ transform:"none" },{ transform:onto(toward,closeUp()) }],560,{ fill:"forwards" });
+  }
+  // The new view is painted: let it through, once an approach has all but arrived.
+  function reveal(away) {
+    if (!cover || parting) return;
+    if (away) glide(canvas,[{ transform:onto(away,closeUp()) },{ transform:"none" }],560);
+    const wait = away ? 0 : Math.max(0,360-(moves[0]?.currentTime ?? 360));
+    parting = true;
+    glide(cover,[{ opacity:1 },{ opacity:0 }],240,{ delay:wait, fill:"both", easing:"ease-out" }).finished.then(lift,() => {});
+  }
   function setLoading(value) {
     for (const button of [enter,walkButton,find(".aquarium"),find(".garden")]) button.disabled = value;
   }
@@ -443,8 +380,8 @@ export function createGallery(dialog, studies, portrait, observe) {
       find(".collection").textContent = "The Rotunda";
       find("strong").textContent = "Free walk";
       find(".caption").textContent = matchMedia("(pointer: coarse)").matches
-        ? "Tap or hold the arrows to move · Drag to look"
-        : "Arrows turn and walk · WASD moves and strafes · Drag to look";
+        ? "Tap the floor or an exhibit to walk there. Drag to look around."
+        : "Click the floor or an exhibit to walk there. Drag to look, or use the arrow keys and WASD.";
     }
   }
   function leaveWalk() {
@@ -457,6 +394,8 @@ export function createGallery(dialog, studies, portrait, observe) {
     walkButton.setAttribute("aria-pressed","false");
     walkButton.textContent = "Free walk";
     show();
+    // Step back out of the room into the hall.
+    if (dialog.open && !reduced.matches) glide(canvas,[{ opacity:0, transform:"translate(-3.5%,-3.5%) scale(1.07)" },{ opacity:1, transform:"none" }],460);
   }
   function unavailable(reason) {
     const was = walking;
@@ -484,19 +423,32 @@ export function createGallery(dialog, studies, portrait, observe) {
     const selected = index;
     walkButton.textContent = "Loading…";
     try {
-      const { createWalk } = await import("./walk.js?v=bc346666f6");
+      const { createWalk } = await import("./walk.js?v=c8ea566843");
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       if (request.signal.aborted || !dialog.open) return;
       walk = ready;
-      if (destination >= 0 && destination < 6) {
+      const choose = () => {
+        if (destination < 0 || destination > 5) return;
         index = selected;
         show();
-      }
+      };
+      choose();
       cancelAnimationFrame(animation);
+      drop();
+      if (!walking && !reduced.matches) {
+        // Through the dial into its room, or into the dark for the galleries further off.
+        const dial = destination>=0 && destination<6 && !map && targets.find(t => t.i === index);
+        const door = dial && { ...closeUp(), radius:closeUp().radius*1.7, y:canvas.height*.46 };
+        await glide(canvas,[{ opacity:1, transform:"none" },{ opacity:0, transform:door ? onto(dial,door) : "translate(-6%,-6%) scale(1.12)" }],380,
+          { fill:"forwards", easing:"cubic-bezier(.5,0,.9,.6)" }).finished.catch(() => {});
+        if (request.signal.aborted || !dialog.open || walk !== ready) return drop();
+        choose();
+      }
       walking = true;
       target = undefined;
       canvas.hidden = true;
+      drop();
       dialog.classList.add("walking");
       dialog.classList.toggle("in-room",destination>=0);
       dialog.dataset.space = String(destination);
@@ -535,6 +487,7 @@ export function createGallery(dialog, studies, portrait, observe) {
       walkButton.textContent = "Free walk";
     }
     leaveWalk();
+    drop();
     // Close-ups are quick to fetch again. The 3D rooms and the panorama are not, so they wait a
     // minute in case the visitor comes back, and then everything goes: GPU, worker and pixels.
     rooms.length = Math.min(rooms.length,1);
@@ -564,7 +517,7 @@ export function createGallery(dialog, studies, portrait, observe) {
       canvas.height=h;
     }
     if (map) {
-      layout = floorPlan(ctx, tiles, index, near);
+      layout = floorPlan(ctx, tiles, index, near, turn);
       return;
     }
     const f = Math.min(w*.78, h*(near ? .66 : .52));
@@ -594,16 +547,19 @@ export function createGallery(dialog, studies, portrait, observe) {
     find(".ordinal").textContent = (index+1)+" of "+exhibits.length;
     find(".collection").textContent = spaces[index][0];
     find("strong").textContent = item.title;
-    find(".caption").textContent = near ? item.caption : "Drag to turn · Tap an artifact to approach";
-    step.textContent = near ? "Back" : "Inspect";
+    find(".caption").textContent = near ? item.caption : "Drag to turn. Tap an exhibit to step closer.";
+    step.textContent = near ? "Step back" : "Step closer";
+    // There is nothing to step toward on the plan.
+    step.hidden = map && !walking;
     link.hidden = !near || !item.slug;
     open.hidden = !near || !!item.slug;
     if (item.slug) link.href = "projects/"+item.slug+".html";
     else link.removeAttribute("href");
     if (walking) return;
     if (map) {
-      if (!near) find(".caption").textContent = "Select a room, the aquarium or the garden";
+      if (!near) find(".caption").textContent = "Choose a room, the aquarium or the garden.";
       paint();
+      reveal();
     } else if (!rooms[view()]) {
       const requested = view();
       // Clear the previous exhibit and its hit targets so nothing stale can be tapped.
@@ -621,15 +577,28 @@ export function createGallery(dialog, studies, portrait, observe) {
         rooms[requested] = source;
         if (!walking && !map && requested === view()) show();
       }).catch(() => {
-        if (!walking && !map && requested === view()) find(".caption").textContent = "View unavailable. Use the buttons to explore.";
+        if (!walking && !map && requested === view()) {
+          find(".caption").textContent = "This view did not load. Step back, or enter the room.";
+          reveal();
+        }
       }).finally(() => { if (pending[requested]===job) pending[requested] = null; });
-    } else paint();
+    } else {
+      paint();
+      const away = leaving;
+      leaving = null;
+      reveal(away && targets.find(t => t.i === index));
+    }
   }
+  // Set while stepping back, so the hall opens out from the exhibit just left.
+  let leaving = null;
   function move(delta, close = false) {
     const offset = yaw - delta*turn;
     const rotate = !map && !close && !near && !reduced.matches && rooms[0] &&
       Math.abs(offset) > .02 && Math.abs(offset) <= turn;
-    index = (index+delta+exhibits.length)%exhibits.length;
+    const next = (index+delta+exhibits.length)%exhibits.length;
+    if (near !== close || near && next !== index) carry(close && !near && !map ? targets.find(t => t.i === next) : null);
+    leaving = near && !close && !map;
+    index = next;
     near = close;
     show();
     if (rotate) {
@@ -646,8 +615,9 @@ export function createGallery(dialog, studies, portrait, observe) {
   }
   const panoramaName = canvas.getAttribute("aria-label");
   plan.onclick = () => {
+    carry();
     map = !map;
-    plan.textContent = map ? "View" : "Map";
+    plan.textContent = map ? "Close map" : "Map";
     plan.setAttribute("aria-pressed", String(map));
     canvas.setAttribute("aria-label", map ? "Floor plan of the rotunda: six exhibit rooms around the aquarium pool, "+
       "with the garden gate to the east. Tap a room, the pool or the gate." : panoramaName);
@@ -664,7 +634,7 @@ export function createGallery(dialog, studies, portrait, observe) {
     event.preventDefault();
     if (key === "ArrowUp" || key === "ArrowDown") move(0, key === "ArrowUp");
     else move(key === "ArrowLeft" ? -1 : 1, near);
-    step.focus();
+    (step.hidden ? plan : step).focus();
   };
   canvas.onpointerdown = event => {
     // A right or middle click is not a tap on the map or a drag of the view.
@@ -739,7 +709,7 @@ export function createGallery(dialog, studies, portrait, observe) {
     context ??= new Context();
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=3b3c8b4156").then(({createAmbience}) => {
+    ambienceReady ??= import("./ambience.js?v=98b42425ed").then(({createAmbience}) => {
       ambience = createAmbience(context);
       if (sounding() && dialog.open) ambience.play(space());
     }).catch(() => {
@@ -759,6 +729,7 @@ export function createGallery(dialog, studies, portrait, observe) {
     else quiet();
   };
   new MutationObserver(() => ambience?.scene(space())).observe(dialog,{attributes:true,attributeFilter:["data-space"]});
+  dialog.addEventListener("exhibit",event => { if (sounding()) ambience?.mark(event.detail); });
   dialog.addEventListener("close",quiet);
   return () => {
     clearTimeout(resting);

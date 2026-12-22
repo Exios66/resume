@@ -605,3 +605,33 @@ test("Auto sharpens on a quick device, steps back once and gives up sharpness be
   assert.deepEqual(seen, [1920, 2400, 1920]);
   assert.equal(modest.deep, true);
 });
+
+test("the exhibits perform real runs, and the ant's highway climbs clear of the floor", async () => {
+  const { parting, runsOf, tracePoint, heads, acts } = await import("../../assets/emergence/exhibits.js");
+  const { interior } = await import("../../assets/emergence/rooms.js");
+  const cache = {};
+  const portrait = i => cache[i] ??= (() => {
+    const paths = emergence.runs(i);
+    const scales = [[4, 2, 3], [2, 4, 3], [2, 3, 4]][i].map(axis => {
+      let lo = Infinity, hi = -Infinity;
+      for (const path of paths) for (const p of path) { lo = Math.min(lo, p[axis]); hi = Math.max(hi, p[axis]); }
+      return p => (p[axis]-lo)/(hi-lo)-.5;
+    });
+    return paths.map(path => path.map(p => scales.map(scale => scale(p))));
+  })();
+  // The Lorenz pair shares one line at first and is well apart by the end; the caption turns where the gap shows.
+  const pair = runsOf(0, portrait), split = parting(pair);
+  assert.equal(pair.length, 2);
+  assert.ok(split > .2 && split < .8, `parted at ${split}`);
+  const gap = share => Math.hypot(...tracePoint(0, pair[0], share).map((v, c) => v-tracePoint(0, pair[1], share)[c]));
+  assert.ok(gap(split*.4) < .01 && gap(1) > .1, `${gap(split*.4)} then ${gap(1)}`);
+  // The beads lead both paths from the first moment to the last.
+  const last = heads(0, pair, acts[0].lasts);
+  assert.ok([...last].every((v, i) => Math.abs(v-tracePoint(0, pair[i/3|0], 1)[i%3]) < 1e-3));
+  // The tiles of the lattice: emissive material 4, its fraction the order the ant last turned them.
+  const mesh = interior(5, portrait), tiles = [];
+  for (let i = 0; i < mesh.length; i += 4) if (mesh[i+3] > 4 && mesh[i+3] < 5) tiles.push([mesh[i+3]%1, mesh[i+2]/1000]);
+  const low = tiles.reduce((m, t) => Math.min(m, t[1]), Infinity), late = tiles.filter(t => t[0] > .92).map(t => t[1]);
+  assert.ok(low > 0, `the lowest tile is ${low} m above the floor`);
+  assert.ok(Math.min(...late) > 5, `the highway starts at ${Math.min(...late)} m`);
+});

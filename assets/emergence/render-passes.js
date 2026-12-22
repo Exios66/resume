@@ -1,5 +1,6 @@
 // Owned by the walk's WebGL context. Reuse the same shadow map as the camera
 // moves, and reuse the reef's color and depth while only the animals move.
+import { acts, begun } from "./exhibits.js";
 export function compile(gl, vertex, fragment) {
   const program = gl.createProgram();
   for (const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
@@ -59,8 +60,10 @@ vec3 swell(vec2 p) {
 // hall is the room's number: a constant in the camera's shaders (walk.js), a uniform in the shadow pass.
 export const movement = `
 ${swell}
+${begun}
 vec3 moved(vec3 p, float w) {
   float phase = fract(w);
+  if ((hall == 0 || hall == 4) && w > 8. && w < 9.) return since < 0. ? vec3(0.,0.,-9.) : p+heads[phase > .5 ? 1 : 0];
   if (hall == 0 && phase == .5) {
     float s = sign(p.x), a = s*clockTime*.09, c = cos(a), d = sin(a);
     vec2 q = vec2(p.x-s*4.94, p.z-2.96);
@@ -72,14 +75,20 @@ vec3 moved(vec3 p, float w) {
     vec2 q = p.xy-vec2(0.,3.);
     return vec3(q.x*c-q.y*d, 3.+q.x*d+q.y*c, p.z);
   }
+  // The aircraft waits on its stand until it is sent.
+  if (hall == 1 && phase == .75) return flown(p);
+  // Tiles the ant has yet to turn are folded away out of sight.
+  if (hall == 5 && phase > 0. && since >= 0. && phase > since/${(acts[5].lasts-1).toFixed(1)}) return vec3(0.,0.,-9.);
   if (hall == 3) {
-    if (w == 11.) { vec3 k = swell(p.xy); p.z = .1+.54*sin(k.x)+.24*cos(k.y)+.38*sin(k.z); }
+    if (w == 11.) { vec3 k = swell(p.xy); p.z = .1+hush()*(.54*sin(k.x)+.24*cos(k.y)+.38*sin(k.z))+train(p.y).x; }
     if (phase == .5) {
       float roll = .055*sin(clockTime*.8), pitch = .045*sin(clockTime*.62+.7);
+      vec2 lifted = train(5.);
+      roll = roll*hush()-.34*lifted.y;
       vec3 q = p-vec3(0.,5.,.9);
       q.yz += vec2(-q.z,q.y)*roll;
       q.xz += vec2(-q.z,q.x)*pitch;
-      p = q+vec3(0.,5.,.9+.07*sin(clockTime*.93));
+      p = q+vec3(0.,5.,.9+.07*sin(clockTime*.93)+.8*max(-.2,lifted.x));
     }
   }
   if (hall == 7) {
@@ -101,15 +110,26 @@ export function shadowPass(gl, scene) {
   const program=compile(gl,`#version 300 es
   layout(location=0) in vec4 point;
   uniform highp int hall;
+  out vec3 place;
+  out float phase;
+  flat out int material;
   ${sunlight}
   ${movement}
   void main(){
     // The sky, open water, moving waves and falling petals cast no shadow.
-    bool none = point.w==6. || point.w==9. || point.w==24. || point.w==25. || (hall==3 && point.w==11.) || (hall==7 && fract(point.w)>0.);
+    bool none = point.w==6. || point.w==9. || point.w==24. || point.w==25. || (hall==3 && point.w==11.) || ((hall==0 || hall==4) && point.w>8. && point.w<9.) || (hall==7 && fract(point.w)>0.);
+    place = point.xyz*.001;
+    phase = fract(point.w);
+    material = int(point.w);
     gl_Position = none ? vec4(2.,2.,2.,1.) : vec4(lightSpace(moved(point.xyz*.001,point.w)),1.);
   }`,`#version 300 es
   precision highp float;
-  void main(){}`);
+  uniform highp int hall;
+  in vec3 place;
+  in float phase;
+  flat in int material;
+  ${begun}
+  void main() { if (undrawn(place,phase,material)) discard; }`);
   const buffer=gl.createFramebuffer();
   gl.bindFramebuffer(gl.FRAMEBUFFER,buffer);
   gl.drawBuffers([gl.NONE]);
@@ -119,18 +139,19 @@ export function shadowPass(gl, scene) {
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_FUNC,gl.LEQUAL);
   complete(gl);
   const own=gl.getUniformLocation(program,"sunFrame");
-  const [hall,clock]=["hall","clockTime"].map(name=>gl.getUniformLocation(program,name));
+  const [hall,clock,since]=["hall","clockTime","since"].map(name=>gl.getUniformLocation(program,name));
   let last, drawn;
   // The map is reused until the room changes, or until its moving parts do in the rooms that have them.
-  return (id,render,frame,time) => {
+  return (id,render,frame,time,acted=-1) => {
     // The garden's shadows sway with its leaves, fifteen times a second: a leaf moves millimetres in between.
-    const moment=[0,1,3].includes(id) ? time : id===7 ? Math.floor(time*15)/15 : 0;
+    const moment=[0,1,3].includes(id) ? time : id===7 ? Math.floor(time*15)/15 : id===4 || id===5 ? acted : 0;
     if (last===id && drawn===moment) return;
     drawn=moment;
     gl.useProgram(program);
     gl.uniform4f(own,...frame);
     gl.uniform1i(hall,id);
     gl.uniform1f(clock,moment);
+    gl.uniform1f(since,acted);
     gl.bindFramebuffer(gl.FRAMEBUFFER,buffer);
     gl.viewport(0,0,1536,1536);
     gl.clear(gl.DEPTH_BUFFER_BIT);

@@ -1,6 +1,7 @@
 // Procedural gallery interiors. Z is up, with one unit per metre.
 // Each surface is a non-indexed triangle list in the Blender mesh's input format.
 import { garden, pondSurface } from "./garden.js";
+import { parting, runsOf, tracePoint } from "./exhibits.js";
 const { cos, sin, PI } = Math;
 const tau = PI*2;
 
@@ -185,14 +186,15 @@ export function interior(id, portrait, kelp = []) {
 
   if ([0,2,4].includes(id)) {
     // Trace a section of each actual trajectory in three dimensions.
-    const series = portrait([1,null,0,null,2][id])[0];
-    const n = Math.min(1700,series.length-1);
-    curve(n,t => {
-      const [x,y,z] = series[Math.round((.36+t*.64)*(series.length-1))];
-      // Keep the entire normalized trace inside the clear volume, including
-      // its tube radius. The spiral staircase starts at radius 3.86.
-      return [x*3.6,2.42+z*1.36,2.23+y*2.74];
-    },.019,id===2?5:4,.001,.998);
+    // The observatory's two Lorenz runs share one line until they part, so the second stands
+    // for both until just before then, and is a hair thicker so the first comes out of it.
+    const runs = runsOf(id,portrait), apart = runs.length>1 ? Math.max(0,parting(runs,.004)-.01) : 0;
+    runs.forEach((run,k) => {
+      const lo = k ? 0 : apart, n = Math.min(id===0 ? 1900 : 1700,run.length-1), phase = share => .001+.997*share;
+      curve(Math.max(1,Math.round(n*(1-lo))),t => tracePoint(id,run,lo+t*(1-lo)),k ? .021 : .019,id===2 || k ? 5 : 4,phase(lo),.998);
+      // The bead that leads the drawing once the trace is set going (exhibits.js).
+      if (id!==2) bud(0,0,0,k ? .088 : .08,k ? 8.75 : 8.25);
+    });
   }
 
   if (id===0) {
@@ -248,6 +250,24 @@ export function interior(id, portrait, kelp = []) {
       curve(48,t=>[1.68*cos(h)*sin(t*tau),3+1.68*sin(h)*sin(t*tau),2.42+1.68*cos(t*tau)],.014,.25);
     }
     for(let i=0;i<3;i++) curve(64,t=>[2.43*cos(t*tau),3+2.3*sin(t*tau),2.42+sin(t*tau+i)*1.18],.026,5,.501,.998);
+    // The aircraft, built about its own middle with its nose along y; the shader flies it (phase .75).
+    const hull=1.75, mark=.75;
+    limb([[0,-.52,.05],[0,-.40,.02],[0,-.12,0],[0,.24,0],[0,.40,-.005],[0,.50,-.015]],[.014,.045,.074,.074,.056,.012],hull,10);
+    for(const s of sides) {
+      const wing=[[s*.05,.13,-.025],[s*.62,-.13,.03],[s*.62,-.21,.03],[s*.05,-.10,-.025]];
+      quad(...wing,hull);
+      quad(...wing.map(([x,y,z])=>[x,y,z-.014]),2+mark);
+      quad([s*.62,-.13,.03],[s*.655,-.20,.10],[s*.655,-.235,.10],[s*.62,-.21,.03],mark);
+      quad([s*.02,-.38,.035],[s*.21,-.48,.05],[s*.21,-.53,.05],[s*.02,-.48,.035],hull);
+      limb([[s*.25,.13,-.065],[s*.25,.09,-.065],[s*.25,-.04,-.065]],[.028,.036,.022],mark,8);
+      bead(s*.64,-.17,.05,.016,(s<0?5:4)+mark);
+      box(s*.08,-.04,-.115,.02,.05,.07,2+mark);
+    }
+    quad([0,-.33,.06],[0,-.50,.25],[0,-.56,.25],[0,-.50,.05],mark);
+    box(0,.32,-.115,.018,.045,.07,2+mark);
+    // The cockpit glass and a brass line of windows.
+    box(0,.41,.036,.06,.05,.018,2+mark);
+    for(const s of sides) for(let i=0;i<9;i++) box(s*.073,.24-i*.055,.018,.004,.022,.016,5+mark);
     for(let i=0;i<9;i++) {
       box(i*.35-1.4,5.9,.52,.22,1,.98,2);
       box(i*.35-1.4,5.9,1.05,.21,.9,.07,4);
@@ -336,7 +356,8 @@ export function interior(id, portrait, kelp = []) {
     let order=0;
     for(const cell of cells) {
       const [a,b]=cell.split(",").map(Number);
-      box(a*.105,4.8,2.7+b*.105,.094,.14,.094,4+(++order)/(cells.size+1));
+      // As on the hall's dial, the highway climbs. The lowest tile stands just clear of the floor.
+      box(a*.1,4.8,3.02-b*.1,.089,.14,.089,4+(++order)/(cells.size+1));
     }
     for(const s of sides) for(let i=0;i<24;i++) for(let j=0;j<5;j++) {
       const height=.3+.31*Math.round((j*.94+random()*1.25)/.31);

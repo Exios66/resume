@@ -37,10 +37,13 @@ See [Quality bars](quality-bars.md) for what each counts.
 | PR | What | State |
 | --- | --- | --- |
 | #206 | The release above | open; all 51 review threads resolved; needs the owner's approval |
-| #226 | Museum polish: koi garden, floor reflections, per-room shaders, clean release, seamless boot and shutdown, one toolbar | `claude/nice-bell-1dynua` into `staging/studies-in-emergence`; should land there before #206 |
 | #224 | Loss Ledger's Postgres run and query timings | targets `main` |
 | #225 | AI Build-out Ledger case study and layout fixes | targets `main` |
 | #219 | What each project card's case study measured | stacked on #206; restack onto `main` after #206 lands |
+
+#226 (the museum polish: koi garden, reflections, per-room shaders, clean release, seamless boot and shutdown) landed on
+staging as `e8b2d708`. The next museum round is on `claude/nice-bell-1dynua`, not yet a pull request: exhibits that
+perform when touched, movement instead of cuts, tap-to-walk and the redrawn map ([spec](../specs/emergence/museum.md)).
 
 Museum expansion (new exhibits, environments and plaques) starts only after #206 is verified live, as its
 own follow-up branch and PR. Nothing merges without the owner's word. Merge order
