@@ -110,6 +110,25 @@ FEATURED = {"index.html": {"digital-mailroom", "mailroom-ml", "neuron-atlas", "t
             "research.html": {"digital-mailroom", "mapreduce-reloaded", "psychometric-digital-twin"}}
 
 
+# (card, figure, caveat): a card that states the figure must also match the caveat, on every page.
+CAVEATS = [
+    ("psychometric-digital-twin", "4.93", r"not a like-for-like ranking"),
+    ("telematics-risk", "0.74", r"LightGBM on all the telematics fields reached 0\.74"),
+    ("telematics-risk", "Gini", r"15,000 held-out drivers"),
+    ("digital-mailroom", "$5.02", r"593"),
+    ("digital-mailroom", "$5.02", r"(2|both of its) errors"),
+    # Haiku's review count comes from cutoffs fitted to another model.
+    ("digital-mailroom", "593", r"cutoffs (were )?(set|fit|fitted) (for|to) qwen3\.7-flash"),
+    ("mapreduce-reloaded", "output bytes", r"output bytes on uncompressed jobs"),
+    # Four processes on one 4-CPU machine, not four machines.
+    ("mapreduce-reloaded", "3.7×", r"one (4-CPU )?virtual machine"),
+    # 76% is Mack's interval; Bornhuetter–Ferguson was scored against the chain-ladder bootstrap (79%).
+    ("loss-ledger", "Bornhuetter", r"bootstrap intervals 79%"),
+    ("loss-ledger", "Bornhuetter", r"the chain-ladder bootstrap still scored better on 68% of books"),
+    ("rvl-cdip-classifier", "1,120", r"not a sealed test"),
+]
+
+
 class CardClaimTests(unittest.TestCase):
     def test_projects_cards_state_their_case_studies_figures(self):
         projects = cards("projects/index.html")
@@ -142,41 +161,13 @@ class CardClaimTests(unittest.TestCase):
                         self.assertNotIn(phrase, text)
 
     def test_comparisons_keep_their_caveats_on_every_page(self):
-        # A figure that is only comparable with its caveat carries the caveat wherever it appears.
         for name in PAGES:
             found = cards(name)
-            if "psychometric-digital-twin" in found and "4.93" in found["psychometric-digital-twin"]:
-                with self.subTest(page=name, card="psychometric-digital-twin"):
-                    self.assertIn("not a like-for-like ranking", found["psychometric-digital-twin"])
-            if "telematics-risk" in found and "0.74" in found["telematics-risk"]:
-                with self.subTest(page=name, card="telematics-risk"):
-                    self.assertIn("LightGBM on all the telematics fields reached 0.74", found["telematics-risk"])
-            if "digital-mailroom" in found and "$5.02" in found["digital-mailroom"]:
-                with self.subTest(page=name, card="digital-mailroom"):
-                    self.assertIn("593", found["digital-mailroom"])
-                    self.assertRegex(found["digital-mailroom"], r"(2|both of its) errors")
-            if "mapreduce-reloaded" in found and "output bytes" in found["mapreduce-reloaded"]:
-                with self.subTest(page=name, card="mapreduce-reloaded"):
-                    self.assertIn("output bytes on uncompressed jobs", found["mapreduce-reloaded"])
-            if "telematics-risk" in found and "Gini" in found["telematics-risk"]:
-                with self.subTest(page=name, card="telematics-risk", check="held-out"):
-                    self.assertIn("15,000 held-out drivers", found["telematics-risk"])
-            if "digital-mailroom" in found and "593" in found["digital-mailroom"]:
-                with self.subTest(page=name, card="digital-mailroom", check="cutoffs"):
-                    # Haiku's review count comes from cutoffs fitted to another model.
-                    self.assertRegex(found["digital-mailroom"], r"cutoffs (were )?(set|fit|fitted) (for|to) qwen3\.7-flash")
-            if "mapreduce-reloaded" in found and "3.7×" in found["mapreduce-reloaded"]:
-                with self.subTest(page=name, card="mapreduce-reloaded", check="one machine"):
-                    # Four processes on one 4-CPU machine, not four machines.
-                    self.assertRegex(found["mapreduce-reloaded"], r"one (4-CPU )?virtual machine")
-            if "loss-ledger" in found and "Bornhuetter" in found["loss-ledger"]:
-                with self.subTest(page=name, card="loss-ledger"):
-                    # 76% is Mack's interval; Bornhuetter–Ferguson was scored against the chain-ladder bootstrap (79%).
-                    self.assertIn("bootstrap intervals 79%", found["loss-ledger"])
-                    self.assertIn("the chain-ladder bootstrap still scored better on 68% of books", found["loss-ledger"])
-            if "rvl-cdip-classifier" in found and "1,120" in found["rvl-cdip-classifier"]:
-                with self.subTest(page=name, card="rvl-cdip-classifier"):
-                    self.assertIn("not a sealed test", found["rvl-cdip-classifier"])
+            for slug, figure, caveat in CAVEATS:
+                text = found.get(slug, "")
+                if figure in text:
+                    with self.subTest(page=name, card=slug, figure=figure, caveat=caveat):
+                        self.assertRegex(text, caveat)
 
     def test_untested_projects_say_so(self):
         projects = cards("projects/index.html")
