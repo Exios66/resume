@@ -22,7 +22,7 @@ https://exios66.github.io/resume/. The Owlcot terminal and the Museum of Emergen
 | --- | ---: | --- |
 | `polish_defects` | 0 | gate, must stay 0 |
 | `experience_gaps` | 0 | #205 applied the owner's titles; now a regression guard |
-| `excellence_gaps` | 7 | four long titles, three line-measure findings (last measured before #202–#205) |
+| `excellence_gaps` | 3 | line averages of 42–44 characters on Loss Ledger, Mailroom ML and MapReduce, pulled down by short last lines and code chips (measured at `a51f733e`) |
 | `pages_over_budget` | 0 | gate |
 
 See [Quality bars](quality-bars.md) for what each counts.
