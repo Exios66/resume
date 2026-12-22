@@ -4,7 +4,7 @@ Usage, from the repository root:
     python3 -I scripts/content/ai_build_out_ledger_numbers.py FACTS_JSON projects/ai-build-out-ledger.qmd
     python3 -I scripts/content/ai_build_out_ledger_numbers.py --extract CHECKOUT > FACTS_JSON
 
---extract reads an Exios66/bubble-tracker checkout at the commit the page links (ec9b556) and prints
+--extract reads an Exios66/bubble-tracker checkout at the commit the page links (4ed8a44) and prints
 the facts the page uses. The projects index and the README are read from the same checkout as the
 page. Each number is looked for inside the phrase that states it, so a stale figure cannot pass
 because the same number survives elsewhere. Exit status 1 if any check fails.
@@ -62,7 +62,8 @@ def extract(root):
         "episodes": [{key: row[key] for key in ("series", "start", "end", "sessions", "ongoing", "direction", "return")}
                      for row in rows("results/explosive_episodes.csv")],
         "bars": len(rows("data/ledger/bars.csv")), "intraday": len(rows("data/ledger/intraday.csv")),
-        "revisions": len(revisions), "revised": sorted({f"{row['kind']} {row['field']}" for row in revisions}),
+        "revisions": len(revisions), "revised": {kind: sum(f"{row['kind']} {row['field']}" == kind for row in revisions)
+                    for kind in sorted({f"{row['kind']} {row['field']}" for row in revisions})},
         "views": (root / "sql/views.sql").read_text(encoding="utf-8").count("CREATE VIEW"),
         "queries": len(list((root / "sql/examples").glob("*.sql"))),
     }
@@ -97,8 +98,10 @@ def check(facts, page, index, readme):
     expect("bubble tile", f"[{len(mine)}]{{.stat-value}} [stretches when the index grew at a bubble pace")
     holds("every index stretch ends before July 2024", all(e["end"] < "2024-07-01" and e["direction"] == "rising" for e in mine), mine)
     expect("prices through", f"with prices through {last}")
-    expect("revisions", f"That has happened {facts['revisions']} times so far")
-    holds("only volumes were revised", facts["revised"] == ["bar volume"], facts["revised"])
+    volumes = sum(n for kind, n in facts["revised"].items() if kind.endswith(" volume"))
+    readings = sum(facts["revised"].get(kind, 0) for kind in ("fear score", "component value"))
+    expect("revisions", f"That has happened {facts['revisions']} times so far: {volumes} times to a trading volume, {readings} times to a CNN Fear & Greed reading, and never to a price")
+    holds("no price was revised", volumes + readings == facts["revisions"], facts["revised"])
     expect("ledger rows", f"holds {facts['bars']:,} daily price rows for the companies and {facts['n_funds']} benchmark funds, plus {facts['intraday']:,} fifteen-minute bars")
 
     names = {"SMH": "Semiconductors", "QQQ": "Nasdaq-100", "SPY": "S&P 500", "IWM": "Small companies",

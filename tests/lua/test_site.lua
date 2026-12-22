@@ -234,7 +234,7 @@ local sprite_html = Pandoc({ blocks = {} }).blocks[2].text
 local used = {}
 for _, name in ipairs({ "book-open", "file-text", "code", "play", "arrow-left", "arrow-right",
                         "arrow-up-right", "download", "map-pin", "sun", "moon", "layers", "brain",
-                        "scale", "waves", "database", "gauge", "clock", "globe", "github", "linkedin", "mail" }) do
+                        "scale", "waves", "database", "gauge", "chart-line", "globe", "github", "linkedin", "mail" }) do
   contains(sprite_html, '<symbol id="i-' .. name .. '"')
   used[name] = true
 end
@@ -325,7 +325,7 @@ assert(uses(group.content, "layers"))
 for text, icon in pairs({ ["Behavioral machine learning"] = "brain", ["LLM agent design"] = "scale",
                           ["Side projects & interests"] = "waves", ["Data engineering & visualization"] = "database",
                           ["Cognitive neuroscience"] = "brain", ["Insurance pricing"] = "gauge",
-                          ["Quantitative finance"] = "clock" }) do
+                          ["Quantitative finance"] = "chart-line" }) do
   local h = decorate_header({ tag = "Header", classes = { "group-title" }, content = { str(text) } })
   assert(uses(h.content, icon), text)
 end
@@ -510,6 +510,9 @@ local ai_page = ai.blocks[2]
 local ai_pager = ai_page.content[#ai_page.content].text
 contains(ai_pager, '<a class="pager-prev" href="../projects/crypto-signal-research.html" rel="prev">')
 contains(ai_pager, '<a class="pager-next" href="../projects/mailroom-corpus-eda.html" rel="next">')
+-- Each arrow stands on the side it points to: before the previous name, after the next one.
+assert(ai_pager:find('rel="prev"><svg[^>]*><use href="#i%-arrow%-left"/></svg><span class="pager%-text">'), "the back arrow comes first")
+assert(ai_pager:find('Mailroom Corpus EDA</span></span><svg[^>]*><use href="#i%-arrow%-right"/></svg></a>'), "the next arrow comes last")
 local ai_json = ai.blocks[#ai.blocks].text:match('<script type="application/ld%+json">(.-)</script>')
 assert(ai_json, "AI Build-out Ledger schema must be present")
 contains(ai_json, '"name":"AI Build-out Ledger"')

@@ -43,8 +43,8 @@ The five hyphenated repository names now show as professional titles (owner-appr
 - Loss Ledger: `python3 -I scripts/content/loss_ledger_numbers.py <insurance-sql results/results.json> projects/loss-ledger.qmd`
   (78 checks at `0437bf9`, M3a, M3b, M4, M5 and M6a; the five M6a checks hold the console's facts, which are not in the results file). The script asserts the directions the prose states, so a
   result that flips fails it rather than leaving a stale sentence.
-- AI Build-out Ledger: `python3 -I scripts/content/ai_build_out_ledger_numbers.py tests/fixtures/ai-build-out-ledger-ec9b556.json projects/ai-build-out-ledger.qmd`
-  (47 checks at `ec9b556`). The live site gains a session each weekday, so the page stays pinned to one close. To re-pin,
+- AI Build-out Ledger: `python3 -I scripts/content/ai_build_out_ledger_numbers.py tests/fixtures/ai-build-out-ledger-4ed8a44.json projects/ai-build-out-ledger.qmd`
+  (47 checks at `4ed8a44`). The live site gains a session each weekday, so the page stays pinned to one close. To re-pin,
   run the script with `--extract <bubble-tracker checkout>`, save the fixture under the new commit, and recapture the lead image.
 - Telematics: `python3 -I scripts/content/telematics_numbers.py <data dir> projects/telematics-risk.qmd`
   (three files from telematics-risk; see the script's docstring for the commit).

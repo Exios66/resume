@@ -32,16 +32,16 @@ def test_page_matches_its_pinned_results():
 
 # a figure as the page states it, a wrong value, and the check that must catch it
 WRONG_FIGURES = [
-    ("[+780.9%]{.stat-value}", "[+790.8%]{.stat-value}", "index tile"),
-    ("[+88.5%]{.stat-value}", "[+85.8%]{.stat-value}", "S&P 500 tile"),
+    ("[+775.9%]{.stat-value}", "[+757.9%]{.stat-value}", "index tile"),
+    ("[+89.6%]{.stat-value}", "[+86.9%]{.stat-value}", "S&P 500 tile"),
     ("between 2 June and 20 November 2026", "between 2 June and 23 November 2026", "worst fall tile"),
-    ("| Semiconductors (SMH) | +323.7 |", "| Semiconductors (SMH) | +332.7 |", "chart row: SMH"),
-    ("| Long Treasuries (TLT) | −7.4 |", "| Long Treasuries (TLT) | +7.4 |", "chart row: TLT"),
-    ("returned 1,890% as a group", "returned 1,980% as a group", "builders"),
+    ("| Semiconductors (SMH) | +319.5 |", "| Semiconductors (SMH) | +391.5 |", "chart row: SMH"),
+    ("| Long Treasuries (TLT) | −7.8 |", "| Long Treasuries (TLT) | +7.8 |", "chart row: TLT"),
+    ("returned 1,851% as a group", "returned 1,581% as a group", "builders"),
     ("| 2 February to 18 March 2024 | 31 |", "| 2 February to 18 March 2024 | 13 |", "index stretch from 2024-02-02"),
     ("only 33% of the companies", "only 38% of the companies", "breadth"),
     ("a drop of 27.7%", "a drop of 22.7%", "NVIDIA's fall"),
-    ("That has happened 27 times", "That has happened 72 times", "revisions"),
+    ("That has happened 50 times", "That has happened 5 times", "revisions"),
 ]
 
 

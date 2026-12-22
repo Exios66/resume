@@ -1,49 +1,49 @@
 {
  "first": "2022-11-30",
- "last": "2026-12-18",
- "index_return": 7.809259409999999,
+ "last": "2026-12-21",
+ "index_return": 7.75892767,
  "peak": "2026-06-02",
- "below_peak": -0.29116587758052503,
+ "below_peak": -0.2952158042647416,
  "worst": {
   "fall": -0.4101955620501627,
   "peak": "2026-06-02",
   "trough": "2026-11-20"
  },
  "funds": {
-  "SMH": 3.23702005,
-  "QQQ": 1.3661399200000002,
-  "SPY": 0.88532812,
-  "IWM": 0.50160099,
-  "AGG": 0.13368105000000008,
-  "TLT": -0.07369519000000002
+  "SMH": 3.1948849,
+  "QQQ": 1.36645393,
+  "SPY": 0.8959289400000001,
+  "IWM": 0.5059908100000001,
+  "AGG": 0.13118918999999996,
+  "TLT": -0.07784583999999994
  },
  "n_funds": 13,
  "sleeves": {
   "circle": {
-   "return": 4.17949614,
+   "return": 4.1865306,
    "names": 10
   },
   "capacity": {
-   "return": 18.89562009,
+   "return": 18.50852906,
    "names": 6
   },
   "fabrication": {
-   "return": 3.1149595100000003,
+   "return": 3.11484089,
    "names": 3
   },
   "named": {
-   "return": -0.04318109000000003,
+   "return": -0.05703630000000004,
    "names": 1
   }
  },
  "n_names": 20,
  "ten_year": [
   3.68,
-  4.98
+  5.02
  ],
  "beta": 2.03,
  "yield_correlation": 0.03,
- "breadth": "2026-12-18 was 33%",
+ "breadth": "2026-12-21 was 33%",
  "tested": 23,
  "critical_walks": 2000,
  "episodes": [
@@ -462,12 +462,15 @@
    "return": "-0.27744200"
   }
  ],
- "bars": 30987,
- "intraday": 33424,
- "revisions": 27,
- "revised": [
-  "bar volume"
- ],
+ "bars": 31020,
+ "intraday": 34282,
+ "revisions": 50,
+ "revised": {
+  "bar volume": 27,
+  "component value": 13,
+  "fear score": 9,
+  "intraday volume": 1
+ },
  "views": 7,
  "queries": 17
 }

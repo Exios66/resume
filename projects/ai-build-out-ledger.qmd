@@ -12,14 +12,14 @@ resources:
 [← All projects](index.qmd){.back}
 
 ::: {.project-nav}
-[Case study](ai-build-out-ledger.qmd){aria-current="page"} [Live site](https://exios66.github.io/bubble-tracker/) [Methodology](https://github.com/Exios66/bubble-tracker/blob/ec9b55683128f0e034b589c6d2ea8dbda32d14b8/docs/methodology.md) [Code](https://github.com/Exios66/bubble-tracker)
+[Case study](ai-build-out-ledger.qmd){aria-current="page"} [Live site](https://exios66.github.io/bubble-tracker/) [Methodology](https://github.com/Exios66/bubble-tracker/blob/4ed8a44913ffb4d300cf71be4fafb21055904440/docs/methodology.md) [Code](https://github.com/Exios66/bubble-tracker)
 :::
 
 # AI Build-out Ledger {.page-title}
 
 [Quantitative finance · data engineering]{.kicker}
 
-![The site as built from the 18 December 2026 close: 20 companies around the index's return.](ai-build-out-ledger/figures/ring.jpg){.fig fig-alt="The AI Build-out Ledger site on ruled ledger paper. On the left, a headline says $100 spread evenly across the AI financing circle on 30 November 2022 was worth $880.93 on 18 December 2026, against $188.53 in the S&P 500. On the right, 20 company marks form a ring around the index return of +780.9%, each labeled with its own return, from −4.3% for SpaceX to +1,291.0% for Vertiv." width="100%" srcset="ai-build-out-ledger/figures/ring-720w.webp 720w, ai-build-out-ledger/figures/ring-1080w.webp 1080w, ai-build-out-ledger/figures/ring-1440w.webp 1440w, ai-build-out-ledger/figures/ring.jpg 2880w" sizes="(max-width: 720px) calc(100vw - 40px), 720px"}
+![The site as built from the 21 December 2026 close: 20 companies around the index's return.](ai-build-out-ledger/figures/ring.jpg){.fig fig-alt="The AI Build-out Ledger site on ruled ledger paper. On the left, a headline says $100 put into the AI Build-out Index on 30 November 2022 was worth $875.89 on 21 December 2026, against $189.59 in the S&P 500. On the right, 20 company marks form a ring around the index return of +775.9%, each labeled with its own return." width="100%" srcset="ai-build-out-ledger/figures/ring-720w.webp 720w, ai-build-out-ledger/figures/ring-1080w.webp 1080w, ai-build-out-ledger/figures/ring-1440w.webp 1440w, ai-build-out-ledger/figures/ring.jpg 2880w" sizes="(max-width: 720px) calc(100vw - 40px), 720px"}
 
 A record of how far the AI trade has run, kept so that nobody can quietly change it, including me. I follow 20 companies that build, finance and supply AI computing. Every daily close is written down once and never edited. From that record I calculate an index, compare it with the market, and test whether it ever grew at the pace of a bubble.
 
@@ -31,10 +31,10 @@ A record of how far the AI trade has run, kept so that nobody can quietly change
 
 ::: {.stats}
 ::: {.stat}
-[+780.9%]{.stat-value} [return of the 20-company index from ChatGPT's launch on 30 November 2022 to 18 December 2026, before trading costs]{.stat-label}
+[+775.9%]{.stat-value} [return of the 20-company index from ChatGPT's launch on 30 November 2022 to 21 December 2026, before trading costs]{.stat-label}
 :::
 ::: {.stat}
-[+88.5%]{.stat-value} [return of the S&P 500 over the same dates, measured by the SPY fund with dividends included]{.stat-label}
+[+89.6%]{.stat-value} [return of the S&P 500 over the same dates, measured by the SPY fund with dividends included]{.stat-label}
 :::
 ::: {.stat}
 [−41.0%]{.stat-value} [the index's worst fall from a peak, between 2 June and 20 November 2026]{.stat-label}
@@ -48,7 +48,7 @@ A record of how far the AI trade has run, kept so that nobody can quietly change
 **I picked the companies with hindsight.** The list was drawn up in December 2026, when it was already clear who had done well. The return describes this group. It is not what someone choosing in 2022 should have expected to earn.
 :::
 
-Every number on this page is from the repository at commit [ec9b556](https://github.com/Exios66/bubble-tracker/tree/ec9b55683128f0e034b589c6d2ea8dbda32d14b8), with prices through 18 December 2026. The live site moves on as new closes are added, so its figures will differ. At that commit all 65 tests passed and the ledger matched its fingerprints when they were re-run on 21 December 2026.
+Every number on this page is from the repository at commit [4ed8a44](https://github.com/Exios66/bubble-tracker/tree/4ed8a44913ffb4d300cf71be4fafb21055904440), with prices through 21 December 2026. The live site moves on as new closes are added, so its figures will differ. At that commit all 66 tests pass and the ledger matches its fingerprints.
 
 ## The question
 
@@ -59,31 +59,31 @@ The harder question is whether an answer can be trusted later. Free price data g
 ## How the record is kept
 
 - **The first print wins.** A close is saved the first time a run sees the finished trading day. That row never changes.
-- **Disagreements are logged, not applied.** If the vendor later reports a different value, it goes in a separate file beside the original. That has happened 27 times so far, each time to a trading volume and never to a price.
+- **Disagreements are logged, not applied.** If the vendor later reports a different value, it goes in a separate file beside the original. That has happened 50 times so far: 28 times to a trading volume, 22 times to a CNN Fear & Greed reading, and never to a price.
 - **The files carry fingerprints.** Each has a SHA-256 hash, a short code that changes if any byte does. One command checks them all, and the raw downloads are kept too.
 - **Returns come from one download at a time.** Vendors rescale old prices after a dividend or a stock split. Each day's return uses two closes from the same download, so two scales never mix.
 
-The ledger holds 30,987 daily price rows for the companies and 13 benchmark funds, plus 33,424 fifteen-minute bars, Treasury yields and CNN's Fear & Greed readings.
+The ledger holds 31,020 daily price rows for the companies and 13 benchmark funds, plus 34,282 fifteen-minute bars, Treasury yields and CNN's Fear & Greed readings.
 
 ## What it shows
 
 **Equal weight** means each company gets the same share of the index, reset at the end of every month. It keeps the largest companies from drowning out the smaller builders. A company that lists later joins at the first month-end after its first close.
 
-::: {.chart kind="bars" title="The AI index returned more than twice what semiconductors did" label="Series" value="Return (%)" unit="%" signed="true" decimals="1" summary="Total return from 30 November 2022 to 18 December 2026: AI Build-out Index +780.9%, semiconductors (SMH) +323.7%, Nasdaq-100 (QQQ) +136.6%, S&P 500 (SPY) +88.5%, small companies (IWM) +50.2%, US bonds (AGG) +13.4%, long Treasuries (TLT) −7.4%. Full values in the table below."}
+::: {.chart kind="bars" title="The AI index returned more than twice what semiconductors did" label="Series" value="Return (%)" unit="%" signed="true" decimals="1" summary="Total return from 30 November 2022 to 21 December 2026: AI Build-out Index +775.9%, semiconductors (SMH) +319.5%, Nasdaq-100 (QQQ) +136.6%, S&P 500 (SPY) +89.6%, small companies (IWM) +50.6%, US bonds (AGG) +13.1%, long Treasuries (TLT) −7.8%. Full values in the table below."}
 | Series | Return (%) |
 | --- | ---: |
-| AI Build-out Index | +780.9 |
-| Semiconductors (SMH) | +323.7 |
+| AI Build-out Index | +775.9 |
+| Semiconductors (SMH) | +319.5 |
 | Nasdaq-100 (QQQ) | +136.6 |
-| S&P 500 (SPY) | +88.5 |
-| Small companies (IWM) | +50.2 |
-| US bonds (AGG) | +13.4 |
-| Long Treasuries (TLT) | −7.4 |
+| S&P 500 (SPY) | +89.6 |
+| Small companies (IWM) | +50.6 |
+| US bonds (AGG) | +13.1 |
+| Long Treasuries (TLT) | −7.8 |
 :::
 
-- **The builders ran furthest.** Six companies that sell servers, networking, power and data centers returned 1,890% as a group. The ten chip, cloud and AI-lab companies that finance one another returned 418%.
-- **The ride was rough.** On average the index moved about twice as much as the S&P 500 from day to day. On 18 December 2026 it stood 29.1% below its June peak.
-- **Interest rates explain little of it.** The 10-year Treasury yield rose from 3.68% to 4.98%, and its daily changes had almost no correlation with the index (0.03).
+- **The builders ran furthest.** Six companies that sell servers, networking, power and data centers returned 1,851% as a group. The ten chip, cloud and AI-lab companies that finance one another returned 419%.
+- **The ride was rough.** On average the index moved about twice as much as the S&P 500 from day to day. On 21 December 2026 it stood 29.5% below its June peak.
+- **Interest rates explain little of it.** The 10-year Treasury yield rose from 3.68% to 5.02%, and its daily changes had almost no correlation with the index (0.03).
 
 ### Was it a bubble?
 
@@ -97,7 +97,7 @@ The index stayed above that threshold three times, for at least seven trading da
 | 2 February to 18 March 2024 | 31 | +22.2% |
 | 12 June to 21 June 2024 | 7 | +7.8% |
 
-It was not above it on 18 December 2026, and only 33% of the companies were above their own 200-day average. The S&P 500 had no such stretch in the whole period. The longest for a single company was IREN's: 54 trading days in autumn 2025, for a gain of 149.2%.
+It was not above it on 21 December 2026, and only 33% of the companies were above their own 200-day average. The S&P 500 had no such stretch in the whole period. The longest for a single company was IREN's: 54 trading days in autumn 2025, for a gain of 149.2%.
 
 The test also reacts to accelerating falls, so I label each stretch by its direction. NVIDIA's most recent one is a drop of 27.7% in seven trading days in November 2026.
 
@@ -106,7 +106,7 @@ The test also reacts to accelerating falls, so I label each stretch by its direc
 - **The pipeline.** Python downloads the data, seals it, and rebuilds every report, chart and web page from the sealed files alone.
 - **A SQL database.** The same ledger loads into DuckDB with seven views and 17 example queries.
 - **The site.** One page of plain JavaScript and hand-drawn SVG, with no framework or chart library. On a phone, the ring shrinks and shows a company's return when tapped.
-- **The checks.** The 65 tests run on made-up data with known answers, and compare the fast version of the bubble test with a slow, direct one.
+- **The checks.** The 66 tests run on made-up data with known answers, and compare the fast version of the bubble test with a slow, direct one.
 
 ## Limits
 

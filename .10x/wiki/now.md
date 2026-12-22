@@ -32,7 +32,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #225 | AI Build-out Ledger case study, pinned to bubble-tracker `ec9b556`; 47 number checks | in review |
+| #225 | AI Build-out Ledger case study, pinned to bubble-tracker `4ed8a44`; 47 number checks; site-wide layout fixes (projects introduction, phone charts and tables, pager arrow) | in review |
 | #224 | Loss Ledger: the Postgres run and query timings | in review |
 | #206 | Staging: Studies in Emergence on Home, with #207's Owlcot terminal gateway merged into it | targets `main`; owner inspects before production |
 | #219 | What each project card's case study measured | targets `staging/studies-in-emergence` |

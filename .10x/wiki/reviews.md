@@ -19,7 +19,7 @@ Add a line here when you publish a new folder.
 | `phone-layout` | 12-18 | #201 | the work in the first phone screen |
 | `project-card-copy` | 12-18 | #200 | card copy rewrite, with `check.cjs` |
 | `projects-intro-and-test-speed` | 12-17 | #197 | projects intro shortened; local test speed |
-| `ai-build-out-ledger` | 12-21 | #225 | AI Build-out Ledger page and its card at 375 and 1280 px, both themes; 47 number checks at `ec9b556` |
+| `ai-build-out-ledger` | 12-21 | #225 | AI Build-out Ledger page and its card at 375 and 1280 px, both themes; 47 number checks at `4ed8a44`; before and after of the site-wide layout fixes |
 | `loss-ledger-m6a` | 12-21 | #223 | What I built with the SQL console entry at 375 and 1280 px, both themes, and the live console running chapter 7; 78 number checks at `0437bf9` |
 | `loss-ledger-m5` | 12-20 | #222 | SQL patterns section, card and the report's case tabs at 375 and 1280 px, both themes; 73 number checks at `a2133e8` |
 | `loss-ledger-m4` | 12-20 | #220 | pricing section at 375 and 1280 px, both themes; 68 number checks, 0 mismatches |
