@@ -240,6 +240,6 @@ Median milliseconds to finish one frame at 640×400 in headless Chromium on Swif
 | Spiral pavilion | 92 | 58 | 106 |
 | The lattice | 246 | 187 | 252 |
 | Grand aquarium | 128 | 133 | 602 |
-| Glass garden | 285 | 279 | 807 |
+| Glass garden | 243 | 256 | 569 |
 
 The garden's mesh grew from 56,236 to 129,120 triangles. Real GPU timing, phones and Windows (D3D) are not measured for this change.

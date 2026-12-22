@@ -264,7 +264,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     if (!entry && !returning) remember();
     cancelAnimationFrame(frame);
     try {
-      const { createGallery } = await import("./rotunda.js?v=118000d422");
+      const { createGallery } = await import("./rotunda.js?v=b4ae32ea61");
       if (field.hidden || !gallery.open) return;
       museum ??= createGallery(gallery, models.studies, portrait, i => {
         gallery.close();
@@ -588,7 +588,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   function warmMuseum() {
     if (warmed || navigator.connection?.saveData) return;
     warmed = true;
-    import("./rotunda.js?v=118000d422").catch(() => {});
+    import("./rotunda.js?v=b4ae32ea61").catch(() => {});
     fetch("assets/emergence/atrium.webp", { priority: "low" }).then(response => response.blob()).catch(() => {});
   }
   let g;

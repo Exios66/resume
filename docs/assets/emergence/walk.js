@@ -312,21 +312,27 @@ void main() {
   // A crown of blossom or maple is built of blocks. Cover its faces with jittered clusters, each a tone of its
   // own and tilted its own way, which hides the blocks, until they are too far off to tell apart.
   if ((material==13 || material==30) && phase<=0. && max(side.x,max(side.y,side.z))>.995) {
-    vec2 g=p*8.5+1.1*vec2(noise(p*3.1),noise(p*3.1+9.)), cell=floor(g), wide=fwidth(p)*8.5;
-    float clear=1.-smoothstep(.3,.9,max(wide.x,wide.y)), near=9., next=9.;
-    vec2 own=vec2(0.), off=vec2(0.);
-    for (int i=-1;i<=1;i++) for (int j=-1;j<=1;j++) {
-      vec2 k=cell+vec2(i,j), q=g-k-.5-(vec2(hash(k),hash(k+5.))-.5)*.9;
-      // Five soft lobes: a blossom, or a maple leaf.
-      float d=length(q)*(1.+.16*cos(5.*atan(q.y,q.x)+6.28*hash(k+2.)));
-      if (d<near) { next=near; near=d; own=k; off=q; } else next=min(next,d);
+    vec2 wide=fwidth(p)*8.5;
+    float clear=1.-smoothstep(.3,.9,max(wide.x,wide.y));
+    if (clear>0.) {
+      // Only the four nearest cells can hold the nearest cluster: none strays more than a quarter cell.
+      vec2 g=p*8.5+1.9*vec2(noise(p*3.7),noise(p*3.7+9.)), cell=floor(g-.5), own=vec2(0.), off=vec2(0.);
+      float near=9., next=9.;
+      for (int i=0;i<4;i++) {
+        vec2 k=cell+vec2(i&1,i>>1);
+        float h=hash(k);
+        vec2 q=g-k-.5-(vec2(h,fract(h*57.31))-.5)*.5;
+        float d=dot(q,q);
+        if (d<near) { next=near; near=d; own=k; off=q; } else next=min(next,d);
+      }
+      near=sqrt(near);
+      float tone=hash(own+9.), gap=smoothstep(-.05,.35,sqrt(next)-near);
+      base*=mix(1.,(1.12-.42*near)*(.86+.14*gap)*(.80+.42*tone),clear);
+      if (material==13) base=mix(base,vec3(1.,.86,.90),clear*gap*(.6*step(.72,tone)+.35*(1.-smoothstep(.05,.3,near))));
+      vec3 tilt=vec3(fract(tone*7.13),fract(tone*31.7),fract(tone*91.3))-vec3(.5,.5,.35);
+      vec3 lean=side.z>max(side.x,side.y) ? vec3(off,0.) : side.x>side.y ? vec3(0.,off) : vec3(off.x,0.,off.y);
+      n=normalize(n+(tilt*1.5+lean*.7)*clear);
     }
-    float tone=hash(own+9.), gap=smoothstep(.0,.22,next-near);
-    base*=mix(1.,(.70+.30*gap)*(.80+.42*tone),clear);
-    if (material==13) base=mix(base,vec3(1.,.86,.90),clear*gap*(.6*step(.72,tone)+.35*(1.-smoothstep(.05,.3,near))));
-    vec3 tilt=vec3(hash(own+3.),hash(own+17.),hash(own+31.))-vec3(.5,.5,.35);
-    vec3 lean=side.z>max(side.x,side.y) ? vec3(off,0.) : side.x>side.y ? vec3(0.,off) : vec3(off.x,0.,off.y);
-    n=normalize(n+(tilt*1.5+lean*.7)*clear);
   }
 #endif
 #if hall==7 && !PLAIN
