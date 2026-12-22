@@ -4523,6 +4523,9 @@ def test_museum_gives_everything_back(site):
         page.mouse.move(400, 300)
         dialog.locator(".leave").click()
         expect(dialog).to_be_hidden()
+        # The browser sends the dialog's close event a moment after hiding it.
+        page.wait_for_function("(c => c.width === 1 && c.height === 1)(document.querySelector('.walk-view'))", timeout=5000)
+        page.wait_for_timeout(200)
         assert page.evaluate("(c => [c.width, c.height])(document.querySelector('.walk-view'))") == [1, 1]
         page.clock.run_for(61000)
         assert page.evaluate("[document.querySelectorAll('.walk-view').length, document.querySelectorAll('.compass').length, workers]") == [0, 0, 0]
