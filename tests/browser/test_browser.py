@@ -4595,6 +4595,37 @@ def test_the_guest_book_says_what_went_wrong_and_loses_nothing(site):
         page.close()
 
 
+@pytest.mark.parametrize("panel", ["guest book", "case study"])
+def test_a_room_on_its_way_waits_for_what_is_being_read(site, panel):
+    """A panel opened while a room is still loading comes first: nothing walks behind it, and the room opens when
+    the panel closes. The seeded chaos run found the room opening behind the guest book."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
+    page.add_init_script(_BRISK + _UNDRAWN)
+    held = []
+    try:
+        dialog, book, _ = _guest_book(page, base, _visitors(2))
+        dialog.locator(".gallery-nav > button").last.click()
+        expect(dialog.locator("strong")).to_have_text("AeroGlobe")
+        page.route("**/rotunda.bin*", lambda route: held.append(route))
+        with page.expect_request("**/rotunda.bin*"):
+            dialog.locator(".enter-room").click()
+        dialog.locator(".guest-book" if panel == "guest book" else ".gallery-nav a").click()
+        reading = book if panel == "guest book" else page.locator(".reader")
+        expect(reading).to_be_visible()
+        for route in held:
+            route.continue_()
+        page.wait_for_timeout(2500)
+        expect(reading).to_be_visible()
+        assert page.evaluate("[document.querySelector('.rotunda').matches('.walking'), window.frames3d || 0]") == [False, 0]
+        page.keyboard.press("Escape")
+        expect(reading).to_be_hidden()
+        expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=15000)
+        assert dialog.get_attribute("data-space") == "1"
+    finally:
+        page.close()
+
+
 def test_the_guest_book_lies_open_on_its_lectern(site):
     """A tap on the lectern opens the book, from the guided hall and on foot, where it is walked up to first. The room
     waits meanwhile. With nowhere to keep signatures the lectern is only furniture."""

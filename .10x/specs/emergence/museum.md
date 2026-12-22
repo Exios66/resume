@@ -327,4 +327,9 @@ Median milliseconds to finish one frame at 640×400 in headless Chromium on Swif
 
 The study rooms pay for their landmarks and for stone, brass and wood that catch the light; grain finer than a pixel is skipped. The garden pays for its new planting. The hall's painted ceiling has a program of its own: a software renderer runs both sides of every branch, so inside the hall's program it cost every pixel, 305 ms a frame.
 
+First entry to the aquarium from the guided hall, cold, median of six: 1.0 s on staging, 3.6 s now, in the same software
+renderer. Almost all of it is the renderer translating the new materials' programs before the first frame. A room's
+programs are begun together (`begin` in `render-passes.js`), which cut the time the page waits on them from 361 to
+280 ms. A real graphics card has not been measured.
+
 The number of doubtful letters in a round is chosen so that a visitor sees each path. It is not the project's rate, and the room does not state one.

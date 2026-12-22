@@ -995,6 +995,7 @@ void main() {
   color = vec4(pixelate(creature()),1.);
 }`;
 
+export const reefSources = [faunaVertex, faunaFragment];
 export function shoal(gl, scene) {
   const program = compile(gl, faunaVertex, faunaFragment), film = jellyPass(gl, scene), jellies = 14;
   gl.useProgram(program);

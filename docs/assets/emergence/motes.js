@@ -1,6 +1,6 @@
 // What drifts in the tank: specks of plankton that sink and wander, blurred when they pass close to the
 // eye, and strings of bubbles from the air stones in the reef, which wobble and swell as they rise.
-import { compile } from "./render-passes.js?v=379dc7115c";
+import { compile } from "./render-passes.js?v=6b89f87511";
 import { daylight } from "./water.js?v=04387997ae";
 import { tank, airStones } from "./aquarium.js?v=ac1468cc9a";
 
@@ -71,6 +71,7 @@ void main() {
   color=vec4(tint.rgb*(rim*.85+top*1.1+under)*min(1.,tint.a*1.6),(.10+.25*rim)*min(1.,tint.a));
 }`;
 
+export const motesSources = [vertex, fragment];
 export function motesPass(gl, scene) {
   const program = compile(gl,vertex,fragment), vao = gl.createVertexArray();
   const [eye,scale,lift,clock,tall] = ["eye","scale","lift","clockTime","tall"].map(name => gl.getUniformLocation(program,name));

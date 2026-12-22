@@ -71,6 +71,7 @@ void main() {
   color=vec4(tint.rgb*(rim*.85+top*1.1+under)*min(1.,tint.a*1.6),(.10+.25*rim)*min(1.,tint.a));
 }`;
 
+export const motesSources = [vertex, fragment];
 export function motesPass(gl, scene) {
   const program = compile(gl,vertex,fragment), vao = gl.createVertexArray();
   const [eye,scale,lift,clock,tall] = ["eye","scale","lift","clockTime","tall"].map(name => gl.getUniformLocation(program,name));

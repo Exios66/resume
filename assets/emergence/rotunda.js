@@ -462,6 +462,12 @@ export function createGallery(dialog, models, portrait, observe) {
     walkButton.textContent = "Walk offline";
     find(".caption").textContent = "3D unavailable. Explore with the map or arrows.";
   }
+  // What a visitor opens to read while a room is on its way comes first. The room waits until it is put away.
+  async function read() {
+    for (let panel; (panel = document.querySelector("dialog.reader[open], dialog.book[open]"));) {
+      await new Promise(resolve => panel.addEventListener("close",resolve,{ once:true }));
+    }
+  }
   async function visit(destination) {
     if (loading || walkButton.disabled) return;
     const request = new AbortController();
@@ -473,6 +479,7 @@ export function createGallery(dialog, models, portrait, observe) {
       const { createWalk } = await import("./walk.js");
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
+      await read();
       if (request.signal.aborted || !dialog.open) return;
       walk = ready;
       const choose = () => {
@@ -489,6 +496,7 @@ export function createGallery(dialog, models, portrait, observe) {
         const door = dial && { ...closeUp(), radius:closeUp().radius*1.7, y:canvas.height*.46 };
         await glide(canvas,[{ opacity:1, transform:"none" },{ opacity:0, transform:door ? onto(dial,door) : "translate(-6%,-6%) scale(1.12)" }],380,
           { fill:"forwards", easing:"cubic-bezier(.5,0,.9,.6)" }).finished.catch(() => {});
+        await read();
         if (request.signal.aborted || !dialog.open || walk !== ready) return drop();
         choose();
       }

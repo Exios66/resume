@@ -514,6 +514,7 @@ void main() {
   color=vec4(rgb,0.);
 }`;
 
+export const gardenSources = [vertex, fragment];
 export function gardenLife(gl, scene) {
   const program = compile(gl,vertex,fragment);
   const [eye,scale,clock,sun,chosen,fed,lift,clear] = ["eye","scale","clockTime","sunFrame","chosen","fed","lift","film"].map(name => gl.getUniformLocation(program,name));

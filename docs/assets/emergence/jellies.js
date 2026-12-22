@@ -1,7 +1,7 @@
 // Jellies are mostly water, so they are drawn after everything solid, with blending on: what shows is
 // their edges, their stomachs and the light that runs through them. Space here is upright, bell on top,
 // with the rim of the bell at z = 0 and its radius at half a unit.
-import { compile, waterLight } from "./render-passes.js?v=379dc7115c";
+import { compile, waterLight } from "./render-passes.js?v=6b89f87511";
 import { tankShape } from "./aquarium.js?v=ac1468cc9a";
 import { builder } from "./mesh.js?v=e566d5f341";
 const { sin, cos, PI, sqrt } = Math;
@@ -147,6 +147,7 @@ void main() {
   color=vec4(rgb*clear,cover*clear);
 }`;
 
+export const jellySources = [vertex, fragment];
 // Draws the clear animals. Blending and depth writes are the caller's, as for the glass.
 export function jellyPass(gl, scene) {
   const program = compile(gl,vertex,fragment);

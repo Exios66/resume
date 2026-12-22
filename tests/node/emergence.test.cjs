@@ -899,3 +899,24 @@ test("the exhibits perform real runs, and the ant's highway climbs clear of the 
   assert.ok(low > 0, `the lowest tile is ${low} m above the floor`);
   assert.ok(Math.min(...late) > 5, `the highway starts at ${Math.min(...late)} m`);
 });
+
+test('programs needed together are begun without waiting for one another, and a broken one says why', async () => {
+  const { begin, compile } = await import('../../assets/emergence/render-passes.js');
+  const asked = [], made = [];
+  const gl = {
+    VERTEX_SHADER: 1, FRAGMENT_SHADER: 2, LINK_STATUS: 3,
+    createProgram: () => { made.push({}); return made.at(-1); },
+    createShader: type => ({ type }), shaderSource: (shader, source) => { shader.source = source; },
+    compileShader() {}, attachShader: (program, shader) => { program.broken ||= /broken/.test(shader.source); }, deleteShader() {}, linkProgram() {},
+    getProgramParameter: program => { asked.push(program); return !program.broken; },
+    getShaderInfoLog: shader => /broken/.test(shader.source) ? 'line 3 is wrong' : '', getProgramInfoLog: () => 'did not link',
+    getUniformLocation: () => null
+  };
+  for (const name of ['one', 'two', 'two', 'broken']) begin(gl, 'vertex', name);
+  assert.equal(made.length, 3, 'the same program is begun once');
+  assert.equal(asked.length, 0, 'beginning asks nothing of the driver');
+  assert.equal(compile(gl, 'vertex', 'two'), made[1]);
+  assert.equal(made.length, 3, 'a begun program is taken up, not made again');
+  assert.throws(() => compile(gl, 'vertex', 'broken'), /line 3 is wrong/);
+  assert.notEqual(compile(gl, 'vertex', 'two'), made[1], 'a program belongs to whoever took it');
+});

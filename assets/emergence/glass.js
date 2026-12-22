@@ -63,6 +63,7 @@ void main() {
   color=vec4(rgb*clear,min(1.,cover)*clear);
 }`;
 
+export const glassSources = [vertex, fragment];
 export function glassPass(gl, scene) {
   const program = compile(gl,vertex,fragment);
   const [eye,scale,lift,clock] = ["eye","scale","lift","clockTime"].map(name => gl.getUniformLocation(program,name));

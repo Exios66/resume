@@ -1,14 +1,15 @@
 import { portraitCard } from "./field-guide.js";
-import { compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js";
+import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js";
 import { interior, hallAdditions, gardenPath, gardenChart, spaces } from "./rooms.js";
-import { shoal, species, counts, reach, casters, firsts, swimmers } from "./reef.js";
+import { shoal, reefSources, species, counts, reach, casters, firsts, swimmers } from "./reef.js";
 import { pond, pondField, overWater, residents } from "./garden.js";
 import { tank, tunnel, dome, decks, alcoves, columns, columnRadius, bathysphere, lamps, aquariumPath, clearSight } from "./aquarium.js";
+import { jellySources } from "./jellies.js";
 import { skins, skinSize } from "./skins.js";
-import { glassPass } from "./glass.js";
+import { glassPass, glassSources } from "./glass.js";
 import { creased, surfaces } from "./surfaces.js";
 import { sea, caustics, net } from "./water.js";
-import { motesPass } from "./motes.js";
+import { motesPass, motesSources } from "./motes.js";
 import { paving, spoutBeat } from "./places.js";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js";
 import { crowns } from "./flora.js";
@@ -18,7 +19,7 @@ import { lectern, lecternLamp } from "./lectern.js";
 import { vault } from "./ceiling.js";
 import { door, pivots, throughDoor } from "./landmarks.js";
 import { croaks, caller } from "./fauna.js";
-import { gardenLife, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js";
+import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js";
 
 const vertex = `#version 300 es
 layout(location=0) in vec4 point;
@@ -915,18 +916,21 @@ export async function renderer(canvas, tiles, portrait, signal) {
   }
 }
 async function build(gl, canvas, tiles, portrait, signal) {
+  // Programs are compiled at a room's door with its number and part as constants, so a room never
+  // carries the skies, water and materials of the other eight.
+  const written = (room, part) => [vertex,fragment].map(source => source.replace("\n","\n#define hall ("+room+")\n#define part ("+part+")\n"));
+  // The hall's and the animals' are begun here, so the driver has the downloads' time to work on them.
+  for (const pair of [written(-1,-1),written(-1,3),reefSources,jellySources,gardenSources,glassSources,motesSources]) begin(gl,...pair);
   const response = await fetch(new URL("rotunda.bin", import.meta.url), { signal });
   if (!response.ok) throw Error("Missing room geometry");
   const bytes = await response.arrayBuffer();
   const offset = 4 + 8*new DataView(bytes).getUint32(0,true);
   if (offset >= bytes.byteLength || (bytes.byteLength-offset)%6) throw Error("Invalid mesh");
-  // Programs are compiled at a room's door with its number and part as constants, so a room never
-  // carries the skies, water and materials of the other eight.
   const programs = new Map(), scene = { program: null };
   function stage(room, part, frame) {
     let set = programs.get(room+"/"+part);
     if (!set) {
-      const [vert,frag] = [vertex,fragment].map(source => source.replace("\n","\n#define hall ("+room+")\n#define part ("+part+")\n"));
+      const [vert,frag] = written(room,part);
       const program = compile(gl,vert,frag);
       set = { program };
       for (const name of ["eye","scale","dial","clockTime","lift","koi","fed","since","heads","mail","posted"]) set[name] = gl.getUniformLocation(program,name);
@@ -1131,6 +1135,11 @@ async function build(gl, canvas, tiles, portrait, signal) {
           const start=k ? sorted.ends[k-1] : 0;
           return { start, count:end-start, chunks:isGallery(room) ? roomChunks(sorted.mesh.subarray(4*start,4*end)) : null };
         });
+        if (!programs.has(room+"/0")) {
+          begin(gl,written(room,0)[0],outlined);
+          if (room===0 || room===4) begin(gl,written(room,0)[0],drawingOut(room));
+          parts.forEach((part,k) => { if (part.count || !k) begin(gl,...written(room,k)); });
+        }
         loaded=room;
       }
       gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);

@@ -147,6 +147,7 @@ void main() {
   color=vec4(rgb*clear,cover*clear);
 }`;
 
+export const jellySources = [vertex, fragment];
 // Draws the clear animals. Blending and depth writes are the caller's, as for the glass.
 export function jellyPass(gl, scene) {
   const program = compile(gl,vertex,fragment);

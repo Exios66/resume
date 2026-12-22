@@ -6,18 +6,33 @@ import { sea } from "./water.js";
 import { spout, spoutBeat } from "./places.js";
 import { pivots } from "./landmarks.js";
 export const netUnit = 13;
-export function compile(gl, vertex, fragment) {
-  const program = gl.createProgram();
-  for (const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader,source);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
-    gl.attachShader(program,shader);
-    gl.deleteShader(shader);
+// Starts a program without waiting for it. Asking how a shader fared makes the page wait for that shader, so
+// programs that are needed together are begun together and the graphics driver can work on them side by side.
+const underway = new WeakMap();
+export function begin(gl, vertex, fragment) {
+  if (!underway.has(gl)) underway.set(gl,new Map());
+  const waiting = underway.get(gl), key = vertex+fragment;
+  if (!waiting.has(key)) {
+    const program = gl.createProgram();
+    const shaders = [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]].map(([type,source]) => {
+      const shader = gl.createShader(type);
+      gl.shaderSource(shader,source);
+      gl.compileShader(shader);
+      gl.attachShader(program,shader);
+      return shader;
+    });
+    gl.linkProgram(program);
+    waiting.set(key,{ program, shaders });
   }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
+  return key;
+}
+export function compile(gl, vertex, fragment) {
+  const key = begin(gl,vertex,fragment), { program, shaders } = underway.get(gl).get(key);
+  underway.get(gl).delete(key);
+  if (!gl.getProgramParameter(program,gl.LINK_STATUS)) {
+    throw Error(shaders.map(shader => gl.getShaderInfoLog(shader)).find(Boolean) || gl.getProgramInfoLog(program));
+  }
+  for (const shader of shaders) gl.deleteShader(shader);
   // The net of light is one texture for every program that draws water, always in the same unit.
   const net = gl.getUniformLocation(program,"net");
   if (net) {
@@ -401,9 +416,9 @@ export function finishPass(gl,scene) {
     }
     return abs(height-top)<.012+.0012*z ? 1. : 0.;
   }`;
-  const programs={
+  const sources={
     // Keep the emitted light, and a little of anything brighter than white marble.
-    bright:compile(gl,cover,head+`void main(){
+    bright:head+`void main(){
       vec2 uv=gl_FragCoord.xy*texel*4.;
       vec3 sum=vec3(0.);
       for (int i=0;i<4;i++) {
@@ -412,24 +427,24 @@ export function finishPass(gl,scene) {
         sum+=c.rgb*max(c.a,.55*smoothstep(.86,1.,light));
       }
       color=vec4(sum*.25,1.);
-    }`),
-    shrink:compile(gl,cover,head+`void main(){
+    }`,
+    shrink:head+`void main(){
       vec2 uv=gl_FragCoord.xy*texel*4.;
       vec3 sum=vec3(0.);
       for (int i=0;i<4;i++) sum+=texture(image,uv+(vec2(i%2,i/2)*2.-1.)*texel).rgb;
       color=vec4(sum*.25,1.);
-    }`),
+    }`,
     // A nine-tap Gaussian in five bilinear reads along texel.
-    blur:compile(gl,cover,head+`void main(){
+    blur:head+`void main(){
       vec2 uv=gl_FragCoord.xy/vec2(textureSize(image,0));
       vec3 sum=texture(image,uv).rgb*.227;
       sum+=(texture(image,uv+texel*1.385).rgb+texture(image,uv-texel*1.385).rgb)*.3162;
       sum+=(texture(image,uv+texel*3.231).rgb+texture(image,uv-texel*3.231).rgb)*.0703;
       color=vec4(sum,1.);
-    }`),
+    }`,
     // Contact shading: how much of the half metre around a point is walled in, from depth alone.
     // Red holds the light that is left, green and blue the distance, for the pass that smooths it.
-    contact:compile(gl,cover,head+lens+`void main(){
+    contact:head+lens+`void main(){
       vec2 uv=gl_FragCoord.xy*texel;
       float z=far(uv);
       vec3 p=point(uv,z);
@@ -451,9 +466,9 @@ export function finishPass(gl,scene) {
       }
       float code=min(z,49.9)/50.;
       color=vec4(light,floor(code*255.)/255.,fract(code*255.),1.);
-    }`),
+    }`,
     // Distances stay in the 50 m units they were stored in: only their ratio to the point's own is used.
-    calm:compile(gl,cover,head+`void main(){
+    calm:head+`void main(){
       ivec2 p=ivec2(gl_FragCoord.xy), edge=textureSize(image,0)-1;
       vec3 own=texelFetch(image,p,0).rgb;
       float z=own.g+own.b/255., sum=0., all=0.;
@@ -464,16 +479,16 @@ export function finishPass(gl,scene) {
         all+=w;
       }
       color=vec4(vec3(sum/all),1.);
-    }`),
+    }`,
     // Average out the four by four pattern of steps that the reflections were searched with.
-    settle:compile(gl,cover,head+`void main(){
+    settle:head+`void main(){
       vec2 uv=gl_FragCoord.xy/vec2(textureSize(image,0));
       color=vec4(0.);
       for (int i=0;i<4;i++) color+=.25*texture(image,uv+(vec2(i%2,i/2)*2.-1.)*texel);
-    }`),
+    }`,
     // Reflections. The walk's lens never tilts, so what a level floor mirrors at any point stands in the
     // same column of the picture: walk up that column until the mirrored ray passes behind something.
-    mirror:compile(gl,cover,head+lens+`uniform float polish, clockTime;
+    mirror:head+lens+`uniform float polish, clockTime;
     void main(){
       color=vec4(0.);
       vec2 uv=gl_FragCoord.xy*texel;
@@ -515,10 +530,10 @@ export function finishPass(gl,scene) {
       float share=kind>1. ? (reach>16. ? 0. : .20+.62*graze*graze) : polish*(.30+.70*graze*graze);
       share*=1.-smoothstep(.93,1.,y);
       color=vec4(rgb*share/3.,share);
-    }`),
+    }`,
     // Sunbeams: light that waves have gathered, standing in the water. Each sight line is sampled where it
     // runs under water, so the beams stop at the glass, at the reef and at whatever swims in front.
-    beams:compile(gl,cover,head+lens+waterLight+sea+`uniform float clockTime;
+    beams:head+lens+waterLight+sea+`uniform float clockTime;
     void main(){
       vec2 uv=gl_FragCoord.xy*texel;
       vec3 viewer=vec3(eye.xy,1.8), p=point(uv,min(far(uv),40.));
@@ -544,8 +559,8 @@ export function finishPass(gl,scene) {
       }
       float toward=max(0.,dot(d,sunward));
       color=vec4(vec3(.32,.86,1.)*sum*step1*.21*(.55+1.1*toward*toward),1.);
-    }`),
-    finish:compile(gl,cover,head+lens+`uniform sampler2D close, mirrored, contacts, sunbeams;
+    }`,
+    finish:head+lens+`uniform sampler2D close, mirrored, contacts, sunbeams;
     uniform float deep, sunny;
     void main(){
       vec4 own=texelFetch(image,ivec2(gl_FragCoord.xy),0);
@@ -568,8 +583,10 @@ export function finishPass(gl,scene) {
       rgb=1.-(1.-rgb)*(1.-min(glow,vec3(1.))*.72);
       float grain=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
       color=vec4(rgb+(grain-.5)/255.,1.);
-    }`)
+    }`
   };
+  for (const fragment of Object.values(sources)) begin(gl,cover,fragment);
+  const programs=Object.fromEntries(Object.entries(sources).map(([name,fragment]) => [name,compile(gl,cover,fragment)]));
   const at={}, looks={};
   for (const [name,program] of Object.entries(programs)) {
     gl.useProgram(program);

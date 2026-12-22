@@ -1,7 +1,7 @@
 // Life in the glass garden: koi that come to be fed, butterflies, dragonflies, hummingbirds and
 // fireflies. Every position is a function of the clock, so a paused garden holds still and an
 // opened one always begins the same way; only feeding the koi adds a moment of its own.
-import { compile, sunlight, waterLight, swell } from "./render-passes.js?v=379dc7115c";
+import { compile, sunlight, waterLight, swell } from "./render-passes.js?v=6b89f87511";
 import { builder, stations, spine, weld } from "./mesh.js?v=e566d5f341";
 import { pads, pond, pondField, pondBed } from "./garden.js?v=ef462a4889";
 import { peacock, frog, moonMoth, lights, swarm, beat, puff, train, bearing, plumage } from "./fauna.js?v=004a8a9b6e";
@@ -514,6 +514,7 @@ void main() {
   color=vec4(rgb,0.);
 }`;
 
+export const gardenSources = [vertex, fragment];
 export function gardenLife(gl, scene) {
   const program = compile(gl,vertex,fragment);
   const [eye,scale,clock,sun,chosen,fed,lift,clear] = ["eye","scale","clockTime","sunFrame","chosen","fed","lift","film"].map(name => gl.getUniformLocation(program,name));
