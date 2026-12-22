@@ -1,6 +1,6 @@
 ---
 pagetitle: "AeroGlobe — Jack J. Burleson"
-description: "More than 11,000 recorded aircraft on a 3D Earth in your browser, lit by the Sun as it was at that moment. React, CesiumJS and custom WebGL over plain static files."
+description: "More than 11,000 recorded aircraft on a 3D Earth in your browser, lit by the Sun as it was then. React, CesiumJS and custom WebGL over plain static files."
 image: https://exios66.github.io/resume/assets/og/aeroglobe.png
 image-alt: "AeroGlobe project motif"
 resources:

@@ -1,7 +1,7 @@
 Captured for this site on 22 December 2026 from a local build of Exios66/aeroglobe at 5f59b65, whose app code is the same as 0423d1c, the commit deployed to
 https://exios66.github.io/aeroglobe/ that day. Chromium with SwiftShader WebGL, 1440x900 at device scale 2, high drawing quality, clock paused at the end of the recording
 (18:58 UTC, 8 November 2026) with the app's own Go to recording button. JPEG quality 80, no other changes. The -720w, -1080w and -1440w WebP files are the same captures, made with
-scripts/build/make-srcset.py.
+scripts/build/make-srcset.py (globe-traffic-720w.webp with --quality 62, to keep the page under 150 KB on a phone).
 globe-traffic.jpg <- the opening view, night theme
 flight-chase.jpg <- flight SAS927 (#flight=478f5c), Chase camera, night theme
 globe-day.jpg <- the opening view, day theme
