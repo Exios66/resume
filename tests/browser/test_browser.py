@@ -4661,9 +4661,11 @@ def test_garden_guide_names_its_life_and_feeds_the_koi(site):
         dialog.locator(".pause-reef").press("Enter")
         expect(dialog.locator(".pause-reef")).to_have_text("Play")
         expect(dialog.locator(".feed")).to_be_hidden()
-        still = dialog.locator(".walk-view").screenshot(timeout=60000)
+        # Compare the 3D view alone: the browser may smooth the toolbar's round corners differently each time.
+        bare = {"timeout": 60000, "style": ".gallery-top, .gallery-base { visibility: hidden !important; }"}
+        still = dialog.locator(".walk-view").screenshot(**bare)
         page.wait_for_timeout(400)
-        assert dialog.locator(".walk-view").screenshot(timeout=60000) == still
+        assert dialog.locator(".walk-view").screenshot(**bare) == still
         assert not errors, errors
     finally:
         page.close()
