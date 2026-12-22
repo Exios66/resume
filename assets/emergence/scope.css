@@ -524,12 +524,13 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .gallery-base { padding-inline: 10px; }
   .gallery-nav { gap: 6px; }
   .caption { font-size: 14px; text-wrap: balance; }
-  .rotunda.walking .gallery-nav { display: grid; grid-template-columns: repeat(4,52px); }
-  .rotunda.walking .gallery-nav:has(.begin:not([hidden])) { grid-template-columns: repeat(4,1fr); width: min(100%,340px); }
-  .rotunda.walking .gallery-nav button[data-walk] { width: auto; }
+  /* Ten columns: five buttons to steer by in one row, the room's own actions in halves above it. */
+  .rotunda.walking .gallery-nav { display: grid; grid-template-columns: repeat(10,1fr); width: min(100%,340px); }
+  .rotunda.walking .gallery-nav :is([data-walk],.gaze) { grid-column: span 2; width: auto; }
+  .rotunda.walking .gallery-nav .gaze { padding-inline: 2px; font-size: 13px; line-height: 1.15; }
   .rotunda.walking .gallery-nav :is(a,.observe,.enter-room,.species) { grid-column: 1 / -1; }
   .rotunda.walking .gallery-nav .species:has(~ .feed:not([hidden])), .rotunda.walking .gallery-nav .feed,
-  .rotunda.walking .gallery-nav:has(.begin:not([hidden])) :is(a,.observe,.begin) { grid-column: span 2; padding-inline: 6px; }
+  .rotunda.walking .gallery-nav:has(.begin:not([hidden])) :is(a,.observe,.begin) { grid-column: span 5; padding-inline: 6px; }
   .rotunda:not(.walking) .gallery-nav:has(a:not([hidden]),.observe:not([hidden])) {
     display: grid; grid-template-columns: 48px 1fr 1fr 48px; width: min(100%,370px);
   }

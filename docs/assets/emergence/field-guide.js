@@ -1,3 +1,85 @@
+const ink="#081528", pearl="#e1ffed", gold="#ffbd59", teal="#447c99";
+// Black skin on a dark card: light enough to keep its outline.
+const sable="#1c3f66";
+// One drawing for each of the later species, in the order of the guide (reef.js) from the hammerhead on.
+// q holds the animal's stroke, -1 to 1; line draws a row of small dots along a function of 0 to 1.
+const drawings=[
+  function hammerhead({dot,poly,line},q) {
+    line(70,t=>[12+72*t,24+3*q*Math.sin(3-3*t)*(1-t)],t=>1+8*Math.sin(Math.PI*Math.min(1,t*.62+.2))**2*(t<.9?1:.6),"#6f95a6");
+    poly("#557c90",[14,24+2*q],[4,14+3*q],[9,24+2*q],[4,34+3*q]);
+    for(const side of [-1,1]) { poly("#557c90",[56,24+4*side],[44,24+19*side],[49,24+4*side]); poly("#557c90",[34,24+3*side],[29,24+9*side],[30,24+2*side]); }
+    poly("#7fa6b5",[84,8],[89,11],[87,18],[91,24],[87,30],[89,37],[84,40],[80,30],[78,24],[80,18]);
+    dot(85,8,ink,3,2); dot(85,38,ink,3,2); poly("#416577",[52,24],[42,21],[42,27]);
+  },
+  function eagleRay({dot,poly,line},q) {
+    line(46,t=>[2+42*t,24+2*q*Math.sin(5-5*t)*(1-t)],()=>.6,"#bcd3cf");
+    for(const side of [-1,1]) {
+      poly(sable,[40,24],[46,24+(21+2*q)*side],[62,24+9*side],[74,24+4*side],[74,24]);
+      poly("#214a68",[43,24],[48,24+(18+2*q)*side],[61,24+8*side],[71,24+3*side],[71,24]);
+    }
+    poly("#2c5a78",[70,20],[84,22],[88,24],[84,26],[70,28]);
+    for(let i=0;i<46;i++) { const a=i*2.4, r=2.6*Math.sqrt(i), x=57+r*Math.cos(a)*.8, y=24+r*Math.sin(a); if(Math.abs(y-24)<17-Math.abs(x-54)*.9) dot(x,y,pearl,i%3?1:2,i%3?1:2); }
+    dot(78,20,gold,2,2); dot(78,27,gold,2,2);
+  },
+  function angelfish({dot,poly},q) {
+    poly(gold,[30,24],[17+2*q,14],[17+2*q,34]);
+    for(let x=-27;x<=27;x++) for(let y=-19;y<=19;y++) {
+      if(x*x/729+y*y/361>1) continue;
+      const band=Math.sin((y-.28*x)*1.15+.6*Math.sin(x*.2)), mask=x>12 && x<18 && y<6;
+      dot(54+x,24+y,mask?sable:x>18?(y>2?pearl:"#7fb4ff"):x>8?sable:band>.1?gold:"#2453b8");
+    }
+    dot(70,20,gold,2,2); poly("#2453b8",[56,33],[45,41+q],[52,33]);
+  },
+  function tang({dot,poly},q) {
+    poly(gold,[28,24],[14+2*q,13],[18+2*q,24],[14+2*q,35]);
+    for(let x=-26;x<=26;x++) for(let y=-15;y<=15;y++) {
+      if(x*x/676+y*y/225>1) continue;
+      const loop=y<-7+.02*x*x || y<0 && x<-6 || Math.hypot((x+2)/15,(y+1)/8)<1 && Math.hypot((x+1)/9,(y-1)/4)>1;
+      dot(54+x,24+y,loop&&x<17?"#163a86":y>9?"#5c94ff":"#2f62f2");
+    }
+    poly(gold,[62,26],[51,31+2*q],[56,24]); dot(73,20,pearl,3,3); dot(74,21,ink);
+  },
+  function goldie({dot,poly},q) {
+    poly("#ff8a3c",[32,24],[10+2*q,9],[24,24],[10+2*q,39]);
+    poly("#ff6f45",[66,18],[60,5],[56,12],[40,10],[34,20]); poly("#ff6f45",[50,30],[40,38+q],[42,29]);
+    for(let x=30;x<84;x++) { const u=(x-30)/54,h=11*Math.pow(Math.sin(Math.PI*Math.min(1,.10+u*.9)),.7); for(let y=-Math.floor(h);y<=h;y++) dot(x,24+y,y>h*.45?"#ffc79a":(x+2*y)%7?"#ff8a3c":"#ffb05c"); }
+    for(let i=0;i<16;i++) dot(74-i,22+i*.5,"#b36bff",2);
+    dot(76,20,"#7fd4ff",4,4); dot(77,21,ink,2,2);
+  },
+  function cuttlefish({dot,poly,line},q) {
+    for(let x=14;x<64;x++) { const u=(x-14)/50,h=11*Math.pow(Math.sin(Math.PI*Math.min(1,.08+.8*u)),.6), w=1.6*Math.sin(x*.55+q*3); dot(x,24-h-2+w,"#bfe8e2",1,3); dot(x,24+h+w,"#bfe8e2",1,3);
+      for(let y=-Math.floor(h);y<=h;y++) dot(x,24+y,Math.sin(x*.42+Math.sin(y*.6)*1.6+q)>.45?"#5d3626":(x*7+y*13)%11?"#c08a5c":pearl); }
+    for(let i=-3;i<=3;i++) line(18,t=>[70+18*t,24+i*(1.6-.9*t)+2*q*t*t*(i%2?1:-1)],()=>.8,i%2?"#a87650":"#c99a6e");
+    poly("#b17f56",[60,15],[72,18],[72,30],[60,33]); dot(66,18,gold,4,4); dot(66,20,ink,4,1);
+  },
+  function seaDragon({dot,poly,line},q) {
+    const body=t=>[14+58*t+4*Math.sin(t*3),33-15*t+8*Math.sin(t*5.6)];
+    for(const [t,side] of [[.08,1],[.24,-1],[.4,1],[.52,-1],[.66,1],[.78,-1]]) { const [x,y]=body(t); line(8,k=>[x-2*k+q*k,y+side*9*k],()=>.6,"#8a7a2c"); for(const k of [-4,0,4]) poly(k?"#6fa04a":"#a3bf52",[x-2+q,y+side*7],[x-5+k+q*2,y+side*14],[x+1+k+q,y+side*13]); }
+    line(80,body,t=>.8+2.6*Math.sin(Math.PI*Math.min(1,t*.9+.05))**2,"#d9a441"); for(let i=1;i<14;i++) { const [x,y]=body(.2+i*.045); dot(x,y-2,"#f3e3a0",1,4); }
+    line(22,t=>[72+18*t,17-2*t],t=>t>.9?1.5:.8,"#d9a441"); poly("#d9a441",[68,14],[76,14],[77,20],[69,22]); dot(73,16,ink,2,2);
+  },
+  function nautilus({dot,line},q) {
+    for(let i=0;i<9;i++) line(14,t=>[66+15*t,28+i*1.6-6+2*q*t*Math.sin(i*2)+t*(i-4)],()=>.6,i%2?"#ffd9a8":"#e59b62");
+    for(let x=-22;x<=22;x++) for(let y=-20;y<=20;y++) {
+      const r=Math.hypot(x,y), a=Math.atan2(y,x); if(r>16+3.6*Math.cos(a-.5)) continue;
+      const turn=Math.sin(a*7+r*.32); dot(50+x,24+y,r<3?ink:Math.abs((Math.log(r)/.42-a/6.283*2+20)%2-1)<.10?"#8a4a34":turn>.25&&x<8&&r>6?"#b5482c":pearl);
+    }
+    dot(65,24,"#e59b62",5,8); dot(66,26,pearl,3,3); dot(67,27,ink);
+  },
+  function moonJelly({dot,line},q) {
+    const w=25-2.5*q, h=15+2*q;
+    for(let i=0;i<22;i++) line(9,t=>[50-w+2+i*(2*w-4)/21+1.4*Math.sin(t*4+i),22+t*(9+i%3)],()=>.5,"#6fa9d8");
+    for(let i=0;i<4;i++) line(22,t=>[43+i*4.6+2*Math.sin(t*6+i*2+q),20+21*t],t=>1.3-t*.7,"#bfd2ff");
+    for(let x=-w;x<=w;x++) for(let y=-h;y<=2;y++) { const e=x*x/(w*w)+y*y/(h*h); if(e<=1 && (e>.80 || (x+2*y+64)%3===0)) dot(50+x,23+y,e>.80?"#b9ecff":"#3f7fb8"); }
+    for(const u of [-12,-4,4,12]) for(let a=.4;a<5.9;a+=.5) dot(50+u+3*Math.cos(a+1.6),15+2.6*Math.sin(a+1.6),"#ff8bdc");
+  },
+  function seaNettle({dot,line},q) {
+    const w=17-1.6*q, h=12+1.4*q;
+    for(let i=0;i<10;i++) line(30,t=>[50-w+1+i*(2*w-2)/9+3.4*Math.sin(t*5+i*1.3)*t,15+31*t],()=>.5,"#c4452c");
+    for(let i=0;i<3;i++) line(34,t=>[45+i*5+2.6*Math.sin(t*8+i*2+q),14+(26-3*i)*t],t=>2.1-1.5*t+.6*Math.sin(t*40),"#ffd7b8");
+    for(let x=-w;x<=w;x++) for(let y=-h;y<=2;y++) { const e=x*x/(w*w)+y*y/(h*h); if(e<=1) dot(50+x,16+y,e>.8?"#ffd27a":Math.abs(Math.sin(x*3.6/(.35+(y+h)/h)))>.86?"#a8431a":"#f09331"); }
+  }
+];
 // Low-resolution field drawings use the selected animal's actual stroke phase.
 export function portraitCard(dialog) {
   const canvas=document.createElement("canvas");
@@ -17,7 +99,6 @@ export function portraitCard(dialog) {
     previous=key;
     const stroke=Math.sin(frame/4);
     ctx.clearRect(0,0,100,48);
-    const ink="#081528", pearl="#e1ffed", gold="#ffbd59", teal="#447c99";
     const dot=(x,y,color,w=1,h=1)=>{
       ctx.fillStyle=color;
       ctx.fillRect(Math.round(x),Math.round(y),w,h);
@@ -30,12 +111,15 @@ export function portraitCard(dialog) {
       ctx.fillStyle=color;
       ctx.fill();
     };
-    if(kind===2 || kind===3) {
+    // A soft line: at gives its points, wide its half-width there.
+    const line=(n,at,wide,color)=>{ for(let i=0;i<=n;i++) { const [x,y]=at(i/n), r=wide(i/n); dot(x-r+.5,y-r+.5,color,Math.max(1,Math.round(2*r)),Math.max(1,Math.round(2*r))); } };
+    if(kind>5) drawings[kind-6]({dot,poly,line},stroke);
+    else if(kind===2 || kind===3) {
       const ray=kind===2;
       for(const side of [-1,1]) {
         const y=d=>24+side*d;
         if(ray) {
-          poly(ink,[8,24],[37,y(2)],[35,y(5)],[43+stroke*6,y(23)],[71,y(6)],[81,y(5)],[73,24]);
+          poly(sable,[8,24],[37,y(2)],[35,y(5)],[43+stroke*6,y(23)],[71,y(6)],[81,y(5)],[73,24]);
           poly(teal,[39,y(4)],[43+stroke*6,y(21)],[69,y(5)],[55,y(9)]);
           poly(pearl,[66,y(4)],[52,y(13)],[56,y(6)],[62,y(4)]);
           dot(69,y(5),gold,2,2);

@@ -1,6 +1,7 @@
 // Procedural gallery interiors. Z is up, with one unit per metre.
 // Each surface is a non-indexed triangle list in the Blender mesh's input format.
 import { garden, pondSurface } from "./garden.js?v=4496f24f6f";
+import { aquarium } from "./aquarium.js?v=0cf13daaee";
 import { parting, runsOf, tracePoint } from "./exhibits.js?v=1087187b2d";
 const { cos, sin, PI } = Math;
 const tau = PI*2;
@@ -368,55 +369,14 @@ export function interior(id, portrait, kelp = []) {
     for(let i=-6;i<=6;i++) for(let j=-15;j<15;j++)
       box(i*.38,j*.38,.01,.364,.364,.02,(i+j)%2?2:1);
   } else if (id===6) {
-    // One broad acrylic viewing wall with a low sill, a reef shelf and open water.
-    box(0,15,3,34,.1,18,9);
-    box(0,7,-1.28,34,16,.12,9);
-    box(0,7,7.2,34,16,.1,9);
-    for (const s of sides) box(s*14,7,3,.1,16,18,9);
-    for (const s of sides) {
-      box(s*7,0,2,.73,.65,10,2);
-      for(let j=0;j<4;j++) box(s*(6.52+j*.11),0,2,.04,.7,9,0);
-    }
-    box(0,0,.13,15,.65,.26,2);
-    box(0,-.28,.29,14,.08,.044,4);
-    box(0,0,6.75,15,.9,.82,2);
-    // Dark observation lobby behind the viewing rail.
-    box(0,-6.45,3,14,.3,7,2);
-    for(let j=-10;j<=10;j++) box(j*.62,-6.19,2.9,.04,.12,6,j%4===0?4:3);
-    for(const s of sides) {
-      box(s*6.54,-3,3,.3,6,7,2);
-      for(let j=1;j<6;j++) box(s*6.35,-j,2.8,.13,.06,5.6,3);
-    }
-    function coral(x,y,z,h,a,level,m) {
-      const p=[x+h*sin(a),y+random()*.12,z+h*cos(a)];
-      rod([x,y,z],p,.012*level,m);
-      if(level>1) for(const sign of sides)
-        coral(...p,h*(.57+.24*random()),a+sign*(.2+random()*.52),level-1,m);
-      else bead(...p,.026,5);
-    }
-    for(let i=0;i<60;i++) {
-      const x=random()*21-10.5,y=1.25+random()*6;
-      const h=.24+random()*.27;
-      coral(x,y,-.54+Math.abs(x)*.09,h,0,4,[13,8,0,14][i%4]);
-      if (Math.abs(x)>3) for(let k=0;k<4;k++) {
-        const ox=x+random()*.35, ht=.8+random()*2.25;
-        kelp.push([ox,y,ht,k]);
-      }
-    }
-    for(let i=0;i<105;i++) {
-      const x=random()*27-13.5, y=2+random()*11;
-      const z=-1.33+Math.abs(x)*.115+random()*.56;
-      rock(x,y,z,.35+random(),.65,.4+random()*.55,i%3?3:2);
-      for(let j=0;j<4;j++) {
-        rod([x,y,z],[x+random()-.5,y,z+random()*1.2],.042,[13,14,8,0][i%4]);
-      }
-    }
+    aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random },kelp);
   } else {
     garden({ box, rod, limb, curve, quad, tri, bud, bead, rock, canopy, random });
   }
-  // The sky encloses everything a visitor can see; the garden is longer than the other wings.
+  // The sky encloses everything a visitor can see; the garden is longer than the other wings, and the
+  // aquarium's halls have walls and ceilings of their own.
   if (id===7) box(0,9,8,58,58,44,6);
-  else box(0,0,4,38,38,24,6);
+  else if (id!==6) box(0,0,4,38,38,24,6);
   const mesh = new Float32Array(id===7 ? data.concat(pondSurface()) : data);
   // The last triangles are the pond's surface, drawn after the koi below it (walk.js).
   mesh.solid = data.length/4;

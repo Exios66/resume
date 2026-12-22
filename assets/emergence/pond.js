@@ -2,7 +2,7 @@
 // fireflies. Every position is a function of the clock, so a paused garden holds still and an
 // opened one always begins the same way; only feeding the koi adds a moment of its own.
 import { compile, sunlight, waterLight, swell } from "./render-passes.js";
-import { builder, stations, spine, weld } from "./reef.js";
+import { builder, stations, spine, weld } from "./mesh.js";
 import { pads, pond, pondField, pondBed } from "./garden.js";
 const { sin, cos, PI, atan2, hypot, min, max, abs, floor, sqrt } = Math;
 const tau = PI*2;

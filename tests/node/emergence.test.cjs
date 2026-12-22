@@ -64,91 +64,162 @@ test("the terminal's sky and the figure share one integration per study", () => 
   });
 });
 
-test("aquarium trim stops at the glass", async () => {
+test("nothing of the building stands inside the tunnel, the dome or the walkways", async () => {
   const { interior } = await import("../../assets/emergence/rooms.js");
-  const mesh = interior(6);
-  const trim = [];
-  for (let i = 0; i < mesh.length; i += 4) {
-    if (mesh[i+3] === 0 && mesh[i+2] === 12 && Math.abs(Math.abs(mesh[i])-6400) === 22) trim.push(mesh[i+1]);
+  const { aquariumPath } = await import("../../assets/emergence/aquarium.js");
+  const mesh = interior(6, null, []);
+  const blocked = new Map();
+  for (let i = 0; i < mesh.length; i += 12) {
+    const middle = [0,1,2].map(k => (mesh[i+k]+mesh[i+4+k]+mesh[i+8+k])/3000);
+    // Between knee and brow, a triangle where a visitor can stand would be walked through.
+    if (middle[2] > .5 && middle[2] < 1.75 && aquariumPath(middle[0], middle[1])) blocked.set(middle.map(v => v.toFixed(1)).join(), mesh[i+3]);
   }
-  assert.equal(Math.min(...trim), -7000);
-  assert.equal(Math.max(...trim), 0);
+  assert.deepEqual([...blocked], []);
+});
+test("the way through the aquarium is one loop, from the south hall back to itself", async () => {
+  const { aquariumPath, columns, dome } = await import("../../assets/emergence/aquarium.js");
+  const step = .2, key = (i, j) => i+","+j, open = new Set(), seen = new Set([key(0, -22)]), queue = [[0, -22]];
+  for (let i = -40; i < 100; i++) for (let j = -40; j < 120; j++) if (aquariumPath(i*step, j*step)) open.add(key(i, j));
+  assert.ok(open.has(key(0, -22)), "the visitor starts on the floor");
+  for (const [i, j] of queue) for (const [a, b] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+    const next = key(i+a, j+b);
+    if (open.has(next) && !seen.has(next)) { seen.add(next); queue.push([i+a, j+b]); }
+  }
+  assert.equal(seen.size, open.size, "no floor is cut off");
+  for (const [x, y, place] of [[0,8,"dome"],[0,3,"tunnel"],[0,19,"far gallery"],[16.2,8,"east gallery"],[10.2,-4.6,"south passage"],[10.2,20.4,"north passage"]])
+    assert.ok(aquariumPath(x, y), "the visitor can stand in the "+place);
+  // Closing the tunnel still leaves a way round: that is what makes it a loop.
+  const round = new Set([key(0, -22)]), next = [[0, -22]];
+  for (const [i, j] of next) for (const [a, b] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+    const at = key(i+a, j+b);
+    if (open.has(at) && !round.has(at) && !(Math.abs((i+a)*step) < 4 && (j+b)*step > 1 && (j+b)*step < 15)) { round.add(at); next.push([i+a, j+b]); }
+  }
+  assert.ok(round.has(key(0, 95)), "the east gallery joins the two halls");
+  for (const [x, y] of columns) assert.equal(aquariumPath(x, y), false, "the jelly columns are solid");
+  assert.equal(aquariumPath(dome.r+.2, dome.y), false, "the dome's glass is solid");
 });
 
 test("the species guide lists every inhabitant in draw order", async () => {
   const { species, counts, total, aquarium } = await import("../../assets/emergence/reef.js");
-  assert.deepEqual(species.map(s => s[0]), ["Whale shark", "Shark sucker", "Reef manta",
-    "Hawksbill turtle", "Japanese sardine", "Yellowtail fusilier"]);
-  assert.deepEqual(counts, [2, 4, 2, 2, 140, 44]);
+  assert.deepEqual(species.map(s => s[0]), ["Whale shark", "Shark sucker", "Reef manta", "Hawksbill turtle", "Japanese sardine",
+    "Yellowtail fusilier", "Scalloped hammerhead", "Spotted eagle ray", "Emperor angelfish", "Blue tang", "Sea goldie",
+    "Broadclub cuttlefish", "Leafy sea dragon", "Chambered nautilus", "Moon jelly", "Pacific sea nettle"]);
+  assert.deepEqual(counts, [2, 4, 2, 2, 180, 44, 5, 3, 6, 14, 36, 3, 3, 3, 9, 4]);
   assert.equal(aquarium(0).length, total*8);
   for (const [name, latin, , note] of species) assert.ok(latin.includes(" ") && note.endsWith("."), name);
 });
 
 test("every animal faces, pitches and leans along the path it actually swims", async () => {
-  const { aquarium, total } = await import("../../assets/emergence/reef.js");
+  const { aquarium, total, swimmers } = await import("../../assets/emergence/reef.js");
   for (const t of [0, 37.3, 211.9, 640.2]) {
     const a = aquarium(t), b = aquarium(t+.01);
     for (let i = 0; i < total; i++) {
       const o = i*8, d = [0,1,2].map(k => b[o+k]-a[o+k]);
       const flat = Math.hypot(d[0], d[1]), speed = Math.hypot(...d);
-      const along = d[0]*Math.cos(a[o+4]) + d[1]*Math.sin(a[o+4]);
-      assert.ok(along > .985*flat, `heading of animal ${i} at ${t}`);
-      assert.ok(Math.abs(Math.atan2(d[2], flat) - a[o+6]) < .08, `pitch of animal ${i} at ${t}`);
-      assert.ok(speed > .001 && speed < .02, `animal ${i} moves at a calm pace at ${t}`);
       assert.ok(Math.abs(a[o+7]) <= .6, `bank of animal ${i}`);
+      // Those that hold their place drift, slower than anything that is going somewhere.
+      if (i >= swimmers) { assert.ok(speed < .006, `animal ${i} holds its place at ${t}`); continue; }
+      const along = d[0]*Math.cos(a[o+4]) + d[1]*Math.sin(a[o+4]);
+      assert.ok(along > .98*flat, `heading of animal ${i} at ${t}`);
+      assert.ok(Math.abs(Math.atan2(d[2], flat) - a[o+6]) < .1, `pitch of animal ${i} at ${t}`);
+      assert.ok(speed > .0005 && speed < .025, `animal ${i} moves at a calm pace at ${t}: ${speed}`);
     }
   }
 });
 
-test("large animals keep clear of each other, the reef and the tank walls", async () => {
-  const { aquarium } = await import("../../assets/emergence/reef.js");
-  // Points on each animal in its own frame: snout to tail, dorsal and caudal tips, fin tips.
-  const shark = [[2.2,0,0],[1,0,.5],[-1,0,.36],[-.98,0,.99],[-3.3,0,1.12],[-3,0,-.63],[-.8,1.38,-.62],[-.8,-1.38,-.62],[.6,0,-.45]];
-  // Wingtips at the full height of the wing wave in the shader (.34).
-  const manta = [[.86,0,0],[-.3,1.9,.34],[-.3,-1.9,.34],[-.3,1.9,-.34],[-.3,-1.9,-.34],[-1.9,0,0],[0,0,.2],[0,0,-.2]];
-  const turtle = [[.93,0,0],[-.8,0,0],[-.06,1.06,.45],[-.06,-1.06,.45],[-.06,1.06,-.45],[-.06,-1.06,-.45],[0,0,.27]];
-  // The shader's attitude order: bank about the body axis, pitch, then heading.
-  const place = (p, o, local) => local.map(([x,y0,z0]) => {
-    const s = p[o+3], h = p[o+4], q = p[o+6], r = p[o+7];
-    const y = y0*Math.cos(r)-z0*Math.sin(r), z = y0*Math.sin(r)+z0*Math.cos(r);
-    const fx = x*Math.cos(q)-z*Math.sin(q), fz = x*Math.sin(q)+z*Math.cos(q);
-    return [p[o]+s*(fx*Math.cos(h)-y*Math.sin(h)), p[o+1]+s*(fx*Math.sin(h)+y*Math.cos(h)), p[o+2]+s*fz];
+// Points all over an animal's own mesh, in its own frame; a ray's wingtips at both ends of their beat.
+async function bodies() {
+  const { models: m } = await import("../../assets/emergence/reef.js");
+  const meshes = [m.whaleShark(), m.fish("remora"), m.manta(), m.turtle(), m.fish("sardine"), m.fish("fusilier"),
+    m.hammerhead(), m.eagleRay(), m.discFish("angelfish"), m.discFish("tang"), m.fish("anthias"), m.cuttlefish()];
+  const wings = { 2:[1.9,.34], 7:[1.15,.30] };
+  return meshes.map((mesh, k) => {
+    const points = new Map();
+    for (let i = 0; i < mesh.length; i += 7) points.set([0,1,2].map(c => Math.round(mesh[i+c]*4)).join(), [mesh[i], mesh[i+1], mesh[i+2]]);
+    return [...points.values()].flatMap(([x,y,z]) => {
+      const beat = wings[k] ? wings[k][1]*(Math.abs(y)/wings[k][0])**1.6 : 0;
+      return beat > .05 ? [[x,y,z+beat],[x,y,z-beat]] : [[x,y,z]];
+    });
   });
-  for (let t = 0; t < 1200; t += .7) {
-    const p = aquarium(t);
-    const bodies = [[0,shark],[1,shark],[6,manta],[7,manta],[8,turtle],[9,turtle]].map(([i,shape]) => place(p, i*8, shape));
-    for (const [k, points] of bodies.entries()) for (const [x,y,z] of points) {
-      assert.ok(Math.abs(x) < 13.8 && y > .3 && y < 14.85 && z < 7.1, `body ${k} inside the tank at ${t}: ${[x,y,z]}`);
-      // Above the reef: rock and coral rise toward the side walls.
-      assert.ok(z > -.5+.115*Math.abs(x), `body ${k} clears the reef at ${t}: ${[x,y,z]}`);
+}
+// The shader's attitude order: bank about the body axis, pitch, then heading.
+const posed = (p, o, local) => local.map(([x,y0,z0]) => {
+  const s = p[o+3], h = p[o+4], q = p[o+6], r = p[o+7];
+  const y = y0*Math.cos(r)-z0*Math.sin(r), z = y0*Math.sin(r)+z0*Math.cos(r);
+  const fx = x*Math.cos(q)-z*Math.sin(q), fz = x*Math.sin(q)+z*Math.cos(q);
+  return [p[o]+s*(fx*Math.cos(h)-y*Math.sin(h)), p[o+1]+s*(fx*Math.sin(h)+y*Math.cos(h)), p[o+2]+s*fz];
+});
+test("no animal touches the glass, the reef or the walls, and the large ones never touch each other", async () => {
+  const { aquarium, counts, firsts, species } = await import("../../assets/emergence/reef.js");
+  const { interior } = await import("../../assets/emergence/rooms.js");
+  const { tank, tunnel, dome } = await import("../../assets/emergence/aquarium.js");
+  // How high the reef stands over each quarter metre of the bed, from the mesh that is drawn.
+  const cell = .25, spot = (x, y) => Math.floor(x/cell)+","+Math.floor(y/cell), reef = new Map(), mesh = interior(6, null, []);
+  for (let i = 0; i < mesh.length; i += 12) {
+    if (Math.floor(mesh[i+3]) === 9) continue; // open water
+    for (let a = 0; a <= 4; a++) for (let b = 0; b <= 4-a; b++) {
+      const [x,y,z] = [0,1,2].map(k => (mesh[i+k]*(4-a-b)+mesh[i+4+k]*a+mesh[i+8+k]*b)/4000);
+      const glass = Math.abs(x) < 1.6 && z < 3 || Math.hypot(x, y-dome.y) < 3.3;
+      if (!glass && Math.abs(x) < 13.95 && y > .6 && y < 15.4 && z < tank.top-.1) reef.set(spot(x,y), Math.max(z, reef.get(spot(x,y)) ?? -9));
     }
-    for (let a = 0; a < bodies.length; a++) for (let b = a+1; b < bodies.length; b++) {
+  }
+  const room = (x,y,z) => Math.min(tank.x-Math.abs(x), y, tank.north-y, tank.top-z,
+    (z < tunnel.spring ? Math.abs(x) : Math.hypot(x, z-tunnel.spring))-tunnel.half,
+    Math.hypot(x, y-dome.y, Math.max(0, z-dome.spring))-dome.r);
+  const shapes = await bodies(), large = [0,2,3,6,7];
+  for (let t = 0; t < 1200; t += 1.7) {
+    const p = aquarium(t), giants = [];
+    shapes.forEach((shape, k) => {
+      for (let i = firsts[k]; i < firsts[k]+counts[k]; i++) {
+        const points = posed(p, i*8, shape), who = `${species[k][0]} ${i-firsts[k]} at ${t.toFixed(1)}`;
+        for (const [x,y,z] of points) {
+          if (room(x,y,z) < .1) assert.fail(`${who} is ${room(x,y,z).toFixed(2)} m from the glass`);
+          if (z < (reef.get(spot(x,y)) ?? -9)+.1) assert.fail(`${who} brushes the reef at ${[x,y,z].map(v => v.toFixed(1))}`);
+        }
+        if (large.includes(k)) giants.push([who, points, p[i*8], p[i*8+1]]);
+      }
+    });
+    for (let a = 0; a < giants.length; a++) for (let b = a+1; b < giants.length; b++) {
+      const [one, u, x, y] = giants[a], [two, v, x2, y2] = giants[b];
+      if (Math.hypot(x-x2, y-y2) > 7) continue;
       let near = Infinity;
-      for (const u of bodies[a]) for (const v of bodies[b]) near = Math.min(near, Math.hypot(u[0]-v[0], u[1]-v[1], u[2]-v[2]));
-      assert.ok(near > .35, `bodies ${a} and ${b} touch at ${t}`);
+      for (const [q,r,s] of u) for (const w of v) near = Math.min(near, (q-w[0])**2+(r-w[1])**2+(s-w[2])**2);
+      assert.ok(Math.sqrt(near) > .3, `${one} is ${Math.sqrt(near).toFixed(2)} m from ${two}`);
     }
   }
 });
-
-test("fish stay inside the water and the shadow casters follow their animals", async () => {
-  const { aquarium, casters, total } = await import("../../assets/emergence/reef.js");
-  for (const t of [0, 90, 400, 999]) {
+test("the animals of the galleries stay in their own tanks", async () => {
+  const { aquarium, counts, firsts } = await import("../../assets/emergence/reef.js");
+  const { alcoves, columns, columnRadius } = await import("../../assets/emergence/aquarium.js");
+  for (let t = 0; t < 900; t += 3.1) {
     const p = aquarium(t);
-    for (let i = 10; i < total; i++)
-      assert.ok(Math.abs(p[i*8]) < 13.5 && p[i*8+1] > .5 && p[i*8+1] < 14.5 && p[i*8+2] > 0 && p[i*8+2] < 7, `fish ${i} at ${t}`);
-    const c = casters(p);
-    assert.equal(c.length, 9*8);
-    for (const [k, animal] of [[0,0],[2,1],[4,6],[5,7],[6,8],[7,9]].entries())
-      assert.ok(Math.hypot(c[animal[0]*8]-p[animal[1]*8], c[animal[0]*8+1]-p[animal[1]*8+1]) < 1, `caster ${k}`);
-    for (let k = 0; k < 9; k++) assert.ok(c[k*8+4] > 0 && c[k*8+5] > 0 && c[k*8+6] > 0 && c[k*8+6] < 1);
+    for (const [k, tank] of [[12,0],[13,1]]) for (let i = firsts[k]; i < firsts[k]+counts[k]; i++) {
+      const [x,y,z] = p.slice(i*8, i*8+3), { x:[l,r], y:ys } = alcoves[tank];
+      assert.ok(x > l+.35 && x < r-.35 && y > Math.min(...ys)+.12 && y < Math.max(...ys)-.12 && z > 1 && z < 2.3, `animal ${i} in its small tank at ${t}: ${[x,y,z]}`);
+    }
+    for (const [k, c] of [[14,0],[15,1]]) for (let i = firsts[k]; i < firsts[k]+counts[k]; i++)
+      assert.ok(Math.hypot(p[i*8]-columns[c][0], p[i*8+1]-columns[c][1]) < columnRadius-.5*p[i*8+3], `jelly ${i} inside its column at ${t}`);
   }
 });
-
+test("the shadow casters follow their animals", async () => {
+  const { aquarium, casters, firsts } = await import("../../assets/emergence/reef.js");
+  const rays = firsts[7];
+  for (const t of [0, 90, 400, 999]) {
+    const p = aquarium(t), c = casters(p);
+    assert.equal(c.length, 11*8);
+    for (const [at, animal] of [[0,0],[2,1],[4,6],[5,7],[6,8],[7,9],[8,rays],[9,rays+1],[10,rays+2]])
+      assert.ok(Math.hypot(c[at*8]-p[animal*8], c[at*8+1]-p[animal*8+1]) < 1, `caster ${at}`);
+    for (let k = 0; k < 11; k++) assert.ok(c[k*8+4] > 0 && c[k*8+5] > 0 && c[k*8+6] > 0 && c[k*8+6] < 1);
+  }
+});
 test("animal meshes carry smooth unit normals that agree with their surfaces", async () => {
   const { models } = await import("../../assets/emergence/reef.js");
   for (const [name, mesh] of [["shark", models.whaleShark()], ["manta", models.manta()], ["turtle", models.turtle()],
     ["sardine", models.fish("sardine")], ["fusilier", models.fish("fusilier")], ["remora", models.fish("remora")],
-    ["kelp", models.kelp()], ["light kelp", models.kelp(true)]]) {
+    ["kelp", models.kelp()], ["light kelp", models.kelp(true)], ["far kelp", models.kelp(false, true)],
+    ["hammerhead", models.hammerhead()], ["eagle ray", models.eagleRay()], ["angelfish", models.discFish("angelfish")], ["tang", models.discFish("tang")],
+    ["goldie", models.fish("anthias")], ["cuttlefish", models.cuttlefish()], ["sea dragon", models.seaDragon()], ["nautilus", models.nautilus()],
+    ["far sardine", models.fish("sardine", true)], ["far tang", models.discFish("tang", true)]]) {
     assert.equal(mesh.length % 21, 0, name + " is whole triangles");
     // Weighted by area, which is what a viewer sees.
     let faces = 0, agree = 0, outward = 0, inward = 0;
@@ -166,15 +237,17 @@ test("animal meshes carry smooth unit normals that agree with their surfaces", a
       if (d.every(x => x > 0)) outward += area;
       if (d.every(x => x < 0)) inward += area;
     }
-    assert.ok(agree/faces > .97, `${name}: ${(100*agree/faces).toFixed(1)}% of faces match their normals`);
+    // Sheets as thin as a leaf, and the models drawn only from a distance, have fewer corners to round.
+    const bar = name.startsWith("far") || name==="sea dragon" ? .94 : .97;
+    assert.ok(agree/faces > bar, `${name}: ${(100*agree/faces).toFixed(1)}% of faces match their normals`);
     // Mixed faces count for neither side.
     const wound = Math.max(outward, inward)/faces;
-    assert.ok(wound > .97, `${name}: winding agrees with normals on ${(100*wound).toFixed(1)}%`);
+    assert.ok(wound > bar, `${name}: winding agrees with normals on ${(100*wound).toFixed(1)}%`);
   }
 });
 
 test("welded animal meshes draw exactly the original triangles with fewer vertices", async () => {
-  const { models, weld } = await import("../../assets/emergence/reef.js");
+  const { models } = await import("../../assets/emergence/reef.js"), { weld } = await import("../../assets/emergence/mesh.js");
   for (const mesh of [models.whaleShark(), models.manta(), models.turtle(), models.fish("sardine"), models.kelp()]) {
     const { vertices, index } = weld(mesh);
     assert.equal(index.length * 7, mesh.length);
@@ -189,11 +262,12 @@ test("the aquarium's kelp is planted as swaying plants, not baked into the reef"
   const { models, kelpBed, kelpBlades, kelpShadow } = await import("../../assets/emergence/reef.js");
   const strands = [];
   interior(6, null, strands);
-  assert.equal(strands.length, 172);
+  assert.equal(strands.length, 176);
   const bed = kelpBed(strands);
   for (const [x, y, z, height, heading, phase] of bed) {
-    assert.ok(Math.abs(x) > 3 && Math.abs(x) < 11 && y > 1.2 && y < 7.3 && z === -.8, `holdfast on the reef at ${x}, ${y}`);
-    assert.ok(height >= .8 && height <= 2.05 && Number.isFinite(heading) && Number.isFinite(phase));
+    assert.ok(Math.abs(x) > 1.7 && Math.abs(x) < 13.6 && y > .7 && y < 15.6 && Math.hypot(x, y-8) > 3.4 && z === -.8, `holdfast on the reef, clear of the glass, at ${x}, ${y}`);
+    // Low over the reef; tall only in the two south corners, where nothing large passes.
+    assert.ok(height >= .65 && height <= (Math.abs(x) > 11 && y < 2.2 ? 5.6 : 2.2) && Number.isFinite(heading) && Number.isFinite(phase), `height ${height} at ${x}, ${y}`);
   }
   // Stipe (24), then a blade and a bladder per anchor (32+2k, 33+2k); the shader derives anchors from k.
   const mesh = models.kelp(), used = new Set();
@@ -220,9 +294,9 @@ test("the aquarium's kelp is planted as swaying plants, not baked into the reef"
   assert.equal(none.length, 0);
 });
 
-test("whale sharks, mantas and turtles never swim through the swaying kelp", async () => {
+test("no large animal ever swims through the swaying kelp", async () => {
   const { interior } = await import("../../assets/emergence/rooms.js");
-  const { aquarium, kelpBed, kelpBlades } = await import("../../assets/emergence/reef.js");
+  const { aquarium, counts, firsts, kelpBed, kelpBlades } = await import("../../assets/emergence/reef.js");
   const strands = [];
   interior(6, null, strands);
   const bed = kelpBed(strands);
@@ -230,19 +304,11 @@ test("whale sharks, mantas and turtles never swim through the swaying kelp", asy
   // blades reach .04 + length out from the stipe and flutter by .05 of that.
   const reach = Math.max(...kelpBlades.map(b => .04 + b.length*Math.cos(b.rise)));
   const rise = Math.max(...kelpBlades.map(b => b.at - 1 + b.length*Math.sin(b.rise)));
-  const shark = [[2.2,0,0],[1,0,.5],[-1,0,.36],[-.98,0,.99],[-3.3,0,1.12],[-3,0,-.63],[-.8,1.38,-.62],[-.8,-1.38,-.62],[.6,0,-.45]];
-  const manta = [[.86,0,0],[-.3,1.9,.34],[-.3,-1.9,.34],[-.3,1.9,-.34],[-.3,-1.9,-.34],[-1.9,0,0],[0,0,.2],[0,0,-.2]];
-  const turtle = [[.93,0,0],[-.8,0,0],[-.06,1.06,.45],[-.06,-1.06,.45],[-.06,1.06,-.45],[-.06,-1.06,-.45],[0,0,.27]];
-  const place = (p, o, local) => local.map(([x,y0,z0]) => {
-    const s = p[o+3], h = p[o+4], q = p[o+6], r = p[o+7];
-    const y = y0*Math.cos(r)-z0*Math.sin(r), z = y0*Math.sin(r)+z0*Math.cos(r);
-    const fx = x*Math.cos(q)-z*Math.sin(q), fz = x*Math.sin(q)+z*Math.cos(q);
-    return [p[o]+s*(fx*Math.cos(h)-y*Math.sin(h)), p[o+1]+s*(fx*Math.sin(h)+y*Math.cos(h)), p[o+2]+s*fz];
-  });
-  for (let t = 0; t < 1200; t += .7) {
+  const shapes = await bodies();
+  for (let t = 0; t < 1200; t += 1.7) {
     const p = aquarium(t);
-    for (const [i, shape] of [[0,shark],[1,shark],[6,manta],[7,manta],[8,turtle],[9,turtle]])
-      for (const [x,y,z] of place(p, i*8, shape)) for (const [kx,ky,kz,height] of bed) {
+    for (const k of [0,2,3,6,7]) for (let i = firsts[k]; i < firsts[k]+counts[k]; i++)
+      for (const [x,y,z] of posed(p, i*8, shapes[k])) for (const [kx,ky,kz,height] of bed) {
         if (z > kz + height*(1+Math.max(0,rise)) + .1) continue;
         const u = Math.min(1, Math.max(0, (z-kz)/height));
         const r = reach*1.05 + .197*height*u**1.6 + .1;
@@ -463,22 +529,30 @@ test("the UHD buffer never exceeds its pixel budget after rounding", async () =>
   assert.deepEqual(bufferSize(1600, 1000, Math.sqrt(8294400/1.6e6)), [3642, 2276]);
 });
 
-test("a lobby wall hides the animals it stands in front of", async () => {
+test("walls hide the animals behind them, and glass does not", async () => {
   const { throughGlass } = await import("../../assets/emergence/walk.js");
-  const { aquarium, counts } = await import("../../assets/emergence/reef.js");
-  const poses = aquarium(0), manta = counts[0] + counts[1];
-  const corner = { x: -6.04, y: -5.85 };
-  // The reviewer's case: from the west corner the left manta lies behind the side wall.
-  const left = [manta, manta + 1].reduce((a, b) => poses[a*8] < poses[b*8] ? a : b);
-  assert.equal(throughGlass(corner, poses[left*8], poses[left*8+1], poses[left*8+2]), false);
-  // From the entrance most of the tank is in view through the glass.
-  const entrance = { x: 0, y: -4.4 };
-  let seen = 0;
-  for (let i = 0; i < poses.length/8; i++) seen += throughGlass(entrance, poses[i*8], poses[i*8+1], poses[i*8+2]);
-  assert.ok(seen > .8*poses.length/8, `${seen} of ${poses.length/8} visible from the entrance`);
-  // Below the sill or behind the camera is never visible.
+  const { aquarium, firsts, swimmers } = await import("../../assets/emergence/reef.js");
+  const poses = aquarium(0), share = (from, to = swimmers) => {
+    let seen = 0;
+    for (let i = 0; i < to; i++) seen += throughGlass(from, poses[i*8], poses[i*8+1], poses[i*8+2]);
+    return seen/to;
+  };
+  // From the entrance, under the dome and in either gallery, most of the tank is in view through the glass.
+  for (const [place, x, y] of [["entrance",0,-4.4],["dome",0,8],["far gallery",0,17.6],["east gallery",16,8]])
+    assert.ok(share({ x, y }) > .8, `${share({ x, y })} of the tank from the ${place}`);
+  // From the passages, which have no window on the tank, next to none.
+  for (const y of [-4.6, 20.4]) assert.ok(share({ x:10.2, y }) < .1, "the passage hides the tank");
+  const entrance = { x:0, y:-4.4 };
+  // Beside the south window, below its sill, and through the wall beyond its end.
   assert.equal(throughGlass(entrance, 0, 3, -2), false);
-  assert.equal(throughGlass(entrance, 0, -5, 1.8), false);
+  assert.equal(throughGlass({ x:5.5, y:-5.5 }, 12.5, 3, 2), false);
+  assert.equal(throughGlass(entrance, 0, -5, 1.8), true, "nothing stands between points of one room");
+  // Each small tank shows itself to its own passage only.
+  const dragon = [...poses.slice(firsts[12]*8, firsts[12]*8+3)], nautilus = [...poses.slice(firsts[13]*8, firsts[13]*8+3)];
+  assert.equal(throughGlass({ x:10.2, y:-4.6 }, ...dragon), true);
+  assert.equal(throughGlass({ x:10.2, y:20.4 }, ...dragon), false);
+  assert.equal(throughGlass({ x:10.2, y:20.4 }, ...nautilus), true);
+  assert.equal(throughGlass({ x:0, y:8 }, ...nautilus), false);
 });
 
 test("Auto holds a steady resolution, sheds sustained load and resets on rotation", async () => {

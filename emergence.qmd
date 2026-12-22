@@ -107,6 +107,7 @@ css: assets/emergence/scope.css
       <button data-walk="up" aria-label="Walk forward">↑</button>
       <button data-walk="down" aria-label="Walk backward">↓</button>
       <button data-walk="right" aria-label="Turn right">↷</button>
+      <button class="gaze" hidden>Look up</button>
       <button class="approach">Step closer</button>
       <button class="enter-room">Enter room</button>
       <a hidden>Case study ↗</a>

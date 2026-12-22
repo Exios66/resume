@@ -1,7 +1,7 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces } from "./rooms.js?v=28edf608bd";
-import { floorPlan } from "./floor-plan.js?v=50fc3606fe";
+import { spaces } from "./rooms.js?v=07f9541208";
+import { floorPlan } from "./floor-plan.js?v=c1622f399a";
 const turn = Math.PI / 3;
 const radius = 5.4;
 
@@ -423,7 +423,7 @@ export function createGallery(dialog, studies, portrait, observe) {
     const selected = index;
     walkButton.textContent = "Loading…";
     try {
-      const { createWalk } = await import("./walk.js?v=e1704a685c");
+      const { createWalk } = await import("./walk.js?v=2f96f577c0");
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       if (request.signal.aborted || !dialog.open) return;
