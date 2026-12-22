@@ -310,4 +310,21 @@ Work on `claude/nice-bell-1dynua`, after the section above. The owner pointed to
 | Three go round a ring and through again | one more classification for a document below the gate |
 | One is laid on the desk under a lamp | what is still unsure goes to a person |
 
+Median milliseconds to finish one frame at 640×400 in headless Chromium on SwiftShader (4 CPUs, nine frames at each space's entrance, everything on). Read it across a row only; it is not a device measurement.
+
+| Space | Staging `e8b2d708` | Now |
+|---|---:|---:|
+| Rotunda | 165 | 164 |
+| Twin orbits | 139 | 207 |
+| Flight deck | 112 | 137 |
+| Axon grove | 170 | 206 |
+| Tide hall | 142 | 143 |
+| Spiral pavilion | 121 | 147 |
+| The lattice | 242 | 297 |
+| Grand aquarium | 564 | 512 |
+| Glass garden | 600 | 1,017 |
+| Sorting hall | none | 153 |
+
+The study rooms pay for their landmarks and for stone, brass and wood that catch the light; grain finer than a pixel is skipped. The garden pays for its new planting. The hall's painted ceiling has a program of its own: a software renderer runs both sides of every branch, so inside the hall's program it cost every pixel, 305 ms a frame.
+
 The number of doubtful letters in a round is chosen so that a visitor sees each path. It is not the project's rate, and the room does not state one.

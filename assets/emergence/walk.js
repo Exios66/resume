@@ -69,7 +69,8 @@ void main() {
   vec2 view = vec2(dot(delta,vec2(eye.w,-eye.z)), world.z-1.8);
   gl_Position = vec4(view*scale + vec2(0.,lift*z), z*1.002-.1, z);
 }`;
-// Each room is drawn in up to three parts (partOf below), and each part's program holds only its own code.
+// Each room is drawn in up to three parts (partOf below), and each part's program holds only its own code. The hall
+// is one part, and its painted ceiling another.
 const fragment = `#version 300 es
 #define PLAIN (part<=0)
 #define GROUND (part==1)
@@ -92,7 +93,7 @@ ${pondLight}
 #if hall==7 && PLAIN
 ${crowns}
 #endif
-#if hall<0
+#if part==3
 ${vault}
 #endif
 #if hall==8
@@ -391,7 +392,11 @@ void main() {
   }
 #endif
 #endif
-#if part==2
+#if part==3
+  // The hall's painted ceiling, seen through its flat lid.
+  vec4 night=nightVault(world,normalize(world-vec3(eye.xy,1.8)));
+  color=vec4(pixelate(night.rgb),night.a);
+#elif part==2
   color=vec4(0.);
 #else
   const vec3 palette[37] = vec3[37](vec3(.95,.58,.21),vec3(.88,.78,.68),
@@ -572,13 +577,6 @@ void main() {
 #endif
   vec3 light=normalize(vec3(sunFrame.xy,1.));
   vec3 view=normalize(vec3(eye.xy,1.8)-world);
-#if hall<0
-  if (world.z>8.6 && n.z<-.5) {
-    vec4 night=nightVault(world,-view);
-    color=vec4(pixelate(night.rgb),night.a);
-    return;
-  }
-#endif
 #if hall==8 && GROUND
   if (material==36) {
     // Light pours down the wall from under its cornice and fades toward the counter.
@@ -965,14 +963,24 @@ async function build(gl, canvas, tiles, portrait, signal) {
   const galleryIndex = gl.createBuffer();
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,galleryIndex);
   const hallIndex=new Uint16Array(bytes,offset), indices=new Uint16Array(hallIndex.length+extra.index.length);
+  // The ceiling's triangles go last, so a program that knows only the painted vault can draw them.
+  const lid=i => [0,1,2].every(k => hallMesh[4*hallIndex[i+k]+2]>8600) && flat(i)>.5;
+  const flat=i => {
+    const [a,b,c]=[0,1,2].map(k => [...hallMesh.subarray(4*hallIndex[i+k],4*hallIndex[i+k]+3)]), [u,v]=[b,c].map(p => p.map((q,k) => q-a[k]));
+    const face=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+    return Math.abs(face[2])/(Math.hypot(...face) || 1);
+  };
+  const [below,over]=[[],[]];
+  for (let i=0;i<hallIndex.length;i+=3) (lid(i) ? over : below).push(...hallIndex.subarray(i,i+3));
+  hallIndex.set(below); hallIndex.set(over,below.length);
   indices.set(hallIndex); indices.set(extra.index.map(i => i+hallMesh.length/4),hallIndex.length);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
   // Blender exports adjacent prisms together. Bound each run once, then
   // coalesce visible runs without rebuilding the index buffer on turns.
   const runs=[];
-  for (let start=0;start<hallIndex.length;start+=384) {
+  for (let start=0;start<below.length;start+=384) {
     let left=Infinity, right=-Infinity, near=Infinity, far=-Infinity;
-    const end=Math.min(start+384,hallIndex.length);
+    const end=Math.min(start+384,below.length);
     for (let i=start;i<end;i++) {
       const j=4*indices[i], x=vertices[j]*.001, y=vertices[j+1]*.001;
       left=Math.min(left,x); right=Math.max(right,x);
@@ -990,7 +998,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
       if (run.start>start) gl.drawElements(gl.TRIANGLES,run.start-start,gl.UNSIGNED_SHORT,2*start);
       start=run.end;
     }
-    if (start<hallIndex.length) gl.drawElements(gl.TRIANGLES,hallIndex.length-start,gl.UNSIGNED_SHORT,2*start);
+    if (start<below.length) gl.drawElements(gl.TRIANGLES,below.length-start,gl.UNSIGNED_SHORT,2*start);
     gl.disable(gl.CULL_FACE);
     gl.drawElements(gl.TRIANGLES,extra.index.length,gl.UNSIGNED_SHORT,2*hallIndex.length);
   }
@@ -1204,7 +1212,13 @@ async function build(gl, canvas, tiles, portrait, signal) {
       gl.depthMask(true);
       gl.disable(gl.BLEND);
     } else if (room>=0) visibleRoom();
-    else drawRotunda(x,y,angle,f/w,ready(-1).dial);
+    else {
+      ready(3);
+      gl.enable(gl.CULL_FACE);
+      gl.drawElements(gl.TRIANGLES,over.length,gl.UNSIGNED_SHORT,2*below.length);
+      gl.disable(gl.CULL_FACE);
+      drawRotunda(x,y,angle,f/w,ready(-1).dial);
+    }
     if (target) finish.end({scale:zoom,lift,eye:camera,time,pools:room===7,polish:polish[room+1],floor:room===5 ? .02 : 0,deep:!auto || budget.deep,sea:room===6 && (!auto || budget.deep)});
     // Every frame ends in the room's main program.
     stage(room,main,frame);

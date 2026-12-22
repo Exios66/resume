@@ -2681,12 +2681,14 @@ def test_rotunda(site, width):
         page.keyboard.press("ArrowUp")
         expect(gallery.locator(".caption")).to_contain_text("aircraft")
         assert canvas.evaluate("c => c.toDataURL()") != floor
-        for slug in ("aeroglobe", "wave-laboratory", "langtons-ant"):
+        for slug in ("aeroglobe", "wave-laboratory", "digital-mailroom"):
             expect(gallery.locator("a")).to_have_attribute("href", f"projects/{slug}.html")
-            if slug != "langtons-ant":
+            if slug != "digital-mailroom":
                 page.keyboard.press("ArrowRight")
                 expect(gallery.locator(".observe")).to_be_visible()
                 page.keyboard.press("ArrowRight")
+        page.keyboard.press("ArrowRight")
+        expect(gallery.locator("a")).to_have_attribute("href", "projects/langtons-ant.html")
         page.keyboard.press("ArrowRight")
         page.keyboard.press("ArrowDown")
         gallery.locator(".plan").click()
