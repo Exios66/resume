@@ -35,6 +35,7 @@ Add a line here when you publish a new folder.
 | `review-184` | 12-15 | #184 | review dispositions; 5 source-claim regression tests |
 | `rvl-slices-new-projects` | 12-15 | #184 | RVL slice explanations; Crypto Signal Research; Claims Desk MCP |
 | `telematics-1-1-0` | 12-22 | #227 | Telematics 1.1.0 results: four changed sections at 375 and 1280 px in both themes |
+| `telematics-1-1-0-badge` | 12-22 | #228 | Version 1.1.0 badge on the case study and both cards, 375 and 1280 px, both themes |
 | `telematics-risk-page` | 12-01 | #178 | Telematics page; 31 verify records on `a2cf2b0` |
 | `viz-sweep` | 11-29 | — | visualisation sweep and follow-up list |
 | `translation-readiness` | 11-26 | #168 | simulated translation: 0 problems in 645 views per engine |

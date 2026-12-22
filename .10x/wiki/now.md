@@ -12,9 +12,9 @@ when the state changes; move anything that shipped to one line in [History](hist
 
 ## Main
 
-`main` is `faa9635` (#223), deployed by GitHub Pages from `main:/docs` to
-https://exios66.github.io/resume/. Recent merges: #223 the Loss Ledger's
-SQL console link (insurance-sql M6a), #222 Loss Ledger M5 (SQL patterns on a synthetic
+`main` is `40e3134` (#227), deployed by GitHub Pages from `main:/docs` to
+https://exios66.github.io/resume/. Recent merges: #227 the Telematics
+Risk Model's 1.1.0 results, #223 the Loss Ledger's SQL console link (insurance-sql M6a), #222 Loss Ledger M5 (SQL patterns on a synthetic
 ledger), #221 the M3b evidence README, #220 Loss Ledger M4 pricing, #218 Loss Ledger M3b.
 
 ## Numbers on main
@@ -32,7 +32,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #227 | Telematics Risk Model: the 1.1.0 run, pinned to telematics-risk `51d81c1`; 78 number checks | in review; merge telematics-risk#11 first |
+| #228 | Telematics Risk Model: version badge to 1.1.0, links pinned to `1a2c129` on telematics-risk's main | in review; merge after release `v1.1.0` is published |
 | #225 | AI Build-out Ledger case study and layout fixes | in review |
 | #224 | Loss Ledger: Postgres run and query timings | in review |
 | #206 | Staging: Studies in Emergence on Home, with #207's Owlcot terminal gateway merged into it | targets `main`; owner inspects before production |
@@ -43,8 +43,8 @@ None of these is authorized to merge without the owner's word. Merge order and m
 
 ## Next steps
 
-- Telematics: after telematics-risk#11 merges, the owner publishes release `v1.1.0`. The gate then fails until the
-  badge on the case study, both cards and `tests/python/test_versions.py` move to 1.1.0. Move the pinned commit too.
+- Telematics: the owner publishes telematics-risk release `v1.1.0` (an agent session may not), then merges #228.
+  Between the two, `check_versions.py` fails on `main`.
 - Owner decisions: [Owner](owner.md) lists what is waiting (Clarity ID, #71 employment, cover signoff).
 - Studies in Emergence: owner reviews #206 and #207 on staging, then decides on production. See
   [Studies in Emergence](areas/emergence.md).
