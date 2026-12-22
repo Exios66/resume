@@ -134,7 +134,7 @@ Concentration: Neuroscience. **GPA: 3.93**
 **[Telematics Risk Model](https://github.com/Exios66/telematics-risk)** [Usage-based insurance pricing · GLMs & gradient boosting]{.sub}
 :::
 
-- Built a claim-frequency pricing study on 100,000 synthetic policies: telematics features and LightGBM lift held-out Gini from 0.28 to 0.74, with 60% of the gain inside a fileable Poisson GLM. Price tiers are credibility-weighted, capped, revenue-neutral and fairness-tested.
+- Built a claim-frequency pricing study on 100,000 synthetic policies: telematics features and LightGBM lift held-out Gini from 0.28 to 0.74, with 61% of the gain inside a fileable Poisson GLM. Price tiers are credibility-weighted, capped, revenue-neutral and fairness-tested.
 :::
 
 ::: {.entry}
