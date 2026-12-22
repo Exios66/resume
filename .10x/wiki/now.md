@@ -30,6 +30,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
+| (this one) | AeroGlobe after its redesign | the live demo is already the new version (gh-pages of Exios66/aeroglobe, built from `0423d1c`); the app source waits in Exios66/aeroglobe#83. Merge that first, so `main` there matches the page |
 | #206 | Owlcot terminal and Museum of Emergence | in active development (owner, 22 December): better graphics, a fuller aquarium and garden, and a Digital Mailroom room |
 | #229 | Twelve featured projects | superseded by #230; close |
 | #219 | Card claims checked against case studies | superseded by #230; close |

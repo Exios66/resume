@@ -351,7 +351,7 @@ class PortfolioRegressionTests(unittest.TestCase):
                                 self.assertIn(reference, local_ids, "SVG marker references must resolve in the diagram")
 
     def test_new_projects_are_discoverable_from_home_about_and_project_cards(self):
-        featured = {"digital-mailroom", "mailroom-ml", "neuron-atlas", "claims-desk-mcp", "loss-ledger", "telematics-risk"}
+        featured = {"digital-mailroom", "mailroom-ml", "neuron-atlas", "claims-desk-mcp", "loss-ledger", "telematics-risk", "aeroglobe"}
         # Reached from the capstone section and Research instead of a card.
         carded = set(self.STUDY_SLUGS) - {"mailroom-corpus-eda", "mailroom-reloaded", "natd"}
         for name, slugs in (("index.html", featured), ("projects/index.html", carded)):

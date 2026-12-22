@@ -528,14 +528,14 @@ contains(ai_json, '"name":"AI Build-out Ledger"')
 contains(ai_json, '"url":"https://exios66.github.io/resume/projects/ai-build-out-ledger.html"')
 print("ai build-out ledger pager and schema ok")
 
--- LLM Island is registered after Wave Laboratory.
+-- LLM Island is registered after AeroGlobe.
 quarto = { doc = { input_file = "projects/llm-island.qmd" }, project = { directory = "" } }
 local island = Pandoc({ blocks = { { t = "Div", classes = { "page" }, content = {} } },
   meta = { description = "An agent simulation" } })
 local island_page = island.blocks[2]
 local island_pager = island_page.content[#island_page.content].text
-contains(island_pager, '<a class="pager-prev" href="../projects/wave-laboratory.html" rel="prev">')
-contains(island_pager, '<a class="pager-next" href="../projects/aeroglobe.html" rel="next">')
+contains(island_pager, '<a class="pager-prev" href="../projects/aeroglobe.html" rel="prev">')
+contains(island_pager, '<a class="pager-next" href="../projects/llm-personas.html" rel="next">')
 local island_json = island.blocks[#island.blocks].text:match('<script type="application/ld%+json">(.-)</script>')
 assert(island_json, "LLM Island schema must be present")
 contains(island_json, '"@type":"CreativeWork"')

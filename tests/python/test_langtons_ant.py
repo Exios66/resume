@@ -19,7 +19,7 @@ PAGE = "projects/langtons-ant.html"
 DEMO_URL = "https://exios66.github.io/langtons-ant/"
 CODE_URL = "https://github.com/Exios66/langtons-ant"
 FIGURES = ["colony-four-way-war.jpg", "turmite-analytics.jpg"]
-MORE_WORK_CARDS = ["llm-island", "aeroglobe", "morningstar", "langtons-ant", "the-mandalay-bay"]
+MORE_WORK_CARDS = ["llm-island", "morningstar", "langtons-ant", "the-mandalay-bay"]
 
 
 class LangtonsAntTests(unittest.TestCase):

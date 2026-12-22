@@ -179,6 +179,15 @@ Set the wind and sea state, then place any of 11 hulls, from a lifeboat to an ai
 
 [Version 0.3.0]{.tag .status} [TypeScript]{.tag} [Three.js]{.tag} [Physics]{.tag} [Accessibility]{.tag}
 :::
+
+::: {.card cover="aeroglobe"}
+### [AeroGlobe](aeroglobe.qmd)
+[Flight data · interactive globe]{.kicker}
+
+What did one minute of the world's air traffic look like on 8 November 2026? AeroGlobe draws 11,483 recorded aircraft on a 3D Earth, lit by the Sun as it was then, and lets you fly behind any of them. A motion model carries them forward for up to an hour, labeled as projected. It is not a live feed. A full real day is planned but not published yet.
+
+[In active development]{.tag .status} [TypeScript]{.tag} [CesiumJS]{.tag} [WebGL]{.tag} [React]{.tag} [Data pipeline]{.tag}
+:::
 :::
 
 ## More work {.group-title}
@@ -193,15 +202,6 @@ Smaller projects, and work that has no results yet. My undergraduate [pilot stud
 A simulated island town, run by AI agents, for studying how rumors spread and who gets blamed when things go wrong. It has seven kinds of shock and ten questionnaires the agents answer. Two runs on a mock model produce byte-identical logs. No experiments with real language models are published yet.
 
 [In active development]{.tag .status} [Version 0.1.0]{.tag .status} [Python]{.tag} [Multi-agent simulation]{.tag} [Chaos testing]{.tag}
-:::
-
-::: {.card cover="aeroglobe"}
-### [AeroGlobe](aeroglobe.qmd)
-[Flight data · interactive globe]{.kicker}
-
-An early version is live: a 3D globe that replays flights recorded when the site was built, from OpenSky observations and a labeled sample day. It is not a live feed. Full-day playback of a real historical day is planned but is not on the live site yet.
-
-[In active development]{.tag .status} [TypeScript]{.tag} [CesiumJS]{.tag} [React]{.tag} [Data pipeline]{.tag}
 :::
 
 ::: {.card cover="llm-personas"}
