@@ -1,5 +1,6 @@
 // Procedural gallery interiors. Z is up, with one unit per metre.
 // Each surface is a non-indexed triangle list in the Blender mesh's input format.
+import { garden, pondSurface } from "./garden.js";
 const { cos, sin, PI } = Math;
 const tau = PI*2;
 
@@ -11,30 +12,12 @@ export const spaces = [
   ["Spiral pavilion", "Look through the rising helix at the Rössler attractor."],
   ["The lattice", "Trace the ant’s highway through a tiled canyon."],
   ["Grand aquarium", "Whale sharks, mantas, turtles and shoals in a living reef."],
-  ["Glass garden", "Cross the lily pools to the palms and cherry grove."]
+  ["Glass garden", "Follow the lily pools to the koi pond and the tea pavilion."]
 ];
 
 // Kelp in the aquarium is animated with the animals, so the room lists each
 // plant in kelp (holdfast x, y, height, index) instead of meshing it.
-export const gardenCrossings = [-4.5,1.5,7.5];
-// The walkable garden, shared by the collision check and the walk's chart so the two always agree.
-export const gardenBounds = { half: 7, centre: 1.75, outer: 5.03, south: -5.86, north: 8.18, crossing: .94 };
-export function gardenPath(x,y) {
-  const { half, centre, outer, south, north, crossing } = gardenBounds;
-  return Math.abs(x)<half && y>south && y<north &&
-    (Math.abs(x)<centre || Math.abs(x)>outer || gardenCrossings.some(v=>Math.abs(y-v)<crossing));
-}
-// The walk's chart draws these rectangles (centre x, centre y, width, depth): the same area gardenPath allows,
-// with each crossing cut at the north and south edges.
-export function gardenChart() {
-  const { half, centre, outer, south, north, crossing } = gardenBounds, mid = (south+north)/2, length = north-south;
-  const rects = [[0,mid,centre*2,length], ...[-1,1].map(side => [side*(outer+half)/2,mid,half-outer,length])];
-  for (const v of gardenCrossings) {
-    const low = Math.max(south,v-crossing), high = Math.min(north,v+crossing);
-    rects.push([0,(low+high)/2,half*2,high-low]);
-  }
-  return rects;
-}
+export { gardenCrossings, gardenBounds, gardenPath, gardenChart } from "./garden.js";
 
 export function interior(id, portrait, kelp = []) {
   let seed = 59;
@@ -50,26 +33,62 @@ export function interior(id, portrait, kelp = []) {
       quad(corners[a],corners[b],corners[c],corners[f],m);
     }
   }
+  // m can be one material or a pair, whose fractions run along the rod as a phase (render-passes.js).
   function rod(a,b,r,m) {
+    const [from,to] = Array.isArray(m) ? m : [m,m];
     const [x,y,z] = b.map((v,i) => v-a[i]);
     const t = Math.atan2(y,x), h = Math.atan2(z,Math.hypot(x,y));
     const ring = (p,i) => {
       const u = r*cos(i*PI/2), v = r*sin(i*PI/2);
       return [p[0]-sin(t)*u-cos(t)*sin(h)*v,p[1]+cos(t)*u-sin(t)*sin(h)*v,p[2]+cos(h)*v];
     };
-    for (let j=0;j<4;j++) quad(ring(a,j),ring(b,j),ring(b,j+1),ring(a,j+1),m);
+    for (let j=0;j<4;j++) {
+      const p=ring(a,j), q=ring(b,j), u=ring(b,j+1), v=ring(a,j+1);
+      point(p,from); point(q,to); point(u,to);
+      point(p,from); point(u,to); point(v,from);
+    }
   }
-  function curve(n,fn,r,m) {
+  // A tapering limb through several points. The frame is carried along it, so it never twists or pinches.
+  function limb(points, radii, m, around=6) {
+    const unit=v => { const d=Math.hypot(...v); return v.map(c=>c/d); };
+    const cross=(a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+    const last=points.length-1;
+    let side=[1,0,0], before;
+    points.forEach((p,i) => {
+      const along=unit(points[Math.min(last,i+1)].map((c,k)=>c-points[Math.max(0,i-1)][k]));
+      const up=unit(cross(along,side));
+      side=cross(up,along);
+      const ring=Array.from({length:around},(_,j) => p.map((c,k)=>c+radii[i]*(cos(j*tau/around)*side[k]+sin(j*tau/around)*up[k])));
+      if (before) for (let j=0;j<around;j++) quad(before[j],before[(j+1)%around],ring[(j+1)%around],ring[j],m);
+      before=ring;
+    });
+    for (let j=1;j<around-1;j++) tri(before[0],before[j],before[j+1],m);
+  }
+  // A rounded bud: three rings of six between two poles.
+  function bud(x,y,z,r,m,tall=1) {
+    const at=(i,j)=>[x+r*sin(i*PI/4)*cos(j*PI/3+i*.52),y+r*sin(i*PI/4)*sin(j*PI/3+i*.52),z+r*tall*cos(i*PI/4)];
+    for (let i=0;i<4;i++) for (let j=0;j<6;j++) {
+      if (i<3) tri(at(i,j),at(i+1,j),at(i+1,j+1),m);
+      if (i>0) tri(at(i,j),at(i+1,j+1),at(i,j+1),m);
+    }
+  }
+  // Eight faces are enough for a bead too small to show more.
+  function bead(x,y,z,r,m) {
+    for (let j=0;j<4;j++) for (const end of [-r,r])
+      tri([x+r*cos(j*PI/2),y+r*sin(j*PI/2),z],[x+r*cos((j+1)*PI/2),y+r*sin((j+1)*PI/2),z],[x,y,z+end],m);
+  }
+  // lo and hi give the curve a phase: the fraction of its material rises from one to the other.
+  function curve(n,fn,r,m,lo=0,hi=0) {
     let a=fn(0);
     for (let i=1;i<=n;i++) {
       const b=fn(i/n);
-      rod(a,b,r,m);
+      rod(a,b,r,hi ? [m+lo+(hi-lo)*(i-1)/n,m+lo+(hi-lo)*i/n] : m);
       a=b;
     }
   }
   // Mesh only the exposed faces of each voxel volume. Merge adjacent cells
   // with the same material into rectangles before sending them to WebGL.
-  function voxels(center, step, dims, sample) {
+  function voxels(center, step, dims, sample, phase=0) {
     const [w,d,h]=dims;
     const cells=new Uint8Array(w*d*h);
     const stride=[1,w,w*d];
@@ -101,22 +120,60 @@ export function interior(id, portrait, kelp = []) {
             bottom++;
           }
           for(let row=j;row<bottom;row++) mask.fill(0,row*cols+i,row*cols+end);
-          quad(corner(i,j),corner(end,j),corner(end,bottom),corner(i,bottom),m-1);
+          quad(corner(i,j),corner(end,j),corner(end,bottom),corner(i,bottom),m-1+phase);
         }
       }
     }
   }
   function foliage(x,y,z,rx,ry,rz,m) {
     if(rx<.1) return box(x,y,z,.082,.082,.082,m);
-    const size=id===7?.21:.32;
+    const size=.21;
     const dims=[rx,ry,rz].map(r=>2*Math.ceil(r/size)+1);
     voxels([x,y,z],size,dims,(i,j,k)=>{
       const edge=(i*size/rx)**2+(j*size/ry)**2+(k*size/rz)**2;
       if(edge>1+.23*sin(i*13+j*17+k*5)) return;
       if(m===14 && (i+j+k)%3===0) return 15;
-      if(m===13 && k>=1 && (i-j)%5===0) return 1;
+      if(m===13 && k>=1 && (i-j)%5===0) return 8;
       return m;
     });
+  }
+  // A tree's crown as one volume: overlapping clumps share their inside, so none of it is meshed.
+  function canopy(clumps,rx,ry,rz,m,fringe=80) {
+    const size=.21, low=[0,1,2].map(c=>Math.min(...clumps.map(q=>q[c]))), high=[0,1,2].map(c=>Math.max(...clumps.map(q=>q[c])));
+    const centre=low.map((v,c)=>(v+high[c])/2);
+    const dims=[rx,ry,rz].map((r,c)=>2*Math.ceil(((high[c]-low[c])/2+r*1.1)/size)+1);
+    voxels(centre,size,dims,(i,j,k)=>{
+      const x=centre[0]+i*size, y=centre[1]+j*size, z=centre[2]+k*size, ragged=1+.23*sin(i*13+j*17+k*5);
+      for (const [u,v,w] of clumps) if (((x-u)/rx)**2+((y-v)/ry)**2+((z-w)/rz)**2<ragged)
+        return m;
+    });
+    // Loose clusters stand off the blocks and break up their outline.
+    let seed=7+Math.round(Math.abs(centre[0]*131+centre[1]*17))%997;
+    const any=()=>(seed=seed*16807%2147483647)/2147483647;
+    for (const [u,v,w] of clumps) for (let j=0;j<fringe;j++) {
+      const up=2*any()-1, a=any()*tau, flat=Math.sqrt(1-up*up), far=1.03+.16*any();
+      const c=[u+rx*far*flat*cos(a),v+ry*far*flat*sin(a),w+rz*far*up];
+      if (clumps.some(([x,y,z])=>((c[0]-x)/rx)**2+((c[1]-y)/ry)**2+((c[2]-z)/rz)**2<.94)) continue;
+      const r=.055+.055*any(), b=any()*tau, tip=any()*2-1;
+      const e=[r*cos(b),r*sin(b),r*.5*tip], f=[-r*sin(b)*tip,r*cos(b)*tip,r*(1-.4*Math.abs(tip))];
+      const at=(p,q)=>c.map((v,k)=>v+p*e[k]+q*f[k]);
+      tri(at(-1,-.35),at(.1,-.9),at(.95,.2),m);
+      tri(at(-1,-.35),at(.95,.2),at(-.2,1),m);
+    }
+  }
+  // A boulder: a sphere pushed in and out by a few waves, wider than it is tall, its foot buried.
+  function rock(x,y,z,rx,ry,rz,m) {
+    const rows=8, around=15, turn=x*5.1+y*3.7;
+    const at=(i,j)=>{
+      const a=PI*i/rows, b=tau*(j%around)/around, u=sin(a)*cos(b), v=sin(a)*sin(b), w=cos(a);
+      const r=1+.16*sin(3.1*u+2.3*v+turn)+.13*sin(4.7*w-3.9*u+turn*1.7)+.07*sin(9*v+7*w+turn);
+      return [x+rx*r*u,y+ry*r*v,z+rz*r*w];
+    };
+    for (let i=0;i<rows;i++) for (let j=0;j<around;j++) {
+      const a=at(i,j), b=at(i+1,j), c=at(i+1,j+1), d=at(i,j+1);
+      if (i<rows-1) tri(a,b,c,m);
+      if (i>0) tri(a,c,d,m);
+    }
   }
   const sides = [-1,1];
   // The horizon is outside the walkable deck. Each wing has its own envelope.
@@ -135,7 +192,7 @@ export function interior(id, portrait, kelp = []) {
       // Keep the entire normalized trace inside the clear volume, including
       // its tube radius. The spiral staircase starts at radius 3.86.
       return [x*3.6,2.42+z*1.36,2.23+y*2.74];
-    },.019,id===2?5:4);
+    },.019,id===2?5:4,.001,.998);
   }
 
   if (id===0) {
@@ -148,7 +205,8 @@ export function interior(id, portrait, kelp = []) {
       for(let i=0;i<48;i++) {
         const a=i*tau/48;
         const y=5.23+s*sin(a)*.58;
-        box(s*(4.94+cos(a)*2.81),y,2.96+sin(a)*2.81,.09,.14,.09,i%4?0:5);
+        // The hour marks turn (phase .5) inside the fixed rings.
+        box(s*(4.94+cos(a)*2.81),y,2.96+sin(a)*2.81,.09,.14,.09,(i%4?0:5)+.5);
       }
       for (let i=0;i<4;i++) curve(80,t => {
         const a=t*tau, r=2.52+i*.14;
@@ -179,7 +237,7 @@ export function interior(id, portrait, kelp = []) {
     for(let i=-6;i<7;i++) {
       box(0,i,.015,.09,.59,.016,1);
       for(const s of sides) {
-        box(s*3.8,i,.05,.12,.12,.1,i%2?4:5);
+        box(s*3.8,i,.05,.12,.12,.1,(i%2?4:5)+(i+7)/14);
         box(s*4.6,i,2.5,.13,.18,5,2);
         rod([s*4.6,i,3.55],[s*5.9,i,5.4],.09,1);
       }
@@ -187,9 +245,9 @@ export function interior(id, portrait, kelp = []) {
     for (let j=-5;j<=5;j++) {
       const h=j*PI/12;
       curve(64,t=>[1.68*cos(h)*cos(t*tau),3+1.68*cos(h)*sin(t*tau),2.42+1.68*sin(h)],.018,4);
-      curve(48,t=>[1.68*cos(h)*sin(t*tau),3+1.68*sin(h)*sin(t*tau),2.42+1.68*cos(t*tau)],.014,0);
+      curve(48,t=>[1.68*cos(h)*sin(t*tau),3+1.68*sin(h)*sin(t*tau),2.42+1.68*cos(t*tau)],.014,.25);
     }
-    for(let i=0;i<3;i++) curve(64,t=>[2.43*cos(t*tau),3+2.3*sin(t*tau),2.42+sin(t*tau+i)*1.18],.026,5);
+    for(let i=0;i<3;i++) curve(64,t=>[2.43*cos(t*tau),3+2.3*sin(t*tau),2.42+sin(t*tau+i)*1.18],.026,5,.501,.998);
     for(let i=0;i<9;i++) {
       box(i*.35-1.4,5.9,.52,.22,1,.98,2);
       box(i*.35-1.4,5.9,1.05,.21,.9,.07,4);
@@ -199,11 +257,15 @@ export function interior(id, portrait, kelp = []) {
       const q=[p[0]+sin(a)*n*.30,p[1]+random()-.5,p[2]+cos(a)*n*.42];
       // Grow away from the aisle until the branches clear the trace.
       q[0]=Math.sign(p[0])*Math.max(3.16,Math.abs(q[0]));
-      rod(p,q,.034*n, n===1?8:3);
+      // Fibres bow as they climb and thin toward the tip.
+      const bow=[.10*n*cos(a*3+n),.07*n*sin(a*5+n),.05*n];
+      const at=t=>p.map((c,k)=>c+(q[k]-c)*t+bow[k]*sin(t*PI)*Math.min(1,p[2]+.2));
+      const r=t=>.0085*(n+1-t)**1.95+(n===5 ? .10*(1-t)**5 : 0);
+      limb([0,.2,.4,.6,.8,1].map(at),[0,.2,.4,.6,.8,1].map(r),n===1?8:3,n>2?7:5);
       if(n>1) for(const sign of sides) branch(q,a+sign*(.25+random()*.7),n-1);
       else {
-        box(...q,.095,.095,.095,5);
-        box(q[0],q[1],q[2]+.086,.045,.045,.062,8);
+        bud(...q,.072,5,1.15);
+        for (let k=0;k<3;k++) bead(q[0]+.085*cos(a+k*2.1),q[1]+.085*sin(a+k*2.1),q[2]+.075,.028,8);
       }
     }
     for(const s of sides) for(let i=0;i<6;i++) {
@@ -231,16 +293,17 @@ export function interior(id, portrait, kelp = []) {
     voxels([0,5,1.04],.1,[25,9,6],(x,y,z)=>{
       if(Math.abs(x)+1.35*Math.abs(y)-z>11) return;
       return z>1 ? 0 : z>0 ? 1 : 2;
-    });
+    },.5);
     for(const s of sides) {
       for(let j=-6;j<6;j++) {
         box(s*1.74,j+.5,.58,.055,1,.055,12);
         box(s*1.74,j+.5,.31,.028,1,.028,0);
       }
     }
-    rod([0,5,1.1],[0,5,3.28],.046,0);
-    tri([.04,5,1.38],[.04,5,3.23],[1.18,5,1.38],1);
-    tri([-.05,5,1.38],[-.05,5,2.94],[-.87,5,1.38],5);
+    // The boat rides the swell as one piece (phase .5).
+    rod([0,5,1.1],[0,5,3.28],.046,.5);
+    tri([.04,5,1.38],[.04,5,3.23],[1.18,5,1.38],1.5);
+    tri([-.05,5,1.38],[-.05,5,2.94],[-.87,5,1.38],5.5);
   } else if (id===4) {
     for (let i=0;i<154;i++) {
       const a=i*.088, z=i*.049;
@@ -248,7 +311,7 @@ export function interior(id, portrait, kelp = []) {
       box(x,y,z,.81,.81,.16,i%7?1:0);
       if(i%3===0) rod([x,y,z],[x,y,z+.65],.024,0);
     }
-    curve(220,t=>[4.44*cos(13.46*t),4.44*sin(13.46*t),.65+7.5*t],.048,5);
+    curve(220,t=>[4.44*cos(13.46*t),4.44*sin(13.46*t),.65+7.5*t],.048,5,.001,.998);
     for(let i=0;i<20;i++) {
       const a=i*tau/20;
       const x=5*cos(a),y=5*sin(a);
@@ -269,9 +332,11 @@ export function interior(id, portrait, kelp = []) {
       d=(d+(wasBlack?3:1))%4;
       x+=[1,0,-1,0][d]; y+=[0,1,0,-1][d];
     }
+    // A set keeps the order the ant last turned each cell; the phase carries it to the shader.
+    let order=0;
     for(const cell of cells) {
       const [a,b]=cell.split(",").map(Number);
-      box(a*.105,4.8,2.7+b*.105,.094,.14,.094,4);
+      box(a*.105,4.8,2.7+b*.105,.094,.14,.094,4+(++order)/(cells.size+1));
     }
     for(const s of sides) for(let i=0;i<24;i++) for(let j=0;j<5;j++) {
       const height=.3+.31*Math.round((j*.94+random()*1.25)/.31);
@@ -306,7 +371,7 @@ export function interior(id, portrait, kelp = []) {
       rod([x,y,z],p,.012*level,m);
       if(level>1) for(const sign of sides)
         coral(...p,h*(.57+.24*random()),a+sign*(.2+random()*.52),level-1,m);
-      else box(...p,.034,.035,.04,5);
+      else bead(...p,.026,5);
     }
     for(let i=0;i<60;i++) {
       const x=random()*21-10.5,y=1.25+random()*6;
@@ -320,116 +385,19 @@ export function interior(id, portrait, kelp = []) {
     for(let i=0;i<105;i++) {
       const x=random()*27-13.5, y=2+random()*11;
       const z=-1.33+Math.abs(x)*.115+random()*.56;
-      foliage(x,y,z,.35+random(),.65,.4+random()*.55,i%3?3:2);
+      rock(x,y,z,.35+random(),.65,.4+random()*.55,i%3?3:2);
       for(let j=0;j<4;j++) {
         rod([x,y,z],[x+random()-.5,y,z+random()*1.2],.042,[13,14,8,0][i%4]);
       }
     }
   } else {
-    // Three north-south paths and three bridges frame four planted pools.
-    box(0,1,-.24,19,20,.32,11);
-    for (const x of [-6,6]) box(x,1,-.12,2.6,15,.23,12);
-    for (const y of gardenCrossings) {
-      for (const s of sides) box(s*4.7,y,-.11,5.2,2.5,.22,12);
-      for(let i=-28;i<=28;i++) box(i*.25,y,.008,.015,2.48,.008,0);
-    }
-    box(0,7.76,-.11,4.2,1.52,.22,1);
-    for(let i=-6;i<=10;i+=2) {
-      curve(42,t=>[9.6*cos(t*PI),i,1.4+7.4*sin(t*PI)],.08,3);
-      for(const s of sides) box(s*9.6,i,.65,.22,.22,1.5,3);
-    }
-    for(let i=1;i<20;i++) box(9.6*cos(i*PI/20),2,1.4+7.4*sin(i*PI/20),.05,16,.05,0);
-    function flower(x,y,z,r,m) {
-      for(let j=0;j<5;j++) {
-        const a=tau*j/5;
-        const tip=t=>[x+r*cos(t),y+r*sin(t),z+r*(.4+.4*sin(t))];
-        tri([x,y,z],tip(a),tip(a+.95),m);
-      }
-      box(x,y,z+.014,r*.38,r*.38,r*.36,5);
-    }
-    function cherry(x,y,h,lean) {
-      const fork=[x+lean,y+.14,h*.58];
-      rod([x,y,0],fork,.24,12);
-      for(let j=0;j<9;j++) {
-        const a=j*2.4, reach=.8+random()*1.12;
-        const q=[fork[0]+reach*cos(a),y+reach*sin(a),h+.56*cos(j*1.7)];
-        const elbow=[x+lean+.7*cos(a),y+.6*sin(a),q[2]-.47];
-        rod(fork,elbow,.105,12);
-        rod(elbow,q,.065,12);
-        foliage(...q,.99,.85,.52,13);
-        // Drooping sprays with pale tips and deeper rose petals in shade.
-        for(let k=0;k<8;k++) {
-          const b=a+2.4*k, dx=.8*cos(b), dy=.72*sin(b);
-          const tip=[q[0]+dx,q[1]+dy,q[2]-.2-random()*.77];
-          rod(q,tip,.014,12);
-          flower(...tip,.12,k%3?13:1);
-          flower(tip[0]-.13,tip[1],tip[2]+.16,.1,8);
-        }
-      }
-    }
-    function palm(x,y,h) {
-      rod([x,y,0],[x+.3,y,h],.12,12);
-      for(let j=0;j<13;j++) {
-        const a=j*2.4, length=1.1+random()*1.25;
-        const leaf=(t,w)=>[x+.3+cos(a)*length*t-sin(a)*w,y+sin(a)*length*t+cos(a)*w,h+1.1*sin(t*2.9)-t*(j%4)*.33-Math.abs(w)];
-        for(let k=0;k<10;k++) {
-          const t=k/10;
-          for(const s of sides) tri(leaf(t,0),leaf(t+.12,0),leaf(t+.2,s*.43*sin(PI*(t+.06))),j%3?14:15);
-        }
-      }
-    }
-    for (const s of sides) {
-      for (let i=0;i<32;i++) {
-        const x=s*(7.65+random()*1.7),y=random()*16-6,h=2+random()*3.7;
-        rod([x,y,0],[x,y,h],.06,14);
-        for(let k=1;k<=8;k++) {
-          const z=h*k/8,a=random()*tau;
-          box(x,y,z,.15,.15,.035,0);
-          tri([x,y,z],[x+cos(a)*.65,y+sin(a)*.65,z+.21],[x+.06,y,z+.2],15);
-        }
-      }
-      for (const y of [-1.5,4.5]) {
-        const x=3.35*s;
-        box(x,y,.025,1.32,1.36,.26,2);
-        if (y<0 || s<0) cherry(x,y,3.63+random()*.5,-s*.42);
-        else palm(x,y,3.05);
-        for (let j=0;j<36;j++) {
-          const a=j*2.4, u=x+cos(a)*1.03,v=y+sin(a)*1.37;
-          box(u,v,-.052,.29,.28,.04,j%2?14:15);
-          if(j%4===0) flower(u,v,.01,.16,j%8?13:5);
-        }
-        for(const t of sides) {
-          const v=y+t*1.34;
-          box(s*2.11,v,.39,.25,.25,.9,2);
-          box(s*2.11,v,.96,.26,.26,.28,5);
-          box(s*2.11,v,1.15,.44,.44,.09,3);
-          for(let j=0;j<10;j++) {
-            const u=s*(2.51+j*.18),z=.28+random()*.68;
-            rod([u,v,0],[u,v,z],.018,14);
-            flower(u,v,z,.135,j%3?8:5);
-          }
-        }
-      }
-      palm(s*8.15,-1,3.1);
-      cherry(s*7.99,6,3.9,-s*.4);
-      for(let i=0;i<200;i++) {
-        const x=s*(.22+random()*1.77),y=random()*13-5;
-        // Follow the raised north extension and the central stone paving.
-        const z=y>7?.005:0;
-        tri([x,y,z],[x+.06,y,z+.002],[x,y+.087,z],i%3?13:8);
-      }
-    }
-    // A specimen at the end of the central promenade.
-    box(0,11.86,-.18,8,4,.19,11);
-    box(0,11.88,.04,2.8,1.8,.26,2);
-    cherry(0,11.88,3.38,.18);
-    for (const s of sides) {
-      box(s*1.18,11.37,.49,.24,.24,.92,12);
-      box(s*1.18,11.37,1.12,.35,.35,.45,5);
-      box(s*1.18,11.37,1.4,.55,.55,.12,3);
-    }
-    for (let i=-4;i<=4;i++) if(Math.abs(i)>1) palm(i*2,10,2.1+random()*1.35);
+    garden({ box, rod, limb, curve, quad, tri, bud, bead, rock, canopy, random });
   }
-  box(0,0,4,38,38,24,6);
-  return new Float32Array(data);
+  // The sky encloses everything a visitor can see; the garden is longer than the other wings.
+  if (id===7) box(0,9,8,58,58,44,6);
+  else box(0,0,4,38,38,24,6);
+  const mesh = new Float32Array(id===7 ? data.concat(pondSurface()) : data);
+  // The last triangles are the pond's surface, drawn after the koi below it (walk.js).
+  mesh.solid = data.length/4;
+  return mesh;
 }

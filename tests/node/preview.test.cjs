@@ -416,3 +416,26 @@ test("a preview that loses the race to publish a snapshot keeps the winner's cop
   assert.equal((await get(`http://127.0.0.1:${preview.builds[0].port}/resume/`)).body, "<html><body><h1>theirs</h1></body></html>");
   assert.deepEqual(fs.readdirSync(path.join(repo, ".previews")), [sha], "no partial copy is left behind");
 });
+
+test("a file that a render removes while it is being served ends that request, not the preview", async (t) => {
+  const { repo } = repository(t);
+  const preview = await startPreview({ repo, requests: ["."], port: 0, fetch: false });
+  t.after(() => preview.close());
+  const live = `http://127.0.0.1:${preview.builds[0].port}/resume/`;
+  const film = path.join(repo, "docs/take.mp4"), open = fs.createReadStream, stat = fs.statSync;
+  t.after(() => { fs.createReadStream = open; fs.statSync = stat; });
+  // Quarto clears docs/ between the size check and the read …
+  fs.createReadStream = (file, ...rest) => open(`${file}.gone`, ...rest);
+  await assert.rejects(get(live + "take.mp4"));
+  await assert.rejects(get(live + "take.mp4", { range: "bytes=0-3" }));
+  fs.createReadStream = open;
+  // … or between finding the file and the size check.
+  let calls = 0;   // finding the file asks twice
+  fs.statSync = (file, ...rest) => {
+    if (file === film && ++calls === 3) throw Object.assign(new Error("gone"), { code: "ENOENT" });
+    return stat(file, ...rest);
+  };
+  assert.equal((await get(live + "take.mp4")).status, 503);
+  fs.statSync = stat;
+  assert.equal((await get(live + "take.mp4")).body, "0123456789");
+});

@@ -189,7 +189,7 @@
   .scope.unlocking .dawn-sync > div:nth-child(2) { animation-delay: .14s; }
   .scope.unlocking .dawn-sync > div:nth-child(3) { animation-delay: .28s; }
   .scope.unlocking .dawn-sync .mark { animation: star-twinkle 1.6s ease-in-out infinite; }
-  .scope .dawn-sync.done { opacity: 0; transition: opacity .4s; }
+  .scope .dawn-sync.done .meter b { text-shadow: 0 0 14px var(--accent); transition: text-shadow .3s; }
   @keyframes banner-shine { from { background-position: 100% 0, 0 0; } to { background-position: 0 0, 0 0; } }
   @keyframes star-flare { 0% { color: var(--fg-faint); } 55% { color: var(--accent-bright); text-shadow: 0 0 12px var(--accent); } }
   @keyframes sync-in { from { opacity: 0; transform: translateY(5px); } }
@@ -284,9 +284,11 @@
   @keyframes scope-arrive { from { opacity: 0; } }
   @keyframes scope-arrive-title { from { opacity: 0; transform: translateY(5px); } }
 }
-body:has(.departure[open]) { overflow: hidden; }
+html:not(.measuring) body:has(.departure[open]) { overflow: hidden; }
+.dock-veil { position: fixed; inset: 0; z-index: 1098; background: #04030a; opacity: 0; pointer-events: none; }
+.observatory .scope.docked { position: relative; z-index: 1099; will-change: transform; }
 @media (prefers-reduced-motion: no-preference) {
-  .scope dialog.departure[open] { animation: owl-handoff .4s ease-out both; }
+  .scope dialog.departure.over[open] { animation: owl-handoff .4s ease-out; }
   @keyframes owl-handoff { from { opacity: 0; } }
 }
 .scope dialog.departure {
@@ -299,8 +301,10 @@ body:has(.departure[open]) { overflow: hidden; }
   padding: 0;
   border: 0;
   margin: 0;
-  background: var(--bg-deep);
+  overflow: hidden;
+  background: none;
 }
+.scope dialog.departure::backdrop { background: none; }
 .scope .departure canvas { z-index: 0; }
 .scope .departure button { position: absolute; right: 16px; top: max(16px, env(safe-area-inset-top)); }
 @media (forced-colors: active) {
@@ -331,146 +335,94 @@ body:has(.departure[open]) { overflow: hidden; }
   .scope .scope-copy > :not(h1), .scope .console, .scope-screen::after { display: none !important; }
 }
 .rotunda {
-  --brass: #f2d29d;
+  --brass: #f2d29d; --ink: #fff3dc; --glass: #0a1425de; --line: #f2d29d52;
   width: 100%; height: 100%; max-width: none; max-height: none;
   margin: 0; padding: 0; border: 0; overflow: hidden;
   background: #090e21; color: #fff7e6; font: 14px/1.5 var(--sans, system-ui);
 }
 html:has(.rotunda[open]) { overflow: hidden; }
-.rotunda canvas { width: 100%; height: 100%; image-rendering: pixelated; touch-action: none; cursor: grab; }
+html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: paused !important; }
+.rotunda canvas { width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.rotunda canvas.can-open { cursor: pointer; }
 .rotunda canvas:active { cursor: grabbing; }
+.rotunda [hidden] { display: none !important; }
 .gallery-top, .gallery-base {
   position: absolute; inset-inline: 0; display: flex; align-items: center;
-  padding-inline: clamp(14px,4vw,70px); pointer-events: none;
+  padding-inline: clamp(14px,3vw,48px); pointer-events: none; transition: opacity .9s ease;
 }
 .gallery-top {
-  top: 0; gap: 8px; padding-block: max(18px,env(safe-area-inset-top)) 56px;
-  background: linear-gradient(#030817f7, #03081796 48%, transparent);
-}
-.museum-name {
-  margin-inline: 12px auto; font: 500 24px/1.2 var(--serif); letter-spacing: -.025em;
-  text-shadow: 0 1px 5px #000;
+  top: 0; gap: 10px; padding-block: max(16px,env(safe-area-inset-top)) 48px;
+  background: linear-gradient(#030817e0, #03081780 50%, transparent);
 }
 .gallery-base {
-  bottom: 0; gap: 18px; justify-content: space-between; align-items: flex-end;
-  padding-block: 94px max(36px,env(safe-area-inset-bottom));
-  background: linear-gradient(transparent,#050a18e8 42%,#050a18);
+  bottom: 0; gap: 24px; justify-content: space-between; align-items: flex-end;
+  padding-block: 88px max(28px,env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #050a18c9 50%, #050a18f2);
 }
-.placard { max-width: min(49vw,60ch); text-shadow: 0 2px 4px #0008; }
-.placard strong { display: block; font: 500 clamp(34px,4vw,58px)/1.1 var(--serif); letter-spacing: -.035em; margin: 9px 0 4px; }
-.ordinal, .collection { color: var(--brass); text-transform: uppercase; letter-spacing: .13em; font: 500 14px/1.3 var(--mono); }
-.ordinal:not(:empty)::after { content: ""; display: inline-block; width: 30px; height: 1px; background: #d1b181; margin: 0 12px 4px; }
-.caption { color: #dce2ec; font-size: 16px; }
+.museum-name {
+  margin-inline: 8px auto; font: 500 22px/1.2 var(--serif); letter-spacing: -.02em; text-shadow: 0 1px 5px #000;
+}
+.placard { max-width: min(46vw,60ch); text-shadow: 0 1px 4px #000a; }
+.placard strong { display: block; font: 500 clamp(32px,3.6vw,54px)/1.1 var(--serif); letter-spacing: -.03em; margin: 5px 0 6px; text-wrap: balance; }
+.ordinal, .collection { color: var(--brass); font: 550 15px/1.3 var(--sans,system-ui); }
+.ordinal:not(:empty) { margin-right: 8px; opacity: .8; font-variant-numeric: tabular-nums; }
+.caption { color: #e3e8f0; font-size: 16px; }
+.rotunda :is(button,a,select) {
+  box-sizing: border-box; pointer-events: auto; cursor: pointer;
+  background: var(--glass); color: var(--ink); border: 1px solid var(--line); border-radius: 10px;
+  font: 550 14px/1.3 var(--sans,system-ui); text-decoration: none; text-align: center; white-space: nowrap;
+  min-width: 44px; min-height: 46px; padding: 11px 16px;
+  transition: background-color .16s, color .16s, border-color .16s;
+}
+.rotunda a { display: inline-flex; align-items: center; justify-content: center; }
+.rotunda select { color-scheme: dark; padding-inline: 10px 6px; }
+.tools { display: flex; border: 1px solid var(--line); border-radius: 11px; background: var(--glass); overflow: hidden; }
+.rotunda .tools > * { border: 0; border-radius: 0; background: none; box-shadow: -1px -1px 0 #f2d29d2e; }
+.rotunda .tools > *:focus-visible { outline-offset: -4px; }
+.rotunda .tools option { background: #101a2d; color: var(--ink); }
 .gallery-nav { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
-.rotunda :is(button,a) {
-  pointer-events: auto; background: #0a1425de; color: #fff3dc; border: 1px solid #ffffff50;
-  font: 550 14px/1.35 var(--sans,system-ui); text-decoration: none; padding: 11px 16px;
-  cursor: pointer; min-width: 44px; min-height: 46px; border-radius: 8px;
-}
-.rotunda .gallery-nav button:is(:first-child,:last-child,[data-walk]) { font-size: 20px; padding: 6px 10px; }
-.rotunda :is(.observe,a,.enter-room,.walk[aria-pressed="true"],.sound[aria-pressed="true"]) { color: #151925; background: var(--brass); border-color: var(--brass); }
+.rotunda .gallery-nav button:is(:first-child,:last-child,[data-walk]) { font-size: 20px; padding: 6px 10px; width: 50px; }
+.rotunda :is(.observe,.gallery-nav a,.enter-room,.sound[aria-pressed="true"],.plan[aria-pressed="true"]),
+.rotunda .walk[aria-pressed="true"] { color: #151925; background: var(--brass); border-color: var(--brass); }
 .rotunda .sound[aria-pressed="true"] { text-decoration: underline 2px; text-underline-offset: 4px; }
-.rotunda :is(button,a):hover { background: #fff0c7; border-color: #fff0c7; color: #081426; }
+@media (hover: hover) { .rotunda :is(button,a,select):hover { background: #fff0c7; border-color: #fff0c7; color: #081426; } }
+.rotunda .gallery-nav button:active { background: var(--brass); color: #151925; }
 .rotunda :focus-visible { outline: 3px solid #a9faff; outline-offset: 3px; }
 .rotunda :disabled { opacity: .72; cursor: wait; }
 .rotunda:not(.walking) [data-walk], .rotunda.walking .gallery-nav button:is(:first-child,:last-child,.approach),
-.rotunda.walking .plan, .rotunda [hidden] { display: none; }
-.rotunda [data-walk] { touch-action: none; user-select: none; }
-.rotunda.walking .gallery-nav :is(a,.observe,.enter-room) { order: -1; }
+.rotunda.walking .plan { display: none; }
+.rotunda [data-walk] { touch-action: none; user-select: none; -webkit-user-select: none; }
+.rotunda.walking .gallery-nav :is(a,.observe,.enter-room), .rotunda :is(.species,.feed) { order: -1; }
 .rotunda[data-space="6"] .aquarium, .rotunda[data-space="7"] .garden { display: none; }
-.rotunda .species { order: -1; }
-.rotunda :is(.gallery-top,.gallery-base) { transition: opacity .9s ease; }
 .rotunda.observing :is(.gallery-top,.gallery-base):not(:has(:focus-visible)) { opacity: 0; }
 .rotunda.observing :is(.gallery-top,.gallery-base):not(:has(:focus-visible)) :is(button,a,select) { pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .rotunda :is(.gallery-top,.gallery-base) { transition: none; } }
-.rotunda:is([data-space="6"],[data-space="7"]) .gallery-top { background: linear-gradient(#0308176b, transparent); padding-bottom: 24px; }
-.rotunda:is([data-space="6"],[data-space="7"]) .gallery-base { background: linear-gradient(transparent, #050a1899 50%, #050a18c4); padding-top: 44px; }
-.rotunda:is([data-space="6"],[data-space="7"]) .museum-name { visibility: hidden; }
-.rotunda:is([data-space="6"],[data-space="7"]) :where(button:not([aria-pressed="true"]):not(:hover), a:not(:hover)),
-.rotunda:is([data-space="6"],[data-space="7"]) select.quality {
-  background-color: #0a142585; border-color: #ffffff38; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+.rotunda:is([data-space="6"],[data-space="7"]) {
+  --glass: #0a142594;
+  .gallery-top { background: linear-gradient(#0308176b, transparent); padding-bottom: 24px; }
+  .gallery-base { background: linear-gradient(transparent, #050a1899 50%, #050a18c4); padding-top: 44px; }
+  .museum-name { visibility: hidden; }
+  .placard strong { font-size: clamp(22px,2.3vw,32px); margin: 2px 0; }
+  .caption { font-size: 14px; }
 }
-.rotunda:is([data-space="6"],[data-space="7"]) .placard strong { font-size: clamp(22px,2.3vw,32px); margin: 3px 0 1px; }
-.rotunda:is([data-space="6"],[data-space="7"]) :is(.ordinal,.collection) { font-size: 13px; }
-.rotunda:is([data-space="6"],[data-space="7"]) .caption { font-size: 14px; }
-@media (any-pointer: coarse) {
-  .rotunda.observing :is(.gallery-top,.gallery-base):not(:has(:focus-visible)) { opacity: 1; background: none; }
-  .rotunda.observing .gallery-top:not(:has(:focus-visible)) > :not(.aquarium,.garden,.walk) { opacity: 0; }
-  .rotunda.observing .gallery-top:not(:has(:focus-visible)) button:is(.aquarium,.garden,.walk) { pointer-events: auto; }
-  .rotunda.observing .gallery-base:not(:has(:focus-visible)) :is(.placard,.species) { opacity: 0; pointer-events: none; }
-  .rotunda.observing .gallery-base:not(:has(:focus-visible)) button[data-walk] { pointer-events: auto; }
-  .rotunda.walking .gallery-nav button[data-walk]:active { background: var(--brass); color: #151925; }
-}
-@media (min-width: 761px) and (min-height: 551px) {
-  .rotunda:is([data-space="6"],[data-space="7"]) .compass:not([aria-expanded="true"]) { width: 84px; height: 84px; }
-}
-@media(max-width: 1020px) {
-  .gallery-base { flex-direction: column; text-align: center; align-items: center; gap: 14px; padding-block: 78px max(20px,env(safe-area-inset-bottom)); }
-  .placard { max-width: 56ch; }
-  .museum-name { display: none; }
-  .gallery-top .leave { margin-right: auto; }
-}
-@media(max-width: 600px) {
-  .scope .flight button { font-size: .875rem; padding-inline: 5px; }
-  .gallery-top { padding: max(12px,env(safe-area-inset-top)) 10px 40px; gap: 4px; flex-wrap: wrap; }
-  .rotunda :is(button,a) { padding: 8px; min-height: 44px; }
-  .gallery-base { padding-inline: 8px; }
-  .gallery-nav { gap: 5px; }
-  .caption { font-size: 14px; text-wrap: balance; }
-  .ordinal, .collection { letter-spacing: .045em; }
-  .rotunda.walking .gallery-nav { max-width: 305px; }
-  .rotunda.walking .gallery-nav :is(a,.observe) { flex-basis: 60%; }
-  .rotunda .gallery-nav button:is(:first-child,:last-child,[data-walk]) { padding: 5px; }
-}
-@media(max-width: 400px) {
-  .gallery-top { justify-content: center; }
-  .gallery-top .leave { margin: 0; }
-  .rotunda .gallery-top button { padding-inline: 6px; }
-  .gallery-nav:has(a:not([hidden]),.observe:not([hidden])) .enter-room { flex-basis: 55%; order: -2; }
-}
-@media(max-height: 510px) {
-  .gallery-top, .gallery-base { padding: 6px 12px; flex-direction: row; gap: 6px; text-align: left; }
-  .gallery-base { align-items: flex-end; padding-top: 40px; }
-  .placard strong { font-size: 24px; }
-  .ordinal,.collection,.museum-name { display: none; }
-  .caption { font-size: 13px; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-  .gallery-top .leave { margin-right: auto; }
-}
-@media print { .rotunda[open] { display: none; } }
 @media (max-width: 600px) {
-  .rotunda.walking .gallery-nav { max-width: 280px; }
-  .rotunda.in-room .gallery-nav {
-    display: grid; grid-template-columns: repeat(4, 48px); gap: 6px;
-  }
-  .rotunda.in-room .gallery-nav :is(a,.observe,.species) { grid-column: 1 / -1; }
-  .rotunda.walking:not(.in-room) .gallery-nav { max-width: 245px; }
-  .rotunda.walking:not(.in-room) .gallery-nav :is(a,.observe,.enter-room) { flex-basis: 45%; }
-  .rotunda:not(.walking) .gallery-nav:has(a:not([hidden]),.observe:not([hidden])) {
-    display: grid; grid-template-columns: 44px 1fr 1fr 44px; width: min(100%,370px);
-  }
-  .rotunda:not(.walking) .gallery-nav:has(a:not([hidden]),.observe:not([hidden])) .enter-room {
-    grid-column: 1 / -1; order: -1;
-  }
+  .rotunda:is([data-space="6"],[data-space="7"]) .gallery-top { padding-bottom: 12px; }
+  .rotunda:is([data-space="6"],[data-space="7"]) .gallery-base { padding-block: 24px max(14px,env(safe-area-inset-bottom)); gap: 10px; }
 }
-@media (max-width: 365px) {
-  .rotunda .gallery-top { padding-inline: 4px; gap: 3px; }
-  .rotunda .gallery-top button { padding-inline: 3px; letter-spacing: -.025em; }
+.rotunda .pin {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none;
 }
-.rotunda .quality {
-  pointer-events: auto; cursor: pointer; background: #101a2d; color: #ffe7c1;
-  font: 500 14px var(--sans); border: 1px solid #ffffff50; border-radius: 8px;
-  min-height: 46px; padding: 0 8px; color-scheme: dark;
+.rotunda .pin::before, .rotunda .pin::after { content: ""; position: absolute; border-radius: 50%; translate: -50% -50%; }
+.rotunda .pin::before { width: 38px; height: 38px; border: 2px solid var(--brass); box-shadow: 0 0 0 1px #0a142599, inset 0 0 0 1px #0a142599; }
+.rotunda .pin::after { width: 6px; height: 6px; background: #fff7e6; box-shadow: 0 0 0 1px #0a142599; }
+.rotunda.observing .pin { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .rotunda .pin::before { animation: pinned .5s cubic-bezier(.2,.8,.3,1) both; }
+  .rotunda .pin { transition: opacity .6s; }
 }
-@media (max-width: 500px) {
-  .rotunda .quality { position: absolute; right: 10px; top: 66px; min-height: 44px; }
-  .rotunda .gallery-top .sound { position: absolute; left: 10px; top: 66px; padding-inline: 10px; }
-}
-@media (max-height: 510px) and (min-width: 501px) {
-  .rotunda .quality { min-width: 62px; padding: 0 3px; }
-  .rotunda .gallery-top button { padding-inline: 7px; }
-}
+@keyframes pinned { from { scale: 2.4; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gallery-top, .gallery-base, .rotunda :is(button,a,select) { transition: none; } }
 .rotunda .compass {
-  position: absolute; left: 4%; top: 82px; padding: 3px; width: 122px; height: 122px;
+  position: absolute; left: clamp(14px,3vw,48px); top: 82px; padding: 3px; width: 122px; height: 122px;
   border-radius: 50%; border: 1px solid #e6c37e; box-shadow: 0 3px 18px #0007;
   background: #0a1a2c; overflow: hidden;
 }
@@ -483,9 +435,64 @@ html:has(.rotunda[open]) { overflow: hidden; }
 .rotunda:not(.walking) .compass, .rotunda.observing .compass:not(:focus-visible) { display: none; }
 .rotunda .field-art { width: 142px; height: 68px; float: left; margin: 0 14px 4px 0;
   border: 1px solid #e2bd78; border-radius: 6px; background: linear-gradient(#116780,#051931); }
-@media (max-width: 760px), (max-height: 550px) {
-  .rotunda .compass { left: 12px; top: 76px; width: 76px; height: 76px; }
-  .rotunda .field-art:not([hidden]) { width: 92px; height: 44px; float: none; margin: 0 auto 3px; display: block; }
+@media (any-pointer: coarse) {
+  .rotunda.observing :is(.gallery-top,.gallery-base):not(:has(:focus-visible)) {
+    opacity: 1; background: none;
+    & :is(.leave,.museum-name,.placard,.species,.feed), & .tools > :not(.aquarium,.garden,.walk) { opacity: 0; }
+    & .tools { background: none; border-color: transparent; }
+    & .tools :is(.aquarium,.garden,.walk) { background: var(--glass); }
+    & button:is(.aquarium,.garden,.walk,[data-walk]) { pointer-events: auto; }
+  }
 }
-@media (max-width: 500px) { .rotunda .compass { top: 118px; } }
-@media (max-height: 510px) { .rotunda .field-art:not([hidden]) { display: none; } }
+@media (min-width: 761px) and (min-height: 551px) {
+  .rotunda:is([data-space="6"],[data-space="7"]) .compass:not([aria-expanded="true"]) { width: 96px; height: 96px; }
+}
+@media (max-width: 1020px) {
+  .gallery-base { flex-direction: column; text-align: center; align-items: center; gap: 14px; padding-block: 72px max(20px,env(safe-area-inset-bottom)); }
+  .placard { max-width: 56ch; }
+  .museum-name { display: none; }
+  .gallery-top .leave { margin-right: auto; }
+}
+@media (max-width: 760px), (max-height: 550px) {
+  .rotunda .compass { left: 12px; top: 72px; width: 76px; height: 76px; }
+  .rotunda .field-art { width: 92px; height: 44px; float: none; margin: 0 auto 3px; display: block; }
+}
+@media (max-width: 600px) {
+  .scope .flight button { font-size: .875rem; padding-inline: 5px; }
+  .gallery-top { padding: max(10px,env(safe-area-inset-top)) 10px 32px; gap: 6px; align-items: flex-start; }
+  .gallery-top .leave { margin: 0; padding-inline: 10px; }
+  .tools { flex: 1; flex-wrap: wrap; }
+  .rotunda .tools > * { flex: 1 1 28%; padding: 8px 4px; min-height: 44px; }
+  .rotunda .compass { top: 112px; }
+  .rotunda :is(button,a) { min-height: 44px; }
+  .gallery-base { padding-inline: 10px; }
+  .gallery-nav { gap: 6px; }
+  .caption { font-size: 14px; text-wrap: balance; }
+  .rotunda.walking .gallery-nav { display: grid; grid-template-columns: repeat(4,52px); }
+  .rotunda.walking .gallery-nav button[data-walk] { width: auto; }
+  .rotunda.walking .gallery-nav :is(a,.observe,.enter-room,.species) { grid-column: 1 / -1; }
+  .rotunda.walking .gallery-nav .species:has(~ .feed:not([hidden])), .rotunda.walking .gallery-nav .feed { grid-column: span 2; padding-inline: 6px; }
+  .rotunda:not(.walking) .gallery-nav:has(a:not([hidden]),.observe:not([hidden])) {
+    display: grid; grid-template-columns: 48px 1fr 1fr 48px; width: min(100%,370px);
+  }
+  .rotunda:not(.walking) .gallery-nav:has(a:not([hidden]),.observe:not([hidden])) .enter-room { grid-column: 1 / -1; order: -1; }
+  .rotunda:not(.walking) .gallery-nav :is(a,.observe,.approach) { padding-inline: 8px; }
+}
+@media (max-height: 510px) {
+  .gallery-top, .gallery-base { padding: 6px 12px; flex-direction: row; gap: 8px; text-align: left; }
+  .gallery-base { align-items: flex-end; padding-top: 34px; }
+  .placard strong { font-size: 24px; }
+  .ordinal, .collection, .museum-name { display: none; }
+  .gallery-nav { flex-wrap: nowrap; }
+  .rotunda .tools > * { padding-inline: 10px; }
+  .caption { font-size: 13px; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .gallery-top .leave { margin-right: auto; }
+  .rotunda .compass { top: 60px; }
+  .rotunda .field-art { display: none; }
+}
+@media (forced-colors: active) {
+  .tools { border-color: ButtonText; }
+  .rotunda .tools > * { border: 1px solid ButtonText; }
+  .rotunda .pin::before { border-color: Highlight; }
+}
+@media print { .rotunda[open] { display: none; } }

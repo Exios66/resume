@@ -2,7 +2,7 @@
 title: Studies in Emergence
 summary: The attractor artwork (spec #199, staging #206) and the Owlcot terminal gateway (#207), with its boot and boot-down scenes.
 tags: [area, feature, emergence]
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 
 # Studies in Emergence
@@ -60,6 +60,15 @@ hash (`stamp_museum_modules()`), so a deploy never pairs a new module with a cac
 intercept museum assets match `**/name*`, not `**/name`.
 The garden chart draws `gardenChart()` from `rooms.js`, the same area `gardenPath()` allows (crossings cut at the
 north and south edges); a Node test samples the two against each other on a grid.
+
+The renderer (`walk.js`) compiles its shader once per room and part: `hall` and `part` are `#define`s, not
+uniforms, so new material code belongs inside the `#if` of the room and part that use it (`partOf()` sorts
+materials into plain, ground, and sky or water). Before this, every room paid for every other room's
+branches, and a garden frame cost seven times what it should in software rendering. Read the current
+program afresh in tests, and take the room from its source (`#define hall (7)`), not from a uniform.
+`garden.js` holds the garden's plan and planting, `pond.js` its koi, insects and feeding. The guided hall is
+baked from the walk's renderer by `scripts/build/make-hall.cjs`; rerun it after changing the hall's look.
+`dispose()` in `walk.js` and `retireWorker()` in `rotunda.js` run a minute after the museum closes.
 More in [Pitfalls](../pitfalls.md).
 
 ## Chaos testing

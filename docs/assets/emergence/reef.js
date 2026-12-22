@@ -3,7 +3,7 @@
 // walk shader can light skins with caustics, wet highlights and countershading.
 // Markings live in the shader, keyed to these rest coordinates, so they travel
 // with each body as it bends.
-import { compile, waterLight, castShadow, casterCount } from "./render-passes.js?v=4ea118e85f";
+import { compile, waterLight, castShadow, casterCount } from "./render-passes.js?v=e9b6efd8a4";
 const { sin, cos, PI, hypot, atan2, sqrt, min, max, abs } = Math;
 const tau = 2*PI;
 
@@ -16,7 +16,7 @@ const unit = a => mul(a,1/(hypot(...a)||1));
 const lerp = (a,b,t) => a.map((v,i) => v+(b[i]-v)*t);
 const bezier = (p,q,r,t) => lerp(lerp(p,q,t),lerp(q,r,t),t);
 
-function builder() {
+export function builder() {
   const data = [];
   // A closed loft. Each section has a center and two half-axes. shape(a,i)
   // returns the section's coefficients along those axes at angle a.
@@ -72,7 +72,7 @@ function builder() {
 }
 
 // Catmull-Rom through a table of [x, halfWidth, halfHeight, centerZ] stations.
-function stations(table, count) {
+export function stations(table, count) {
   const out = [];
   for (let k=0;k<count;k++) {
     const f = k/(count-1)*(table.length-1), i = min(table.length-2, Math.floor(f)), t = f-i;
@@ -82,7 +82,7 @@ function stations(table, count) {
   }
   return out;
 }
-const spine = rows => rows.map(([x,w,h,z]) => ({c:[x,0,z], u:[0,w,0], v:[0,0,h]}));
+export const spine = rows => rows.map(([x,w,h,z]) => ({c:[x,0,z], u:[0,w,0], v:[0,0,h]}));
 
 function whaleShark() {
   const b = builder();
@@ -343,15 +343,16 @@ function obstacles(t) {
   return out;
 }
 // Smoothly carry a point out to the edge of each sphere it enters.
-function part(point, spheres) {
-  let p = point;
+function part([x,y,z], spheres) {
+  const m = .7;
   for (const [c,r] of spheres) {
-    const m = .7, d = hypot(...sub(p,c));
-    if (d >= r+m || d < 1e-6) continue;
-    const out = r+m*(d/(r+m))**((r+m)/m);
-    p = add(c, mul(sub(p,c), out/d));
+    const dx = x-c[0], dy = y-c[1], dz = z-c[2], near = dx*dx+dy*dy+dz*dz;
+    // Most fish are clear of most animals: settle that before any root.
+    if (near >= (r+m)*(r+m) || near < 1e-12) continue;
+    const d = sqrt(near), out = (r+m*(d/(r+m))**((r+m)/m))/d;
+    x = c[0]+dx*out; y = c[1]+dy*out; z = c[2]+dz*out;
   }
-  return p;
+  return [x,y,z];
 }
 
 // Positions at time t for every animal, in draw order.
@@ -404,13 +405,18 @@ export function aquarium(clock) {
   const [a,b,c] = [t-h,t,t+h].map(time => place(time, obstacles(time)));
   const poses = new Float32Array(total*8);
   for (let i=0;i<total;i++) {
-    const v1 = sub(b[i],a[i]), v2 = sub(c[i],b[i]), v = add(v1,v2);
-    const heading = atan2(v[1],v[0]);
-    const pitch = Math.max(-.5,Math.min(.5,atan2(v[2],hypot(v[0],v[1]))));
-    let turn = atan2(v2[1],v2[0])-atan2(v1[1],v1[0]);
+    // Plain numbers here: this runs for every animal on every frame.
+    const p = a[i], q = b[i], r = c[i], x = r[0]-p[0], y = r[1]-p[1];
+    const pitch = atan2(r[2]-p[2],hypot(x,y));
+    let turn = atan2(r[1]-q[1],r[0]-q[0])-atan2(q[1]-p[1],q[0]-p[0]);
     turn = ((turn+PI)%tau+tau)%tau-PI;
-    const bank = Math.max(-.6,Math.min(.6,-lean[i]*turn/(2*h)*(i<10?1:.25)));
-    poses.set([...b[i], sizes[i], heading, beats[i](clock), pitch, bank], i*8);
+    const bank = -lean[i]*turn/(2*h)*(i<10?1:.25), k = i*8;
+    poses[k] = q[0]; poses[k+1] = q[1]; poses[k+2] = q[2];
+    poses[k+3] = sizes[i];
+    poses[k+4] = atan2(y,x);
+    poses[k+5] = beats[i](clock);
+    poses[k+6] = Math.max(-.5,Math.min(.5,pitch));
+    poses[k+7] = Math.max(-.6,Math.min(.6,bank));
   }
   return poses;
 }
@@ -805,7 +811,7 @@ export function shoal(gl, scene) {
       gl.drawElementsInstanced(gl.TRIANGLES,count,type,0,counts[k]);
     });
     gl.bindVertexArray(null);
-    gl.useProgram(scene);
+    gl.useProgram(scene.program);
   };
   // Plant the room's kelp; returns its rest pose for the static shadow map.
   draw.plant = strands => {

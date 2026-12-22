@@ -376,6 +376,53 @@ test("Tide hall resolves both wave fields up to the pier without crossing it", a
   assert.equal(samples,2*98*90*6);
 });
 
+test("the koi keep to their pond, swim smoothly and come when they are fed", async () => {
+  const { life, feeding, crowd, visitors, piers, feedingLasts } = await import("../../assets/emergence/pond.js");
+  const { pond, pondField, pondBed, pads, gardenPath } = await import("../../assets/emergence/garden.js");
+  const koi = visitors[0][2], step = 1/30, out = new Float32Array(crowd*8);
+  assert.deepEqual([...life(3,null)],[...life(3,null)], "the same moment always looks the same");
+  const swim = (from,to,feed) => {
+    let before;
+    for (let t=from;t<to;t+=step) {
+      life(t,feed(t),out);
+      assert.ok(out.every(Number.isFinite));
+      for (let i=0;i<koi;i++) {
+        const [x,y,z] = out.subarray(i*8,i*8+3);
+        assert.ok(pondField(x,y)<.8, `fish ${i} leaves the water at t=${t.toFixed(2)}`);
+        assert.ok(z<pond.level-.08 && z>pondBed(x,y)+.1, `fish ${i} breaks the surface or the floor`);
+        if (before) assert.ok(Math.hypot(x-before[i*8],y-before[i*8+1],z-before[i*8+2])<2.6*step, `fish ${i} jumps at t=${t.toFixed(2)}`);
+      }
+      before = out.slice();
+    }
+  };
+  swim(0,30,() => null);
+  // Undisturbed loops never pass through a pier, and most fish are out in the open.
+  let open = 0, seen = 0;
+  for (let t=0;t<900;t+=.4) {
+    life(t,null,out);
+    for (let i=0;i<koi;i++) {
+      const x = out[i*8], y = out[i*8+1];
+      assert.ok(piers.every(([u,v]) => Math.hypot(x-u,y-v)>.25), `fish ${i} meets a pier at t=${t.toFixed(1)}`);
+      seen++;
+      if (!gardenPath(x,y)) open++;
+    }
+  }
+  assert.ok(open/seen>.65, `only ${open/seen} of the koi are clear of the bridge`);
+  // A second handful while the first is still in the water does not make any fish jump.
+  const first = feeding(3.4,14.6,40), second = feeding(-3,15,46,first), third = feeding(3,12,52,second);
+  swim(38,82,t => t<40 ? null : t<46 ? first : t<52 ? second : third);
+  life(46,first,out);
+  const near = Array.from({length:koi},(_,i) => Math.hypot(out[i*8]-first.x,out[i*8+1]-first.y)).filter(d => d<1.2).length;
+  assert.ok(near>=12, `only ${near} fish came to the food`);
+  life(40+feedingLasts,first,out);
+  assert.deepEqual([...out.subarray(0,koi*8)],[...life(40+feedingLasts,null).subarray(0,koi*8)], "every fish goes back to its own way");
+  // Food thrown at a lily pad, a bank or the bridge lands in clear water.
+  for (const [x,y] of [[-3.05,12.2],[-3.75,13.15],[9,30],[0,14.4],[-4.6,14.4],[2.75,18.05]]) {
+    const feed = feeding(x,y,0);
+    assert.ok(pondField(feed.x,feed.y)<.45);
+    assert.ok(pads.every(([u,v,r]) => Math.hypot(feed.x-u,feed.y-v)>r+.5), `food at ${x}, ${y} lands on a pad`);
+  }
+});
 test("the garden crossings join all three paths without letting visitors enter the ponds", async () => {
   const { gardenPath, gardenCrossings, interior } = await import("../../assets/emergence/rooms.js");
   for (const y of gardenCrossings)
@@ -384,15 +431,19 @@ test("the garden crossings join all three paths without letting visitors enter t
     for (let i=-45;i<=75;i++) assert.ok(gardenPath(x,i/10));
   for (const x of [-3.35,3.35])
     for (const y of [-1.5,4.5]) assert.ok(!gardenPath(x,y));
-  for (const [x,y] of [[0,8.3],[0,-6],[7.1,1.5],[-7.1,1.5]]) assert.ok(!gardenPath(x,y));
+  for (const [x,y] of [[0,22.7],[0,-6],[7.1,1.5],[-7.1,1.5]]) assert.ok(!gardenPath(x,y));
   // The walk's chart draws the paths from these bounds, so it shows exactly where a visitor can stand.
   const { gardenChart } = await import("../../assets/emergence/rooms.js");
   const rects = gardenChart();
   const charted = (x,y) => rects.some(([u,v,w,h]) => Math.abs(x-u)<w/2 && Math.abs(y-v)<h/2);
-  // Sample the whole garden and beyond on a grid offset from every edge, including the north crossing at y=8.3.
-  for (let x=-7.53; x<7.6; x+=.05) for (let y=-6.53; y<9; y+=.05)
+  // Sample the whole garden and beyond on a grid offset from every edge, including the shore walk at y=8.3.
+  for (let x=-7.53; x<7.6; x+=.05) for (let y=-6.53; y<23.6; y+=.05)
     assert.equal(charted(x,y), gardenPath(x,y), `x=${x.toFixed(2)} y=${y.toFixed(2)}`);
   assert.ok(!charted(3,8.3) && !gardenPath(3,8.3));
+  // From the entrance a visitor can walk the bridge, the terrace and both wisteria tunnels round again.
+  for (let y=-5.8;y<22.5;y+=.05) assert.ok(gardenPath(0,y), "the middle walk breaks at y="+y.toFixed(2));
+  for (const x of [-6,6]) for (let y=-5.8;y<22.5;y+=.05) assert.ok(gardenPath(x,y));
+  for (let x=-6.9;x<7;x+=.05) assert.ok(gardenPath(x,21));
   assert.ok(!gardenPath(4.9,0) && gardenPath(1.5,0) && gardenPath(5.5,0));
   const mesh=interior(7);
   assert.equal(mesh.length%12,0);
@@ -477,4 +528,80 @@ test("camera culling keeps every potentially visible triangle in the living room
     }
     assert.ok(submitted < 16*mesh.length/4);
   }
+});
+
+test("sorting a room into parts and sharing its corners keeps every triangle", async () => {
+  const { interior } = await import(path.join(ROOT, "assets/emergence/rooms.js"));
+  const { inParts, partOf, welded } = await import(path.join(ROOT, "assets/emergence/walk.js"));
+  for (const room of [3, 7]) {
+    const list = interior(room), { mesh, ends } = inParts(list, room), { vertices, index } = welded(mesh);
+    assert.equal(mesh.length, list.length);
+    assert.equal(ends[2], list.length / 4);
+    assert.ok(vertices.length < mesh.length * .6, "corners are shared");
+    let part = 0;
+    for (let i = 0; i < index.length; i++) {
+      while (i >= ends[part]) part++;
+      for (let c = 0; c < 4; c++) if (vertices[4*index[i]+c] !== mesh[4*i+c]) assert.fail(`corner ${i} moved`);
+      if (partOf(mesh[4*i+3], room) !== part) assert.fail(`corner ${i} is in part ${part}`);
+    }
+    // The same triangles, in any order.
+    const key = data => { const sums = [0,0,0,0]; for (let i = 0; i < data.length; i++) sums[i%4] += Math.fround(data[i]); return sums.map(v => v.toFixed(2)); };
+    assert.deepEqual(key(mesh), key(list));
+  }
+});
+
+test("a device that stalls on every short tap drops the glow, and one hitch does not", async () => {
+  const { frameBudget } = await import("../../assets/emergence/walk.js");
+  const tap = (budget, ...frames) => {
+    for (const dt of frames) budget.sample(7, 375, 812, 2, true, true, dt);
+    budget.sample(7, 375, 812, 2, true, false, 0);   // the tap ends and the room stands still
+  };
+  const slow = frameBudget();
+  tap(slow, .15);
+  tap(slow, .15);
+  assert.equal(slow.effects, true, "two single stalls can be two shader compiles");
+  tap(slow, .15);
+  assert.equal(slow.effects, false);
+  const quick = frameBudget();
+  for (let i = 0; i < 9; i++) tap(quick, .15, .008, .008);
+  assert.equal(quick.effects, true, "a stall followed by quick frames is a hitch");
+});
+
+test("Auto sharpens on a quick device, steps back once and gives up sharpness before the reflections", async () => {
+  const { frameBudget } = await import("../../assets/emergence/walk.js");
+  const run = (budget, dt, frames, room = 0) => {
+    let limit;
+    for (let i = 0; i < frames; i++) limit = budget.sample(room, 1728, 1117, 2, true, true, dt);
+    return limit;
+  };
+  const quick = frameBudget(), start = run(quick, 1/60, 1);
+  assert.equal(start, 1920);
+  const best = run(quick, 1/60, 2000);
+  assert.ok(best > 2600, `${best} after half a minute of steady frames`);
+  assert.ok(best*best*1117/1728 <= 5.01e6, "small enough to keep its smooth edges");
+  assert.equal(run(quick, 1/60, 1, 1), best, "the next room starts as sharp");
+  assert.equal(run(quick, .03, 12, 1), 1920, "a heavier room gives up the extra sharpness first");
+  assert.equal(quick.deep, true);
+  run(quick, .03, 12, 1);
+  assert.deepEqual([quick.deep, quick.effects], [false, true]);
+  run(quick, .03, 12, 1);
+  assert.equal(quick.effects, false);
+
+  // What a wide screen earned is not carried past the pixel cap of a squarer one.
+  const wide = frameBudget();
+  let earned;
+  for (let i = 0; i < 2000; i++) earned = wide.sample(0, 1720, 720, 2, true, true, 1/60);
+  assert.ok(earned > 3000, `${earned} on the wide screen`);
+  const square = wide.sample(0, 1280, 1280, 2, true, true, 1/60);
+  assert.ok(square*square <= 5.01e6, `${square} on the square one`);
+
+  // One that can only just manage 1920 tries once, goes back and stays there.
+  const modest = frameBudget(), seen = [];
+  let limit = 1920;
+  for (let i = 0; i < 2000; i++) {
+    limit = modest.sample(0, 1728, 1117, 2, true, true, limit > 1920 ? .03 : 1/60);
+    if (limit !== seen.at(-1)) seen.push(limit);
+  }
+  assert.deepEqual(seen, [1920, 2400, 1920]);
+  assert.equal(modest.deep, true);
 });

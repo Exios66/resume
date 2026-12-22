@@ -209,3 +209,38 @@ Run the scripts from the repository root with the agent environment loaded, the 
 - [x] Keep the Auto drawing buffer steady during turns and reduce resolution under sustained load. UHD remains fixed. The camera skips whole groups of triangles outside the horizontal view. The shadow pass keeps the full scene.
 - [x] Check the actual room meshes in the Node suite. Reproduce the browser measurement with `SHOTS=.10x/evidence/walk-pacing node .10x/reviews/museum/walk-pacing.cjs` while serving docs on port 8729. [Frames and controls](https://github.com/Exios66/resume/tree/81cf01662209afe7f1cd75bc40e87be477b9b03c/reviews/walk-pacing)
 - [ ] Repeat on physical phones before making mobile performance claims. Chromium on Apple M2 Metal measured 60 animation frames per second in each room at 375×812 with emulated touch and 1280×812 with the keyboard. The 95th percentile was 16.8 ms and 16.7 ms respectively. Each turn ran for six seconds after 1.5 seconds of warmup. These samples do not measure sustained heat, initial loading or actual display presentation.
+
+## December 22 · Koi garden, one renderer and a clean exit
+
+Work on `claude/nice-bell-1dynua`, based on staging at `98274108`.
+
+- [x] Expand the garden north from the last crossing: a koi pond with a vermilion bridge and viewing deck, a rock cascade, giant water lilies, lotus, two wisteria tunnels, a terrace and a tea pavilion. New planting: strelitzia, heliconia, monstera, orchids, tree ferns, traveller's palms and maples. `gardenPath()` and `gardenChart()` stay one definition; a Node test walks the grid to y = 22.7.
+- [x] Give the pond 26 koi in six pattern groups with 18 butterflies, 7 dragonflies, 3 hummingbirds and 46 fireflies (`pond.js`). **Feed the koi**, or a tap on the water, drops pellets and the koi gather. A Node test keeps every koi inside the pond, clear of jumps, and close to the food.
+- [x] **Identify** works in the garden as it does in the aquarium: it names the nearest animal or plant in view and pins it. Every room now has Play and Pause.
+- [x] Compile the main shader per room and per part of a room, with the room's number as a constant, and draw depth before colour. Meshes share their corners through an index buffer. The reef's positions cost a quarter of the time they did.
+- [x] Bake the guided hall from the walk's renderer (`scripts/build/make-hall.cjs`), so the guide and the walk match. `atrium.webp` went from 1,070 KB to 495 KB.
+- [x] Release what the visitor no longer sees. A lost context used to leave its compass, card and listeners behind; closing the museum kept about 111 MB of textures. Closing now drops screen-sized buffers at once, and a minute later the context, canvas, panoramas and worker (`test_museum_gives_everything_back`).
+- [x] Join the workstation scenes: the page docks into the monitor's glass when the boot starts and comes back out of it after the shutdown. The CRT closes to a line and opens again from the same line.
+- [x] One toolbar for the museum's tools, two even rows on a phone, no backdrop blur over the 3D view. `test_museum_controls_fit_every_screen` checks four sizes for overlap, clipping and 44 px targets.
+- [x] Mirror each room in its floor, and shade the corners where things meet. Both are worked out from the finished picture and its depth (`mirror` and `contact` in `render-passes.js`). The walk's lens never tilts, so what a level floor reflects at a point always stands in the same column of the picture, and one vertical search finds it. Pale stone reflects less than dark. The garden's pools reflect with a ripple. What the picture does not show, such as a ceiling out of view, cannot be reflected (`test_museum_floors_reflect_the_room_and_nothing_else_changes`).
+- [x] Cover the blossom and maple crowns with small clusters, each tilted its own way, and break up their outline. Shrink the falling petals and the fireflies. Draw the wings of dragonflies and hummingbirds as clear film over the water instead of a hatch.
+- [x] Let the garden's shadows sway with its leaves, fifteen times a second (`test_garden_crowns_carry_clusters_and_their_shadows_sway`).
+- [x] Fail the suite when the renderer changes and the guided hall is not baked again with `make-hall.cjs` (`test_the_guided_hall_is_a_picture_of_the_live_one_without_a_seam`).
+- [x] Under **Auto**, sharpen a picture that keeps up: from 1920 pixels on the long side in steps of a quarter, to the screen's own density or five million pixels. A step that proves too slow is undone and not tried again. Extra sharpness goes first when a device struggles, then reflections, corner shade and moving shadows, then glow and smooth edges, then resolution.
+- [x] Do not keep a close-up that arrives after the museum closes, and ask again for a hall whose decoder was stopped while it was loading; reopening used to wait for it without end (`test_museum_lets_go_of_pictures_that_arrive_after_it_closes`).
+
+Median milliseconds to finish one frame at 640×400 in headless Chromium on SwiftShader (software rendering, 4 CPUs, five frames at each room's entrance). Read it across a row only: it compares versions on one machine and is not a device measurement. Auto gives up everything in the last column after two frames slower than 150 ms in one movement, three in a row across short taps, or a 12-frame median over 50 ms. Between 21 and 50 ms it gives them up one at a time, in the order above. UHD, chosen by hand, skips this budget: on a CPU each frame takes seconds.
+
+| Space | Staging | Now, glow and smooth edges off | Now, everything on |
+|---|---:|---:|---:|
+| Rotunda | 114 | 100 | 165 |
+| Twin orbits | 81 | 78 | 126 |
+| Flight deck | 84 | 63 | 110 |
+| Axon grove | 78 | 83 | 154 |
+| Tide hall | 102 | 75 | 140 |
+| Spiral pavilion | 92 | 58 | 106 |
+| The lattice | 246 | 187 | 252 |
+| Grand aquarium | 128 | 133 | 602 |
+| Glass garden | 243 | 256 | 569 |
+
+The garden's mesh grew from 56,236 to 129,120 triangles. Real GPU timing, phones and Windows (D3D) are not measured for this change.

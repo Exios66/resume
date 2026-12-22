@@ -8,7 +8,7 @@ export function portraitCard(dialog) {
   dialog.querySelector(".placard").prepend(canvas);
   const ctx=canvas.getContext("2d");
   let previous;
-  return (kind,beat) => {
+  const card=(kind,beat) => {
     // Without a 2D context the card stays hidden; the species name and the tank carry on.
     canvas.hidden=kind<0 || !ctx;
     if (kind<0 || !ctx) return;
@@ -76,4 +76,6 @@ export function portraitCard(dialog) {
       dot(80,21,gold,4,4); dot(81,22,ink,2,2);
     }
   };
+  card.remove=() => canvas.remove();
+  return card;
 }

@@ -264,7 +264,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     if (!entry && !returning) remember();
     cancelAnimationFrame(frame);
     try {
-      const { createGallery } = await import("./rotunda.js?v=7cf5aa8516");
+      const { createGallery } = await import("./rotunda.js?v=b4ae32ea61");
       if (field.hidden || !gallery.open) return;
       museum ??= createGallery(gallery, models.studies, portrait, i => {
         gallery.close();
@@ -362,11 +362,16 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     const key = models.studies[index].key;
     if (!calm.matches) {
       output.textContent = "Logging out…";
-      if (!await plate(4000)) return leave();
-      if (!calm.matches) return theatre("Shutting down Morningstar Unlimited", "Skip", 5.6, shutdown(key), leave);
+      if (!await plate(4000)) {
+        leave();
+        return greet();
+      }
+      if (!calm.matches) return theatre("Shutting down Morningstar Unlimited", "Skip", 6, shutdown(key), greet, leave);
     }
     leave();
+    greet();
   }
+  const greet = () => get(".login").focus({ preventScroll: true });
   function leave() {
     leaving = false;
     retire();
@@ -386,7 +391,6 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     command.placeholder = "login";
     output.textContent = "Connection to unlimited closed.\nLast login: " + stamp + " on ttys000. Type login to return.";
     window.scrollTo({ top: 0, behavior: "instant" });
-    get(".login").focus({ preventScroll: true });
     render();
   }
   get(".scope-exit").onclick = exit;
@@ -487,8 +491,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   function retire() {
     attempt++;
     root.classList.remove("unlocking");
-    sync.hidden = true;
-    sync.classList.remove("done");
+    settle();
     dawnRise = 1;
   }
   async function unlock(id) {
@@ -502,7 +505,6 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     dawnRise = 0;
     morning(true);
     await dawnSync(id);
-    if (id === attempt) root.classList.remove("unlocking");
   }
   const sync = document.createElement("div");
   sync.className = "dawn-sync";
@@ -510,6 +512,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   sync.hidden = true;
   swap.boot.after(sync);
   let syncOwner = 0;
+  function settle() {
+    sync.hidden = true;
+    sync.classList.remove("done");
+  }
   function dawnSync(id, ms = 2300) {
     const cells = 18, start = performance.now();
     syncOwner = id;
@@ -526,14 +532,9 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         if (syncOwner !== id || id !== attempt) return resolve();
         dawnRise = 1;
         draw();
+        root.classList.remove("unlocking");
         sync.classList.add("done");
-        setTimeout(() => {
-          if (syncOwner === id) {
-            sync.hidden = true;
-            sync.classList.remove("done");
-          }
-          resolve();
-        }, 420);
+        setTimeout(resolve, 300);
       };
       setTimeout(finish, ms + 400);
       function step(now) {
@@ -579,7 +580,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     }
     if (id !== attempt) return;
     if (calm.matches) return enter();
-    theatre("Starting Morningstar Unlimited", "Skip intro", 5.3, boot, enter);
+    theatre("Starting Morningstar Unlimited", "Skip intro", 5.3, boot, enter, null, true);
     setTimeout(() => portrait(index), 120);
     warmMuseum();
   }
@@ -587,7 +588,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   function warmMuseum() {
     if (warmed || navigator.connection?.saveData) return;
     warmed = true;
-    import("./rotunda.js?v=7cf5aa8516").catch(() => {});
+    import("./rotunda.js?v=b4ae32ea61").catch(() => {});
     fetch("assets/emergence/atrium.webp", { priority: "low" }).then(response => response.blob()).catch(() => {});
   }
   let g;
@@ -597,6 +598,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   }
   function label(text,x,y,size,color) {
     g.font = "500 " + size + "px JetBrains Mono, monospace";
+    g.textRendering = "geometricPrecision";
     g.fillStyle = color;
     g.fillText(text,x,y);
   }
@@ -610,9 +612,14 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   function logLine(line, shown, x, y) {
     const typed = line.slice(0, Math.max(0, shown));
     if (!typed) return;
-    g.font = "500 9px JetBrains Mono, monospace";
-    const size = Math.min(9, 9 * (glassRight - x) / g.measureText(line).width);
-    g.font = "500 " + size + "px JetBrains Mono, monospace";
+    g.textRendering = "geometricPrecision";
+    let size = 9;
+    for (let n = 0; n < 4; n++) {
+      g.font = "500 " + size + "px JetBrains Mono, monospace";
+      const fit = (glassRight - x) / g.measureText(line).width;
+      if (fit >= 1) break;
+      size *= fit;
+    }
     const parts = line.startsWith(user + "~$")
       ? [[user, tui.prompt], ["~", tui.path], ["$", tui.prompt], [line.slice(user.length + 2), tui.text]]
       : line.startsWith("[ OK ]")
@@ -626,34 +633,74 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       at += g.measureText(piece).width;
       left -= part.length;
     }
+    return at;
   }
+  const cursor = (x, y, t) => { if (t%.9<.55) rect(x+1,y-7.4,4.6,9,tui.text); };
   function progress(filled, x, y, shown = filled) {
     label("[", x - 6, y + 8, 9, tui.dim);
     for (let n = 0; n < 24; n++) rect(x + n*8, y, 7, 8, n < filled ? tui.accent : tui.faint);
     label("]", x + 192, y + 8, 9, tui.dim);
     label(Math.floor(shown/24*100) + "%", x + 202, y + 8, 9, tui.dim);
   }
-  function theatre(name, skip, length, paint, done) {
+  const veil = document.createElement("div");
+  veil.className = "dock-veil";
+  let berth;
+  function dock() {
+    const html = document.documentElement;
+    html.classList.add("measuring");
+    const from = root.getBoundingClientRect();
+    html.classList.remove("measuring");
+    root.style.width = from.width + "px";
+    root.classList.add("docked");
+    root.before(veil);
+    const now = root.getBoundingClientRect();
+    berth = { x: from.left - now.left, y: from.top - now.top, left: now.left, top: now.top };
+  }
+  function place(k, dy, width, height, dark) {
+    if (!berth) return;
+    root.style.transformOrigin = (width/2 - berth.left) + "px " + (height/2 - berth.top) + "px";
+    root.style.transform = "translateY(" + dy + "px) scale(" + k + ") translate(" + berth.x + "px," + berth.y + "px)";
+    veil.style.opacity = dark;
+  }
+  function undock() {
+    if (!berth) return;
+    berth = null;
+    veil.remove();
+    root.classList.remove("docked");
+    root.style.transform = root.style.transformOrigin = root.style.width = "";
+  }
+  function theatre(name, skip, length, paint, done, commit, docked) {
     const dialog = document.createElement("dialog");
     dialog.className = "departure";
     dialog.setAttribute("aria-label", name);
     dialog.innerHTML = '<canvas aria-hidden="true"></canvas><button type="button"></button>';
-    dialog.querySelector("button").textContent = skip;
+    const button = dialog.querySelector("button");
+    button.textContent = skip;
     root.append(dialog);
+    if (docked) dock();
+    else dialog.classList.add("over");
     dialog.showModal();
+    if (docked) dock();
     const display = dialog.querySelector("canvas");
     g = display.getContext("2d");
     const beginning = performance.now();
     let request;
-    function finish() {
+    const change = () => {
+      commit?.();
+      commit = null;
+    };
+    function finish(event) {
       cancelAnimationFrame(request);
       calm.removeEventListener("change", finish);
+      undock();
+      change();
       dialog.close();
       dialog.remove();
       done();
+      if (event && !calm.matches) get(".scope-screen").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: "ease-out" });
     }
-    dialog.querySelector("button").onclick = finish;
-    dialog.oncancel = event => { event.preventDefault(); finish(); };
+    button.onclick = finish;
+    dialog.oncancel = event => { event.preventDefault(); finish(event); };
     calm.addEventListener("change", finish);
     function scene(now) {
       const t = (now - beginning) / 1000;
@@ -665,7 +712,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         display.width = dw;
         display.height = dh;
       }
-      if (paint(t, width, height, ratio)) return finish();
+      if (paint(t, width, height, ratio, change)) return finish();
+      button.style.opacity = button.matches(":focus-visible") ? 1 : smooth(t/.6) * (1 - smooth((t-length+1.2)/.5));
       request = requestAnimationFrame(scene);
     }
     scene(beginning);
@@ -674,16 +722,77 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   const cx = tall ? 202 : 503, cy = tall ? 451 : 192;
   const sx = tall ? 1.16 : 1.34, sy = tall ? 1.29 : 1.32;
   let filled = false;
-  function camera(width, height, ratio, push, drift) {
+  const unit = tall ? 405/841 : 1000/1672;
+  const props = tall
+    ? { led: [726,1327], lamp: [40,425,190], stars: [[338,167],[197,206],[479,138],[365,66],[565,57],[340,316]],
+        rows: [[133,1488,49.6],[150,1513,49.2],[165,1531,46.5]], space: [298,1549,300], key: [44,24] }
+    : { led: [1125,647], lamp: [80,262,250], stars: [[1271,46],[1289,193],[1386,30],[1447,121],[418,87],[1216,84]],
+        rows: [[428,768,46.3],[441,789,45.9],[453,804,45.7]], space: [685,824,318], key: [40,19] };
+  const letters = ["qwertyuiop","asdfghjkl","zxcvbnm"];
+  const spot = ([x,y]) => [x*unit-cx, y*unit-cy];
+  function bloom(x,y,r,color,alpha) {
+    if (alpha <= 0) return;
+    const light = g.createRadialGradient(x,y,0,x,y,r);
+    light.addColorStop(0,color);
+    light.addColorStop(1,color.slice(0,7)+"00");
+    g.globalAlpha = Math.min(1,alpha);
+    g.fillStyle = light;
+    g.fillRect(x-r,y-r,2*r,2*r);
+  }
+  function press(text, since, speed, t) {
+    for (let n=0;n<text.length;n++) {
+      const age = t-since-n/speed;
+      if (age < 0 || age > .17) continue;
+      const row = letters.findIndex(keys => keys.includes(text[n]));
+      const wide = row < 0 ? props.space[2] : props.key[0], tallness = props.key[1];
+      const x = row < 0 ? props.space[0] : props.rows[row][0]+letters[row].indexOf(text[n])*props.rows[row][2];
+      const y = row < 0 ? props.space[1] : props.rows[row][1];
+      const down = Math.sin(Math.PI*Math.min(1,age/.17));
+      const [u,v] = spot([x-wide/2,y-tallness/2]), w = wide*unit, h = tallness*unit;
+      g.globalAlpha = 1;
+      g.drawImage(room,x-wide/2,y-tallness/2,wide,tallness,u,v+2.1*down,w,h);
+      g.globalAlpha = .34*down;
+      g.fillStyle = "#1a0d05";
+      g.fillRect(u,v,w,h+2.1*down);
+    }
+    g.globalAlpha = 1;
+  }
+  function camera(width, height, ratio, push, drift, scene = {}) {
+    const { spill, typing, busy = 0, t = 0, inside = 0, open = 0, band = 92 } = scene;
     const cover = Math.max(width/iw,height/ih);
     const end = Math.max(width/(sx*218),height/(sy*148));
-    const zoom = cover * (1 + .1*drift) * Math.pow(end/(cover*1.1),push);
-    const centerY = height/2 + Math.max(-height*.16,(cy-ih/2)*cover)*(1-push);
+    const base = cover * (1 + .1*drift), dockZoom = Math.max(width/(sx*200),height/(sy*134));
+    const zoom = inside ? base * Math.pow(dockZoom/base,inside) : base * Math.pow(end/(cover*1.1),push);
+    const rest = Math.max(-height*.16,(cy-ih/2)*cover);
+    const centerY = height/2 + rest*(inside ? (dockZoom-zoom)/(dockZoom-base) : 1-push);
     filled = zoom*sx*118 >= width/2 && centerY - zoom*sy*78 <= 0 && centerY + zoom*sy*80 >= height;
+    if (berth) place(zoom/dockZoom, centerY-height/2, width, height, inside < 1 ? smooth((1-inside)/.16) : 0);
     g.setTransform(ratio*zoom,0,0,ratio*zoom,Math.round(width*ratio)/2,centerY*ratio);
     g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = "high";
     g.shadowBlur = 0;
+    g.globalAlpha = 1;
     g.drawImage(room,-cx,-cy,iw,ih);
+    if (zoom < cover*2.2) {
+      if (typing) press(typing.text, typing.since, typing.speed, t);
+      g.globalCompositeOperation = "screen";
+      const [lx,ly] = spot(props.lamp);
+      bloom(lx,ly,props.lamp[2]*unit,"#ffb35c",.13+.035*Math.sin(t*2.3)+.02*Math.sin(t*7.1));
+      props.stars.forEach((star,n) => bloom(...spot(star),3.4,"#dcebff",.55*Math.max(0,Math.sin(t*(1.3+n*.37)+n*2.1))));
+      const [px,py] = spot(props.led);
+      bloom(px,py,13,"#8dff5a",busy ? .35+.6*(Math.sin(t*41)*Math.sin(t*23+1)>.1) : .22);
+      g.globalCompositeOperation = "source-over";
+    }
+    if (spill) {
+      g.globalCompositeOperation = "screen";
+      g.save();
+      g.scale(1,.86);
+      bloom(0,0,265,spill[0],spill[1]*.5);
+      bloom(0,250,190,spill[0],spill[1]*.22);
+      g.restore();
+      g.globalCompositeOperation = "source-over";
+    }
+    g.globalAlpha = 1;
     g.scale(sx,sy);
     g.save();
     g.beginPath();
@@ -697,26 +806,75 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     g.bezierCurveTo(-131,25,-131,-24,-126,-62);
     g.quadraticCurveTo(-124,-81,-108,-84);
     g.clip();
+    if (open > 0) {
+      g.globalCompositeOperation = "destination-out";
+      g.globalAlpha = open;
+      g.fillStyle = "#000";
+      g.fillRect(-132,-band,264,band*2);
+      g.globalCompositeOperation = "source-over";
+      g.globalAlpha = 1-smooth((inside-.55)/.45);
+      g.strokeStyle = "#04030a59";
+      for (const line of [16,9,4]) {
+        g.lineWidth = line;
+        g.stroke();
+      }
+    }
+    g.globalAlpha = 1-open;
     const glass = g.createRadialGradient(0,0,0,0,0,125);
     glass.addColorStop(0,tui.glass[0]);
     glass.addColorStop(1,tui.glass[1]);
     rect(-130,-92,260,184,glass);
+    g.globalAlpha = 1;
     return zoom;
   }
+  function raster(t, alpha) {
+    if (alpha <= 0) return;
+    g.globalAlpha = alpha;
+    for (let j=-92;j<92;j+=3) rect(-130,j,260,1,"#0003");
+    const y = (t*74)%250-125, roll = g.createLinearGradient(0,y-26,0,y+26);
+    roll.addColorStop(0,"#fff0");
+    roll.addColorStop(.5,"#ffffff0b");
+    roll.addColorStop(1,"#fff0");
+    g.fillStyle = roll;
+    g.fillRect(-130,y-26,260,52);
+  }
+  function beam(reach, alpha, color) {
+    g.globalAlpha = alpha;
+    g.shadowColor = color;
+    g.shadowBlur = 14;
+    rect(-reach-1,-.8,reach*2+2,1.6,"#fffdf6");
+    rect(-reach-1,-.8,reach*2+2,1.6,"#fffdf6");
+    g.shadowBlur = 0;
+  }
+  const landed = 1.1;
   let handover;
   function boot(t, width, height, ratio, plate = sky) {
-    const reversing = plate !== sky;
+    const reversing = typeof plate === "object" && plate !== sky;
+    if (!reversing) plate = sky;
     const push = smooth((t-2.85)/2.44);
-    const zoom = camera(width, height, ratio, push, smooth(t/3.1));
+    const inside = reversing ? 0 : 1-smooth(t/landed);
+    const open = reversing ? 0 : 1-smooth((t-.62)/(landed-.62));
+    const lit = smooth((t-2.3)/1.2);
+    const zoom = camera(width, height, ratio, push, smooth(t/3.1), {
+      spill: [lit>.5 ? "#7d74ff" : "#a884ff", .5+.35*lit+.05*Math.sin(t*19)], inside, open, t,
+      typing: { text: "enter museum", since: .5, speed: 22 }, busy: t>1.15 && t<2
+    });
+    if (!reversing && berth && open <= 0) {
+      undock();
+      settle();
+    }
     g.shadowColor = tui.glow;
     g.shadowBlur = 4;
-    g.globalAlpha = 1 - smooth((t-1.95)/.83);
-    const lines = bootLines;
-    for (let n=0;n<lines.length;n++) {
-      if (!reversing && t < 3.15) logLine(lines[n],Math.floor((t-.22*n)*110),-111,-62+n*15);
+    const ink = (1 - smooth((t-1.95)/.83)) * (1-open);
+    g.globalAlpha = ink;
+    const lines = bootLines, prompt = user.length + 2;
+    if (!reversing && t < 3.15) for (let n=0;n<lines.length;n++) {
+      const shown = n ? Math.floor((t-1.02-.1*n)*190) : prompt+1+Math.floor((t-.5)*22);
+      const at = logLine(lines[n],shown,-111,-62+n*15);
+      if (!n && shown < lines[0].length) cursor(at,-62,t < .5 ? t : 0);
     }
-    if (t > .86) {
-      const count = Math.min(24, Math.floor((t-.86)*23));
+    if (t > 1.3) {
+      const count = Math.min(24, Math.floor(26*smooth((t-1.3)/.66)));
       progress(0, -111, -6, count);
       g.shadowBlur = 0;
       if (t > 1.95 && (reversing || sky.naturalWidth)) {
@@ -739,12 +897,13 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         }
       }
     }
-    g.globalAlpha = 1-smooth((t-3.2)/1.1);
-    for (let j=-92;j<92;j+=3) rect(-130,j,260,1,"#0003");
+    raster(t, (1-smooth((t-3.2)/1.1)) * (1-inside));
     g.restore();
+    g.globalAlpha = 1;
     if (!reversing) handover = t >= 4.3 && filled ? {t,width,height} : null;
     return t >= 4.3 && filled;
   }
+  const off = 3.62, dark = 4.3, wake = 4.42, dive = 4.72;
   function shutdown(key) {
     const shot = document.createElement("canvas");
     let end;
@@ -756,47 +915,63 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       s.drawImage(canvas,0,0);
     }
     const lines = ["morningstar@unlimited:~$ logout","[ OK ] saved place: " + key,"[ OK ] unmounting /studies","[ OK ] Morningstar Unlimited locked"];
-    return (t, width, height, ratio) => {
+    return (t, width, height, ratio, commit) => {
       end ??= handover?.width === width && handover.height === height ? handover.t : 5.29;
       if (t < 2) return void boot(end+(1.96-end)*t/2,width,height,ratio,shot);
-      camera(width,height,ratio,0,smooth(Math.max(0,1.96-(t-2))/3.1));
-      g.globalAlpha = 1;
-      g.shadowColor = tui.glow;
-      g.shadowBlur = 4;
-      for (let n=0;n<lines.length;n++) {
-        logLine(lines[n],Math.floor((t-2-.32*n)*70),-111,-62+n*15);
+      if (t >= dark && commit) {
+        commit();
+        if (!berth) dock();
       }
-      if (t >= 2) progress(Math.max(0, 24 - Math.floor((t-2)*14)), -111, -6);
-      logLine("[ OK ] returning to Owlcot",Math.floor((t-3.7)*70),-111,30);
-      if (t > 2.2) {
-        const eyes = t > 3.95 ? "(-,-)" : "(O,O)";
-        [" ,_,", eyes, "(   )", '-"---"-'].forEach((row,n) => label(row,66 + (n === 3 ? -5 : 0),44+n*10,9,n === 1 ? owlTui.accent : owlTui.text));
+      const squeeze = smooth((t-off)/.3), waking = smooth((t-wake-.14)/.36);
+      const inside = smooth((t-dive)/1.2), awake = t >= wake;
+      const tubeLight = awake ? [ "#ffb86c", .55*waking ] : ["#a884ff", .5*(1-squeeze)+.35*squeeze*(1-smooth((t-off-.3)/.4))];
+      camera(width,height,ratio,0,smooth(Math.max(0,1.96-(t-2))/3.1), {
+        spill: tubeLight, t, busy: t<3, typing: { text: "logout", since: 2.08, speed: 18 },
+        inside, open: awake ? waking*(.93+.07*inside) : 0, band: 1+91*waking
+      });
+      if (t < off+.32) {
+        g.shadowColor = tui.glow;
+        g.shadowBlur = 4;
+        for (let n=0;n<lines.length;n++) {
+          const shown = n ? Math.floor((t-2.42-.17*n)*150) : user.length+3+Math.floor((t-2.08)*18);
+          const at = logLine(lines[n],shown,-111,-62+n*15);
+          if (!n && shown < lines[0].length) cursor(at,-62,0);
+        }
+        progress(Math.max(0, 24 - Math.floor(26*smooth((t-2.5)/.8))), -111, -6);
+        logLine("[ OK ] returning to Owlcot",Math.floor((t-3.18)*150),-111,30);
+        if (t > 2.3) {
+          const eyes = t > 3.4 ? "(-,-)" : "(O,O)";
+          [" ,_,", eyes, "(   )", '-"---"-'].forEach((row,n) => label(row,66 + (n === 3 ? -5 : 0),44+n*10,9,n === 1 ? owlTui.accent : owlTui.text));
+        }
+        g.shadowBlur = 0;
+        raster(t, smooth((t-.9)/1.2));
       }
-      g.shadowBlur = 0;
-      g.globalAlpha = smooth((t-.9)/1.2);
-      for (let j=-92;j<92;j+=3) rect(-130,j,260,1,"#0003");
-      const off = smooth((t-4.3)/.35);
-      if (off > 0) {
+      if (squeeze > 0 && !awake) {
         g.globalAlpha = 1;
-        const half = Math.max(.8, 92*(1-off));
-        rect(-130,-92,260,92-half,"#071014");
-        rect(-130,half,260,92-half,"#071014");
-        if (off >= 1) {
-          rect(-130,-92,260,184,"#071014");
-          const reach = 130*(1-smooth((t-4.65)/.3));
-          g.globalAlpha = 1-smooth((t-4.9)/.25);
-          g.shadowColor = "#c9fff0";
-          g.shadowBlur = 6;
-          rect(-reach-1,-.8,reach*2+2,1.6,"#e8fff4");
-          g.shadowBlur = 0;
+        const half = Math.max(.8, 92*(1-squeeze));
+        rect(-130,-half,260,half*2,"rgba(236,228,255," + .8*squeeze**3 + ")");
+        rect(-130,-92,260,92-half,"#04050b");
+        rect(-130,half,260,92-half,"#04050b");
+        if (squeeze >= 1) {
+          rect(-130,-92,260,184,"#04050b");
+          const line = smooth((t-off-.3)/.22);
+          beam(128*(1-line), 1-smooth((t-off-.46)/.2), "#c4b5fd");
+          bloom(0,0,20*(1-line)+7,"#d9ccff",.5*(1-smooth((t-off-.4)/.3)));
         }
       }
+      if (awake && waking < 1) {
+        const line = smooth((t-wake)/.16), half = 1+91*waking;
+        g.globalAlpha = 1;
+        rect(-130,-92,260,92-half,"#04050b");
+        rect(-130,half,260,92-half,"#04050b");
+        g.globalAlpha = (1-waking)**2;
+        rect(-128*line,-half,256*line,half*2,"#ffe3b8");
+        beam(128*line, (1-waking)**2, "#ffb86c");
+      }
+      if (awake) raster(t, .8*(1-inside)*waking);
       g.restore();
-      g.setTransform(1,0,0,1,0,0);
-      g.globalAlpha = smooth((t-5)/.55);
-      g.fillStyle = "#050913";
-      g.fillRect(0,0,g.canvas.width,g.canvas.height);
       g.globalAlpha = 1;
+      return inside >= 1;
     };
   }
   const clock = root.querySelector(".scope-bar .clock");
@@ -808,6 +983,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   let arrival;
   function enter() {
     if (copy.hidden) return;
+    settle();
     warmMuseum();
     root.dispatchEvent(new Event("login"));
     if (sky.naturalWidth) canvas.style.backgroundImage = "url(" + sky.src + ")";
