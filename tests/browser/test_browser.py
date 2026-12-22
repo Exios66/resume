@@ -160,6 +160,8 @@ def test_project_navigation_theme_and_keyboard(site):
         expect(page.locator("html")).to_have_attribute("data-theme", "dark")
         page.get_by_role("link", name="All projects", exact=True).click()
         page.get_by_role("button", name="Browse by category").click()
+        # Jump without the smooth scroll: on a busy machine it was still running when the position was checked.
+        page.emulate_media(reduced_motion="reduce")
         page.get_by_role("link", name="Document AI", exact=True).click()
         expect(page).to_have_url(base + "projects/index.html#document-intelligence")
         for width in (375, 768, 1280):
@@ -171,6 +173,7 @@ def test_project_navigation_theme_and_keyboard(site):
               const target = document.getElementById('document-intelligence').getBoundingClientRect();
               return getComputedStyle(header).position !== 'sticky' || target.top >= header.getBoundingClientRect().bottom;
             }""")
+        page.emulate_media(reduced_motion="no-preference")
         page.get_by_role("link", name="Simulations", exact=True).click()
         expect(page.locator("#wave-laboratory.card")).to_have_css("opacity", "1")
     finally:
@@ -2214,3 +2217,38 @@ def test_home_research_questions_match_their_destinations():
     ]
     research = (ROOT / "research.qmd").read_text(encoding="utf-8")
     assert "when it is about to be replaced, will it use what it knows about people as leverage?" in research
+
+
+def test_phone_chart_labels_and_number_tables_stay_clear_of_lines_and_edges(site):
+    """On a phone a chart's row labels sit over its gridlines, so they carry the paper-coloured halo
+    its values have, and a number table's text stands off the edge of its tinted header, with no
+    table made too wide for a 320 px screen by it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+    try:
+        page.goto(base + "projects/ai-build-out-ledger.html")
+        labels = page.locator("svg.chart-narrow text.cat").evaluate_all(
+            "all => all.map(t => { const s = getComputedStyle(t); return [s.paintOrder.split(' ')[0], parseFloat(s.strokeWidth)]; })")
+        assert len(labels) == 7
+        assert all(order == "stroke" and width >= 3 for order, width in labels), labels
+        pads = page.locator(".page table:not(.stack):not(.chart-source) thead tr").evaluate_all(
+            "rows => rows.map(r => [parseFloat(getComputedStyle(r.cells[0]).paddingLeft), parseFloat(getComputedStyle(r.cells[r.cells.length - 1]).paddingRight)])")
+        assert pads and all(side >= 5 for row in pads for side in row), pads
+        page.set_viewport_size({"width": 320, "height": 812})
+        page.goto(base + "projects/mailroom-ml/appendix.html")
+        assert page.locator(".page table:not(.stack)").evaluate_all("all => all.every(t => t.scrollWidth <= t.clientWidth + 1)")
+    finally:
+        page.close()
+
+
+def test_document_intelligence_introduction_fills_both_columns(site):
+    """The introduction and its five points fill a two-column grid, three rows each, with no empty column."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 900})
+    try:
+        page.goto(base + "projects/index.html")
+        lefts = page.locator(".split > p, .split > ul > li").evaluate_all("all => all.map(e => Math.round(e.getBoundingClientRect().left))")
+        assert len(lefts) == 6
+        assert lefts[0::2] == [lefts[0]] * 3 and lefts[1::2] == [lefts[1]] * 3 and lefts[1] > lefts[0], lefts
+    finally:
+        page.close()

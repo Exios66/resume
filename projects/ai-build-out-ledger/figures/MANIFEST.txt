@@ -1,0 +1,2 @@
+ring.jpg <- captured for this site: a 1440 x 880 screenshot at double density of bubble-tracker docs/index.html at commit 4ed8a44 (prices through 21 December 2026), served locally, as it opens with nothing selected; saved as JPEG at quality 82
+ring-720w.webp, ring-1080w.webp, ring-1440w.webp <- ring.jpg's capture resized to those widths, WebP at quality 80

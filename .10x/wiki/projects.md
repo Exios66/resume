@@ -1,6 +1,6 @@
 ---
 title: Projects
-summary: The 19 case studies, their source repositories, and how their numbers are checked.
+summary: The 20 case studies, their source repositories, and how their numbers are checked.
 tags: [content, projects]
 updated: 2026-12-22
 ---
@@ -14,6 +14,7 @@ page. Re-pin and re-check when the repository moves; say what was not re-run.
 | Slug | Page title | Repository (Exios66/…) |
 | --- | --- | --- |
 | `aeroglobe` | AeroGlobe | aeroglobe |
+| `ai-build-out-ledger` | AI Build-out Ledger | bubble-tracker |
 | `claims-desk-mcp` | Claims Desk MCP | claims-desk-mcp |
 | `crypto-signal-research` | Crypto Signal Research | crypto-signal-research |
 | `degen-llms` | The Mandalay Bay | degen-llms |
@@ -44,6 +45,15 @@ The five hyphenated repository names now show as professional titles (owner-appr
   report, console and Postgres run that are in neither results file; the ten M6c checks read
   `performance.json`). The script asserts the directions the prose states, so a result that flips
   fails it rather than leaving a stale sentence.
+- AI Build-out Ledger: `python3 -I scripts/content/ai_build_out_ledger_numbers.py tests/fixtures/ai-build-out-ledger-4ed8a44.json projects/ai-build-out-ledger.qmd`
+  (53 checks at `4ed8a44`). The live site gains a session each weekday, so the page stays pinned to one close. To re-pin:
+  1. Check out the new bubble-tracker commit, run the script with `--extract <checkout>` and save the output as
+     `tests/fixtures/ai-build-out-ledger-<sha>.json`; delete the old fixture.
+  2. Move the page's commit links to the new commit, run the checker against the new fixture, and correct every figure
+     it fails on the page, its card in `projects/index.qmd` and the `README.md` row.
+  3. Update the figures quoted in `tests/python/test_ai_build_out_ledger_numbers.py`.
+  4. Recapture the lead image at the same commit (four sizes, `figures/MANIFEST.txt`) and update its caption and alt text.
+  5. Change the commit in this entry and its command.
 - Telematics: `python3 -I scripts/content/telematics_numbers.py <data dir> projects/telematics-risk.qmd`
   (78 checks). The data dir for the pinned commit is `tests/fixtures/telematics-risk-<sha>/`, written with the script's
   `--extract`; `tests/python/test_telematics_numbers.py` runs it in the gate.

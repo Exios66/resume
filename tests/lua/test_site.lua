@@ -234,7 +234,7 @@ local sprite_html = Pandoc({ blocks = {} }).blocks[2].text
 local used = {}
 for _, name in ipairs({ "book-open", "file-text", "code", "play", "arrow-left", "arrow-right",
                         "arrow-up-right", "download", "map-pin", "sun", "moon", "layers", "brain",
-                        "scale", "waves", "database", "gauge", "clock", "globe", "github", "linkedin", "mail" }) do
+                        "scale", "waves", "database", "gauge", "chart-line", "globe", "github", "linkedin", "mail" }) do
   contains(sprite_html, '<symbol id="i-' .. name .. '"')
   used[name] = true
 end
@@ -325,7 +325,7 @@ assert(uses(group.content, "layers"))
 for text, icon in pairs({ ["Behavioral machine learning"] = "brain", ["LLM agent design"] = "scale",
                           ["Side projects & interests"] = "waves", ["Data engineering & visualization"] = "database",
                           ["Cognitive neuroscience"] = "brain", ["Insurance pricing"] = "gauge",
-                          ["Quantitative finance"] = "clock" }) do
+                          ["Quantitative finance"] = "chart-line" }) do
   local h = decorate_header({ tag = "Header", classes = { "group-title" }, content = { str(text) } })
   assert(uses(h.content, icon), text)
 end
@@ -501,6 +501,23 @@ contains(ll_json, '"@type":"CreativeWork"')
 contains(ll_json, '"name":"Loss Ledger"')
 contains(ll_json, '"url":"https://exios66.github.io/resume/projects/loss-ledger.html"')
 print("loss ledger pager and schema ok")
+
+-- AI Build-out Ledger is registered between Crypto Signal Research and Mailroom Corpus EDA.
+quarto = { doc = { input_file = "projects/ai-build-out-ledger.qmd" }, project = { directory = "" } }
+local ai = Pandoc({ blocks = { { t = "Div", classes = { "page" }, content = {} } },
+  meta = { description = "A record of AI share prices" } })
+local ai_page = ai.blocks[2]
+local ai_pager = ai_page.content[#ai_page.content].text
+contains(ai_pager, '<a class="pager-prev" href="../projects/crypto-signal-research.html" rel="prev">')
+contains(ai_pager, '<a class="pager-next" href="../projects/mailroom-corpus-eda.html" rel="next">')
+-- Each arrow stands on the side it points to: before the previous name, after the next one.
+assert(ai_pager:find('rel="prev"><svg[^>]*><use href="#i%-arrow%-left"/></svg><span class="pager%-text">'), "the back arrow comes first")
+assert(ai_pager:find('Mailroom Corpus EDA</span></span><svg[^>]*><use href="#i%-arrow%-right"/></svg></a>'), "the next arrow comes last")
+local ai_json = ai.blocks[#ai.blocks].text:match('<script type="application/ld%+json">(.-)</script>')
+assert(ai_json, "AI Build-out Ledger schema must be present")
+contains(ai_json, '"name":"AI Build-out Ledger"')
+contains(ai_json, '"url":"https://exios66.github.io/resume/projects/ai-build-out-ledger.html"')
+print("ai build-out ledger pager and schema ok")
 
 -- LLM Island is registered between Claims Desk MCP and Wave Laboratory.
 quarto = { doc = { input_file = "projects/llm-island.qmd" }, project = { directory = "" } }

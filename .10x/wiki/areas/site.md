@@ -17,7 +17,7 @@ Exios66/resume). Layout in full: [README.md](../../../README.md) and
 | --- | --- |
 | Home | `index.qmd`: hero, featured projects, Explore, forecast accuracy, research questions |
 | About, Research, Résumé, Search, 404 | `about.qmd`, `research.qmd`, `resume.qmd`, `search.qmd`, `404.qmd` |
-| Projects | `projects/index.qmd` (cards by group) and 19 case studies ([Projects](../projects.md)) |
+| Projects | `projects/index.qmd` (cards by group) and 20 case studies ([Projects](../projects.md)) |
 | Writing | `writing/` |
 | Owlcot terminal (on #207 only) | `emergence.qmd` ([Studies in Emergence](emergence.md)) |
 

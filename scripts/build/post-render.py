@@ -516,7 +516,7 @@ def prune_sprite_pages():
 PROTECTED_NAMES = (
     "Jack J. Burleson", "AeroGlobe", "Digital-Mailroom", "MORNINGSTAR", "Mailroom Reloaded",
     "Mailroom-Corpus-EDA", "Mailroom-ML", "MapReduce-Reloaded", "Neuron Atlas",
-    "Psychometric Digital Twin", "RVL-CDIP-Classifier", "Crypto Signal Research", "Claims Desk MCP", "LLM Island", "RVL-CDIP", "Telematics Risk Model", "Loss Ledger", "The Mandalay Bay",
+    "Psychometric Digital Twin", "RVL-CDIP-Classifier", "Crypto Signal Research", "Claims Desk MCP", "LLM Island", "RVL-CDIP", "Telematics Risk Model", "Loss Ledger", "AI Build-out Ledger", "The Mandalay Bay",
     "Mandalay Bay", "Wave Laboratory",
     # Display titles of the five projects whose repositories use hyphenated names (the résumé keeps those).
     "Digital Mailroom", "Mailroom Corpus EDA", "Mailroom ML", "MapReduce Reloaded", "RVL-CDIP Classifier",
