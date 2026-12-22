@@ -64,13 +64,15 @@ WRONG_FIGURES = [
     (PAGE, "all 15,000 test drivers in the same tier", "most test drivers in the same tier", "saved plan"),
     (PAGE, "from 0.34 to 0.74, and", "from 0.28 to 0.74, and", "page description"),
     ("README.md", "captures 61% of that gain", "captures 60% of that gain", "README: GLM share"),
+    ("README.md", "captures 61% of that gain", "captures 161% of that gain", "README: GLM share"),
+    ("resume.qmd", "with 61% of the gain", "with -61% of the gain", "resume: GLM share"),
     ("resume.qmd", "Gini from 0.28 to 0.74", "Gini from 0.28 to 0.76", "resume: total"),
     ("docs/projects/telematics-risk.html", "LightGBM, traditional factors: 0.338", "LightGBM, traditional factors: 0.34",
      "drawn gbm_traditional"),
 ]
 
 
-@pytest.mark.parametrize(("file", "right", "wrong", "label"), WRONG_FIGURES, ids=[w[3] for w in WRONG_FIGURES])
+@pytest.mark.parametrize(("file", "right", "wrong", "label"), WRONG_FIGURES, ids=[f"{w[3]}: {w[2]}" for w in WRONG_FIGURES])
 def test_a_wrong_figure_fails(tmp_path, file, right, wrong, label):
     copy_site(tmp_path)
     text = (tmp_path / file).read_text(encoding="utf-8")

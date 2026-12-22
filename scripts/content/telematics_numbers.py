@@ -17,6 +17,7 @@ in docs/ are read from the same checkout as the page. Exit status 1 if any check
 import csv
 import datetime
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -84,9 +85,14 @@ def times(x):
     return f"×{x:.2f}"
 
 
+def quotes(doc, phrase):
+    """The phrase is there, and a leading figure is the whole figure: "161% of" does not quote "61% of"."""
+    return re.search((r"(?<![\d.+−-])" if phrase[0].isdigit() else "") + re.escape(phrase), doc) is not None
+
+
 def says(label, phrase, doc=PAGE):
     """The page contains this fragment, whose figures come from the source run."""
-    checks.append((label, phrase in doc, f"expected {phrase!r}"))
+    checks.append((label, quotes(doc, phrase), f"expected {phrase!r}"))
 
 
 def row(label, cells, which):
@@ -221,7 +227,7 @@ says("saved plan", f"all {plan['test_drivers']:,} test drivers in the same tier 
 says("credits boosting separately", "adding driving data to the same boosted model")
 for doc, name in ((README, "README"), (RESUME, "resume")):
     says(f"{name}: total", f"Gini from {g['glm_traditional']} to {g['gbm']}", doc)
-    stale = [x for x in doc.splitlines() if "Gini from" in x and f"{share} of " not in x]
+    stale = [x for x in doc.splitlines() if "Gini from" in x and not quotes(x, f"{share} of ")]
     checks.append((f"{name}: GLM share", not stale, f"{share} in each line that quotes the Gini; without it {stale}"))
 says("page description", f"from {g['gbm_traditional']} to {g['gbm']}", PAGE.split("---")[1])
 pins = {part[:40] for part in PAGE.split("Exios66/telematics-risk/blob/")[1:]}
