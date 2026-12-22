@@ -486,25 +486,13 @@ def test_search_before_index_load_and_after_failure(site):
         page.close()
 
 
-def test_mobile_report_charts_are_scrollable_by_keyboard(site):
+def test_report_charts_fit_a_phone_without_scrolling(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
     try:
         page.goto(base + "projects/mailroom-ml/report.html")
-        charts = page.locator(".chart-scroll")
-        # Five Arm B figures are themed charts now; the coverage chart is still a saved image.
-        expect(charts).to_have_count(1)
-        for chart in charts.all():
-            assert chart.get_attribute("aria-label")
-            assert chart.evaluate("el => el.scrollWidth > el.clientWidth")
-            expect(chart.locator("img")).to_have_css("width", "700px")
-            chart.focus()
-            expect(chart).to_be_focused()
-            page.keyboard.press("ArrowRight")
-            page.wait_for_function("el => el.scrollLeft > 0", arg=chart.element_handle())
-        # The themed figures that replaced the other scroll boxes fit a phone instead, so nothing needs a keyboard scroll.
         themed = page.locator("figure.chart")
-        assert themed.count() >= 5, themed.count()
+        assert themed.count() >= 7, themed.count()
         for figure in themed.all():
             figure.scroll_into_view_if_needed()
             fit = figure.evaluate("""el => [el.scrollWidth <= el.clientWidth + 1, el.getBoundingClientRect().right <= innerWidth + 1,
@@ -521,9 +509,10 @@ def test_report_charts_fit_print_from_mobile(site):
     try:
         page.goto(base + "projects/mailroom-ml/report.html")
         page.emulate_media(media="print")
-        for chart in page.locator(".chart-scroll").all():
+        charts = page.locator(".chart-body")
+        assert charts.count() >= 7
+        for chart in charts.all():
             assert chart.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
-            expect(chart).to_have_css("overflow-x", "visible")
     finally:
         page.close()
 
@@ -537,19 +526,12 @@ def test_mobile_report_charts_in_other_engines(site, engines, engine):
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
         page.goto(base + "projects/mailroom-ml/report.html")
-        charts = page.locator(".chart-scroll")
-        # Five Arm B figures are themed charts now; the coverage chart is still a saved image.
-        expect(charts).to_have_count(1)
+        charts = page.locator(".chart-body")
+        assert charts.count() >= 7
         for chart in charts.all():
-            image = chart.locator("img")
-            image.scroll_into_view_if_needed()
-            page.wait_for_function("img => img.complete && img.naturalWidth > 0",
-                                   arg=image.element_handle())
-            assert image.evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
-            assert chart.evaluate("el => el.scrollWidth > el.clientWidth")
-            chart.focus()
-            page.keyboard.press("ArrowRight")
-            page.wait_for_function("el => el.scrollLeft > 0", arg=chart.element_handle())
+            chart.scroll_into_view_if_needed()
+            expect(chart.locator("svg.chart-narrow")).to_be_visible()
+            assert chart.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
         assert not errors
     finally:
         context.close()
@@ -649,12 +631,13 @@ def test_mailroom_accessible_link_names_and_print_action(site):
         page.close()
 
 
-CHART_PAGES = [
-    "projects/natd.html", "projects/natd/report.html", "projects/mailroom-ml/report.html",
-    "projects/mailroom-corpus-eda/report.html", "projects/mailroom-corpus-eda.html",
-    "projects/rvl-cdip-classifier.html", "projects/rvl-cdip-classifier/report.html",
-    "projects/mapreduce-reloaded.html", "projects/langtons-ant.html",
-]
+# Every built page with a chart, so a new chart page is covered without editing a list.
+CHART_PAGES = sorted(path.relative_to(ROOT / "docs").as_posix() for path in (ROOT / "docs").rglob("*.html")
+                     if '<figure class="chart ' in path.read_text(encoding="utf-8"))
+
+
+def test_chart_pages_are_found():
+    assert len(CHART_PAGES) >= 13, CHART_PAGES
 
 
 def test_chart_tooltip_hover_and_keyboard(site):

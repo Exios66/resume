@@ -623,13 +623,13 @@ function prepare_content_image(image, eager)
     file = directory .. "/" .. src
   end
   local handle, reason = io.open(file, "rb")
-  if not handle then error("Cannot read content image " .. file .. ": " .. tostring(reason)) end
+  assert(handle, "Cannot read content image " .. file .. ": " .. tostring(reason)) -- Quarto's error() only logs
   local bytes = handle:read("*a")
   handle:close()
   local ok, size = pcall(pandoc.image.size, bytes)
   if not ok or not size or not size.width or not size.height
       or size.width <= 0 or size.height <= 0 then
-    error("Cannot determine intrinsic size of content image " .. file)
+    assert(false, "Cannot determine intrinsic size of content image " .. file)
   end
   image.attributes.width = tostring(math.floor(size.width + 0.5))
   image.attributes.height = tostring(math.floor(size.height + 0.5))

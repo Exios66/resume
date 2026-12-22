@@ -185,8 +185,10 @@ function M.wrap_label(text, max_chars)
   return { first, rest }
 end
 
+-- Quarto replaces error() with one that logs and carries on, which would publish the faulty chart.
+-- A failed assert still stops the build.
 local function fail(spec, message)
-  error("chart: " .. (spec.file or "page") .. ": " .. message, 0)
+  assert(false, "chart: " .. (spec.file or "page") .. ": " .. message)
 end
 
 local function column(spec, rows, name)
@@ -584,25 +586,29 @@ local NARROW_GLYPH = { [" "] = 3.5, ["."] = 3.5, [","] = 3.5, ["%"] = 10, ["+"] 
 local function label_width(s)
   local w = 0
   for _, c in utf8.codes(s) do w = w + (NARROW_GLYPH[utf8.char(c)] or 7) end
-  return w
+  -- Phone labels are set larger for the size of the drawing.
+  return NARROW.stack > 0 and w * 1.2 or w
 end
 
 --- Draw signed estimates and intervals from the same source-table row.
 -- Each bound's number sits beside its cap and the estimate's above its dot; the dashed zero line breaks
 -- wherever it would cross a number or, on phones, a row's name.
--- Bounds must contain the estimate; the axis must contain every bound and zero.
+-- Bounds must contain the estimate; the axis must contain every bound and, unless signed="false", zero.
 function DRAW.interval(spec, rows)
   column(spec, rows, spec.label); column(spec, rows, spec.value)
   column(spec, rows, spec.lower); column(spec, rows, spec.upper)
   local means, lows, highs = values(spec, rows, spec.value), values(spec, rows, spec.lower), values(spec, rows, spec.upper)
   local dp_mean, dp_low, dp_high = places(rows, spec.value), places(rows, spec.lower), places(rows, spec.upper)
-  local lo, hi = 0, 0
+  -- Changes are signed and drawn against a zero line. signed="false" plots plain values: no plus signs
+  -- and no zero line, on an axis that starts wherever min says.
+  local signed = spec.signed ~= "false"
+  local lo, hi = signed and 0 or lows[1], signed and 0 or highs[1]
   for i = 1, #rows do
     if lows[i] > means[i] or means[i] > highs[i] then fail(spec, "interval bounds must contain the estimate") end
     lo, hi = math.min(lo, lows[i]), math.max(hi, highs[i])
   end
   local requested_lo, requested_hi = tonumber(spec.min) or lo, tonumber(spec.max) or hi
-  if requested_lo > lo or requested_hi < hi then fail(spec, "interval axis must include zero and all bounds") end
+  if requested_lo > lo or requested_hi < hi then fail(spec, "interval axis must include " .. (signed and "zero and " or "") .. "all bounds") end
   if spec.max and requested_hi == requested_lo then fail(spec, "interval axis needs a positive span") end
   local ticks = M.nice_ticks(requested_lo, requested_hi, 4)
   -- Nice ticks may expand inferred ends, but authored bounds define the axis. An authored end close to
@@ -630,8 +636,8 @@ function DRAW.interval(spec, rows)
   end
   local shown = {}
   for i = 1, #rows do
-    shown[i] = { mean = vfmt(spec, means[i], true, dp_mean[i]), low = vfmt(spec, lows[i], true, dp_low[i]),
-      high = vfmt(spec, highs[i], true, dp_high[i]) }
+    shown[i] = { mean = vfmt(spec, means[i], signed, dp_mean[i]), low = vfmt(spec, lows[i], signed, dp_low[i]),
+      high = vfmt(spec, highs[i], signed, dp_high[i]) }
   end
   -- Give the axis all the room the outer numbers leave: pull each end in until every bound's number fits.
   local x0, x1 = gutter + 26, width - 26
@@ -644,7 +650,7 @@ function DRAW.interval(spec, rows)
   end
   local sx = linear(lo, hi, scale_ends(width, x0, x1))
   local zx = sx(0)
-  local top, band = 34, stack + 60
+  local top, band = signed and 34 or 14, stack + 60
   local bottom = top + #rows * band
   local out = { x_axis(ticks, sx, top, bottom, spec.unit), "" }
   local zero, from = {}, top - 6
@@ -675,7 +681,7 @@ function DRAW.interval(spec, rows)
       .. text("val", mx, cy - 13, "middle", text_of.mean), i)
   end
   break_line(bottom, bottom)
-  out[2] = table.concat(zero) .. text("ref-label", zx, top - 14, "middle", "no change")
+  if signed then out[2] = table.concat(zero) .. text("ref-label", zx, top - 14, "middle", "no change") end
   return out, bottom + 28, {}, nil
 end
 
@@ -687,7 +693,8 @@ local function summary(spec, rows)
       parts[#parts + 1] = row[spec.label] .. " mean " .. row[spec.value] .. ", "
         .. (spec["interval-label"] or "interval") .. " " .. row[spec.lower] .. " to " .. row[spec.upper]
     end
-    return (spec.title or "Chart") .. ": " .. table.concat(parts, "; ") .. ". Zero is no change. Full values in the table below."
+    return (spec.title or "Chart") .. ": " .. table.concat(parts, "; ")
+      .. (spec.signed ~= "false" and ". Zero is no change" or "") .. ". Full values in the table below."
   end
   local parts = {}
   for _, row in ipairs(rows) do
@@ -734,7 +741,7 @@ function M.render(spec, rows)
     NARROW.stack = 18
     local ok, narrow_body, narrow_height = pcall(draw, spec, rows)
     NARROW.stack = 0
-    if not ok then error(narrow_body, 0) end
+    assert(ok, narrow_body)
     -- It ships in a <template>; site.js swaps it in at phone widths, so only one
     -- drawing is ever in the document and the wide one remains without scripts.
     narrow_svg = string.format('<template class="chart-narrow"><svg class="chart-narrow" viewBox="0 0 %d %s" width="%d" height="%s" role="group" aria-label="%s">%s</svg>',

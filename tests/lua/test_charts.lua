@@ -563,4 +563,32 @@ do
     rows_of({ "Version", "Accuracy", "Lo", "Hi" }, { { "a", "50" , "40", "60" }, { "b", "70", "72", "80" } }))
 end
 
+-- signed="false": plain values on an axis that need not reach zero, with no plus signs and no zero line.
+do
+  local rows = rows_of({ "Votes", "Accuracy", "Low", "High" }, {
+    { "1 vote", "82.1%", "80.5%", "83.6%" }, { "25 votes", "86.3%", "84.6%", "87.9%" } })
+  local spec = { kind = "interval", title = "Accuracy", label = "Votes", value = "Accuracy", lower = "Low", upper = "High",
+    unit = "%", min = "80", max = "88" }
+  fails("interval axis must include zero and all bounds", spec, rows)
+  spec.signed = "false"
+  local plain = CHARTS.render(spec, rows)
+  assert(not plain:find("+82.1%", 1, true) and plain:find(">82.1%</text>", 1, true), "plain values carry no plus sign")
+  assert(not plain:find("no change", 1, true) and not plain:find("Zero is no change", 1, true), "no zero line or note")
+  for name, svg in pairs(both(plain)) do
+    assert_eq(count(svg, '<line class="ref"'), 0, name .. ": no zero line")
+    assert(svg:find(">80%</text>", 1, true) and not svg:find(">0%</text>", 1, true), name .. ": the axis starts at min")
+  end
+  spec.min = "81"
+  fails("interval axis must include all bounds", spec, rows)
+end
+
+-- Quarto swaps error() for a version that logs and carries on. A faulty chart must stop the build even then.
+do
+  local real = error
+  error = function() end
+  local ok, err = pcall(CHARTS.render, { kind = "bars", label = "Model", value = "Gini", min = "0.2" }, GINI)
+  error = real
+  assert(not ok and tostring(err):find("a bar chart must start at zero", 1, true), "a faulty chart fails under Quarto's error()")
+end
+
 print("chart unit tests passed")

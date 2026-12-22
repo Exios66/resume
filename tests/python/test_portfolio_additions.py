@@ -409,8 +409,10 @@ class PortfolioAdditionTests(unittest.TestCase):
                         for row in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S)]
                 self.assertEqual([row for row in rows if row and row[0].endswith(("images", "(tuning slice)", "scored)"))],
                                  expected)
-                # 11 bars (6 prompt versions, 5 slices), each a bar line plus two caps, in the wide and phone drawings.
-                self.assertEqual(html.count('class="whisker"'), 11 * 3 * 2)
+                # 11 bars (6 prompt versions, 5 slices), and 5 models in the report. Each is a bar line plus two
+                # caps, in the wide and phone drawings.
+                bars = 16 if name.endswith("report.html") else 11
+                self.assertEqual(html.count('class="whisker"'), bars * 3 * 2)
 
     def test_writing_cards_link_to_the_correct_plain_entries_and_identify_them(self):
         _, parser = self.read_page("writing/index.html")

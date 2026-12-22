@@ -693,16 +693,11 @@ div.code-copy-outer-scaffold div.sourceCode pre { padding-right: 76px; }
   .page table:not(.stack)[data-scrolls] :is(th, td):first-child {
     box-shadow: 10px 0 10px -8px color-mix(in srgb, var(--ink) 40%, transparent);
   }
-  .chart-scroll { overflow-x: auto; }
-  .chart-scroll img.fig { min-width: 700px; }
-  .chart-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .page figure.diagram { padding: 10px 8px 8px; overflow-x: auto; }
   .timeline ul { padding-left: 18px; }
   .timeline li::before { left: -23px; }
 }
 @media print {
-  .chart-scroll { overflow: visible; }
-  .chart-scroll img.fig { min-width: 0; }
   .icon { display: none !important; }
   .project-nav, .project-pager, .search-suggest { display: none; }
   .stats { grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -741,7 +736,7 @@ div.code-copy-outer-scaffold div.sourceCode pre { padding-right: 76px; }
   .explore a.explore-card:focus-visible,
   pre:focus-visible, .page table:focus-visible, div.sourceCode:focus-visible,
   figure.diagram:focus-visible,
-  .chart-scroll:focus-visible, .chart-body:focus-visible {
+  .chart-body:focus-visible {
     animation: focus-ring-ease var(--motion-fast) var(--motion-ease);
   }
   @keyframes nav-indicator-slide {

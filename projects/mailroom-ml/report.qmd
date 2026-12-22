@@ -197,8 +197,18 @@ Which type each test-split document was routed to, from the earlier 3-epoch Arm 
 | Merger agreement | 0.108 |
 :::
 
-::: {.chart-scroll tabindex="0" role="region" aria-label="Accuracy and coverage by confidence; scroll sideways to see the full chart"}
-![Accuracy of accepted windows against share accepted as the confidence cutoff changes, from the earlier 3-epoch Arm B run. Arm B's sweep picked 0.90; the final run's gate is 0.97.](figures/selective_risk.svg){.fig fig-alt="Line chart from the earlier Arm B run over confidence thresholds from 0.60 to 0.99 showing accuracy of accepted windows rising and coverage falling, with a Wilson lower bound. Arm B's pick at 0.90 accepts 87% of windows at 99.4% accuracy. The final M9b run's gate is 0.97." width="100%"}
+A stricter confidence cutoff accepts fewer windows and gets fewer of them wrong. These are the 541 test windows of the earlier 3-epoch Arm B run. Its sweep picked 0.90; the final run's gate is 0.97.
+
+::: {.chart kind="dumbbell" title="Share of windows accepted, and accuracy on them, by confidence cutoff (Arm B)" label="Cutoff" from="Accepted" to="Accuracy" from-name="Share of windows accepted" to-name="Accuracy on accepted windows" unit="%" min="0" max="100"}
+| Cutoff | Windows accepted | Wrong | Accepted | Accuracy |
+| --- | ---: | ---: | ---: | ---: |
+| 0.60 | 530 of 541 | 17 | 98.0% | 96.8% |
+| 0.70 | 520 of 541 | 13 | 96.1% | 97.5% |
+| 0.80 | 514 of 541 | 11 | 95.0% | 97.9% |
+| 0.90 (sweep pick) | 470 of 541 | 3 | 86.9% | 99.4% |
+| 0.95 | 380 of 541 | 2 | 70.2% | 99.5% |
+| 0.97 | 299 of 541 | 1 | 55.3% | 99.7% |
+| 0.99 | 204 of 541 | 1 | 37.7% | 99.5% |
 :::
 
 ::: {.chart kind="bars" title="Document-type accuracy by document length, Arm B, with 95% intervals" label="Length" value="Accuracy" lower="95% lower" upper="95% upper" unit="%" min="0" max="100" interval-label="Wilson interval" summary="Arm B document-type accuracy by number of 8,192-token windows: 1 window 94.9% of 274 (95% interval 91.6 to 96.9); 2 to 3 windows 92.0% of 25 (75.0 to 97.8); 4 to 8 windows 100% of 9 (70.1 to 100); 9 or more windows 100% of 15 (79.6 to 100). Full values in the table below."}

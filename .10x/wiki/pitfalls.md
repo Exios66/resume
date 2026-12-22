@@ -2,7 +2,7 @@
 title: Pitfalls
 summary: Mistakes earlier sessions made or nearly made, one line each, with the fix.
 tags: [gotchas]
-updated: 2026-12-18
+updated: 2026-12-22
 ---
 
 # Pitfalls
@@ -15,6 +15,8 @@ updated: 2026-12-18
   on their own lines and avoid template literals in cache-busted scripts.
 - A new name that a translator must not touch (a project or person) goes in `PROTECTED_NAMES` in
   `scripts/build/post-render.py`.
+- Quarto replaces Lua's `error()` with one that logs and exits 0, so a faulty chart still publishes. Use `assert`
+  in filters, and never pipe a render through `tail` without checking its exit code.
 - Quarto does not copy `srcset` variants: list them under `resources:` in the page front matter.
 - Never hand-edit cover SVGs; `make-covers.py` owns them and a test compares them to it.
 - `check_versions.py` needs GitHub; `VERSIONS_OFFLINE=1` skips it and says so. A new release tag in

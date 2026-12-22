@@ -75,9 +75,7 @@ The like-for-like comparison is the 800-image slice: v0 scored 66.1% and v11.8 s
 
 **Source conflict.** The experiment log gives v11.8 on the 320 slice as 87.2% (279/320). The per-run report gives 87.11% (277/318 scored). I use the log value so the table matches the figures, and the two differ by under 0.1 points.
 
-**Error structure on the 1,120 run.** Per-class accuracy is lowest for budget (67.1%), letter (70.0%), presentation (70.0%) and scientific report (71.4%), and highest for resume (95.7%). The most frequent confusions are letter as memo (16), budget as invoice (12) and specification as form (9). In 72 misses (6.4% of rows, 36.9% of misses) the correct class was the model's runner-up.
-
-**Other models, 160-image tuning slice.** `qwen3.5-35b-a3b` scored 155/157 (98.7%) with v11.8, `gemini-2.5-flash-lite` 86.9%, `gemini-2.5-flash` 74.4% and `kimi-k3` 70.0%, though the last two ran with earlier prompts, so this is not a controlled comparison.
+**Error structure on the 1,120 run.** Of the 195 pages it got wrong, 60 come from six kinds of mistake, charted below. In 72 misses (36.9%) the correct class was the model's runner-up.
 
 **Cost.** The 1,120-image run billed $0.4937 against a list-price projection of $0.6815, because about 61 to 63 percent of prompt tokens were cache hits. That is about $0.00044 per image. The v19 run reports an average of $0.000377 per image. Other models I priced from single-image runs cost $0.0033 to $0.0534 per image.
 
@@ -108,13 +106,32 @@ v11.8 accuracy by slice size, with 95% Wilson intervals. The 160-image point is 
 | 1,120 images | 925 of 1,120 | 82.6% | 80.3% | 84.7% |
 :::
 
-![Best accuracy per model on the 160-image tuning slice with 95% intervals. The top qwen3.7-flash bar (98.7%, 157/159) is a temperature 0.3 rerun of v11.8, not the 99.4% run at temperature 0.1.](figures/f3_model_comparison.svg){.fig fig-alt="Bar chart with error bars of accuracy on the 160-image slice: qwen3.7-flash 98.7 percent, qwen3.5-35b-a3b 98.7, gemini-2.5-flash-lite 86.9, gemini-2.5-flash 74.4 and kimi-k3 70.0, with a dashed line at the 80.1 percent v1 baseline." width="100%"}
+Best result for each model on the 160-image tuning slice, with 95% Wilson intervals. The last two ran with earlier prompts, so this is not a controlled comparison.
 
-The 98.7% in the third figure and the 99.4% in the first come from two separate runs of the same prompt on the same slice. One ran at temperature 0.3 with 159 scored rows (157 correct), the other at temperature 0.1 with 158 scored rows (157 correct). The gap is one row that failed to return usable content, so the two are consistent.
+::: {.chart kind="bars" title="Best exact-match accuracy by model, 160-image tuning slice, with 95% intervals" label="Model" value="Accuracy" lower="95% lower" upper="95% upper" unit="%" min="0" max="100" ref="80.1" ref-label="80.1% with prompt v1" interval-label="Wilson interval"}
+| Model | Prompt | Correct | Accuracy | 95% lower | 95% upper |
+| --- | --- | ---: | ---: | ---: | ---: |
+| qwen3.7-flash | v11.8 | 157 of 159 | 98.7% | 95.5% | 99.7% |
+| qwen3.5-35b-a3b | v11.8 | 155 of 157 | 98.7% | 95.5% | 99.6% |
+| gemini-2.5-flash-lite | v11.8 | 139 of 160 | 86.9% | 80.8% | 91.3% |
+| gemini-2.5-flash | earlier | 119 of 160 | 74.4% | 67.1% | 80.5% |
+| kimi-k3 | earlier | 112 of 160 | 70.0% | 62.5% | 76.6% |
+:::
 
-![Row-normalized confusion matrix for qwen3.7-flash with v11.8 on the 160-image tuning slice. This is the temperature 0.3 rerun (157/159, 98.7%), so almost all mass sits on the diagonal.](figures/f4_confusion_heatmap.svg){.fig fig-alt="Heatmap of expected against predicted class for the 16 classes, with nearly every cell on the diagonal at 100 percent and only a few cells at 10 percent off it." width="100%"}
+The 98.7% here and the 99.4% in the prompt-version chart come from two runs of the same prompt on the same slice. One ran at temperature 0.3 with 159 scored rows (157 correct), the other at temperature 0.1 with 158 scored rows (157 correct). The gap is one row that failed to return usable content, so the two are consistent.
 
-![Per-class accuracy on the 1,120-image run, overall 82.6%. Budget, letter, presentation and scientific report are lowest.](figures/f5_per_class_accuracy.svg){.fig fig-alt="Horizontal bar chart of per-class accuracy sorted from budget at 67.1 percent to resume at 95.7 percent, with a dashed line at the 82.6 percent overall accuracy." width="100%"}
+That second run missed two pages: a budget it read as an invoice, and a form it read as a presentation. The 1,120-image run got 195 wrong, enough to show a pattern. Budgets, letters and presentations suffer most, at 67% to 70%; the [appendix](appendix.qmd#accuracy-by-document-class) has all 16 classes.
+
+::: {.chart kind="bars" title="Most common mistakes on the 1,120-image run (pages)" label="Mistake" value="Pages" min="0" max="20"}
+| Mistake | Pages |
+| --- | ---: |
+| Letter read as memo | 16 |
+| Budget read as invoice | 12 |
+| Specification read as form | 9 |
+| Invoice read as budget | 8 |
+| Presentation read as scientific report | 8 |
+| Advertisement read as presentation | 7 |
+:::
 
 Billed cost per image on a linear scale, from `website/data/cost-models.json` in the classifier repository (commit 6e55c0d): single-image runs of four other models, and the 1,120-image qwen3.7-flash run, which billed $0.4937 in all. The totals multiply the per-image cost by the image count.
 
@@ -128,34 +145,16 @@ Billed cost per image on a linear scale, from `website/data/cost-models.json` in
 | qwen3.7-flash, 1,120-image run | 0.044 | $11 | $141 |
 :::
 
-![Simulated majority-vote accuracy against committee size K, from 0.821 at K=1 to 0.863 at K=25, over the pooled corpus.](figures/f7_ensemble_vs_k.svg){.fig fig-alt="Line chart of simulated accuracy rising from 82.1 percent with one voter to 86.3 percent with 25 voters, flattening after about K equals 7." width="100%"}
-
-The routing plan came from a simulation, `reports/monte_carlo/routing_abstention.md` in the classifier repository (commit 6e55c0d). It sends the least confident share of 1,512 pooled images to a stronger model and assumes that model is right 90% of the time at three times the cost. It measures the gain against the pooled baseline of 0.821. The bars are predictions, not measurements: the measured routing tests did not reproduce them.
-
-::: {.chart kind="bars" title="Simulated gain over no escalation, by share of pages escalated (accuracy points)" label="Pages escalated" value="Simulated gain (points)" unit="pts" min="0" max="10"}
-| Pages escalated | Simulated gain (points) | Simulated accuracy | 95% interval | Cost factor |
-| --- | ---: | ---: | ---: | ---: |
-| 1% | 0.5 | 0.826 | 0.810–0.841 | 1.02× |
-| 2% | 1.0 | 0.831 | 0.816–0.846 | 1.04× |
-| 5% | 2.4 | 0.845 | 0.830–0.859 | 1.10× |
-| 10% | 4.3 | 0.864 | 0.850–0.878 | 1.20× |
-| 15% | 5.8 | 0.879 | 0.865–0.893 | 1.30× |
-| 20% | 7.0 | 0.891 | 0.877–0.904 | 1.40× |
-| 30% | 7.4 | 0.895 | 0.882–0.908 | 1.60× |
-| 40% | 9.8 | 0.919 | 0.909–0.928 | 1.80× |
-| 50% | 8.8 | 0.909 | 0.899–0.919 | 2.00× |
-:::
-
 ### Monte Carlo analyses
 
 The simulations bootstrap from a pooled corpus of 5,599 rows covering 1,512 images from 18 experiments. The older manuscript in the repo still cites 4,641 rows and 14 experiments, so I used the corpus summary, which is newer. The corpus mixes prompt versions (1,759 rows are v0, 2,561 are v11.8), so its baseline of 0.821 is a pooled rate and not the best prompt's accuracy.
 
-- **Voting.** Majority vote over K reads lifts simulated accuracy from 0.821 at K=1 to 0.863 at K=25, with most of the gain by K=7 (0.850). This is a mixed-ensemble forecast: the script groups recorded rows by filename only, so each image's answers pool different models and prompt versions, and a committee is drawn from that pool. It is not repeated reads of one fixed classifier. The cost multiplier of K is an assumption, not a measured cost of rerunning one model.
-- **Routing, simulated.** Escalating the lowest-confidence 40% to a model assumed to be 90% accurate at 3 times cost gives 0.919 at 1.8 times total cost.
+- **Voting.** Majority vote over K reads lifts simulated accuracy from 0.821 at K=1 to 0.863 at K=25, with most of the gain by K=7 (0.850). The [appendix](appendix.qmd#more-votes-per-page) charts every K. This is a mixed-ensemble forecast: the script groups recorded rows by filename only, so each image's answers pool different models and prompt versions, and a committee is drawn from that pool. It is not repeated reads of one fixed classifier. The cost multiplier of K is an assumption, not a measured cost of rerunning one model.
+- **Routing, simulated.** Escalating the lowest-confidence 40% to a model assumed to be 90% accurate at 3 times cost gives 0.919 at 1.8 times total cost. The [case study](../rvl-cdip-classifier.qmd#what-the-simulations-showed) charts the full curve.
 - **Routing, measured.** On a 48-image low-confidence slice, re-running at maximum effort moved accuracy from 0.667 (32 correct) to 0.625 (30). Routing to a different stronger model on the tuning slice also failed to help: v18.1 went from 0.962 to 0.943 and v19 from 0.975 to 0.969, at 7.51 and 7.81 times the cost. The routing check scores only the 159 completed rows, so v19's base is 155 of 159 (0.975) there and 154 of 159 (0.969) after merging. The 96.9% in the iteration history is the same 155 correct, divided by 160 rows because one failed call counts as a miss. The simulation's assumption of a genuinely stronger escalator did not hold in practice.
 
-- **Voting, in detail.** The 95% interval at K=1 is 0.805 to 0.836 and at K=25 is 0.846 to 0.879. Gains differ by class: handwritten rises from 0.841 to 0.908, resume from 0.926 to 0.975 and form from 0.849 to 0.897, while letter moves only from 0.742 to 0.757 and budget from 0.648 to 0.699. Voting helps when errors are random and not when the model is consistently wrong. The method resamples recorded runs, and 945 of the 1,512 images have more than one, so the other images cannot change. Voting has not been tested on a live run.
-- **Routing, sensitivity.** The simulated accuracy at 40% escalation is 0.899, 0.919 or 0.939 if the escalated model is 5 points worse than, equal to, or 5 points better than the assumed 90%. At 50% escalation it falls to 0.909, so the curve peaks near 40%. At 10% escalation it is 0.864 at 1.2 times the cost, and at 20% it is 0.891 at 1.4 times.
+- **Voting, in detail.** Gains differ by class: handwritten rises from 0.841 to 0.908, resume from 0.926 to 0.975 and form from 0.849 to 0.897, while letter moves only from 0.742 to 0.757 and budget from 0.648 to 0.699. Voting helps when errors are random and not when the model is consistently wrong. The method resamples recorded runs, and 945 of the 1,512 images have more than one, so the other images cannot change. Voting has not been tested on a live run.
+- **Routing, sensitivity.** The simulated accuracy at 40% escalation is 0.899, 0.919 or 0.939 if the escalated model is 5 points worse than, equal to, or 5 points better than the assumed 90%. At 50% escalation it falls to 0.909, so the curve peaks near 40%.
 - **Routing, verification.** The paired check on the 48 low-confidence images found a base accuracy of 0.667, against a simulated mean of 0.425 for the same images and a pooled 0.821. So the confidence ranking did pick out harder pages. The routed run on the v19 tuning slice sent 15 pages to `gemini-2.5-pro`. One prediction changed, to a wrong label, and the escalated run got 14 of those 15 pages right. The merged accuracy was 0.969 against 0.975, at 7.81 times the cost.
 - **Prompt ablation.** A paired bootstrap of 10,000 resamples compares prompt versions on the images they share. From v0 to v11.8, on 898 shared images, accuracy goes from 0.732 to 0.862, a gain of 13.0 points (95% interval 10.1 to 15.9). From v0 to v17 it goes from 0.677 to 0.961 on 155 images, a gain of 28.4 points, but those are tuning-slice images, so it overstates the gain. Between tuned versions the results are inconclusive. On 319 shared images, v11.8 scores 0.890 against 0.900 for v16 (interval -0.053 to +0.034); on 159, v16 scores 0.969 against 0.962 for v17. The comparison of v11.8 with v17 favors v11.8 (0.987 against 0.962) with an interval that just touches zero. Per-class differences rest on about 10 images each and have wide intervals.
 - **Exemplar mining.** The simulation targeted 12 of the 110 confusion pairs with four few-shot exemplars, and estimated that 32.8 of 767 corpus errors (4.27%) would flip. The measured run on a 48-image slice moved from 0.688 (v17.2) to 0.646 (v18), a drop of 4.2 points with no gain.
