@@ -4870,8 +4870,11 @@ def test_a_tap_on_the_floor_walks_there(site, motion):
             expect(ring).to_be_hidden(timeout=WALK_WAIT)
         x, y = page.evaluate("pose().slice(0, 2)")
         assert abs(x) < .1 and .8 < y < 4, (x, y)
+        # The ring goes once the spot is underfoot, a stride before the visitor stops, so watch for the furthest
+        # point from before the key goes down.
+        page.evaluate("() => { window.peak = -9; const watch = () => { window.peak = Math.max(peak, pose()[1]); requestAnimationFrame(watch); }; watch(); }")
         page.keyboard.press("ArrowDown")
-        page.wait_for_function("v => pose()[1] < v-.06", arg=y, timeout=WALK_WAIT)
+        page.wait_for_function("pose()[1] < peak-.06", timeout=WALK_WAIT)
     finally:
         page.close()
 
