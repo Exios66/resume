@@ -1,9 +1,9 @@
 import { portraitCard } from "./field-guide.js?v=5dde2cb9ae";
-import { compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass } from "./render-passes.js?v=24725539e2";
+import { compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass } from "./render-passes.js?v=e9b6efd8a4";
 import { interior, gardenPath, gardenChart, spaces } from "./rooms.js?v=566418bcb8";
-import { shoal, species, counts, casters } from "./reef.js?v=083c033671";
+import { shoal, species, counts, casters } from "./reef.js?v=0d3e6cd09c";
 import { pond, pondField, overWater, residents } from "./garden.js?v=4496f24f6f";
-import { gardenLife, visitors, feeding, feedingLasts, pondLight } from "./pond.js?v=9d8c4db7d1";
+import { gardenLife, visitors, feeding, feedingLasts, pondLight } from "./pond.js?v=76bf396379";
 
 const vertex = `#version 300 es
 layout(location=0) in vec4 point;
@@ -1056,7 +1056,7 @@ export function frameBudget() {
         lastRoom=room; width=w; height=h; density=dpr; automatic=auto;
         // Start at 1920 pixels and sharpen from there. More than five million would cost the smooth edges.
         native=Math.min(Math.max(w,h)*dpr,3840,Math.max(w,h)*Math.sqrt(5e6/(w*h)));
-        limit=Math.min(Math.max(1920,proven),Math.max(w,h)*dpr);
+        limit=Math.min(Math.max(1920,proven),native);
         steady=0;
         trial=0;
         this.light=false;

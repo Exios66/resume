@@ -412,6 +412,7 @@ export function finishPass(gl,scene) {
       float code=min(z,49.9)/50.;
       color=vec4(light,floor(code*255.)/255.,fract(code*255.),1.);
     }`),
+    // Distances stay in the 50 m units they were stored in: only their ratio to the point's own is used.
     calm:compile(gl,cover,head+`void main(){
       ivec2 p=ivec2(gl_FragCoord.xy), edge=textureSize(image,0)-1;
       vec3 own=texelFetch(image,p,0).rgb;

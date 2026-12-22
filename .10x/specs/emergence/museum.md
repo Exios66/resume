@@ -232,14 +232,14 @@ Median milliseconds to finish one frame at 640×400 in headless Chromium on Swif
 
 | Space | Staging | Now, glow and smooth edges off | Now, everything on |
 |---|---:|---:|---:|
-| Rotunda | 115 | 133 | 191 |
-| Twin orbits | 98 | 116 | 145 |
-| Flight deck | 104 | 78 | 144 |
-| Axon grove | 94 | 103 | 210 |
-| Tide hall | 118 | 86 | 153 |
-| Spiral pavilion | 104 | 73 | 127 |
-| The lattice | 292 | 217 | 252 |
-| Grand aquarium | 146 | 166 | 746 |
-| Glass garden | 267 | 239 | 573 |
+| Rotunda | 114 | 100 | 165 |
+| Twin orbits | 81 | 78 | 126 |
+| Flight deck | 84 | 63 | 110 |
+| Axon grove | 78 | 83 | 154 |
+| Tide hall | 102 | 75 | 140 |
+| Spiral pavilion | 92 | 58 | 106 |
+| The lattice | 246 | 187 | 252 |
+| Grand aquarium | 128 | 133 | 602 |
+| Glass garden | 285 | 279 | 807 |
 
-The garden's mesh grew from 56,236 to 121,624 triangles. Real GPU timing, phones and Windows (D3D) are not measured for this change.
+The garden's mesh grew from 56,236 to 129,120 triangles. Real GPU timing, phones and Windows (D3D) are not measured for this change.

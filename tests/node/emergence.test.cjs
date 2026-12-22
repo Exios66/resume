@@ -587,6 +587,14 @@ test("Auto sharpens on a quick device, steps back once and gives up sharpness be
   run(quick, .03, 12, 1);
   assert.equal(quick.effects, false);
 
+  // What a wide screen earned is not carried past the pixel cap of a squarer one.
+  const wide = frameBudget();
+  let earned;
+  for (let i = 0; i < 2000; i++) earned = wide.sample(0, 1720, 720, 2, true, true, 1/60);
+  assert.ok(earned > 3000, `${earned} on the wide screen`);
+  const square = wide.sample(0, 1280, 1280, 2, true, true, 1/60);
+  assert.ok(square*square <= 5.01e6, `${square} on the square one`);
+
   // One that can only just manage 1920 tries once, goes back and stays there.
   const modest = frameBudget(), seen = [];
   let limit = 1920;

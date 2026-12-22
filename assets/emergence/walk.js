@@ -1056,7 +1056,7 @@ export function frameBudget() {
         lastRoom=room; width=w; height=h; density=dpr; automatic=auto;
         // Start at 1920 pixels and sharpen from there. More than five million would cost the smooth edges.
         native=Math.min(Math.max(w,h)*dpr,3840,Math.max(w,h)*Math.sqrt(5e6/(w*h)));
-        limit=Math.min(Math.max(1920,proven),Math.max(w,h)*dpr);
+        limit=Math.min(Math.max(1920,proven),native);
         steady=0;
         trial=0;
         this.light=false;
