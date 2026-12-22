@@ -1542,7 +1542,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function follow(dt) {
     const dx = goal.x-x, dy = goal.y-y, left = Math.hypot(dx,dy);
     if (goal.face !== undefined) angle += (goal.face-angle)*(1-Math.exp(-dt/(goal.slow ?? .28)));
-    goal.speed = Math.min((goal.speed ?? 0)+dt*7,3.1,.25+left*2.6);
+    goal.speed = Math.min((goal.speed ?? 0)+dt*7,2.7,.25+left*2.6);
     const go = Math.min(left,goal.speed*dt), was = [x,y];
     if (left > 1e-6) {
       const steps = Math.max(1,Math.ceil(go/.1));

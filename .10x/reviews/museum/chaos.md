@@ -13,7 +13,7 @@ It logs in, then takes random actions weighted by what is on screen:
 - **Hall:** open by button or command, drag, arrow keys, map taps (rooms, pool, gate), Approach and
   Observe, Leave, Escape, Back.
 - **Walk:** Free walk, rooms, aquarium, garden; held, overlapping and tapped keys; long strides into walls;
-  touch arrows; drags and taps on the 3D view; wheel; Identify and Pause; quality changes (including UHD);
+  touch arrows; drags and taps on the 3D view; wheel; the exhibit's own button; Identify and Pause; quality changes (including UHD);
   resizes; reduced motion on and off; window blur and hidden tabs with the key-up lost; WebGL context loss.
 - **Faults (`faults=True`):** every museum asset is delayed up to 300 ms and some hall pictures fail.
 
@@ -27,9 +27,9 @@ time in 3D whatever the dice chose. Every 25 it lets go of everything and checks
 | No uncaught error, no console error | `pageerror`, `console` (aborted requests are expected under faults) |
 | At most one 3D canvas; a lost GPU context never stays on screen | DOM and `isContextLost()` |
 | The camera is finite, its heading a unit vector, and inside the walkable area of its space | every `eye` uniform the walk sets, tagged with the space it was drawn in; areas written out independently of `walk.js` |
-| The camera moves no faster than walking pace (2.7 m/s, plus one 0.15 s catch-up step), or lands on an entry point | consecutive frames, and frames up to 1 s apart |
+| The camera moves no faster than walking pace (2.7 m/s, plus one 0.15 s catch-up step), or lands on an entry point; with less motion asked for, one tap may put the visitor at the tapped spot at once | consecutive frames, and frames up to 1 s apart |
 | The 3D view never draws outside a walk | each frame's space |
-| With every input released, the camera stops; with the museum closed, nothing draws | 0.45 s with no input |
+| With every input released, the camera stops (where motion was allowed, once a walk to a tapped spot or in from a doorway has ended, which it must); with the museum closed, nothing draws | 0.45 s with no input |
 | A closed museum is not walking, holds no focus, and plays no sound | DOM, `document.activeElement`, every `AudioContext` |
 | GPU contexts never pile up: a new one only replaces a lost one | contexts made and lost |
 

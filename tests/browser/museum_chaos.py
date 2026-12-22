@@ -87,7 +87,7 @@ def walkable(space, x, y):
 
 def entry_points(space):
     if space >= 0:
-        return [(0, -4.4)]
+        return [(0, -4.4), (0, -5.8)]      # with motion on, a visitor walks in from the door
     return [(0, 0)] + [(2.9 * math.sin(i * math.pi / 3), 2.9 * math.cos(i * math.pi / 3)) for i in range(6)]
 
 
@@ -110,7 +110,7 @@ STATE = """after => {
             audio: c.audio.map(a => a.state),
             focusInClosed: !d?.open && !!d?.contains(document.activeElement),
             visible: Object.fromEntries(['.login','.museum-entry','.walk','.enter-room','.aquarium','.garden','.plan',
-              '.approach','.observe','.sound','.species','.feed','.pause-reef','.quality','.leave','[data-walk="up"]']
+              '.approach','.observe','.sound','.species','.feed','.begin','.pause-reef','.quality','.leave','[data-walk="up"]']
               .map(s => [s, visible(s)])),
           };
         }"""
@@ -129,6 +129,8 @@ class MuseumChaos:
         self.checked = 0          # sequence number of the last camera sample checked
         self.page_id = None
         self.frames, self.gpu = 0, {}   # totals across every document the run visits (Back can replace it)
+        self.arriving = False     # a tap has just sent a visitor who asked for less motion straight to a spot
+        self.eased = False        # motion was allowed at some point since the camera last came to rest
         self.recent = []          # recent camera samples (time, x, y) in the current stretch of walking
         self.log = log or (lambda *_: None)
         page.on("pageerror", lambda e: self.errors.append(f"pageerror: {e}"))
@@ -229,10 +231,18 @@ class MuseumChaos:
             for t0, x0, y0 in self.recent[-1:] + [r for r in self.recent if t - r[0] <= WINDOW][:1]:
                 moved = math.hypot(x - x0, y - y0)
                 allowed = SPEED * (max(0, t - t0) / 1000 + CATCH_UP) * 1.05 + 1e-3
+                if moved > allowed and self.arriving:
+                    # Asked for less motion, a visitor stands at the tapped spot at once: one step per tap.
+                    self.arriving, self.recent = False, []
+                    break
                 if moved > allowed:
                     self.fail(f"camera moved {moved:.3f} m in {t - t0:.0f} ms to ({x:.3f}, {y:.3f})")
             self.recent = [r for r in self.recent if t - r[0] <= WINDOW] + [(t, x, y)]
+        self.arriving = False
         return state
+
+    def calm(self):
+        return self.page.evaluate("() => matchMedia('(prefers-reduced-motion: reduce)').matches")
 
     def settle(self):
         """Release everything; the camera must come to rest and a closed museum must stop drawing."""
@@ -242,6 +252,18 @@ class MuseumChaos:
         self.page.mouse.up()
         self.page.wait_for_timeout(350)
         state = self.check()
+        if self.eased or not self.calm():
+            # With motion on, a tap or a doorway sets off a walk that ends by itself. It must end.
+            for _ in range(16):
+                at = self.state()["last"]
+                self.page.wait_for_timeout(1200)      # longer than a frame takes on a busy CPU-drawn run
+                now = self.state()["last"]
+                if not at or not now or at[0] == now[0] or math.hypot(now[2] - at[2], now[3] - at[3]) < 1e-6:
+                    break
+            else:
+                self.fail("the visitor never came to rest")
+            self.eased = False
+            state = self.check()
         before, page, last = self.checked, state["page"], state["last"]
         self.page.wait_for_timeout(450)
         later = self.state(before)
@@ -281,6 +303,7 @@ class MuseumChaos:
 
     def act(self, state):
         rng, page, v = self.rng, self.page, state["visible"]
+        self.eased = self.eased or not self.calm()
         size = page.viewport_size
         w, h = size["width"], size["height"]
         options = []
@@ -302,6 +325,8 @@ class MuseumChaos:
                     options.append((2, "species"))
                 if v[".feed"]:
                     options.append((2, ".feed"))
+                if v[".begin"]:
+                    options.append((3, ".begin"))
                 if v[".pause-reef"]:
                     options.append((1, "pause"))
             else:
@@ -387,6 +412,7 @@ class MuseumChaos:
         elif choice == "drag3d":
             y = rng.randint(int(h * .3), int(h * .6))
             x0, x1 = rng.randint(20, w - 20), rng.randint(20, w - 20)
+            self.arriving = abs(x1 - x0) < 12 and self.calm()      # hardly moved: that is a tap
             page.mouse.move(x0, y)
             page.mouse.down()
             page.mouse.move(x1, y + rng.randint(-40, 40), steps=rng.randint(1, 6))
@@ -395,6 +421,7 @@ class MuseumChaos:
                 return f"{x0}->{x1}"
             return f"{x0}->{x1} (held)"
         elif choice == "tap3d":
+            self.arriving = self.calm()
             page.mouse.click(rng.randint(20, w - 20), rng.randint(int(h * .2), int(h * .7)))
         elif choice == "wheel":
             page.mouse.wheel(rng.randint(-300, 300), rng.randint(-300, 300))
