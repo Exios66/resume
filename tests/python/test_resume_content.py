@@ -204,7 +204,7 @@ class ResumeContentTests(unittest.TestCase):
                             "probability calibration", "ONNX export for FastAPI serving on Modal"),
             "RVL-CDIP-Classifier": ("16 RVL-CDIP categories", "300-DPI", "OpenRouter vision models",
                                     "29 prompt versions", "cost projections"),
-            "Telematics Risk Model": ("100,000 synthetic policies", "Gini from 0.28 to 0.74", "60% of the gain",
+            "Telematics Risk Model": ("100,000 synthetic policies", "Gini from 0.28 to 0.74", "61% of the gain",
                                       "fileable Poisson GLM", "fairness-tested"),
             "Psychometric Digital Twin": ("241 complete respondents from 252 matched survey records", "factor analysis",
                                           "Ollama/OpenRouter/vLLM", "bias by demographic group"),

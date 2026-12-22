@@ -12,14 +12,15 @@ when the state changes; move anything that shipped to one line in [History](hist
 
 ## Main
 
-`main` is at `faa9635c` (#223). #206 is open and waits for the owner. This page is on its branch, so once it lands
+`main` is at `a51f733e` (#225), and this branch includes it. #206 is open and waits for the owner. This page is on its branch, so once it lands
 `main` carries the squash of `staging/studies-in-emergence`: the Owlcot terminal, the
 Morningstar Unlimited dawn and boot, the Museum of Emergence (six galleries, aquarium, garden, free
 walk), the side-by-side preview (#208), the job-search hill-climb (#177) and the portfolio copy updates.
 GitHub Pages deploys `main:/docs` to https://exios66.github.io/resume/; the museum is reached from
 Home → Explore → **Open the Owlcot terminal** → log in → **Museum** (or type `museum`). 
-#223 and the ones before it added the Loss Ledger's pricing case (#220), the M3b evidence
-README (#221), its SQL patterns (#222) and the link to its SQL console (#223).
+Recent merges on `main`: #225 the AI Build-out Ledger case study, #228 the Telematics version badge, #224 the Loss Ledger's Postgres run and query
+timings (insurance-sql M6b and M6c, its last planned milestones), #227 the Telematics Risk Model's 1.1.0
+results, #223 the link to the Loss Ledger's SQL console, #222 its SQL patterns.
 
 ## Numbers on main
 
@@ -36,9 +37,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #206 | The release above | open; all 51 review threads resolved; needs the owner's approval |
-| #224 | Loss Ledger's Postgres run and query timings | targets `main` |
-| #225 | AI Build-out Ledger case study and layout fixes | targets `main` |
+| #206 | The release above, with #226's museum renderer, koi garden and joined boot and shutdown | open; all 51 review threads resolved; needs the owner's approval |
 | #219 | What each project card's case study measured | stacked on #206; restack onto `main` after #206 lands |
 
 #226 (the museum polish: koi garden, reflections, per-room shaders, clean release, seamless boot and shutdown) landed on

@@ -27,7 +27,7 @@ the source wins; fix the page in the same pull request.
 - [Quality bars](quality-bars.md): gates, metrics, budgets and levels, condensed from `.10x/metrics.md`.
 - [Owner](owner.md): confirmed facts, decisions, and what only the owner may write.
 - [Issues](issues.md): open tracks and what each still needs.
-- [Projects](projects.md): the 19 case studies, their repositories and number checkers.
+- [Projects](projects.md): the 20 case studies, their repositories and number checkers.
 - [History](history.md): one line per shipped change, November to December 2026.
 - [Reviews](reviews.md): what each evidence folder proves and where it lives now.
 

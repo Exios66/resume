@@ -24,6 +24,7 @@ local PROJECTS = {
   { slug = "telematics-risk", label = "Telematics Risk Model" },
   { slug = "loss-ledger", label = "Loss Ledger" },
   { slug = "crypto-signal-research", label = "Crypto Signal Research" },
+  { slug = "ai-build-out-ledger", label = "AI Build-out Ledger" },
   { slug = "mailroom-corpus-eda", label = "Mailroom Corpus EDA" },
   { slug = "aeroglobe", label = "AeroGlobe" },
   { slug = "mapreduce-reloaded", label = "MapReduce Reloaded" },
@@ -84,7 +85,7 @@ local ICONS = {
   { "database", [=[<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/>]=] },
   { "gauge", [=[<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>]=] },
   { "globe", [=[<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>]=] },
-  { "clock", [=[<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>]=] },
+  { "chart-line", [=[<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>]=] },
 }
 
 --- Build the inline SVG sprite holding every icon as a <symbol id="i-NAME">.
@@ -134,7 +135,7 @@ local NAV_ICONS = {
 local GROUP_ICONS = {
   { "mechanistic interpretability", "brain" },
   { "document intelligence", "layers" }, { "insurance pricing", "gauge" },
-  { "quantitative finance", "clock" },
+  { "quantitative finance", "chart-line" },
   { "data engineering", "database" }, { "big data", "layers" },
   { "behavioral machine learning", "brain" },
   { "cognitive neuroscience", "brain" },
@@ -501,12 +502,14 @@ local function add_pager(div, path, prefix)
   end
   if not index then return end
   local function link(project, direction)
-    local icon = direction == "prev" and "arrow-left" or "arrow-right"
+    -- Each arrow stands on the side it points to.
+    local before = direction == "prev" and icon_html("arrow-left") or ""
+    local after = direction == "next" and icon_html("arrow-right") or ""
     local label = direction == "prev" and "Previous project" or "Next project"
     return string.format(
       '<a class="pager-%s" href="%sprojects/%s.html" rel="%s">%s<span class="pager-text">'
-        .. '<span class="pager-label">%s</span><span class="pager-name">%s</span></span></a>',
-      direction, prefix, project.slug, direction, icon_html(icon), label, project.label)
+        .. '<span class="pager-label">%s</span><span class="pager-name">%s</span></span>%s</a>',
+      direction, prefix, project.slug, direction, before, label, project.label, after)
   end
   local parts = {}
   if PROJECTS[index - 1] then parts[#parts + 1] = link(PROJECTS[index - 1], "prev") end

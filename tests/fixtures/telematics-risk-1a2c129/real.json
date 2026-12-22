@@ -1,0 +1,56 @@
+{
+ "drivers": 354,
+ "claims": 62,
+ "fleet_per_doubling": {
+  "km_per_week": {
+   "rate_ratio": 1.2101928159681428,
+   "lo": 0.9054299010729494,
+   "hi": 1.7439724469770808,
+   "median_synthetic_units": 19584.04542684486
+  },
+  "harsh_braking": {
+   "rate_ratio": 0.9808574314211965,
+   "lo": 0.8677775581819439,
+   "hi": 1.075344279298766,
+   "median_synthetic_units": 1.0064053582808214
+  },
+  "harsh_acceleration": {
+   "rate_ratio": 0.9962940834450187,
+   "lo": 0.9677042774834146,
+   "hi": 1.0144198763324528,
+   "median_synthetic_units": 0.1169929403341391
+  }
+ },
+ "synthetic_comparators": {
+  "km_per_week": {
+   "synthetic_feature": "tm_annual_miles",
+   "rate_ratio_per_sd": 2.9428585940673706,
+   "lo": 2.781025852956871,
+   "hi": 3.1141086644225777,
+   "rate_ratio_per_doubling": 1.8767063994376758,
+   "per_doubling_lo": 1.8158077694328292,
+   "per_doubling_hi": 1.9396474500108767,
+   "median": 4380.476711436699
+  },
+  "harsh_braking": {
+   "synthetic_feature": "Brake.08miles",
+   "rate_ratio_per_sd": 1.3828744430384827,
+   "lo": 1.3354681309351593,
+   "hi": 1.4319635795950292,
+   "rate_ratio_per_doubling": 1.2706637130969172,
+   "per_doubling_lo": 1.2383294311303195,
+   "per_doubling_hi": 1.3038422823460527,
+   "median": 6.0
+  },
+  "harsh_acceleration": {
+   "synthetic_feature": "Accel.08miles",
+   "rate_ratio_per_sd": 1.2241853504814875,
+   "lo": 1.186536316887056,
+   "hi": 1.2630289954084344,
+   "rate_ratio_per_doubling": 1.0936983527129724,
+   "per_doubling_lo": 1.078675093615979,
+   "per_doubling_hi": 1.108930848414418,
+   "median": 1.0
+  }
+ }
+}
