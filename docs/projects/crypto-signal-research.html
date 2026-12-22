@@ -176,7 +176,7 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>Costs.</strong> Every simulated fill pays Binance’s regular taker fee (10 bp on spot, 5 bp on futures; a basis point, bp, is 0.01%) plus the measured half spread.</li>
 <li><strong>Selection.</strong> The best of 60 variants is judged by the deflated Sharpe ratio, which asks whether it beats what the best of 60 random strategies would score.</li>
 </ul>
-<p>Prediction is scored by the <strong>information coefficient (IC)</strong>: on each day, the Spearman rank correlation between the predicted and the realised return across every second, averaged over days. An IC of 0 is no skill and 1 is a perfect ranking. In this setting an IC of 0.05 is already a strong signal.</p>
+<p>Prediction is scored by the <strong>information coefficient (IC)</strong>: on each day, the Spearman rank correlation between the predicted and the realized return across every second, averaged over days. An IC of 0 is no skill and 1 is a perfect ranking. In this setting an IC of 0.05 is already a strong signal.</p>
 <h2 id="results">Results</h2>
 <h3 id="the-prediction-replicates">The prediction replicates</h3>
 <p>A ridge regression on six features (four imbalance windows, the basis and decayed large trades) predicts spot returns on the holdout about as well as it did on development days. Across all 140 model, horizon and market combinations, holdout and development ICs correlate at 0.83 on spot and 0.59 on futures.</p>

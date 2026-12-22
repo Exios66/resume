@@ -176,7 +176,7 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 <h2 id="the-problem">The problem</h2>
 <p>An insurer running a UBI program needs two answers for each enrolled driver. How likely are they to file a claim next year? And how far should their telematics data move their price, relative to the age, territory, credit and claims-history factors that already set it?</p>
-<p>The first is a modelling question. The second is a pricing and product question, and it has constraints a leaderboard doesn’t. The plan must be explainable factor by factor, revenue-neutral, stable for small segments, and defensible on contested factors such as sex and credit score.</p>
+<p>The first is a modeling question. The second is a pricing and product question, and it has constraints a leaderboard doesn’t. The plan must be explainable factor by factor, revenue-neutral, stable for small segments, and defensible on contested factors such as sex and credit score.</p>
 <h2 id="approach">Approach</h2>
 <ul>
 <li><strong>Frequency models.</strong> Poisson GLMs with a log-exposure offset, first on traditional factors alone, then with an 11-term telematics block of splines. A LightGBM Poisson model with the same offset, monotone constraints, 5-fold cross-validated tuning and early stopping is the benchmark. It is also fitted without any driving data, which separates the gain from driving data from the gain from boosting.</li>

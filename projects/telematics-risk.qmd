@@ -69,7 +69,7 @@ Every number on this page comes from the pipeline's run of 22 December 2026 (see
 
 An insurer running a UBI program needs two answers for each enrolled driver. How likely are they to file a claim next year? And how far should their telematics data move their price, relative to the age, territory, credit and claims-history factors that already set it?
 
-The first is a modelling question. The second is a pricing and product question, and it has constraints a leaderboard doesn't. The plan must be explainable factor by factor, revenue-neutral, stable for small segments, and defensible on contested factors such as sex and credit score.
+The first is a modeling question. The second is a pricing and product question, and it has constraints a leaderboard doesn't. The plan must be explainable factor by factor, revenue-neutral, stable for small segments, and defensible on contested factors such as sex and credit score.
 
 ## Approach
 
