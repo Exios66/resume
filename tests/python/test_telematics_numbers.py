@@ -4,6 +4,8 @@ tests/fixtures/telematics-risk-<sha>/ holds the keys of telematics-risk's report
 scripts/content/telematics_numbers.py reads, at the commit the page links (its --extract option
 writes the folder). The site passes the checker as it stands, and a wrong figure makes it fail.
 """
+import ast
+import json
 import re
 import shutil
 import subprocess
@@ -27,14 +29,21 @@ def pinned_fixture() -> Path:
     return fixture
 
 
-def run(root: Path) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, "-I", str(SCRIPT), str(pinned_fixture()), str(root / PAGE)],
+def run(root: Path, data: Path | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, "-I", str(SCRIPT), str(data or pinned_fixture()), str(root / PAGE)],
                           capture_output=True, text=True, check=False)
+
+
+def copy_site(to: Path) -> None:
+    for f in FILES:
+        (to / f).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / f, to / f)
 
 
 def test_site_matches_its_pinned_run():
     result = run(ROOT)
     assert result.returncode == 0, "\n".join(x for x in result.stdout.splitlines() if not x.startswith("OK"))
+    assert result.stdout.splitlines()[-1] == "78 checks, 0 mismatches"  # none removed unnoticed
 
 
 # the file, a figure in it, a wrong value, and the check that must catch it
@@ -63,12 +72,57 @@ WRONG_FIGURES = [
 
 @pytest.mark.parametrize(("file", "right", "wrong", "label"), WRONG_FIGURES, ids=[w[3] for w in WRONG_FIGURES])
 def test_a_wrong_figure_fails(tmp_path, file, right, wrong, label):
-    for f in FILES:
-        (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(ROOT / f, tmp_path / f)
+    copy_site(tmp_path)
     text = (tmp_path / file).read_text(encoding="utf-8")
     assert right in text, f"{right!r} is not in {file}"
     (tmp_path / file).write_text(text.replace(right, wrong), encoding="utf-8")
     result = run(tmp_path)
     assert result.returncode == 1, result.stdout
     assert f"BAD {label}:" in result.stdout, result.stdout
+
+
+def test_every_phrase_check_catches_a_changed_figure(tmp_path):
+    """Change one digit in each phrase the checker expects on the page: that check must fail."""
+    copy_site(tmp_path)
+    page, text = tmp_path / PAGE, (ROOT / PAGE).read_text(encoding="utf-8")
+    expected = re.findall(r"^OK  (.+?): expected (.+)$", run(ROOT).stdout, re.M)
+    phrases = [(label, ast.literal_eval(p)) for label, p in expected if not label.startswith(("README", "resume"))]
+    assert len(phrases) > 40
+    missed = []
+    for label, phrase in phrases:
+        i = max((i for i, c in enumerate(phrase) if c.isdigit()), default=None)
+        wrong = "" if i is None else f"{phrase[:i]}{(int(phrase[i]) + 1) % 10}{phrase[i + 1:]}"
+        page.write_text(text.replace(phrase, wrong), encoding="utf-8")
+        if f"BAD {label}:" not in run(tmp_path).stdout:
+            missed.append(label)
+    assert missed == []
+
+
+def test_a_saved_plan_that_disagrees_with_the_model_fails(tmp_path):
+    data = tmp_path / "data"
+    shutil.copytree(pinned_fixture(), data)
+    results = json.loads((data / "results.json").read_text(encoding="utf-8"))
+    results["filed_plan"]["tier_disagreements"] = 1
+    (data / "results.json").write_text(json.dumps(results), encoding="utf-8")
+    assert "BAD saved plan agrees:" in run(ROOT, data).stdout
+
+
+def test_extract_writes_the_folder_the_checker_reads(tmp_path):
+    """From a reports/ folder with extra keys, --extract keeps what the checker needs and drops the rest."""
+    fixture, reports = pinned_fixture(), tmp_path / "reports"
+    (reports / "tables").mkdir(parents=True)
+    (reports / "figures" / "data").mkdir(parents=True)
+    full = json.loads((fixture / "results.json").read_text(encoding="utf-8"))
+    rows = [{"group": "Under 700", "ae": full["fairness"].pop("under_700_gbm")}]
+    full["fairness"]["ae_by_group"]["no_sex_no_credit"]["gbm"] = rows
+    full["not_needed"] = full["gbm"]["cv_grid"] = [1, 2, 3]
+    (reports / "results.json").write_text(json.dumps(full), encoding="utf-8")
+    real = json.loads((fixture / "real.json").read_text(encoding="utf-8")) | {"not_needed": 1}
+    (reports / "figures" / "data" / "real_data_check.json").write_text(json.dumps(real), encoding="utf-8")
+    shutil.copy(fixture / "tiers_test.csv", reports / "tables" / "tiers_test.csv")
+    out = tmp_path / "out"
+    subprocess.run([sys.executable, "-I", str(SCRIPT), "--extract", str(reports), str(out)], check=True)
+    for name in ("results.json", "real.json"):
+        assert json.loads((out / name).read_text(encoding="utf-8")) == json.loads(
+            (fixture / name).read_text(encoding="utf-8")), name
+    assert (out / "tiers_test.csv").read_bytes() == (fixture / "tiers_test.csv").read_bytes()

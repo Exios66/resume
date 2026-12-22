@@ -32,7 +32,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #227 | Telematics Risk Model: the 1.1.0 run, pinned to telematics-risk `9693cbd`; 78 number checks | in review; merge telematics-risk#11 first |
+| #227 | Telematics Risk Model: the 1.1.0 run, pinned to telematics-risk `51d81c1`; 78 number checks | in review; merge telematics-risk#11 first |
 | #225 | AI Build-out Ledger case study and layout fixes | in review |
 | #224 | Loss Ledger: Postgres run and query timings | in review |
 | #206 | Staging: Studies in Emergence on Home, with #207's Owlcot terminal gateway merged into it | targets `main`; owner inspects before production |
