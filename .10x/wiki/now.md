@@ -38,7 +38,8 @@ See [Quality bars](quality-bars.md) for what each counts.
 | PR | What | State |
 | --- | --- | --- |
 | #206 | The release above, with #226's museum renderer, koi garden and joined boot and shutdown | open; all 51 review threads resolved; needs the owner's approval |
-| #219 | What each project card's case study measured | stacked on #206; restack onto `main` after #206 lands |
+| #229 | Six featured projects, twelve full cards, the rest under More work | stacked on #206; restack onto `main` after #206 lands, before #219 |
+| #219 | What each project card's case study measured | stacked on #206; restack onto `main` after #229 lands, for the new card list |
 
 Museum expansion (new exhibits, environments and plaques) starts only after #206 is verified live, as its
 own follow-up branch and PR. Nothing merges without the owner's word. Merge order
