@@ -1,7 +1,7 @@
 """Seeded chaos runs through the Morningstar museum, shared by the browser suite and the soak script.
 
 A run logs in, then takes a few hundred random visitor actions: terminal commands, hall drags and
-map taps, entering rooms, reading case studies, held and overlapping keys, touch arrows, drags, quality changes, resizes,
+map taps, entering rooms, reading case studies, signing the guest book, held and overlapping keys, touch arrows, drags, quality changes, resizes,
 reduced motion, blur, hidden tabs, WebGL context loss, logout and reopening. Optional faults delay or
 abort the museum's assets. After every action it checks invariants that hold whatever the visitor does:
 
@@ -11,7 +11,7 @@ abort the museum's assets. After every action it checks invariants that hold wha
 - once every input is released, the camera stops (no stuck key) and, with the museum closed,
   nothing keeps drawing the 3D view;
 - a closed museum keeps no audio playing, holds no focus, and never stacks GPU contexts;
-- a case study open beside an exhibit closes with the museum, and nobody walks while it is read.
+- a case study open beside an exhibit, or the guest book, closes with the museum, and nobody walks while it is read.
 
 The same seed replays the same actions, so a failure prints the seed and the last actions to replay.
 """
@@ -70,6 +70,8 @@ WINDOW = 1000        # ms: over a longer window the camera cannot outrun walking
 # Where each exhibit of the hall stands, how near its foot a visitor can walk, and the spot before it. The
 # seventh, the mailroom's, hangs on the west pier.
 BAYS = [(5.4 * math.sin(i * math.pi / 3), 5.4 * math.cos(i * math.pi / 3), 1.82) for i in range(6)] + [(-6.02, 0, .95)]
+# The lectern with the guest book closes off the corner between the first two plinths.
+LECTERN = (-4.9 * .5, 4.9 * math.cos(math.pi / 6), 1.6)
 STOPS = [(2.9 * math.sin(i * math.pi / 3), 2.9 * math.cos(i * math.pi / 3)) for i in range(6)] + [(-4.25, 0)]
 LIMITS = [(3.34, 1), (4, 1), (2.76, .99), (1.46, 4.12), (3, .95), (2.13, 4)]
 # The aquarium's loop: the south hall, the tunnel (which widens to a dome), the north gallery, and the two
@@ -98,7 +100,7 @@ def walkable(space, x, y):
     if space >= 0:
         width, end = LIMITS[space]
         return abs(x) < width and -5.86 < y < end
-    return math.hypot(x, y) <= 5.65 and all(math.hypot(x - bx, y - by) >= clear for bx, by, clear in BAYS)
+    return math.hypot(x, y) <= 5.65 and all(math.hypot(x - bx, y - by) >= clear for bx, by, clear in [*BAYS, LECTERN])
 
 
 def entry_points(space):
@@ -116,7 +118,7 @@ STATE = """after => {
           const d = document.querySelector('.rotunda'), c = window.__chaos;
           const visible = s => { const e = document.querySelector(s); return !!e && !e.hidden && !e.disabled && e.offsetParent !== null; };
           return {
-            open: !!d?.open, reading: !!document.querySelector('.reader')?.open, walking: !!d?.classList.contains('walking'),
+            open: !!d?.open, reading: !!document.querySelector('.reader[open],.book[open]'), signing: !!document.querySelector('.book')?.open, walking: !!d?.classList.contains('walking'),
             space: d?.dataset.space === undefined ? null : +d.dataset.space,
             views: document.querySelectorAll('canvas.walk-view').length,
             shown: [...document.querySelectorAll('canvas.walk-view')].filter(v => !v.hidden).length,
@@ -126,7 +128,7 @@ STATE = """after => {
             audio: c.audio.map(a => a.state),
             focusInClosed: !d?.open && !!d?.contains(document.activeElement),
             visible: Object.fromEntries(['.login','.museum-entry','.walk','.enter-room','.aquarium','.garden','.plan',
-              '.approach','.gaze','.observe','.gallery-nav a','.sound','.species','.feed','.begin','.pause-reef','.quality','.leave','[data-walk="up"]']
+              '.guest-book','.approach','.gaze','.observe','.gallery-nav a','.sound','.species','.feed','.begin','.pause-reef','.quality','.leave','[data-walk="up"]']
               .map(s => [s, visible(s)])),
           };
         }"""
@@ -165,6 +167,11 @@ class MuseumChaos:
     # ---- setup -------------------------------------------------------------------------------
     def install(self):
         self.page.add_init_script(INSTRUMENT)
+        # A guest book to sign, kept by nobody: it takes every signature and forgets it.
+        store = "https://script.google.com/macros/s/chaos/exec"
+        self.page.add_init_script("addEventListener('DOMContentLoaded', () => { const museum = document.querySelector('.rotunda'); if (museum) museum.dataset.guestBook = '%s'; })" % store)
+        self.page.route(store, lambda route: route.fulfill(json={"ok": True, "entries": [{"name": f"Visitor {i}", "message": "", "signed": "2026-12-22"} for i in range(9)]},
+                                                           headers={"access-control-allow-origin": "*"}))
         if self.faults:
             rng = random.Random(self.seed * 7919)
             def route(route):
@@ -221,11 +228,11 @@ class MuseumChaos:
         if state["frozen"] and self.history and not self.history[-1].startswith("lose"):
             self.fail("a lost GPU context is still on screen as a frozen 3D view")
         if state["reading"] and not state["open"]:
-            self.fail("a case study is still open over the closed museum")
+            self.fail("a case study or the guest book is still open over the closed museum")
         if state["reading"] and self.reading and state["page"] == self.page_id:
             for _, _, x, y, *_ in state["eyes"]:
                 if self.recent and math.hypot(x - self.recent[-1][1], y - self.recent[-1][2]) > 1e-6:
-                    self.fail(f"the visitor walked to ({x:.3f}, {y:.3f}) behind an open case study")
+                    self.fail(f"the visitor walked to ({x:.3f}, {y:.3f}) behind an open panel")
         self.reading = state["reading"]
         if state["focusInClosed"]:
             self.fail("focus stayed inside the closed museum")
@@ -339,12 +346,12 @@ class MuseumChaos:
                 options.append((30, "login"))
         elif state["reading"]:
             # The panel is over the museum: these are what a visitor can reach.
-            options += [(3, "escape"), (3, ".reader-close"), (2, "back"), (2, "beside"), (3, "follow"), (4, "wheel"), (3, "keydown"),
-                        (3, "keyup"), (2, "resize"), (1, "motion"), (1, "blur"), (1, "hide"), (2, "wait")]
+            options += [(6, "sign"), (3, "leaf"), (3, ".book-close")] if state["signing"] else [(3, ".reader-close"), (3, "follow")]
+            options += [(3, "escape"), (2, "back"), (2, "beside"), (4, "wheel"), (3, "keydown"), (3, "keyup"), (2, "resize"), (1, "motion"), (1, "blur"), (1, "hide"), (2, "wait")]
             if state["walking"]:
                 options.append((1, "lose"))
         else:
-            for name in (".observe", ".gallery-nav a"):
+            for name in (".observe", ".gallery-nav a", ".guest-book"):
                 if v[name]:
                     options.append((2, name))
             options += [(3, "escape"), (1, "leave"), (1, "quality"), (2, "wait"), (1, "resize"), (1, "sound"),
@@ -462,6 +469,12 @@ class MuseumChaos:
             page.mouse.click(12, h // 2 if w > 760 else 20)
         elif choice == "follow":
             self.click(rng.choice([".reader-back", ".reader .project-nav a:has-text('Appendix')", ".reader .project-nav a:has-text('Case study')"]))
+        elif choice == "leaf":
+            self.click(".book-leaves button:not(:disabled)")
+        elif choice == "sign":
+            words = rng.choice(["", "Hello", "<b>hello</b>", "https://example.org", "a" * 200])
+            page.evaluate("""([name, words]) => { document.querySelector('#book-name').value = name; document.querySelector('#book-message').value = words;
+              document.querySelector('.book form').requestSubmit(); }""", [rng.choice(["Wren", "", "=1"]), words])
         elif choice == "wheel":
             page.mouse.wheel(rng.randint(-300, 300), rng.randint(-300, 300))
         elif choice == "lose":

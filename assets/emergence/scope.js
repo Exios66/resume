@@ -336,9 +336,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     }
     if (!entry) return;
     // With a case study open beside an exhibit, Back is one page back in it, or back to the exhibit.
-    const reader = document.querySelector(".reader[open]");
-    if (reader) {
-      reader.querySelector(".reader-bar button:not([hidden])").click();
+    // It closes the guest book the same way.
+    const beside = document.querySelector(".reader[open],.book[open]");
+    if (beside) {
+      beside.querySelector(".reader-bar button:not([hidden]),.book-close").click();
       remember();
       return;
     }

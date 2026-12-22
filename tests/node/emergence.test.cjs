@@ -462,6 +462,26 @@ test("Sound off suspends the context only after the latest stop's full 700 ms fa
   }
 });
 
+test("the whole of the hall's floor is one piece, with room to stand at every exhibit and at the guest book", async () => {
+  const { bays, hallPath } = await import("../../assets/emergence/bays.js"), { lectern } = await import("../../assets/emergence/lectern.js"), { hallAdditions } = await import("../../assets/emergence/rooms.js");
+  for (const { turn, stand } of [...bays, lectern]) assert.ok(hallPath(stand*Math.sin(turn), stand*Math.cos(turn)), `a visitor can stand at ${turn}`);
+  // Spread out from the middle in steps of 10 cm. Nowhere a visitor could be put is out of reach.
+  const key = (i, j) => i+","+j, seen = new Set([key(0, 0)]), edge = [[0, 0]];
+  while (edge.length) {
+    const [i, j] = edge.pop();
+    for (const [a, b] of [[i+1, j], [i-1, j], [i, j+1], [i, j-1]]) if (!seen.has(key(a, b)) && hallPath(a/10, b/10)) { seen.add(key(a, b)); edge.push([a, b]); }
+  }
+  const lost = [];
+  for (let i = -57; i <= 57; i++) for (let j = -57; j <= 57; j++) if (hallPath(i/10, j/10) && !seen.has(key(i, j))) lost.push([i/10, j/10]);
+  assert.deepEqual(lost, []);
+  // Nobody can walk into the lectern: none of it stands where a visitor can.
+  const mesh = hallAdditions();
+  for (let i = 0; i < mesh.length; i += 4) {
+    const x = mesh[i]/1000, y = mesh[i+1]/1000;
+    if (Math.hypot(x-lectern.x, y-lectern.y) < 1) assert.ok(!hallPath(x, y), `the lectern reaches the floor walked at ${x}, ${y}`);
+  }
+});
+
 test("study tubes occupy a clear volume in the three sculpture rooms", async () => {
   const { interior } = await import("../../assets/emergence/rooms.js");
   // Exercise all corners of the normalized domain, even if a run misses them.

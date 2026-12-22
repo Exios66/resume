@@ -300,6 +300,8 @@ Work on `claude/nice-bell-1dynua`, after the section above. The owner pointed to
 
 - [x] Read about an exhibit without leaving it. **Case study** and **Study notes** open beside the exhibit, from the hall, on foot or in its room (`reader.js`). A case study is the project's own page, fetched whole, so nothing is written twice; its appendix opens in the same panel, other addresses in a tab of their own. The room and the visitor stand still meanwhile. Escape, Close, the browser's Back or a press beside the panel return to the exhibit.
 - [x] Prove the way round. One browser test presses every button, key and drag in all ten spaces at 375 and 1280 px, and lists every button each space may show. Another walks each space from end to end by drag and key and checks that every deck, path and exhibit was reached.
+- [x] Put a guest book on a lectern by the first exhibit (`lectern.js`, `guestbook.js`). A tap on it, **Guest book** or **Open the book** opens it over the hall. Names are written in ink, a signature is dated with the museum's postmark, and its writer sees it at once. Everyone else sees it after the owner has read it.
+- [ ] Give the guest book somewhere to keep its signatures. The site is static pages, so `scripts/guestbook/Code.gs` keeps them in a Google Sheet the owner makes and approves in; `scripts/guestbook/README.md` has the steps. Until its address is in `data-guest-book` in `emergence.qmd`, the museum shows no guest book button and the lectern is only furniture. The script is tested against stand-ins for Google's services, not yet against Google.
 
 | What the room shows | What the case study says |
 |---|---|

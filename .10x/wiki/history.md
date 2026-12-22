@@ -16,7 +16,7 @@ evidence. Long-form notes up to 19 December 2026 are in
 | Date | PR or run | What shipped |
 | --- | --- | --- |
 | 2026-12-20 | #206 | Studies in Emergence ships to `main`: the Owlcot terminal, the Morningstar Unlimited dawn and boot, and the Museum of Emergence (six galleries, aquarium, garden, free walk) with #207, #208, #211–#217 and #177; pre-release audit fixes for slow networks, Back, lost WebGL contexts and landscape phones |
-| 2026-12-22 | branch `claude/nice-bell-1dynua` | The aquarium becomes a loop through the tank, the garden is replanted, sounds have places, the Digital Mailroom is the seventh exhibit, and case studies open beside their exhibits |
+| 2026-12-22 | branch `claude/nice-bell-1dynua` | The aquarium becomes a loop through the tank, the garden is replanted, sounds have places, the Digital Mailroom is the seventh exhibit, case studies open beside their exhibits, and a guest book lies on a lectern (closed until its store is set up) |
 | 2026-12-22 | branch `claude/nice-bell-1dynua` | Six museum exhibits perform when touched, movement replaces cuts, tap to walk, map redrawn as the building, one brass button per view |
 | 2026-12-22 | #226 (staging `e8b2d708`) | Koi garden with feeding and a garden guide, floor reflections and contact shade, per-room shaders, guided hall baked from the live renderer, full release on close, seamless workstation boot and shutdown, one museum toolbar. Targets staging, not merged yet |
 | 2026-12-21 | #223 | Loss Ledger: the case study links the SQL console from insurance-sql M6a, pinned to `0437bf9`; 78 number checks, five of them for the console |

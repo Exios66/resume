@@ -3,6 +3,7 @@
 import { garden, pondSurface } from "./garden.js?v=ef462a4889";
 import { aquarium } from "./aquarium.js?v=ac1468cc9a";
 import { mailroom, letterChute, chute } from "./mailroom.js?v=fc7f9c51ac";
+import { lectern, lecternModel } from "./lectern.js?v=c7a4c69dfb";
 import { doorway, landmark } from "./landmarks.js?v=552a04073f";
 import { parting, runsOf, tracePoint } from "./exhibits.js?v=34b448bcbf";
 const { cos, sin, PI } = Math;
@@ -148,16 +149,18 @@ function workshop() {
   }
   return { data, random, box, rod, limb, curve, quad, tri, bud, bead, rock, voxels };
 }
-// The mailroom's letter chute, as triangles in the hall's own millimetres, turned to face its pier.
-export function pierChute() {
-  const kit=workshop(), s=sin(chute.turn), c=cos(chute.turn);
-  letterChute(kit);
-  const mesh=new Float32Array(kit.data);
-  for (let i=0;i<mesh.length;i+=4) {
-    const [x,y]=mesh.subarray(i,i+2);
-    mesh[i]=x*c+y*s; mesh[i+1]=y*c-x*s;
-  }
-  return mesh;
+// What has been added to the hall since its mesh was made, as triangles in the same millimetres, each turned to
+// its place: the mailroom's letter chute on the west pier, and the lectern with the guest book.
+export function hallAdditions() {
+  return new Float32Array([[letterChute,chute.turn],[lecternModel,lectern.turn]].flatMap(([build,turn]) => {
+    const { data, ...kit }=workshop(), s=sin(turn), c=cos(turn);
+    build(kit);
+    for (let i=0;i<data.length;i+=4) {
+      const [x,y]=[data[i],data[i+1]];
+      data[i]=x*c+y*s; data[i+1]=y*c-x*s;
+    }
+    return data;
+  }));
 }
 
 export function interior(id, portrait, kelp = []) {

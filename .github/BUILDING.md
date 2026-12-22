@@ -34,6 +34,7 @@ projects/                          index, case studies, and <slug>/{report,appen
 scripts/setup-agent.sh             one-time environment setup
 scripts/filters/                   Pandoc/Quarto Lua filters
 scripts/build/                     post-render, motif, social-image and PDF generators
+scripts/guestbook/                 the script that keeps the museum guest book, and how to set it up
 scripts/hillclimb/                 audit, KPI and screenshot tooling
 tests/{lua,node,python,browser}/   unit, script, content and browser suites
 tests/fixtures/                    small test inputs
@@ -106,6 +107,7 @@ Only a change to the architecture needs Blender. The normal site build uses the 
 | `rooms.js` | the study rooms, their texts and the tools every room is built with |
 | `exhibits.js`, `landmarks.js` | what each exhibit does when set going; the door and the landmark of each room |
 | `reader.js` | the reading panel: a project's own page, or a study's notes, beside its exhibit |
+| `lectern.js`, `guestbook.js`, `guestbook-rules.js` | the lectern in the hall, the guest book on it, and what may be written there (kept by `scripts/guestbook/`, see its README) |
 | `mailroom.js` | the sorting hall: its letters, pigeonholes, tree and desk, and the chute in the hall |
 | `aquarium.js`, `glass.js`, `places.js` | the aquarium's plan, walls and galleries; its glass; where its sounds come from |
 | `reef.js`, `jellies.js`, `skins.js`, `field-guide.js` | the animals, their skins and their cards |

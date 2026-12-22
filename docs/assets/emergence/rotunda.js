@@ -1,10 +1,11 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces } from "./rooms.js?v=60e3e7002e";
-import { floorPlan } from "./floor-plan.js?v=8f447f6d07";
-import { bays, tour, isGallery, swing } from "./bays.js?v=80499a329c";
+import { spaces } from "./rooms.js?v=b547a3ab89";
+import { floorPlan } from "./floor-plan.js?v=22495e746a";
+import { bays, tour, isGallery, swing } from "./bays.js?v=cefd867dac";
 import { kinds } from "./mailroom.js?v=fc7f9c51ac";
 import { createReader } from "./reader.js?v=67cb2f4d8f";
+import { lectern } from "./lectern.js?v=c7a4c69dfb";
 const turn = Math.PI / 3;
 
 // Decoding and reading back a 4608×2304 bake held the main thread for 200–300 ms, which froze the
@@ -412,6 +413,14 @@ export function createGallery(dialog, models, portrait, observe) {
       index = i;
       near = true;
       show();
+    } else if (i === "book") {
+      open.hidden = link.hidden = true;
+      enter.hidden = false;
+      enter.textContent = "Open the book";
+      find(".ordinal").textContent = "";
+      find(".collection").textContent = "The Rotunda";
+      find("strong").textContent = "Guest book";
+      find(".caption").textContent = "Read who has been here, and leave your own name.";
     } else {
       enter.hidden = open.hidden = link.hidden = true;
       find(".ordinal").textContent = "";
@@ -461,7 +470,7 @@ export function createGallery(dialog, models, portrait, observe) {
     const selected = index;
     walkButton.textContent = "Loading…";
     try {
-      const { createWalk } = await import("./walk.js?v=b2fc70f014");
+      const { createWalk } = await import("./walk.js?v=c2946be830");
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       if (request.signal.aborted || !dialog.open) return;
@@ -514,7 +523,7 @@ export function createGallery(dialog, models, portrait, observe) {
     }
   }
   walkButton.onclick = () => walking ? leaveWalk() : visit(-1);
-  enter.onclick = () => visit(bays[index].room);
+  enter.onclick = () => walking && target === "book" ? book.click() : visit(bays[index].room);
   find(".aquarium").onclick = () => visit(6);
   find(".garden").onclick = () => visit(7);
   dialog.addEventListener("close",() => {
@@ -575,6 +584,11 @@ export function createGallery(dialog, models, portrait, observe) {
       targets.push({ i, center, y: middle, radius: size/2 });
       ctx.drawImage(tiles[i], center-size/2, middle-size/2, size, size);
     });
+    // The lectern is part of the picture. From the middle of the hall it can be tapped too.
+    const a = lectern.turn-bays[index].turn-yaw, depth = lectern.r*Math.cos(a);
+    if (!near && !book.hidden && depth > .5) {
+      targets.push({ i:"book", center:w/2+f*Math.tan(a), y:horizon-(lectern.z-1.8)*f/depth, radius:lectern.reach*f/depth });
+    }
   }
   function show() {
     cancelAnimationFrame(animation);
@@ -582,6 +596,7 @@ export function createGallery(dialog, models, portrait, observe) {
     yaw = 0;
     const item = exhibits[index];
     enter.hidden = false;
+    enter.textContent = "Enter room";
     find(".ordinal").textContent = (tour.indexOf(index)+1)+" of "+exhibits.length;
     find(".collection").textContent = spaces[bays[index].room][0];
     find("strong").textContent = item.title;
@@ -675,6 +690,18 @@ export function createGallery(dialog, models, portrait, observe) {
     event.preventDefault();
     reader.read(link.href,exhibits[index].title);
   };
+  // The guest book lies on the lectern, and opens there only once it has somewhere to keep what is written in it.
+  const book = find(".guest-book"), store = dialog.dataset.guestBook;
+  book.hidden = !store;
+  let openBook;
+  book.onclick = async () => {
+    try {
+      openBook ??= (await import("./guestbook.js?v=5845b4eec0")).createBook(dialog,store,on => walk?.hold(on));
+      openBook();
+    } catch {
+      find(".caption").textContent = "The guest book did not open. Check the connection and try again.";
+    }
+  };
   link.onpointerenter = link.onfocus = () => { if (link.href) reader.expect(link.href); };
   find(".gallery-nav button:first-child").onclick = () => move(-1, near);
   find(".gallery-nav button:last-child").onclick = () => move(1, near);
@@ -737,7 +764,8 @@ export function createGallery(dialog, models, portrait, observe) {
     if (Math.abs(dx)>25) move(Math.sign(dx), near);
     else {
       const hit = targets.find(t => Math.hypot(t.center-px,t.y-py) <= t.radius);
-      if (!near) visitBay(hit ? hit.i : index, true);
+      if (hit?.i === "book") book.click();
+      else if (!near) visitBay(hit ? hit.i : index, true);
       else if (hit && hit.i === index) (link.hidden ? open : link).click();
     }
   };

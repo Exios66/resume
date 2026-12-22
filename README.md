@@ -101,6 +101,7 @@ Site pages stay at the paths that become their public URLs. Everything that supp
 │   ├── setup-agent.sh        # one-time environment setup
 │   ├── filters/              # Pandoc/Quarto Lua filters
 │   ├── build/                # post-render, motif, social-image and PDF generators
+│   ├── guestbook/            # the script that keeps the museum guest book, and how to set it up
 │   └── hillclimb/            # audit, KPI, screenshot, branch-preview and translation-sweep tooling
 ├── tests/
 │   ├── lua/                  # filter unit tests

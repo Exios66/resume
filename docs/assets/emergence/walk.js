@@ -1,19 +1,20 @@
 import { portraitCard } from "./field-guide.js?v=08555bab4c";
 import { compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=379dc7115c";
-import { interior, pierChute, gardenPath, gardenChart, spaces } from "./rooms.js?v=60e3e7002e";
+import { interior, hallAdditions, gardenPath, gardenChart, spaces } from "./rooms.js?v=b547a3ab89";
 import { shoal, species, counts, reach, casters, firsts, swimmers } from "./reef.js?v=b9f952ace1";
 import { pond, pondField, overWater, residents } from "./garden.js?v=ef462a4889";
 import { tank, tunnel, dome, decks, alcoves, columns, columnRadius, bathysphere, lamps, aquariumPath, clearSight } from "./aquarium.js?v=ac1468cc9a";
 import { skins, skinSize } from "./skins.js?v=7769bb7424";
 import { glassPass } from "./glass.js?v=a1d4b3a5d1";
-import { creased, surfaces } from "./surfaces.js?v=4dbdd33431";
+import { creased, surfaces } from "./surfaces.js?v=baa0adce12";
 import { sea, caustics, net } from "./water.js?v=04387997ae";
 import { motesPass } from "./motes.js?v=5af7832f8d";
 import { paving, spoutBeat } from "./places.js?v=9f88baea87";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=34b448bcbf";
 import { crowns } from "./flora.js?v=59ffdfcf72";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, desk, gate, wall } from "./mailroom.js?v=fc7f9c51ac";
-import { bays, tour, isGallery } from "./bays.js?v=80499a329c";
+import { bays, tour, isGallery, hallPath } from "./bays.js?v=cefd867dac";
+import { lectern, lecternLamp } from "./lectern.js?v=c7a4c69dfb";
 import { vault } from "./ceiling.js?v=afbdda2fc2";
 import { door, pivots, throughDoor } from "./landmarks.js?v=552a04073f";
 import { croaks, caller } from "./fauna.js?v=004a8a9b6e";
@@ -411,6 +412,7 @@ void main() {
   // the snapped one are zero or huge, which turned every distant floor to static.
   vec2 texel=floor(p*88.)/88.*.21, right=dFdx(p)*.21, down=dFdy(p)*.21;
   vec4 grain=textureGrad(grains,texel,right,down);
+  float wide=sqrt(max(dot(right,right),dot(down,down)))/.21;
   vec3 base=palette[material];
   float glow=0.;
 #if PLAIN
@@ -423,11 +425,11 @@ void main() {
       float vein=broad.a*.8+grain.a*.35*broad.g;
       base=mix(base,material==1 ? base*vec3(.60,.52,.56) : base+vec3(.17,.17,.19),vein*(material==1 ? .62 : .7));
       // Honed, not perfect: a slow unevenness that shows where light skims it, and veins cut a little proud.
-      n=relief(n,side,p,.21,vec4(.35,0.,.25,.5),.42);
+      n=relief(n,side,p,.21,vec4(.35,0.,.25,.5),.42,wide);
     } else {
       // Brass: brushed along its length, darker where hands never reach, green in the damp.
-      float worn=cloud(world*2.3), pits=noise3(world*37.);
-      n=relief(n,side,p,.9,vec4(0.,.2,.8,0.),.13);
+      float worn=grain.r, pits=grain.b;
+      n=relief(n,side,p,.9,vec4(0.,.2,.8,0.),.13,wide);
       base*=.78+.34*worn;
       base=mix(base,hall==6 ? vec3(.30,.33,.22) : vec3(.34,.24,.14),smoothstep(.58,.78,worn+.12*pits)*.45);
     }
@@ -444,7 +446,7 @@ void main() {
     // Rings sweep round a knot, and the fibres stand up a little.
     float ring=sin((q.y*7.+1.6*noise(q*vec2(.55,2.6)))*9.);
     base*=.92+.12*ring;
-    n=relief(n,side,p,.6,vec4(.1,.3,.6,0.),.38);
+    n=relief(n,side,p,.6,vec4(.1,.3,.6,0.),.38,wide);
   }
 #endif
   if(material>=13) base*=.74+.40*grain.g;
@@ -869,6 +871,10 @@ void main() {
     vec2 pier=vec2(abs(sin(arch))*length(world.xy)-2.08,cos(arch)*length(world.xy)-5.85);
     float d=dot(pier,pier);
     rgb+=vec3(1.,.56,.22)*(.18/(.06+d+pow(abs(world.z-3.66),2.))+.075/(.55+d))*(material==5 ? 0. : 1.);
+    // The reading lamp over the guest book lights what lies below its shade.
+    vec3 to=vec3(${lecternLamp.map(v => v.toFixed(3)).join(",")})-world;
+    float far=dot(to,to);
+    rgb+=base*vec3(1.,.66,.32)*(.2+.8*max(0.,dot(n,to*inversesqrt(far))))*.20/(.10+far)*smoothstep(-.01,.08,to.z);
     if (material==5) { rgb=vec3(1.,.88,.62); glow=.85; }
   }
 #endif
@@ -949,8 +955,8 @@ async function build(gl, canvas, tiles, portrait, signal) {
   gl.clearColor(.045,.06,.13,1);
   const gallery = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,gallery);
-  // The hall's own mesh, and after it the letter chute on its west pier, which has no inside to hide.
-  const hallMesh=new Int16Array(bytes,4,(offset-4)/2), added=pierChute(), extra=welded(added);
+  // The hall's own mesh, and after it the letter chute and the lectern, which have no inside to hide.
+  const hallMesh=new Int16Array(bytes,4,(offset-4)/2), added=hallAdditions(), extra=welded(added);
   const vertices=new Int16Array(hallMesh.length+extra.vertices.length);
   vertices.set(hallMesh); vertices.set(extra.vertices,hallMesh.length);
   gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
@@ -1363,7 +1369,7 @@ function compass(dialog,poses) {
       }
       if(large) { label("South hall",0,-4.1,14); label("Jellies",0,21.4,14); }
     } else if(hall) {
-      disc(0,0,122,"#174359");disc(0,0,99,path);disc(0,0,29,"#158ba1");
+      disc(0,0,122,"#174359");disc(0,0,99,path);disc(0,0,29,"#158ba1");if(!dialog.querySelector(".guest-book").hidden) disc(lectern.x,lectern.y,large?7:5,"#ff6cae");
       bays.forEach(({x:u,y:v,room:to},i)=>{const own=i<6;disc(u,v,own?(large?23:25):14,"#0b2334");disc(u,v,large?5:own?9:7,gold);if(large) label(spaces[to][0],u,v-(own?1.75:1.05));});
     } else if(room===8) {
       // The round wall in its five blocks, the tree, the desk and the floor between.
@@ -1585,6 +1591,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   const calm = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
   const pause = dialog.querySelector(".pause-reef"), feed = dialog.querySelector(".feed"), play = dialog.querySelector(".begin");
   const gaze = dialog.querySelector(".gaze");
+  // Hidden while the book has nowhere to keep its signatures; then the lectern is only furniture.
+  const guests = dialog.querySelector(".guest-book");
   let paused = calm.matches;
   // Every room but the hall keeps moving until it is paused.
   const living = () => room>=0 && !paused;
@@ -1792,11 +1800,16 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       let best = null;
       bays.forEach(({x:bx,y:by,z,size},i) => {
         const seen = sight([bx,by,z],size*.51,rect);
-        if (seen && Math.hypot(seen.x-px,seen.y-py) < seen.r && (!best || seen.z < best.z)) best = { z:seen.z, i };
+        if (seen && Math.hypot(seen.x-px,seen.y-py) < seen.r && (!best || seen.z < best.z)) best = { z:seen.z, ...bays[i] };
       });
+      // The guest book: walk up to the lectern and open it.
+      const open = sight([lectern.x,lectern.y,lectern.z],lectern.reach,rect), onBook = !guests.hidden && open && Math.hypot(open.x-px,open.y-py) < open.r;
+      if (onBook && (!best || open.z < best.z)) best = { ...lectern, then:() => guests.click() };
       if (best) {
-        const { turn:face, stand } = bays[best.i], near = v.angle+Math.atan2(Math.sin(face-v.angle),Math.cos(face-v.angle));
-        return walkTo({ x:stand*Math.sin(face), y:stand*Math.cos(face), face:near });
+        const { turn:face, stand, then } = best, near = v.angle+Math.atan2(Math.sin(face-v.angle),Math.cos(face-v.angle));
+        walkTo({ x:stand*Math.sin(face), y:stand*Math.cos(face), face:near, then });
+        if (then && calm.matches) then();
+        return;
       }
     }
     const spot = level(px,py,rect,0);
@@ -1885,6 +1898,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     tell();
     if (room >= 0) return;
     let target = -1;
+    const off = Math.hypot(lectern.x-x,lectern.y-y);
+    if (!guests.hidden && off < 1.5 && ((lectern.x-x)*Math.sin(angle)+(lectern.y-y)*Math.cos(angle))/off > .85) target = "book";
     bays.forEach(({x:bx,y:by,r,stand},i) => {
       const d = Math.hypot(bx-x,by-y);
       if (d < r-stand+.7 && ((bx-x)*Math.sin(angle)+(by-y)*Math.cos(angle))/d > .92) target = i;
@@ -1899,7 +1914,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       const [width,end]=limits[room];
       return Math.abs(a)<width && b> -5.86 && b<end;
     }
-    return Math.hypot(a,b) <= 5.65 && bays.every(({x:bx,y:by,clear}) => Math.hypot(a-bx,b-by) >= clear);
+    return hallPath(a,b);
   }
   let crawl = 0;
   function tick(now) {

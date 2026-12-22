@@ -44,8 +44,8 @@ See [Quality bars](quality-bars.md) for what each counts.
 #226 (the museum polish: koi garden, reflections, per-room shaders, clean release, seamless boot and shutdown) landed on
 staging as `e8b2d708`. The next museum round is on `claude/nice-bell-1dynua`, not yet a pull request: the aquarium as a loop through the
 tank, a replanted garden, sounds with places, landmarks, a painted ceiling, the Digital Mailroom as the seventh
-exhibit, and case studies read beside their exhibits ([spec](../specs/emergence/museum.md)). A visitors' book
-comes next; where its signatures are kept is the owner's decision.
+exhibit, case studies read beside their exhibits, and a guest book ([spec](../specs/emergence/museum.md)). The guest
+book stays closed until the owner sets up its store ([steps](../../scripts/guestbook/README.md)).
 
 Museum expansion (new exhibits, environments and plaques) starts only after #206 is verified live, as its
 own follow-up branch and PR. Nothing merges without the owner's word. Merge order

@@ -6,6 +6,7 @@ RUN_BROWSER_TESTS=1 python -m pytest -q tests/browser/test_browser.py
 
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
 import math
 import os
 from pathlib import Path
@@ -4415,6 +4416,196 @@ _ROUTES = {
     8: [(-4.6, -3), (-4.9, 1.4), (-3.5, 4.9), (0, 6.4), (3.5, 4.9), (4.9, 1.4), (4.6, -3), (0, -3)],
     **{i: [(-w, -5.4), (-w, end), (w, end), (w, -5.4)] for i, (w, end) in enumerate((w - .3, end - .3) for w, end in museum_chaos.LIMITS)},
 }
+
+
+_STORE = "https://script.google.com/macros/s/guest-book/exec"
+
+
+def _guest_book(page, base, entries, answer=None):
+    """Open the museum with its guest book kept at a made-up address, answered here. Returns the dialog, the book and
+    what was sent to be signed. answer(entry) may refuse, and an answer that is not a dict drops the connection."""
+    signed = []
+
+    def reply(route):
+        if route.request.method == "GET":
+            body = entries() if callable(entries) else {"entries": entries}
+        else:
+            signed.append(json.loads(route.request.post_data))
+            body = answer(signed[-1]) if answer else {"ok": True}
+        if not isinstance(body, dict):
+            return route.abort()
+        route.fulfill(json=body, headers={"access-control-allow-origin": "*"})
+    page.route(_STORE, reply)
+    page.add_init_script("addEventListener('DOMContentLoaded', () => { const museum = document.querySelector('.rotunda'); if (museum) museum.dataset.guestBook = '%s'; })" % _STORE)
+    return _open_museum(page, base), page.locator(".book"), signed
+
+
+def _visitors(count):
+    return [{"name": f"Visitor {chr(65 + i)}", "message": "A good afternoon." if i % 2 else "", "signed": f"2026-12-{20 - i:02}T12:00:00Z"} for i in range(count)]
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_a_visitor_reads_and_signs_the_guest_book(site, width):
+    """The book opens over the hall without leaving it, shows what others wrote as plain text, helps with a signature
+    it cannot take, and keeps one it can: at once for its writer, who sees it again on the next visit."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        entries = [{"name": "<img src=x onerror=alert(1)>", "message": "<b>bold</b>", "signed": "2026-12-21T12:00:00Z"}] + _visitors(8)
+        dialog, book, signed = _guest_book(page, base, entries)
+        dialog.get_by_role("button", name="Guest book").click()
+        names = book.locator(".book-name")
+        expect(names).to_have_text([entry["name"] for entry in entries[:4]])
+        assert book.locator("li img, li b").count() == 0, "what a visitor writes is only ever text"
+        assert page.evaluate("document.fonts.check('27px \\'La Belle Aurore\\'')")
+        assert page.evaluate("[document.documentElement, document.querySelector('.book-spread')].every(e => e.scrollWidth <= e.clientWidth)")
+        # Leaves turn both ways, and the focus stays on them at either end.
+        newer, older = book.get_by_role("button", name="Newer"), book.get_by_role("button", name="Older")
+        expect(newer).to_be_disabled()
+        older.click()
+        expect(names.first).to_have_text("Visitor D")
+        older.click()
+        expect(names).to_have_text(["Visitor H"])
+        expect(newer).to_be_focused()
+        newer.click()
+        newer.click()
+        expect(older).to_be_focused()
+        # What cannot be taken is said at the line it was written on.
+        name, message, sign = book.get_by_label("Your name"), book.get_by_label("A message"), book.locator(".book-sign")
+        sign.click()
+        expect(name).to_be_focused()
+        expect(name).to_have_accessible_description("Write your name.")
+        name.fill("Wren Halloran")
+        expect(name).to_have_attribute("aria-invalid", "false")
+        message.fill("More at https://example.org")
+        sign.click()
+        expect(message).to_be_focused()
+        expect(message).to_have_accessible_description(re.compile("Leave out links"))
+        assert signed == []
+        message.fill("  Stayed for\n the koi. ")
+        sign.click()
+        expect(book.get_by_role("heading", name="Thank you for visiting")).to_be_visible()
+        assert signed == [{"name": "Wren Halloran", "message": "Stayed for the koi.", "website": ""}]
+        expect(names.first).to_have_text("Wren Halloran")
+        expect(book.locator("li").first).to_contain_text("Only you can see this until it has been read.")
+        expect(book.locator(".book-stamp")).to_be_visible()
+        book.get_by_role("button", name="Sign for someone else").click()
+        expect(name).to_be_focused()
+        expect(name).to_have_value("")
+        # The browser's Back closes the book, not the museum, and hands the focus back.
+        page.go_back()
+        expect(book).to_be_hidden()
+        expect(dialog).to_be_visible()
+        expect(dialog.locator(".guest-book")).to_be_focused()
+        # On the next visit it is still there, until everyone can see it.
+        dialog = _open_museum(page, base)
+        dialog.locator(".guest-book").click()
+        expect(names.first).to_have_text("Wren Halloran")
+        book.get_by_role("button", name="Close").click()
+        entries.insert(0, {"name": "Wren Halloran", "message": "Stayed for the koi.", "signed": "2026-12-22T12:00:00Z"})
+        dialog.locator(".guest-book").click()
+        expect(book.locator("li").first).to_contain_text("December 22, 2026")
+        expect(book.locator("li", has_text="Wren")).to_have_count(1)
+        assert page.evaluate("localStorage.getItem('museum-guest-book')") is None
+        page.keyboard.press("Escape")
+        expect(book).to_be_hidden()
+        expect(dialog).to_be_visible()
+        assert page.url == base + "emergence.html"
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_the_guest_book_says_what_went_wrong_and_loses_nothing(site):
+    """Signatures that do not load can be asked for again. One that does not send, or that the store refuses, stays on
+    the page as it was written."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        state = {"entries": None, "answer": None}
+        dialog, book, signed = _guest_book(page, base, lambda: state["entries"], lambda entry: state["answer"])
+        dialog.locator(".guest-book").click()
+        expect(book.get_by_role("status")).to_contain_text("did not load")
+        state["entries"] = {"entries": []}
+        book.get_by_role("button", name="Try again").click()
+        expect(book.get_by_role("status")).to_contain_text("This page is blank")
+        name, message, sign = book.get_by_label("Your name"), book.get_by_label("A message"), book.locator(".book-sign")
+        name.fill("Wren Halloran")
+        message.fill("Hello")
+        sign.click()
+        expect(book.get_by_role("alert")).to_contain_text("did not send")
+        state["answer"] = {"ok": False, "problem": "The book is busy. Try again in an hour."}
+        sign.click()
+        expect(book.get_by_role("alert")).to_have_text("The book is busy. Try again in an hour.")
+        state["answer"] = {"ok": False, "field": "message", "problem": "Please keep it kind."}
+        sign.click()
+        expect(message).to_be_focused()
+        expect(message).to_have_accessible_description("Please keep it kind.")
+        expect(book.get_by_role("alert")).to_be_empty()
+        expect(name).to_have_value("Wren Halloran")
+        expect(message).to_have_value("Hello")
+        expect(sign).to_be_enabled()
+        assert len(signed) == 3 and page.evaluate("localStorage.getItem('museum-guest-book')") is None
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_the_guest_book_lies_open_on_its_lectern(site):
+    """A tap on the lectern opens the book, from the guided hall and on foot, where it is walked up to first. The room
+    waits meanwhile. With nowhere to keep signatures the lectern is only furniture."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_BRISK + _UNDRAWN)
+    try:
+        dialog, book, _ = _guest_book(page, base, _visitors(2))
+        page.mouse.click(400, 468)
+        expect(book).to_be_visible()
+        # A press beside the book closes it, and only that.
+        page.mouse.click(40, 400)
+        expect(book).to_be_hidden()
+        expect(dialog.locator("strong")).to_have_text("The Eternal Return")
+        _enter(page, dialog, -1)
+        page.wait_for_function("frames3d > 3")
+        page.mouse.click(365, 500)
+        expect(book).to_be_visible(timeout=15000)
+        x, y, heading, _lift = page.evaluate("pose()")
+        assert math.hypot(x + 1.64, y - 2.84) < .3 and abs(heading + math.pi / 6) < .1, (x, y, heading)
+        page.wait_for_timeout(200)
+        still = page.evaluate("[frames3d, ...pose()]")
+        page.keyboard.press("w")
+        page.wait_for_timeout(400)
+        assert page.evaluate("[frames3d, ...pose()]") == still
+        book.get_by_role("button", name="Close").click()
+        # Beside the lectern the museum offers the book by name, and it cannot be walked through.
+        expect(dialog.locator("strong")).to_have_text("Guest book")
+        page.keyboard.down("w")
+        page.wait_for_timeout(1500)
+        page.keyboard.up("w")
+        assert math.hypot(*page.evaluate("pose()")[:2]) < 3.4
+        dialog.get_by_role("button", name="Open the book").click()
+        expect(book).to_be_visible()
+        page.keyboard.press("Escape")
+        dialog.locator(".walk").click()
+        expect(dialog.locator(".enter-room")).to_have_text("Enter room")
+        assert not errors, errors
+    finally:
+        page.close()
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        expect(dialog.locator(".guest-book")).to_be_hidden()
+        page.mouse.click(400, 468)
+        expect(dialog.locator(".approach")).to_have_text("Step back")
+        assert page.locator(".book").count() == 0
+    finally:
+        page.close()
 
 
 @pytest.mark.parametrize("space", list(_ROUTES), ids=lambda s: _SPACES[s].replace(" ", "-").lower())

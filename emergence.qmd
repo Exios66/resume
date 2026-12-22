@@ -77,10 +77,13 @@ css: assets/emergence/scope.css
     </div>
   </div>
 </div>
-<dialog class="rotunda" aria-label="Museum of Emergence">
+<dialog class="rotunda" data-guest-book="" aria-label="Museum of Emergence">
   <canvas aria-label="First-person view of a six-bay Roman rotunda. Drag to turn or use the arrow buttons." role="img"></canvas>
   <div class="gallery-top">
-    <button class="leave">← Sky</button>
+    <div class="ways">
+      <button class="leave">← Sky</button>
+      <button class="guest-book" hidden>Guest book</button>
+    </div>
     <span class="museum-name">Museum of Emergence</span>
     <div class="tools" role="group" aria-label="Museum tools">
       <select class="quality" aria-label="Render quality" title="Auto adjusts detail while moving. UHD favors detail over frame rate.">

@@ -55,7 +55,11 @@ void faceAxes(vec3 side, out vec3 across, out vec3 along) {
   else { across=vec3(1.,0.,0.); along=vec3(0.,0.,1.); }
 }
 // One texel of the grain is 1/256 of a tile. Mipmaps level the relief out as it gets too fine to see.
-vec3 relief(vec3 n, vec3 side, vec2 p, float scale, vec4 which, float depth) {
+// wide is how much of the surface one pixel covers, in metres: grain finer than that is not worth reading.
+vec3 relief(vec3 n, vec3 side, vec2 p, float scale, vec4 which, float depth, float wide) {
+  float texels=wide*scale*256.;
+  if (texels>3.) return n;
+  depth*=1.-smoothstep(1.5,3.,texels);
   vec2 q=p*scale, e=vec2(1.5/256.,0.);
   float h=dot(texture(grains,q),which);
   vec2 g=vec2(dot(texture(grains,q+e),which),dot(texture(grains,q+e.yx),which))-h;

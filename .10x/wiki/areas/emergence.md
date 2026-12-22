@@ -73,6 +73,10 @@ which room it opens and the order they are met in. Rooms 6 and 7 are the aquariu
 are each the single source of their plan: where a visitor can stand, what hides what, and what the chart draws.
 `reader.js` is the reading panel: a second dialog beside the museum's that shows a project's own page, fetched from
 `docs/`, so a change to a case study needs nothing here. While it is open `walk.hold(true)` stops the room.
+`guestbook.js` is the guest book on the lectern, a third dialog that loads when it is first opened. It exists only
+where `data-guest-book` on the museum's dialog holds an address. Its rules (`guestbook-rules.js`) are checked again by
+the store, `scripts/guestbook/Code.gs`; a Node test keeps the two copies the same, and
+`node tests/node/guestbook-store.cjs 8740` runs the store locally. `hallPath()` in `bays.js` is where the hall can be walked.
 `BUILDING.md` lists every module. The guided hall is baked from the walk's renderer by
 `scripts/build/make-hall.cjs`; rerun it after changing the hall's look.
 `dispose()` in `walk.js` and `retireWorker()` in `rotunda.js` run a minute after the museum closes.

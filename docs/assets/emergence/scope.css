@@ -361,6 +361,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   padding-block: 88px max(28px,env(safe-area-inset-bottom));
   background: linear-gradient(transparent, #050a18c9 50%, #050a18f2);
 }
+.ways { display: flex; gap: 8px; }
 .museum-name {
   margin-inline: 8px auto; font: 500 22px/1.2 var(--serif); letter-spacing: -.02em; text-shadow: 0 1px 5px #000;
 }
@@ -399,7 +400,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .rotunda [data-walk] { touch-action: none; user-select: none; -webkit-user-select: none; }
 .rotunda.walking .gallery-nav :is(a,.observe,.enter-room), .rotunda :is(.species,.feed) { order: -1; }
 .rotunda .begin { order: -2; }
-.rotunda[data-space="6"] .aquarium, .rotunda[data-space="7"] .garden { display: none; }
+.rotunda[data-space="6"] .aquarium, .rotunda[data-space="7"] .garden, .rotunda.in-room .guest-book { display: none; }
 .rotunda.observing :is(.gallery-top,.gallery-base):not(:has(:focus-visible)) { opacity: 0; }
 .rotunda.observing :is(.gallery-top,.gallery-base):not(:has(:focus-visible)) :is(button,a,select) { pointer-events: none; }
 .rotunda:is([data-space="6"],[data-space="7"]) {
@@ -448,6 +449,89 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 }
 @media (prefers-reduced-motion: reduce) { .reader, .reader::backdrop { animation: none; } .rotunda > canvas { transition: none; } }
 @media (forced-colors: active) { .reader { border-color: CanvasText; } }
+@font-face { font-family: "La Belle Aurore"; font-display: swap; src: url("../fonts/la-belle-aurore-latin.woff2") format("woff2"); }
+.book {
+  --ink: #1b2450; --rose: #9c2f5f; --line: #8fa6c4; --leaf: #f4e7cd;
+  box-sizing: border-box; position: fixed; inset: 0; width: min(1080px,calc(100vw - 48px)); max-width: none; height: fit-content; max-height: calc(100dvh - 32px);
+  margin: auto; padding: 0; border: 0; background: none; color: var(--ink); overflow: visible;
+  font: 400 16px/1.5 var(--serif); animation: book-in .42s cubic-bezier(.2,.8,.2,1);
+}
+.book::backdrop { background: radial-gradient(circle at 62% 30%, #2a1c22b8, #040815e0 70%); animation: reader-dim .42s; }
+@keyframes book-in { from { opacity: 0; transform: translateY(28px) scale(.96); } }
+.book-spread {
+  display: grid; grid-template-columns: 1fr 1fr; height: min(660px,calc(100dvh - 32px)); padding: 11px 13px 15px; border-radius: 9px;
+  background: #b4567f; box-shadow: inset 0 0 0 1px #d98aac, inset 0 0 0 4px #8a3a5e, 0 34px 90px #000c; box-sizing: border-box;
+}
+.book-page {
+  position: relative; box-sizing: border-box; min-width: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column;
+  padding: 34px 40px 26px; background: radial-gradient(130% 110% at 100% 0, #fff6e2, var(--leaf) 45%, #dcc8a6);
+  box-shadow: inset -34px 0 38px -26px #5b3a2c82, 0 2px 0 #cbb592, 0 4px 0 #efe0c2; border-radius: 5px 0 0 3px;
+}
+.book-page + .book-page { background: radial-gradient(130% 110% at 60% 0, #fff9ea, var(--leaf) 50%, #dfcbaa); box-shadow: inset 34px 0 38px -26px #5b3a2c82, 0 2px 0 #cbb592, 0 4px 0 #efe0c2; border-radius: 0 5px 3px 0; }
+.book :is(h2,h3) { margin: 0 0 14px; font: 500 34px/1.15 var(--serif); letter-spacing: -.02em; color: var(--ink); }
+.book h3 { font-size: 27px; }
+.book :is(h2,.book-thanks):focus { outline: none; }
+.book-entries { list-style: none; margin: 0; padding: 0; min-height: 0; overflow-y: auto; }
+.book-entries li { padding: 7px 0 8px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.book-name, .book-field input { font-family: "La Belle Aurore", var(--serif); font-size: 27px; line-height: 1.2; }
+.book-name { display: inline-block; }
+.book-entries li:nth-child(3n+2) .book-name { color: var(--rose); }
+.book-entries li:nth-child(3n) .book-name { color: #2c4ba8; }
+.book-words { margin: 0; font-size: 16px; line-height: 1.4; }
+.book small { display: block; font: 400 13px/1.5 var(--sans); color: #5b5468; }
+.just-signed li:first-child .book-name { animation: written 1.3s cubic-bezier(.4,.1,.5,1) both; }
+.just-signed li:first-child :is(.book-words,small) { animation: reader-dim .5s 1.1s both; }
+@keyframes written { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -5% -20% 0); } }
+.book-stamp {
+  display: block; width: min(300px,82%); margin: 26px 0 30px; rotate: -7deg; overflow: visible; fill: none; stroke: var(--rose); stroke-width: 3; opacity: .86;
+  animation: pressed .34s .25s cubic-bezier(.3,0,.2,1.3) both;
+}
+.book-stamp text { fill: var(--rose); stroke: none; font: 600 17px var(--sans); letter-spacing: .02em; }
+.book-stamp .book-day { font: 600 25px var(--serif); }
+@keyframes pressed { from { opacity: 0; scale: 1.45; } }
+.book-thanks p { margin: 0; font-size: 18px; max-width: 34ch; }
+.book-note { font-size: 18px; color: #4a4560; }
+.book-note:empty { height: 0; }
+.book-note p { margin: 0 0 12px; }
+.book-leaves { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 16px; font: 400 14px/1.4 var(--sans); color: #5b5468; }
+.book-field { display: grid; gap: 5px; margin-bottom: 10px; }
+.book-field label { font: 550 15px/1.4 var(--sans); }
+.book-field :is(input,textarea) {
+  box-sizing: border-box; width: 100%; padding: 6px 2px 2px; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: none; color: var(--ink);
+}
+.book-field input { min-height: 46px; }
+.book-field textarea {
+  resize: none; font: 400 18px/30px var(--serif); padding: 0 2px; min-height: 92px;
+  background: repeating-linear-gradient(transparent 0 29px, var(--line) 29px 30px) local;
+}
+.book-hint { min-height: 1.5em; font: 400 13px/1.5 var(--sans); color: #5b5468; }
+.book-field.wrong :is(input,textarea) { border-color: #a3123f; }
+.book-field.wrong .book-hint, .book-failed { color: #a3123f; font-weight: 600; }
+.book-failed { margin: 10px 0 0; font: 600 14px/1.45 var(--sans); }
+.book-failed:empty { margin: 0; }
+.book-terms { margin: 14px 0 0; font: 400 13px/1.5 var(--sans); color: #5b5468; }
+.book-trap { position: absolute; left: -9999px; }
+.book button {
+  box-sizing: border-box; min-height: 44px; padding: 10px 18px; border: 1px solid var(--ink); border-radius: 10px; background: #fff8e880; color: var(--ink);
+  font: 550 15px/1.4 var(--sans); cursor: pointer;
+}
+.book .book-sign { background: var(--ink); color: #fff6e2; }
+.book .book-close { position: absolute; top: 24px; right: 28px; background: #fff8e8; box-shadow: 0 0 0 5px #f8edd6; }
+.book button:disabled { opacity: .5; cursor: default; }
+@media (hover: hover) { .book button:not(:disabled):hover { background: var(--rose); border-color: var(--rose); color: #fff6e2; } }
+.book :focus-visible { outline: 3px solid #1f6f8b; outline-offset: 2px; }
+.book-field :focus-visible { outline-width: 2px; outline-offset: 1px; }
+@media (max-width: 760px) {
+  .book { width: 100%; max-height: none; height: 100dvh; margin: 0; }
+  .book-spread { display: block; height: 100%; overflow-y: auto; overscroll-behavior: contain; border-radius: 0; padding: 8px 8px 12px; }
+  .book-entries { overflow: visible; }
+  .book-page { padding: 24px 20px; overflow: visible; box-shadow: none; border-radius: 4px 4px 0 0; }
+  .book-page + .book-page { box-shadow: none; border-top: 1px dashed #b89f78; border-radius: 0 0 4px 4px; }
+  .book .book-close { top: 18px; right: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .book, .book::backdrop, .book-stamp, .just-signed li:first-child * { animation: none !important; } }
+@media (forced-colors: active) { .book-spread { border: 2px solid CanvasText; } .book-field :is(input,textarea) { border-bottom-color: CanvasText; } }
+@media print { .book[open] { display: none; } }
 .rotunda .pin {
   position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none;
 }
@@ -497,7 +581,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .gallery-base { flex-direction: column; text-align: center; align-items: center; gap: 14px; padding-block: 72px max(20px,env(safe-area-inset-bottom)); }
   .placard { max-width: 56ch; }
   .museum-name { display: none; }
-  .gallery-top .leave { margin-right: auto; }
+  .ways { margin-right: auto; }
 }
 @media (max-width: 760px), (max-height: 550px) {
   .rotunda .compass { left: 12px; top: 72px; width: 76px; height: 76px; }
@@ -506,7 +590,8 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 @media (max-width: 600px) {
   .scope .flight button { font-size: .875rem; padding-inline: 5px; }
   .gallery-top { padding: max(10px,env(safe-area-inset-top)) 10px 32px; gap: 6px; align-items: flex-start; }
-  .gallery-top .leave { margin: 0; padding-inline: 10px; }
+  .ways { flex-direction: column; gap: 6px; margin: 0; }
+  .ways button { padding-inline: 10px; }
   .tools { flex: 1; flex-wrap: wrap; }
   .rotunda .tools > * { flex: 1 1 28%; padding: 8px 4px; min-height: 44px; }
   .rotunda .compass { top: 112px; }
@@ -534,7 +619,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .gallery-nav { flex-wrap: nowrap; }
   .rotunda .tools > * { padding-inline: 10px; }
   .caption { font-size: 13px; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-  .gallery-top .leave { margin-right: auto; }
+  .ways { margin-right: auto; }
   .rotunda .compass { top: 60px; }
   .rotunda .field-art { display: none; }
 }
