@@ -19,6 +19,7 @@ Add a line here when you publish a new folder.
 | `phone-layout` | 12-18 | #201 | the work in the first phone screen |
 | `project-card-copy` | 12-18 | #200 | card copy rewrite, with `check.cjs` |
 | `projects-intro-and-test-speed` | 12-17 | #197 | projects intro shortened; local test speed |
+| `museum-performs` | 12-22 | branch `claude/nice-bell-1dynua` | the six exhibits performing (paused mid-run), stepping closer mid-move, and the new map at 375 and 1280 px, both themes |
 | `museum-polish` | 12-22 | #226 | museum renderer, koi pond garden, toolbar, boot and shutdown: staging against the branch at 375 and 1280 px; museum captures identical in both themes |
 | `loss-ledger-m6a` | 12-21 | #223 | What I built with the SQL console entry at 375 and 1280 px, both themes, and the live console running chapter 7; 78 number checks at `0437bf9` |
 | `loss-ledger-m5` | 12-20 | #222 | SQL patterns section, card and the report's case tabs at 375 and 1280 px, both themes; 73 number checks at `a2133e8` |
