@@ -249,6 +249,8 @@ def build_search_index():
         description = re.search(r'<meta name="description" content="([^"]*)"', source)
         main = re.search(r'<main id="main">(.*?)</main>', source, re.S)
         body_source = main.group(1) if main else source
+        # A template is inert: its text is not on the page until a script puts it there.
+        body_source = without_templates(body_source)
         headings = " ".join(plain_text(h) for h in re.findall(r"<h[23][^>]*>(.*?)</h[23]>", body_source, re.S))
         entries.append({
             "u": rel,
@@ -390,10 +392,47 @@ TOOLTIP_ASSET = re.compile(
 # page's own script can never start a match or let one run across the HTML between two scripts.
 AFTER_BODY = re.compile(r'(<script id="quarto-html-after-body"[^>]*>)(.*?)(</script>)', re.S)
 
+# Comments and raw-text elements, whose contents are text rather than markup: a script string or a
+# textarea sample can spell out a tag without being one.
+RAW_TEXT = re.compile(r"<!--.*?-->|<(script|style|textarea|title)\b[^>]*>.*?</\1\s*>", re.S | re.I)
+
+
+def element(text, pattern):
+    """The first match of pattern that is a real element, not text inside a comment or raw-text element."""
+    for raw in RAW_TEXT.finditer(text):
+        match = pattern.match(text, raw.start())
+        if match:
+            return match
+    return None
+
+
+TEMPLATE_TAG = re.compile(r"<(/?)template\b[^>]*>", re.I)
+
+
+def without_templates(fragment):
+    """Drop <template> elements, nested ones included, reading tags only outside raw text."""
+    kept, depth, start, at = [], 0, 0, 0
+    tokens = re.compile(RAW_TEXT.pattern + "|" + TEMPLATE_TAG.pattern, re.S | re.I)
+    for token in tokens.finditer(fragment):
+        tag = TEMPLATE_TAG.fullmatch(token.group())
+        if not tag:
+            continue
+        if not tag.group(1):
+            if depth == 0:
+                kept.append(fragment[start:token.start()])
+            depth += 1
+        elif depth:
+            depth -= 1
+            if depth == 0:
+                start = token.end()
+    if depth == 0:
+        kept.append(fragment[start:])
+    return "".join(kept)
+
 
 def edit_after_body(text, edit):
     """Apply edit to the body of Quarto's after-body script; the rest of the page is untouched."""
-    match = AFTER_BODY.search(text)
+    match = element(text, AFTER_BODY)
     if not match:
         return text
     return text[:match.start(2)] + edit(match.group(2)) + text[match.end(2):]
@@ -492,12 +531,27 @@ def drop_inert_link_restore(text):
     return edit_after_body(text, lambda body: EXTERNAL_LINK_RESTORE.sub("", body, count=1))
 
 
+PANDOC_STYLE = re.compile(r"<style>\s*/\* Default styles provided by pandoc\..*?</style>", re.S)
+
+
+def clean_quarto_whitespace(text):
+    """Trim generated boilerplate only. Authored samples can depend on trailing spaces."""
+    def trim(block):
+        return re.sub(r"[ \t]+(?=\n)", "", block)
+
+    match = element(text, PANDOC_STYLE)
+    if match:
+        text = text[:match.start()] + trim(match.group()) + text[match.end():]
+    return edit_after_body(text, trim)
+
+
 def drop_unused_tooltip_pages():
     """Drop the tooltip, tabset, highlighting, annotation and link-restore code a page does not use."""
     for page in DOCS.rglob("*.html"):
         text = page.read_text(encoding="utf-8")
         fixed = drop_unused_highlighting(drop_unused_tabs(drop_unused_tooltips(text)))
         fixed = drop_inert_link_restore(drop_unused_annotations(fixed))
+        fixed = clean_quarto_whitespace(fixed)
         if fixed != text:
             page.write_text(fixed, encoding="utf-8")
 
@@ -597,7 +651,8 @@ def prepare_translation(text):
     rest = FIGURE_SVG.sub(lambda f: re.sub(r"<svg(?=[\s>])(?![^>]*\stranslate=)", '<svg translate="no"', f.group(0)), rest)
     rest = rest.replace(COPY_ICON, COPY_LABELS)
     rest = ZOOM_LINK.sub(r'\1<span class="zoom-hint">Tap to open full size</span>\2', rest)
-    rest = DIAGRAM.sub(lambda f: f.group(0) if DIAGRAM_HINT in f.group(0)
+    # A compact diagram fits its column on every screen, so it has nothing to scroll to.
+    rest = DIAGRAM.sub(lambda f: f.group(0) if DIAGRAM_HINT in f.group(0) or "diagram-compact" in f.group(0).split(">", 1)[0]
                        else re.sub(r"(<figcaption[^>]*>)", lambda c: c.group(1) + DIAGRAM_HINT, f.group(0), count=1), rest)
     rest = CHART.sub(lambda f: f.group(0) if CHART_HINT in f.group(0)
                      else f.group(0)[:-len("</figure>")] + CHART_HINT + "</figure>", rest)

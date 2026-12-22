@@ -152,20 +152,14 @@ class NatdTests(unittest.TestCase):
                          "Psychometric Digital Twin"):
             self.assertIn(expected, text)
 
-    def test_projects_index_card_sits_under_a_group_with_a_sized_brain_icon(self):
+    def test_projects_page_points_to_research_and_the_study_instead_of_a_card(self):
+        """The pilot is presented on Research; Projects links to it in a sentence, without a card."""
         page, parser = self.read_page("projects/index.html")
-        heading = next(attrs for tag, attrs, _ in parser.elements
-                       if tag == "h2" and parser.text(attrs) == "Cognitive neuroscience")
-        self.assertIn("group-title", checks.classes(heading))
-        icons = [attrs for tag, attrs in parser.children(heading) if tag == "svg"]
-        self.assertEqual(len(icons), 1)
-        self.assertEqual((checks.attr(icons[0], "width"), checks.attr(icons[0], "height")), ("1em", "1em"))
-        uses = [attrs for tag, attrs in parser.children(heading) if tag == "use"]
-        self.assertEqual([checks.attr(u, "href") for u in uses], ["#i-brain"])
-        cards = [attrs for tag, attrs, ancestors in parser.elements
-                 if tag == "a" and any("card" in checks.classes(p) for _, p in ancestors)
-                 and destination(page, attrs) == (checks.DOCS / STUDY).resolve()]
-        self.assertEqual(len(cards), 1)
+        links = [(attrs, ancestors) for tag, attrs, ancestors in parser.elements if tag == "a"
+                 and destination(page, attrs) in {(checks.DOCS / STUDY).resolve(), (checks.DOCS / "research.html").resolve()}]
+        in_text = [attrs for attrs, ancestors in links if any(tag == "p" for tag, _ in ancestors)]
+        self.assertEqual({destination(page, a).name for a in in_text}, {"natd.html", "research.html"})
+        self.assertFalse([a for a, ancestors in links if any("card" in checks.classes(p) for _, p in ancestors)])
 
     def test_sitemap_and_readme_list_the_project(self):
         locations = [n.text for n in ET.parse(checks.DOCS / "sitemap.xml").findall("{*}url/{*}loc")]

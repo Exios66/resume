@@ -66,7 +66,7 @@ scripts/evidence/, scripts/wiki/   evidence publisher (`evidence` branch), wiki 
 - `assets/js/site.js` is the main enhancement script file (theme/print bootstrapping also lives in `partials/layout/scripts.html`): a hairline under the sticky header (wide screens only), a soft light that follows the pointer over cards (fine pointers only, decorative), a reading-progress bar on technical reports, and a fade-in for project cards below the fold. The fade is skipped on deep links, reloads and back/forward navigation, and decorative effects respect reduced motion and print. Search supports URL state, a page-type filter and `/` keyboard focus; shortcut metadata is installed only with its handler. Recorded videos autoplay only when at least half visible, pause on live reduced-motion changes, and retain a reader's manual pause. This is not coverage of every future motion feature in #122.
 - `scripts/build/post-render.py` runs after every render. It recreates `docs/.nojekyll`, removes the repeated site name from page titles, adds a `?v=<hash>` to the `styles.css` and `site.js` links, prepares every page for browser translation (below), and copies `assets/Jack_Burleson_Resume.pdf` to `docs/assets/` unchanged. That PDF is generated from `resume.html` by `scripts/build/make-resume-pdf.py` (Chromium print, two pages), so the web résumé and the download stay in step.
 - `scripts/build/og-image.html` + `scripts/build/make-og.py` regenerate the site card `assets/og-image.png` and, with `--project` or `--all-projects`, each `assets/og/<slug>.png` from that project's title, kicker and cover motif.
-- `scripts/filters/charts.lua` turns a table wrapped in a `::: {.chart}` block into an inline SVG chart at render time, and keeps the table directly below it as the accessible source of every value. Kinds: `bars` (negative values and an optional `ref` line), `dumbbell` (`from` to `to`), `step` (log2 x-axis), `strip` (one panel per row) and `interval` (estimate and bounds). Colors come from the `--chart-1`, `--chart-2` and `--chart-1-soft` tokens in `styles.css`, validated for colour-blind separation and contrast in both themes; `site.js` adds one hover and keyboard tooltip. Write units without a leading space (`unit="pts"`): Pandoc stops parsing a fenced div whose attribute starts with a space. Design and plan: `.github/specs/2026-11-07-interactive-charts-*.md`.
+- `scripts/filters/charts.lua` turns a table wrapped in a `::: {.chart}` block into an inline SVG chart at render time, and keeps the table directly below it as the accessible source of every value. Kinds: `bars` (negative values and an optional `ref` line), `dumbbell` (`from` to `to`), `step` (log2 x-axis), `strip` (one panel per row) and `interval` (estimate and bounds around a zero line; `signed="false"` plots plain values with no zero line). A faulty chart stops the render: use `assert`, never `error`, in a filter, because Quarto replaces `error()` with a version that only logs. Colors come from the `--chart-1`, `--chart-2` and `--chart-1-soft` tokens in `styles.css`, validated for colour-blind separation and contrast in both themes; `site.js` adds one hover and keyboard tooltip. Write units without a leading space (`unit="pts"`): Pandoc stops parsing a fenced div whose attribute starts with a space. Design and plan: `.github/specs/2026-11-07-interactive-charts-*.md`.
 - `partials/diagrams/_*.qmd` are inline SVG architecture diagrams. Pages pull them in with `{{< include >}}`. They draw with `currentColor` and CSS classes, so they follow the light/dark theme. The leading underscore stops Quarto from rendering them as pages.
 - `docs/` holds the built site. Do not edit it by hand.
 
@@ -91,32 +91,27 @@ The site has one English source (`lang="en"`) and no translated copies. Readers 
 6. Add the project's name to `PROTECTED_NAMES` in `scripts/build/post-render.py`, so browser translators leave it as written (see Translation).
 7. To chart a table, wrap it: `::: {.chart kind="bars" title="…" label="<category column>" value="<number column>"}` … `:::`. Column names match the header text exactly; a missing column, a cell without a number or a one-row table stops the render with an error naming the page. `"$QUARTO" pandoc lua tests/lua/test_charts.lua` and `tests/python/test_charts.py` cover the renderer and the published charts.
 
-## Update the site
+## Preview a branch before it reaches main
 
-Use the pinned bootstrap rather than maintaining a second manual installation recipe:
+Pages publishes `main:/docs` the moment a pull request lands, so review each build before it gets there. Larger work moves through three tiers:
+
+1. **Feature branch.** A pull request into a `staging/<topic>` branch, or straight into `main` for routine fixes. Its own review and checks apply.
+2. **Staging branch.** A pull request into `main`, collecting the feature work for one change to the site (for example `staging/studies-in-emergence`, #206). Do not merge it until the owner has seen the staged build.
+3. **Main.** Live on GitHub Pages after the squash merge.
+
+`scripts/hillclimb/hc.sh preview` serves any of those builds the way Pages serves `main`, at `/resume/` and with the real 404 page, from a read-only snapshot of the commit's `docs/`:
 
 ```sh
-bash scripts/setup-agent.sh
 . .autoresearch-tools/env.sh
-scripts/hillclimb/hc.sh doctor
-"$QUARTO" render --quiet
-bash autoresearch.checks.sh
-.venv/bin/python scripts/hillclimb/kpi.py
+scripts/hillclimb/hc.sh preview                                  # this checkout's docs/, reloading after each render
+scripts/hillclimb/hc.sh preview main staging/studies-in-emergence feature/emergence-gateway
+scripts/hillclimb/hc.sh preview --prs                            # main and every open pull request (needs gh)
+scripts/hillclimb/hc.sh preview '#207' --host 0.0.0.0             # one pull request, open on a phone on this network
 ```
 
-Doctor must end with `All tools present.` Setup verifies Chromium, Firefox and WebKit for both clients. Set `PLAYWRIGHT_BROWSERS_PATH` before setup and keep the same value for every render, audit and check; otherwise leave it unset for Playwright's user cache. The helpers do not select `/opt/pw-browsers` implicitly.
+The first line printed is a dashboard (default `http://127.0.0.1:4300/`) that lists each build with its branch, base (as it was when the preview started) and commit, and shows any page of every build side by side at a chosen width. Each build has its own port after the dashboard's, so a page's absolute `/resume/` links work as on Pages. **Refresh** fetches the branches again and swaps a new commit in on the same port; open tabs reload. Branches are fetched from `origin` before they are served, and a pull request is fetched by number, so a branch on a fork works too. `--no-fetch` skips those Git fetches, but numbered pull requests and `--prs` still need the network; to preview offline, name a cached local branch or a commit SHA. Snapshots live in `.previews/<commit>/` (gitignored); delete the folder to reclaim the space. Responses are never cached and honour Range requests, so Safari and iOS play the recordings. HTML gets a one-line reload script; `--exact` leaves that out and serves the files as `git archive` writes them (this repository sets no export attributes, so they match the commit). Nothing is rendered: render the working tree first, and render and commit `docs/` on a branch before previewing it.
 
-Edit source, render, review the generated diff, and commit source plus `docs/`. To update the downloadable résumé, render `resume.qmd`, run `.venv/bin/python scripts/build/make-resume-pdf.py`, then render again to publish the resulting PDF. Use `"$QUARTO" preview` while writing.
-
-For focused checks and screenshot commands, use [the tooling command map](../scripts/hillclimb/README.md). The full gate runs both Lua filter suites through Quarto's bundled Lua when needed, Node tests, Python content/script tests, and opt-in browser tests. Its browser suite serves the site under `/resume/`, visits every built page in both themes at 320, 375, 768 and 1280 px, and exercises keyboard navigation, search, diagram label clearances, charts, no-script fallbacks and résumé printing. Firefox and WebKit run targeted mobile-chart cases and video cases at 375/1280 px; most page and interaction assertions run in Chromium. Report this scope rather than claiming a complete three-engine matrix.
-
-`tests/python/test_links.py` validates internal links and publication hygiene; `tests/python/test_structured_data.py` parses project JSON-LD; `tests/python/test_page_budget.py` enforces every page-type and shared-asset transfer budget in `.10x/metrics.md`. Browser tests are explicitly skipped without `RUN_BROWSER_TESTS=1`; `autoresearch.checks.sh` sets it and includes secondary-engine checks.
-
-Search is enabled at `search.html`. The post-render step builds `docs/search-index.json` from rendered page bodies, and pages retain a browse fallback without JavaScript. Report/appendix section lists and case-study previous/next links are also implemented. The single-row phone header, full section rail with active tracking, motif-bearing previous/next links and other unchecked #123 tasks remain separate work. Project navigation includes only real case-study/report pages and verified public resources.
-
-To refresh the site social image, run `.venv/bin/python scripts/build/make-og.py`. Per-project cards are `python scripts/build/make-og.py --all-projects` (or `--project <slug>`). Those cards are on main; #120 stays open for the owner contact sheet, and a motif change should regenerate the matching card.
-
-Review and merge procedure, partial-issue reporting and evidence requirements are in [AGENTS.md](../AGENTS.md). Current shipped state is in the [agent wiki](../.10x/wiki/now.md). Review evidence lives on the `evidence` branch ([how](../.10x/wiki/evidence.md)); the old status and handoff logs are in `.10x/archive/`.
+`--host 0.0.0.0` exposes the builds to everyone on the local network for as long as the preview runs. Only the machine running the preview can use **Refresh**; other devices get a 403. Open the preview by address, as `localhost` or by the computer's name; a request under any other name is refused. A cloud session's ports are not reachable from your devices; there, run the preview from a local clone, or ask the session for screenshots and recordings (`hc.sh shot`, `hc.sh verify`).
 
 ## Visitor analytics
 

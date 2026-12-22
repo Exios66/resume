@@ -70,7 +70,7 @@ The system prompt is assembled from the framework files: procedures, rules, pers
 
 The `executive/` package has four standard-library modules, about 600 lines in all. By design it executes rulings and does not make decisions.
 
-| Module | Behaviour |
+| Module | Behavior |
 | --- | --- |
 | `judicial_log.py` | Append-only log. Each entry carries a SHA-256 entry hash and the previous entry's hash, and `verify()` walks the chain |
 | `proof.py` | HMAC-SHA256 proof over ruling ID, reason and timestamp, required to override a ruling. The secret file is gitignored |
@@ -92,7 +92,7 @@ The changelog runs from 2026-02-15 to 2026-12-18. The entries through July come 
 - **2026-02-17** — The expert registry grew by 15 domains, to 27, after a bench trial on the question.
 - **2026-02-19** — A case naming and numbering format, and an executive branch with a log, override proofs, a watchdog and a consensus protocol.
 - **2026-07-25** — A docket of four proceedings: agentic production mutation controls, open-weight model export controls, agent-authored legal filings and agentic cyber attribution. The last was a special-interest hearing, so it produced findings and no vote.
-- **2026-12-11 to 2026-12-18** — On 11 December the repository took the MIT licence (07e0851), and a hardening pass that fixed latent bugs was merged (228d0d7, below). That merge also brought in the court-record export; this report reads the export at b731f9b, a commit on the hardening branch. A restructure for publication then moved framework files under `framework/`, the web UI under `web/`, and one manual into `docs/`. The companion personas and nine records outside the court's purpose moved to `archive/`. No ruling changed.
+- **2026-12-11 to 2026-12-18** — On 11 December the repository took the MIT license (07e0851), and a hardening pass that fixed latent bugs was merged (228d0d7, below). That merge also brought in the court-record export; this report reads the export at b731f9b, a commit on the hardening branch. A restructure for publication then moved framework files under `framework/`, the web UI under `web/`, and one manual into `docs/`. The companion personas and nine records outside the court's purpose moved to `archive/`. No ruling changed.
 :::
 
 ## Results
@@ -133,7 +133,7 @@ Before publishing the export, the repository was audited for latent bugs on a br
 - The OpenRouter model list had six missing commas, which merged eleven model IDs into six. All eleven are now separate.
 - The two F0 definitions now agree.
 - Case numbers are allocated under a file lock, so concurrent saves cannot get the same number.
-- The watchdog no longer skips proof checks for actions labelled "override", and its ruling-ID matcher no longer assumes 2026.
+- The watchdog no longer skips proof checks for actions labeled "override", and its ruling-ID matcher no longer assumes 2026.
 - The portal generator no longer deletes whatever `--output` directory it is given.
 
 ## Reproducibility

@@ -1,6 +1,6 @@
 ---
 pagetitle: "Mailroom Corpus EDA: technical report — Jack J. Burleson"
-description: "Sources, licences, identity, provenance, label separation, splits, audits, revisions, tests and limits for the mailroom dataset and its audit repository."
+description: "Sources, licenses, identity, provenance, label separation, splits, audits, revisions, tests and limits for the mailroom dataset and its audit repository."
 image: https://exios66.github.io/resume/assets/og/mailroom-corpus-eda.png
 image-alt: "Mailroom Corpus EDA project motif"
 ---
@@ -32,7 +32,7 @@ It is an evaluation and ingress-simulation corpus for the mailroom projects. It 
 
 ### Sources
 
-| Class | Documents | Source | Licence |
+| Class | Documents | Source | License |
 | --- | ---: | --- | --- |
 | `insurance_claim` | 1,100 | CMS DE-SynPUF, GNOTHEIA, a motor-claims decision set, INSURBIAS | Apache-2.0, MIT or CC BY 4.0, depending on the source |
 | `correspondence` | 1,000 | Enron email, deduplicated (a pool of 247,523 rows) | Research use; real named individuals, so handled conservatively |
@@ -40,7 +40,7 @@ It is an evaluation and ingress-simulation corpus for the mailroom projects. It 
 | `corporate_record` | 450 | SEC EDGAR filing exhibits | US public domain |
 | `merger_agreement` | 152 | MAUD v1 | CC BY 4.0 |
 
-I excluded three candidate insurance samples because they carry a non-commercial licence.
+I excluded three candidate insurance samples because they carry a non-commercial license.
 
 ### Configurations
 
@@ -72,11 +72,11 @@ The `src/mailroom_eda/` package is about 21,100 lines of Python at the 6 Novembe
 
 ### Label separation
 
-The blind configuration is the surface a model sees, so nothing derived from a label may appear on it. An early revision still carried two integers in the blind metadata, a contract clause count and a merger annotation count. Both are functions of the hidden labels and leak a weak signal: a non-zero count says the document has labelled clauses. The v9.1 revision moved them into the ground-truth configuration. The hardened release code never restages the blind configuration, so labels cannot ride along with it.
+The blind configuration is the surface a model sees, so nothing derived from a label may appear on it. An early revision still carried two integers in the blind metadata, a contract clause count and a merger annotation count. Both are functions of the hidden labels and leak a weak signal: a non-zero count says the document has labeled clauses. The v9.1 revision moved them into the ground-truth configuration. The hardened release code never restages the blind configuration, so labels cannot ride along with it.
 
 ### Identity and provenance
 
-A document id is derived from the source corpus and source filename. It does not come from a row index, the content, the split or the configuration, so it survives rebuilds and reordering. Two rows may share content, since duplicates are a legitimate mailroom scenario, but each row stays a distinct incoming artefact. Content and normalised-text SHA-256 hashes support duplicate detection and rebuild verification.
+A document id is derived from the source corpus and source filename. It does not come from a row index, the content, the split or the configuration, so it survives rebuilds and reordering. Two rows may share content, since duplicates are a legitimate mailroom scenario, but each row stays a distinct incoming artifact. Content and normalized-text SHA-256 hashes support duplicate detection and rebuild verification.
 
 The published `annotation_method` records six regimes for how a label was produced:
 
@@ -97,7 +97,7 @@ The canonical vocabulary is eight classes: `analysis`, `meeting_invite`, `notice
 
 | Path | Rows |
 | --- | ---: |
-| Exact-body join against a larger Enron corpus and AESLC, by SHA-256 of the normalised, header-stripped body | 162 |
+| Exact-body join against a larger Enron corpus and AESLC, by SHA-256 of the normalized, header-stripped body | 162 |
 | Subject-line heuristic | 105 |
 | Constrained zero-shot model pass | 637 |
 | Manual | 96 |
@@ -191,7 +191,7 @@ I re-ran the suite on `main` at `aed8481` on 26 November 2026, with the pinned r
 - **Evaluation corpus, not a training set.** The 90/10 split is for reproducible sampling and is not stratified, so ten strata have no test documents.
 - **Imbalance.** The largest stratum is 557 times the smallest, so any per-stratum score is noisy for the small ones.
 - **No clause annotations on 91 contracts.** The SEC EDGAR exhibits were never annotated.
-- **Provenance mix.** 637 intents come from a zero-shot model pass and 1,100 insurance labels are synthetic, so results on those rows describe the labelling method as much as the documents.
+- **Provenance mix.** 637 intents come from a zero-shot model pass and 1,100 insurance labels are synthetic, so results on those rows describe the labeling method as much as the documents.
 - **Personal data.** The Enron emails are real messages from named people.
 - **Token counts are a heuristic.** Characters divided by four will differ from a real tokenizer.
 - **Continuous integration is a placeholder.** The repository's own workflow prints a message and does not run the tests, so a regression would not be caught automatically.

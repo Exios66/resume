@@ -53,7 +53,7 @@ def test_quick_runs_lua_node_and_python_without_browsers(checkout):
     assert result.returncode == 0, result.stderr
     _, logs, _ = checkout
     assert calls(logs / 'pandoc') == [['lua', 'tests/lua/test_site.lua'], ['lua', 'tests/lua/test_charts.lua']]
-    assert calls(logs / 'node') == [['--test', 'tests/node/theme.test.cjs', 'tests/node/icons.test.cjs']]
+    assert calls(logs / 'node') == [['--test', 'tests/node/theme.test.cjs', 'tests/node/icons.test.cjs', 'tests/node/preview.test.cjs']]
     assert calls(logs / 'python') == [['-m', 'pytest', '-q', '-x', '-n', 'auto', 'tests', '--ignore=tests/browser']]
     assert 'Not the gate' in result.stdout
 

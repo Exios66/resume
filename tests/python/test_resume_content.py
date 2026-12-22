@@ -19,7 +19,7 @@ PROJECT_REPOS = (
     ("Telematics Risk Model", "https://github.com/Exios66/telematics-risk"),
     ("Psychometric Digital Twin", "https://github.com/Exios66/psych755-jjb"),
     ("Neuron Atlas", "https://github.com/Exios66/LLM_Viz"),
-    ("MapReduce-Reloaded", None),
+    ("MapReduce-Reloaded", "https://github.com/Exios66/MapReduce-Reloaded"),
 )
 SECTIONS = ("Professional Summary", "Education", "Professional Experience",
             "Projects", "Technical Skills")
@@ -142,6 +142,13 @@ class ResumeContentTests(unittest.TestCase):
                 self.one(inside, tag="strong")
                 self.one(inside, class_name="sub")
                 self.assertFalse([a for _, a in inside if "date" in checks.classes(a)])
+
+    def test_alignment_gym_distinguishes_the_pilot_from_published_results(self):
+        page = (checks.DOCS / "research.html").read_text(encoding="utf-8")
+        section = page.split('id="alignment-gym"', 1)[1].split("<h2", 1)[0]
+        self.assertIn("Preliminary pilot testing complete", section)
+        self.assertIn("haven't published results", normalize(section))
+        self.assertNotIn("no pilot batch", section.lower())
 
     def test_research_presentations_name_both_venues_on_both_pages(self):
         research = ContentParser(checks.DOCS / "research.html")

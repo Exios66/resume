@@ -47,13 +47,6 @@
     doc.addEventListener('click', track);
     doc.addEventListener('auxclick', track);
   })();
-  doc.querySelectorAll('.chart-scroll').forEach(function (chart) {
-    chart.addEventListener('keydown', function (event) {
-      if (chart.scrollWidth <= chart.clientWidth || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
-      event.preventDefault();
-      chart.scrollLeft += event.key === 'ArrowRight' ? 40 : -40;
-    });
-  });
   // Cards: a soft light follows the pointer. Decorative, fine pointers only.
   try {
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
@@ -704,19 +697,22 @@
 
   // Page transitions: every page title carries the shared name (styles.css). Before
   // leaving, this page drops its own; if a card here links to the next page, the
-  // card's heading takes the name and moves into that page's title. No view
+  // card's heading takes the name and moves into that page's title, and its drawing
+  // into that page's cover. No view
   // transition (unsupported, reduced motion or forced colours) means no work.
   window.addEventListener("pageswap", function (e) {
     var vt = e.viewTransition, to, card = null;
     if (!vt || !e.activation || !e.activation.entry) return;
-    Array.prototype.forEach.call(doc.querySelectorAll(".card h3, h1.page-title"), function (el) { el.style.viewTransitionName = ""; });
-    var title = doc.querySelector("h1.page-title");
-    if (title) title.style.viewTransitionName = "none";
+    Array.prototype.forEach.call(doc.querySelectorAll(".card h3, .card-cover, h1.page-title"), function (el) { el.style.viewTransitionName = ""; });
+    Array.prototype.forEach.call(doc.querySelectorAll("h1.page-title, .page-cover"), function (el) { el.style.viewTransitionName = "none"; });
     try { to = new URL(e.activation.entry.url).pathname; } catch (x) { return; }
     Array.prototype.some.call(doc.querySelectorAll(".card h3 a[href]"), function (a) {
       return new URL(a.href).pathname === to && (card = a.closest("h3"));
     });
-    if (card) card.style.viewTransitionName = "page-title";
+    if (!card) return;
+    card.style.viewTransitionName = "page-title";
+    var cover = card.closest(".card").querySelector(".card-cover");
+    if (cover) cover.style.viewTransitionName = "page-cover";
   });
 
   // Charts: draw marks in once when the figure enters the viewport. Without
@@ -744,52 +740,4 @@
       });
     })();
   }
-
-  // Project cards below the fold fade in as they arrive. Skipped on a deep link,
-  // a reload or back/forward navigation, where the browser restores a scroll
-  // position and revealing would make visible content flash.
-  if (!("IntersectionObserver" in window) || location.hash || scrollTop() > 0) return;
-  try {
-    var nav = performance.getEntriesByType("navigation")[0];
-    if (nav && (nav.type === "reload" || nav.type === "back_forward")) return;
-  } catch (e) {}
-
-  var observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (!entry.isIntersecting) return;
-      var el = entry.target;
-      observer.unobserve(el);
-      el.classList.add("is-in");
-      setTimeout(function () { el.classList.remove("rv", "is-in"); el.style.removeProperty("--rv-i"); }, 1000);
-    });
-  }, { threshold: 0, rootMargin: "0px 0px -8% 0px" });
-
-  var fold = window.innerHeight * 0.92;
-  var grids = doc.querySelectorAll(".page .cards");
-  Array.prototype.forEach.call(grids, function (grid) {
-    var n = 0;
-    Array.prototype.forEach.call(grid.children, function (card) {
-      if (!card.classList.contains("card") || card.getBoundingClientRect().top < fold) return;
-      card.style.setProperty("--rv-i", String(Math.min(n++, 3)));
-      card.classList.add("rv");
-      observer.observe(card);
-    });
-  });
-
-  // Explore tiles: the same below-fold fade, staggered so the section arrives as a
-  // sequence rather than four tiles popping together. Reduced motion already returned.
-  Array.prototype.forEach.call(doc.querySelectorAll(".page .explore"), function (grid) {
-    var n = 0;
-    Array.prototype.forEach.call(grid.querySelectorAll("a.explore-card"), function (tile) {
-      if (tile.getBoundingClientRect().top < fold) return;
-      tile.style.setProperty("--rv-i", String(Math.min(n++, 3)));
-      tile.classList.add("rv");
-      observer.observe(tile);
-    });
-  });
-
-  // Never print a card mid-fade.
-  window.addEventListener("beforeprint", function () {
-    Array.prototype.forEach.call(doc.querySelectorAll(".rv"), function (el) { el.classList.remove("rv", "is-in"); });
-  });
 })();

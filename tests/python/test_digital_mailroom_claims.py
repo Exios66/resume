@@ -16,6 +16,18 @@ def visible_text(path):
 
 
 class DigitalMailroomPackageCountTests(unittest.TestCase):
+    def test_mailroom_overviews_name_the_dataset_and_explain_review(self):
+        for name in ("index.html", "projects/index.html", "research.html"):
+            with self.subTest(name=name):
+                html = (checks.DOCS / name).read_text(encoding="utf-8")
+                section = html.split('id="digital-mailroom"', 1)[1].split("</section>", 1)[0]
+                card = " ".join(re.sub(r"<[^>]+>", " ", section).split())
+                self.assertIn("Mailroom Dataset", card)
+                self.assertIn("review", card)
+        research = visible_text(checks.DOCS / "research.html")
+        self.assertIn("1,000 labeled documents from the Mailroom Dataset", research)
+        self.assertIn("3,302 public and synthetic documents", research)
+
     def test_no_page_claims_an_old_python_package_count(self):
         stale = re.compile(r"\b(?:ten|10|seven|7)\s+(?:python\s+)?packages\b", re.I)
         for page in checks.DOCS.rglob("*.html"):
@@ -27,11 +39,12 @@ class DigitalMailroomPackageCountTests(unittest.TestCase):
     def test_case_study_resume_and_diagram_say_five(self):
         study = visible_text(checks.DOCS / "projects/digital-mailroom.html")
         # The diagram now draws the pipeline's data flow, so the package count lives in the prose.
-        for text in ("Python packages: entity extraction", "split the work into five packages",
-                     "Five Python packages covering"):
+        # The five named packages come from the Digital-Mailroom README's core-package table (d3520da).
+        for text in ("Python packages: routing pipeline, scoring engine", "split the work into five packages",
+                     "Five Python packages: the LangGraph routing pipeline"):
             self.assertIn(text, study)
-        self.assertRegex(study, r"\b5 Python packages: entity extraction|\b5\s+Python packages\b")
-        self.assertIn("5 Python packages addressing document-intelligence problems", visible_text(checks.DOCS / "resume.html"))
+        self.assertRegex(study, r"\b5 Python packages: routing pipeline|\b5\s+Python packages\b")
+        self.assertIn("5 Python packages address document-intelligence problems", visible_text(checks.DOCS / "resume.html"))
 
     def test_readme_and_both_project_cards_say_five_packages(self):
         readme = (checks.ROOT / "README.md").read_text(encoding="utf-8")
@@ -42,9 +55,13 @@ class DigitalMailroomPackageCountTests(unittest.TestCase):
             self.assertRegex(line, r"[Ff]ive Python packages")
         for name in ("index.html", "projects/index.html"):
             with self.subTest(page=name):
-                self.assertIn("Five Python packages and one LangGraph pipeline"
-                              if name == "index.html" else "five Python packages and one LangGraph pipeline",
-                              visible_text(checks.DOCS / name))
+                text = visible_text(checks.DOCS / name)
+                # The LangGraph pipeline is one of the five packages, not a sixth piece.
+                self.assertIn("is five Python packages, including a LangGraph pipeline" if name == "index.html"
+                              else "five Python packages to sort claims", text)
+                self.assertNotIn("and one LangGraph pipeline", text)
+        for line in lines:
+            self.assertNotIn("and one LangGraph pipeline", line)
 
 
 if __name__ == "__main__":

@@ -36,13 +36,6 @@
     doc.addEventListener('click', track);
     doc.addEventListener('auxclick', track);
   })();
-  doc.querySelectorAll('.chart-scroll').forEach(function (chart) {
-    chart.addEventListener('keydown', function (event) {
-      if (chart.scrollWidth <= chart.clientWidth || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
-      event.preventDefault();
-      chart.scrollLeft += event.key === 'ArrowRight' ? 40 : -40;
-    });
-  });
   try {
     if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       doc.addEventListener("pointermove", function (event) {
@@ -610,14 +603,16 @@
   window.addEventListener("pageswap", function (e) {
     var vt = e.viewTransition, to, card = null;
     if (!vt || !e.activation || !e.activation.entry) return;
-    Array.prototype.forEach.call(doc.querySelectorAll(".card h3, h1.page-title"), function (el) { el.style.viewTransitionName = ""; });
-    var title = doc.querySelector("h1.page-title");
-    if (title) title.style.viewTransitionName = "none";
+    Array.prototype.forEach.call(doc.querySelectorAll(".card h3, .card-cover, h1.page-title"), function (el) { el.style.viewTransitionName = ""; });
+    Array.prototype.forEach.call(doc.querySelectorAll("h1.page-title, .page-cover"), function (el) { el.style.viewTransitionName = "none"; });
     try { to = new URL(e.activation.entry.url).pathname; } catch (x) { return; }
     Array.prototype.some.call(doc.querySelectorAll(".card h3 a[href]"), function (a) {
       return new URL(a.href).pathname === to && (card = a.closest("h3"));
     });
-    if (card) card.style.viewTransitionName = "page-title";
+    if (!card) return;
+    card.style.viewTransitionName = "page-title";
+    var cover = card.closest(".card").querySelector(".card-cover");
+    if (cover) cover.style.viewTransitionName = "page-cover";
   });
   if ("IntersectionObserver" in window) {
     (function () {
@@ -641,41 +636,4 @@
       });
     })();
   }
-  if (!("IntersectionObserver" in window) || location.hash || scrollTop() > 0) return;
-  try {
-    var nav = performance.getEntriesByType("navigation")[0];
-    if (nav && (nav.type === "reload" || nav.type === "back_forward")) return;
-  } catch (e) {}
-  var observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (!entry.isIntersecting) return;
-      var el = entry.target;
-      observer.unobserve(el);
-      el.classList.add("is-in");
-      setTimeout(function () { el.classList.remove("rv", "is-in"); el.style.removeProperty("--rv-i"); }, 1000);
-    });
-  }, { threshold: 0, rootMargin: "0px 0px -8% 0px" });
-  var fold = window.innerHeight * 0.92;
-  var grids = doc.querySelectorAll(".page .cards");
-  Array.prototype.forEach.call(grids, function (grid) {
-    var n = 0;
-    Array.prototype.forEach.call(grid.children, function (card) {
-      if (!card.classList.contains("card") || card.getBoundingClientRect().top < fold) return;
-      card.style.setProperty("--rv-i", String(Math.min(n++, 3)));
-      card.classList.add("rv");
-      observer.observe(card);
-    });
-  });
-  Array.prototype.forEach.call(doc.querySelectorAll(".page .explore"), function (grid) {
-    var n = 0;
-    Array.prototype.forEach.call(grid.querySelectorAll("a.explore-card"), function (tile) {
-      if (tile.getBoundingClientRect().top < fold) return;
-      tile.style.setProperty("--rv-i", String(Math.min(n++, 3)));
-      tile.classList.add("rv");
-      observer.observe(tile);
-    });
-  });
-  window.addEventListener("beforeprint", function () {
-    Array.prototype.forEach.call(doc.querySelectorAll(".rv"), function (el) { el.classList.remove("rv", "is-in"); });
-  });
 })();

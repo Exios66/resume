@@ -15,15 +15,17 @@ DOCS = ROOT / "docs"
 PAGES = {
     "projects/natd.html": 2,
     "projects/natd/report.html": 2,
-    "projects/mailroom-ml/report.html": 1,
+    "projects/mailroom-ml.html": 3,
+    "projects/mailroom-ml/report.html": 7,
     "projects/mailroom-corpus-eda.html": 2,
     "projects/mailroom-corpus-eda/report.html": 3,
     "projects/rvl-cdip-classifier.html": 4,
-    "projects/rvl-cdip-classifier/report.html": 4,
+    "projects/rvl-cdip-classifier/report.html": 6,
+    "projects/rvl-cdip-classifier/appendix.html": 2,
     "projects/mapreduce-reloaded.html": 5,
     "projects/langtons-ant.html": 1,
     "projects/psychometric-digital-twin.html": 2,
-    "projects/psychometric-digital-twin/report.html": 5,
+    "projects/psychometric-digital-twin/report.html": 7,
     "projects/neuron-atlas.html": 1,
 }
 FIGURE = re.compile(r'<figure class="chart chart-\w+">.*?</figure>', re.S)
@@ -89,6 +91,13 @@ class ChartPageTests(unittest.TestCase):
                 self.assertEqual(len(pairs), expected)
                 for _, table in pairs:
                     self.assertIsNotNone(table, "the chart's table must follow it")
+
+    def test_no_label_is_cut_short(self):
+        """A label too long for its drawing ends in an ellipsis; shorten it in the source table instead."""
+        for path in sorted(DOCS.rglob("*.html")):
+            cut = re.findall(r'<text class="cat"[^>]*>([^<]*…)', path.read_text(encoding="utf-8"))
+            with self.subTest(path=path.relative_to(DOCS).as_posix()):
+                self.assertEqual(cut, [])
 
     def test_tip_values_match_table_cells(self):
         """Each mark's values come from its own row, in column order (from before to)."""

@@ -43,6 +43,29 @@ class BrowserTestCase(unittest.TestCase):
 
 
 class PostRenderTests(unittest.TestCase):
+    def test_quarto_whitespace_preserves_authored_content(self):
+        clean = POST["clean_quarto_whitespace"]
+        style = "<style>\n/* Default styles provided by pandoc. */\np {} \t\n</style>"
+        script = '<script id="quarto-html-after-body">\n  tooltip.show();   \n</script>'
+        authored = "<style>p {}  \n</style><pre>sample  \n</pre><script>let s = `a  \nb`;</script>"
+        expected = style.replace(" \t\n", "\n") + authored + script.replace("   \n", "\n")
+        self.assertEqual(clean(style + authored + script), expected)
+        self.assertEqual(clean(expected), expected)
+        self.assertEqual(clean(authored), authored)
+        # A textarea that spells out the generated script is a sample, not the script.
+        sample = '<textarea><script id="quarto-html-after-body">\n  keep();  \n</script></textarea>'
+        self.assertEqual(clean(sample + script), sample + script.replace("   \n", "\n"))
+
+    def test_search_index_drops_only_real_templates(self):
+        strip = POST["without_templates"]
+        # A script string that spells a template tag neither opens nor closes one.
+        page = '<script>const t = "<template>";</script><h2>Seen</h2><template><h2>Hidden</h2></template><p>After</p>'
+        self.assertEqual(strip(page), '<script>const t = "<template>";</script><h2>Seen</h2><p>After</p>')
+        # A nested template is dropped whole, not cut at its inner closing tag.
+        nested = '<p>A</p><template><template><b>x</b></template><i>inert</i></template><p>B</p>'
+        self.assertEqual(strip(nested), "<p>A</p><p>B</p>")
+        self.assertEqual(strip("<p>No templates</p>"), "<p>No templates</p>")
+
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -503,8 +526,10 @@ class TranslationReadyTests(unittest.TestCase):
         page = ('<body><div class="code-copy-outer-scaffold"><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>'
                 '<a class="fig-zoom" href="a.jpg" title="Open full size"><img src="a.jpg" class="fig"></a>'
                 '<figure class="diagram"><svg></svg><figcaption>How it fits.</figcaption></figure>'
+                '<figure class="diagram diagram-compact"><svg></svg><figcaption>It fits a phone.</figcaption></figure>'
                 '<figure class="chart chart-dots"><p class="chart-tools"></p></figure></body>')
         out = self.prepare(page)
+        self.assertIn("<figcaption>It fits a phone.</figcaption>", out)
         self.assertIn('<span class="cc-copy">Copy</span><span class="cc-done">Copied</span></button>', out)
         self.assertIn('<img src="a.jpg" class="fig"><span class="zoom-hint">Tap to open full size</span></a>', out)
         self.assertIn('<figcaption><span class="scroll-hint" aria-hidden="true">Scroll sideways to see the whole diagram. </span>How it fits.</figcaption>', out)

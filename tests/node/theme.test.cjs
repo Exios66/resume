@@ -169,7 +169,10 @@ for (const dark of [false, true]) {
 for (const togglePresent of [false, true]) {
   test(`print cancels link navigation and opens one dialog, toggle present=${togglePresent}`, () => {
     const ui = environment({ togglePresent });
+    // The button ships hidden; the script shows it once it can act, so it never sits there doing nothing.
+    ui.print.hidden = true;
     vm.runInContext(controls, ui.context);
+    assert.equal(ui.print.hidden, false);
     assert.equal(ui.printCalls(), 0);
     let prevented = 0;
     ui.print.click({ preventDefault() { prevented += 1; } });
