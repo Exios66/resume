@@ -2,7 +2,7 @@
 title: Projects
 summary: The 19 case studies, their source repositories, and how their numbers are checked.
 tags: [content, projects]
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # Projects
@@ -39,11 +39,15 @@ The five hyphenated repository names now show as professional titles (owner-appr
 
 ## Checking numbers
 
-- Loss Ledger: `python3 -I scripts/content/loss_ledger_numbers.py <insurance-sql results/results.json> projects/loss-ledger.qmd`
-  (78 checks at `0437bf9`, M3a, M3b, M4, M5 and M6a; the five M6a checks hold the console's facts, which are not in the results file). The script asserts the directions the prose states, so a
-  result that flips fails it rather than leaving a stale sentence.
+- Loss Ledger: `python3 -I scripts/content/loss_ledger_numbers.py <insurance-sql results/results.json> projects/loss-ledger.qmd <insurance-sql results/performance.json>`
+  (90 checks at `4b5a186`, M3a to M6c. The five M6a checks and two M6b checks hold facts about the
+  report, console and Postgres run that are in neither results file; the ten M6c checks read
+  `performance.json`). The script asserts the directions the prose states, so a result that flips
+  fails it rather than leaving a stale sentence.
 - Telematics: `python3 -I scripts/content/telematics_numbers.py <data dir> projects/telematics-risk.qmd`
-  (three files from telematics-risk; see the script's docstring for the commit).
+  (78 checks). The data dir for the pinned commit is `tests/fixtures/telematics-risk-<sha>/`, written with the script's
+  `--extract`; `tests/python/test_telematics_numbers.py` runs it in the gate.
+- Résumé PDF: after changing `resume.qmd`, render, run `scripts/build/make-resume-pdf.py`, then render again.
 - Release tags: `scripts/build/check_versions.py` runs in the gate and fails on a stale tag; update
   the `[Version X.Y.Z]{.tag .status}` on the case study and the card.
 
