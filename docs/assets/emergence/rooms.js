@@ -1,6 +1,6 @@
 // Procedural gallery interiors. Z is up, with one unit per metre.
 // Each surface is a non-indexed triangle list in the Blender mesh's input format.
-import { garden, pondSurface } from "./garden.js?v=e9a412ab67";
+import { garden, pondSurface } from "./garden.js?v=4496f24f6f";
 const { cos, sin, PI } = Math;
 const tau = PI*2;
 
@@ -17,7 +17,7 @@ export const spaces = [
 
 // Kelp in the aquarium is animated with the animals, so the room lists each
 // plant in kelp (holdfast x, y, height, index) instead of meshing it.
-export { gardenCrossings, gardenBounds, gardenPath, gardenChart } from "./garden.js?v=e9a412ab67";
+export { gardenCrossings, gardenBounds, gardenPath, gardenChart } from "./garden.js?v=4496f24f6f";
 
 export function interior(id, portrait, kelp = []) {
   let seed = 59;
@@ -138,15 +138,28 @@ export function interior(id, portrait, kelp = []) {
     });
   }
   // A tree's crown as one volume: overlapping clumps share their inside, so none of it is meshed.
-  function canopy(clumps,rx,ry,rz,m) {
+  function canopy(clumps,rx,ry,rz,m,fringe=80) {
     const size=.21, low=[0,1,2].map(c=>Math.min(...clumps.map(q=>q[c]))), high=[0,1,2].map(c=>Math.max(...clumps.map(q=>q[c])));
     const centre=low.map((v,c)=>(v+high[c])/2);
     const dims=[rx,ry,rz].map((r,c)=>2*Math.ceil(((high[c]-low[c])/2+r*1.1)/size)+1);
     voxels(centre,size,dims,(i,j,k)=>{
       const x=centre[0]+i*size, y=centre[1]+j*size, z=centre[2]+k*size, ragged=1+.23*sin(i*13+j*17+k*5);
       for (const [u,v,w] of clumps) if (((x-u)/rx)**2+((y-v)/ry)**2+((z-w)/rz)**2<ragged)
-        return m===13 && z>w+.12 && (i-j)%5===0 ? 8 : m;
+        return m;
     });
+    // Loose clusters stand off the blocks and break up their outline.
+    let seed=7+Math.round(Math.abs(centre[0]*131+centre[1]*17))%997;
+    const any=()=>(seed=seed*16807%2147483647)/2147483647;
+    for (const [u,v,w] of clumps) for (let j=0;j<fringe;j++) {
+      const up=2*any()-1, a=any()*tau, flat=Math.sqrt(1-up*up), far=1.03+.16*any();
+      const c=[u+rx*far*flat*cos(a),v+ry*far*flat*sin(a),w+rz*far*up];
+      if (clumps.some(([x,y,z])=>((c[0]-x)/rx)**2+((c[1]-y)/ry)**2+((c[2]-z)/rz)**2<.94)) continue;
+      const r=.055+.055*any(), b=any()*tau, tip=any()*2-1;
+      const e=[r*cos(b),r*sin(b),r*.5*tip], f=[-r*sin(b)*tip,r*cos(b)*tip,r*(1-.4*Math.abs(tip))];
+      const at=(p,q)=>c.map((v,k)=>v+p*e[k]+q*f[k]);
+      tri(at(-1,-.35),at(.1,-.9),at(.95,.2),m);
+      tri(at(-1,-.35),at(.95,.2),at(-.2,1),m);
+    }
   }
   // A boulder: a sphere pushed in and out by a few waves, wider than it is tall, its foot buried.
   function rock(x,y,z,rx,ry,rz,m) {

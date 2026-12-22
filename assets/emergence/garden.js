@@ -437,7 +437,7 @@ export function garden({ box, rod, limb, curve, quad, tri, bud, bead, rock, cano
 
   // Petals in the air. Each carries its own phase and falls 4.5 m from here, then starts again.
   for (let i=0;i<460;i++) {
-    const x=random()*15-7.5, y=random()*29-6, z=4.5+random()*.15, a=random()*tau, r=.034+random()*.026;
+    const x=random()*15-7.5, y=random()*29-6, z=4.5+random()*.15, a=random()*tau, r=.019+random()*.015;
     const at=(b,k)=>[x+r*k*cos(a+b),y+r*k*sin(a+b),z+r*.5*sin(b*2+a)];
     const m=(i%4?13:8)+(i+1)/462;
     tri(at(0,1.3),at(1.9,1),at(3.6,1.1),m);

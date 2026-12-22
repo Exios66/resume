@@ -566,3 +566,34 @@ test("a device that stalls on every short tap drops the glow, and one hitch does
   for (let i = 0; i < 9; i++) tap(quick, .15, .008, .008);
   assert.equal(quick.effects, true, "a stall followed by quick frames is a hitch");
 });
+
+test("Auto sharpens on a quick device, steps back once and gives up sharpness before the reflections", async () => {
+  const { frameBudget } = await import("../../assets/emergence/walk.js");
+  const run = (budget, dt, frames, room = 0) => {
+    let limit;
+    for (let i = 0; i < frames; i++) limit = budget.sample(room, 1728, 1117, 2, true, true, dt);
+    return limit;
+  };
+  const quick = frameBudget(), start = run(quick, 1/60, 1);
+  assert.equal(start, 1920);
+  const best = run(quick, 1/60, 2000);
+  assert.ok(best > 2600, `${best} after half a minute of steady frames`);
+  assert.ok(best*best*1117/1728 <= 5.01e6, "small enough to keep its smooth edges");
+  assert.equal(run(quick, 1/60, 1, 1), best, "the next room starts as sharp");
+  assert.equal(run(quick, .03, 12, 1), 1920, "a heavier room gives up the extra sharpness first");
+  assert.equal(quick.deep, true);
+  run(quick, .03, 12, 1);
+  assert.deepEqual([quick.deep, quick.effects], [false, true]);
+  run(quick, .03, 12, 1);
+  assert.equal(quick.effects, false);
+
+  // One that can only just manage 1920 tries once, goes back and stays there.
+  const modest = frameBudget(), seen = [];
+  let limit = 1920;
+  for (let i = 0; i < 2000; i++) {
+    limit = modest.sample(0, 1728, 1117, 2, true, true, limit > 1920 ? .03 : 1/60);
+    if (limit !== seen.at(-1)) seen.push(limit);
+  }
+  assert.deepEqual(seen, [1920, 2400, 1920]);
+  assert.equal(modest.deep, true);
+});

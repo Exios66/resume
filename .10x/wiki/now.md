@@ -37,7 +37,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 | PR | What | State |
 | --- | --- | --- |
 | #206 | The release above | open; all 51 review threads resolved; needs the owner's approval |
-| `claude/nice-bell-1dynua` | Museum polish: koi garden, per-room shaders, clean release, seamless boot and shutdown, one toolbar | branch from staging, no pull request yet; should land in staging before #206 |
+| #226 | Museum polish: koi garden, floor reflections, per-room shaders, clean release, seamless boot and shutdown, one toolbar | `claude/nice-bell-1dynua` into `staging/studies-in-emergence`; should land there before #206 |
 | #224 | Loss Ledger's Postgres run and query timings | targets `main` |
 | #225 | AI Build-out Ledger case study and layout fixes | targets `main` |
 | #219 | What each project card's case study measured | stacked on #206; restack onto `main` after #206 lands |

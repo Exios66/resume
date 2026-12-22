@@ -123,7 +123,8 @@ export function shadowPass(gl, scene) {
   let last, drawn;
   // The map is reused until the room changes, or until its moving parts do in the rooms that have them.
   return (id,render,frame,time) => {
-    const moment=[0,1,3].includes(id) ? time : 0;
+    // The garden's shadows sway with its leaves, fifteen times a second: a leaf moves millimetres in between.
+    const moment=[0,1,3].includes(id) ? time : id===7 ? Math.floor(time*15)/15 : 0;
     if (last===id && drawn===moment) return;
     drawn=moment;
     gl.useProgram(program);
@@ -258,7 +259,8 @@ export function reefPass(gl,scene) {
     if (cached.a<.1) {
       vec3 water=waterSurface(world,clockTime);
       if (world.z<-1.1 && tank) water*=.62+.38*occlusion(world);
-      color=vec4(pixelate(water),1.);
+      // Only the sunlit surface glows; open water is not a lamp.
+      color=vec4(pixelate(water),.35*smoothstep(.75,1.,water.g)*smoothstep(5.5,7.,world.z));
       return;
     }
     // Alpha carries how much a surface faces up, so caustics land on the reef
@@ -272,7 +274,7 @@ export function reefPass(gl,scene) {
       vec2 at=world.y>.1 ? world.xy : vec2(world.x,world.y*.55);
       rgb+=vec3(.36,.86,1.)*light*up*shade*caustic(at,clockTime);
     }
-    color=vec4(shade<1. || light>0. ? pixelate(rgb) : rgb,1.);
+    color=vec4(shade<1. || light>0. ? pixelate(rgb) : rgb,0.);
   }`);
   gl.useProgram(composite);
   gl.uniform1i(gl.getUniformLocation(composite,"still"),3);
@@ -335,6 +337,30 @@ export function finishPass(gl,scene) {
   uniform vec2 texel;
   out vec4 color;
   `;
+  // The walk's projection run backwards (walk.js, vertex): a point of the picture and its depth give a
+  // point in front of the lens, x to the right, y up from the eye's height and z ahead.
+  const lens=`
+  uniform highp sampler2D depths;
+  uniform vec2 scale;
+  uniform float lift, pools, top;
+  uniform vec4 eye;
+  float far(vec2 uv) { return .1/(2.002-2.*textureLod(depths,uv,0.).r); }
+  vec3 point(vec2 uv, float z) { return vec3(((uv*2.-1.)-vec2(0.,lift))*z/scale,z); }
+  vec3 at(vec2 uv) { return point(uv,far(uv)); }
+  float grain(vec2 p) { return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
+  // 1 on the polished floor, 2 on open water (whose bed is what the depth holds), 0 elsewhere.
+  float floorAt(vec2 uv, float z, out float level) {
+    float down=lift-(uv.y*2.-1.), height=1.8-down*z/scale.y;
+    level=top;
+    if (down<.02) return 0.;
+    if (pools>0. && height<-.07) {
+      // The lily pools' surface is solid; the koi pond's is not, and its pads float on it.
+      bool koi=eye.y+eye.w*z-eye.z*(uv.x*2.-1.)*z/scale.x>8.6;
+      level=koi ? -.1 : -.08;
+      return height<(koi ? -.096-.0008*z : -.079+.0008*z) ? 2. : 0.;
+    }
+    return abs(height-top)<.012+.0012*z ? 1. : 0.;
+  }`;
   const programs={
     // Keep the emitted light, and a little of anything brighter than white marble.
     bright:compile(gl,cover,head+`void main(){
@@ -361,10 +387,110 @@ export function finishPass(gl,scene) {
       sum+=(texture(image,uv+texel*3.231).rgb+texture(image,uv-texel*3.231).rgb)*.0703;
       color=vec4(sum,1.);
     }`),
-    finish:compile(gl,cover,head+`uniform sampler2D close;
-    void main(){
-      vec3 rgb=texelFetch(image,ivec2(gl_FragCoord.xy),0).rgb;
+    // Contact shading: how much of the half metre around a point is walled in, from depth alone.
+    // Red holds the light that is left, green and blue the distance, for the pass that smooths it.
+    contact:compile(gl,cover,head+lens+`void main(){
       vec2 uv=gl_FragCoord.xy*texel;
+      float z=far(uv);
+      vec3 p=point(uv,z);
+      float light=1.;
+      if (z<14. && !(pools>0. && p.y<-1.88)) {
+        // Take each slope from the nearer neighbour, so an edge does not bend the face beside it.
+        vec2 dx=vec2(texel.x,0.), dy=vec2(0.,texel.y);
+        vec3 l=p-at(uv-dx), r=at(uv+dx)-p, d=p-at(uv-dy), u=at(uv+dy)-p;
+        vec3 n=normalize(cross(abs(l.z)<abs(r.z) ? l : r,abs(d.z)<abs(u.z) ? d : u));
+        if (dot(n,p)>0.) n=-n;
+        float turn=6.2832*grain(gl_FragCoord.xy), shut=0.;
+        for (int i=0;i<10;i++) {
+          float a=turn+2.4*float(i), reach=.5*sqrt((float(i)+.5)/10.);
+          vec3 v=at(uv+clamp(reach*scale*.5/z,-.16,.16)*vec2(cos(a),sin(a)))-p;
+          float far2=dot(v,v);
+          shut+=max(0.,dot(v,n)-.012*z*.3-.01)/(sqrt(far2)+.03)*max(0.,1.-far2*3.2);
+        }
+        light=mix(clamp(1.-shut*.23,0.,1.),1.,smoothstep(7.,14.,z));
+      }
+      float code=min(z,49.9)/50.;
+      color=vec4(light,floor(code*255.)/255.,fract(code*255.),1.);
+    }`),
+    calm:compile(gl,cover,head+`void main(){
+      ivec2 p=ivec2(gl_FragCoord.xy), edge=textureSize(image,0)-1;
+      vec3 own=texelFetch(image,p,0).rgb;
+      float z=own.g+own.b/255., sum=0., all=0.;
+      for (int i=-2;i<2;i++) for (int j=-2;j<2;j++) {
+        vec3 c=texelFetch(image,clamp(p+ivec2(i,j),ivec2(0),edge),0).rgb;
+        float w=exp(-abs(c.g+c.b/255.-z)/(z*.03+.0004));
+        sum+=c.r*w;
+        all+=w;
+      }
+      color=vec4(vec3(sum/all),1.);
+    }`),
+    // Average out the four by four pattern of steps that the reflections were searched with.
+    settle:compile(gl,cover,head+`void main(){
+      vec2 uv=gl_FragCoord.xy/vec2(textureSize(image,0));
+      color=vec4(0.);
+      for (int i=0;i<4;i++) color+=.25*texture(image,uv+(vec2(i%2,i/2)*2.-1.)*texel);
+    }`),
+    // Reflections. The walk's lens never tilts, so what a level floor mirrors at any point stands in the
+    // same column of the picture: walk up that column until the mirrored ray passes behind something.
+    mirror:compile(gl,cover,head+lens+`uniform float polish, clockTime;
+    void main(){
+      color=vec4(0.);
+      vec2 uv=gl_FragCoord.xy*texel;
+      float level, down=lift-(uv.y*2.-1.), kind=floorAt(uv,far(uv),level);
+      if (kind==0.) return;
+      float tall=1.8-level, near=tall*scale.y/down, column=uv.x;
+      if (kind>1.) {
+        // Pools ripple: the mirrored column wavers with the world, not with the screen.
+        float side=(uv.x*2.-1.)*near/scale.x;
+        vec2 w=eye.xy+vec2(eye.w,-eye.z)*side+eye.zw*near;
+        float wave=sin(w.x*5.1+w.y*2.3+clockTime*1.1)+sin(w.x*-3.7+w.y*6.1-clockTime*.9)+.6*sin(w.x*11.+w.y*9.+clockTime*1.7);
+        column+=wave*.0045/(1.+near*.12);
+        down*=1.+wave*.012;
+      }
+      float start=lift-down, end=min(1.,lift+down*.985), before=start, y=start, shift=grain(gl_FragCoord.xy);
+      float ray=near, last=near, reach=0.;
+      bool hit=false;
+      for (int i=0;i<36;i++) {
+        y=mix(start,end,(float(i)+.2+.8*shift)/36.);
+        ray=2.*tall*scale.y/(lift+down-y);
+        reach=far(vec2(column,y*.5+.5));
+        // A step can pass behind a thing only as far as it travelled; farther than that, it went by beyond it.
+        if (reach<ray && ray-reach<(ray-last)*1.6+.3) { hit=true; break; }
+        before=y;
+        last=ray;
+      }
+      if (!hit) return;
+      for (int i=0;i<5;i++) {
+        float mid=(before+y)*.5, seen=far(vec2(column,mid*.5+.5));
+        ray=2.*tall*scale.y/(lift+down-mid);
+        if (seen<ray && ray-seen<1.2+.2*ray) { y=mid; reach=seen; } else before=mid;
+      }
+      // Polish is never perfect: what stands farther from the floor is softer in it.
+      float soft=(kind>1. ? .0010 : .0020)*min(4.,max(0.,reach/near-1.)*2.+.15);
+      vec2 at=vec2(column,y*.5+.5);
+      vec3 rgb=vec3(0.);
+      for (int i=-1;i<2;i++) rgb+=textureLod(image,at+soft*(float(i)+shift-.5)*vec2(.5,2.),0.).rgb;
+      float graze=1.-tall/sqrt(tall*tall+near*near);
+      float share=kind>1. ? (reach>16. ? 0. : .20+.62*graze*graze) : polish*(.30+.70*graze*graze);
+      share*=1.-smoothstep(.93,1.,y);
+      color=vec4(rgb*share/3.,share);
+    }`),
+    finish:compile(gl,cover,head+lens+`uniform sampler2D close, mirrored, contacts;
+    uniform float deep;
+    void main(){
+      vec4 own=texelFetch(image,ivec2(gl_FragCoord.xy),0);
+      vec3 rgb=own.rgb;
+      vec2 uv=gl_FragCoord.xy*texel;
+      if (deep>0.) {
+        float level, z=far(uv);
+        // Shade warms as it deepens, and never dims a lamp.
+        float light=mix(texture(contacts,uv).r,1.,min(1.,own.a*2.));
+        rgb*=mix(vec3(light),vec3(1.),vec3(.10,.05,.08)*(1.-light));
+        vec4 m=texture(mirrored,uv);
+        // Dark stone shows a reflection best; pale stone would only turn grey under it.
+        float kind=m.a>.004 ? floorAt(uv,z,level) : 0.;
+        if (kind>0.) rgb=mix(rgb,m.rgb/m.a,m.a*(kind>1. ? 1. : 1.-.75*smoothstep(.25,.75,dot(rgb,vec3(.3,.59,.11)))));
+      }
       vec3 glow=texture(close,uv).rgb*.38+texture(wide,uv).rgb*.62;
       // Screen the glow on, so it lifts dark stone and never burns out a lamp.
       rgb=1.-(1.-rgb)*(1.-min(glow,vec3(1.))*.72);
@@ -372,17 +498,22 @@ export function finishPass(gl,scene) {
       color=vec4(rgb+(grain-.5)/255.,1.);
     }`)
   };
-  const at={};
+  const at={}, looks={};
   for (const [name,program] of Object.entries(programs)) {
     gl.useProgram(program);
     at[name]=gl.getUniformLocation(program,"texel");
     gl.uniform1i(gl.getUniformLocation(program,"image"),6);
     gl.uniform1i(gl.getUniformLocation(program,"wide"),7);
     gl.uniform1i(gl.getUniformLocation(program,"close"),8);
+    gl.uniform1i(gl.getUniformLocation(program,"depths"),9);
+    gl.uniform1i(gl.getUniformLocation(program,"mirrored"),10);
+    gl.uniform1i(gl.getUniformLocation(program,"contacts"),11);
+    looks[name]=Object.fromEntries(["scale","lift","pools","eye","polish","clockTime","deep","top"]
+      .map(key=>[key,gl.getUniformLocation(program,key)]));
   }
   gl.useProgram(scene.program);
   const most=gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA8,gl.SAMPLES)?.[0] ?? 0;
-  let width, height, samples, made=[], many, one, picture, levels;
+  let width, height, samples, made=[], many, one, picture, levels, depth, sides;
   const own=(kind,thing)=>{ made.push(()=>gl["delete"+kind](thing)); return thing; };
   function release() {
     for (const drop of made) drop();
@@ -407,16 +538,18 @@ export function finishPass(gl,scene) {
     samples=Math.min(most, w*h<=2.7e6 ? 4 : w*h<=5e6 ? 2 : 0);
     picture=surface(w,h);
     one=picture.buffer;
+    depth=own("Texture",attachment(gl,9,true,w,h));
     if (samples>1) {
       many=own("Framebuffer",gl.createFramebuffer());
       gl.bindFramebuffer(gl.FRAMEBUFFER,many);
       store(gl.RGBA8,w,h,gl.COLOR_ATTACHMENT0);
+      store(gl.DEPTH_COMPONENT24,w,h,gl.DEPTH_ATTACHMENT);
     } else {
       samples=0;
       many=one;
     }
-    store(gl.DEPTH_COMPONENT24,w,h,gl.DEPTH_ATTACHMENT);
     complete(gl);
+    sides=[0,1,2].map(() => surface(Math.ceil(w/2),Math.ceil(h/2)));
     levels=[4,16].map(k => [0,1].map(() => surface(Math.max(1,Math.ceil(w/k)),Math.max(1,Math.ceil(h/k)))));
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);
     gl.activeTexture(gl.TEXTURE0);
@@ -433,22 +566,51 @@ export function finishPass(gl,scene) {
   }
   return {
     release,
+    // rich asks for this pass at all.
     begin(w,h,rich) {
       if (!rich) { release(); return null; }
       if (w!==width || h!==height) build(w,h);
       return many;
     },
-    end() {
+    // look holds the lens (scale, lift, eye), the clock, how polished the floor is and its height, whether there are pools,
+    // and deep: whether to spend time on reflections and contact shading.
+    end(look) {
       if (many!==one) {
         gl.bindFramebuffer(gl.READ_FRAMEBUFFER,many);
         gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,one);
-        gl.blitFramebuffer(0,0,width,height,0,0,width,height,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+        gl.blitFramebuffer(0,0,width,height,0,0,width,height,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST);
         // A tiled phone GPU need not write the samples or depth back to memory.
         gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER,[gl.COLOR_ATTACHMENT0,gl.DEPTH_ATTACHMENT]);
       }
       gl.disable(gl.DEPTH_TEST);
       gl.activeTexture(gl.TEXTURE6);
-      const [[a,b],[c,d]]=levels;
+      for (const name of look.deep ? ["contact","mirror","finish"] : ["finish"]) {
+        const u=looks[name];
+        gl.useProgram(programs[name]);
+        gl.uniform2f(u.scale,...look.scale);
+        gl.uniform1f(u.lift,look.lift);
+        gl.uniform4f(u.eye,...look.eye);
+        gl.uniform1f(u.pools,look.pools ? 1 : 0);
+        gl.uniform1f(u.polish,look.polish);
+        gl.uniform1f(u.top,look.floor);
+        gl.uniform1f(u.clockTime,look.time);
+        gl.uniform1f(u.deep,look.deep ? 1 : 0);
+      }
+      const [[a,b],[c,d]]=levels, [rough,smooth,mirror]=sides;
+      gl.activeTexture(gl.TEXTURE9);
+      gl.bindTexture(gl.TEXTURE_2D,depth);
+      gl.activeTexture(gl.TEXTURE6);
+      if (look.deep) {
+        pass("contact",picture,rough,1/rough.w,1/rough.h);
+        pass("calm",rough,smooth,0,0);
+        pass("mirror",picture,rough,1/mirror.w,1/mirror.h);
+        pass("settle",rough,mirror,1/mirror.w,1/mirror.h);
+        gl.activeTexture(gl.TEXTURE10);
+        gl.bindTexture(gl.TEXTURE_2D,mirror.tex);
+        gl.activeTexture(gl.TEXTURE11);
+        gl.bindTexture(gl.TEXTURE_2D,smooth.tex);
+        gl.activeTexture(gl.TEXTURE6);
+      }
       pass("bright",picture,a,1/width,1/height);
       pass("blur",a,b,1/a.w,0);
       pass("blur",b,a,0,1/a.h);
@@ -462,7 +624,7 @@ export function finishPass(gl,scene) {
       gl.activeTexture(gl.TEXTURE6);
       pass("finish",picture,null,1/width,1/height);
       // Leave nothing bound that the next frame draws into.
-      for (const unit of [6,7,8]) { gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D,null); }
+      for (const unit of [6,7,8,9,10,11]) { gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D,null); }
       gl.activeTexture(gl.TEXTURE0);
       gl.enable(gl.DEPTH_TEST);
       gl.useProgram(scene.program);

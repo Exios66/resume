@@ -308,6 +308,27 @@ void main() {
   }
 #endif
   if(material>=13) base*=.74+.40*grain.g;
+#if hall==7
+  // A crown of blossom or maple is built of blocks. Cover its faces with jittered clusters, each a tone of its
+  // own and tilted its own way, which hides the blocks, until they are too far off to tell apart.
+  if ((material==13 || material==30) && phase<=0. && max(side.x,max(side.y,side.z))>.995) {
+    vec2 g=p*8.5+1.1*vec2(noise(p*3.1),noise(p*3.1+9.)), cell=floor(g), wide=fwidth(p)*8.5;
+    float clear=1.-smoothstep(.3,.9,max(wide.x,wide.y)), near=9., next=9.;
+    vec2 own=vec2(0.), off=vec2(0.);
+    for (int i=-1;i<=1;i++) for (int j=-1;j<=1;j++) {
+      vec2 k=cell+vec2(i,j), q=g-k-.5-(vec2(hash(k),hash(k+5.))-.5)*.9;
+      // Five soft lobes: a blossom, or a maple leaf.
+      float d=length(q)*(1.+.16*cos(5.*atan(q.y,q.x)+6.28*hash(k+2.)));
+      if (d<near) { next=near; near=d; own=k; off=q; } else next=min(next,d);
+    }
+    float tone=hash(own+9.), gap=smoothstep(.0,.22,next-near);
+    base*=mix(1.,(.70+.30*gap)*(.80+.42*tone),clear);
+    if (material==13) base=mix(base,vec3(1.,.86,.90),clear*gap*(.6*step(.72,tone)+.35*(1.-smoothstep(.05,.3,near))));
+    vec3 tilt=vec3(hash(own+3.),hash(own+17.),hash(own+31.))-vec3(.5,.5,.35);
+    vec3 lean=side.z>max(side.x,side.y) ? vec3(off,0.) : side.x>side.y ? vec3(0.,off) : vec3(off.x,0.,off.y);
+    n=normalize(n+(tilt*1.5+lean*.7)*clear);
+  }
+#endif
 #if hall==7 && !PLAIN
   if (material==23) {
     // Moss: deep cushions, with pale new growth on their crowns.
@@ -336,7 +357,7 @@ void main() {
     float moss=smoothstep(.35,.8,n.z)*smoothstep(.44,.62,cloud(world*2.6+3.));
     base=mix(base,vec3(.17,.30,.10)*(.6+.8*fleck),moss*.9);
   }
-  if (material==30) base=mix(vec3(.50,.07,.05),vec3(.98,.36,.10),smoothstep(.25,.85,noise3(world*1.7)));
+  if (material==30) base*=mix(vec3(.70,.44,.62),vec3(1.36,2.25,1.25),smoothstep(.25,.85,noise3(world*1.7)));
   if (material==24) {
     // Falling water: strands that stretch as they fall.
     float strand=noise(vec2(dot(world.xy,vec2(9.,-26.)),world.z*3.+clockTime*5.5));
@@ -696,7 +717,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
     }
     const main=room<0 ? -1 : 0;
     ready(main);
-    shadows(room,render,frame,time);
+    shadows(room,render,frame,room===7 && auto && !budget.deep ? 0 : time);
     // Cull only the camera pass. Trees and reef outside the view still cast shadows.
     function submit({start,count,chunks}) {
       if (!chunks) gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,4*start);
@@ -741,11 +762,12 @@ async function build(gl, canvas, tiles, portrait, signal) {
       gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
       gl.depthMask(false);
       gl.drawElements(gl.TRIANGLES,surface,gl.UNSIGNED_INT,4*count);
+      life.film(picked);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
     } else if (room>=0) visibleRoom();
     else drawRotunda(x,y,angle,f/w,ready(-1).bay);
-    if (target) finish.end();
+    if (target) finish.end({scale:zoom,lift,eye:camera,time,pools:room===7,polish:polish[room+1],floor:room===5 ? .02 : 0,deep:!auto || budget.deep});
     // Every frame ends in the room's main program.
     stage(room,main,frame);
   };
@@ -1018,18 +1040,25 @@ export function visibleRanges(chunks,x,y,angle,scale,submit) {
 // Keep one Auto budget across starts, stops and turns. Reallocating the
 // drawing buffer also invalidates the aquarium's cached depth and colour.
 export function frameBudget() {
-  let lastRoom, width, height, density, automatic, limit, stalls = 0;
+  let lastRoom, width, height, density, automatic, limit, native, stalls = 0;
+  let proven = 0, ceiling = 3840, steady = 0, trial = 0;
   const times = [];
   return {
     light: false,
     // Glow and multisampling. A device that could not keep up with them once keeps them off,
     // rather than stalling again at the door of every room.
     effects: true,
+    // Reflections, contact shading and the garden's moving shadows, which are given up before the glow.
+    deep: true,
     resetSamples() { times.length = 0; },
     sample(room,w,h,dpr,auto,continuous,dt) {
       if (room!==lastRoom || width!==w || height!==h || density!==dpr || automatic!==auto) {
         lastRoom=room; width=w; height=h; density=dpr; automatic=auto;
-        limit=Math.min(1920,Math.max(w,h)*dpr);
+        // Start at 1920 pixels and sharpen from there. More than five million would cost the smooth edges.
+        native=Math.min(Math.max(w,h)*dpr,3840,Math.max(w,h)*Math.sqrt(5e6/(w*h)));
+        limit=Math.min(Math.max(1920,proven),Math.max(w,h)*dpr);
+        steady=0;
+        trial=0;
         this.light=false;
         this.resetSamples();
       }
@@ -1040,18 +1069,39 @@ export function frameBudget() {
       if (dt>0) times.push(dt);
       // Short taps never gather a run of samples, so three stalled frames in a row count across them.
       if (dt>0) stalls = dt>=.15 ? stalls+1 : 0;
-      if (stalls>=3) this.effects=false;
+      if (stalls>=3) this.effects=this.deep=false;
       // React quickly to sustained stalls. Ignore isolated hitches, including
       // the first frame after a shader compile or a resolution change.
       if (times.length===12 || (times.length===4 && Math.min(...times)>.05) || (times.length===2 && Math.min(...times)>=.15)) {
         times.sort((a,b)=>a-b);
         const median=times[times.length>>1];
-        if (median>.021 && median<=.05 && this.effects) this.effects=false;
+        if (median>.021 && trial) {
+          // The last step up was one too many. Go back, and do not ask again.
+          limit=ceiling=trial;
+          trial=0;
+        }
+        else if (median>.021 && median<=.05 && limit>1920) {
+          limit=ceiling=1920;
+          proven=0;
+        }
+        else if (median>.021 && median<=.05 && this.deep) this.deep=false;
+        else if (median>.021 && median<=.05 && this.effects) this.effects=false;
         else if (median>.021) {
-          this.effects=false;
+          this.effects=this.deep=false;
           if (room===6 && (limit<=480 || median>.05)) this.light=true;
           const ratio=Math.max(.5,Math.min(.84,Math.sqrt(.018/median)));
           limit=Math.max(Math.min(limit,352),Math.round(limit*ratio));
+          ceiling=Math.min(ceiling,limit);
+          proven=0;
+        }
+        else if (this.deep) {
+          // About a second and a half without a slow window earns a sharper picture, up to the screen's own.
+          if (trial && ++steady>=8) { proven=limit; trial=0; steady=0; }
+          else if (!trial && ++steady>=8) {
+            const next=Math.min(limit*1.25,native,ceiling);
+            if (next>limit*1.02) { trial=limit; limit=Math.round(next); }
+            steady=0;
+          }
         }
         this.resetSamples();
       }
@@ -1070,6 +1120,8 @@ export function bufferSize(cw,ch,factor) {
   }
   return [w,h];
 }
+// How much a floor mirrors when seen at a glancing angle: the rotunda first, then each space in order.
+const polish=[.62,.55,.5,.6,.16,.5,.62,.6,.10];
 const limits=[[3.34,1],[4,1],[2.76,.99],[1.46,4.12],[3,.95],[2.13,4],[6.05,-.86]];
 
 export async function createWalk(dialog, tiles, update, unavailable, portrait, signal) {

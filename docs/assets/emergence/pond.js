@@ -1,9 +1,9 @@
 // Life in the glass garden: koi that come to be fed, butterflies, dragonflies, hummingbirds and
 // fireflies. Every position is a function of the clock, so a paused garden holds still and an
 // opened one always begins the same way; only feeding the koi adds a moment of its own.
-import { compile, sunlight, waterLight, swell } from "./render-passes.js?v=cb2f1647d9";
-import { builder, stations, spine, weld } from "./reef.js?v=60b26d9669";
-import { pads, pond, pondField, pondBed } from "./garden.js?v=e9a412ab67";
+import { compile, sunlight, waterLight, swell } from "./render-passes.js?v=24725539e2";
+import { builder, stations, spine, weld } from "./reef.js?v=083c033671";
+import { pads, pond, pondField, pondBed } from "./garden.js?v=4496f24f6f";
 const { sin, cos, PI, atan2, hypot, min, max, abs, floor, sqrt } = Math;
 const tau = PI*2;
 const H = (i,k) => { const v = sin(i*127.1+k*311.7)*43758.5453; return v-floor(v); };
@@ -143,7 +143,7 @@ export function life(t, feed, out = new Float32Array(crowd*8)) {
     out[o] = at[0]; out[o+1] = at[1]; out[o+2] = at[2]; out[o+3] = .52+.34*H(i,8);
     out[o+4] = atan2(dy,dx); out[o+5] = t*(2.1+1.3*H(i,10))+i*1.7+pull*7; out[o+6] = max(-.4,min(.4,atan2(dz,hypot(dx,dy)+.02)))+.24*pull**4; out[o+7] = 0;
   }
-  const size = [0,.13,.21,.115,.014];
+  const size = [0,.13,.21,.115,.010];
   for (let kind=1;kind<5;kind++) for (let i=0;i<visitors[kind][2];i++) {
     const o = (from[kind]+i)*8;
     flight(kind,i,t-h);
@@ -367,7 +367,9 @@ vec3 scales(vec2 p, out float gloss) {
   if (kind==2) return mix(mix(vec3(1.,.90,.50),dark,max(edge,step(.62,fract(p.x*3.4+.3*p.y))*step(p.y,.62)*.85)),vec3(.2,.5,1.),spots*step(p.x,0.));
   return mix(vec3(.72,.95,.90),vec3(.32,.13,.10),max(vein,edge));
 }
+uniform int film;
 void main() {
+  if ((material==36 || material==38)!=(film==1)) discard;
   vec3 viewer=vec3(eye.xy,1.8), V=normalize(viewer-world), n=normalize(turn);
   vec3 light=normalize(vec3(sunFrame.xy,1.));
   vec3 s=lightSpace(world+vec3(0.,0.,.03))*.5+.5;
@@ -380,11 +382,22 @@ void main() {
   }
   vec3 base; float gloss=.3, sheen=0.;
   if (material==36 || material==38) {
-    // Clear or blurred wings: a screen of cells the eye fills in.
-    vec2 cell=floor(gl_FragCoord.xy);
-    if (mod(cell.x+cell.y,2.)<.5) discard;
-    base=material==36 ? vec3(.72,.95,1.) : vec3(.50,.62,.60);
+    // Clear film on a net of veins, or a wing beating too fast to see. Both are blended over the water.
     n*=sign(dot(n,V));
+    vec2 p=vec2(local.x,abs(local.y));
+    float edge=1.-abs(dot(n,V)), gleam=pow(max(0.,dot(n,normalize(V+light))),24.)*(.3+.7*sun), solid;
+    if (material==36) {
+      vec2 g=vec2((p.x-.09)*30.,p.y*17.+.5*floor((p.x-.09)*30.)), w=fwidth(g), f=abs(fract(g)-.5);
+      float net=max(smoothstep(.5-.09-w.x,.5,f.x),smoothstep(.5-.07-w.y,.5,f.y))*(1.-smoothstep(.35,.8,max(w.x,w.y)));
+      float mark=step(.64,p.y)*step(p.y,.71)*step(.16,p.x+step(p.x,.13)*.14);
+      base=mix(mix(vec3(.62,.92,1.),vec3(.95,.78,1.),edge),vec3(.05,.09,.11),max(net,mark));
+      solid=mix(.32+.35*edge*edge,.80,max(net*.8,mark));
+    } else {
+      base=vec3(.42,.52,.50);
+      solid=.34*(1.-.55*smoothstep(.2,1.1,p.y));
+    }
+    color=vec4(base*(.80+.45*sun)+gleam*vec3(1.,.95,.85),min(1.,solid+gleam*.7+(picked==1 ? .2 : 0.)));
+    return;
   } else if (material==33) {
     n*=sign(dot(n,V));
     base=scales(vec2(local.x,abs(local.y)),sheen);
@@ -410,7 +423,7 @@ void main() {
 
 export function gardenLife(gl, scene) {
   const program = compile(gl,vertex,fragment);
-  const [eye,scale,clock,sun,chosen,fed,lift] = ["eye","scale","clockTime","sunFrame","chosen","fed","lift"].map(name => gl.getUniformLocation(program,name));
+  const [eye,scale,clock,sun,chosen,fed,lift,clear] = ["eye","scale","clockTime","sunFrame","chosen","fed","lift","film"].map(name => gl.getUniformLocation(program,name));
   gl.useProgram(program);
   gl.uniform1i(gl.getUniformLocation(program,"shade"),2);
   gl.useProgram(scene.program);
@@ -465,6 +478,19 @@ export function gardenLife(gl, scene) {
         shade[i*4+2] = cos(poses[o+4])*size; shade[i*4+3] = sin(poses[o+4])*size;
       }
       return shade;
+    },
+    // The clear wings, drawn after everything they may be seen against, with blending on.
+    film(pick) {
+      gl.useProgram(program);
+      gl.uniform1i(clear,1);
+      for (const k of [2,3]) {
+        gl.uniform1i(chosen,pick>=starts[k] && pick<starts[k]+counts[k] ? pick-starts[k] : -1);
+        gl.bindVertexArray(models[k].vao);
+        gl.drawElementsInstanced(gl.TRIANGLES,models[k].count,gl.UNSIGNED_SHORT,0,counts[k]);
+      }
+      gl.uniform1i(clear,0);
+      gl.bindVertexArray(null);
+      gl.useProgram(scene.program);
     },
     draw(t,camera,zoom,frame,pick,feed,raise) {
       gl.useProgram(program);

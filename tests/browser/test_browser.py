@@ -4538,6 +4538,100 @@ def test_museum_gives_everything_back(site):
         page.close()
 
 
+def test_museum_lets_go_of_pictures_that_arrive_after_it_closes(site):
+    """A close-up that lands after closing is not kept, and a hall whose decoder was put away while it
+    was still loading is asked for again, rather than waited for without end."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 800, "height": 600}, reduced_motion="reduce")
+    held, asked, hold = [], [], ["plinth"]
+
+    def gate(route):
+        name = route.request.url.split("/")[-1].split(".webp")[0]
+        asked.append(name)
+        if name in hold:
+            held.append(route)
+        else:
+            route.continue_()
+
+    def until(check):
+        for _ in range(100):
+            if check():
+                return
+            page.wait_for_timeout(50)
+        raise AssertionError(f"asked for {asked}")
+
+    page.context.route("**/assets/emergence/*.webp*", gate)
+    try:
+        page.clock.install()
+        dialog = _open_museum(page, base)
+        dialog.locator(".approach").click(timeout=5000)
+        until(lambda: held)
+        dialog.locator(".leave").click()
+        expect(dialog).to_be_hidden()
+        hold.clear()
+        held.pop().continue_()
+        page.wait_for_timeout(1500)
+        page.locator(".museum-entry").click()
+        until(lambda: asked.count("plinth") == 2)
+        expect(dialog.locator(".caption")).not_to_contain_text("Lighting", timeout=10000)
+        dialog.locator(".leave").click()
+        expect(dialog).to_be_hidden()
+        page.clock.run_for(61000)
+        # Now the same with the decoder stopped in the middle of its work.
+        hold.append("plinth")
+        page.locator(".museum-entry").click()
+        until(lambda: held)
+        dialog.locator(".leave").click()
+        expect(dialog).to_be_hidden()
+        page.clock.run_for(61000)
+        hold.clear()
+        page.locator(".museum-entry").click()
+        until(lambda: asked.count("plinth") == 4)
+        expect(dialog.locator(".caption")).not_to_contain_text("Lighting", timeout=10000)
+    finally:
+        page.context.close()
+
+
+def test_museum_floors_reflect_the_room_and_nothing_else_changes(site):
+    """The finishing pass mirrors the room in its floor and shades its corners. The sky keeps every
+    pixel, and a device that gives the pass up still gets the plain picture."""
+    browser, base = site
+    render = """async room => {
+      document.body.innerHTML = '<div class="rotunda"><select class="quality"><option value="auto"></select><canvas style="display:block;width:480px;height:300px"></canvas></div>';
+      const { renderer } = await import(new URL('assets/emergence/walk.js', document.baseURI));
+      const canvas = document.querySelector('canvas'), clear = Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
+      const draw = await renderer(canvas, Array(6).fill(clear), () => [], new AbortController().signal);
+      draw(0, room < 0 ? -1 : -3, 0, room, 2, false, 0, false);
+      const gl = canvas.getContext('webgl2'), w = canvas.width, h = canvas.height, pixels = new Uint8Array(w*h*4);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      const band = (x0, x1, y0, y1) => { const out = []; for (let y = Math.floor(y0*h); y < y1*h; y++) for (let x = Math.floor(x0*w); x < x1*w; x++) out.push(pixels[4*(y*w+x)], pixels[4*(y*w+x)+1], pixels[4*(y*w+x)+2]); return out; };
+      return { error: gl.getError(), size: [w, h], floor: band(.35, .65, .02, .22), sky: band(.47, .53, .75, .85) };
+    }"""
+    seen = {}
+    for deep in (True, False):
+        page = browser.new_page(viewport={"width": 480, "height": 300})
+        try:
+            if not deep:
+                def plain(route):
+                    body = route.fetch().text()
+                    assert body.count("deep: true") == 1
+                    route.fulfill(body=body.replace("deep: true", "deep: false"), content_type="text/javascript")
+                page.route("**/assets/emergence/walk.js*", plain)
+            page.goto(base + "404.html")
+            seen[deep] = page.evaluate(render, -1)
+            assert seen[deep]["error"] == 0
+        finally:
+            page.close()
+
+    def change(part):
+        pairs = list(zip(seen[True][part], seen[False][part]))
+        return sum(abs(a - b) for a, b in pairs) / len(pairs)
+
+    assert seen[True]["size"] == seen[False]["size"] == [480, 300]
+    assert change("floor") > 4, change("floor")
+    assert change("sky") < .5, change("sky")
+
+
 def test_garden_guide_names_its_life_and_feeds_the_koi(site):
     """Identify steps through what is in view and pins it, Feed calls the koi, and Pause stops the garden."""
     browser, base = site

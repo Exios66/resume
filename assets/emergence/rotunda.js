@@ -543,11 +543,14 @@ export function createGallery(dialog, studies, portrait, observe) {
     resting = setTimeout(() => {
       walk?.dispose();
       walk = undefined;
-      rooms.length = 0;
+      // A stopped worker answers nobody, so forget what was asked of it too.
+      rooms.length = pending.length = 0;
+      rested = true;
       retireWorker();
     },60000);
   });
-  let resting;
+  // rested: that minute has passed and nothing is held.
+  let resting, rested = false;
   const quality=find(".quality");
   quality.onchange=()=>paint();
   function paint() {
@@ -609,7 +612,9 @@ export function createGallery(dialog, studies, portrait, observe) {
       ctx.fillRect(0,0,canvas.width,canvas.height);
       find(".caption").textContent = "Lighting the gallery…";
       if (pending[view()]) return;
-      pending[view()] = panorama(near ? "plinth"+(index || "") : "atrium").then(source => {
+      const job = pending[requested] = panorama(near ? "plinth"+(index || "") : "atrium").then(source => {
+        // The museum may have closed meanwhile. Then only the hall is kept, and only until the minute is up.
+        if (rested || requested && !dialog.open) return;
         // Release other close-ups, especially their UHD projection buffers.
         if (requested && requested!==view()) return;
         if (requested) rooms.length=1;
@@ -617,7 +622,7 @@ export function createGallery(dialog, studies, portrait, observe) {
         if (!walking && !map && requested === view()) show();
       }).catch(() => {
         if (!walking && !map && requested === view()) find(".caption").textContent = "View unavailable. Use the buttons to explore.";
-      }).finally(() => { pending[requested] = null; });
+      }).finally(() => { if (pending[requested]===job) pending[requested] = null; });
     } else paint();
   }
   function move(delta, close = false) {
@@ -757,6 +762,7 @@ export function createGallery(dialog, studies, portrait, observe) {
   dialog.addEventListener("close",quiet);
   return () => {
     clearTimeout(resting);
+    rested = false;
     show();
     listen();
   };
