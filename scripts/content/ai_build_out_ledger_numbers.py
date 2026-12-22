@@ -53,7 +53,7 @@ def extract(root):
         "funds": {name: funds[name] for name in FUNDS}, "n_funds": len(funds),
         "sleeves": {name: {"return": sleeves[name], "names": sum(row["sleeve"] == name for row in names)}
                     for name in sleeves},
-        "n_names": len(names), "ten_year": [ten_year[0][1], ten_year[-1][1]],
+        "names": sorted(row["symbol"] for row in names), "n_names": len(names), "ten_year": [ten_year[0][1], ten_year[-1][1]],
         "beta": float(summary.split("index returns on SPY was ")[1].split()[0]),
         "yield_correlation": float(summary.split("10-year yield was ")[1].split()[0]),
         "breadth": explosive.split("Breadth on ")[1].split(". Its low")[0],
@@ -111,12 +111,22 @@ def check(facts, page, index, readme):
     for ticker, name in names.items():
         expect(f"chart row: {ticker}", f"| {name} ({ticker}) | {pct(funds[ticker])} |")
         expect(f"chart summary: {ticker}", f"({ticker}) {pct(funds[ticker])}%")
-    holds("chart title", facts["index_return"] > 2 * funds["SMH"], "index more than twice SMH")
+    multiple = int(facts["index_return"] / funds["SMH"])
+    times = {2: "twice", 3: "three times", 4: "four times"}.get(multiple, f"{multiple} times")
+    expect("chart title", f'title="The AI index returned more than {times} what semiconductors did"')
+    expect("chart summary: dates", f"Total return from {day(facts['first'])} to {last}: AI Build-out Index")
+    expect("lead image: caption date", f"![The site as built from the {last} close: {facts['n_names']} companies")
+    expect("lead image: index dollars", f"put into the AI Build-out Index on {day(facts['first'])} was worth ${100 * (1 + facts['index_return']):,.2f} on {last}")
+    expect("lead image: S&P 500 dollars", f"against ${100 * (1 + funds['SPY']):,.2f} in the S&P 500")
 
     circle, capacity = sleeves["circle"], sleeves["capacity"]
-    count = {6: "Six", 10: "ten"}
-    expect("builders", f"{count.get(capacity['names'])} companies that sell servers, networking, power and data centers returned {100 * capacity['return']:,.0f}%")
-    expect("financing circle", f"The {count.get(circle['names'])} chip, cloud and AI-lab companies that finance one another returned {100 * circle['return']:.0f}%")
+    words = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
+
+    def count(sleeve):
+        return words[sleeve["names"]] if sleeve["names"] < len(words) else str(sleeve["names"])
+
+    expect("builders", f"{count(capacity).capitalize()} companies that sell servers, networking, power and data centers returned {100 * capacity['return']:,.0f}%")
+    expect("financing circle", f"The {count(circle)} chip, cloud and AI-lab companies that finance one another returned {100 * circle['return']:.0f}%")
     holds("the builders ran furthest", capacity["return"] == max(s["return"] for s in sleeves.values()), sleeves)
     expect("beta", f"moved 1%, the index tended to move about {facts['beta']:.0f}% the same way (a **beta** of {facts['beta']:.2f})")
     expect("below the peak", f"On {last} it stood {-100 * facts['below_peak']:.1f}% below its {date.fromisoformat(facts['peak']):%B} peak")
@@ -130,7 +140,7 @@ def check(facts, page, index, readme):
     holds("the index is in no stretch now", not any(e["ongoing"] == "true" for e in mine), mine)
     expect("breadth", f"on {last}, and only {facts['breadth'].split()[-1]} of the companies were above")
     holds("SPY had no stretch", not any(e["series"] == "SPY" for e in episodes), "SPY episodes")
-    longest = max((e for e in episodes if e["series"] != "INDEX"), key=lambda e: int(e["sessions"]))
+    longest = max((e for e in episodes if e["series"] in facts["names"]), key=lambda e: int(e["sessions"]))
     expect("longest single company", f"was {longest['series']}'s: {longest['sessions']} trading days in autumn 2025, for a gain of {100 * float(longest['return']):.1f}%")
     holds("longest stretch dates", ("2025-08-15", "2025-11-30") < (longest["start"], longest["end"]) and longest["end"] < "2025-11-30", longest)
     nvidia = max((e for e in episodes if e["series"] == "NVDA"), key=lambda e: e["start"])
@@ -142,7 +152,8 @@ def check(facts, page, index, readme):
     expect("card company count", f"daily share prices of {facts['n_names']} AI companies", index)
     expect("README company count", f"record of {facts['n_names']} AI companies' share prices", readme)
     expect("card returns", f"to {last} the group returned {100 * facts['index_return']:.0f}%, against {100 * funds['SPY']:.0f}% for the S&P 500", index)
-    expect("card stretches", "found three stretches of bubble-like growth, all before July 2024" if len(mine) == 3 else "?", index)
+    found = words[len(mine)] if len(mine) < len(words) else str(len(mine))
+    expect("card stretches", f"found {found} stretches of bubble-like growth, all before July 2024", index)
     expect("README returns", f"{total}% from ChatGPT's launch to {last} against {spy}% for the S&P 500", readme)
     return checks
 

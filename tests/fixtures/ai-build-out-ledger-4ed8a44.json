@@ -36,6 +36,28 @@
    "names": 1
   }
  },
+ "names": [
+  "AMD",
+  "AMZN",
+  "ANET",
+  "ANT",
+  "APLD",
+  "ARM",
+  "ASML",
+  "AVGO",
+  "CRWV",
+  "GOOGL",
+  "IREN",
+  "META",
+  "MSFT",
+  "NBIS",
+  "NVDA",
+  "ORCL",
+  "SMCI",
+  "SPCX",
+  "TSM",
+  "VRT"
+ ],
  "n_names": 20,
  "ten_year": [
   3.68,

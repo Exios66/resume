@@ -14,6 +14,7 @@ page. Re-pin and re-check when the repository moves; say what was not re-run.
 | Slug | Page title | Repository (Exios66/…) |
 | --- | --- | --- |
 | `aeroglobe` | AeroGlobe | aeroglobe |
+| `ai-build-out-ledger` | AI Build-out Ledger | bubble-tracker |
 | `claims-desk-mcp` | Claims Desk MCP | claims-desk-mcp |
 | `crypto-signal-research` | Crypto Signal Research | crypto-signal-research |
 | `degen-llms` | The Mandalay Bay | degen-llms |
@@ -45,7 +46,7 @@ The five hyphenated repository names now show as professional titles (owner-appr
   `performance.json`). The script asserts the directions the prose states, so a result that flips
   fails it rather than leaving a stale sentence.
 - AI Build-out Ledger: `python3 -I scripts/content/ai_build_out_ledger_numbers.py tests/fixtures/ai-build-out-ledger-4ed8a44.json projects/ai-build-out-ledger.qmd`
-  (49 checks at `4ed8a44`). The live site gains a session each weekday, so the page stays pinned to one close. To re-pin:
+  (53 checks at `4ed8a44`). The live site gains a session each weekday, so the page stays pinned to one close. To re-pin:
   1. Check out the new bubble-tracker commit, run the script with `--extract <checkout>` and save the output as
      `tests/fixtures/ai-build-out-ledger-<sha>.json`; delete the old fixture.
   2. Move the page's commit links to the new commit, run the checker against the new fixture, and correct every figure

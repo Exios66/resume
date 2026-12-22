@@ -160,6 +160,8 @@ def test_project_navigation_theme_and_keyboard(site):
         expect(page.locator("html")).to_have_attribute("data-theme", "dark")
         page.get_by_role("link", name="All projects", exact=True).click()
         page.get_by_role("button", name="Browse by category").click()
+        # Jump without the smooth scroll: on a busy machine it was still running when the position was checked.
+        page.emulate_media(reduced_motion="reduce")
         page.get_by_role("link", name="Document AI", exact=True).click()
         expect(page).to_have_url(base + "projects/index.html#document-intelligence")
         for width in (375, 768, 1280):
@@ -171,6 +173,7 @@ def test_project_navigation_theme_and_keyboard(site):
               const target = document.getElementById('document-intelligence').getBoundingClientRect();
               return getComputedStyle(header).position !== 'sticky' || target.top >= header.getBoundingClientRect().bottom;
             }""")
+        page.emulate_media(reduced_motion="no-preference")
         page.get_by_role("link", name="Simulations", exact=True).click()
         expect(page.locator("#wave-laboratory.card")).to_have_css("opacity", "1")
     finally:

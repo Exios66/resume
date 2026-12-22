@@ -45,6 +45,12 @@ WRONG_FIGURES = [
     (PAGE_FILE, "between 2 June and 20 November 2026", "between 2 June and 23 November 2026", "worst fall tile"),
     (PAGE_FILE, "| Semiconductors (SMH) | +319.5 |", "| Semiconductors (SMH) | +391.5 |", "chart row: SMH"),
     (PAGE_FILE, "| Long Treasuries (TLT) | −7.8 |", "| Long Treasuries (TLT) | +7.8 |", "chart row: TLT"),
+    (PAGE_FILE, "Total return from 30 November 2022 to", "Total return from 30 November 2021 to", "chart summary: dates"),
+    (PAGE_FILE, "to 21 December 2026: AI Build-out Index", "to 21 December 2025: AI Build-out Index", "chart summary: dates"),
+    (PAGE_FILE, "returned more than twice what", "returned more than three times what", "chart title"),
+    (PAGE_FILE, "built from the 21 December 2026 close", "built from the 18 December 2026 close", "lead image: caption date"),
+    (PAGE_FILE, "was worth $875.89", "was worth $857.89", "lead image: index dollars"),
+    (PAGE_FILE, "against $189.59", "against $198.59", "lead image: S&P 500 dollars"),
     (PAGE_FILE, "returned 1,851% as a group", "returned 1,581% as a group", "builders"),
     (PAGE_FILE, "(a **beta** of 2.03)", "(a **beta** of 2.30)", "beta"),
     (PAGE_FILE, "| 2 February to 18 March 2024 | 31 |", "| 2 February to 18 March 2024 | 13 |", "index stretch from 2024-02-02"),
@@ -55,6 +61,7 @@ WRONG_FIGURES = [
     (PAGE_FILE, "22 times to a CNN", "23 times to a CNN", "revisions"),
     (CARD_FILE, "share prices of 20 AI companies", "share prices of 21 AI companies", "card company count"),
     (CARD_FILE, "the group returned 776%", "the group returned 767%", "card returns"),
+    (CARD_FILE, "found three stretches", "found four stretches", "card stretches"),
     (README_FILE, "record of 20 AI companies'", "record of 21 AI companies'", "README company count"),
     (README_FILE, "+775.9% from ChatGPT's launch", "+757.9% from ChatGPT's launch", "README returns"),
 ]
@@ -87,6 +94,23 @@ def test_a_revised_price_fails():
     assert "no price was revised" in failed
 
 
+def test_a_changed_count_or_a_longer_fund_stretch_is_judged_on_its_own_terms():
+    """A stretch count the card does not state fails, whatever else the card says; a fund's stretch,
+    however long, is never taken for the longest company's; and a new group size is spelled out."""
+    checker = runpy.run_path(str(SCRIPT))
+    facts = json.loads(fixture().read_text(encoding="utf-8"))
+    page, card, readme = [(ROOT / name).read_text(encoding="utf-8") for name in (PAGE_FILE, CARD_FILE, README_FILE)]
+    fund = {**next(e for e in facts["episodes"] if e["series"] == "QQQ"), "sessions": "999"}
+    results = checker["check"]({**facts, "episodes": [*facts["episodes"], fund]}, page, card, readme)
+    assert all(passed for _, passed, _ in results)
+    fewer = [e for e in facts["episodes"] if e["series"] != "INDEX" or not e["start"].startswith("2023")]
+    failed = {label for label, passed, _ in checker["check"]({**facts, "episodes": fewer}, page, card + " ?", readme) if not passed}
+    assert "card stretches" in failed
+    facts["sleeves"]["capacity"]["names"] = 7
+    phrases = {label: phrase for label, _, phrase in checker["check"](facts, page, card, readme)}
+    assert phrases["builders"].startswith("Seven companies")
+
+
 def write_csv(path, rows):
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="") as handle:
@@ -105,7 +129,7 @@ def test_extract_reads_a_checkout(tmp_path):
                for d, v in ((days[0], 100), (days[-1], 110))])
     write_csv(tmp_path / "results/sleeves_daily.csv",
               [{"session": d, "sleeve": "circle", "level": v} for d, v in ((days[0], 100), (days[-1], 300))])
-    write_csv(tmp_path / "results/constituents.csv", [{"ticker": t, "sleeve": "circle"} for t in ("AAA", "BBB")])
+    write_csv(tmp_path / "results/constituents.csv", [{"symbol": t, "sleeve": "circle"} for t in ("AAA", "BBB")])
     write_csv(tmp_path / "results/explosive_episodes.csv",
               [{"series": "INDEX", "start": days[0], "end": days[1], "sessions": 2, "ongoing": "false",
                 "direction": "rising", "return": 1.0}])
@@ -131,10 +155,12 @@ def test_extract_reads_a_checkout(tmp_path):
     assert facts["index_return"] == pytest.approx(0.8)
     assert facts["below_peak"] == pytest.approx(-0.1)
     assert facts["worst"] == {"fall": pytest.approx(-0.25), "peak": days[1], "trough": days[2]}
+    assert facts["names"] == ["AAA", "BBB"]
     assert (facts["n_names"], facts["n_funds"], facts["bars"], facts["tested"]) == (2, 6, 4, 1)
     assert (facts["views"], facts["queries"], facts["beta"], facts["critical_walks"]) == (2, 1, 1.5, 2000)
 
 
 def test_lead_image_manifest_names_the_pinned_commit():
     manifest = (ROOT / "projects/ai-build-out-ledger/figures/MANIFEST.txt").read_text(encoding="utf-8")
-    assert fixture().stem.rsplit("-", 1)[1] in manifest
+    entry = next(line for line in manifest.splitlines() if line.startswith("ring.jpg <- "))
+    assert f"at commit {fixture().stem.rsplit('-', 1)[1]} " in entry

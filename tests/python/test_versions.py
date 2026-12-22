@@ -38,15 +38,15 @@ def test_manifest_version_prefers_package_json_then_pyproject_project_table():
 
 def test_every_project_on_the_site_passes_against_recorded_release_tags():
     """Offline replay of the live check with the tags seen on 1 December 2026 (psych755-jjb on 15 December;
-    telematics-risk, wave-laboratory, insurance-sql and Mailroom-Corpus-EDA on 17 December; mailroom-ml and LLM_Viz
-    on 18 December)."""
+    wave-laboratory, insurance-sql and Mailroom-Corpus-EDA on 17 December; mailroom-ml and LLM_Viz on 18 December;
+    telematics-risk on 22 December)."""
     tags = {
         "LLM-Mailroom-Services/Digital-Mailroom": ["v0.9.1", "v0.10.0"], "Exios66/LLM_Personas": ["v0.0.4"],
         "Exios66/mailroom-reloaded": ["v0.4.2"], "Exios66/MapReduce-Reloaded": ["v0.5.0"],
         "Exios66/truth-deception-architecture": ["v0.1.9", "v0.19"], "Exios66/psych755-jjb": ["v1.0.0", "v1.0.1"],
         "Exios66/RVL-CDIP-Classifier": ["v1.0.1"], "Exios66/wave-laboratory": ["v0.2.0", "v0.3.0"],
         "Exios66/Mailroom-Corpus-EDA": ["v9.3.1"],
-        "Exios66/telematics-risk": ["v1.0.0"], "Exios66/insurance-sql": ["v0.1.0"],
+        "Exios66/telematics-risk": ["v1.0.0", "v1.1.0"], "Exios66/insurance-sql": ["v0.1.0"],
         "LLM-Mailroom-Services/mailroom-ml": ["v0.3.0", "v0.3.1"], "Exios66/LLM_Viz": ["v1.0.0"],
     }
     def tags_of(url):
@@ -76,10 +76,10 @@ def test_a_newer_release_or_a_missing_tag_fails():
 def test_a_featured_project_shows_its_version_on_the_home_page_card(monkeypatch, tmp_path):
     """Telematics is featured on the home page, so its home card must carry the release too."""
     home = cv.HOME.read_text(encoding="utf-8")
-    assert "[Version 1.0.0]{.tag .status}" in cv.card_for(home, "projects/telematics-risk")
+    assert "[Version 1.1.0]{.tag .status}" in cv.card_for(home, "projects/telematics-risk")
     stripped = tmp_path / "index.qmd"
-    stripped.write_text(home.replace("[Version 1.0.0]{.tag .status} ", "").replace("[Version 1.0.0]{.tag .status}", ""))
+    stripped.write_text(home.replace("[Version 1.1.0]{.tag .status} ", "").replace("[Version 1.1.0]{.tag .status}", ""))
     monkeypatch.setattr(cv, "HOME", stripped)
-    _, problems = cv.check(slugs={"telematics-risk"}, tags_of=lambda url: ["v1.0.0"], manifest_of=lambda url: None)
+    _, problems = cv.check(slugs={"telematics-risk"}, tags_of=lambda url: ["v1.1.0"], manifest_of=lambda url: None)
     assert problems == ["telematics-risk: home page card shows no version; newest release of "
-                        "https://github.com/Exios66/telematics-risk is 1.0.0"]
+                        "https://github.com/Exios66/telematics-risk is 1.1.0"]

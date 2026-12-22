@@ -19,7 +19,7 @@ Add a line here when you publish a new folder.
 | `phone-layout` | 12-18 | #201 | the work in the first phone screen |
 | `project-card-copy` | 12-18 | #200 | card copy rewrite, with `check.cjs` |
 | `projects-intro-and-test-speed` | 12-17 | #197 | projects intro shortened; local test speed |
-| `ai-build-out-ledger` | 12-22 | #225 | AI Build-out Ledger page and its card at 375 and 1280 px, both themes; 49 number checks at `4ed8a44`; before and after of the site-wide layout fixes |
+| `ai-build-out-ledger` | 12-22 | #225 | AI Build-out Ledger page and its card at 375 and 1280 px, both themes; 53 number checks at `4ed8a44`; before and after of the site-wide layout fixes |
 | `loss-ledger-m6c` | 12-21 | #224 | The Postgres and query-timing section at 375 and 1280 px, both themes; 90 number checks at `4b5a186` |
 | `loss-ledger-m6a` | 12-21 | #223 | What I built with the SQL console entry at 375 and 1280 px, both themes, and the live console running chapter 7; 78 number checks at `0437bf9` |
 | `loss-ledger-m5` | 12-20 | #222 | SQL patterns section, card and the report's case tabs at 375 and 1280 px, both themes; 73 number checks at `a2133e8` |
@@ -37,6 +37,7 @@ Add a line here when you publish a new folder.
 | `review-184` | 12-15 | #184 | review dispositions; 5 source-claim regression tests |
 | `rvl-slices-new-projects` | 12-15 | #184 | RVL slice explanations; Crypto Signal Research; Claims Desk MCP |
 | `telematics-1-1-0` | 12-22 | #227 | Telematics 1.1.0 results: four changed sections at 375 and 1280 px in both themes |
+| `telematics-1-1-0-badge` | 12-22 | #228 | Version 1.1.0 badge on the case study and both cards, 375 and 1280 px, both themes |
 | `telematics-risk-page` | 12-01 | #178 | Telematics page; 31 verify records on `a2cf2b0` |
 | `viz-sweep` | 11-29 | — | visualisation sweep and follow-up list |
 | `translation-readiness` | 11-26 | #168 | simulated translation: 0 problems in 645 views per engine |
