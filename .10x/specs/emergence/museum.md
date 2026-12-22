@@ -57,7 +57,7 @@ In the guide, select a medallion or step closer. In Free walk, use W/S or up/dow
 | Twin orbits | Paired brass vaults frame a luminous section of the Lorenz trajectory. A star field replaces the masonry backdrop. |
 | Flight deck | A runway leads toward a wire globe with intersecting geographic and orbital lines. The routes are illustrative. |
 | Axon grove | Forked fibers surround a three-dimensional section of the Hindmarsh–Rose trajectory. |
-| Tide hall | A wooden pier cuts through two illustrative wave fields with ribs, deck lights and a sail. This scene is separate from the validated project simulator. |
+| Tide hall | A wooden pier runs out between two illustrative wave fields under ribs and deck lights, and stops short of a lapstrake sailing boat lying in the water off its end. The boat floats: its height, pitch and roll come from the water under it (`sea` in render-passes.js), and the pier shelters its berth. This scene is separate from the validated project simulator. |
 | Spiral pavilion | A rising helix surrounds the Rössler trace. The steps are architectural, with walking confined to the ground floor. |
 | The lattice | A black and white path winds visually through a stepped grid to a mosaic of cells after 11,000 ant steps, its highway climbing toward the roof. |
 | Sorting hall | A round wall of 3,302 pigeonholes, one for each document in the Mailroom Dataset and in blocks as large as its five kinds are, stands behind a brass sorting tree. A letter drops to a rose gate, is read, and leaves by the tube of its kind; a doubtful one goes round a ring for a second reading, and the last of the doubt goes to a desk with a green lamp, for a person. |

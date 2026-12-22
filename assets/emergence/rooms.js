@@ -169,7 +169,7 @@ export function interior(id, portrait, kelp = []) {
   // The horizon is outside the walkable deck. Each wing has its own envelope.
   // Draw the surrounding sky last so opaque geometry rejects hidden pixels.
   const pathWidth = [7.5,9,6.8,3.6,7,5,13,4.2,14.5][id];
-  const deckY=id===6?-3.5:id===8?.8:0, deckLength=id===6?7:id===8?15.8:14;
+  const deckY=id===3?-.9:id===6?-3.5:id===8?.8:0, deckLength=id===3?12.2:id===6?7:id===8?15.8:14;
   box(0,deckY,-.18,pathWidth,deckLength,.35,[2,2,3,12,1,2,2,1,2][id]);
   for (const s of sides) box(s*(pathWidth/2-.1),deckY,.006,.044,deckLength,.012,id===1?4:0);
 
@@ -282,7 +282,16 @@ export function interior(id, portrait, kelp = []) {
       for(let j=0;j<12;j++) box(s*3.17,i*2-5+j/6,.25,.09,.04,.25+random()*.72,8);
     }
   } else if (id===3) {
-    const wave=(x,y)=>[x,y,.1+.54*sin(2*x+.7*y)+.24*cos(3*y+x)+.38*sin(x-y)];
+    // The pier ends short of the boat, and the sea closes in behind it, sheltered there (render-passes.js).
+    const ease=(a,b,v)=>{ const t=Math.min(1,Math.max(0,(v-a)/(b-a))); return t*t*(3-2*t); };
+    const wave=(x,y)=>{
+      const s=Math.exp(-x*x/4.8)*ease(3.6,5.4,y)*(1-ease(7,11.5,y));
+      return [x,y,.1-.36*s+(1-.8*s)*(.54*sin(2*x+.7*y)+.24*cos(3*y+x)+.38*sin(x-y))];
+    };
+    for(let j=0;j<28;j++) for(let i=21;i<58;i++) {
+      const x=-1.84+j*3.68/28, u=-1.84+(j+1)*3.68/28, y=i*.25;
+      quad(wave(x,y),wave(u,y),wave(u,y+.25),wave(x,y+.25),11);
+    }
     for (const s of sides) {
       for(let j=0;j<98;j++) {
         const x=s*(1.84+j*.13);
@@ -292,27 +301,68 @@ export function interior(id, portrait, kelp = []) {
           quad(wave(x,y),wave(x+s*.13,y),wave(x+s*.13,y+.25),wave(x,y+.25),11);
         }
       }
-      for(let j=-6;j<=6;j++) {
+      for(let j=-6;j<=5;j++) {
         box(s*1.74,j,.23,.12,.12,1.16,12);
         box(s*1.74,j,.85,.15,.15,.1,5);
       }
       for(let i=0;i<4;i++) curve(40,t=>[s*(2.1+4.6*t),4+i*.75,1.4+4*sin(t*PI)-t],.12,1);
     }
-    for(let i=-26;i<=26;i++) box(0,i*.25,.008,3.55,.018,.01,2);
-    voxels([0,5,1.04],.1,[25,9,6],(x,y,z)=>{
-      if(Math.abs(x)+1.35*Math.abs(y)-z>11) return;
-      return z>1 ? 0 : z>0 ? 1 : 2;
-    },.5);
+    for(let i=-26;i<=20;i++) box(0,i*.25,.008,3.55,.018,.01,2);
+    // A beam closes the end, on two piles.
+    box(0,5.15,-.04,3.58,.12,.14,12);
+    for(const s of sides) limb([[s*1.55,5.12,-2],[s*1.55,5.12,-.02]],[.12,.12],12,8);
     for(const s of sides) {
-      for(let j=-6;j<6;j++) {
+      for(let j=-6;j<5;j++) {
         box(s*1.74,j+.5,.58,.055,1,.055,12);
         box(s*1.74,j+.5,.31,.028,1,.028,0);
       }
     }
-    // The boat rides the swell as one piece (phase .5).
-    rod([0,5,1.1],[0,5,3.28],.046,.5);
-    tri([.04,5,1.38],[.04,5,3.23],[1.18,5,1.38],1.5);
-    tri([-.05,5,1.38],[-.05,5,2.94],[-.87,5,1.38],5.5);
+    // The boat rides the swell as one piece (phase .5): a double-ended skiff, five lapped planks to a side.
+    const half=u=>.52*(1-Math.abs(u)**2.5)**.8, rail=u=>1.28+.26*u*u+.10*Math.max(0,u)**3, keel=u=>.74+.36*Math.abs(u)**6;
+    const skin=(u,g,s,out=0)=>[u*(1.16+.20*g),5+s*(half(u)*sin(g*PI/2)**.72+out),keel(u)+(rail(u)-keel(u))*g**1.4];
+    const stations=22, along=i=>-1+2*i/stations, first=data.length;
+    for(const s of sides) {
+      for(let i=0;i<stations;i++) {
+        const u=along(i), v=along(i+1);
+        for(let k=0;k<5;k++) {
+          const lap=k ? .022 : 0, m=[18,18,12,12,19][k]+.5;
+          quad(skin(u,k/5,s,lap),skin(v,k/5,s,lap),skin(v,(k+1)/5,s),skin(u,(k+1)/5,s),m);
+          if(k) quad(skin(u,k/5,s),skin(v,k/5,s),skin(v,k/5,s,lap),skin(u,k/5,s,lap),m);
+          quad(skin(u,k/5,s,-.03),skin(v,k/5,s,-.03),skin(v,(k+1)/5,s,-.03),skin(u,(k+1)/5,s,-.03),12.5);
+        }
+        rod(skin(u,1,s,.004),skin(v,1,s,.004),.026,12.5);
+      }
+      // Ribs, and an oar laid along each side.
+      for(let i=2;i<=stations-2;i+=3) for(let k=1;k<5;k++) rod(skin(along(i),k/5,s,-.04),skin(along(i),(k+1)/5,s,-.04),.013,12.5);
+      rod([-.72,5+s*.27,1.20],[.66,5+s*.22,1.22],.017,12.5); box(.80,5+s*.215,1.222,.28,.085,.014,19.5);
+      // Stem and stern posts carry the sheer up into a curl.
+      limb([[s*1.02,5,.80],[s*1.20,5,.96],[s*1.37,5,1.34],[s*1.42,5,1.62],[s*1.36,5,1.74]],[.030,.036,.036,.030,.020],12.5,6);
+      bead(s*1.345,5,1.765,.038,.5);
+    }
+    // Boards over the bilge, cut to the hull at their height.
+    const sole=u=>{ const g=Math.max(0,(1-keel(u))/(rail(u)-keel(u)))**(1/1.4), p=skin(u,g,1,-.02); return [p[0],Math.max(0,p[1]-5)]; };
+    for(let i=1;i<stations-1;i++) { const [a,b]=sole(along(i)), [c,d]=sole(along(i+1)); quad([a,5-b,1],[c,5-d,1],[c,5+d,1],[a,5+b,1],12.5); }
+    for(const u of [-.52,.04,.56]) box(u*1.3,5,1.175,.15,2*half(u)-.06,.028,12.5);
+    // Mast, boom and shrouds in rope; the sails belly to leeward and are sewn from cloths.
+    limb([[.10,5,.86],[.10,5,2.2],[.10,5,3.42]],[.044,.038,.020],12.5,8);
+    bead(.10,5,3.46,.040,.5);
+    const spread=(foot,head,tack,belly,m,seam)=>{
+      const n=9, at=(i,j)=>{ const a=i/n, b=j/n*(1-a); return tack.map((c,k)=>c+(head[k]-c)*a+(foot[k]-c)*b+(k===1 ? belly*4*sin(a*PI*.86+.2)*b*(1.12-a-b) : 0)); };
+      for(let i=0;i<n;i++) for(let j=0;j<n;j++) quad(at(i,j),at(i,j+1),at(i+1,j+1),at(i+1,j),m);
+      for(const i of [2,4,6]) for(let j=0;j<n;j++) rod(at(i,j),at(i,j+1),.0065,seam);
+      return at;
+    };
+    const boom=[-1.12,5.10,1.56];
+    spread(boom,[.055,5,3.30],[.055,5,1.54],.20,19.5,.5);
+    spread([1.30,5.03,1.66],[.15,5,3.02],[.24,5,1.60],-.17,5.5,.5);
+    rod([.08,5,1.52],[boom[0]-.06,boom[1],1.535],.022,12.5);
+    for(const s of sides) rod([.10,5,3.05],skin(.02,1,s),.008,2.5);
+    rod([.10,5,3.40],[1.38,5,1.70],.008,2.5); rod([.10,5,3.40],[-1.38,5,1.70],.007,2.5);
+    // A pennant at the masthead and a lantern on the stern post.
+    tri([.10,5,3.42],[.10,5,3.29],[-.42,5.07,3.34],18.5);
+    rod([-1.36,5,1.74],[-1.30,5,1.98],.012,.5); limb([[-1.30,5,1.79],[-1.30,5,1.82],[-1.30,5,1.93],[-1.30,5,1.97]],[.024,.052,.048,.016],5.5,8);
+    // Drawn at a dinghy's size and floated at a visitor's: a third longer, about its waterline.
+    for(let i=first;i<data.length;i+=4) { data[i]*=1.32; data[i+1]=5000+(data[i+1]-5000)*1.32; data[i+2]=950+(data[i+2]-950)*1.32; }
   } else if (id===4) {
     for (let i=0;i<154;i++) {
       const a=i*.088, z=i*.049;

@@ -346,9 +346,9 @@ void main() {
   if(material==11 && hall==3) {
     // Analytic gradient of the two model wave fields in rooms.js, moving with them.
     vec3 k=swell(world.xy);
-    float passing=train(world.y).y;
+    float passing=train(world.y).y*landing(world.xy);
     float a=cos(k.x), b=sin(k.y), c=cos(k.z);
-    vec2 slope=hush()*vec2(1.08*a-.24*b+.38*c,.378*a-.72*b-.38*c)+vec2(0.,passing);
+    vec2 slope=hush()*(1.-.8*shelter(world.xy))*vec2(1.08*a-.24*b+.38*c,.378*a-.72*b-.38*c)+vec2(0.,passing);
     vec2 uv=world.xy*vec2(.63,1.4)+slope*.12+vec2(-.05,.11)*clockTime;
     vec2 ripple=texture(grains,uv*.73).rg-.5;
     vec3 n=normalize(vec3(-slope+.32*ripple,1.));

@@ -3136,6 +3136,28 @@ def test_aquarium_kelp_sways_with_the_water(site):
         page.close()
 
 
+def test_no_empty_animal_card_shows_on_the_way_into_a_room(site):
+    """The card that names an animal is made with the 3D view, before the first frame that could hide it, and
+    used to stand empty beside the title until then."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        page.evaluate("""() => {
+          window.cards = { made: 0, shown: 0 };
+          new MutationObserver(() => {
+            const card = document.querySelector(".rotunda .field-art");
+            if (card) { cards.made++; if (card.checkVisibility()) cards.shown++; }
+          }).observe(document.querySelector(".rotunda"), { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "class"] });
+        }""")
+        dialog.locator(".enter-room").click()
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=60_000)
+        found = page.evaluate("cards")
+        assert found["made"] > 0 and found["shown"] == 0, found
+    finally:
+        page.close()
+
+
 def test_no_footstep_or_note_starts_with_a_click(site):
     """A minute of walking on stone and wood, rendered offline: no lone sample jumps out. A note's gain used to pass
     everything until its first event, so about one footstep in ten let a sample through at full level."""

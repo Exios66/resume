@@ -1,6 +1,6 @@
 // Owned by the walk's WebGL context. Reuse the same shadow map as the camera
 // moves, and reuse the reef's color and depth while only the animals move.
-import { acts, begun } from "./exhibits.js?v=34b448bcbf";
+import { acts, begun, berth } from "./exhibits.js?v=861627f098";
 import { tank } from "./aquarium.js?v=ac1468cc9a";
 import { sea } from "./water.js?v=04387997ae";
 import { spout, spoutBeat } from "./places.js?v=9f88baea87";
@@ -89,6 +89,12 @@ vec3 swell(vec2 p) {
 export const movement = `
 ${swell}
 ${begun}
+// The height of the Tide hall's water: the two model fields, the shelter of the pier, and a passing group.
+float sea(vec2 p) {
+  vec3 k = swell(p);
+  float s = shelter(p);
+  return .1-.36*s+hush()*(1.-.8*s)*(.54*sin(k.x)+.24*cos(k.y)+.38*sin(k.z))+train(p.y).x*landing(p);
+}
 vec3 moved(vec3 p, float w) {
   float phase = fract(w);
   if ((hall == 0 || hall == 4) && w > 8. && w < 9.) return since < 0. ? vec3(0.,0.,-9.) : p+heads[phase > .5 ? 1 : 0];
@@ -115,15 +121,16 @@ vec3 moved(vec3 p, float w) {
   // Tiles the ant has yet to turn are folded away out of sight.
   if (hall == 5 && phase > 0. && since >= 0. && phase > since/${(acts[5].lasts-1).toFixed(1)}) return vec3(0.,0.,-9.);
   if (hall == 3) {
-    if (w == 11.) { vec3 k = swell(p.xy); p.z = .1+hush()*(.54*sin(k.x)+.24*cos(k.y)+.38*sin(k.z))+train(p.y).x; }
+    if (w == 11.) p.z = sea(p.xy);
     if (phase == .5) {
-      float roll = .055*sin(clockTime*.8), pitch = .045*sin(clockTime*.62+.7);
-      vec2 lifted = train(5.);
-      roll = roll*hush()-.34*lifted.y;
-      vec3 q = p-vec3(0.,5.,.9);
+      // It floats: the water under its middle and either side of it sets its height, pitch and roll.
+      vec2 at = vec2(0.,${berth.toFixed(1)});
+      float bow = sea(at+vec2(1.1,0.)), stern = sea(at-vec2(1.1,0.)), far = sea(at+vec2(0.,.5)), near = sea(at-vec2(0.,.5));
+      float pitch = clamp((bow-stern)*.36,-.3,.3)+.02*sin(clockTime*.62+.7), roll = clamp((far-near)*.55,-.3,.3)+.03*sin(clockTime*.8);
+      vec3 q = p-vec3(0.,5.,.95);
       q.yz += vec2(-q.z,q.y)*roll;
       q.xz += vec2(-q.z,q.x)*pitch;
-      p = q+vec3(0.,5.,.9+.07*sin(clockTime*.93)+.8*max(-.2,lifted.x));
+      p = q+vec3(at,(2.*sea(at)+bow+stern+far+near)/6.);
     }
   }
   if (hall == 7) {

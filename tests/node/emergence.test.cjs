@@ -503,19 +503,37 @@ test("study tubes occupy a clear volume in the three sculpture rooms", async () 
   }
 });
 
-test("Tide hall resolves both wave fields up to the pier without crossing it", async () => {
+test("Tide hall resolves both wave fields up to the pier without crossing it, and closes the sea behind it", async () => {
   const { interior } = await import("../../assets/emergence/rooms.js");
   const mesh = interior(3);
+  const ease=(a,b,v)=>{ const t=Math.min(1,Math.max(0,(v-a)/(b-a))); return t*t*(3-2*t); };
   let samples = 0;
   for (let i=0; i<mesh.length; i+=4) {
     if (mesh[i+3] !== 11) continue;
     const x=mesh[i]/1000, y=mesh[i+1]/1000;
-    assert.ok(Math.abs(x)>=1.84);
-    const height=.1+.54*Math.sin(2*x+.7*y)+.24*Math.cos(3*y+x)+.38*Math.sin(x-y);
-    assert.ok(Math.abs(mesh[i+2]/1000-height)<.00001);
+    assert.ok(Math.abs(x)>=1.8399 || y>=5.25, "no water stands on the pier");
+    const shelter=Math.exp(-x*x/4.8)*ease(3.6,5.4,y)*(1-ease(7,11.5,y));
+    const height=.1-.36*shelter+(1-.8*shelter)*(.54*Math.sin(2*x+.7*y)+.24*Math.cos(3*y+x)+.38*Math.sin(x-y));
+    assert.ok(Math.abs(mesh[i+2]/1000-height)<.0001);
     samples++;
   }
-  assert.equal(samples,2*98*90*6);
+  assert.equal(samples,(2*98*90+28*37)*6);
+});
+
+test("the boat in the Tide hall lies in the water, clear of the pier's end", async () => {
+  const { interior } = await import("../../assets/emergence/rooms.js");
+  const { berth, acts } = await import("../../assets/emergence/exhibits.js");
+  const mesh = interior(3), boat = [], pier = [];
+  for (let i=0; i<mesh.length; i+=4) {
+    const p=[mesh[i]/1000,mesh[i+1]/1000,mesh[i+2]/1000];
+    // The boat's vertices carry phase .5 and are meshed about y = 5; the shader floats them at the berth.
+    if (Math.abs(mesh[i+3]%1-.5)<1e-6) boat.push([p[0],p[1]-5+berth,p[2]]);
+    else if (Math.floor(mesh[i+3])===12 && Math.abs(p[0])<1.8) pier.push(p[1]);
+  }
+  assert.ok(boat.length>6000, "a planked hull, not a stack of boxes");
+  assert.ok(Math.min(...boat.map(p=>p[1]))-Math.max(...pier)>.8, "open water between the pier and the boat");
+  assert.ok(Math.min(...boat.map(p=>p[2]))<.75 && Math.max(...boat.map(p=>p[2]))>3.5, "a keel below the waterline and a mast above it");
+  assert.equal(acts[3].at[1], berth, "a tap on the boat finds it");
 });
 
 test("the koi keep to their pond, swim smoothly and come when they are fed", async () => {

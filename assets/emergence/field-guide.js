@@ -86,6 +86,8 @@ export function portraitCard(dialog) {
   canvas.className="field-art";
   canvas.width=100;
   canvas.height=48;
+  // Hidden until an animal is named: the card is made before the first frame that could say so.
+  canvas.hidden=true;
   canvas.setAttribute("aria-hidden","true");
   dialog.querySelector(".placard").prepend(canvas);
   const ctx=canvas.getContext("2d");

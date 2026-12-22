@@ -23,6 +23,8 @@ export const heads = (room, runs, since) => {
   return new Float32Array(at);
 };
 
+// Where the boat lies, off the end of the pier in the Tide hall.
+export const berth = 7;
 // Seconds of each performance; the point and radius of the exhibit that a tap has to meet.
 export const acts = [
   { label: "Release two paths", lasts: 24, at: [0,2.42,2.2], reach: 1.7, said: [[0,"Two paths set off a millionth apart. For now they travel as one."]] },
@@ -30,7 +32,7 @@ export const acts = [
     [6,"Climbing on its second lap of the globe."], [13,"Coming in to land where it started."]] },
   { label: "Fire the neuron", lasts: 13, at: [0,2.42,2.2], reach: 1.7, said: [[0,"A burst: spike after spike runs up the fibers."],
     [4.4,"Now silence, while the cell recovers."], [7,"It fires again without being asked. That rhythm is the burst."]] },
-  { label: "Send a wave", lasts: 19, at: [0,5,1.7], reach: 1.6, said: [[0,"A group of waves is coming in from the far end."],
+  { label: "Send a wave", lasts: 19, at: [0,berth,1.1], reach: 1.6, said: [[0,"A group of waves is coming in from the far end."],
     [7,"It lifts the boat. Each crest runs forward through the group and fades at its front."]] },
   { label: "Trace the fold", lasts: 22, at: [0,2.42,2.2], reach: 1.7, said: [[0,"The path winds outward, a little wider each turn."],
     [7,"Where it glows gold it lifts off the disc and folds back toward the middle."]] },
@@ -62,6 +64,8 @@ float drawing() { return since*(hall==0 ? ${pace(0)} : ${pace(4)}); }
 // Set going, the old trace is wiped off along its length and drawn again from its first moment. What
 // is not drawn yet must not stand in front of what is, so the depth and shadow passes leave it out.
 bool undrawn(vec3 p, float phase, int m) {
+  // No water inside the boat, whatever the swell does around it.
+  if (hall==3 && m==11) return abs(p.x)<1.45 && abs(p.y-${berth.toFixed(1)})<.47*pow(1.-pow(abs(p.x)/1.48,2.5),.8);
   return since>=0. && traced(p,phase,m) && phase>drawing() && phase<since*1.1;
 }
 // Two laps of the globe from its stand beside the runway and back: where the aircraft is at share u.
@@ -80,6 +84,10 @@ vec3 flown(vec3 p) {
   p *= 1.5;
   return at + nose*p.y + (out_*cos(lean)+top*sin(lean))*p.x + (top*cos(lean)-out_*sin(lean))*p.z;
 }
+// How far the pier's end keeps the sea off a point beyond it, 0 to 1: the boat lies in quieter, lower water.
+float shelter(vec2 p) { return exp(-p.x*p.x/4.8)*smoothstep(3.6,5.4,p.y)*(1.-smoothstep(7.,11.5,p.y)); }
+// A passing group fades before it reaches the planks.
+float landing(vec2 p) { return 1.-exp(-p.x*p.x/4.8)*(1.-smoothstep(4.9,7.4,p.y))*smoothstep(3.6,5.4,p.y); }
 // The everyday swell settles while a group passes, so the group can be read.
 float hush() { return since<0. ? 1. : 1.-.74*smoothstep(0.,1.8,since)*(1.-smoothstep(${(acts[3].lasts-2.5).toFixed(1)},${seconds(3)},since)); }
 // A group of deep-water waves running toward the visitor: the envelope moves at half the crests' speed.
