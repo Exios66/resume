@@ -4592,9 +4592,52 @@ def test_museum_lets_go_of_pictures_that_arrive_after_it_closes(site):
         page.context.close()
 
 
+@pytest.mark.parametrize("scroll", [0, 120])
+def test_the_page_docks_into_the_monitor_without_a_jump(site, playwright, scroll):
+    """The boot scene takes the page's own shell behind the monitor's glass. A page with a scrollbar
+    loses it at that moment, and the shell must not move; skipping the scene hands it back unchanged."""
+    _, base = site
+    browser = playwright.chromium.launch(ignore_default_args=["--hide-scrollbars"])
+    try:
+        page = browser.new_page(viewport={"width": 1280, "height": 640})
+        page.goto(base + "emergence.html")
+        page.evaluate("y => scrollTo(0, y)", scroll)
+        # The shell rises into place as the page loads.
+        page.wait_for_function("document.getAnimations().every(a => a.playState !== 'running' || a.effect.getTiming().iterations === Infinity)")
+        page.evaluate("""() => {
+          const login = document.querySelector('.login'), open = HTMLDialogElement.prototype.showModal;
+          const place = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width]; };
+          const bar = () => innerWidth - document.documentElement.clientWidth;
+          window.seen = {};
+          HTMLDialogElement.prototype.showModal = function() {
+            open.call(this);
+            if (!this.matches('.departure') || seen.docked) return;
+            const root = this.parentElement;
+            // Just after the scene's first frame, before its camera starts to pull back.
+            requestAnimationFrame(() => setTimeout(() => {
+              seen.barAfter = bar(); seen.classes = root.className; seen.docked = place(root);
+            }));
+          };
+          const shell = login.closest('.scope');
+          seen.before = place(shell); seen.bar = bar(); seen.scroll = scrollY;
+          login.click();
+        }""")
+        page.wait_for_function("seen.docked", timeout=15000)
+        seen = page.evaluate("seen")
+        assert seen["bar"] > 0 and seen["barAfter"] == 0, seen
+        assert seen["scroll"] == scroll and "docked" in seen["classes"], seen
+        assert all(abs(a - b) < 1.5 for a, b in zip(seen["before"], seen["docked"])), seen
+        page.locator(".departure button").click()
+        expect(page.locator(".departure")).to_have_count(0)
+        shell = page.evaluate("(e => [e.classList.contains('docked'), e.style.transform, e.style.width, document.querySelectorAll('.dock-veil').length])(document.querySelector('.scope'))")
+        assert shell == [False, "", "", 0]
+    finally:
+        browser.close()
+
+
 def test_museum_floors_reflect_the_room_and_nothing_else_changes(site):
-    """The finishing pass mirrors the room in its floor and shades its corners. The sky keeps every
-    pixel, and a device that gives the pass up still gets the plain picture."""
+    """The finishing pass mirrors the room in its floor and shades its corners. No pixel of the sky moves
+    by more than 3 levels of 255, and a device that gives the pass up still gets the plain picture."""
     browser, base = site
     render = """async room => {
       document.body.innerHTML = '<div class="rotunda"><select class="quality"><option value="auto"></select><canvas style="display:block;width:480px;height:300px"></canvas></div>';
@@ -4623,13 +4666,13 @@ def test_museum_floors_reflect_the_room_and_nothing_else_changes(site):
         finally:
             page.close()
 
-    def change(part):
-        pairs = list(zip(seen[True][part], seen[False][part]))
-        return sum(abs(a - b) for a, b in pairs) / len(pairs)
+    def changes(part):
+        return [abs(a - b) for a, b in zip(seen[True][part], seen[False][part])]
 
     assert seen[True]["size"] == seen[False]["size"] == [480, 300]
-    assert change("floor") > 4, change("floor")
-    assert change("sky") < .5, change("sky")
+    floor = changes("floor")
+    assert sum(floor) / len(floor) > 4, sum(floor) / len(floor)
+    assert max(changes("sky")) <= 3, max(changes("sky"))
 
 
 def test_garden_guide_names_its_life_and_feeds_the_koi(site):
