@@ -271,11 +271,11 @@ expect("timing machine", f"timings from one {word(PERFORMANCE['machine']['cpus']
 
 # index card and README row
 expect("index card", f"I rebuilt chain-ladder reserves for {n} US insurer books", INDEX)
-expect("index card coverage", f"Their nominal 95% intervals caught {pct(TOTAL['coverage_95'])} of outcomes, "
+expect("index card coverage", f"The nominal 95% intervals caught {pct(TOTAL['coverage_95'])} of outcomes, "
                               f"and bootstrap intervals {pct(METHODS['paid_cl_odp']['coverage_95'])}", INDEX)
 expect("index card BF", f"Bornhuetter–Ferguson's caught {pct(BF['coverage_95'])}, but the chain-ladder bootstrap still scored "
                         f"better on {pct(1 - E1['share_method_better']['value'])} of books", INDEX)
-expect("index card pricing", f"prices French motor insurance on {PR['ingest']['policies']:,} real policies", INDEX)
+expect("index card pricing", f"price French motor insurance on {PR['ingest']['policies']:,} real policies", INDEX)
 expect("README row", f"on {n} real US insurer books: chain-ladder's nominal 95% intervals caught {pct(TOTAL['coverage_95'])}", README)
 
 failed = [c for c in checks if not c[1]]
