@@ -355,6 +355,61 @@ test("ambient events release their nodes: bubbles share one filter, however long
   }
 });
 
+test("sounds have places: they grow as the visitor nears, cross over as they turn, and steps follow the floor", async () => {
+  const { createAmbience } = await import("../../assets/emergence/ambience.js");
+  const { falls, paving, immersed, airStones } = await import("../../assets/emergence/places.js");
+  const { gardenPath } = await import("../../assets/emergence/garden.js");
+  const { aquariumPath } = await import("../../assets/emergence/aquarium.js");
+  const param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime(v) { this.value = v; } });
+  const pans = [], sources = [], oscillators = [];
+  const node = list => { const n = { gain: param(), frequency: param(), Q: param(), playbackRate: param(), pan: param(), loop: false,
+    connect(to) { this.to = to; return to; }, start() { this.started = true; }, stop() { this.stopped = true; } }; list?.push(n); return n; };
+  const gains = [];
+  const ctx = { sampleRate: 4000, currentTime: 0, destination: node(), createGain: () => node(gains), createBiquadFilter: () => node(), createOscillator: () => node(oscillators),
+    createBufferSource: () => node(sources), createConvolver: () => node(), createStereoPanner: () => node(pans),
+    createBuffer: (c, n) => ({ getChannelData: () => new Float32Array(n), copyToChannel() {} }), resume() {}, suspend() {} };
+  const saved = { document: globalThis.document, setInterval: globalThis.setInterval, clearInterval: globalThis.clearInterval };
+  globalThis.document = { hidden: false, addEventListener() {} };
+  globalThis.setInterval = () => 1;
+  globalThis.clearInterval = () => {};
+  try {
+    const ambience = createAmbience(ctx), [x, y] = falls[0];
+    ambience.stand(0, -4.4, 0, 7);
+    ambience.play("garden");
+    // The falls are the fifth place of the garden's list, after the four pools.
+    const pan = pans[4], level = gains.find(g => g.to === pan);
+    const far = level.gain.value;
+    ambience.stand(x-1.5, y+2.2, 0, 7);
+    assert.ok(level.gain.value > 8*far, "the falls are much louder beside them than at the door");
+    ambience.stand(x-3, y, 0, 7);
+    assert.ok(pan.pan.value > .5, "facing north, the falls lie to the right");
+    ambience.stand(x-3, y, Math.PI, 7);
+    assert.ok(pan.pan.value < -.5, "facing south, to the left");
+    // Two metres of walking make two steps; a cut to another place makes none.
+    const before = sources.length;
+    for (let k = 0; k < 20; k++) ambience.stand(-6, 10+k*.1, 0, 7, 0, "wood");
+    const walked = sources.length-before;
+    assert.ok(walked >= 2 && walked <= 3, `${walked} steps in two metres`);
+    ambience.stand(0, 0, 0, 7);
+    assert.equal(sources.length-before, walked);
+    assert.ok(sources.slice(before).every(s => s.stopped), "each step ends");
+    // The spout knocks only in the garden, and only with the sound on.
+    const notes = oscillators.length;
+    ambience.cue("spout");
+    assert.ok(oscillators.length > notes);
+    ambience.stop();
+    const quiet = oscillators.length;
+    ambience.cue("spout");
+    for (let k = 0; k < 20; k++) ambience.stand(-6, 10+k*.1, 0, 7, 0, "wood");
+    assert.equal(oscillators.length, quiet, "nothing is made while the sound is off");
+  } finally {
+    Object.assign(globalThis, saved);
+  }
+  assert.deepEqual([paving(0,0), paving(6,12), paving(0,14), paving(0,21)], ["stone","wood","wood","stone"]);
+  assert.ok(gardenPath(6,12) && gardenPath(0,14) && gardenPath(0,21));
+  assert.equal(immersed(0,8), 1); assert.equal(immersed(0,3), 1); assert.equal(immersed(0,-4.4), 0); assert.equal(immersed(16,8), 0);
+  for (const [x, y] of airStones) assert.equal(aquariumPath(x,y), false, "air stones lie in the tank");
+});
 test("Sound off suspends the context only after the latest stop's full 700 ms fade", async (t) => {
   const { createAmbience } = await import("../../assets/emergence/ambience.js");
   const param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {} });

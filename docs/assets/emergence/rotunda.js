@@ -1,7 +1,7 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces } from "./rooms.js?v=07f9541208";
-import { floorPlan } from "./floor-plan.js?v=c1622f399a";
+import { spaces } from "./rooms.js?v=882d99c471";
+import { floorPlan } from "./floor-plan.js?v=e95646b880";
 const turn = Math.PI / 3;
 const radius = 5.4;
 
@@ -423,7 +423,7 @@ export function createGallery(dialog, studies, portrait, observe) {
     const selected = index;
     walkButton.textContent = "Loading…";
     try {
-      const { createWalk } = await import("./walk.js?v=2f96f577c0");
+      const { createWalk } = await import("./walk.js?v=4dc2b23a35");
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       if (request.signal.aborted || !dialog.open) return;
@@ -694,7 +694,7 @@ export function createGallery(dialog, studies, portrait, observe) {
   // generator loads on first use. Closing the museum silences it, and the
   // choice carries over when the museum opens again.
   const sound = find(".sound");
-  let ambience, ambienceReady, context;
+  let ambience, ambienceReady, context, standing;
   const space = () => ({6:"aquarium",7:"garden"})[dialog.dataset.space] ?? "hall";
   const sounding = () => sound.getAttribute("aria-pressed") === "true";
   function listen() {
@@ -709,8 +709,9 @@ export function createGallery(dialog, studies, portrait, observe) {
     context ??= new Context();
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=98b42425ed").then(({createAmbience}) => {
+    ambienceReady ??= import("./ambience.js?v=89d4059d42").then(({createAmbience}) => {
       ambience = createAmbience(context);
+      if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());
     }).catch(() => {
       sound.setAttribute("aria-pressed","false");
@@ -730,6 +731,9 @@ export function createGallery(dialog, studies, portrait, observe) {
   };
   new MutationObserver(() => ambience?.scene(space())).observe(dialog,{attributes:true,attributeFilter:["data-space"]});
   dialog.addEventListener("exhibit",event => { if (sounding()) ambience?.mark(event.detail); });
+  // The walk says where the visitor is, a few times a second, and when something in view knocks.
+  dialog.addEventListener("stand",event => ambience?.stand(...(standing = event.detail)));
+  dialog.addEventListener("cue",event => ambience?.cue(event.detail));
   dialog.addEventListener("close",quiet);
   return () => {
     clearTimeout(resting);

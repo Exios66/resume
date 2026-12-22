@@ -14,6 +14,9 @@ export const alcoves = [{ x:[7.6,12.9], y:[-3,-1.75], z:[.72,2.5] }, { x:[7.6,12
 // The jellies' columns in the north gallery.
 export const columns = [[-3.7,19.4],[3.7,19.4]], columnRadius = .92;
 
+// Where the air stones lie, clear of the glass and of the animals' favourite corals.
+export const airStones = [[-2.35,5.05],[2.5,11.4],[-8.6,2.6],[9.6,13.3],[12.4,6.9],[-5.2,13.2]];
+
 // Where a visitor can stand: x from and to, y from and to.
 export const decks = [
   [-6.05,6.05,-5.86,-.86], [-.86,.86,-1,17], [-6.05,6.05,16.86,21.4],

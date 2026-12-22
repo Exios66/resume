@@ -694,7 +694,7 @@ export function createGallery(dialog, studies, portrait, observe) {
   // generator loads on first use. Closing the museum silences it, and the
   // choice carries over when the museum opens again.
   const sound = find(".sound");
-  let ambience, ambienceReady, context;
+  let ambience, ambienceReady, context, standing;
   const space = () => ({6:"aquarium",7:"garden"})[dialog.dataset.space] ?? "hall";
   const sounding = () => sound.getAttribute("aria-pressed") === "true";
   function listen() {
@@ -711,6 +711,7 @@ export function createGallery(dialog, studies, portrait, observe) {
     if (!document.hidden) context.resume().catch(() => {});
     ambienceReady ??= import("./ambience.js").then(({createAmbience}) => {
       ambience = createAmbience(context);
+      if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());
     }).catch(() => {
       sound.setAttribute("aria-pressed","false");
@@ -730,6 +731,9 @@ export function createGallery(dialog, studies, portrait, observe) {
   };
   new MutationObserver(() => ambience?.scene(space())).observe(dialog,{attributes:true,attributeFilter:["data-space"]});
   dialog.addEventListener("exhibit",event => { if (sounding()) ambience?.mark(event.detail); });
+  // The walk says where the visitor is, a few times a second, and when something in view knocks.
+  dialog.addEventListener("stand",event => ambience?.stand(...(standing = event.detail)));
+  dialog.addEventListener("cue",event => ambience?.cue(event.detail));
   dialog.addEventListener("close",quiet);
   return () => {
     clearTimeout(resting);

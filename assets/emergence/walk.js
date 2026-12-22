@@ -9,6 +9,7 @@ import { glassPass } from "./glass.js";
 import { creased, surfaces } from "./surfaces.js";
 import { sea, caustics, net } from "./water.js";
 import { motesPass } from "./motes.js";
+import { paving, spoutBeat } from "./places.js";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js";
 import { gardenLife, visitors, feeding, feedingLasts, pondLight } from "./pond.js";
 
@@ -1695,6 +1696,25 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     }, 5000);
   }
   for (const type of ["pointerdown","pointermove","pointerup","lostpointercapture","keydown","keyup","focusin","wheel"]) dialog.addEventListener(type, wake, {passive:true, ...own});
+  // Tell the page where the visitor stands, so what they hear can follow; at most eight times a second.
+  let heard = 0, knocked;
+  function tell() {
+    const now = performance.now();
+    if (now-heard < 120) return;
+    heard = now;
+    // How closely the largest animals are passing, from 0 to 1.
+    let mass = 0;
+    if (room === 6) {
+      const poses = draw.poses();
+      for (const k of [0,2]) for (let o=firsts[k]*8;o<(firsts[k]+counts[k])*8;o+=8)
+        mass = Math.max(mass,1-(Math.hypot(poses[o]-x,poses[o+1]-y,poses[o+2]-1.8)-1.4)/3.6);
+      mass = Math.min(1,Math.max(0,mass))**2;
+    }
+    dialog.dispatchEvent(new CustomEvent("stand",{ detail:[x,y,angle,room,mass,room===7 ? paving(x,y) : "stone"] }));
+    const beat = room===7 ? Math.floor(time/spoutBeat) : undefined;
+    if (beat !== undefined && knocked !== undefined && beat === knocked+1) dialog.dispatchEvent(new CustomEvent("cue",{ detail:"spout" }));
+    knocked = beat;
+  }
   function paint(dt=0) {
     if (!active) return;
     try {
@@ -1714,6 +1734,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     mark.hidden = !foot;
     if (foot) mark.style.transform = "translate("+foot.x.toFixed(1)+"px,"+foot.y.toFixed(1)+"px) scale("+Math.min(2.4,2.6/foot.z).toFixed(3)+")";
     card(guide,selected<0?0:draw.poses()[selected*8+5]);
+    tell();
     if (room >= 0) return;
     let target = -1;
     bays.forEach(([bx,by],i) => {

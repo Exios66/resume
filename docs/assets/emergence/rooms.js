@@ -1,7 +1,7 @@
 // Procedural gallery interiors. Z is up, with one unit per metre.
 // Each surface is a non-indexed triangle list in the Blender mesh's input format.
 import { garden, pondSurface } from "./garden.js?v=4496f24f6f";
-import { aquarium } from "./aquarium.js?v=0cf13daaee";
+import { aquarium } from "./aquarium.js?v=cd30e53eec";
 import { parting, runsOf, tracePoint } from "./exhibits.js?v=1087187b2d";
 const { cos, sin, PI } = Math;
 const tau = PI*2;

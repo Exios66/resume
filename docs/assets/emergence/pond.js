@@ -1,7 +1,7 @@
 // Life in the glass garden: koi that come to be fed, butterflies, dragonflies, hummingbirds and
 // fireflies. Every position is a function of the clock, so a paused garden holds still and an
 // opened one always begins the same way; only feeding the koi adds a moment of its own.
-import { compile, sunlight, waterLight, swell } from "./render-passes.js?v=9435c15102";
+import { compile, sunlight, waterLight, swell } from "./render-passes.js?v=5f862717fa";
 import { builder, stations, spine, weld } from "./mesh.js?v=e566d5f341";
 import { pads, pond, pondField, pondBed } from "./garden.js?v=4496f24f6f";
 const { sin, cos, PI, atan2, hypot, min, max, abs, floor, sqrt } = Math;

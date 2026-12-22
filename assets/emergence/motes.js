@@ -2,12 +2,9 @@
 // eye, and strings of bubbles from the air stones in the reef, which wobble and swell as they rise.
 import { compile } from "./render-passes.js";
 import { daylight } from "./water.js";
-import { tank } from "./aquarium.js";
+import { tank, airStones } from "./aquarium.js";
 
 const specks = 520, string = 44;
-// Where the air stones lie, clear of the glass and of the animals' favourite corals.
-export const airStones = [[-2.35,5.05],[2.5,11.4],[-8.6,2.6],[9.6,13.3],[12.4,6.9],[-5.2,13.2]];
-
 const n = v => v.toFixed(3);
 const vertex = `#version 300 es
 precision highp float;

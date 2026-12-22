@@ -1,16 +1,17 @@
 import { portraitCard } from "./field-guide.js?v=08555bab4c";
-import { compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=9435c15102";
-import { interior, gardenPath, gardenChart, spaces } from "./rooms.js?v=07f9541208";
-import { shoal, species, counts, casters, firsts, swimmers } from "./reef.js?v=8850708260";
+import { compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=5f862717fa";
+import { interior, gardenPath, gardenChart, spaces } from "./rooms.js?v=882d99c471";
+import { shoal, species, counts, casters, firsts, swimmers } from "./reef.js?v=08df2e85c4";
 import { pond, pondField, overWater, residents } from "./garden.js?v=4496f24f6f";
-import { tank, tunnel, dome, decks, alcoves, columns, columnRadius, bathysphere, lamps, aquariumPath, clearSight } from "./aquarium.js?v=0cf13daaee";
+import { tank, tunnel, dome, decks, alcoves, columns, columnRadius, bathysphere, lamps, aquariumPath, clearSight } from "./aquarium.js?v=cd30e53eec";
 import { skins, skinSize } from "./skins.js?v=7769bb7424";
-import { glassPass } from "./glass.js?v=1467655e43";
+import { glassPass } from "./glass.js?v=d54f25718d";
 import { creased, surfaces } from "./surfaces.js?v=eb3c497950";
-import { sea, caustics, net } from "./water.js?v=6bebbb692f";
-import { motesPass } from "./motes.js?v=1c6d6c94b8";
+import { sea, caustics, net } from "./water.js?v=5e4132d44d";
+import { motesPass } from "./motes.js?v=1b35c64c7d";
+import { paving, spoutBeat } from "./places.js?v=47379727ff";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=1087187b2d";
-import { gardenLife, visitors, feeding, feedingLasts, pondLight } from "./pond.js?v=522649ab7d";
+import { gardenLife, visitors, feeding, feedingLasts, pondLight } from "./pond.js?v=31d46d0e68";
 
 const vertex = `#version 300 es
 layout(location=0) in vec4 point;
@@ -1695,6 +1696,25 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     }, 5000);
   }
   for (const type of ["pointerdown","pointermove","pointerup","lostpointercapture","keydown","keyup","focusin","wheel"]) dialog.addEventListener(type, wake, {passive:true, ...own});
+  // Tell the page where the visitor stands, so what they hear can follow; at most eight times a second.
+  let heard = 0, knocked;
+  function tell() {
+    const now = performance.now();
+    if (now-heard < 120) return;
+    heard = now;
+    // How closely the largest animals are passing, from 0 to 1.
+    let mass = 0;
+    if (room === 6) {
+      const poses = draw.poses();
+      for (const k of [0,2]) for (let o=firsts[k]*8;o<(firsts[k]+counts[k])*8;o+=8)
+        mass = Math.max(mass,1-(Math.hypot(poses[o]-x,poses[o+1]-y,poses[o+2]-1.8)-1.4)/3.6);
+      mass = Math.min(1,Math.max(0,mass))**2;
+    }
+    dialog.dispatchEvent(new CustomEvent("stand",{ detail:[x,y,angle,room,mass,room===7 ? paving(x,y) : "stone"] }));
+    const beat = room===7 ? Math.floor(time/spoutBeat) : undefined;
+    if (beat !== undefined && knocked !== undefined && beat === knocked+1) dialog.dispatchEvent(new CustomEvent("cue",{ detail:"spout" }));
+    knocked = beat;
+  }
   function paint(dt=0) {
     if (!active) return;
     try {
@@ -1714,6 +1734,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     mark.hidden = !foot;
     if (foot) mark.style.transform = "translate("+foot.x.toFixed(1)+"px,"+foot.y.toFixed(1)+"px) scale("+Math.min(2.4,2.6/foot.z).toFixed(3)+")";
     card(guide,selected<0?0:draw.poses()[selected*8+5]);
+    tell();
     if (room >= 0) return;
     let target = -1;
     bays.forEach(([bx,by],i) => {
