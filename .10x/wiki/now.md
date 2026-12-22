@@ -12,10 +12,10 @@ when the state changes; move anything that shipped to one line in [History](hist
 
 ## Main
 
-`main` is `40e3134` (#227), deployed by GitHub Pages from `main:/docs` to
-https://exios66.github.io/resume/. Recent merges: #227 the Telematics
-Risk Model's 1.1.0 results, #223 the Loss Ledger's SQL console link (insurance-sql M6a), #222 Loss Ledger M5 (SQL patterns on a synthetic
-ledger), #221 the M3b evidence README, #220 Loss Ledger M4 pricing, #218 Loss Ledger M3b.
+`main` is `4cf1f877` (#224), deployed by GitHub Pages from `main:/docs` to
+https://exios66.github.io/resume/. Recent merges: #224 the Loss Ledger's Postgres run and query timings
+(insurance-sql M6b and M6c, its last planned milestones), #227 the Telematics Risk Model's 1.1.0 results,
+#223 the link to the Loss Ledger's SQL console, #222 Loss Ledger M5 (SQL patterns on a synthetic ledger).
 
 ## Numbers on main
 
@@ -32,19 +32,16 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #228 | Telematics Risk Model: version badge to 1.1.0, links pinned to `1a2c129` on telematics-risk's main | in review; merge after release `v1.1.0` is published |
+| #228 | Telematics Risk Model: version badge to 1.1.0, links pinned to `1a2c129` on telematics-risk's main | in review; release `v1.1.0` is out, so `check_versions.py` fails on `main` until this merges |
 | #225 | AI Build-out Ledger case study and layout fixes | in review |
-| #224 | Loss Ledger: Postgres run and query timings | in review |
-| #206 | Staging: Studies in Emergence on Home, with #207's Owlcot terminal gateway merged into it | targets `main`; owner inspects before production |
-| #226 | Museum renderer, koi pond garden, joined boot and shutdown scenes | targets `staging/studies-in-emergence` |
+| #206 | Staging: Studies in Emergence on Home, with #207's Owlcot terminal gateway and #226's museum renderer and koi pond merged into it | targets `main`; owner inspects before production |
 | #219 | What each project card's case study measured | targets `staging/studies-in-emergence` |
 
 None of these is authorized to merge without the owner's word. Merge order and method: [Workflow](workflow.md).
 
 ## Next steps
 
-- Telematics: the owner publishes telematics-risk release `v1.1.0` (an agent session may not), then merges #228.
-  Between the two, `check_versions.py` fails on `main`.
+- Telematics: release `v1.1.0` is published; #228 moves the badge to match.
 - Owner decisions: [Owner](owner.md) lists what is waiting (Clarity ID, #71 employment, cover signoff).
 - Studies in Emergence: owner reviews #206 and #207 on staging, then decides on production. See
   [Studies in Emergence](areas/emergence.md).
