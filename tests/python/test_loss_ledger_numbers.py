@@ -57,7 +57,7 @@ WRONG_FIGURES = [
     ("one standalone query, 13 in all, that", "one standalone query, 12 in all, that", "casebook queries"),
     ("A headless-browser check runs all 13 in", "A headless-browser check runs all 12 in", "console check"),
     ("`make postgres` builds 36 of them", "`make postgres` builds 63 of them", "postgres models"),
-    ("to within 10^−10^ of the gross sums", "to within 10^−12^ of the gross sums", "postgres tolerance"),
+    ("one part in ten billion of the gross sums", "one part in a trillion of the gross sums", "postgres tolerance"),
     ("| Before (s) | After (s) |", "| Before (ms) | After (ms) |", "timing units"),
     ("| Postgres | 316 | 6.1 |", "| Postgres | 361 | 6.1 |", "timing: statistics"),
     ("with 100 draws per book instead", "with 1,000 draws per book instead", "bootstrap workload"),

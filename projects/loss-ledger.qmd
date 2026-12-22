@@ -189,7 +189,7 @@ The [SQL patterns page](https://exios66.github.io/insurance-sql/ledger.html) sho
 
 ## The same SQL on a second engine
 
-The reserving models also run on Postgres 16, from the same SQL files. `make postgres` builds 36 of them there, bootstrap included. A test then compares every table with DuckDB's. The rows, text and integers must be the same, and decimals must agree to within a relative 10^−9^ (the bootstrap's net reserves to within 10^−10^ of the gross sums they come from). Pricing and the synthetic ledger stay on DuckDB.
+The reserving models also run on Postgres 16, from the same SQL files. `make postgres` builds 36 of them there, bootstrap included. A test then compares every table with DuckDB's. The rows, text and integers must be the same, and decimals must agree to within one part in a billion. The bootstrap's net reserves must agree to within one part in ten billion of the gross sums they come from. Pricing and the synthetic ledger stay on DuckDB.
 
 The comparison earned its place. Postgres drops the remainder when it divides one integer by another, and DuckDB does not, so the bootstrap's bias adjustment came out as exactly 1 on Postgres. The models ran without an error, and only the comparison showed that every bootstrap table was off.
 

@@ -164,7 +164,7 @@ Job time falls only 8% to 42%: the map work is unchanged.
 
 ### Backups with an injected straggler
 
-Experiment E2 sorted 1 GiB with one worker limited to 0.2 CPU. Each setting is the median of five runs on one shared VM; the two settings took turns within each repeat.[^mr-e2]
+Experiment E2 sorted 1 GiB with one worker limited to 0.2 CPU. The two settings took turns on one shared VM; each is the median of five runs.[^mr-e2]
 
 ::: {.chart kind="bars" title="With a slow worker: job time (seconds)" label="Backup setting" value="Median job time (s)" unit="s" min="0" max="20"}
 | Backup setting | Median job time (s) | Runs |
@@ -181,7 +181,7 @@ Lower is faster. Backups make the job 37% faster, but it stays slower than with 
 
 ### Backups without an injected straggler
 
-A second part of experiment E2 ran ten interleaved pairs with no slow worker. The dot shows the mean difference, **backups on minus off**; the whisker shows the 95% paired interval.[^mr-e2]
+E2 also ran ten interleaved pairs with no slow worker. The dot is the mean difference, **backups on minus off**; the whisker is its 95% paired interval.[^mr-e2]
 
 Negative means faster with backups. The interval crosses no change, so it **does not prove zero cost**: it allows a mean cost of up to 0.08 s. It describes the mean paired difference, not the spread of individual runs.
 

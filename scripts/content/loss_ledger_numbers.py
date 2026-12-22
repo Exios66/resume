@@ -213,7 +213,7 @@ expect("console check", f"A headless-browser check runs all {CASEBOOK_QUERIES} i
 
 # the Postgres run (M6b): tests/test_postgres.py asserts 36 models and holds these tolerances
 expect("postgres models", "`make postgres` builds 36 of them there, bootstrap included")
-expect("postgres tolerance", "decimals must agree to within a relative 10^−9^ (the bootstrap's net reserves to within 10^−10^ of the gross sums they come from)")
+expect("postgres tolerance", "decimals must agree to within one part in a billion. The bootstrap's net reserves must agree to within one part in ten billion of the gross sums they come from")
 
 # query performance (M6c), from results/performance.json
 PERF = {(c["id"], c["engine"]): c for c in PERFORMANCE["cases"]}
