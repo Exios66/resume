@@ -237,6 +237,7 @@ STATS = PERF["planner_statistics", "Postgres"]
 HASH = PERF["repeated_hash", "Postgres"]
 DRAWS = HASH["plan"]["draws"]
 assert PERF["repeated_hash", "DuckDB"]["plan"]["draws"] == DRAWS, "both engines ran the same number of draws"
+assert DRAWS < 1000, "the timed bootstrap is smaller than the full 1,000 draws"
 PRE = PERF["pre_aggregation", "Postgres"]
 LAYOUT = PERF["parquet_layout", "DuckDB"]
 timing("timing: statistics", ("planner_statistics", "Postgres"), "A priori loss ratios, once Postgres had statistics",
@@ -250,16 +251,23 @@ timing("timing: layout", ("parquet_layout", "DuckDB"), "One book read from Parqu
 expect("bootstrap workload", f"a cut-down run on both engines, with {DRAWS} draws per book instead of the full 1,000")
 REPEAT = STATS["before"]["repeated"]
 assert REPEAT["outer_estimated"] == 1 and REPEAT["loops"] == REPEAT["outer_actual"], "one row expected, one median per row found"
-expect("repeated median", f"expected a single row at a step that returned {REPEAT['outer_actual']:,}, so it recomputed the same median once for each of them. "
+assert STATS["before"]["seconds"] == max(c["before"]["seconds"] for c in PERF.values()), "the statistics query is the slowest"
+expect("repeated median", f"In the slowest one, Postgres expected a single row at a step that returned {REPEAT['outer_actual']:,}, so it recomputed the same median once for each of them. "
        f"That took {secs(REPEAT['seconds'])} of the {secs(STATS['before']['seconds'])} seconds")
 DUCK = [(PERF[i, "DuckDB"]["before"]["seconds"], PERF[i, "DuckDB"]["after"]["seconds"]) for i in ("repeated_hash", "pre_aggregation")]
 assert all(b > a for b, a in DUCK), "both rewrites helped DuckDB"
 expect("DuckDB timings", f"{secs(DUCK[0][0])} to {secs(DUCK[0][1])} seconds, and {secs(DUCK[1][0])} to {secs(DUCK[1][1])}")
 WORDS = ["no", "one", "two", "three", "four", "five"]
+
+
+def word(n):
+    return WORDS[n] if n < len(WORDS) else str(n)
+
+
 LOOPS = [STATS[side]["joins"]["Nested Loop"] for side in ("after", "before")]
 assert LOOPS[0] > LOOPS[1], "the fast plan has more nested loops"
-expect("nested loops", f"the fast version has more of them, {WORDS[LOOPS[0]]} against {WORDS[LOOPS[1]]}")
-expect("timing machine", f"timings from one {WORDS[PERFORMANCE['machine']['cpus']]}-core machine")
+expect("nested loops", f"the fast version has more of them, {word(LOOPS[0])} against {word(LOOPS[1])}")
+expect("timing machine", f"timings from one {word(PERFORMANCE['machine']['cpus'])}-core machine")
 
 # index card and README row
 expect("index card", f"I tested {n} forecasts", INDEX)

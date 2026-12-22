@@ -67,6 +67,7 @@ WRONG_FIGURES = [
     ("That took 307 of the 316 seconds.", "That took 370 of the 316 seconds.", "repeated median"),
     ("1.4 to 1.2 seconds, and 0.137 to 0.092", "1.4 to 1.2 seconds, and 0.137 to 0.029", "DuckDB timings"),
     ("more of them, four against three", "more of them, three against four", "nested loops"),
+    ("In the slowest one, Postgres", "In the quickest one, Postgres", "repeated median"),
     ("one four-core machine", "one two-core machine", "timing machine"),
 ]
 
@@ -90,6 +91,7 @@ def test_a_wrong_figure_fails(tmp_path, right, wrong, label):
 UNSUPPORTED = [
     (("pre_aggregation", "DuckDB"), lambda c: c.update(same_answer=False), "both versions of every query give the same answer"),
     (("repeated_hash", "DuckDB"), lambda c: c["plan"].update(draws=1000), "both engines ran the same number of draws"),
+    (("repeated_hash", "Postgres"), lambda c: c["before"].update(seconds=400), "the statistics query is the slowest"),
     (("planner_statistics", "Postgres"), lambda c: c["before"]["repeated"].update(outer_estimated=3340), "one row expected"),
     (("repeated_hash", "DuckDB"), lambda c: c["after"].update(seconds=2 * c["before"]["seconds"]), "both rewrites helped DuckDB"),
     (("planner_statistics", "Postgres"), lambda c: c["after"]["joins"].update({"Nested Loop": 1}), "the fast plan has more nested loops"),
@@ -115,3 +117,28 @@ def test_a_failed_case_hidden_by_a_passing_duplicate_fails(tmp_path):
     result = run(PAGE, performance)
     assert result.returncode == 1, result.stdout
     assert "AssertionError: each query is timed once per engine" in result.stderr, result.stderr
+
+
+def run_with(tmp_path, change) -> subprocess.CompletedProcess:
+    record = json.loads(pinned_fixture("performance").read_text(encoding="utf-8"))
+    change(record)
+    performance = tmp_path / "performance.json"
+    performance.write_text(json.dumps(record), encoding="utf-8")
+    return run(PAGE, performance)
+
+
+def test_a_full_size_bootstrap_timing_fails(tmp_path):
+    def full_size(record):
+        for c in record["cases"]:
+            if c["id"] == "repeated_hash":
+                c["plan"]["draws"] = 1000
+
+    result = run_with(tmp_path, full_size)
+    assert result.returncode == 1, result.stdout
+    assert "AssertionError: the timed bootstrap is smaller than the full 1,000 draws" in result.stderr, result.stderr
+
+
+def test_a_count_past_the_word_list_is_a_named_mismatch(tmp_path):
+    result = run_with(tmp_path, lambda record: record["machine"].update(cpus=6))
+    assert result.returncode == 1, result.stdout
+    assert "FAIL timing machine" in result.stdout, result.stderr
