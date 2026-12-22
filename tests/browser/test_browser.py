@@ -4675,6 +4675,76 @@ def test_museum_floors_reflect_the_room_and_nothing_else_changes(site):
     assert max(changes("sky")) <= 3, max(changes("sky"))
 
 
+LIVE_ROOM = """
+      document.body.innerHTML = '<div class="rotunda"><select class="quality"><option value="auto"></select><canvas style="display:block;width:480px;height:300px"></canvas></div>';
+      const { renderer } = await import(new URL('assets/emergence/walk.js', document.baseURI));
+      const canvas = document.querySelector('canvas'), clear = Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
+      const draw = await renderer(canvas, Array(6).fill(clear), () => [], new AbortController().signal);
+      const read = image => { const w = image.width, h = image.height, c = new OffscreenCanvas(w, h).getContext('2d'); c.drawImage(image, 0, 0); return { w, h, data: c.getImageData(0, 0, w, h).data }; };
+"""
+
+
+def test_the_guided_hall_is_a_picture_of_the_live_one_without_a_seam(site):
+    """The guided hall shows stored pictures and Free walk draws the same hall live, so the two must agree
+    direction by direction. A change to the renderer without make-hall.cjs fails here. The picture wraps
+    round the visitor, so its two ends must also meet as smoothly as any two neighbouring columns."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 480, "height": 300})
+    try:
+        page.goto(base + "404.html")
+        seen = page.evaluate("""async () => {""" + LIVE_ROOM + """
+          draw(0, 0, 0, -1, 0, false, 0, false);
+          const live = read(canvas), f = live.w/2*draw.view.sx;
+          const stored = read(await createImageBitmap(await (await fetch(new URL('assets/emergence/atrium.webp', document.baseURI))).blob()));
+          const scale = stored.w/(2*Math.PI);
+          let total = 0, count = 0;
+          for (let v = 30; v < live.h-30; v++) for (let u = 48; u < live.w-48; u++) {
+            const turn = Math.atan((u+.5-live.w/2)/f), rise = Math.atan((v+.5-live.h*.465)*Math.cos(turn)/f);
+            const x = Math.floor((turn+Math.PI)*scale), y = Math.floor((rise+Math.PI/2)*scale);
+            for (let c = 0; c < 3; c++) total += Math.abs(live.data[4*(v*live.w+u)+c]-stored.data[4*(y*stored.w+x)+c]), count++;
+          }
+          const step = (a, b) => { let sum = 0; for (let y = 0; y < stored.h; y++) for (let c = 0; c < 3; c++) sum += Math.abs(stored.data[4*(y*stored.w+a)+c]-stored.data[4*(y*stored.w+b)+c]); return sum/stored.h/3; };
+          const near = Array.from({ length: 24 }, (_, i) => i < 12 ? step(i, i+1) : step(stored.w-i+10, stored.w-i+11));
+          return { apart: total/count, seam: step(stored.w-1, 0), near: Math.max(...near) };
+        }""")
+    finally:
+        page.close()
+    # 5.7 levels of 255 when baked from this renderer, 10 for the bake before the floors reflected.
+    assert seen["apart"] < 8, seen
+    assert seen["seam"] <= seen["near"] * 1.5, seen
+
+
+def test_garden_crowns_carry_clusters_and_their_shadows_sway(site):
+    """Blossom covers the crowns in small clusters instead of flat blocks, and the shadow map follows the
+    breeze: stopping only the shadows' clock changes the shade on the path."""
+    browser, base = site
+    seen = {}
+    for sway in (True, False):
+        page = browser.new_page(viewport={"width": 480, "height": 300})
+        try:
+            if not sway:
+                def still(route):
+                    body = route.fetch().text()
+                    assert body.count("!budget.deep ? 0 : time)") == 1
+                    route.fulfill(body=body.replace("!budget.deep ? 0 : time)", "!budget.deep ? 0 : 0)"), content_type="text/javascript")
+                page.route("**/assets/emergence/walk.js*", still)
+            page.goto(base + "404.html")
+            seen[sway] = page.evaluate("""async () => {""" + LIVE_ROOM + """
+              draw(0, -3, 20*Math.PI/180, 7, 2, false, 0, false);
+              const live = read(canvas), at = (x, y, c) => live.data[4*(Math.floor(y)*live.w+Math.floor(x))+c];
+              let rough = 0, count = 0;
+              for (let y = .04*live.h; y < .24*live.h; y++) for (let x = .52*live.w; x < .66*live.w; x++) for (let c = 0; c < 3; c++) rough += Math.abs(at(x, y, c)-at(x+1, y, c)), count++;
+              const path = [];
+              for (let y = .65*live.h; y < .95*live.h; y++) for (let x = .2*live.w; x < .5*live.w; x++) path.push(at(x, y, 0));
+              return { rough: rough/count, path };
+            }""")
+        finally:
+            page.close()
+    moved = [abs(a - b) for a, b in zip(seen[True]["path"], seen[False]["path"])]
+    assert seen[True]["rough"] > 8, seen[True]["rough"]  # 10.3 with clusters, 6.4 with flat blocks
+    assert max(moved) > 20, max(moved)
+
+
 def test_garden_guide_names_its_life_and_feeds_the_koi(site):
     """Identify steps through what is in view and pins it, Feed calls the koi, and Pause stops the garden."""
     browser, base = site
