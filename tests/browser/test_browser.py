@@ -110,8 +110,11 @@ def test_every_page_layout_and_resources(site, width, theme):
             page.evaluate("document.fonts.ready")
             expect(page.locator("main")).to_have_count(1)
             expect(page.get_by_role("heading", level=1)).to_have_count(1)
-            # The 404 page is not a section of the site, so no nav item is current there.
-            expect(page.locator('.site-nav [aria-current="page"]')).to_have_count(0 if path == "404.html" else 1)
+            # The 404 page is not a section of the site, so no nav item is current there. Writing sits in the
+            # footer rather than the menu, so its pages mark the footer link instead.
+            writing = path.startswith("writing/")
+            expect(page.locator('.site-nav [aria-current="page"]')).to_have_count(0 if path == "404.html" or writing else 1)
+            expect(page.locator('.site-footer [aria-current="page"]')).to_have_count(1 if writing else 0)
             picker = page.get_by_role("button", name="Browse by category")
             if picker.is_visible():
                 picker.click()
@@ -164,17 +167,29 @@ def test_project_navigation_theme_and_keyboard(site):
         page.emulate_media(reduced_motion="reduce")
         page.get_by_role("link", name="Document AI", exact=True).click()
         expect(page).to_have_url(base + "projects/index.html#document-intelligence")
+        expect(page.locator("#document-intelligence")).to_be_in_viewport()
         for width in (375, 768, 1280):
+            # Start each deep link in a new document. Resizing during the previous
+            # smooth scroll can otherwise leave the browser targeting the old layout.
+            page.goto("about:blank")
             page.set_viewport_size({"width": width, "height": 900})
             page.goto(base + "projects/index.html#document-intelligence")
             page.evaluate("document.fonts.ready")
+            expect(page.locator("#document-intelligence")).to_be_in_viewport()
+            page.wait_for_function("""() => {
+              const top = document.getElementById('document-intelligence').getBoundingClientRect().top;
+              window.stillFrames = top === window.lastTop ? window.stillFrames + 1 : 0;
+              window.lastTop = top;
+              return window.stillFrames >= 3;
+            }""")
             assert page.evaluate("""() => {
               const header = document.querySelector('.site-header');
               const target = document.getElementById('document-intelligence').getBoundingClientRect();
-              return getComputedStyle(header).position !== 'sticky' || target.top >= header.getBoundingClientRect().bottom;
-            }""")
+              const inset = getComputedStyle(header).position === 'sticky' ? header.getBoundingClientRect().bottom : 0;
+              return target.top >= inset && target.bottom <= innerHeight;
+            }"""), width
         page.emulate_media(reduced_motion="no-preference")
-        page.get_by_role("link", name="Simulations", exact=True).click()
+        page.get_by_role("link", name="Side projects", exact=True).click()
         expect(page.locator("#wave-laboratory.card")).to_have_css("opacity", "1")
     finally:
         context.close()
@@ -275,6 +290,48 @@ def test_diagram_text_clears_arrows_and_box_borders(site):
         page.close()
 
 
+@pytest.mark.parametrize("width", [320, 375, 768, 960, 1280])
+def test_research_drawings_fit_their_column_and_stay_legible(site, width):
+    """The three small drawings on Research never scroll, clip or cross their own lines, and stay readable on a phone."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+    try:
+        page.goto(base + "research.html")
+        page.evaluate("document.fonts.ready")
+        figures = page.locator("figure.diagram-compact")
+        expect(figures).to_have_count(3)
+        for figure in figures.all():
+            expect(figure.locator(".scroll-hint")).to_have_count(0)
+            faults = figure.evaluate("""(el, width) => {
+                const faults = [], svg = el.querySelector('svg'), view = svg.viewBox.baseVal;
+                if (el.scrollWidth > el.clientWidth + 1) faults.push('scrolls');
+                const texts = [...svg.querySelectorAll('text')], box = t => t.getBBox();
+                const size = parseFloat(getComputedStyle(svg).fontSize) * svg.getBoundingClientRect().width / view.width;
+                if (size < (width >= 375 ? 14 : width < 720 ? 12 : 13)) faults.push('text ' + size.toFixed(1) + 'px');
+                texts.forEach((text, i) => {
+                    const a = box(text);
+                    if (a.x < 0 || a.x + a.width > view.width || a.y + a.height > view.height) faults.push('clipped: ' + text.textContent);
+                    for (const other of texts.slice(i + 1)) {
+                        const b = box(other);
+                        if (Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 0
+                            && Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 0)
+                            faults.push(text.textContent + ' / ' + other.textContent);
+                    }
+                    for (const rect of svg.querySelectorAll('rect.d-box, rect.d-accent')) {
+                        const b = rect.getBBox();
+                        const inside = a.x >= b.x && a.x + a.width <= b.x + b.width && a.y >= b.y && a.y + a.height <= b.y + b.height;
+                        const outside = a.x + a.width <= b.x || a.x >= b.x + b.width || a.y + a.height <= b.y || a.y >= b.y + b.height;
+                        if (!inside && !outside) faults.push('crosses a box: ' + text.textContent);
+                    }
+                });
+                return faults;
+            }""", width)
+            assert faults == [], faults
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    finally:
+        page.close()
+
+
 def test_site_search_contents_list_and_pager(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
@@ -328,7 +385,7 @@ def test_site_search_contents_list_and_pager(site):
 
         page.goto(base + "projects/mailroom-ml.html")
         page.locator(".project-pager a", has_text="Next project").click()
-        expect(page.get_by_role("heading", level=1)).to_have_text("Mailroom Reloaded")
+        expect(page.get_by_role("heading", level=1)).to_have_text("RVL-CDIP Classifier")
     finally:
         page.close()
 
@@ -429,21 +486,19 @@ def test_search_before_index_load_and_after_failure(site):
         page.close()
 
 
-def test_mobile_report_charts_are_scrollable_by_keyboard(site):
+def test_report_charts_fit_a_phone_without_scrolling(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
     try:
         page.goto(base + "projects/mailroom-ml/report.html")
-        charts = page.locator(".chart-scroll")
-        expect(charts).to_have_count(6)
-        for chart in charts.all():
-            assert chart.get_attribute("aria-label")
-            assert chart.evaluate("el => el.scrollWidth > el.clientWidth")
-            expect(chart.locator("img")).to_have_css("width", "700px")
-            chart.focus()
-            expect(chart).to_be_focused()
-            page.keyboard.press("ArrowRight")
-            page.wait_for_function("el => el.scrollLeft > 0", arg=chart.element_handle())
+        themed = page.locator("figure.chart")
+        assert themed.count() >= 7, themed.count()
+        for figure in themed.all():
+            figure.scroll_into_view_if_needed()
+            fit = figure.evaluate("""el => [el.scrollWidth <= el.clientWidth + 1, el.getBoundingClientRect().right <= innerWidth + 1,
+              [...el.querySelectorAll('*')].every(c => c.getBoundingClientRect().right <= innerWidth + 1)]""")
+            assert fit == [True, True, True], (figure.get_attribute("class"), fit)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     finally:
         page.close()
 
@@ -454,9 +509,10 @@ def test_report_charts_fit_print_from_mobile(site):
     try:
         page.goto(base + "projects/mailroom-ml/report.html")
         page.emulate_media(media="print")
-        for chart in page.locator(".chart-scroll").all():
+        charts = page.locator(".chart-body")
+        assert charts.count() >= 7
+        for chart in charts.all():
             assert chart.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
-            expect(chart).to_have_css("overflow-x", "visible")
     finally:
         page.close()
 
@@ -470,18 +526,12 @@ def test_mobile_report_charts_in_other_engines(site, engines, engine):
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
         page.goto(base + "projects/mailroom-ml/report.html")
-        charts = page.locator(".chart-scroll")
-        expect(charts).to_have_count(6)
+        charts = page.locator(".chart-body")
+        assert charts.count() >= 7
         for chart in charts.all():
-            image = chart.locator("img")
-            image.scroll_into_view_if_needed()
-            page.wait_for_function("img => img.complete && img.naturalWidth > 0",
-                                   arg=image.element_handle())
-            assert image.evaluate("img => img.decode().then(() => img.naturalWidth > 0)")
-            assert chart.evaluate("el => el.scrollWidth > el.clientWidth")
-            chart.focus()
-            page.keyboard.press("ArrowRight")
-            page.wait_for_function("el => el.scrollLeft > 0", arg=chart.element_handle())
+            chart.scroll_into_view_if_needed()
+            expect(chart.locator("svg.chart-narrow")).to_be_visible()
+            assert chart.evaluate("el => el.scrollWidth <= el.clientWidth + 1")
         assert not errors
     finally:
         context.close()
@@ -574,19 +624,20 @@ def test_mailroom_accessible_link_names_and_print_action(site):
                                 exact=True)).to_have_count(0)
         page.goto(base + "resume.html")
         page.evaluate("window.printCalls = 0; window.print = () => window.printCalls++")
-        page.get_by_role("link", name="Print", exact=True).click()
+        page.get_by_role("button", name="Print", exact=True).click()
         assert page.evaluate("window.printCalls") >= 1
         assert not page.url.endswith("#")
     finally:
         page.close()
 
 
-CHART_PAGES = [
-    "projects/natd.html", "projects/natd/report.html", "projects/mailroom-ml/report.html",
-    "projects/mailroom-corpus-eda/report.html", "projects/mailroom-corpus-eda.html",
-    "projects/rvl-cdip-classifier.html", "projects/rvl-cdip-classifier/report.html",
-    "projects/mapreduce-reloaded.html", "projects/langtons-ant.html",
-]
+# Every built page with a chart, so a new chart page is covered without editing a list.
+CHART_PAGES = sorted(path.relative_to(ROOT / "docs").as_posix() for path in (ROOT / "docs").rglob("*.html")
+                     if '<figure class="chart ' in path.read_text(encoding="utf-8"))
+
+
+def test_chart_pages_are_found():
+    assert len(CHART_PAGES) >= 13, CHART_PAGES
 
 
 def test_chart_tooltip_hover_and_keyboard(site):
@@ -658,11 +709,8 @@ def test_charts_fit_a_phone_and_scroll_only_without_scripts(site):
                 for body in page.locator(".chart-body").all():
                     # Every chart is drawn for the phone: nothing to scroll, text at 12px or more.
                     assert body.locator("svg").count() == 1, path
-                    if width == 320 and body.evaluate("el => !!el.closest('.chart-interval')"):
-                        continue  # the one-row interval plot keeps its 300px floor and scrolls at 320
                     assert body.evaluate("el => el.scrollWidth <= el.clientWidth + 1"), f"{path} at {width}"
-                    if not body.evaluate("el => !!el.closest('.chart-interval')"):
-                        assert "scrollable" not in body.get_attribute("aria-label"), path
+                    assert "scrollable" not in body.get_attribute("aria-label"), path
                     small = body.evaluate("""el => [...el.querySelectorAll('svg text')].filter(t =>
                         t.getBoundingClientRect().height && parseFloat(getComputedStyle(t).fontSize)
                           * (t.ownerSVGElement.getBoundingClientRect().width / t.ownerSVGElement.viewBox.baseVal.width) < 12)
@@ -1334,8 +1382,8 @@ def test_split_table_code_reads_as_one_token(site):
         page.close()
 
 
-def test_compact_charts_keep_labels_near_body_size_on_desktop(site):
-    """A chart drawn 320 units wide is not scaled until its labels double."""
+def test_small_charts_keep_labels_near_body_size_on_desktop(site):
+    """A chart with one or two rows fills the column without its labels growing past body size."""
     browser, base = site
     page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
     try:
@@ -1392,8 +1440,12 @@ def test_dark_theme_plate_is_for_transparent_figures_only(site):
     try:
         page.goto(base + "projects/neuron-atlas.html")
         expect(page.locator('img.fig[src$=".jpg"]').first).to_have_css("padding", "0px")
-        page.goto(base + "projects/mailroom-ml/report.html")
-        plated = page.locator('img.fig:not([src$=".jpg"])').first
+        # Every saved figure is a JPEG now, so put a transparent one in place of the first to test the rule.
+        page.locator("img.fig").first.evaluate("""img => {
+            img.removeAttribute('srcset');
+            img.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'/%3E#figure.svg";
+        }""")
+        plated = page.locator('img.fig[src$=".svg"]').first
         expect(plated).to_have_css("padding", "10px")
         expect(plated).to_have_css("background-color", "rgb(255, 255, 255)")
     finally:
@@ -1441,7 +1493,7 @@ def test_phone_header_takes_two_rows(site, width):
         assert layout["titleRight"] + 4 <= layout["searchLeft"], layout
         assert layout["right"] <= width - 15, layout
         assert layout["small"] == 0 and layout["overflow"] <= 0, layout
-        assert layout["labels"][:6] == ["About", "Projects", "Research", "Writing", "Résumé", "Search"], layout
+        assert layout["labels"][:5] == ["About", "Projects", "Research", "Résumé", "Search"], layout
         expect(page.locator(".site-title")).to_have_attribute("href", re.compile(r"index\.html$"))
     finally:
         page.close()
@@ -2046,7 +2098,7 @@ def test_phone_project_categories(site, width):
             page.goto(base + "projects/index.html")
             page.evaluate("document.fonts.ready")
             categories = page.locator(".project-jump a")
-            expect(categories).to_have_count(10)
+            expect(categories).to_have_count(7)
             picker = page.get_by_role("button", name="Browse by category")
             if scripts:
                 expect(picker).to_have_attribute("aria-expanded", "false")
@@ -2107,6 +2159,36 @@ def test_phone_project_categories_do_not_shift_the_cards(site, width):
         context.close()
 
 
+@pytest.mark.parametrize("width", [320, 375, 560, 768, 959, 960, 1280, 1600])
+def test_cards_keep_their_parts_apart_and_home_rows_full(site, width):
+    """No card draws its text over its tags, and the last row of featured cards reaches both edges of the grid."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+    try:
+        for name in ("index.html", "projects/index.html"):
+            page.goto(base + name)
+            page.evaluate("document.fonts.ready")
+            overlaps = page.evaluate("""() => [...document.querySelectorAll('.card')].flatMap(card => {
+                const parts = [...card.children].map(part => part.getBoundingClientRect());
+                return parts.flatMap((a, i) => parts.slice(i + 1).filter(b =>
+                    Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1
+                    && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1).map(() => card.id));
+            })""")
+            assert overlaps == [], name
+        page.goto(base + "index.html")
+        rows = page.evaluate("""() => {
+            const grid = document.querySelector('.home .cards'), edge = grid.getBoundingClientRect(), rows = {};
+            for (const card of grid.children) {
+                const box = card.getBoundingClientRect(), row = rows[Math.round(box.top)] ??= [];
+                row.push(box.left - edge.left, edge.right - box.right);
+            }
+            return Object.values(rows).map(row => Math.max(row[0], row.at(-1)));
+        }""")
+        assert rows and max(rows) < 2, rows
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize("width", [721, 768, 900, 986, 990, 998, 1280])
 def test_cards_alone_on_a_row_put_the_cover_beside_the_text(site, width):
     """A lone card, or the last of three while the grid has two columns, spans its row with the cover at the side."""
@@ -2148,10 +2230,13 @@ def test_home_prediction_intervals(site, width):
     try:
         page.goto(base + "index.html")
         panel = page.locator(".forecast")
+        expect(panel.locator("legend")).to_have_text("What share of payouts should fall within the range?")
+        expect(panel.locator(".field-key")).to_contain_text("Each dot represents 1% of forecasts.")
+        expect(panel.locator(".field-key span")).to_have_text(["Inside the range", "Outside the range"])
         wide = panel.get_by_role("radio", name="95%")
         narrow = panel.get_by_role("radio", name="50%")
         expect(wide).to_be_checked()
-        expect(panel.locator(".coverage")).to_have_text(re.compile("76% inside the 95% interval"), use_inner_text=True)
+        expect(panel.locator(".coverage")).to_have_text(re.compile(r"76% fell inside the range\s*That’s 19 percentage points below the 95% target\."), use_inner_text=True)
         # One dot per percentage point: the 20-unit dot pattern makes 100 cells, and the shown
         # readout path fills as many cells as its percentage (only the shown path is measurable).
         cells = """p => {
@@ -2166,7 +2251,7 @@ def test_home_prediction_intervals(site, width):
         assert panel.evaluate(cells) == [100, 1, 76]
         narrow.click()
         expect(narrow).to_be_checked()
-        expect(panel.locator(".coverage")).to_have_text(re.compile("31% inside the 50% interval"), use_inner_text=True)
+        expect(panel.locator(".coverage")).to_have_text(re.compile(r"31% fell inside the range\s*That’s 19 percentage points below the 50% target\."), use_inner_text=True)
         expect(panel.locator("path.narrow-readout")).to_be_visible()
         expect(panel.locator("path.wide-readout")).to_be_hidden()
         assert panel.evaluate(cells) == [100, 1, 31]
@@ -2207,13 +2292,13 @@ def test_home_research_questions_match_their_destinations():
     asked about keeping users online, which is not what that study tests; re-check a pair when changing it."""
     html = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
     index = re.search(r'<nav class="field-index"[^>]*>(.*?)</nav>', html, re.S).group(1)
-    pairs = re.findall(r'<a href="([^"]+)"><span>[^<]*</span>([^<]+)</a>', index)
+    pairs = re.findall(r'<a href="([^"]+)"><span>([^<]*)</span>([^<]+)</a>', index)
     assert pairs == [
-        ("projects/neuron-atlas.html", "How do you steer a language model?"),
-        ("projects/digital-mailroom.html", "Which documents need a larger model?"),
-        ("research.html#cognitive-neuroscience-lab-uwparkside", "What can brain signals (EEG) reveal about mental workload?"),
-        ("projects/psychometric-digital-twin.html", "Can AI predict how people answer a survey?"),
-        ("research.html#alignment-gym", "Facing replacement, would an AI assistant use private facts as leverage?"),
+        ("projects/neuron-atlas.html", "Language models", "Can one neuron change the story a model writes?"),
+        ("projects/digital-mailroom.html", "Document automation", "Which documents can software route without human review?"),
+        ("research.html#cognitive-neuroscience-lab-uwparkside", "Cognitive neuroscience", "What can brain activity tell us about mental effort?"),
+        ("projects/psychometric-digital-twin.html", "Survey research", "Can AI predict how anxious someone feels in a group discussion?"),
+        ("research.html#alignment-gym", "AI safety", "Would an AI assistant use a coworker’s secret to avoid shutdown?"),
     ]
     research = (ROOT / "research.qmd").read_text(encoding="utf-8")
     assert "when it is about to be replaced, will it use what it knows about people as leverage?" in research
@@ -2250,5 +2335,31 @@ def test_document_intelligence_introduction_fills_both_columns(site):
         lefts = page.locator(".split > p, .split > ul > li").evaluate_all("all => all.map(e => Math.round(e.getBoundingClientRect().left))")
         assert len(lefts) == 6
         assert lefts[0::2] == [lefts[0]] * 3 and lefts[1::2] == [lefts[1]] * 3 and lefts[1] > lefts[0], lefts
+    finally:
+        page.close()
+
+
+def test_translated_mailroom_table_fits_print(site):
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1024, "height": 960})
+    try:
+        page.goto(base + "projects/mailroom-ml.html")
+        wrapper = page.locator(".table-scroll").first
+        wrapper.locator("th").first.evaluate("e => e.textContent = 'Dokumentenkategorie'.repeat(8)")
+        page.emulate_media(media="print")
+        expect(wrapper).to_have_css("overflow-x", "visible")
+        assert wrapper.evaluate("e => e.scrollWidth <= e.clientWidth + 1")
+    finally:
+        page.close()
+
+
+def test_current_writing_link_survives_forced_colors(site):
+    browser, base = site
+    page = browser.new_page(forced_colors="active")
+    try:
+        page.goto(base + "writing/index.html")
+        current = page.locator('.site-footer a[aria-current="page"]')
+        expect(current).to_have_css("text-decoration-line", "underline")
+        expect(current).to_have_css("text-decoration-style", "double")
     finally:
         page.close()

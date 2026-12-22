@@ -41,4 +41,8 @@ titles and anything published as his result.
 - Studies in Emergence: Lorenz and the eternal return, drawn by scroll, minimal notation, near the
   footer or behind the Owlcot terminal ([Studies in Emergence](areas/emergence.md)).
 - Private repositories (AI Terrarium, Alignment-Gym) are described on Research without links or results.
+  The owner confirmed preliminary pilot testing is complete for Alignment-Gym. Human validation
+  and publication are separate milestones.
+- Name the Mailroom Dataset on the Digital Mailroom cards. Distinguish the 3,302-document
+  corpus from the 1,000 labeled documents used for the four-sorter comparison.
 - Merges, deploys and anything outward-facing wait for an explicit go-ahead in the current session.

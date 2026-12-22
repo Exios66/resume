@@ -14,7 +14,7 @@ run_lua() { if command -v lua >/dev/null; then lua "$@"; else "$PANDOC" lua "$@"
 
 run_lua tests/lua/test_site.lua >/dev/null
 run_lua tests/lua/test_charts.lua >/dev/null
-node --test tests/node/theme.test.cjs tests/node/icons.test.cjs >/dev/null
+node --test tests/node/theme.test.cjs tests/node/icons.test.cjs tests/node/preview.test.cjs >/dev/null
 echo "Lua and Node tests passed"
 
 workers="${CHECKS_WORKERS:-auto}"

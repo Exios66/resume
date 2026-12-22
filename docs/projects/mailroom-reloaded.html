@@ -24,7 +24,7 @@ div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
   width: 0.8em;
-  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */
   vertical-align: middle;
 }
 .display.math{display: block; text-align: center; margin: 0.5rem auto;}
@@ -91,7 +91,7 @@ ul.task-list li input[type="checkbox"] {
 </script>
 
 
-<link rel="stylesheet" href="../styles.css?v=4f592e3e65">
+<link rel="stylesheet" href="../styles.css?v=d6194c5c1d">
 <meta property="og:title" content="Mailroom Reloaded — Jack J. Burleson">
 <meta property="og:description" content="A deployment-ready Digital Mailroom on CrewAI Flows: a deterministic driver, a ModernBERT fast path, a durable audit trail and consoles that replay every run.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/mailroom-reloaded.png">
@@ -123,7 +123,6 @@ ul.task-list li input[type="checkbox"] {
       <li><a class="nav-link" href="../about.html">About</a></li>
       <li><a class="nav-link" href="../projects/index.html" aria-current="page">Projects</a></li>
       <li><a class="nav-link" href="../research.html">Research</a></li>
-      <li><a class="nav-link" href="../writing/index.html">Writing</a></li>
       <li><a class="nav-link" href="../resume.html">Résumé</a></li>
       <li><a class="nav-link" href="../search.html" data-search-shortcut="/">Search <kbd translate="no" class="key-hint" aria-hidden="true" hidden="">/</kbd></a></li>
       <li hidden=""><button type="button" class="theme-toggle" aria-label="Switch theme"><span class="i-sun" hidden=""><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-sun"></use></svg></span><span class="i-moon"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-moon"></use></svg></span></button></li>
@@ -139,7 +138,11 @@ ul.task-list li input[type="checkbox"] {
 <h1 class="page-title" id="mailroom-reloaded"><span translate="no">Mailroom Reloaded</span></h1>
 <p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Agentic document pipeline</span><span class="seg"> <span class="sep">·</span> deployable rebuild</span></span></span></span></p>
 <p><span class="tag status">Version 0.4.2</span></p>
+<div class="card-cover page-cover" aria-hidden="true"><svg viewbox="0 0 320 120" preserveaspectratio="xMidYMid slice" focusable="false"><rect class="cv-shade" x="27" y="25" width="36" height="46" rx="4"></rect><rect class="cv-page" x="24" y="22" width="36" height="46" rx="4"></rect><path class="cv-line" d="M31 33 h22"></path><path class="cv-line" d="M31 42 h22"></path><path class="cv-line" d="M31 51 h12.1"></path><path class="cv-accent" d="M64 45 H87"></path><path class="cv-line cv-dash" d="M96 54 V82"></path><path class="cv-accent" d="M105 45 H127"></path><path class="cv-line cv-dash" d="M136 54 V82"></path><path class="cv-accent" d="M145 45 H167"></path><path class="cv-line cv-dash" d="M176 54 V82"></path><path class="cv-accent" d="M185 45 H207"></path><path class="cv-line cv-dash" d="M216 54 V82"></path><path class="cv-accent" d="M225 45 H244"></path><rect class="cv-shade" x="249" y="36" width="50" height="24" rx="7"></rect><rect class="cv-page" x="246" y="33" width="50" height="24" rx="7"></rect><circle class="cv-dot" cx="259" cy="45" r="3.2"></circle><path class="cv-line" d="M268 45 h14.4"></path><path class="cv-accent cv-dash cv-pop" d="M176 36 V18 H250"></path><g class="cv-life cv-wobble"><circle class="cv-under" cx="261" cy="18" r="8"></circle><circle class="cv-accent cv-pop" cx="261" cy="18" r="8"></circle><path class="cv-accent cv-pop" d="M261 14 v5 M261 22 v.4"></path></g><circle class="cv-glow" cx="176" cy="45" r="24"></circle><circle class="cv-page" cx="96" cy="45" r="9"></circle><circle class="cv-dot" cx="96" cy="45" r="3.5"></circle><circle class="cv-page" cx="136" cy="45" r="9"></circle><circle class="cv-dot" cx="136" cy="45" r="3.5"></circle><circle class="cv-page" cx="176" cy="45" r="9"></circle><circle class="cv-dot" cx="176" cy="45" r="3.5"></circle><circle class="cv-page" cx="216" cy="45" r="9"></circle><circle class="cv-dot" cx="216" cy="45" r="3.5"></circle><rect class="cv-shade" x="83" y="85" width="152" height="26" rx="5"></rect><rect class="cv-page" x="80" y="82" width="152" height="26" rx="5"></rect><circle class="cv-dot" cx="96" cy="90.5" r="2.2"></circle><path class="cv-line" d="M86 99.5 h20"></path><circle class="cv-dot" cx="136" cy="90.5" r="2.2"></circle><path class="cv-line" d="M126 99.5 h14"></path><circle class="cv-dot" cx="176" cy="90.5" r="2.2"></circle><path class="cv-line" d="M166 99.5 h20"></path><circle class="cv-dot" cx="216" cy="90.5" r="2.2"></circle><path class="cv-line" d="M206 99.5 h16"></path></svg></div>
 <p>A document-sorting service built to be run, not just demonstrated. It reads each incoming document, decides its type, extracts the key fields and files it, with a tamper-evident record of every step. Ordinary code decides what happens next, and language models (LLMs) are called only at fixed points. It rebuilds my <a href="../projects/digital-mailroom.html"><span translate="no">Digital Mailroom</span></a> design on CrewAI Flows, an agent framework.</p>
+<div class="actions">
+<p><a href="https://github.com/Exios66/mailroom-reloaded" class="btn primary">View the code</a> <a href="../projects/mailroom-reloaded/report.html" class="btn">Technical report</a></p>
+</div>
 <h2 id="at-a-glance">At a glance</h2>
 <div class="stats">
 <div class="stat">
@@ -149,7 +152,7 @@ ul.task-list li input[type="checkbox"] {
 <p><span class="stat-value">1,844</span> <span class="stat-label">Python tests passing on main, re-run on 26 November 2026, plus 397 for the browser terminal</span></p>
 </div>
 </div>
-<p>In short, the service’s cost and behaviour are fixed by design and it runs end to end. It has no published accuracy or cost results yet.</p>
+<p>In short, the service’s cost and behavior are fixed by design and it runs end to end. It has no published accuracy or cost results yet.</p>
 <h2 id="the-problem">The problem</h2>
 <p>My <span translate="no">Digital Mailroom</span> design routes incoming documents: decide what each one is, pull out the fields that matter, and file it with a record of what happened. Agent frameworks make that easy to prototype and hard to run. If the model decides what happens next, you cannot say in advance how many calls a document will cost, where a crash will leave it, or why it ended up in a given folder.</p>
 <p><span translate="no">Mailroom Reloaded</span> is a rebuild of that design as a single deployable service, built around one rule: code owns the control flow, and models are called at fixed points.</p>
@@ -175,7 +178,7 @@ ul.task-list li input[type="checkbox"] {
 <p>I have no accuracy or cost numbers to publish for this service yet. The harness exists and is tested, but I have not committed evaluation results, so I am not quoting any. What I can show is that the machinery runs end to end. The 11 October main-branch verification ran four seeded documents through the stack with a mock provider and all four archived, and eleven browser checks of the replay viewer passed.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a class="fig-zoom" href="mailroom-reloaded/figures/replay-viewer.jpg" title="Open full size"><img src="mailroom-reloaded/figures/replay-viewer.jpg" class="fig" loading="lazy" decoding="async" alt="A dark terminal-style page with a large cyan MAILROOM banner and the status bar showing theme dark/cyan. The command replay run:7e57d0c0ffee --at 90 is running, paused at 01:30.0 of 02:15.0. Station rows are grouped under intake_sort, extraction, review, reporting and terminal, each with a dotted progress bar and a count. Sorter, specialist, judge and review are cyan, gate and archive are green, boss and failed are red, intake is grey, and a red marker sits on specialist. A scrub bar and a line reading docs 4 of 6, done 3, failed 1, tok 680, $0.0060, calls 4, first-pass 25% sit below, followed by a row of key hints." width="1200" height="900"><span class="zoom-hint">Tap to open full size</span></a></p>
+<p><a class="fig-zoom" href="mailroom-reloaded/figures/replay-viewer.jpg" title="Open full size"><img src="mailroom-reloaded/figures/replay-viewer.jpg" class="fig" loading="lazy" decoding="async" alt="A dark terminal-style page with a large cyan MAILROOM banner and the status bar showing theme dark/cyan. The command replay run:7e57d0c0ffee --at 90 is running, paused at 01:30.0 of 02:15.0. Station rows are grouped under intake_sort, extraction, review, reporting and terminal, each with a dotted progress bar and a count. Sorter, specialist, judge and review are cyan, gate and archive are green, boss and failed are red, intake is gray, and a red marker sits on specialist. A scrub bar and a line reading docs 4 of 6, done 3, failed 1, tok 680, $0.0060, calls 4, first-pass 25% sit below, followed by a row of key hints." width="1200" height="900"><span class="zoom-hint">Tap to open full size</span></a></p>
 <figcaption>The /tui replay viewer in the cyan theme, paused partway through a recorded demo run, with per-station document counts, a scrub bar and a metrics line.</figcaption>
 </figure>
 </div>
@@ -187,7 +190,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a class="fig-zoom" href="mailroom-reloaded/figures/ledger.jpg" title="Open full size"><img src="mailroom-reloaded/figures/ledger.jpg" class="fig" loading="lazy" decoding="async" alt="A cyan terminal page with a table with columns seq, kind, run, doc, ts and hash, with cyan column headings. Rows are one pinned entry, one run_opened entry and four doc_closed entries. Below the table, the text 6 entries, then the command ledger verify, then a green line reading chain ok, 6 entries, head #6, and a grey line reading merkle: run not closed." width="1200" height="900"><span class="zoom-hint">Tap to open full size</span></a></p>
+<p><a class="fig-zoom" href="mailroom-reloaded/figures/ledger.jpg" title="Open full size"><img src="mailroom-reloaded/figures/ledger.jpg" class="fig" loading="lazy" decoding="async" alt="A cyan terminal page with a table with columns seq, kind, run, doc, ts and hash, with cyan column headings. Rows are one pinned entry, one run_opened entry and four doc_closed entries. Below the table, the text 6 entries, then the command ledger verify, then a green line reading chain ok, 6 entries, head #6, and a gray line reading merkle: run not closed." width="1200" height="900"><span class="zoom-hint">Tap to open full size</span></a></p>
 <figcaption>The ledger command in the cyan theme, listing six hash-chained entries, followed by a successful chain verification.</figcaption>
 </figure>
 </div>
@@ -203,16 +206,16 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 <h2 id="stack">Stack</h2>
 <p><span class="tag">Python</span> <span class="tag">CrewAI Flows</span> <span class="tag">FastAPI</span> <span class="tag">SQLite</span> <span class="tag">ModernBERT</span> <span class="tag">OpenTelemetry</span> <span class="tag">Phoenix</span> <span class="tag">Prometheus</span> <span class="tag">Grafana</span> <span class="tag">Docker Compose</span> <span class="tag">vLLM</span> <span class="tag">pytest</span></p>
-<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/mailroom-ml.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">Mailroom ML</span></span></span></a><a class="pager-next" href="../projects/rvl-cdip-classifier.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">RVL-CDIP Classifier</span></span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>
+<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/mailroom-corpus-eda.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">Mailroom Corpus EDA</span></span></span></a><a class="pager-next" href="../projects/loss-ledger.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">Loss Ledger</span></span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>
 </div>
 
 </main>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"Mailroom Reloaded","description":"A deployment-ready Digital Mailroom on CrewAI Flows: a deterministic driver, a ModernBERT fast path, a durable audit trail and consoles that replay every run.","url":"https://exios66.github.io/resume/projects/mailroom-reloaded.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/mailroom-reloaded.png"}</script><footer class="site-footer">
-  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a></p>
+  <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a> <a href="../writing/index.html">Writing</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
   <p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>
 </footer>
-<script src="../assets/js/site.js?v=7884fb48c0" defer=""></script>
+<script src="../assets/js/site.js?v=3636a15dab" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>
@@ -263,7 +266,9 @@ ul.task-list li input[type="checkbox"] {
     }
     var print = document.querySelector(".print-btn");
     if (print) {
+      // A real button, shown only once this script can act on it; without the script it would do nothing.
       print.addEventListener("click", function (e) { e.preventDefault(); window.print(); });
+      if (typeof window.print === "function") print.hidden = false;
     }
   })();
 </script>
@@ -271,7 +276,7 @@ ul.task-list li input[type="checkbox"] {
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const isCodeAnnotation = (el) => {
       for (const clz of el.classList) {
-        if (clz.startsWith('code-annotation-')) {                     
+        if (clz.startsWith('code-annotation-')) {
           return true;
         }
       }
@@ -291,11 +296,11 @@ ul.task-list li input[type="checkbox"] {
         button.setAttribute("data-bs-toggle", "tooltip");
         button.setAttribute("data-bs-placement", "left");
         button.setAttribute("data-bs-title", "Copied!");
-        tooltip = new bootstrap.Tooltip(button, 
-          { trigger: "manual", 
+        tooltip = new bootstrap.Tooltip(button,
+          { trigger: "manual",
             customClass: "code-copy-button-tooltip",
             offset: [0, -8]});
-        tooltip.show();    
+        tooltip.show();
       }
       setTimeout(function() {
         if (tooltip) {

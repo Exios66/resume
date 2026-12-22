@@ -19,7 +19,14 @@ image-alt: "Mailroom ML project motif"
 
 [Version 0.3.1]{.tag .status}
 
+::: {.page-cover cover="mailroom-ml"}
+:::
+
 A model that reads legal and insurance documents, names each one's type and says how sure it is, so the easy documents can skip an expensive LLM. It is ModernBERT, a mid-sized text model, fine-tuned as a classifier. Its confidence is calibrated: when it says it is 90% sure, it should be right about nine times in ten. A leak audit also caught a label leak in my own training data.
+
+::: {.actions}
+[Model on Hugging Face](https://huggingface.co/Lucius-Morningstar/mailroom-modernbert-classifier){.btn .primary} [Technical report](mailroom-ml/report.qmd){.btn}
+:::
 
 ## At a glance
 
@@ -40,7 +47,7 @@ A model that reads legal and insurance documents, names each one's type and says
 
 In short, the current release names the right document type 96 times in 100, and its confidence scores are close to honest. It is much weaker at the finer subclass, such as letter or memo within correspondence (74%).
 
-**Release names.** M9c is the current published release (`m9c-20261014-113614`), and M9b is the run before it. This page was reviewed on 6 November 2026 against [the source README at 01c2272](https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/README.md) and its [held-out test report](https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/reports/TEST-EVAL/TEST-EVAL-REPORT-m9c-20261014-113614.md).
+**Release names.** M9c (`m9c-20261014-113614`) is the current release and M9b is the run before it. I checked this page on 6 November 2026 against the project's [README at 01c2272](https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/README.md) and its [held-out test report](https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/reports/TEST-EVAL/TEST-EVAL-REPORT-m9c-20261014-113614.md).
 
 **What the headline numbers leave out.**
 
@@ -87,6 +94,32 @@ I trained one ModernBERT encoder with a document-type head and one subclass head
 - **ONNX export for CPU serving.** An exported model is checked against the PyTorch one before promotion; the Modal serving app is a fallback. In the historical Apple M2 test with the earlier Run 3 checkpoint, fp32 matched PyTorch to within 4.25e-06 per head and int8 did not. That check is not evidence of M9c export parity.
 - **A test suite.** CI runs ruff and the core pytest suite on every pull request. Re-run on `main` on 26 November 2026, 384 tests passed and 55 skipped; the skipped ones need torch, ONNX or Modal, which the core suite does not install.
 
+## How the confidence cutoff was chosen
+
+The fast path takes a document only when the model's confidence clears a cutoff. Each training run's own sweep picks the lowest cutoff whose accepted windows stay inside a 2% error budget, with at least 30 windows. The M9b and M9c sweeps also require a band calibration error under 0.05. The model changed between runs, so the cutoff did too, and this page and the technical report name three of them:
+
+| Run | Cutoff its sweep picked | Windows accepted (of 541) | Accuracy of accepted windows | Where it appears |
+| --- | ---: | ---: | ---: | --- |
+| Arm B, 3 epochs | 0.90 | 470 (87%) | 99.4% | The coverage chart in the technical report |
+| M9b, 4 epochs | 0.97 | 431 (80%) | 99.8% (430 of 431) | The M9b section below and the technical report |
+| M9c, the current release | 0.94 | 456 (84%) | 99.8% (455 of 456) | This page |
+
+All three sweeps ran on the test windows, so each cutoff describes an operating point on that pool, not a validated deployment threshold.
+
+For a calibrated model, the accuracy in each confidence band falls inside that band's range. M9c's does, or comes in above it, in every band. These counts come from differencing the M9c sweep's cumulative rows; the 18 windows under 0.60 confidence are left out.
+
+::: {.chart kind="bars" title="M9c accuracy by confidence band, 523 test windows, with 95% intervals" label="Confidence band" value="Accuracy" lower="95% lower" upper="95% upper" unit="%" min="0" max="100" interval-label="Wilson interval" summary="M9c window accuracy by confidence band: 0.60 to 0.70: 62.5% of 8 windows (95% interval 30.6 to 86.3); 0.70 to 0.80: 77.8% of 9 windows (95% interval 45.3 to 93.7); 0.80 to 0.90: 81.0% of 21 windows (95% interval 60.0 to 92.3); 0.90 to 0.94: 96.6% of 29 windows (95% interval 82.8 to 99.4); 0.94 to 0.97: 100.0% of 34 windows (95% interval 89.8 to 100.0); 0.97 to 0.99: 98.9% of 88 windows (95% interval 93.8 to 99.8); 0.99 and above: 100.0% of 334 windows (95% interval 98.9 to 100.0). Full values in the table below."}
+| Confidence band | Correct | Accuracy | 95% lower | 95% upper |
+| --- | ---: | ---: | ---: | ---: |
+| 0.60 to 0.70 | 5 of 8 | 62.5% | 30.6% | 86.3% |
+| 0.70 to 0.80 | 7 of 9 | 77.8% | 45.3% | 93.7% |
+| 0.80 to 0.90 | 17 of 21 | 81.0% | 60.0% | 92.3% |
+| 0.90 to 0.94 | 28 of 29 | 96.6% | 82.8% | 99.4% |
+| 0.94 to 0.97 | 34 of 34 | 100.0% | 89.8% | 100.0% |
+| 0.97 to 0.99 | 87 of 88 | 98.9% | 93.8% | 99.8% |
+| 0.99 and above | 334 of 334 | 100.0% | 98.9% | 100.0% |
+:::
+
 ## Earlier results: M9b
 
 The numbers below come from the earlier M9b run. It trained for four epochs and was scored on a test split of 323 documents (541 windows). The test split was not used for training, for choosing the checkpoint epoch or for fitting calibration. It was used for more than one evaluation, though: I compared runs on it, ran a confidence sweep on it and ran the decode sweep described below on it. The 0.97 cutoff itself is a preset from the project's config, and the sweep landed on the same value.
@@ -111,9 +144,39 @@ The figures are from an earlier 3-epoch run called Arm B, whose document-type ac
 
 These saved Arm B charts illustrate the earlier error analysis, not the current M9c checkpoint. Their original chart directories are not present in the current source tree, so the manifest records historical provenance rather than a currently reproducible upstream chart path.
 
-![Which type each test-split document was routed to, from the earlier 3-epoch Arm B run.](mailroom-ml/figures/confusion.svg){.fig fig-alt="Confusion matrix of document type for the 323 test-split documents. Insurance claims and merger agreements are classified 100% correctly. Contracts are 88% correct with most errors going to corporate records. Corporate records are 89% correct. Correspondence is 95% correct." width="100%"}
+Which type each test-split document was routed to, from the earlier 3-epoch Arm B run. Rows are the true type and columns the predicted type; the bold cell is the correct one.
 
-![Subclass accuracy against how much each head collapses onto a single answer, from the earlier 3-epoch Arm B run.](mailroom-ml/figures/subclass_collapse.svg){.fig fig-alt="Grouped bar chart for five document types. Grey bars show subclass accuracy; orange bars show the share of predictions landing on one subclass, with a dashed collapse gate at 0.75. Contract has 0.04 accuracy and 0.57 collapse share; corporate record 0.45 and 0.38; correspondence 0.44 and 0.79; insurance claim 0.99 and 0.30; merger agreement 0.53 and 0.94. The orange bar for correspondence and merger agreement crosses the gate." width="100%"}
+::: {.table-scroll}
+| True type (documents) | Contract | Corporate | Correspondence | Insurance | Merger | Correct |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Contract (60) | **53** | 5 | 1 | 0 | 1 | 88% |
+| Corporate record (47) | 0 | **42** | 5 | 0 | 0 | 89% |
+| Correspondence (85) | 3 | 1 | **81** | 0 | 0 | 95% |
+| Insurance claim (114) | 0 | 0 | 0 | **114** | 0 | 100% |
+| Merger agreement (17) | 0 | 0 | 0 | 0 | **17** | 100% |
+:::
+
+::: {.chart kind="bars" title="Subclass accuracy on correctly typed documents, Arm B" label="Document type" value="Subclass accuracy" min="0" max="1" summary="Arm B subclass accuracy on correctly typed documents: contract 0.04, corporate record 0.45, correspondence 0.44, insurance claim 0.99, merger agreement 0.53. Full values in the table below."}
+| Document type | Subclass accuracy |
+| --- | ---: |
+| Contract | 0.04 |
+| Corporate record | 0.45 |
+| Correspondence | 0.44 |
+| Insurance claim | 0.99 |
+| Merger agreement | 0.53 |
+:::
+
+A head collapses when it puts far more of its predictions on one subclass than the data hold. Each line runs from the true share of the commonest subclass to the share of predictions on the single most-predicted subclass; past the 0.75 gate counts as collapse.
+
+::: {.chart kind="dumbbell" title="Collapse signal: true share of the commonest subclass to predicted share, Arm B" label="Document type" from="True share" to="Predicted share" from-name="True share" to-name="Predicted share" min="0" max="1" ref="0.75" ref-label="collapse gate 0.75" summary="Arm B collapse signal per head, true share to predicted share: contract 0.13 to 0.57, corporate record 0.21 to 0.38, correspondence 0.47 to 0.79, insurance claim 0.30 to 0.30, merger agreement 0.47 to 0.94. Correspondence and merger agreement pass the 0.75 gate. Full values in the table below."}
+| Document type | True share | Predicted share |
+| --- | ---: | ---: |
+| Contract | 0.13 | 0.57 |
+| Corporate record | 0.21 | 0.38 |
+| Correspondence | 0.47 | 0.79 |
+| Insurance claim | 0.30 | 0.30 |
+| Merger agreement | 0.47 | 0.94 |
+:::
 
 The full numbers, the calibration plots and the iteration history are in the [technical report](mailroom-ml/report.qmd).
 

@@ -17,7 +17,14 @@ image-alt: "Claims Desk MCP project motif"
 
 [Agent tooling · MCP server & tool-call evaluation]{.kicker}
 
+::: {.page-cover cover="claims-desk-mcp"}
+:::
+
 A Model Context Protocol (MCP) server that gives AI agents safe, audited access to the claims desk of Tamarack Shoals Mutual, a fictional motor and home insurer. It asks two questions: can an agent be given tools on a system of record without being trusted, and which models use those tools well enough, at what price?
+
+::: {.actions}
+[Open the live site](https://exios66.github.io/claims-desk-mcp/){.btn .primary} [View the code](https://github.com/Exios66/claims-desk-mcp){.btn}
+:::
 
 ## At a glance
 
@@ -94,7 +101,7 @@ Haiku itself cost $0.00102 per task. Luna and Haiku have the same list price. Lu
 
 ## What I learned
 
-- **Put the rules where the model can't reach them.** Coverage decisions, row-level access and the status workflow all live in the server. The one place I relied on the model's judgement, not chaining allowed steps, is the one it broke.
+- **Put the rules where the model can't reach them.** Coverage decisions, row-level access and the status workflow all live in the server. The one place I relied on the model's judgment, not chaining allowed steps, is the one it broke.
 - **Score the protocol separately from the task.** A strict answer format turned a mostly-right tool user into an "inferior" one. Both readings are true, and the report keeps both.
 - **Price is not cost.** Two models with the same list price differed eight-fold per task, from caching and verbosity.
 

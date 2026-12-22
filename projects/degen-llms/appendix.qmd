@@ -25,7 +25,7 @@ Supporting material for [The Mandalay Bay case study](../degen-llms.qmd). Counts
 | Casino floor | 8 themed floors, table games, sports book, arcade, slots |
 | Slot catalog | 37 machines |
 | Trading floor | 744 stored contracts, 337 sports events, 204 prediction scenarios |
-| Resort | Hotel, pool complex, dining, rewards programme |
+| Resort | Hotel, pool complex, dining, rewards program |
 | Pixel RPG | Walkable Strip overworld and hosted games |
 | Save system | 5 slots; web save format version 8 |
 

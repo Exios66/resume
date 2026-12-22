@@ -81,7 +81,7 @@ Run `bash scripts/setup-agent.sh` once per worktree, then `. .autoresearch-tools
 | Tool | Used for | How to get it |
 |---|---|---|
 | Quarto 1.10.19 (bundles Pandoc and its Lua) | rendering `docs/`; Lua filter tests | `bash scripts/setup-agent.sh`; source its env.sh |
-| Node 18+ with `playwright` | the audit and screenshots | `bash scripts/setup-agent.sh` (matches the pinned Python client) |
+| Node 20.19+ or 22.7+ with `playwright` | the audit and screenshots | `bash scripts/setup-agent.sh` (matches the pinned Python client) |
 | axe-core 4.10.2 | accessibility rules | installed automatically into `.autoresearch-tools/` (never published) |
 | Python venv `.venv` | pytest and the browser suite | `bash scripts/setup-agent.sh` |
 | Chromium, Firefox and WebKit | Chromium audit/screenshots; primary Chromium suite and targeted secondary-engine checks | Setup installs/verifies both clients; set `PLAYWRIGHT_BROWSERS_PATH` consistently before setup if needed |

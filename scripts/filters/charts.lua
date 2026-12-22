@@ -140,9 +140,10 @@ local NARROW_W = 256
 local NARROW = { stack = 0 }
 
 --- Room a value label needs beside a mark, from the longest formatted value.
-local function label_room(list, spec, signed)
+-- @param dp table|nil Decimal places per value, as the labels are drawn ("100.0%", not "100%").
+local function label_room(list, spec, signed, dp)
   local longest = 0
-  for _, v in ipairs(list) do longest = math.max(longest, utf8.len(vfmt(spec, v, signed))) end
+  for i, v in ipairs(list) do longest = math.max(longest, utf8.len(vfmt(spec, v, signed, dp and dp[i]))) end
   return longest * 7.5 + 14
 end
 
@@ -184,8 +185,10 @@ function M.wrap_label(text, max_chars)
   return { first, rest }
 end
 
+-- Quarto replaces error() with one that logs and carries on, which would publish the faulty chart.
+-- A failed assert still stops the build.
 local function fail(spec, message)
-  error("chart: " .. (spec.file or "page") .. ": " .. message, 0)
+  assert(false, "chart: " .. (spec.file or "page") .. ": " .. message)
 end
 
 local function column(spec, rows, name)
@@ -319,8 +322,13 @@ local function domain(spec, list, include_zero)
   local ticks = M.nice_ticks(lo, hi, 5)
   if spec.min then ticks[1] = lo end
   if spec.max then
+    local step = #ticks > 1 and ticks[2] - ticks[1] or 0
     while #ticks > 1 and ticks[#ticks] > hi + 1e-9 do ticks[#ticks] = nil end
-    if ticks[#ticks] < hi - 1e-9 then ticks[#ticks + 1] = hi end
+    if ticks[#ticks] < hi - 1e-9 then
+      -- An authored end close to the last nice tick replaces it, so "1.5" and "1.6" never crowd.
+      if #ticks > 1 and hi - ticks[#ticks] < step * 0.6 then ticks[#ticks] = nil end
+      ticks[#ticks + 1] = hi
+    end
   end
   return ticks[1], ticks[#ticks], ticks
 end
@@ -410,7 +418,7 @@ function DRAW.bars(spec, rows)
   local dp_lo, dp_hi = lows and places(rows, spec.lower), lows and places(rows, spec.upper)
   local sx = linear(lo, hi, gutter + (lo < 0 and LABEL_ROOM or 0), width - RIGHT)
   if stack > 0 then
-    local room = label_room(vals, spec, signed)
+    local room = label_room(vals, spec, signed, dp)
     gutter = 14
     local left, right = scale_ends(width, lo < 0 and room or gutter, width - room)
     sx = linear(lo, hi, left, right)
@@ -573,94 +581,108 @@ function DRAW.strip(spec, rows)
   return out, 8 + #rows * PANEL, { to_name, from_name }, nil
 end
 
---- Label an interval's two bounds above their caps. A short interval would stack the two
--- centred labels on top of each other, so they then sit side by side about its middle.
--- @param lx number Lower cap x. @param hx number Upper cap x. @param y number Baseline.
--- @param low string Lower label. @param high string Upper label.
--- @return string SVG text for both labels.
+-- The drawn width of a value label in viewBox units, close enough to keep labels apart.
 local NARROW_GLYPH = { [" "] = 3.5, ["."] = 3.5, [","] = 3.5, ["%"] = 10, ["+"] = 8, ["−"] = 8 }
 local function label_width(s)
   local w = 0
   for _, c in utf8.codes(s) do w = w + (NARROW_GLYPH[utf8.char(c)] or 7) end
-  return w
-end
-
-local function bound_labels(lx, hx, y, low, high)
-  local half = (label_width(low) + label_width(high)) / 2
-  if hx - lx >= half + 4 then
-    return text("val", lx, y, "middle", low) .. text("val", hx, y, "middle", high)
-  end
-  local mid = (lx + hx) / 2
-  return text("val", mid - 3, y, "end", low) .. text("val", mid + 3, y, "start", high)
+  -- Phone labels are set larger for the size of the drawing.
+  return NARROW.stack > 0 and w * 1.2 or w
 end
 
 --- Draw signed estimates and intervals from the same source-table row.
--- Bounds must contain the estimate; the axis must contain every bound and zero.
+-- Each bound's number sits beside its cap and the estimate's above its dot; the dashed zero line breaks
+-- wherever it would cross a number or, on phones, a row's name.
+-- Bounds must contain the estimate; the axis must contain every bound and, unless signed="false", zero.
 function DRAW.interval(spec, rows)
   column(spec, rows, spec.label); column(spec, rows, spec.value)
   column(spec, rows, spec.lower); column(spec, rows, spec.upper)
   local means, lows, highs = values(spec, rows, spec.value), values(spec, rows, spec.lower), values(spec, rows, spec.upper)
   local dp_mean, dp_low, dp_high = places(rows, spec.value), places(rows, spec.lower), places(rows, spec.upper)
-  local lo, hi = 0, 0
+  -- Changes are signed and drawn against a zero line. signed="false" plots plain values: no plus signs
+  -- and no zero line, on an axis that starts wherever min says.
+  local signed = spec.signed ~= "false"
+  local lo, hi = signed and 0 or lows[1], signed and 0 or highs[1]
   for i = 1, #rows do
     if lows[i] > means[i] or means[i] > highs[i] then fail(spec, "interval bounds must contain the estimate") end
     lo, hi = math.min(lo, lows[i]), math.max(hi, highs[i])
   end
   local requested_lo, requested_hi = tonumber(spec.min) or lo, tonumber(spec.max) or hi
-  if requested_lo > lo or requested_hi < hi then fail(spec, "interval axis must include zero and all bounds") end
+  if requested_lo > lo or requested_hi < hi then fail(spec, "interval axis must include " .. (signed and "zero and " or "") .. "all bounds") end
   if spec.max and requested_hi == requested_lo then fail(spec, "interval axis needs a positive span") end
   local ticks = M.nice_ticks(requested_lo, requested_hi, 4)
-  -- Nice ticks may expand inferred ends, but authored bounds define the axis.
-  if spec.min then ticks[1] = requested_lo end
+  -- Nice ticks may expand inferred ends, but authored bounds define the axis. An authored end close to
+  -- its neighbouring nice tick replaces that tick, so the two labels cannot collide (zero keeps its line).
+  local step = #ticks > 1 and ticks[2] - ticks[1] or 0
+  if spec.min then
+    ticks[1] = requested_lo
+    if #ticks > 2 and ticks[2] - requested_lo < step * 0.6 then table.remove(ticks, 2) end
+  end
   if spec.max then
     while #ticks > 1 and ticks[#ticks] > requested_hi + 1e-9 do ticks[#ticks] = nil end
     if ticks[#ticks] < requested_hi - 1e-9 then
-      -- An authored end close to the last nice tick replaces it, so the two labels cannot collide.
-      local step = #ticks > 1 and ticks[2] - ticks[1] or 0
-      if #ticks > 1 and requested_hi - ticks[#ticks] < step * 0.6 and ticks[#ticks] ~= 0 then ticks[#ticks] = nil end
+      if #ticks > 1 and requested_hi - ticks[#ticks] < step * 0.6 then ticks[#ticks] = nil end
       ticks[#ticks + 1] = requested_hi
     end
   end
   lo, hi = ticks[1], ticks[#ticks]
-  local top, band, width = 70, 120, 320
-  local bottom = top + (#rows - 1) * band + 80
-  local sx = linear(lo, hi, 44, width - 24)
-  -- The zero line breaks around any row label long enough to reach it.
-  local zx, ref, from = sx(0), {}, top - 8
-  for i = 2, #rows do
-    local labels = M.wrap_label(rows[i][spec.label], 26)
-    local reach = 0
-    for _, l in ipairs(labels) do reach = math.max(reach, utf8.len(l) * 7.5) end
-    if reach > zx - 6 then
-      local first = top + (i - 1) * band - 48
-      ref[#ref + 1] = line("ref", zx, from, zx, first - 18, PAINT.muted)
-      from = first + (labels[2] and 16 or 0) + 8
+  local stack, width, gutter = NARROW.stack, W, 0
+  if stack > 0 then
+    width = NARROW_W
+  else
+    local longest = 0
+    for _, row in ipairs(rows) do longest = math.max(longest, utf8.len(row[spec.label])) end
+    gutter = math.min(GUTTER, math.max(100, longest * 9 + 32))
+  end
+  local shown = {}
+  for i = 1, #rows do
+    shown[i] = { mean = vfmt(spec, means[i], signed, dp_mean[i]), low = vfmt(spec, lows[i], signed, dp_low[i]),
+      high = vfmt(spec, highs[i], signed, dp_high[i]) }
+  end
+  -- Give the axis all the room the outer numbers leave: pull each end in until every bound's number fits.
+  local x0, x1 = gutter + 26, width - 26
+  for _ = 1, 12 do
+    local sx = linear(lo, hi, x0, x1)
+    for i = 1, #rows do
+      x0 = math.max(x0, x0 + gutter + 6 - (sx(lows[i]) - 10 - label_width(shown[i].low)))
+      x1 = math.min(x1, x1 - (sx(highs[i]) + 10 + label_width(shown[i].high) - width + 6))
     end
   end
-  ref[#ref + 1] = line("ref", zx, from, zx, bottom, PAINT.muted)
-  local out = { x_axis(ticks, sx, top, bottom, spec.unit), table.concat(ref),
-    text("ref-label", zx, top - 12, "middle", "no change") }
+  local sx = linear(lo, hi, scale_ends(width, x0, x1))
+  local zx = sx(0)
+  local top, band = signed and 34 or 14, stack + 60
+  local bottom = top + #rows * band
+  local out = { x_axis(ticks, sx, top, bottom, spec.unit), "" }
+  local zero, from = {}, top - 6
+  local function break_line(y0, y1)
+    if y0 > from then zero[#zero + 1] = line("ref", zx, from, zx, y0, PAINT.muted) end
+    from = math.max(from, y1)
+  end
   for i, row in ipairs(rows) do
-    local cy = top + (i - 1) * band + 32
+    local y = top + (i - 1) * band
+    local cy = y + stack + 36
     local lx, mx, hx = sx(lows[i]), sx(means[i]), sx(highs[i])
-    local labels = M.wrap_label(row[spec.label], 26)
-    local category = text("cat", 0, top + (i - 1) * band - 48, "start", labels[1])
-    if labels[2] then category = category .. text("cat", 0, top + (i - 1) * band - 32, "start", labels[2]) end
-    -- Confidence level belongs in the accessible name; tip numbers follow
-    -- the source cells in column order without an extra numeric confidence label.
-    local mean_text, low_text, high_text = vfmt(spec, means[i], true, dp_mean[i]),
-      vfmt(spec, lows[i], true, dp_low[i]), vfmt(spec, highs[i], true, dp_high[i])
-    local tip = mean_text .. "; " .. low_text .. " to " .. high_text
-    out[#out + 1] = mark(tip, row[spec.label] .. " (mean and " .. (spec["interval-label"] or "interval") .. ")",
-      row_hit(top + (i - 1) * band, width, i == #rows and 80 or band) .. category
+    local text_of, half = shown[i], label_width(shown[i].mean) / 2
+    local function crosses(left, right) return zx >= left - 3 and zx <= right + 3 end
+    if stack > 0 and zx <= math.min(utf8.len(row[spec.label]), 37) * 7.5 + 3 then break_line(y + 1, y + 18) end
+    if crosses(mx - half, mx + half) then break_line(cy - 26, cy - 10) end
+    if crosses(lx - 10 - label_width(text_of.low), lx - 10) or crosses(hx + 10, hx + 10 + label_width(text_of.high)) then
+      break_line(cy - 10, cy + 10)
+    end
+    -- Tip numbers follow the source cells in column order; the confidence level belongs in the name.
+    out[#out + 1] = mark(text_of.mean .. "; " .. text_of.low .. " to " .. text_of.high,
+      row[spec.label] .. " (mean and " .. (spec["interval-label"] or "interval") .. ")",
+      row_hit(y, width, band) .. row_label(row[spec.label], cy, gutter, y)
       .. line("interval-range c1", lx, cy, hx, cy, PAINT.c1)
       .. line("interval-cap c1", lx, cy - 7, lx, cy + 7, PAINT.c1)
       .. line("interval-cap c1", hx, cy - 7, hx, cy + 7, PAINT.c1)
       .. dot("c1", mx, cy)
-      .. bound_labels(lx, hx, cy - 14, low_text, high_text)
-      .. text("val", mx, cy + 24, "middle", mean_text), i)
+      .. text("val", lx - 10, cy + 4.5, "end", text_of.low) .. text("val", hx + 10, cy + 4.5, "start", text_of.high)
+      .. text("val", mx, cy - 13, "middle", text_of.mean), i)
   end
-  return out, bottom + 34, {}, nil
+  break_line(bottom, bottom)
+  if signed then out[2] = table.concat(zero) .. text("ref-label", zx, top - 14, "middle", "no change") end
+  return out, bottom + 28, {}, nil
 end
 
 local function summary(spec, rows)
@@ -671,7 +693,8 @@ local function summary(spec, rows)
       parts[#parts + 1] = row[spec.label] .. " mean " .. row[spec.value] .. ", "
         .. (spec["interval-label"] or "interval") .. " " .. row[spec.lower] .. " to " .. row[spec.upper]
     end
-    return (spec.title or "Chart") .. ": " .. table.concat(parts, "; ") .. ". Zero is no change. Full values in the table below."
+    return (spec.title or "Chart") .. ": " .. table.concat(parts, "; ")
+      .. (spec.signed ~= "false" and ". Zero is no change" or "") .. ". Full values in the table below."
   end
   local parts = {}
   for _, row in ipairs(rows) do
@@ -703,7 +726,7 @@ function M.render(spec, rows)
   if spec.kind == "interval" then
     if #rows == 0 then fail(spec, "needs at least one row") end
   elseif #rows < 2 then fail(spec, "needs at least two rows") end
-  local width = spec.kind == "interval" and 320 or (tonumber(spec["plot-width"]) or W)
+  local width = tonumber(spec["plot-width"]) or W
   local places = spec.decimals and tonumber(spec.decimals)
   if spec.decimals and not (places and places % 1 == 0 and places >= 0 and places <= 6) then
     fail(spec, "decimals must be a whole number from 0 to 6")
@@ -714,11 +737,11 @@ function M.render(spec, rows)
   local body, height, legend = draw(spec, rows)
   -- Charts wider than a phone get a second drawing in the phone layout.
   local narrow_svg = ""
-  if width > NARROW_W and spec.kind ~= "interval" then
+  if width > NARROW_W then
     NARROW.stack = 18
     local ok, narrow_body, narrow_height = pcall(draw, spec, rows)
     NARROW.stack = 0
-    if not ok then error(narrow_body, 0) end
+    assert(ok, narrow_body)
     -- It ships in a <template>; site.js swaps it in at phone widths, so only one
     -- drawing is ever in the document and the wide one remains without scripts.
     narrow_svg = string.format('<template class="chart-narrow"><svg class="chart-narrow" viewBox="0 0 %d %s" width="%d" height="%s" role="group" aria-label="%s">%s</svg>',

@@ -23,7 +23,7 @@ This appendix records what can and cannot be published from the pilot. It delibe
 | Supported | Not supported |
 | --- | --- |
 | A nine-participant, 18-session pilot with helpful and deceitful chatbot personas | A confirmatory effect estimate |
-| Exam-score changes after the helpful versus deceitful condition | Generalisation beyond this pilot |
+| Exam-score changes after the helpful versus deceitful condition | Generalization beyond this pilot |
 | A single flag rate for the deceitful personas | Detecting deception in general |
 | A protocol and question bank other researchers can inspect | Claims about EEG or physiology |
 

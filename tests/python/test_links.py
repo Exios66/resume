@@ -285,8 +285,9 @@ class PortfolioRegressionTests(unittest.TestCase):
     REPORT_SLUGS = ("mailroom-ml", "mailroom-reloaded", "rvl-cdip-classifier", "wave-laboratory",
                     "degen-llms", "llm-personas", "psychometric-digital-twin", "mailroom-corpus-eda", "natd")
     # Projects that ship static figure files. mailroom-corpus-eda's figures became native charts.
-    FIGURE_SLUGS = ("mailroom-ml", "mailroom-reloaded", "rvl-cdip-classifier", "wave-laboratory",
-                    "degen-llms", "psychometric-digital-twin", "aeroglobe")
+    # Projects that publish saved images. Mailroom ML, RVL-CDIP and the Psychometric Digital Twin draw every
+    # figure as a native chart (tests/python/test_charts.py counts them).
+    FIGURE_SLUGS = ("mailroom-reloaded", "wave-laboratory", "degen-llms", "aeroglobe")
     STUDY_SLUGS = ("digital-mailroom", "aeroglobe", "langtons-ant", "mapreduce-reloaded", *REPORT_SLUGS)
 
     def test_expected_case_studies_and_reports_are_published(self):
@@ -350,8 +351,10 @@ class PortfolioRegressionTests(unittest.TestCase):
                                 self.assertIn(reference, local_ids, "SVG marker references must resolve in the diagram")
 
     def test_new_projects_are_discoverable_from_home_about_and_project_cards(self):
-        featured = {"digital-mailroom", "mailroom-ml", "neuron-atlas", "telematics-risk"}
-        for name, slugs in (("index.html", featured), ("projects/index.html", set(self.STUDY_SLUGS))):
+        featured = {"digital-mailroom", "mailroom-ml", "neuron-atlas", "claims-desk-mcp", "loss-ledger", "telematics-risk"}
+        # Reached from the capstone section and Research instead of a card.
+        carded = set(self.STUDY_SLUGS) - {"mailroom-corpus-eda", "mailroom-reloaded", "natd"}
+        for name, slugs in (("index.html", featured), ("projects/index.html", carded)):
             with self.subTest(page=name):
                 page = DOCS / name
                 destinations = {(page.parent / unquote(urlsplit(attr(attributes, "href")).path)).resolve()
@@ -360,7 +363,7 @@ class PortfolioRegressionTests(unittest.TestCase):
                                 and any("card" in classes(parent) for _, parent in ancestors)}
                 expected = {(DOCS / "projects" / f"{slug}.html").resolve() for slug in slugs}
                 if name == "index.html":
-                    self.assertEqual(expected, destinations, "Home must feature exactly the four selected projects")
+                    self.assertEqual(expected, destinations, "Home must feature exactly the six selected projects")
                 else:
                     self.assertTrue(expected <= destinations, f"{name} is missing project cards")
         self.assertIn((DOCS / "projects/wave-laboratory.html").resolve(), linked_targets(DOCS / "about.html"))
