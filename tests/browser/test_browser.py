@@ -2072,7 +2072,7 @@ def test_phone_project_categories(site, width):
             page.goto(base + "projects/index.html")
             page.evaluate("document.fonts.ready")
             categories = page.locator(".project-jump a")
-            expect(categories).to_have_count(10)
+            expect(categories).to_have_count(7)
             picker = page.get_by_role("button", name="Browse by category")
             if scripts:
                 expect(picker).to_have_attribute("aria-expanded", "false")
@@ -2131,6 +2131,36 @@ def test_phone_project_categories_do_not_shift_the_cards(site, width):
         expect(page.get_by_role("button", name="Browse by category")).to_have_count(1)
     finally:
         context.close()
+
+
+@pytest.mark.parametrize("width", [320, 375, 560, 768, 959, 960, 1280, 1600])
+def test_cards_keep_their_parts_apart_and_home_rows_full(site, width):
+    """No card draws its text over its tags, and the last row of featured cards reaches both edges of the grid."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+    try:
+        for name in ("index.html", "projects/index.html"):
+            page.goto(base + name)
+            page.evaluate("document.fonts.ready")
+            overlaps = page.evaluate("""() => [...document.querySelectorAll('.card')].flatMap(card => {
+                const parts = [...card.children].map(part => part.getBoundingClientRect());
+                return parts.flatMap((a, i) => parts.slice(i + 1).filter(b =>
+                    Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1
+                    && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1).map(() => card.id));
+            })""")
+            assert overlaps == [], name
+        page.goto(base + "index.html")
+        rows = page.evaluate("""() => {
+            const grid = document.querySelector('.home .cards'), edge = grid.getBoundingClientRect(), rows = {};
+            for (const card of grid.children) {
+                const box = card.getBoundingClientRect(), row = rows[Math.round(box.top)] ??= [];
+                row.push(box.left - edge.left, edge.right - box.right);
+            }
+            return Object.values(rows).map(row => Math.max(row[0], row.at(-1)));
+        }""")
+        assert rows and max(rows) < 2, rows
+    finally:
+        page.close()
 
 
 @pytest.mark.parametrize("width", [721, 768, 900, 986, 990, 998, 1280])

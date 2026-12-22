@@ -96,43 +96,48 @@ class PortfolioAdditionTests(unittest.TestCase):
         self.assertEqual(len(matches), 1, f"Expected one {tag} with {attributes}")
         return matches[0]
 
-    def test_new_group_contains_exactly_the_two_new_project_cards(self):
+    def test_projects_page_shows_twelve_full_cards_and_a_short_list_of_more_work(self):
+        """The chosen projects, by group: a dropped, added or moved card has to be a decision, not a slip."""
         page, parser = self.read_page("projects/index.html")
-        heading = self.one(parser, "h2", id="data-engineering-visualization")
-        self.assertIn("group-title", checks.classes(heading))
-        self.assertEqual(parser.text(heading), "Data engineering & visualization")
-        start = next(i for i, (_, attrs, _) in enumerate(parser.elements) if attrs is heading)
-        end = next((i for i in range(start + 1, len(parser.elements))
-                    if parser.elements[i][0] == "h2"), len(parser.elements))
-        cards = [attrs for _, attrs, _ in parser.elements[start:end] if "card" in checks.classes(attrs)]
-        self.assertCountEqual([checks.attr(card, "id") for card in cards],
-                              ["mailroom-corpus-eda", "aeroglobe"])
-        for card in cards:
-            with self.subTest(card=checks.attr(card, "id")):
-                headings = [attrs for tag, attrs in parser.children(card) if tag == "h3"]
-                self.assertEqual(len(headings), 1)
-                links = [attrs for tag, attrs in parser.children(headings[0]) if tag == "a"]
-                self.assertEqual(len(links), 1)
-                expected = checks.DOCS / "projects" / (checks.attr(card, "id") + ".html")
-                self.assertEqual(destination(page, links[0]), expected.resolve())
+        groups, group = {}, None
+        for tag, attrs, _ in parser.elements:
+            if tag == "h2" and "group-title" in checks.classes(attrs):
+                group = groups.setdefault(checks.attr(attrs, "id"), [])
+            elif tag == "section" and "card" in checks.classes(attrs):
+                link = next(a for t, a in parser.children(attrs) if t == "a")
+                group.append(destination(page, link).stem)
+        self.assertEqual(groups, {
+            "mechanistic-interpretability": ["neuron-atlas", "claims-desk-mcp"],
+            "document-intelligence": ["digital-mailroom", "mailroom-ml", "rvl-cdip-classifier"],
+            "insurance-pricing": ["loss-ledger", "telematics-risk"],
+            "quantitative-finance": ["crypto-signal-research", "ai-build-out-ledger"],
+            "graduate-research": ["mapreduce-reloaded", "psychometric-digital-twin"],
+            "side-projects-interests": ["wave-laboratory"],
+            "more-work": ["llm-island", "aeroglobe", "llm-personas", "langtons-ant", "degen-llms"],
+        })
+        compact = [attrs for _, attrs, _ in parser.elements if "cards-side" in checks.classes(attrs)]
+        self.assertEqual(len(compact), 1)
+        self.assertEqual(len([1 for t, a in parser.children(compact[0]) if t == "section"]), 5)
 
-    def test_new_group_icon_is_decorative_self_sized_and_resolves_to_a_symbol(self):
-        _, parser = self.read_page("projects/index.html")
-        heading = self.one(parser, "h2", id="data-engineering-visualization")
-        uses = [attrs for tag, attrs in parser.children(heading) if tag == "use"]
-        self.assertEqual([checks.attr(attrs, "href") for attrs in uses], ["#i-database"])
-        icons = [attrs for tag, attrs in parser.children(heading) if tag == "svg"]
-        self.assertEqual(len(icons), 1)
-        for key, value in {"width": "1em", "height": "1em", "aria-hidden": "true",
-                           "focusable": "false"}.items():
-            self.assertEqual(checks.attr(icons[0], key), value)
-        self.one(parser, "symbol", id="i-database")
+    def test_capstone_section_links_the_two_mailroom_projects_without_cards(self):
+        page, parser = self.read_page("projects/index.html")
+        linked = {destination(page, attrs).stem for tag, attrs, ancestors in parser.elements
+                  if tag == "a" and any(t == "li" for t, _ in ancestors) and not checks.is_external(checks.attr(attrs, "href"))}
+        self.assertLessEqual({"mailroom-corpus-eda", "mailroom-reloaded"}, linked)
+
+    def test_museum_rooms_link_to_published_case_studies(self):
+        """The Museum of Emergence opens project pages by slug, whatever the Projects page features."""
+        source = (checks.ROOT / "assets/emergence/rotunda.js").read_text(encoding="utf-8")
+        slugs = re.findall(r'\{ slug: "([\w-]+)"', source)
+        self.assertGreaterEqual(len(slugs), 3)
+        for slug in slugs:
+            self.assertTrue((checks.DOCS / f"projects/{slug}.html").is_file(), slug)
 
     def test_every_project_group_heading_has_one_icon(self):
         _, parser = self.read_page("projects/index.html")
         headings = [attrs for tag, attrs, _ in parser.elements
                     if tag == "h2" and "group-title" in checks.classes(attrs)]
-        self.assertGreaterEqual(len(headings), 9)
+        self.assertGreaterEqual(len(headings), 7)
         for heading in headings:
             with self.subTest(group=checks.attr(heading, "id")):
                 uses = [attrs for tag, attrs in parser.children(heading) if tag == "use"]

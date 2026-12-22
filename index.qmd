@@ -103,6 +103,22 @@ Pick one of 8,192 neurons in TinyStories and switch it off. Generate the same st
 [Version 1.0.0]{.tag .status}
 :::
 
+::: {.card cover="claims-desk-mcp"}
+### [Claims Desk MCP](projects/claims-desk-mcp.qmd)
+[AI agents · permissions & evaluation]{.kicker}
+
+An AI assistant works a fictional insurer's claims desk through eight role-checked tools. A person confirms every status change. Two of the models I tested still got around a blocked rule, one allowed step at a time, so I tightened the server.
+:::
+
+::: {.card cover="loss-ledger"}
+### [Loss Ledger](projects/loss-ledger.qmd)
+[Insurance reserving · SQL]{.kicker}
+
+A SQL data warehouse that rebuilds a standard insurance forecast for 332 real books of business and checks it against nine years of payments. The nominal 95% intervals caught 76% of outcomes. The same SQL reproduces the method's published worked example exactly.
+
+[Version 0.1.0]{.tag .status}
+:::
+
 ::: {.card cover="telematics-risk"}
 ### [Telematics Risk Model](projects/telematics-risk.qmd)
 [Insurance pricing · GLMs & boosting]{.kicker}

@@ -14,26 +14,27 @@ local NAV = {
   { label = "Search",   href = "search.html",         section = "search.html", shortcut = "/" },
 }
 
--- Reading order for the previous/next pager; mirrors projects/index.qmd.
+-- Reading order for the previous/next pager; mirrors projects/index.qmd. The two Mailroom projects without a
+-- card follow their capstone, and the pilot study listed on Research follows the graduate research.
 local PROJECTS = {
   { slug = "neuron-atlas", label = "Neuron Atlas" },
+  { slug = "claims-desk-mcp", label = "Claims Desk MCP" },
   { slug = "digital-mailroom", label = "Digital Mailroom" },
   { slug = "mailroom-ml", label = "Mailroom ML" },
-  { slug = "mailroom-reloaded", label = "Mailroom Reloaded" },
   { slug = "rvl-cdip-classifier", label = "RVL-CDIP Classifier" },
-  { slug = "telematics-risk", label = "Telematics Risk Model" },
+  { slug = "mailroom-corpus-eda", label = "Mailroom Corpus EDA" },
+  { slug = "mailroom-reloaded", label = "Mailroom Reloaded" },
   { slug = "loss-ledger", label = "Loss Ledger" },
+  { slug = "telematics-risk", label = "Telematics Risk Model" },
   { slug = "crypto-signal-research", label = "Crypto Signal Research" },
   { slug = "ai-build-out-ledger", label = "AI Build-out Ledger" },
-  { slug = "mailroom-corpus-eda", label = "Mailroom Corpus EDA" },
-  { slug = "aeroglobe", label = "AeroGlobe" },
   { slug = "mapreduce-reloaded", label = "MapReduce Reloaded" },
   { slug = "psychometric-digital-twin", label = "Psychometric Digital Twin" },
   { slug = "natd", label = "The Neural Architecture of Truth and Deception" },
-  { slug = "llm-personas", label = "MORNINGSTAR" },
-  { slug = "claims-desk-mcp", label = "Claims Desk MCP" },
-  { slug = "llm-island", label = "LLM Island" },
   { slug = "wave-laboratory", label = "Wave Laboratory" },
+  { slug = "llm-island", label = "LLM Island" },
+  { slug = "aeroglobe", label = "AeroGlobe" },
+  { slug = "llm-personas", label = "MORNINGSTAR" },
   { slug = "langtons-ant", label = "Langton's Ant" },
   { slug = "degen-llms", label = "The Mandalay Bay" },
 }
@@ -140,6 +141,7 @@ local GROUP_ICONS = {
   { "behavioral machine learning", "brain" },
   { "cognitive neuroscience", "brain" },
   { "llm agent design", "scale" }, { "side projects", "waves" },
+  { "graduate research", "book-open" }, { "more work", "layers" },
 }
 
 --- Icon for a project-nav tab, chosen from its label.

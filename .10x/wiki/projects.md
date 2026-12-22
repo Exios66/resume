@@ -38,6 +38,21 @@ The five hyphenated repository names now show as professional titles (owner-appr
 `repo_style_titles` at 0 and never invent titles ([Owner](owner.md)). Card ids differ from slugs for `natd`,
 `llm-personas`, `degen-llms` and `telematics-risk`.
 
+## What the pages feature
+
+The owner chose quality over quantity (2026-12-22). A full card needs a measured result or a strong demo, evidence
+behind it, a fit with the site's aim, and no overlap with another card.
+
+- **Home (6):** Digital Mailroom, Mailroom ML, Neuron Atlas, Claims Desk MCP, Loss Ledger, Telematics Risk Model.
+- **Projects, full cards (12):** those six, RVL-CDIP Classifier, Crypto Signal Research, AI Build-out Ledger,
+  MapReduce Reloaded, Psychometric Digital Twin and Wave Laboratory.
+- **More work, compact cards (5):** LLM Island and AeroGlobe until they have results or a finished build; MORNINGSTAR
+  until it is compared with a plain prompt; Langton's Ant; The Mandalay Bay.
+- **No card (3):** Mailroom Corpus EDA and Mailroom Reloaded are linked from the capstone's section, and the
+  truth-and-deception pilot from Research and More work. `WITHOUT_CARD` in `scripts/build/check_versions.py` lists them.
+
+Every case study keeps its URL. The Museum of Emergence links AeroGlobe, Wave Laboratory and Langton's Ant by slug.
+
 ## Checking numbers
 
 - Loss Ledger: `python3 -I scripts/content/loss_ledger_numbers.py <insurance-sql results/results.json> projects/loss-ledger.qmd <insurance-sql results/performance.json>`
@@ -63,7 +78,7 @@ The five hyphenated repository names now show as professional titles (owner-appr
 
 ## Adding a project
 
-Case study page, card on `projects/index.qmd` in its group, cover via `scripts/build/make-covers.py`
+Case study page, card on `projects/index.qmd` in its group (or under More work, by the rule above), cover via `scripts/build/make-covers.py`
 ([Visuals](areas/visuals.md)), social card via `make-og.py --project`, pager entry, README row,
 and `PROTECTED_NAMES` for its name ([Build](areas/build.md)). Write it for a recruiter first:
 what it is, what each headline number measures, terms explained.

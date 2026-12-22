@@ -11,7 +11,7 @@ Each project links to a case study. For the experiments, data and code behind a 
 
 <nav class="project-jump" aria-label="Project categories">
 
-[Interpretability](#mechanistic-interpretability) [Document AI](#document-intelligence) [Insurance](#insurance-pricing) [Quantitative finance](#quantitative-finance) [Data & visualization](#data-engineering-visualization) [Distributed systems](#big-data-distributed-systems) [Behavioral ML](#behavioral-machine-learning) [Neuroscience](#cognitive-neuroscience) [Agents](#llm-agent-design) [Side projects](#side-projects-interests)
+[Interpretability & agents](#mechanistic-interpretability) [Document AI](#document-intelligence) [Insurance](#insurance-pricing) [Quantitative finance](#quantitative-finance) [Graduate research](#graduate-research) [Side projects](#side-projects-interests) [More work](#more-work)
 
 </nav>
 
@@ -37,7 +37,7 @@ Each project links to a case study. For the experiments, data and code behind a 
 </script>
 ```
 
-## Mechanistic interpretability {.group-title}
+## Mechanistic interpretability & AI agents {#mechanistic-interpretability .group-title}
 
 ::: {.cards .cards-wide}
 ::: {.card cover="neuron-atlas"}
@@ -47,6 +47,15 @@ Each project links to a case study. For the experiments, data and code behind a 
 Pick one of 8,192 neurons in TinyStories and switch it off. Generate the same story again to see which words change.
 
 [Version 1.0.0]{.tag .status} [TypeScript]{.tag} [Three.js]{.tag} [PyTorch]{.tag} [Interpretability]{.tag}
+:::
+
+::: {.card cover="claims-desk-mcp"}
+### [Claims Desk MCP](claims-desk-mcp.qmd)
+[Insurance claims · agent permissions]{.kicker}
+
+An AI assistant can check coverage and add notes at this fictional insurance desk. To change a claim’s status, it needs a person’s approval.
+
+[MCP]{.tag} [OAuth]{.tag} [Evaluation]{.tag} [OpenTelemetry]{.tag}
 :::
 :::
 
@@ -58,7 +67,7 @@ My capstone started with 3,302 public documents. I used them to study when a sma
 - **The data.** [Mailroom Corpus EDA](mailroom-corpus-eda.qmd) builds the 3,302-document corpus behind Digital Mailroom, with a record of where every label came from and labels kept out of the text a model reads. Mailroom ML re-splits it by document for training.
 - **The design.** [Digital Mailroom](digital-mailroom.qmd), my capstone with American Family Insurance, is designed to send each document to the cheapest step that can handle it, and scores the routing by fixed rules.
 - **The model.** [Mailroom ML](mailroom-ml.qmd) trains a ModernBERT classifier whose calibrated confidence decides which documents can skip the LLM.
-- **The service.** [Mailroom Reloaded](mailroom-reloaded.qmd) rebuilds the design so that code, not a model, owns the control flow. A clean text document costs exactly two LLM calls.
+- **The service.** [Mailroom Reloaded](mailroom-reloaded.qmd) rebuilds the design so that code, not a model, owns the control flow. A clean text document costs exactly two LLM calls. It has no accuracy or cost results yet.
 - **The no-training baseline.** [RVL-CDIP Classifier](rvl-cdip-classifier.qmd) asks how far a general vision LLM gets on the standard benchmark with only a prompt, and what each page costs.
 :::
 
@@ -69,9 +78,7 @@ My capstone started with 3,302 public documents. I used them to study when a sma
 ### [Digital Mailroom](digital-mailroom.qmd)
 [Document routing · capstone with American Family Insurance]{.kicker}
 
-I built five Python packages to sort claims, contracts, merger agreements, corporate records and correspondence. One of them is a LangGraph pipeline that routes each document to the right extraction step or sends it to a person for review.
-
-I tested four sorters on the same 1,000 labeled documents from my Mailroom Dataset to see how much each cost and how often a mistake slipped through.
+I built five Python packages to sort claims, contracts, merger agreements, corporate records and correspondence. One of them is a LangGraph pipeline that routes each document to the right extraction step or sends it to a person for review. I tested four sorters on the same 1,000 labeled documents from my Mailroom Dataset to see how much each cost and how often a mistake slipped through.
 
 [Version 0.10.0]{.tag .status} [LangGraph]{.tag} [Docker]{.tag} [Dataset design]{.tag}
 :::
@@ -83,15 +90,6 @@ I tested four sorters on the same 1,000 labeled documents from my Mailroom Datas
 My classifier sorted 310 of 323 documents correctly. Only 126 met the confidence threshold I set for skipping a second review by a larger model.
 
 [Version 0.3.1]{.tag .status} [PyTorch]{.tag} [Calibration]{.tag} [ONNX]{.tag} [Modal]{.tag}
-:::
-
-::: {.card cover="mailroom-reloaded"}
-### [Mailroom Reloaded](mailroom-reloaded.qmd)
-[Document routing · decision logs]{.kicker}
-
-For a document with clean text, one model call identifies the document type and a second extracts the fields. I can replay both steps from the audit log.
-
-[Version 0.4.2]{.tag .status} [CrewAI Flows]{.tag} [FastAPI]{.tag} [OpenTelemetry]{.tag}
 :::
 
 ::: {.card cover="rvl-cdip-classifier"}
@@ -107,14 +105,6 @@ I changed the instructions I gave a vision model and ran it again on the same 80
 ## Insurance pricing & reserving {#insurance-pricing .group-title}
 
 ::: {.cards .cards-wide}
-::: {.card cover="telematics-risk"}
-### [Telematics Risk Model](telematics-risk.qmd)
-[Usage-based auto insurance]{.kicker}
-
-Hard braking predicted more claims in a simulation of 100,000 insurance policies. When I checked records from 354 drivers in Ireland, that pattern disappeared.
-
-[Version 1.1.0]{.tag .status} [GLMs]{.tag} [LightGBM]{.tag} [Credibility]{.tag} [Ratemaking]{.tag}
-:::
 ::: {.card cover="loss-ledger"}
 ### [Loss Ledger](loss-ledger.qmd)
 [Insurance claims · reserve forecasts]{.kicker}
@@ -122,6 +112,15 @@ Hard braking predicted more claims in a simulation of 100,000 insurance policies
 I tested 332 forecasts of how much insurers would pay over nine years, each for one insurer group and one line of business. The 95% prediction intervals covered just 76% of the actual totals. A method that leans on premium came closer, at 90%, but the standard method still scored better on most forecasts. The same repository prices French motor insurance and shows claim-level SQL on a synthetic ledger.
 
 [Version 0.1.0]{.tag .status} [SQL]{.tag} [dbt]{.tag} [DuckDB]{.tag} [Reserving]{.tag} [Pricing]{.tag} [Calibration]{.tag}
+:::
+
+::: {.card cover="telematics-risk"}
+### [Telematics Risk Model](telematics-risk.qmd)
+[Usage-based auto insurance]{.kicker}
+
+Hard braking predicted more claims in a simulation of 100,000 insurance policies. When I checked records from 354 drivers in Ireland, that pattern disappeared.
+
+[Version 1.1.0]{.tag .status} [GLMs]{.tag} [LightGBM]{.tag} [Credibility]{.tag} [Ratemaking]{.tag}
 :::
 :::
 
@@ -147,29 +146,7 @@ I record the daily share prices of 20 AI companies, picked with hindsight, in a 
 :::
 :::
 
-## Data engineering & visualization {.group-title}
-
-::: {.cards .cards-wide}
-::: {.card cover="mailroom-corpus-eda"}
-### [Mailroom Corpus EDA](mailroom-corpus-eda.qmd)
-[Training data · label quality]{.kicker}
-
-I assembled 3,302 documents for the mailroom projects. To check the contract labels, I verified that all 13,753 annotations still pointed to the right words after processing.
-
-[Version 9.3.1]{.tag .status} [Python]{.tag} [pandas]{.tag} [Hugging Face Hub]{.tag} [Provenance]{.tag}
-:::
-
-::: {.card cover="aeroglobe"}
-### [AeroGlobe](aeroglobe.qmd)
-[Flight data · interactive globe]{.kicker}
-
-An early version is live. Search a route and replay flights recorded when the site was built. Full-day playback is planned but is not on the live site yet.
-
-[In active development]{.tag .status} [TypeScript]{.tag} [CesiumJS]{.tag} [React]{.tag} [Data pipeline]{.tag}
-:::
-:::
-
-## Big data & distributed systems {.group-title}
+## Graduate research {.group-title}
 
 ::: {.cards .cards-wide}
 ::: {.card cover="mapreduce-reloaded"}
@@ -180,11 +157,7 @@ I stopped workers in the middle of a job to test my Go implementation of MapRedu
 
 [Core complete]{.tag .status} [Version 0.5.0]{.tag .status} [Go]{.tag} [Python]{.tag} [gRPC]{.tag} [Docker Compose]{.tag} [Fault tolerance]{.tag}
 :::
-:::
 
-## Behavioral machine learning {.group-title}
-
-::: {.cards .cards-wide}
 ::: {.card cover="psychometric-digital-twin"}
 ### [Psychometric Digital Twin](psychometric-digital-twin.qmd)
 [Behavioral ML research · UW–Madison]{.kicker}
@@ -195,40 +168,24 @@ I asked language models to predict how anxious 241 people felt in group discussi
 :::
 :::
 
-## Cognitive neuroscience {.group-title}
+## Side projects & interests {.group-title}
 
 ::: {.cards .cards-wide}
-::: {.card cover="natd"}
-### [The Neural Architecture of Truth and Deception](natd.qmd)
-[Cognitive neuroscience research · UW–Parkside]{.kicker}
+::: {.card cover="wave-laboratory"}
+### [Wave Laboratory](wave-laboratory.qmd)
+[Simulation & graphics · runs in the browser]{.kicker}
 
-In our pilot, nine people each spoke with two chatbots. Some bots had instructions to mislead them. Across 18 conversations, a participant flagged deception just once.
+Put a lifeboat and an aircraft carrier in the same sea. Change the wind, then compare how far each ship rolls and pitches.
 
-[Version 0.1.9]{.tag .status} [Truth-Default Theory]{.tag} [Chatbot personas]{.tag} [Pilot study]{.tag}
+[Version 0.3.0]{.tag .status} [TypeScript]{.tag} [Three.js]{.tag} [Physics]{.tag} [Accessibility]{.tag}
 :::
 :::
 
-## LLM agent design {.group-title}
+## More work {.group-title}
 
-::: {.cards .cards-wide}
-::: {.card cover="llm-personas"}
-### [MORNINGSTAR](llm-personas.qmd)
-[Engineering decisions · AI debate]{.kicker}
+Smaller projects, and work that has no results yet. My undergraduate [pilot study of chatbots told to deceive](natd.qmd) is on [Research](../research.qmd#cognitive-neuroscience-lab-uwparkside).
 
-One language model plays both sides of an engineering debate, casts the votes and writes the verdict. I haven’t tested whether that improves on a single prompt.
-
-[Version 0.0.4]{.tag .status} [Prompt design]{.tag} [Python]{.tag} [Hash chains]{.tag}
-:::
-
-::: {.card cover="claims-desk-mcp"}
-### [Claims Desk MCP](claims-desk-mcp.qmd)
-[Insurance claims · agent permissions]{.kicker}
-
-An AI assistant can check coverage and add notes at this fictional insurance desk. To change a claim’s status, it needs a person’s approval.
-
-[MCP]{.tag} [OAuth]{.tag} [Evaluation]{.tag} [OpenTelemetry]{.tag}
-:::
-
+::: {.cards .cards-side}
 ::: {.card cover="llm-island"}
 ### [LLM Island](llm-island.qmd)
 [Group behavior · simulated communities]{.kicker}
@@ -237,20 +194,23 @@ I built a simulated town to study how rumors spread and who gets blamed. The tow
 
 [In active development]{.tag .status} [Version 0.1.0]{.tag .status} [Python]{.tag} [Multi-agent simulation]{.tag} [Chaos testing]{.tag}
 :::
+
+::: {.card cover="aeroglobe"}
+### [AeroGlobe](aeroglobe.qmd)
+[Flight data · interactive globe]{.kicker}
+
+An early version is live. Search a route and replay flights recorded when the site was built. Full-day playback is planned but is not on the live site yet.
+
+[In active development]{.tag .status} [TypeScript]{.tag} [CesiumJS]{.tag} [React]{.tag} [Data pipeline]{.tag}
 :::
 
-## Side projects & interests {.group-title}
+::: {.card cover="llm-personas"}
+### [MORNINGSTAR](llm-personas.qmd)
+[Engineering decisions · AI debate]{.kicker}
 
-Simulations and games built for fun, outside research. Each runs in the browser or a terminal.
+One language model plays both sides of an engineering debate, casts the votes and writes the verdict. I haven’t tested whether that improves on a single prompt.
 
-::: {.cards .cards-side}
-::: {.card cover="wave-laboratory"}
-### [Wave Laboratory](wave-laboratory.qmd)
-[Simulation & graphics · runs in the browser]{.kicker}
-
-Put a lifeboat and an aircraft carrier in the same sea. Change the wind, then compare how far each ship rolls and pitches.
-
-[Version 0.3.0]{.tag .status} [TypeScript]{.tag} [Three.js]{.tag} [Physics]{.tag} [Accessibility]{.tag}
+[Version 0.0.4]{.tag .status} [Prompt design]{.tag} [Python]{.tag} [Hash chains]{.tag}
 :::
 
 ::: {.card cover="langtons-ant"}

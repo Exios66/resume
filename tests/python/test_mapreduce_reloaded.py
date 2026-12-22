@@ -16,7 +16,7 @@ from test_portfolio_additions import ContentParser, assert_diagram_matches_parti
 SITE_URL = "https://exios66.github.io/resume/"
 PAGE = "projects/mapreduce-reloaded.html"
 CODE_URL = "https://github.com/Exios66/MapReduce-Reloaded"
-GROUP_ID = "big-data-distributed-systems"
+GROUP_ID = "graduate-research"
 
 
 class MapReduceReloadedTests(unittest.TestCase):
@@ -39,11 +39,11 @@ class MapReduceReloadedTests(unittest.TestCase):
                     if parser.elements[i][0] == "h2"), len(parser.elements))
         return heading, [attrs for _, attrs, _ in parser.elements[start:end] if "card" in checks.classes(attrs)]
 
-    def test_card_sits_in_its_own_group_and_links_to_the_case_study(self):
+    def test_card_sits_with_graduate_research_and_links_to_the_case_study(self):
         page, parser = self.read_page("projects/index.html")
         heading, cards = self.group_cards(parser)
-        self.assertEqual(parser.text(heading), "Big data & distributed systems")
-        self.assertEqual([checks.attr(card, "id") for card in cards], ["mapreduce-reloaded"])
+        self.assertEqual(parser.text(heading), "Graduate research")
+        self.assertEqual([checks.attr(card, "id") for card in cards], ["mapreduce-reloaded", "psychometric-digital-twin"])
         headings = [attrs for tag, attrs in parser.children(cards[0]) if tag == "h3"]
         self.assertEqual(len(headings), 1)
         links = [attrs for tag, attrs in parser.children(headings[0]) if tag == "a"]
@@ -64,7 +64,7 @@ class MapReduceReloadedTests(unittest.TestCase):
         _, index = self.read_page("projects/index.html")
         heading, _ = self.group_cards(index)
         uses = [attrs for tag, attrs in index.children(heading) if tag == "use"]
-        self.assertEqual([checks.attr(attrs, "href") for attrs in uses], ["#i-layers"])
+        self.assertEqual([checks.attr(attrs, "href") for attrs in uses], ["#i-book-open"])
         # The icon set lives in site.lua; each built page's sprite keeps only the icons
         # that page uses (post-render.py), so the set is counted at its source.
         source = (Path(__file__).resolve().parents[2] / "scripts/filters/site.lua").read_text(encoding="utf-8")
