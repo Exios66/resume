@@ -6312,6 +6312,8 @@ def test_the_museum_button_leads_from_the_page_into_the_museum(site, name, motio
             assert all(abs(window["y"] + window["height"] - (card["y"] + card["height"] - 3)) < 1.5 for window in windows), (width, windows, card)
             assert all(a["x"] + a["width"] < b["x"] for a, b in zip(windows, windows[1:])), windows
             assert button["height"] >= 44 or width > 400, button
+            # The heading keeps to one line: it once left a single word on a second.
+            assert door.evaluate("card => { const h = card.querySelector('h2'), words = document.createRange(); words.selectNodeContents(h); return words.getClientRects().length === 1 && h.scrollWidth <= h.parentElement.clientWidth; }"), width
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.set_viewport_size({"width": 1280, "height": 800})
         page.wait_for_function("[...document.querySelectorAll('.arcade img')].every(image => image.complete && image.naturalWidth === 330)")
