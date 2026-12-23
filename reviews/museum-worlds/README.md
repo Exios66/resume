@@ -5,7 +5,7 @@ the Digital Mailroom, exhibits that perform, case studies beside their exhibits,
 and the way in from About and Research.
 
 From the built `docs/` of `claude/nice-bell-1dynua`, served locally. The last commit that changes the site is `da33d45e`.
-It changes only what happens to a press made before the museum's code has arrived (recording 16), so every other picture,
+It changes only what happens to a press made before the museum's code has arrived (recordings 16 and 17), so every other picture,
 taken on an earlier commit, still shows the site as it is:
 
 - Screenshots: `32292e5a`; the Tide hall and the aquarium again on `2f8ff9fd`, after their last fixes.
@@ -36,6 +36,10 @@ taken on an earlier commit, still shows the site as it is:
 | [`15-on-a-phone.mp4`](recordings/15-on-a-phone.mp4) | On a phone | 0:33 |
 | [`16-early-press-desktop.mp4`](recordings/16-early-press-desktop.mp4) | A press before the museum is ready: `4653c5d9` beside `da33d45e` | 0:09 |
 | [`16-early-press-phone.mp4`](recordings/16-early-press-phone.mp4) | The same at 375 px | 0:09 |
+| [`17-a-slow-connection.mp4`](recordings/17-a-slow-connection.mp4) | The film's own chapter on that press, on `da33d45e`'s site | 0:12 |
+
+Recording 17 was added to the film on 23 December, between chapters 14 and 15, which makes the film 11:34. It is silent, because the
+visitor has not turned the sound on, and `rotunda.js` was held back until after the press.
 
 Recordings 16 are silent and not part of the film. The server held `rotunda.js` back for 9 seconds, to stand in for a slow
 line; the ring marks the press. The login animation normally gives that code about five seconds' start, so the press was
