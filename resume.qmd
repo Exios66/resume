@@ -133,10 +133,26 @@ Concentration: Neuroscience. **GPA: 3.93**
 
 ::: {.entry}
 ::: {.entry-head}
+**[Claims Desk MCP](https://github.com/Exios66/claims-desk-mcp)** [AI agent tooling · access control & evaluation]{.sub}
+:::
+
+- Built an MCP server giving AI agents eight role-checked, audited tools on a fictional insurer's claims desk. In a pre-registered study, GPT-6 Luna was non-inferior to Claude Haiku 5.5 (97.1% vs 99.0% task success) at 8.5× lower cost.
+:::
+
+::: {.entry}
+::: {.entry-head}
 **[Telematics Risk Model](https://github.com/Exios66/telematics-risk)** [Usage-based insurance pricing · GLMs & gradient boosting]{.sub}
 :::
 
 - Built a claim-frequency pricing study on 100,000 synthetic policies: telematics features and LightGBM lift held-out Gini from 0.28 to 0.74, with 61% of the gain inside a fileable Poisson GLM. Price tiers are credibility-weighted, capped, revenue-neutral and fairness-tested.
+:::
+
+::: {.entry}
+::: {.entry-head}
+**[Loss Ledger](https://github.com/Exios66/insurance-sql)** [Insurance reserving · SQL, dbt & DuckDB]{.sub}
+:::
+
+- Backtested chain-ladder reserves in SQL on 332 real US insurer books: nominal 95% intervals caught 76% of outcomes.
 :::
 
 ::: {.entry}
