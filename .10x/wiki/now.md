@@ -61,7 +61,8 @@ A step is ticked when it is finished and checked, not when it is started.
 - [x] The flaws seen while filming: the guide card outstaying what it names, links inside the reading panel, controls that
       never faded for keyboard walkers, a focus ring while walking, a moon on every wall, lanterns, wisteria and posts in
       the way in the garden, and the phone map's names running into the edge and the placard.
-- [ ] Run the full gate on the head commit; publish recordings and screenshots to `evidence` and link them from #231.
+- [x] Run the full gate on the head commit; publish recordings and screenshots to `evidence` and link them from #231
+      (`reviews/museum-worlds`).
 - [x] Aquarium: audit and rebuild the hanging skeletons and the visitor halls in the spirit of the great Japanese aquariums,
       keeping the walk, the species, the water and the sound.
 - [x] AeroGlobe room as an airport at night, with airliners landing and taking off and their lights in the sky; the globe and
@@ -69,7 +70,9 @@ A step is ticked when it is finished and checked, not when it is started.
 - [x] Sound of its own for every exhibit and place (owner, 23 December): the hall, each of the seven exhibits' rooms, the
       aquarium and the garden each have ambience and music made for that place, inside the limits of the sound review.
 - [x] A more prominent, tasteful button to the museum near the foot of About and on Research.
-- [ ] Gate again, film the changed chapters again with the new sound, refresh the evidence, and report.
+- [x] Gate again, film the changed chapters again with the new sound, refresh the evidence, and report. Filming found three
+      more flaws, now fixed and tested: skeletons glowing across the tank, a boat taking on water, and two rooms' music tuned
+      like their neighbours'. The gate passed on `3f9dcacd` (884 passed, 2 skipped, 4 chaos runs); the film is 11:23.
 - [ ] Keep #231 reviewed, green and free of conflicts throughout.
 - [ ] After #206 lands: the test-suite pull request below.
 
