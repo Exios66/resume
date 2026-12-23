@@ -257,6 +257,14 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     }
     opener = null;
   });
+  let early;
+  gallery.addEventListener("click", event => {
+    const button = !museum && event.target.closest("button");
+    if (!button) return;
+    if (button.matches(".leave")) gallery.close();
+    else early = button;
+  });
+  gallery.addEventListener("close", () => { early = undefined; });
   async function visit() {
     if (field.hidden || leaving || gallery.open) return;
     opener = document.activeElement;
@@ -272,6 +280,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         canvas.scrollIntoView({ block: "center" });
       });
       museum();
+      early?.click();
+      early = undefined;
     } catch {
       if (field.hidden || !gallery.open) return;
       gallery.close();

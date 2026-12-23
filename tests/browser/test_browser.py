@@ -2882,6 +2882,35 @@ def test_rotunda_walk(site, width):
         page.close()
 
 
+def test_a_press_before_the_museum_is_ready_is_not_lost(site):
+    """The dialog opens before the code behind its controls has arrived. A press made meanwhile is carried out once it
+    has, and the way out works at once. Presses there used to vanish: now and then on a quick line, always on a slow one."""
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    held, waiting = [], True
+    try:
+        page.route("**/rotunda.js*", lambda route: held.append(route) if waiting else route.continue_())
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        dialog = page.locator(".rotunda")
+        expect(dialog.locator(".leave")).to_be_visible()
+        dialog.locator(".plan").click()
+        dialog.locator(".leave").click()
+        expect(dialog).not_to_be_visible()
+        # What was pressed on the visit that ended is forgotten; what is pressed on this one is kept.
+        page.locator(".museum-entry").click()
+        dialog.locator(".gallery-nav button").last.click()
+        waiting = False
+        assert held, "the code must still be on its way when the buttons are pressed"
+        for route in held:
+            route.continue_()
+        expect(dialog.locator("strong")).to_have_text("AeroGlobe")
+        expect(dialog.locator(".plan")).to_have_attribute("aria-pressed", "false")
+    finally:
+        page.close()
+
+
 def test_rotunda_walk_fallback(site):
     browser, base = site
     page = browser.new_page(reduced_motion="reduce")
