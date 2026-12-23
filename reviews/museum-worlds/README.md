@@ -4,8 +4,9 @@ Recordings and screenshots of what #231 adds: the aquarium's walk, halls and ske
 the Digital Mailroom, exhibits that perform, case studies beside their exhibits, the guest book, music for every space,
 and the way in from About and Research.
 
-From the built `docs/` of `claude/nice-bell-1dynua`, served locally. The last commit that changes the site is `3f9dcacd`.
-Each picture was taken on it or on an earlier commit that draws the same picture:
+From the built `docs/` of `claude/nice-bell-1dynua`, served locally. The last commit that changes the site is `da33d45e`.
+It changes only what happens to a press made before the museum's code has arrived (recording 16), so every other picture,
+taken on an earlier commit, still shows the site as it is:
 
 - Screenshots: `32292e5a`; the Tide hall and the aquarium again on `2f8ff9fd`, after their last fixes.
 - Recordings: between `32292e5a` and `2f8ff9fd`, each part after its last visible change; the Axon grove and the Spiral
@@ -33,6 +34,12 @@ Each picture was taken on it or on an earlier commit that draws the same picture
 | [`13-logging-out.mp4`](recordings/13-logging-out.mp4) | Logging out and the shutdown | 0:25 |
 | [`14-from-about-and-research.mp4`](recordings/14-from-about-and-research.mp4) | The way in from About and Research | 0:24 |
 | [`15-on-a-phone.mp4`](recordings/15-on-a-phone.mp4) | On a phone | 0:33 |
+| [`16-early-press-desktop.mp4`](recordings/16-early-press-desktop.mp4) | A press before the museum is ready: `4653c5d9` beside `da33d45e` | 0:09 |
+| [`16-early-press-phone.mp4`](recordings/16-early-press-phone.mp4) | The same at 375 px | 0:09 |
+
+Recordings 16 are silent and not part of the film. The server held `rotunda.js` back for 9 seconds, to stand in for a slow
+line; the ring marks the press. The login animation normally gives that code about five seconds' start, so the press was
+lost when loading took longer than that, or when reduced motion skips the animation.
 
 How they were made: real clicks, keys and drags on the built site in Chromium. The machine has no graphics card, so each
 frame was drawn in software and played back at 24 frames a second. They show how the museum looks and behaves, not how
@@ -45,12 +52,12 @@ The names in the guest book are made up, and the book is switched off in the sit
 both themes; the reading panel, About and Research change. They were taken under reduced motion, so the rooms are at
 rest; the recordings show them performing, and so do the stills in `reviews/museum-performs`.
 
-## Checks on `3f9dcacd`
+## Checks on `da33d45e`
 
 ```text
 $ bash scripts/hillclimb/hc.sh checks
-884 passed, 2 skipped, 3910 subtests passed in 1057.58s
-4 passed in 212.38s        (museum chaos runs)
+885 passed, 2 skipped, 3910 subtests passed in 1093.69s
+4 passed in 213.34s        (museum chaos runs)
 All checks passed.
 $ bash scripts/hillclimb/hc.sh findings
 polish_defects=0
@@ -58,9 +65,17 @@ $ python3 scripts/hillclimb/kpi.py
 experience_gaps=0  pages_over_budget=0
 ```
 
-The gate ran once before on `016eac2a` and failed on `test_museum_sound_stays_gentle`: the Axon grove's and the garden's
-music came out 0.80 alike, at the limit. `3f9dcacd` gives the grove and the Spiral pavilion tunings of their own, and the
-test now plays the same two performances every time. It gives 0.88 on the older build and passes on this one.
+Runs that failed on the way, and why:
+
+- `016eac2a`: `test_museum_sound_stays_gentle`. The Axon grove's and the garden's music came out 0.80 alike, at the limit.
+  `3f9dcacd` gives the grove and the Spiral pavilion tunings of their own, and the test now plays the same two performances
+  every time. It gives 0.88 on the older build and passes on this one.
+- `4653c5d9`, a repeat after `3f9dcacd` had passed: `test_rotunda_walk_fallback`. A press made before the museum was ready was
+  lost, 4 times in 72 tries by repetition. `da33d45e` keeps it: 0 in 150, and
+  `test_a_press_before_the_museum_is_ready_is_not_lost` fails before and passes after.
+- `da33d45e` with the tests shared out differently (`--dist worksteal`, not how the checks run):
+  `test_aquarium_tap_names_the_nearest_animal` passed its 20-second limit while other software-drawn 3D tests ran beside it.
+  It passes in the standard run above.
 
 ## Not shown
 
