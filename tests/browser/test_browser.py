@@ -3167,6 +3167,28 @@ def test_aquarium_skeletons_answer_a_tap_and_identify(site):
         page.close()
 
 
+def test_a_skeleton_seen_across_the_tank_does_not_shine(site):
+    """Pale bone faces the sea's own light. From inside its hall the whale is ivory; from the dome, through the
+    tank, it is a pale shape in the blue and not a lamp."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 480, "height": 300})
+    try:
+        page.goto(base + "404.html")
+        seen = page.evaluate("""async () => {""" + LIVE_ROOM + """
+          // How much of the part of the picture the whale hangs in is lit, and how much is as bright as a lamp.
+          const shown = (x, y, angle, [x0, x1, y0, y1]) => { draw(x, y, angle, 6, 40, false, 0, false); const { w, h, data } = read(canvas); let lit = 0, hot = 0, n = 0;
+            for (let v = Math.round(y0*h); v < y1*h; v++) for (let u = Math.round(x0*w); u < x1*w; u++) { const g = Math.min(data[4*(v*w+u)+1], data[4*(v*w+u)+2]); n++; lit += g > 120; hot += g > 190; }
+            return { lit:lit/n, hot:hot/n }; };
+          return { across:shown(0, 8, Math.PI, [.31, .67, .18, .35]), under:shown(-1, -6, Math.PI/18, [.47, .85, .02, .28]) };
+        }""")
+        assert seen["across"]["lit"] > .05, seen
+        # What is left is the backs of the silver fish that pass in front, and a glint or two. It was .16 before.
+        assert seen["across"]["hot"] < .02, seen
+        assert seen["under"]["lit"] > .1, seen
+    finally:
+        page.close()
+
+
 def test_aquarium_tap_names_the_nearest_animal(site):
     """Where two animals overlap on screen, a tap names the one in front."""
     browser, base = site

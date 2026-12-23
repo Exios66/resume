@@ -951,6 +951,8 @@ void main() {
     float even=.70+.30*smoothstep(1.2,0.,abs(world.z-${((screenHigh[0]+screenHigh[1])/2).toFixed(2)}))+.10*noise(q*9.);
     rgb=mix(vec3(.98,.80,.56)*even*.80,vec3(.070,.045,.034),wood);
   }
+  // Pale bone faces the sea's light. Seen across the tank it would shine like a lamp, so it dims and greys with the water.
+  if (material==18) rgb=mix(rgb,vec3(.50,.54,.52)*dot(rgb,vec3(.3,.5,.2)),.85*smoothstep(.5,6.,wet(vec3(eye.xy,1.8),world)));
   // Whatever lies between the visitor and this point is seen through that much water.
   rgb=through(rgb,vec3(eye.xy,1.8),world);
 #endif
