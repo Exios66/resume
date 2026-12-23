@@ -597,13 +597,16 @@ test("the garden crossings join all three paths without letting visitors enter t
   const rects = gardenChart();
   const charted = (x,y) => rects.some(([u,v,w,h]) => Math.abs(x-u)<w/2 && Math.abs(y-v)<h/2);
   // Sample the whole garden and beyond on a grid offset from every edge, including the shore walk at y=8.3.
+  // The pavilion's two front posts stand on the terrace: a visitor goes round them, and nowhere else is barred.
+  const post = (x,y) => Math.hypot(Math.abs(x)-1.95,y-20.7)<=.4;
   for (let x=-7.53; x<7.6; x+=.05) for (let y=-6.53; y<23.6; y+=.05)
-    assert.equal(charted(x,y), gardenPath(x,y), `x=${x.toFixed(2)} y=${y.toFixed(2)}`);
+    assert.equal(charted(x,y) && !post(x,y), gardenPath(x,y), `x=${x.toFixed(2)} y=${y.toFixed(2)}`);
+  assert.ok(!gardenPath(1.95,20.7) && !gardenPath(-1.95,20.7));
   assert.ok(!charted(3,8.3) && !gardenPath(3,8.3));
   // From the entrance a visitor can walk the bridge, the terrace and both wisteria tunnels round again.
   for (let y=-5.8;y<22.5;y+=.05) assert.ok(gardenPath(0,y), "the middle walk breaks at y="+y.toFixed(2));
   for (const x of [-6,6]) for (let y=-5.8;y<22.5;y+=.05) assert.ok(gardenPath(x,y));
-  for (let x=-6.9;x<7;x+=.05) assert.ok(gardenPath(x,21));
+  for (let x=-6.9;x<7;x+=.05) assert.ok(gardenPath(x,21.3));
   assert.ok(!gardenPath(4.9,0) && gardenPath(1.5,0) && gardenPath(5.5,0));
   const mesh=interior(7);
   assert.equal(mesh.length%12,0);
@@ -622,15 +625,17 @@ test("every room is built from finite points, and only the garden's pond is set 
   }
 });
 
-test("no lantern, beam or rail in the garden hangs where a visitor's head passes", async () => {
+test("no lantern, beam, post or raceme in the garden is where a visitor's head passes", async () => {
   const { interior, gardenPath } = await import("../../assets/emergence/rooms.js");
-  // Leaves and blossom may brush past; timber, bronze, stone and paper may not. Points are in thousandths.
-  const mesh = interior(7), hard = new Set([0,1,2,3,12,26]), struck = new Set();
+  // Leaves may brush past; timber, lacquer, bronze, stone and paper may not, and the wisteria hangs above the eyes.
+  // Points are in thousandths.
+  const mesh = interior(7), hard = new Set([0,1,2,3,12,19,26]), wisteria = new Set([17,18,20]), struck = new Set();
   for (let t=0; t<mesh.length; t+=12) {
-    if (!hard.has(Math.floor(mesh[t+3]))) continue;
+    const kind = Math.floor(mesh[t+3]), top = hard.has(kind) ? 2.1 : wisteria.has(kind) ? 1.7 : 0;
+    if (!top) continue;
     for (let a=0; a<=6; a++) for (let b=0; b<=6-a; b++) {
       const [x,y,z] = [0,1,2].map(i => (mesh[t+i]*a+mesh[t+4+i]*b+mesh[t+8+i]*(6-a-b))/6000);
-      if (z>1.35 && z<2.1 && gardenPath(x,y)) struck.add(mesh[t+3]+" at "+x.toFixed(1)+", "+y.toFixed(1)+", "+z.toFixed(1));
+      if (z>1.35 && z<top && gardenPath(x,y)) struck.add(mesh[t+3]+" at "+x.toFixed(1)+", "+y.toFixed(1)+", "+z.toFixed(1));
     }
   }
   assert.deepEqual([...struck],[]);

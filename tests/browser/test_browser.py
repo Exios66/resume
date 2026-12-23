@@ -4128,6 +4128,30 @@ def test_museum_map_names_and_aquarium_label(site):
         page.close()
 
 
+@pytest.mark.parametrize("width, height", [(320, 640), (375, 667), (390, 844), (768, 1024)])
+def test_the_map_keeps_its_names_on_the_screen_and_off_the_text(site, width, height):
+    """On a phone the plan fits between the toolbar and the placard. "Tide hall" used to run into the placard, and
+    "Garden" into the edge of the screen."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    page.add_init_script("""window.names = {}; const write = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function(text, x, y) {
+        const m = this.measureText(text), c = this.canvas, k = c.clientWidth / c.width, from = this.textAlign === "right" ? x - m.width : x - m.width/2;
+        if (c.closest(".rotunda")) names[text] = [from*k, (from+m.width)*k, (y-m.actualBoundingBoxAscent)*k, (y+m.actualBoundingBoxDescent)*k];
+        return write.apply(this, arguments); };""")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".plan").click()
+        page.wait_for_function("'Tide hall' in names")
+        names, tools, placard = page.evaluate("""[names, document.querySelector('.rotunda .tools').getBoundingClientRect().bottom,
+          document.querySelector('.rotunda .placard').getBoundingClientRect().top]""")
+        assert {"Twin orbits", "Tide hall", "Garden", "Sorting hall", "Aquarium"} <= set(names), names
+        for name, (left, right, top, bottom) in names.items():
+            assert left >= 2 and right <= width - 2 and top >= tools and bottom <= placard, (name, left, right, top, bottom, tools, placard)
+    finally:
+        page.close()
+
+
 def test_a_tool_that_is_on_stays_readable_under_the_pointer(site):
     """Pointing at a pressed tool fills it with cream, so its brass label has to turn dark."""
     browser, base = site
@@ -4926,7 +4950,7 @@ def test_aquarium_idle_fade_resumes_after_blur_drops_a_held_key(site):
 
 def test_controls_fade_after_a_walk_on_the_keys_but_stay_for_the_tab_key(site):
     """A browser marks the focused button after any key, a walking key too. That used to keep the bars up for good
-    for anyone who walked by keyboard. Someone tabbing through the controls keeps them."""
+    for anyone who walked by keyboard. The bar someone is tabbing through stays."""
     browser, base = site
     page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
     try:
@@ -4935,8 +4959,10 @@ def test_controls_fade_after_a_walk_on_the_keys_but_stay_for_the_tab_key(site):
         expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
         bars = [dialog.locator(".gallery-top"), dialog.locator(".gallery-base")]
         page.keyboard.press("w")
-        # The browser does mark the button, so this is the case that used to fail.
-        assert dialog.evaluate("e => !!e.querySelector('.gallery-top :focus-visible')")
+        # The browser does mark the button, so this is the case that used to fail. Its ring says nothing about walking.
+        marked = dialog.locator(".gallery-top :focus-visible")
+        expect(marked).to_have_text("← Hall")
+        expect(marked).to_have_css("outline-color", "rgba(0, 0, 0, 0)")
         expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
         for bar in bars:
             expect(bar).to_have_css("opacity", "0")
@@ -4944,9 +4970,8 @@ def test_controls_fade_after_a_walk_on_the_keys_but_stay_for_the_tab_key(site):
         expect(dialog).not_to_have_class(re.compile(r"\bobserving\b"))
         expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
         page.wait_for_timeout(1100)
-        for bar in bars:
-            expect(bar).to_have_css("opacity", "1")
-        expect(dialog.locator(":focus-visible")).to_be_visible()
+        expect(bars[0]).to_have_css("opacity", "1")
+        expect(dialog.locator(":focus-visible")).to_have_css("outline-color", "rgb(169, 250, 255)")
         page.keyboard.press("ArrowUp")
         expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
         for bar in bars:
@@ -6003,6 +6028,37 @@ def test_a_name_leaves_the_placard_once_the_visitor_has_walked_on(site, space, t
         expect(dialog.locator(".field-art")).to_be_hidden()
         expect(dialog.locator(".pin")).to_be_hidden()
         assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_each_painted_sky_has_one_moon(site):
+    """Five rooms look out on a painting, on all four walls. Its moon used to hang in each of them, so a visitor who
+    turned round found three more. It hangs in the north alone."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 480, "height": 300})
+    try:
+        page.goto(base + "404.html")
+        # The pixels painted in the moon's own color, as a share of the view, facing each way from the room's middle.
+        moons = page.evaluate("""async () => {
+          document.body.innerHTML = '<div class="rotunda"><select class="quality"><option value="auto"></select><canvas style="display:block;width:480px;height:300px"></canvas></div>';
+          const { renderer } = await import(new URL('assets/emergence/walk.js', document.baseURI));
+          const canvas = document.querySelector('canvas'), clear = Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
+          const draw = await renderer(canvas, Array(6).fill(clear), () => [], new AbortController().signal);
+          const gl = canvas.getContext('webgl2'), found = {};
+          for (const [room, y] of [[1, -2], [3, -2], [4, -2], [7, 7.4]]) found[room] = [0, 1, 2, 3].map(quarter => {
+            draw(0, y, quarter*Math.PI/2, room, 4, false, 0, false, -.45);
+            const w = canvas.width, h = canvas.height, pixels = new Uint8Array(w*h*4);
+            gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+            let count = 0;
+            for (let i = pixels.length>>1; i < pixels.length; i += 4)
+              count += pixels[i] > 200 && pixels[i+1] > 205 && pixels[i+2] > 165 && pixels[i+2] < 218;
+            return count/w/h;
+          });
+          return found;
+        }""")
+        for room, (north, *others) in moons.items():
+            assert north > .008 and max(others) < north/2, moons
     finally:
         page.close()
 

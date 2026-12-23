@@ -1,16 +1,16 @@
 import { portraitCard } from "./field-guide.js?v=b42a414bba";
-import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=9e0e83b2be";
-import { interior, hallAdditions, gardenPath, gardenChart, spaces } from "./rooms.js?v=c1ed498613";
-import { shoal, reefSources, species, counts, reach, casters, firsts, swimmers } from "./reef.js?v=8c44f62055";
-import { pond, pondField, overWater, residents } from "./garden.js?v=86167da8be";
+import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=9277385011";
+import { interior, hallAdditions, gardenPath, gardenChart, spaces } from "./rooms.js?v=88172286de";
+import { shoal, reefSources, species, counts, reach, casters, firsts, swimmers } from "./reef.js?v=d68c2b1f9d";
+import { pond, pondField, overWater, residents } from "./garden.js?v=fe879dacdb";
 import { tank, tunnel, dome, decks, alcoves, columns, columnRadius, bathysphere, lamps, aquariumPath, clearSight } from "./aquarium.js?v=ac1468cc9a";
-import { jellySources } from "./jellies.js?v=27fc54a2a8";
+import { jellySources } from "./jellies.js?v=fb00c820b1";
 import { skins, skinSize } from "./skins.js?v=7769bb7424";
-import { glassPass, glassSources } from "./glass.js?v=4912624ed9";
+import { glassPass, glassSources } from "./glass.js?v=0405fb908d";
 import { creased, surfaces } from "./surfaces.js?v=baa0adce12";
 import { sea, caustics, net } from "./water.js?v=04387997ae";
-import { motesPass, motesSources } from "./motes.js?v=727beb080f";
-import { paving, spoutBeat } from "./places.js?v=4973c98297";
+import { motesPass, motesSources } from "./motes.js?v=9192a0e8f8";
+import { paving, spoutBeat } from "./places.js?v=9008186433";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=861627f098";
 import { crowns } from "./flora.js?v=59ffdfcf72";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, desk, gate, wall } from "./mailroom.js?v=fc7f9c51ac";
@@ -19,7 +19,7 @@ import { lectern, lecternLamp } from "./lectern.js?v=c7a4c69dfb";
 import { vault } from "./ceiling.js?v=afbdda2fc2";
 import { door, pivots, throughDoor } from "./landmarks.js?v=552a04073f";
 import { croaks, caller } from "./fauna.js?v=004a8a9b6e";
-import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=2611d341c5";
+import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=1bba160861";
 
 const vertex = `#version 300 es
 layout(location=0) in vec4 point;
@@ -275,13 +275,14 @@ vec4 paintedSky(vec3 d) {
   float above=max(0.,-p.y);
   p=1.-abs(1.-abs(p));
   p=clamp(p,.0025,.9975);
-  vec3 rgb=texture(paintings,(p+vec2(mod(k,3.),floor(k/3.)))/vec2(3,2)).rgb;
+  // The moon hangs in the north. The other three walls take the same night without it, from the atlas's lower half.
+  vec2 tile=vec2(mod(k,3.),floor(k/3.)+(d.y>=abs(d.x) ? 0. : 2.));
+  vec3 rgb=texture(paintings,(p+tile)/vec2(3,4)).rgb;
   // Overhead the painting gives way to its own night: the colour of its top row, and pixel stars.
   if (above>0.) {
-    vec2 tile=vec2(mod(k,3.),floor(k/3.));
     // The darkest of a few places along that row, so that a painted star never tints the whole sky.
     vec3 night=vec3(1.);
-    for (int i=0;i<4;i++) night=min(night,texture(paintings,(vec2(.08+.28*float(i),.02)+tile)/vec2(3,2)).rgb);
+    for (int i=0;i<4;i++) night=min(night,texture(paintings,(vec2(.08+.28*float(i),.02)+tile)/vec2(3,4)).rgb);
     vec2 cell=floor(vec2(wall.x,wall.y)*150.);
     float star=step(.9965,fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453));
     night=night*(1.-.5*smoothstep(0.,.9,above))+star*vec3(.42,.46,.44)*fract(cell.x*.37+cell.y*.71);
@@ -333,7 +334,7 @@ void main() {
     float t = k*1.047198;
     vec2 p=vec2(dot(world.xy,vec2(cos(t),-sin(t)))/7.4+.5,1.-(world.z-.2)/7.4);
     p=clamp(p,.0025,.9975);
-    color=vec4(texture(paintings,(p+vec2(mod(k,3.),floor(k/3.)))/vec2(3,2)).rgb,0.);
+    color=vec4(texture(paintings,(p+vec2(mod(k,3.),floor(k/3.)))/vec2(3,4)).rgb,0.);
     return;
   }
   if (material==9) {
@@ -1017,19 +1018,23 @@ async function build(gl, canvas, tiles, portrait, signal) {
     gl.generateMipmap(gl.TEXTURE_2D);
     return texture;
   });
-  const atlas = new Image();
-  atlas.src = new URL("murals.webp?v=817b200b74",import.meta.url);
+  // The painted nights, and the patches that take the moon out of them (make-murals.cjs).
+  const murals = ["murals.webp?v=817b200b74","moonless.webp?v=c09d29d0f5"].map(name => Object.assign(new Image(),{ src:new URL(name,import.meta.url) }));
   // Closing the museum while the murals load drops the request at once (renderer then releases
   // this half-built context), so a reopened museum never waits behind an abandoned start.
   await new Promise((resolve, reject) => {
     const stop = () => {
-      atlas.removeAttribute("src");
+      for (const mural of murals) mural.removeAttribute("src");
       reject(signal.reason);
     };
     if (signal.aborted) return stop();
     signal.addEventListener("abort", stop, { once: true });
-    atlas.decode().then(resolve, reject).finally(() => signal.removeEventListener("abort", stop));
+    Promise.all(murals.map(mural => mural.decode())).then(resolve, reject).finally(() => signal.removeEventListener("abort", stop));
   });
+  const atlas = document.createElement("canvas"), {width,height} = murals[0], paint = atlas.getContext("2d");
+  atlas.width = width;
+  atlas.height = 2*height;
+  for (const [mural,y] of [[murals[0],0],[murals[0],height],[murals[1],height]]) paint.drawImage(mural,0,y);
   gl.activeTexture(gl.TEXTURE1);
   gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
@@ -1883,10 +1888,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   // Standing still in the aquarium or the garden fades the controls; any input brings them back.
   // They stay for someone going through them with the keyboard. Walking by the keys is not that, though a
-  // browser then marks whichever button has the focus just the same.
+  // browser then marks whichever button has the focus just the same, so say which of the two it is.
   function wake(e) {
     dialog.classList.remove("observing");
-    if (e?.type==="keydown" ? e.key==="Tab" || Object.hasOwn(controls,e.code) : e?.type==="pointerdown") dialog.classList.toggle("by-key",e.key==="Tab");
+    if (e?.type==="keydown") dialog.classList.toggle("by-foot",active && e.target.tagName!=="SELECT" && Object.hasOwn(controls,e.code));
     clearTimeout(idle);
     if (active && isGallery(room)) idle = setTimeout(() => {
       if (!inputs.size && !drag) dialog.classList.add("observing");
@@ -2230,7 +2235,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       card(-1,0);
       pause.hidden = identify.hidden = feed.hidden = play.hidden = gaze.hidden = pin.hidden = mark.hidden = true;
       clearTimeout(idle);
-      dialog.classList.remove("observing");
+      dialog.classList.remove("observing","by-foot");
       active = false;
       clear();
       canvas.hidden = true;

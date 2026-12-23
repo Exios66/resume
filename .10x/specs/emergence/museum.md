@@ -333,3 +333,4 @@ programs are begun together (`begin` in `render-passes.js`), which cut the time 
 280 ms. A real graphics card has not been measured.
 
 The number of doubtful letters in a round is chosen so that a visitor sees each path. It is not the project's rate, and the room does not state one.
+- [x] Flaws found while filming the walkthrough (December 23), each with a test that fails on the old code: a name leaves the placard once the visitor has walked on and cannot see what it names; the controls fade for visitors who walk with the keys, and no focus ring marks a button they never went to (`by-foot`, `walk.js`); a painted night has its moon in the north alone; nothing solid hangs or stands at head height on a garden path, and the pavilion's front posts are walked round; the map keeps between the toolbar and the placard on a phone, with every name on the screen; a link to a place on the page being read in the panel goes there.

@@ -56,7 +56,9 @@ A step is ticked when it is finished and checked, not when it is started.
 
 - [ ] Film the full walkthrough and deliver it: first cut sent; then the garden, the aquarium and the whole film.
 - [ ] Review all of the museum's sound: ambient, never harsh or dramatic. Measure, soften, test, and redo the film's sound.
-- [ ] The guide card returns to the room's title once a visitor has left what it names.
+- [x] The flaws seen while filming: the guide card outstaying what it names, links inside the reading panel, controls that
+      never faded for keyboard walkers, a focus ring while walking, a moon on every wall, lanterns, wisteria and posts in
+      the way in the garden, and the phone map's names running into the edge and the placard.
 - [ ] Run the full gate on the head commit; publish recordings and screenshots to `evidence` and link them from #231.
 - [ ] Aquarium: audit and rebuild the hanging skeletons and the visitor halls in the spirit of the great Japanese aquariums,
       keeping the walk, the species, the water and the sound.

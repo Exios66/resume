@@ -430,6 +430,8 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 }
 .rotunda .gallery-nav button:active { background: var(--brass); color: #151925; }
 .rotunda :focus-visible { outline: 3px solid #a9faff; outline-offset: 3px; }
+/* Walking with the keys is not going through the buttons: the ring waits for the next Tab. */
+.rotunda.by-foot :is(.gallery-top *,.gallery-base *,.compass):focus-visible { outline-color: transparent; }
 .rotunda :disabled { opacity: .72; cursor: wait; }
 .rotunda:not(.walking) [data-walk], .rotunda.walking .gallery-nav button:is(:first-child,:last-child,.approach),
 .rotunda.walking .plan { display: none; }
@@ -440,8 +442,8 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 
 /* Observing: after a still moment the controls fade so the room fills the view.
    Any pointer, key, focus or wheel input brings them back, and they stay for someone tabbing through them. */
-.rotunda.observing:not(.by-key) :is(.gallery-top,.gallery-base) { opacity: 0; }
-.rotunda.observing:not(.by-key) :is(.gallery-top,.gallery-base) :is(button,a,select) { pointer-events: none; }
+.rotunda.observing :is(.gallery-top,.gallery-base):is(.by-foot *, :not(:has(:focus-visible))) { opacity: 0; }
+.rotunda.observing :is(.gallery-top,.gallery-base):is(.by-foot *, :not(:has(:focus-visible))) :is(button,a,select) { pointer-events: none; }
 /* The living rooms keep the view open: a light shade, clearer glass, no second museum title,
    a compact placard and a smaller map. */
 .rotunda:is([data-space="6"],[data-space="7"]) {
@@ -617,14 +619,14 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   left: 50%; top: 46%; transform: translate(-50%,-50%); border-radius: 14px;
 }
 .rotunda .compass[aria-expanded="true"] canvas { border-radius: 12px; cursor: zoom-out; }
-.rotunda:not(.walking) .compass, .rotunda.observing:not(.by-key) .compass { display: none; }
+.rotunda:not(.walking) .compass, .rotunda.observing .compass:is(.by-foot *, :not(:focus-visible)) { display: none; }
 .rotunda .field-art { width: 142px; height: 68px; float: left; margin: 0 14px 4px 0;
   border: 1px solid #e2bd78; border-radius: 6px; background: linear-gradient(#116780,#051931); }
 
 /* A touchscreen has no hover to wake the controls. Keep the four directions
    in place so the first tap after watching the reef still moves the camera. */
 @media (any-pointer: coarse) {
-  .rotunda.observing:not(.by-key) :is(.gallery-top,.gallery-base) {
+  .rotunda.observing :is(.gallery-top,.gallery-base):is(.by-foot *, :not(:has(:focus-visible))) {
     opacity: 1; background: none;
     & :is(.leave,.museum-name,.placard,.species,.feed,.begin), & .tools > :not(.aquarium,.garden,.walk) { opacity: 0; }
     & .tools { background: none; border-color: transparent; }

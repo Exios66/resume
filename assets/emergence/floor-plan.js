@@ -16,12 +16,13 @@ const plumage = { k:"#0a1124", b:"#8a6547", l:"#e9d3a8", o:"#fff2c9", g:"#ffb347
 // Each wing's floor takes the colour its room is lit in.
 const floors = ["#34398c","#216b95","#86285f","#17757a","#9a4a34","#1a6b57"];
 
-// Returns where everything is, in the drawing buffer's pixels, for taps.
-export function floorPlan(ctx, tiles, index, near) {
+// free is the height between the toolbar and the placard on a screen that stacks them, which the plan and its names
+// then keep to. Returns where everything is, in the drawing buffer's pixels, for taps.
+export function floorPlan(ctx, tiles, index, near, free = [0,ctx.canvas.height]) {
   const turn = Math.PI/3, wings = tiles.slice(0,6), post = bays[6];
   const { width, height } = ctx.canvas;
-  const size = Math.min(width*.88, height*.57);
-  const cx = width/2, cy = height*.43;
+  const span = 1.17, size = Math.min(width*.88, height*.57, (free[1]-free[0])/span);
+  const cx = width/2, cy = Math.max(free[0]+size*span/2,Math.min(free[1]-size*span/2,height*.43));
   const r = size*.38, brass = "#d7a968", ink = "#0a1326", unit = Math.min(width/375,height/800);
   const at = (radius,a) => [cx+radius*Math.sin(a),cy-radius*Math.cos(a)];
   const spot = (x,y,radius,style) => { ctx.beginPath(); ctx.arc(x,y,radius,0,2*Math.PI); ctx.fillStyle=style; ctx.fill(); };
@@ -223,7 +224,9 @@ export function floorPlan(ctx, tiles, index, near) {
     const clear=size*(i%3 ? .180 : .146);
     tag(spaces[i][0],x,y+(above ? -clear : clear+font*.72),i===index ? "#ffe2a0" : "#f1f6ff");
   });
-  tag("Garden",long ? cx+size*(.5+(end-.5)*.56) : cx+size*.4525,long ? cy+size*half+font*1.25 : cy+font*.35,"#ffd5e2");
+  // On a phone the garden runs to the edge of the plan, and its name must not run past it.
+  const rim=ctx.canvas.width-ctx.measureText("Garden").width/2-font*.5;
+  tag("Garden",long ? cx+size*(.5+(end-.5)*.56) : Math.min(rim,cx+size*.4525),long ? cy+size*half+font*1.25 : cy+font*.35,"#ffd5e2");
   // The sorting hall's name goes beside it, or where the screen ends too soon, over its foot.
   const name = spaces[post.room][0], beside = cx-size*(drum.u+drum.r+.02);
   const fits = beside-ctx.measureText(name).width > font*.5;

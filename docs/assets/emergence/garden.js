@@ -23,8 +23,10 @@ const areas = (() => {
   ];
 })();
 export function gardenChart() { return areas; }
+// The tea pavilion's two front posts stand on the terrace.
+const posts = [-1.95,1.95].map(x => [x,20.7]);
 export function gardenPath(x,y) {
-  return areas.some(([u,v,w,d]) => abs(x-u)<w/2 && abs(y-v)<d/2);
+  return areas.some(([u,v,w,d]) => abs(x-u)<w/2 && abs(y-v)<d/2) && posts.every(([u,v]) => hypot(x-u,y-v)>.4);
 }
 
 // The pond is a soft rectangle; field is 0 at its middle and 1 at the shore. pond.js
@@ -237,7 +239,9 @@ export function garden(kit) {
     for (let i=1;i<10;i++) { const a=i*PI/10; rod([x+1.12*cos(a),9.8,2.17+.75*sin(a)],[x+1.12*cos(a),20.1,2.17+.75*sin(a)],.013,12); }
     for (let i=0;i<120;i++) {
       const a=.12+random()*(PI-.24), y=9.9+random()*10.1, v=2.15+.75*sin(a);
-      raceme(x+1.1*cos(a),y,v,.32+random()*.5*(.45+.55*abs(cos(a))));
+      const u=x+1.1*cos(a), drop=.32+random()*.5*(.45+.55*abs(cos(a)));
+      // Long racemes curtain the sides. Over the walk they stop above a visitor's head.
+      raceme(u,y,v,min(drop,v-(gardenPath(u,y) ? 1.98 : 1.76)));
       if (i%2) blade([x+1.12*cos(a),y,v+.02],random()*tau,.3,.09,.2,.5,i%4===1 ? 14 : 15,0,3);
     }
     // Exotics outside the tunnel, in a mossy bed.

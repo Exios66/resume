@@ -100,7 +100,7 @@ The seven entries in `assets/emergence/rotunda.js` match the places in `assets/e
 
 **Enter room** opens the selected project environment. **Aquarium** and **Garden** open the living collections. These actions and **Free walk** load the indexed Blender mesh and WebGL 2 renderer on demand. Hold W/S to walk, A/D to strafe, or the arrows to walk and turn. Drag to look around. Approach a medallion to open it. **End walk** returns to the guide. See the [museum development plan](../.10x/specs/emergence/museum.md) for geometry, collision limits, proof and remaining work.
 
-Only a change to the architecture needs Blender. The normal site build uses the checked-in atrium panorama, seven exhibit views, mural atlas and `assets/emergence/rotunda.bin`. The dedicated rooms are procedural meshes:
+Only a change to the architecture needs Blender. The normal site build uses the checked-in atrium panorama, seven exhibit views, mural atlas (`murals.webp`, with `moonless.webp` laying the same nights bare of their moon for the walls that do not face it) and `assets/emergence/rotunda.bin`. The dedicated rooms are procedural meshes:
 
 | Module | Holds |
 | --- | --- |

@@ -89,7 +89,9 @@ GARDEN = [(-1.75, 1.75, -5.86, 9.25), (-7, -5.03, -5.86, 22.6), (5.03, 7, -5.86,
 def walkable(space, x, y):
     """The walkable area of each space, written out independently of walk.js's inside()."""
     if space == 7:
-        return any(left < x < right and south < y < north for left, right, south, north in GARDEN)
+        # The tea pavilion's front posts stand on the terrace.
+        return (any(left < x < right and south < y < north for left, right, south, north in GARDEN)
+                and all(math.hypot(x - u, y - 20.7) > .4 for u in (-1.95, 1.95)))
     if space == 6:
         return (math.hypot(x, y - 8) < 2.2 or any(left < x < right and south < y < north for left, right, south, north in AQUARIUM)
                 ) and all(math.hypot(x - u, y - v) > r + .4 for u, v, r in STANDING)

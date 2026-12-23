@@ -1,7 +1,7 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces } from "./rooms.js?v=c1ed498613";
-import { floorPlan } from "./floor-plan.js?v=220a358d3e";
+import { spaces } from "./rooms.js?v=88172286de";
+import { floorPlan } from "./floor-plan.js?v=2a5ef80c7c";
 import { bays, tour, isGallery, swing } from "./bays.js?v=cefd867dac";
 import { kinds } from "./mailroom.js?v=fc7f9c51ac";
 import { createReader } from "./reader.js?v=f63b6811c2";
@@ -476,7 +476,7 @@ export function createGallery(dialog, models, portrait, observe) {
     const selected = index;
     walkButton.textContent = "Loading…";
     try {
-      const { createWalk } = await import("./walk.js?v=a2c4c04098");
+      const { createWalk } = await import("./walk.js?v=4e1fdc7824");
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       await read();
@@ -572,7 +572,8 @@ export function createGallery(dialog, models, portrait, observe) {
       canvas.height=h;
     }
     if (map) {
-      layout = floorPlan(ctx, tiles, index, near);
+      const { top } = canvas.getBoundingClientRect(), edge = (part,side) => (find(part).getBoundingClientRect()[side]-top)/scale;
+      layout = floorPlan(ctx, tiles, index, near, w<h ? [edge(".tools","bottom"),edge(".placard","top")] : undefined);
       return;
     }
     const f = Math.min(w*.78, h*(near ? .66 : .52));
@@ -799,7 +800,7 @@ export function createGallery(dialog, models, portrait, observe) {
     context ??= new Context();
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=ca31c8fdc0").then(({createAmbience}) => {
+    ambienceReady ??= import("./ambience.js?v=98f9d36820").then(({createAmbience}) => {
       ambience = createAmbience(context);
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());

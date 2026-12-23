@@ -572,7 +572,8 @@ export function createGallery(dialog, models, portrait, observe) {
       canvas.height=h;
     }
     if (map) {
-      layout = floorPlan(ctx, tiles, index, near);
+      const { top } = canvas.getBoundingClientRect(), edge = (part,side) => (find(part).getBoundingClientRect()[side]-top)/scale;
+      layout = floorPlan(ctx, tiles, index, near, w<h ? [edge(".tools","bottom"),edge(".placard","top")] : undefined);
       return;
     }
     const f = Math.min(w*.78, h*(near ? .66 : .52));
