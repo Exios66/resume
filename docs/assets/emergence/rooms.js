@@ -1,6 +1,6 @@
 // Procedural gallery interiors. Z is up, with one unit per metre.
 // Each surface is a non-indexed triangle list in the Blender mesh's input format.
-import { garden, pondSurface } from "./garden.js?v=ef462a4889";
+import { garden, pondSurface } from "./garden.js?v=86167da8be";
 import { aquarium } from "./aquarium.js?v=ac1468cc9a";
 import { mailroom, letterChute, chute } from "./mailroom.js?v=fc7f9c51ac";
 import { lectern, lecternModel } from "./lectern.js?v=c7a4c69dfb";
@@ -23,7 +23,7 @@ export const spaces = [
 
 // Kelp in the aquarium is animated with the animals, so the room lists each
 // plant in kelp (holdfast x, y, height, index) instead of meshing it.
-export { gardenCrossings, gardenBounds, gardenPath, gardenChart } from "./garden.js?v=ef462a4889";
+export { gardenCrossings, gardenBounds, gardenPath, gardenChart } from "./garden.js?v=86167da8be";
 
 // Everything rooms are made from. Each piece adds its triangles to data.
 function workshop() {

@@ -270,7 +270,8 @@ export function garden(kit) {
   for (const [u,v] of [[1,1],[1,-1],[-1,1],[-1,-1]]) { curve(12,t=>{ const p=roof(u*(1-t),v*(1-t)); return [p[0],p[1],p[2]+.03]; },.045,0); }
   for (let k=0;k<4;k++) curve(14,t=>{ const e=-1+2*t, p=k<2 ? roof(e,k ? 1 : -1) : roof(k===2 ? 1 : -1,e); return [p[0],p[1],p[2]-.02]; },.035,0);
   bud(0,cy,4.38,.13,0,1.5);
-  for (const [u,v] of [[0,cy],[-1.25,y0+.1],[1.25,y0+.1]]) { rod([u,v,2.0],[u,v,2.6],.008,2); bud(u,v,1.88,.15,26,1.05); box(u,v,2.04,.12,.12,.025,2); box(u,v,1.71,.12,.12,.025,2); }
+  // Paper lanterns, hung clear of the heads that pass under them.
+  for (const [u,v] of [[0,cy],[-1.25,y0+.1],[1.25,y0+.1]]) { rod([u,v,2.46],[u,v,2.6],.008,2); bud(u,v,2.34,.15,26,1.05); box(u,v,2.5,.12,.12,.025,2); box(u,v,2.17,.12,.12,.025,2); }
   // Glass bells under the eave, each with a paper strip to catch the wind.
   for (let j=0;j<3;j++) {
     const u=-2.15+j*.25, v=20.1, z=2.36+.05*(j%2);

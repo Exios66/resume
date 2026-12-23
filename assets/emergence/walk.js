@@ -825,7 +825,7 @@ void main() {
       glow=.62;
     } else if (world.y>8.6) {
       // Lanterns pool warm light on the stone, moss and timber round the pond.
-      vec3 lamps[7]=vec3[7](vec3(-4.45,17.55,.42),vec3(4.35,12.9,.42),vec3(-2.35,9.45,.42),vec3(2.35,9.45,.42),vec3(0.,14.4,.85),vec3(0.,22.,1.88),vec3(-3.35,23.1,.5));
+      vec3 lamps[7]=vec3[7](vec3(-4.45,17.55,.42),vec3(4.35,12.9,.42),vec3(-2.35,9.45,.42),vec3(2.35,9.45,.42),vec3(0.,14.4,.85),vec3(0.,22.,2.34),vec3(-3.35,23.1,.5));
       for (int i=0;i<7;i++) {
         vec3 to=lamps[i]-world;
         if (i==4) to.xy=vec2(2.2*sign(world.x),14.4+1.7*sign(world.y-14.4))-world.xy;
@@ -1668,6 +1668,13 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   const locator=compass(dialog,draw.poses), card=portraitCard(dialog);
   let selected=-1;
   const identify = dialog.querySelector(".species");
+  // The placard: what it says of the room itself, and where the visitor stood when it was last given to something else.
+  const placard = [".collection","strong",".caption"].map(part => dialog.querySelector(part));
+  let sign, asked;
+  function label(...words) {
+    placard.forEach((part,i) => { part.textContent = words[i]; });
+    asked = { x, y };
+  }
   let guide = -1, idle;
   const groupOf = i => { let k = 0; while (i >= counts[k]) i -= counts[k++]; return k; };
   function project(i, poses, rect) {
@@ -1686,9 +1693,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     draw.choose(i);
     if (i < 0) return;
     const [name, latin, , note] = species[guide = groupOf(i)];
-    dialog.querySelector(".collection").textContent = "Species guide";
-    dialog.querySelector("strong").textContent = name;
-    dialog.querySelector(".caption").textContent = latin + " · " + note;
+    label("Species guide",name,latin + " · " + note);
     if (paused) paint();
   }
   function pick(e) {
@@ -1736,9 +1741,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     chosen = item;
     draw.choose(item?.moving ?? -1);
     const [name,latin,note] = item?.text ?? ["Nothing to name here","","Turn toward the pond or the beds, then press Identify again."];
-    dialog.querySelector(".collection").textContent = "Garden guide";
-    dialog.querySelector("strong").textContent = name;
-    dialog.querySelector(".caption").textContent = latin ? latin+" · "+note : note;
+    label("Garden guide",name,latin ? latin+" · "+note : note);
     if (item) named.add(item.key);
     if (paused) paint();
   }
@@ -1863,11 +1866,21 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     // Nothing swims in front of the camera, for example when facing the lobby.
     guide = selected = -1;
     draw.choose(-1);
-    dialog.querySelector(".collection").textContent = "Species guide";
-    dialog.querySelector("strong").textContent = "No animals in view";
-    dialog.querySelector(".caption").textContent = "Turn toward the glass, then press Identify again.";
+    label("Species guide","No animals in view","Turn toward the glass, then press Identify again.");
     if (paused) paint();
   };
+  // A name stays up while the visitor is near, or can still see what it names. Once they have walked on, the
+  // room's own title comes back. Identify carries on from where it was.
+  function moveOn() {
+    if (!asked || Math.hypot(x-asked.x,y-asked.y) < 3) return;
+    const poses = draw.poses(), rect = canvas.getBoundingClientRect();
+    const koi = () => { for (let o=0;o<visitors[0][2]*8;o+=8) if (sight([poses[o],poses[o+1],poses[o+2]],.3,rect)) return true; };
+    if (room===6 ? selected>=0 && project(selected,poses,rect) : chosen && (chosen.key==="v0" ? koi() : sight(chosen.at(),.3,rect))) return;
+    placard.forEach((part,i) => { part.textContent = sign[i]; });
+    asked = chosen = undefined;
+    selected = -1;
+    draw.choose(-1);
+  }
   // Standing still in the aquarium or the garden fades the controls; any input brings them back.
   function wake() {
     dialog.classList.remove("observing");
@@ -1911,13 +1924,14 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       return;
     }
     locator.draw(room,x,y,angle,isGallery(room)?Math.floor(time*8):0);
+    moveOn();
     const spot = room===7 && chosen?.at(), seen = spot && sight(spot,.3,canvas.getBoundingClientRect());
     pin.hidden = !seen;
     if (seen) pin.style.transform = "translate("+seen.x.toFixed(1)+"px,"+seen.y.toFixed(1)+"px)";
     const foot = goal?.marked && sight([goal.x,goal.y,0],.3,canvas.getBoundingClientRect());
     mark.hidden = !foot;
     if (foot) mark.style.transform = "translate("+foot.x.toFixed(1)+"px,"+foot.y.toFixed(1)+"px) scale("+Math.min(2.4,2.6/foot.z).toFixed(3)+")";
-    card(guide,selected<0?0:draw.poses()[selected*8+5]);
+    card(asked ? guide : -1,selected<0?0:draw.poses()[selected*8+5]);
     tell();
     if (room >= 0) return;
     let target = -1;
@@ -2178,7 +2192,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       pause.hidden = room < 0;
       identify.hidden = !isGallery(room);
       identify.setAttribute("aria-label",room===7 ? "Identify the next thing in view" : "Identify the next species");
-      chosen = undefined;
+      chosen = asked = undefined;
+      sign = placard.map(part => part.textContent);
       named.clear();
       guide = selected = -1;
       draw.choose(-1);

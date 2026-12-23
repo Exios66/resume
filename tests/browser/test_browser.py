@@ -5934,6 +5934,48 @@ def test_garden_guide_names_its_life_and_feeds_the_koi(site):
         page.close()
 
 
+@pytest.mark.parametrize("space, title, ask, named, near, on", [
+    (7, "Glass garden", ".feed", "Nishikigoi", (0, 10.6), [(0, 14.4), (0, 19.6), (0, 23.0)]),
+    (6, "Grand aquarium", ".species", None, (0, -2.6), [(0, 2.5), (0, 6.5)]),
+])
+def test_a_name_leaves_the_placard_once_the_visitor_has_walked_on(site, space, title, ask, named, near, on):
+    """What Identify or Feed names stays on the placard while the visitor is near it or can see it. Once they have
+    walked on and it is out of sight, the room's own title and hint return, and Identify still works."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_BRISK + _UNDRAWN)
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, space)
+        page.wait_for_function("pose()[1] > -4.5", timeout=15000)
+        name, hint = dialog.locator(".placard strong"), dialog.locator(".placard .caption")
+        expect(name).to_have_text(title)
+        own = hint.inner_text()
+        _walk_to(page, *near)
+        dialog.locator(ask).click()
+        expect(name).not_to_have_text(title)
+        if named:
+            expect(name).to_have_text(named)
+        # A step or two aside changes nothing.
+        page.keyboard.press("ArrowUp")
+        page.wait_for_timeout(250)
+        expect(name).not_to_have_text(title)
+        for spot in on:
+            _walk_to(page, *spot)
+        # Turning right round, there comes a moment when it cannot be seen.
+        page.keyboard.down("ArrowRight")
+        expect(name).to_have_text(title, timeout=15000)
+        page.keyboard.up("ArrowRight")
+        expect(hint).to_have_text(own)
+        expect(dialog.locator(".field-art")).to_be_hidden()
+        expect(dialog.locator(".pin")).to_be_hidden()
+        assert not errors, errors
+    finally:
+        page.close()
+
+
 def test_a_phone_sees_one_moon(site):
     """A tall screen looks above the painted sky. That night used to be the painting upside down, with a
     second moon in it."""

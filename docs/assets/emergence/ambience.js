@@ -10,7 +10,7 @@
 // Over each bed lie sources with a place of their own: the falls, a stream of
 // bubbles, the wind chime. stand() tells them where the visitor is and which way
 // they face, so each grows as they walk up to it and moves across as they turn.
-import { airStones, falls, skeleton, jellies, outlets, pools, chimes, frogs, shore, spout, fountain, immersed } from "./places.js?v=9f88baea87";
+import { airStones, falls, skeleton, jellies, outlets, pools, chimes, frogs, shore, spout, fountain, immersed } from "./places.js?v=4973c98297";
 import { sorting } from "./mailroom.js?v=fc7f9c51ac";
 const { random, sin, cos, PI, hypot, min, max } = Math;
 

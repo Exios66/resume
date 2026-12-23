@@ -622,6 +622,20 @@ test("every room is built from finite points, and only the garden's pond is set 
   }
 });
 
+test("no lantern, beam or rail in the garden hangs where a visitor's head passes", async () => {
+  const { interior, gardenPath } = await import("../../assets/emergence/rooms.js");
+  // Leaves and blossom may brush past; timber, bronze, stone and paper may not. Points are in thousandths.
+  const mesh = interior(7), hard = new Set([0,1,2,3,12,26]), struck = new Set();
+  for (let t=0; t<mesh.length; t+=12) {
+    if (!hard.has(Math.floor(mesh[t+3]))) continue;
+    for (let a=0; a<=6; a++) for (let b=0; b<=6-a; b++) {
+      const [x,y,z] = [0,1,2].map(i => (mesh[t+i]*a+mesh[t+4+i]*b+mesh[t+8+i]*(6-a-b))/6000);
+      if (z>1.35 && z<2.1 && gardenPath(x,y)) struck.add(mesh[t+3]+" at "+x.toFixed(1)+", "+y.toFixed(1)+", "+z.toFixed(1));
+    }
+  }
+  assert.deepEqual([...struck],[]);
+});
+
 test("each room's door is where a visitor sees it, and only from in front", async () => {
   const { door, throughDoor } = await import("../../assets/emergence/landmarks.js");
   for (const room of [0,3,6,7]) {
