@@ -1,25 +1,33 @@
 // Procedural gallery interiors. Z is up, with one unit per metre.
 // Each surface is a non-indexed triangle list in the Blender mesh's input format.
+import { airfield, airliner, tags } from "./airport.js";
 import { garden, pondSurface } from "./garden.js";
+import { aquarium } from "./aquarium.js";
+import { mailroom, letterChute, chute } from "./mailroom.js";
+import { lectern, lecternModel } from "./lectern.js";
+import { doorway, landmark } from "./landmarks.js";
+import { parting, runsOf, tracePoint } from "./exhibits.js";
 const { cos, sin, PI } = Math;
 const tau = PI*2;
 
 export const spaces = [
   ["Twin orbits", "Follow the two lobes of the Lorenz attractor."],
-  ["Flight deck", "Explore the route globe from the runway."],
+  ["Flight deck", "Watch airliners come and go at night around the route globe."],
   ["Axon grove", "Walk beneath branching fibers and a burst trace."],
   ["Tide hall", "Cross the pier between two model wave fields."],
   ["Spiral pavilion", "Look through the rising helix at the Rössler attractor."],
   ["The lattice", "Trace the ant’s highway through a tiled canyon."],
-  ["Grand aquarium", "Whale sharks, mantas, turtles and shoals in a living reef."],
-  ["Glass garden", "Follow the lily pools to the koi pond and the tea pavilion."]
+  ["Grand aquarium", "Walk through the reef in a glass tunnel, then on to the jellies."],
+  ["Glass garden", "Follow the lily pools to the koi pond and the tea pavilion."],
+  ["Sorting hall", "A pigeonhole for each of the 3,302 documents in the Mailroom Dataset."]
 ];
 
 // Kelp in the aquarium is animated with the animals, so the room lists each
 // plant in kelp (holdfast x, y, height, index) instead of meshing it.
 export { gardenCrossings, gardenBounds, gardenPath, gardenChart } from "./garden.js";
 
-export function interior(id, portrait, kelp = []) {
+// Everything rooms are made from. Each piece adds its triangles to data.
+function workshop() {
   let seed = 59;
   const random = () => (seed = (seed*16807)%2147483647)/2147483647;
   const data = [];
@@ -53,7 +61,8 @@ export function interior(id, portrait, kelp = []) {
     const unit=v => { const d=Math.hypot(...v); return v.map(c=>c/d); };
     const cross=(a,b) => [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
     const last=points.length-1;
-    let side=[1,0,0], before;
+    // Any direction will do to start from but the limb's own.
+    let side=Math.abs(unit(points[1].map((c,k)=>c-points[0][k]))[0])>.95 ? [0,1,0] : [1,0,0], before;
     points.forEach((p,i) => {
       const along=unit(points[Math.min(last,i+1)].map((c,k)=>c-points[Math.max(0,i-1)][k]));
       const up=unit(cross(along,side));
@@ -125,45 +134,9 @@ export function interior(id, portrait, kelp = []) {
       }
     }
   }
-  function foliage(x,y,z,rx,ry,rz,m) {
-    if(rx<.1) return box(x,y,z,.082,.082,.082,m);
-    const size=.21;
-    const dims=[rx,ry,rz].map(r=>2*Math.ceil(r/size)+1);
-    voxels([x,y,z],size,dims,(i,j,k)=>{
-      const edge=(i*size/rx)**2+(j*size/ry)**2+(k*size/rz)**2;
-      if(edge>1+.23*sin(i*13+j*17+k*5)) return;
-      if(m===14 && (i+j+k)%3===0) return 15;
-      if(m===13 && k>=1 && (i-j)%5===0) return 8;
-      return m;
-    });
-  }
-  // A tree's crown as one volume: overlapping clumps share their inside, so none of it is meshed.
-  function canopy(clumps,rx,ry,rz,m,fringe=80) {
-    const size=.21, low=[0,1,2].map(c=>Math.min(...clumps.map(q=>q[c]))), high=[0,1,2].map(c=>Math.max(...clumps.map(q=>q[c])));
-    const centre=low.map((v,c)=>(v+high[c])/2);
-    const dims=[rx,ry,rz].map((r,c)=>2*Math.ceil(((high[c]-low[c])/2+r*1.1)/size)+1);
-    voxels(centre,size,dims,(i,j,k)=>{
-      const x=centre[0]+i*size, y=centre[1]+j*size, z=centre[2]+k*size, ragged=1+.23*sin(i*13+j*17+k*5);
-      for (const [u,v,w] of clumps) if (((x-u)/rx)**2+((y-v)/ry)**2+((z-w)/rz)**2<ragged)
-        return m;
-    });
-    // Loose clusters stand off the blocks and break up their outline.
-    let seed=7+Math.round(Math.abs(centre[0]*131+centre[1]*17))%997;
-    const any=()=>(seed=seed*16807%2147483647)/2147483647;
-    for (const [u,v,w] of clumps) for (let j=0;j<fringe;j++) {
-      const up=2*any()-1, a=any()*tau, flat=Math.sqrt(1-up*up), far=1.03+.16*any();
-      const c=[u+rx*far*flat*cos(a),v+ry*far*flat*sin(a),w+rz*far*up];
-      if (clumps.some(([x,y,z])=>((c[0]-x)/rx)**2+((c[1]-y)/ry)**2+((c[2]-z)/rz)**2<.94)) continue;
-      const r=.055+.055*any(), b=any()*tau, tip=any()*2-1;
-      const e=[r*cos(b),r*sin(b),r*.5*tip], f=[-r*sin(b)*tip,r*cos(b)*tip,r*(1-.4*Math.abs(tip))];
-      const at=(p,q)=>c.map((v,k)=>v+p*e[k]+q*f[k]);
-      tri(at(-1,-.35),at(.1,-.9),at(.95,.2),m);
-      tri(at(-1,-.35),at(.95,.2),at(-.2,1),m);
-    }
-  }
   // A boulder: a sphere pushed in and out by a few waves, wider than it is tall, its foot buried.
   function rock(x,y,z,rx,ry,rz,m) {
-    const rows=8, around=15, turn=x*5.1+y*3.7;
+    const large=Math.max(rx,ry)>.34, rows=large ? 8 : 6, around=large ? 15 : 10, turn=x*5.1+y*3.7;
     const at=(i,j)=>{
       const a=PI*i/rows, b=tau*(j%around)/around, u=sin(a)*cos(b), v=sin(a)*sin(b), w=cos(a);
       const r=1+.16*sin(3.1*u+2.3*v+turn)+.13*sin(4.7*w-3.9*u+turn*1.7)+.07*sin(9*v+7*w+turn);
@@ -175,24 +148,49 @@ export function interior(id, portrait, kelp = []) {
       if (i>0) tri(a,c,d,m);
     }
   }
+  return { data, random, box, rod, limb, curve, quad, tri, bud, bead, rock, voxels };
+}
+// What has been added to the hall since its mesh was made, as triangles in the same millimetres, each turned to
+// its place: the mailroom's letter chute on the west pier, and the lectern with the guest book.
+export function hallAdditions() {
+  return new Float32Array([[letterChute,chute.turn],[lecternModel,lectern.turn]].flatMap(([build,turn]) => {
+    const { data, ...kit }=workshop(), s=sin(turn), c=cos(turn);
+    build(kit);
+    for (let i=0;i<data.length;i+=4) {
+      const [x,y]=[data[i],data[i+1]];
+      data[i]=x*c+y*s; data[i+1]=y*c-x*s;
+    }
+    return data;
+  }));
+}
+
+export function interior(id, portrait, kelp = []) {
+  const { data, random, box, rod, limb, curve, quad, tri, bud, bead, rock, voxels } = workshop();
   const sides = [-1,1];
+  // Something built about its own middle, turned to face its way and set down at x, y, z.
+  function placed(build,x,y,z,turn) {
+    const { data:own, ...kit }=workshop(), s=sin(turn), c=cos(turn);
+    build(kit);
+    for (let i=0;i<own.length;i+=4) data.push(own[i]*c+own[i+1]*s+x*1000,own[i+1]*c-own[i]*s+y*1000,own[i+2]+z*1000,own[i+3]);
+  }
   // The horizon is outside the walkable deck. Each wing has its own envelope.
   // Draw the surrounding sky last so opaque geometry rejects hidden pixels.
-  const pathWidth = [7.5,9,6.8,3.6,7,5,13,4.2][id];
-  const deckY=id===6?-3.5:0, deckLength=id===6?7:14;
-  box(0,deckY,-.18,pathWidth,deckLength,.35,[2,2,3,12,1,2,2,1][id]);
+  const pathWidth = [7.5,9,6.8,3.6,7,5,13,4.2,14.5][id];
+  const deckY=id===3?-.9:id===6?-3.5:id===8?.8:0, deckLength=id===3?12.2:id===6?7:id===8?15.8:14;
+  box(0,deckY,-.18,pathWidth,deckLength,.35,[2,2,3,12,1,2,2,1,2][id]);
   for (const s of sides) box(s*(pathWidth/2-.1),deckY,.006,.044,deckLength,.012,id===1?4:0);
 
   if ([0,2,4].includes(id)) {
     // Trace a section of each actual trajectory in three dimensions.
-    const series = portrait([1,null,0,null,2][id])[0];
-    const n = Math.min(1700,series.length-1);
-    curve(n,t => {
-      const [x,y,z] = series[Math.round((.36+t*.64)*(series.length-1))];
-      // Keep the entire normalized trace inside the clear volume, including
-      // its tube radius. The spiral staircase starts at radius 3.86.
-      return [x*3.6,2.42+z*1.36,2.23+y*2.74];
-    },.019,id===2?5:4,.001,.998);
+    // The observatory's two Lorenz runs share one line until they part, so the second stands
+    // for both until just before then, and is a hair thicker so the first comes out of it.
+    const runs = runsOf(id,portrait), apart = runs.length>1 ? Math.max(0,parting(runs,.004)-.01) : 0;
+    runs.forEach((run,k) => {
+      const lo = k ? 0 : apart, n = Math.min(id===0 ? 1900 : 1700,run.length-1), phase = share => .001+.997*share;
+      curve(Math.max(1,Math.round(n*(1-lo))),t => tracePoint(id,run,lo+t*(1-lo)),k ? .021 : .019,id===2 || k ? 5 : 4,phase(lo),.998);
+      // The bead that leads the drawing once the trace is set going (exhibits.js).
+      if (id!==2) bud(0,0,0,k ? .088 : .08,k ? 8.75 : 8.25);
+    });
   }
 
   if (id===0) {
@@ -224,23 +222,23 @@ export function interior(id, portrait, kelp = []) {
       rod([5.5*cos(a),5.5*sin(a),5.5],[2*cos(a),2*sin(a),7.8],.055,0);
     }
   } else if (id===1) {
-    // Twin terminal skylines flank the runway, with inset windows.
-    for(const s of sides) for(let i=0;i<7;i++) {
-      const floors=6+(i*7)%11;
-      voxels([s*(4.7+i*.89),6.8+.55*sin(i),floors*.17],.17,[5,6,2*floors],(x,y,z)=>{
-        if(z>floors-2 && Math.abs(x)>1) return;
-        if(z===floors-.5) return i%2?5:0;
-        return y<0 && x%2===0 && (z+.5)%3===0 ? 4 : 2;
-      });
-    }
-    // Cantilevered control tower, navigation lights and a graticule globe.
+    // An airport at night all round (airport.js). The terrace keeps a runway of its own for the exhibit's aircraft.
+    airfield({ box, rod, limb, quad, tri, bead, voxels, placed });
     for(let i=-6;i<7;i++) {
       box(0,i,.015,.09,.59,.016,1);
-      for(const s of sides) {
-        box(s*3.8,i,.05,.12,.12,.1,(i%2?4:5)+(i+7)/14);
-        box(s*4.6,i,2.5,.13,.18,5,2);
-        rod([s*4.6,i,3.55],[s*5.9,i,5.4],.09,1);
+      for(const s of sides) box(s*3.8,i,.05,.12,.12,.1,(i%2?4:5)+(i+7)/14);
+    }
+    for(const s of sides) {
+      // A few slender posts hold the terrace's canopy; between them runs a rail on wires.
+      for(let i=-2;i<=2;i++) {
+        box(s*4.5,i*3,2.35,.09,.14,4.7,2);
+        rod([s*4.5,i*3,3.5],[s*5.6,i*3,4.95],.055,1);
+        rod([s*4.5,i*3,4.6],[s*3.3,i*3,5.05],.045,1);
       }
+      rod([s*5.6,-6.6,4.95],[s*5.6,6.6,4.95],.05,1); rod([s*3.3,-6.6,5.05],[s*3.3,6.6,5.05],.05,1);
+      rod([s*4.36,-6.9,1.02],[s*4.36,6.9,1.02],.028,0);
+      for(let i=0;i<4;i++) rod([s*4.36,-6.9,.22+i*.2],[s*4.36,6.9,.22+i*.2],.007,29);
+      for(let i=0;i<=8;i++) rod([s*4.36,-6.9+i*1.725,0],[s*4.36,-6.9+i*1.725,1.02],.018,29);
     }
     for (let j=-5;j<=5;j++) {
       const h=j*PI/12;
@@ -248,10 +246,30 @@ export function interior(id, portrait, kelp = []) {
       curve(48,t=>[1.68*cos(h)*sin(t*tau),3+1.68*sin(h)*sin(t*tau),2.42+1.68*cos(t*tau)],.014,.25);
     }
     for(let i=0;i<3;i++) curve(64,t=>[2.43*cos(t*tau),3+2.3*sin(t*tau),2.42+sin(t*tau+i)*1.18],.026,5,.501,.998);
+    // The aircraft, built about its own middle with its nose along y; the shader flies it (phase .75).
+    const hull=1.75, mark=.75;
+    limb([[0,-.52,.05],[0,-.40,.02],[0,-.12,0],[0,.24,0],[0,.40,-.005],[0,.50,-.015]],[.014,.045,.074,.074,.056,.012],hull,10);
+    for(const s of sides) {
+      const wing=[[s*.05,.13,-.025],[s*.62,-.13,.03],[s*.62,-.21,.03],[s*.05,-.10,-.025]];
+      quad(...wing,hull);
+      quad(...wing.map(([x,y,z])=>[x,y,z-.014]),2+mark);
+      quad([s*.62,-.13,.03],[s*.655,-.20,.10],[s*.655,-.235,.10],[s*.62,-.21,.03],mark);
+      quad([s*.02,-.38,.035],[s*.21,-.48,.05],[s*.21,-.53,.05],[s*.02,-.48,.035],hull);
+      limb([[s*.25,.13,-.065],[s*.25,.09,-.065],[s*.25,-.04,-.065]],[.028,.036,.022],mark,8);
+      bead(s*.64,-.17,.05,.016,(s<0?5:4)+mark);
+      box(s*.08,-.04,-.115,.02,.05,.07,2+mark);
+    }
+    quad([0,-.33,.06],[0,-.50,.25],[0,-.56,.25],[0,-.50,.05],mark);
+    box(0,.32,-.115,.018,.045,.07,2+mark);
+    // The cockpit glass and a brass line of windows.
+    box(0,.41,.036,.06,.05,.018,2+mark);
+    for(const s of sides) for(let i=0;i<9;i++) box(s*.073,.24-i*.055,.018,.004,.022,.016,5+mark);
     for(let i=0;i<9;i++) {
       box(i*.35-1.4,5.9,.52,.22,1,.98,2);
       box(i*.35-1.4,5.9,1.05,.21,.9,.07,4);
     }
+    // The airliners that come and go, built once each where the shader takes them up.
+    tags.forEach((tag,k) => airliner({ limb, quad, tri, box },[19,0,20][k],tag,k<2));
   } else if (id===2) {
     function branch(p,a,n) {
       const q=[p[0]+sin(a)*n*.30,p[1]+random()-.5,p[2]+cos(a)*n*.42];
@@ -273,7 +291,16 @@ export function interior(id, portrait, kelp = []) {
       for(let j=0;j<12;j++) box(s*3.17,i*2-5+j/6,.25,.09,.04,.25+random()*.72,8);
     }
   } else if (id===3) {
-    const wave=(x,y)=>[x,y,.1+.54*sin(2*x+.7*y)+.24*cos(3*y+x)+.38*sin(x-y)];
+    // The pier ends short of the boat, and the sea closes in behind it, sheltered there (render-passes.js).
+    const ease=(a,b,v)=>{ const t=Math.min(1,Math.max(0,(v-a)/(b-a))); return t*t*(3-2*t); };
+    const wave=(x,y)=>{
+      const s=Math.exp(-x*x/4.8)*ease(3.6,5.4,y)*(1-ease(7,11.5,y));
+      return [x,y,.1-.36*s+(1-.8*s)*(.54*sin(2*x+.7*y)+.24*cos(3*y+x)+.38*sin(x-y))];
+    };
+    for(let j=0;j<28;j++) for(let i=21;i<58;i++) {
+      const x=-1.84+j*3.68/28, u=-1.84+(j+1)*3.68/28, y=i*.25;
+      quad(wave(x,y),wave(u,y),wave(u,y+.25),wave(x,y+.25),11);
+    }
     for (const s of sides) {
       for(let j=0;j<98;j++) {
         const x=s*(1.84+j*.13);
@@ -283,27 +310,68 @@ export function interior(id, portrait, kelp = []) {
           quad(wave(x,y),wave(x+s*.13,y),wave(x+s*.13,y+.25),wave(x,y+.25),11);
         }
       }
-      for(let j=-6;j<=6;j++) {
+      for(let j=-6;j<=5;j++) {
         box(s*1.74,j,.23,.12,.12,1.16,12);
         box(s*1.74,j,.85,.15,.15,.1,5);
       }
       for(let i=0;i<4;i++) curve(40,t=>[s*(2.1+4.6*t),4+i*.75,1.4+4*sin(t*PI)-t],.12,1);
     }
-    for(let i=-26;i<=26;i++) box(0,i*.25,.008,3.55,.018,.01,2);
-    voxels([0,5,1.04],.1,[25,9,6],(x,y,z)=>{
-      if(Math.abs(x)+1.35*Math.abs(y)-z>11) return;
-      return z>1 ? 0 : z>0 ? 1 : 2;
-    },.5);
+    for(let i=-26;i<=20;i++) box(0,i*.25,.008,3.55,.018,.01,2);
+    // A beam closes the end, on two piles.
+    box(0,5.15,-.04,3.58,.12,.14,12);
+    for(const s of sides) limb([[s*1.55,5.12,-2],[s*1.55,5.12,-.02]],[.12,.12],12,8);
     for(const s of sides) {
-      for(let j=-6;j<6;j++) {
+      for(let j=-6;j<5;j++) {
         box(s*1.74,j+.5,.58,.055,1,.055,12);
         box(s*1.74,j+.5,.31,.028,1,.028,0);
       }
     }
-    // The boat rides the swell as one piece (phase .5).
-    rod([0,5,1.1],[0,5,3.28],.046,.5);
-    tri([.04,5,1.38],[.04,5,3.23],[1.18,5,1.38],1.5);
-    tri([-.05,5,1.38],[-.05,5,2.94],[-.87,5,1.38],5.5);
+    // The boat rides the swell as one piece (phase .5): a double-ended skiff, five lapped planks to a side.
+    const half=u=>.52*(1-Math.abs(u)**2.5)**.8, rail=u=>1.28+.26*u*u+.10*Math.max(0,u)**3, keel=u=>.74+.36*Math.abs(u)**6;
+    const skin=(u,g,s,out=0)=>[u*(1.16+.20*g),5+s*(half(u)*sin(g*PI/2)**.72+out),keel(u)+(rail(u)-keel(u))*g**1.4];
+    const stations=22, along=i=>-1+2*i/stations, first=data.length;
+    for(const s of sides) {
+      for(let i=0;i<stations;i++) {
+        const u=along(i), v=along(i+1);
+        for(let k=0;k<5;k++) {
+          const lap=k ? .022 : 0, m=[18,18,12,12,19][k]+.5;
+          quad(skin(u,k/5,s,lap),skin(v,k/5,s,lap),skin(v,(k+1)/5,s),skin(u,(k+1)/5,s),m);
+          if(k) quad(skin(u,k/5,s),skin(v,k/5,s),skin(v,k/5,s,lap),skin(u,k/5,s,lap),m);
+          quad(skin(u,k/5,s,-.03),skin(v,k/5,s,-.03),skin(v,(k+1)/5,s,-.03),skin(u,(k+1)/5,s,-.03),12.5);
+        }
+        rod(skin(u,1,s,.004),skin(v,1,s,.004),.026,12.5);
+      }
+      // Ribs, and an oar laid along each side.
+      for(let i=2;i<=stations-2;i+=3) for(let k=1;k<5;k++) rod(skin(along(i),k/5,s,-.04),skin(along(i),(k+1)/5,s,-.04),.013,12.5);
+      rod([-.72,5+s*.27,1.20],[.66,5+s*.22,1.22],.017,12.5); box(.80,5+s*.215,1.222,.28,.085,.014,19.5);
+      // Stem and stern posts carry the sheer up into a curl.
+      limb([[s*1.02,5,.80],[s*1.20,5,.96],[s*1.37,5,1.34],[s*1.42,5,1.62],[s*1.36,5,1.74]],[.030,.036,.036,.030,.020],12.5,6);
+      bead(s*1.345,5,1.765,.038,.5);
+    }
+    // Boards over the bilge, cut to the hull at their height.
+    const sole=u=>{ const g=Math.max(0,(1-keel(u))/(rail(u)-keel(u)))**(1/1.4), p=skin(u,g,1,-.02); return [p[0],Math.max(0,p[1]-5)]; };
+    for(let i=1;i<stations-1;i++) { const [a,b]=sole(along(i)), [c,d]=sole(along(i+1)); quad([a,5-b,1],[c,5-d,1],[c,5+d,1],[a,5+b,1],12.5); }
+    for(const u of [-.52,.04,.56]) box(u*1.3,5,1.175,.15,2*half(u)-.06,.028,12.5);
+    // Mast, boom and shrouds in rope; the sails belly to leeward and are sewn from cloths.
+    limb([[.10,5,.86],[.10,5,2.2],[.10,5,3.42]],[.044,.038,.020],12.5,8);
+    bead(.10,5,3.46,.040,.5);
+    const spread=(foot,head,tack,belly,m,seam)=>{
+      const n=9, at=(i,j)=>{ const a=i/n, b=j/n*(1-a); return tack.map((c,k)=>c+(head[k]-c)*a+(foot[k]-c)*b+(k===1 ? belly*4*sin(a*PI*.86+.2)*b*(1.12-a-b) : 0)); };
+      for(let i=0;i<n;i++) for(let j=0;j<n;j++) quad(at(i,j),at(i,j+1),at(i+1,j+1),at(i+1,j),m);
+      for(const i of [2,4,6]) for(let j=0;j<n;j++) rod(at(i,j),at(i,j+1),.0065,seam);
+      return at;
+    };
+    const boom=[-1.12,5.10,1.56];
+    spread(boom,[.055,5,3.30],[.055,5,1.54],.20,19.5,.5);
+    spread([1.30,5.03,1.66],[.15,5,3.02],[.24,5,1.60],-.17,5.5,.5);
+    rod([.08,5,1.52],[boom[0]-.06,boom[1],1.535],.022,12.5);
+    for(const s of sides) rod([.10,5,3.05],skin(.02,1,s),.008,2.5);
+    rod([.10,5,3.40],[1.38,5,1.70],.008,2.5); rod([.10,5,3.40],[-1.38,5,1.70],.007,2.5);
+    // A pennant at the masthead and a lantern on the stern post.
+    tri([.10,5,3.42],[.10,5,3.29],[-.42,5.07,3.34],18.5);
+    rod([-1.36,5,1.74],[-1.30,5,1.98],.012,.5); limb([[-1.30,5,1.79],[-1.30,5,1.82],[-1.30,5,1.93],[-1.30,5,1.97]],[.024,.052,.048,.016],5.5,8);
+    // Drawn at a dinghy's size and floated at a visitor's: a third longer, about its waterline.
+    for(let i=first;i<data.length;i+=4) { data[i]*=1.32; data[i+1]=5000+(data[i+1]-5000)*1.32; data[i+2]=950+(data[i+2]-950)*1.32; }
   } else if (id===4) {
     for (let i=0;i<154;i++) {
       const a=i*.088, z=i*.049;
@@ -313,6 +381,8 @@ export function interior(id, portrait, kelp = []) {
     }
     curve(220,t=>[4.44*cos(13.46*t),4.44*sin(13.46*t),.65+7.5*t],.048,5,.001,.998);
     for(let i=0;i<20;i++) {
+      // The bay in front of the door stands open.
+      if (i===15) continue;
       const a=i*tau/20;
       const x=5*cos(a),y=5*sin(a);
       rod([x,y,0],[x,y,7.8],.14,12);
@@ -336,7 +406,8 @@ export function interior(id, portrait, kelp = []) {
     let order=0;
     for(const cell of cells) {
       const [a,b]=cell.split(",").map(Number);
-      box(a*.105,4.8,2.7+b*.105,.094,.14,.094,4+(++order)/(cells.size+1));
+      // As on the hall's dial, the highway climbs. The lowest tile stands just clear of the floor.
+      box(a*.1,4.8,3.02-b*.1,.089,.14,.089,4+(++order)/(cells.size+1));
     }
     for(const s of sides) for(let i=0;i<24;i++) for(let j=0;j<5;j++) {
       const height=.3+.31*Math.round((j*.94+random()*1.25)/.31);
@@ -347,55 +418,19 @@ export function interior(id, portrait, kelp = []) {
     for(let i=-6;i<=6;i++) for(let j=-15;j<15;j++)
       box(i*.38,j*.38,.01,.364,.364,.02,(i+j)%2?2:1);
   } else if (id===6) {
-    // One broad acrylic viewing wall with a low sill, a reef shelf and open water.
-    box(0,15,3,34,.1,18,9);
-    box(0,7,-1.28,34,16,.12,9);
-    box(0,7,7.2,34,16,.1,9);
-    for (const s of sides) box(s*14,7,3,.1,16,18,9);
-    for (const s of sides) {
-      box(s*7,0,2,.73,.65,10,2);
-      for(let j=0;j<4;j++) box(s*(6.52+j*.11),0,2,.04,.7,9,0);
-    }
-    box(0,0,.13,15,.65,.26,2);
-    box(0,-.28,.29,14,.08,.044,4);
-    box(0,0,6.75,15,.9,.82,2);
-    // Dark observation lobby behind the viewing rail.
-    box(0,-6.45,3,14,.3,7,2);
-    for(let j=-10;j<=10;j++) box(j*.62,-6.19,2.9,.04,.12,6,j%4===0?4:3);
-    for(const s of sides) {
-      box(s*6.54,-3,3,.3,6,7,2);
-      for(let j=1;j<6;j++) box(s*6.35,-j,2.8,.13,.06,5.6,3);
-    }
-    function coral(x,y,z,h,a,level,m) {
-      const p=[x+h*sin(a),y+random()*.12,z+h*cos(a)];
-      rod([x,y,z],p,.012*level,m);
-      if(level>1) for(const sign of sides)
-        coral(...p,h*(.57+.24*random()),a+sign*(.2+random()*.52),level-1,m);
-      else bead(...p,.026,5);
-    }
-    for(let i=0;i<60;i++) {
-      const x=random()*21-10.5,y=1.25+random()*6;
-      const h=.24+random()*.27;
-      coral(x,y,-.54+Math.abs(x)*.09,h,0,4,[13,8,0,14][i%4]);
-      if (Math.abs(x)>3) for(let k=0;k<4;k++) {
-        const ox=x+random()*.35, ht=.8+random()*2.25;
-        kelp.push([ox,y,ht,k]);
-      }
-    }
-    for(let i=0;i<105;i++) {
-      const x=random()*27-13.5, y=2+random()*11;
-      const z=-1.33+Math.abs(x)*.115+random()*.56;
-      rock(x,y,z,.35+random(),.65,.4+random()*.55,i%3?3:2);
-      for(let j=0;j<4;j++) {
-        rod([x,y,z],[x+random()-.5,y,z+random()*1.2],.042,[13,14,8,0][i%4]);
-      }
-    }
+    aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random },kelp);
+  } else if (id===8) {
+    mailroom({ box, rod, curve, quad, tri, bud });
   } else {
-    garden({ box, rod, limb, curve, quad, tri, bud, bead, rock, canopy, random });
+    garden({ box, rod, limb, curve, quad, tri, bud, bead, rock, random });
   }
-  // The sky encloses everything a visitor can see; the garden is longer than the other wings.
+  doorway(id,{ box, rod, quad, tri, bud });
+  landmark(id,{ box, rod, limb, curve, quad, tri, bud, bead, rock });
+  // The sky encloses everything a visitor can see; the garden and the airfield are longer than the other wings, and the
+  // aquarium's halls have walls and ceilings of their own.
   if (id===7) box(0,9,8,58,58,44,6);
-  else box(0,0,4,38,38,24,6);
+  else if (id===1) box(0,9,8,58,58,44,6);
+  else if (id!==6) box(0,0,4,38,38,24,6);
   const mesh = new Float32Array(id===7 ? data.concat(pondSurface()) : data);
   // The last triangles are the pond's surface, drawn after the koi below it (walk.js).
   mesh.solid = data.length/4;

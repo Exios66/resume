@@ -27,7 +27,7 @@ Supporting notes for the [Wave Laboratory case study](../wave-laboratory.qmd). T
 | Fetch-limited growth | Hasselmann |
 | Directional spread | Published spreading functions |
 | Dispersion | Finite depth and surface tension |
-| Surface synthesis | Four inverse FFT cascades, 1 km to centimetre scales |
+| Surface synthesis | Four inverse FFT cascades, 1 km to centimeter scales |
 | Crest sharpening | Choppy sideways displacement |
 | Rogue waves | NewWave focusing |
 | Water optics | Jerlov water types, Snell's window |
@@ -48,7 +48,7 @@ Unit and validation counts are from `pnpm test` on `main` at `3211918`, run on 2
 
 The Draupner crest is the reference: 18.5 m in a sea with 11.9 m significant wave height. The rogue-wave preset targets that shape on purpose.
 
-## What is not modelled
+## What is not modeled
 
 - Current shear with depth and wave refraction by currents.
 - Floodwater sloshing inside damaged compartments.

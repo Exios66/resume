@@ -15,7 +15,8 @@
 //   --host <address>     listen address (default 127.0.0.1); 0.0.0.0 lets a phone or tablet on this network open it
 //   --port <n>           dashboard port (default 4300); builds take the ports after it, one each
 //   --no-fetch           skip git fetch; numbered pull requests and --prs still ask gh
-//   --exact              serve bytes exactly as committed: no reload script, so the Refresh button is the only update
+//   --exact              serve the files git archive writes for the commit, unmodified: no reload script, so the
+//                        Refresh button is the only update
 //
 // Every build is a read-only snapshot of its commit's docs/ under .previews/<commit>/ (gitignored), so the
 // branch you have checked out never changes. The dashboard's Refresh fetches again and swaps in new commits on
@@ -24,6 +25,7 @@
 'use strict';
 const fs = require('fs');
 const http = require('http');
+const net = require('net');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
@@ -37,8 +39,29 @@ const TYPES = {
   '.ttf': 'font/ttf', '.otf': 'font/otf', '.mp4': 'video/mp4', '.webm': 'video/webm', '.pdf': 'application/pdf',
   '.webmanifest': 'application/manifest+json',
 };
-const RELOAD = '<script>/* preview reload */(() => { const s = new EventSource("/__preview/events"); let seen;' +
-  ' s.onmessage = m => { if (seen !== undefined && m.data !== seen) location.reload(); seen = m.data; }; })();</script>';
+// The page carries the version it was served from, so a refresh that lands before it subscribes still reloads it.
+const reloader = version => `<script>/* preview reload */(() => { let seen = ${JSON.stringify(String(version))};` +
+  ' new EventSource("/__preview/events").onmessage = m => { if (m.data !== seen) { seen = m.data; location.reload(); } }; })();</script>';
+
+// A web page that points its own domain at this machine would send that domain as Host. Only an address, localhost
+// or this machine's name can be a preview; anything else is refused.
+function knownHost(header = '') {
+  const name = header.replace(/:\d+$/, '').replace(/^\[|\]$/g, '').toLowerCase();
+  const own = os.hostname().toLowerCase();
+  return net.isIP(name) > 0 || [...new Set(['localhost', own, `${own.replace(/\.local$/, '')}.local`])].includes(name);
+}
+
+function refuseHost(req, res) {
+  if (knownHost(req.headers.host)) return false;
+  res.writeHead(421, { 'Content-Type': 'text/plain; charset=utf-8' });
+  res.end('Open the preview by address, as localhost or by this computer\'s name.');
+  return true;
+}
+
+// An IPv6 address needs brackets in a URL.
+function urlHost(host) {
+  return net.isIPv6(host) ? `[${host}]` : host;
+}
 
 function git(repo, ...args) {
   return execFileSync('git', args, { cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
@@ -64,7 +87,8 @@ function resolve(repo, build, fetch) {
   if (build.live) return null;
   // A pull request's head is fetched by number, which also covers branches that live on a fork.
   if (build.pr) {
-    const local = `refs/remotes/origin/pr/${build.pr}`;
+    // Outside refs/remotes/origin/, where a branch named pr/N would claim the same ref.
+    const local = `refs/preview/pull/${build.pr}`;
     if (fetch) git(repo, 'fetch', '--quiet', 'origin', `+refs/pull/${build.pr}/head:${local}`);
     return git(repo, 'rev-parse', '--verify', `${local}^{commit}`);
   }
@@ -172,7 +196,7 @@ function answer(req, res, file, status, inject) {
     let html = fs.readFileSync(file, 'utf8');
     // Search the markup itself: lowercasing can change a string's length (İ) and shift the index.
     const at = [...html.matchAll(/<\/body\s*>/gi)].map(m => m.index).pop() ?? -1;
-    html = at < 0 ? html + RELOAD : html.slice(0, at) + RELOAD + html.slice(at);
+    html = at < 0 ? html + inject : html.slice(0, at) + inject + html.slice(at);
     const body = Buffer.from(html);
     res.writeHead(status, { ...headers, 'Content-Length': body.length });
     return res.end(req.method === 'HEAD' ? undefined : body);
@@ -201,6 +225,7 @@ function serveBuild(build, host, port, inject) {
   const clients = new Set();
   const server = http.createServer((req, res) => {
     res.setHeader('Cache-Control', 'no-store');   // every answer, redirects and errors included
+    if (refuseHost(req, res)) return undefined;
     if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, { Allow: 'GET, HEAD' }); return res.end(); }
     if (req.url === '/__preview/events') {
       res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
@@ -216,10 +241,11 @@ function serveBuild(build, host, port, inject) {
       res.writeHead(301, { Location: file.redirect + query, 'Cache-Control': 'no-store' });
       return res.end();
     }
-    if (file) return send(req, res, file, 200, inject);
+    const script = inject && reloader(build.version);
+    if (file) return send(req, res, file, 200, script);
     // The 404 page goes through the same confinement as any other file: a linked 404.html cannot leave docs/.
     const missing = locate(build.root, '/resume/404.html');
-    if (missing && !missing.redirect) return send(req, res, missing, 404, inject);
+    if (missing && !missing.redirect) return send(req, res, missing, 404, script);
     res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end('Not found');
   });
@@ -245,7 +271,7 @@ function dashboard(builds, hostname, query, problems = []) {
   const width = Math.round(Math.min(1920, Math.max(280, Number(query.get('width')) || 375)));
   const at = b => `http://${hostname}:${b.port}/resume/`;
   const rows = builds.map(b => `<tr><th scope="row"><a href="${escape(at(b) + page)}">${escape(b.label)}</a></th>` +
-    `<td>${escape(b.base ? `into ${b.base}` : b.branch || '')}</td><td><code>${escape(b.info.short)}</code></td>` +
+    `<td>${escape(b.base ? `into ${b.base} (at start)` : b.branch || '')}</td><td><code>${escape(b.info.short)}</code></td>` +
     `<td>${escape(b.info.subject)}</td><td>${escape(b.info.date.slice(0, 16).replace('T', ' '))}</td></tr>`).join('');
   const frames = page || query.has('width') ? builds.map(b => `<figure><figcaption>${escape(b.label)} ` +
     `<code>${escape(b.info.short)}</code></figcaption><iframe title="${escape(b.label)}" src="${escape(at(b) + page)}" ` +
@@ -312,8 +338,23 @@ async function startPreview({ repo, requests = ['.'], host = '127.0.0.1', port =
       timer = setTimeout(() => { build.version = String(Date.now()); build.notify(); }, 250);
     };
     try {
-      const watcher = fs.watch(build.root, { recursive: true }, changed);
-      watchers.push({ close: () => watcher.close() });
+      let watcher = fs.watch(build.root, { recursive: true }, changed);
+      // A new folder can reuse the old one's inode number, so its creation time counts too.
+      const identity = stat => `${stat.ino}:${stat.birthtimeMs}`;
+      let folder = identity(fs.statSync(build.root));
+      // A watcher stays with the folder it opened. If a render replaces docs/ itself, watch the new one.
+      const check = setInterval(() => {
+        const now = fs.statSync(build.root, { throwIfNoEntry: false });
+        if (!now || identity(now) === folder) return;
+        try {
+          const next = fs.watch(build.root, { recursive: true }, changed);
+          watcher.close();
+          watcher = next;
+          folder = identity(now);
+          changed();
+        } catch { /* gone again; the next check tries once more */ }
+      }, 1000);
+      watchers.push({ close: () => { clearInterval(check); watcher.close(); } });
     } catch (error) {
       // Node before 20 cannot watch a folder tree on Linux; compare the tree's newest change once a second instead.
       log(`watching ${build.root} by polling (${error.code || error.message})`);
@@ -348,6 +389,7 @@ async function startPreview({ repo, requests = ['.'], host = '127.0.0.1', port =
 
   const board = http.createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
+    if (refuseHost(req, res)) return undefined;
     let url;
     try { url = new URL(req.url, 'http://x'); } catch { res.writeHead(400); return res.end(); }
     if (req.method === 'POST' && url.pathname === '/refresh') {
@@ -432,7 +474,7 @@ async function main(argv) {
   if (!options.requests.length) options.requests.push('.');
   const preview = await startPreview(options);
   const host = options.host || '127.0.0.1';
-  const shown = host === '0.0.0.0' || host === '::' ? 'localhost' : host;
+  const shown = host === '0.0.0.0' || host === '::' ? 'localhost' : urlHost(host);
   console.log(`Dashboard: http://${shown}:${preview.port}/`);
   for (const b of preview.builds) console.log(`  ${b.label} (${b.info.short}): http://${shown}:${b.port}/resume/`);
   if (shown === 'localhost' && host !== '127.0.0.1') {
@@ -449,4 +491,4 @@ if (require.main === module) {
   main(process.argv.slice(2)).catch(error => { console.error(`preview: ${error.message}`); process.exit(1); });
 }
 
-module.exports = { startPreview, locate, ghPulls, loopback };
+module.exports = { startPreview, locate, ghPulls, loopback, knownHost, urlHost };

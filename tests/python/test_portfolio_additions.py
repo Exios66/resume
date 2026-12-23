@@ -96,43 +96,40 @@ class PortfolioAdditionTests(unittest.TestCase):
         self.assertEqual(len(matches), 1, f"Expected one {tag} with {attributes}")
         return matches[0]
 
-    def test_new_group_contains_exactly_the_two_new_project_cards(self):
+    def test_projects_page_shows_thirteen_full_cards_and_a_short_list_of_more_work(self):
+        """The chosen projects, by group: a dropped, added or moved card has to be a decision, not a slip."""
         page, parser = self.read_page("projects/index.html")
-        heading = self.one(parser, "h2", id="data-engineering-visualization")
-        self.assertIn("group-title", checks.classes(heading))
-        self.assertEqual(parser.text(heading), "Data engineering & visualization")
-        start = next(i for i, (_, attrs, _) in enumerate(parser.elements) if attrs is heading)
-        end = next((i for i in range(start + 1, len(parser.elements))
-                    if parser.elements[i][0] == "h2"), len(parser.elements))
-        cards = [attrs for _, attrs, _ in parser.elements[start:end] if "card" in checks.classes(attrs)]
-        self.assertCountEqual([checks.attr(card, "id") for card in cards],
-                              ["mailroom-corpus-eda", "aeroglobe"])
-        for card in cards:
-            with self.subTest(card=checks.attr(card, "id")):
-                headings = [attrs for tag, attrs in parser.children(card) if tag == "h3"]
-                self.assertEqual(len(headings), 1)
-                links = [attrs for tag, attrs in parser.children(headings[0]) if tag == "a"]
-                self.assertEqual(len(links), 1)
-                expected = checks.DOCS / "projects" / (checks.attr(card, "id") + ".html")
-                self.assertEqual(destination(page, links[0]), expected.resolve())
+        groups, group = {}, None
+        for tag, attrs, _ in parser.elements:
+            if tag == "h2" and "group-title" in checks.classes(attrs):
+                group = groups.setdefault(checks.attr(attrs, "id"), [])
+            elif tag == "section" and "card" in checks.classes(attrs):
+                link = next(a for t, a in parser.children(attrs) if t == "a")
+                group.append(destination(page, link).stem)
+        self.assertEqual(groups, {
+            "mechanistic-interpretability": ["neuron-atlas", "claims-desk-mcp"],
+            "document-intelligence": ["digital-mailroom", "mailroom-ml", "rvl-cdip-classifier"],
+            "insurance-pricing": ["loss-ledger", "telematics-risk"],
+            "quantitative-finance": ["crypto-signal-research", "ai-build-out-ledger"],
+            "graduate-research": ["mapreduce-reloaded", "psychometric-digital-twin"],
+            "side-projects-interests": ["wave-laboratory", "aeroglobe"],
+            "more-work": ["llm-island", "llm-personas", "langtons-ant", "degen-llms"],
+        })
+        compact = [attrs for _, attrs, _ in parser.elements if "cards-side" in checks.classes(attrs)]
+        self.assertEqual(len(compact), 1)
+        self.assertEqual(len([1 for t, a in parser.children(compact[0]) if t == "section"]), 4)
 
-    def test_new_group_icon_is_decorative_self_sized_and_resolves_to_a_symbol(self):
-        _, parser = self.read_page("projects/index.html")
-        heading = self.one(parser, "h2", id="data-engineering-visualization")
-        uses = [attrs for tag, attrs in parser.children(heading) if tag == "use"]
-        self.assertEqual([checks.attr(attrs, "href") for attrs in uses], ["#i-database"])
-        icons = [attrs for tag, attrs in parser.children(heading) if tag == "svg"]
-        self.assertEqual(len(icons), 1)
-        for key, value in {"width": "1em", "height": "1em", "aria-hidden": "true",
-                           "focusable": "false"}.items():
-            self.assertEqual(checks.attr(icons[0], key), value)
-        self.one(parser, "symbol", id="i-database")
+    def test_capstone_section_links_the_two_mailroom_projects_without_cards(self):
+        page, parser = self.read_page("projects/index.html")
+        linked = {destination(page, attrs).stem for tag, attrs, ancestors in parser.elements
+                  if tag == "a" and any(t == "li" for t, _ in ancestors) and not checks.is_external(checks.attr(attrs, "href"))}
+        self.assertLessEqual({"mailroom-corpus-eda", "mailroom-reloaded"}, linked)
 
     def test_every_project_group_heading_has_one_icon(self):
         _, parser = self.read_page("projects/index.html")
         headings = [attrs for tag, attrs, _ in parser.elements
                     if tag == "h2" and "group-title" in checks.classes(attrs)]
-        self.assertGreaterEqual(len(headings), 9)
+        self.assertGreaterEqual(len(headings), 7)
         for heading in headings:
             with self.subTest(group=checks.attr(heading, "id")):
                 uses = [attrs for tag, attrs in parser.children(heading) if tag == "use"]
@@ -151,7 +148,7 @@ class PortfolioAdditionTests(unittest.TestCase):
                     expected = {"Case study": page.resolve(),
                                 "Appendix": (checks.DOCS / "projects/aeroglobe/appendix.html").resolve(),
                                 "Code": "https://github.com/Exios66/aeroglobe",
-                                "Live site": "https://exios66.github.io/aeroglobe/"}
+                                "Live demo": "https://exios66.github.io/aeroglobe/"}
                 else:
                     expected = {"Case study": study, "Technical report": report,
                                 "Appendix": (checks.DOCS / "projects/mailroom-corpus-eda/appendix.html").resolve(),
@@ -193,37 +190,41 @@ class PortfolioAdditionTests(unittest.TestCase):
                     if element == "span" and {"tag", "status"} <= set(checks.classes(attrs))]
         self.assertEqual([parser.text(s) for s in statuses], ["In active development"])
         caveat = self.one(parser, "div", **{"class": "caveat"})
-        self.assertIn("Work in progress", parser.text(caveat))
-        # The live build is the 8 November gh-pages deploy of a011ff7; its controls were
-        # checked on 26 November 2026 (Timeline, Time zones, Logbook, Search flights).
-        self.assertIn("last deployed on 8 November 2026", parser.text(caveat))
+        # The live build is the 23 December gh-pages deploy of the code at aaa74f0. The page must say which part of the
+        # demo is recorded, which is projected and which is simulated.
+        self.assertIn("about half a minute of real traffic recorded on 8 November 2026", parser.text(caveat))
         self.assertIn("not a live feed", parser.text(caveat))
-        self.assertIn("no real historical day is published yet", parser.text(caveat))
+        self.assertIn("carries the traffic forward for up to an hour, and a second day is simulated", parser.text(caveat))
+        self.assertIn("No full real day is published yet", parser.text(caveat))
         caveat_links = [checks.attr(attrs, "href") for tag, attrs in parser.children(caveat) if tag == "a"]
         self.assertEqual(caveat_links, [
             "https://exios66.github.io/aeroglobe/",
-            "https://github.com/Exios66/aeroglobe/blob/a011ff7b46c0/README.md"])
+            "https://github.com/Exios66/aeroglobe/blob/aaa74f0e0c7a/README.md"])
         planned = self.one(parser, "h2", id="what-is-planned")
         self.assertEqual(parser.text(planned), "What is planned")
         body = self.one(parser, "div", **{"class": "page"})
         self.assertIn("personal logbook", parser.text(body))
-        self.assertIn("451 tests passed in 54 of 56 files", parser.text(body))
+        self.assertIn("all 1,003 tests passed in 84 files", parser.text(body))
         self.assertIn("In active development", parser.text(body))
         self.assertNotIn("None of these is built yet", parser.text(body))
-        # One screenshot, captured from the live site with its provenance recorded; the caption must
-        # say the "live" header shows a build-time snapshot.
+        # Three screenshots of the deployed version, with their provenance recorded. The first caption must
+        # say the traffic is recorded and when.
         images = [(attrs, ancestors) for tag, attrs, ancestors in parser.elements if tag == "img"]
         self.assertEqual([urlsplit(checks.attr(attrs, "src")).path.rsplit("/", 1)[-1] for attrs, _ in images],
-                         ["globe-traffic.jpg"], "Only the verified live-site capture")
-        image, ancestors = images[0]
-        self.assertGreater(len(checks.attr(image, "alt").split()), 20)
-        figures = [attrs for tag, attrs in ancestors if tag == "figure"]
-        self.assertEqual(len(figures), 1)
-        captions = [attrs for tag, attrs in parser.children(figures[0]) if tag == "figcaption"]
-        self.assertEqual(len(captions), 1)
-        self.assertIn("snapshot was recorded when the site was built", parser.text(captions[0]))
+                         ["globe-traffic.jpg", "flight-chase.jpg", "globe-day.jpg"], "Only the verified captures")
+        captions = []
+        for image, ancestors in images:
+            self.assertGreater(len(checks.attr(image, "alt").split()), 20)
+            figures = [attrs for tag, attrs in ancestors if tag == "figure"]
+            self.assertEqual(len(figures), 1)
+            caption = [attrs for tag, attrs in parser.children(figures[0]) if tag == "figcaption"]
+            self.assertEqual(len(caption), 1)
+            captions.append(parser.text(caption[0]))
+        self.assertIn("recorded traffic at 18:58 UTC on 8 November 2026", captions[0])
         manifest = (checks.ROOT / "projects/aeroglobe/figures/MANIFEST.txt").read_text(encoding="utf-8")
-        self.assertIn("globe-traffic.jpg <- captured for this site from the live site", manifest)
+        self.assertIn("at 9c195fb", manifest)
+        for name in ("globe-traffic.jpg", "flight-chase.jpg", "globe-day.jpg"):
+            self.assertIn(f"{name} <- ", manifest)
         self.assertFalse((checks.DOCS / "projects/aeroglobe/report.html").exists(), "AeroGlobe is a case study only")
         actions = self.one(parser, "div", **{"class": "actions"})
         action_links = [checks.attr(attrs, "href") for tag, attrs in parser.children(actions) if tag == "a"]
@@ -298,9 +299,10 @@ class PortfolioAdditionTests(unittest.TestCase):
 
     def test_readme_links_each_new_project_to_its_published_case_study(self):
         readme = (checks.ROOT / "README.md").read_text(encoding="utf-8")
-        for label, slug in (("Mailroom Corpus EDA", "mailroom-corpus-eda"), ("AeroGlobe", "aeroglobe")):
+        # AeroGlobe is featured, so it is in "Start here" as well as in its table.
+        for label, slug, links in (("Mailroom Corpus EDA", "mailroom-corpus-eda", 1), ("AeroGlobe", "aeroglobe", 2)):
             with self.subTest(project=slug):
-                self.assertEqual(readme.count(f"[{label}]({SITE_URL}projects/{slug}.html)"), 1)
+                self.assertEqual(readme.count(f"[{label}]({SITE_URL}projects/{slug}.html)"), links)
 
     def test_mailroom_report_source_counts_reconcile_with_the_case_study_total(self):
         _, report = self.read_page("projects/mailroom-corpus-eda/report.html")
@@ -349,7 +351,7 @@ class PortfolioAdditionTests(unittest.TestCase):
             ("worked examples", ("4.3%", "33 of 767"), ("68.8% became 64.6%",)),
             ("prompt changes", ("+13.0 points", "10.1 to 15.9", "898 images"),
              ("measured runs", "not a forecast")),
-            ("fallback model", ("0.11%", "2.9%"), ("Modelled only",)),
+            ("fallback model", ("0.11%", "2.9%"), ("Modeled only",)),
         )
         for question, predictions, measurements in cases:
             with self.subTest(question=question):
@@ -378,31 +380,22 @@ class PortfolioAdditionTests(unittest.TestCase):
                          if tag == "a"]
                 self.assertCountEqual(links, [base + tool for tool in tools])
 
-    def test_changed_rvl_figures_have_alt_captions_provenance_and_published_bytes(self):
-        source = checks.ROOT / "projects/rvl-cdip-classifier/figures"
-        manifest = (source / "MANIFEST.txt").read_text(encoding="utf-8")
-        for name in ("projects/rvl-cdip-classifier.html", "projects/rvl-cdip-classifier/report.html"):
-            page, parser = self.read_page(name)
-            for filename in ("f9_hasty_stop.svg",):
-                with self.subTest(page=name, figure=filename):
-                    matches = [(attrs, ancestors) for tag, attrs, ancestors in parser.elements
-                               if tag == "img" and checks.attr(attrs, "src").endswith("/" + filename)]
-                    self.assertEqual(len(matches), 1)
-                    image, ancestors = matches[0]
-                    self.assertTrue(checks.attr(image, "alt"))
-                    figures = [attrs for tag, attrs in ancestors if tag == "figure"]
-                    self.assertEqual(len(figures), 1)
-                    captions = [attrs for tag, attrs in parser.children(figures[0]) if tag == "figcaption"]
-                    self.assertEqual(len(captions), 1)
-                    caption = parser.text(captions[0])
-                    self.assertTrue(caption)
-                    if filename == "f9_hasty_stop.svg":
-                        self.assertIn("associated with", caption)
-                        self.assertIn("17.1% baseline error", caption)
-                    published = (page.parent / checks.attr(image, "src")).resolve()
-                    self.assertEqual(published, (checks.DOCS / "projects/rvl-cdip-classifier/figures" / filename).resolve())
-                    self.assertEqual(published.read_bytes(), (source / filename).read_bytes())
-                    self.assertIn(f"{filename} <- source repo: RVL-CDIP-Classifier/website/figures/{filename}", manifest)
+    def test_hastiness_scores_are_a_themed_chart_that_names_its_baseline(self):
+        # The static f9 image was replaced by a themed bar chart holding the ten values it labelled.
+        self.assertFalse((checks.ROOT / "projects/rvl-cdip-classifier/figures/f9_hasty_stop.svg").exists())
+        # Word, score, traces and error rate, as in the repository's reports/monte_carlo/ale_stopword_report.md.
+        expected = [["minutes", "1.89", "11", "82%"], ["routing", "1.54", "10", "90%"], ["variance", "1.53", "10", "100%"],
+                    ["products", "1.28", "19", "63%"], ["addresses", "1.12", "15", "60%"], ["introduction", "1.02", "12", "58%"],
+                    ["process", "0.98", "17", "65%"], ["meeting", "0.93", "31", "74%"], ["food", "0.74", "9", "78%"],
+                    ["survey", "0.71", "67", "37%"]]
+        html = (checks.DOCS / "projects/rvl-cdip-classifier/report.html").read_text(encoding="utf-8")
+        self.assertNotIn("f9_hasty_stop.svg", html)
+        self.assertIn("Words associated with an earlier stop and more errors (hastiness score)", html)
+        self.assertIn("above the 17.1% baseline", re.sub(r"\s+", " ", html))
+        rows = [[re.sub(r"<[^>]+>", "", cell).strip() for cell in re.findall(r"<td[^>]*>(.*?)</td>", row, re.S)]
+                for row in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S)]
+        start = rows.index(expected[0])
+        self.assertEqual(rows[start:start + len(expected)], expected)
 
     def test_generalization_chart_is_a_themed_chart_with_wilson_intervals(self):
         # The static f2 image was replaced by a themed bar chart whose table carries the counts and intervals.
@@ -421,8 +414,10 @@ class PortfolioAdditionTests(unittest.TestCase):
                         for row in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S)]
                 self.assertEqual([row for row in rows if row and row[0].endswith(("images", "(tuning slice)", "scored)"))],
                                  expected)
-                # 11 bars (6 prompt versions, 5 slices), each a bar line plus two caps, in the wide and phone drawings.
-                self.assertEqual(html.count('class="whisker"'), 11 * 3 * 2)
+                # 11 bars (6 prompt versions, 5 slices), and 5 models in the report. Each is a bar line plus two
+                # caps, in the wide and phone drawings.
+                bars = 16 if name.endswith("report.html") else 11
+                self.assertEqual(html.count('class="whisker"'), bars * 3 * 2)
 
     def test_writing_cards_link_to_the_correct_plain_entries_and_identify_them(self):
         _, parser = self.read_page("writing/index.html")

@@ -125,7 +125,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </script>
 
 
-<link rel="stylesheet" href="../../styles.css?v=9bbbd78261">
+<link rel="stylesheet" href="../../styles.css?v=bd857128a5">
 <meta property="og:title" content="MORNINGSTAR: technical report — Jack J. Burleson">
 <meta property="og:description" content="Court structure, voting rules, runner design, test counts, limits and a proposed evaluation for MORNINGSTAR, a persona framework with no published evaluation.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/llm-personas.png">
@@ -277,25 +277,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <thead>
 <tr class="header" role="row">
 <th role="columnheader">Module</th>
-<th role="columnheader">Behaviour</th>
+<th role="columnheader">Behavior</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd" role="row">
 <td role="cell" data-label="Module"><code translate="no">judicial_</code><wbr><code translate="no">log.</code><wbr><code translate="no">py</code></td>
-<td role="cell" data-label="Behaviour">Append-only log. Each entry carries a SHA-256 entry hash and the previous entry’s hash, and <code translate="no">verify()</code> walks the chain</td>
+<td role="cell" data-label="Behavior">Append-only log. Each entry carries a SHA-256 entry hash and the previous entry’s hash, and <code translate="no">verify()</code> walks the chain</td>
 </tr>
 <tr class="even" role="row">
 <td role="cell" data-label="Module"><code translate="no">proof.py</code></td>
-<td role="cell" data-label="Behaviour">HMAC-SHA256 proof over ruling ID, reason and timestamp, required to override a ruling. The secret file is gitignored</td>
+<td role="cell" data-label="Behavior">HMAC-SHA256 proof over ruling ID, reason and timestamp, required to override a ruling. The secret file is gitignored</td>
 </tr>
 <tr class="odd" role="row">
 <td role="cell" data-label="Module"><code translate="no">watchdog.py</code></td>
-<td role="cell" data-label="Behaviour">Flags actions with no logged approval and no override proof, log integrity failures, and more than 5 overrides</td>
+<td role="cell" data-label="Behavior">Flags actions with no logged approval and no override proof, log integrity failures, and more than 5 overrides</td>
 </tr>
 <tr class="even" role="row">
 <td role="cell" data-label="Module"><code translate="no">consensus.py</code></td>
-<td role="cell" data-label="Behaviour">File-based proposal, vote, quorum (default 3 of 5) and commit</td>
+<td role="cell" data-label="Behavior">File-based proposal, vote, quorum (default 3 of 5) and commit</td>
 </tr>
 </tbody>
 </table>
@@ -310,7 +310,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>2026-02-17</strong> — The expert registry grew by 15 domains, to 27, after a bench trial on the question.</li>
 <li><strong>2026-02-19</strong> — A case naming and numbering format, and an executive branch with a log, override proofs, a watchdog and a consensus protocol.</li>
 <li><strong>2026-07-25</strong> — A docket of four proceedings: agentic production mutation controls, open-weight model export controls, agent-authored legal filings and agentic cyber attribution. The last was a special-interest hearing, so it produced findings and no vote.</li>
-<li><strong>2026-12-11 to 2026-12-18</strong> — On 11 December the repository took the MIT licence (07e0851), and a hardening pass that fixed latent bugs was merged (228d0d7, below). That merge also brought in the court-record export; this report reads the export at b731f9b, a commit on the hardening branch. A restructure for publication then moved framework files under <code translate="no">framework/</code>, the web UI under <code translate="no">web/</code>, and one manual into <code translate="no">docs/</code>. The companion personas and nine records outside the court’s purpose moved to <code translate="no">archive/</code>. No ruling changed.</li>
+<li><strong>2026-12-11 to 2026-12-18</strong> — On 11 December the repository took the MIT license (07e0851), and a hardening pass that fixed latent bugs was merged (228d0d7, below). That merge also brought in the court-record export; this report reads the export at b731f9b, a commit on the hardening branch. A restructure for publication then moved framework files under <code translate="no">framework/</code>, the web UI under <code translate="no">web/</code>, and one manual into <code translate="no">docs/</code>. The companion personas and nine records outside the court’s purpose moved to <code translate="no">archive/</code>. No ruling changed.</li>
 </ul>
 </div>
 <h2 id="results">Results</h2>
@@ -398,7 +398,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>The OpenRouter model list had six missing commas, which merged eleven model IDs into six. All eleven are now separate.</li>
 <li>The two F0 definitions now agree.</li>
 <li>Case numbers are allocated under a file lock, so concurrent saves cannot get the same number.</li>
-<li>The watchdog no longer skips proof checks for actions labelled “override”, and its ruling-ID matcher no longer assumes 2026.</li>
+<li>The watchdog no longer skips proof checks for actions labeled “override”, and its ruling-ID matcher no longer assumes 2026.</li>
 <li>The portal generator no longer deletes whatever <code translate="no">--output</code> directory it is given.</li>
 </ul>
 <h2 id="reproducibility">Reproducibility</h2>
@@ -429,7 +429,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Have raters who do not know which is which score both on correctness, risk coverage and usefulness of the dissent.</li>
 <li>Compare the pairs, and test whether separate calls per persona beat the single-call court.</li>
 </ol>
-<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../../projects/natd.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name">The Neural Architecture of Truth and Deception</span></span></a><a class="pager-next" href="../../projects/claims-desk-mcp.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">Claims Desk MCP</span></span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>
+<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../../projects/llm-island.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">LLM Island</span></span></span></a><a class="pager-next" href="../../projects/langtons-ant.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name">Langton's Ant</span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>
 </div>
 
 </main>
@@ -438,7 +438,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
   <p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>
 </footer>
-<script src="../../assets/js/site.js?v=ace0a97df3" defer=""></script>
+<script src="../../assets/js/site.js?v=3636a15dab" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>

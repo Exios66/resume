@@ -77,7 +77,7 @@ The changelog runs from 1.1.0 (2026-07-26) to 1.2.2 (2026-08-26). Merge history 
 ::: {.timeline}
 - **1.1.0, 2026-07-26** — Trading Floor with 744 stored contracts, 337 sports events and 204 prediction scenarios, Arcade Alley cabinets, Vegas Strip Drive, craps and a lottery counter, and the walkable Strip overworld in the RPG. Rewards tier thresholds aligned to the docs: saves keep their lifetime totals and the tier is recomputed, so a player who had maxed the old ladder can drop until they wager more. Valet garage exit softlock fixed.
 - **1.2.0, 2026-07-27** — Gentleman's Club, resort dining and first-person bar overlays, the Mandalay Beach pool overlay, Strip Ride to away casinos, Rewards Phone audio and the Shoppes expansion. Fixes include the module cache bug, the slot redraw bug, tier gate syncing and a Strip Ride blank-screen crash (missing `menuBtn` helper).
-- **1.2.1, 2026-07-27** — Distinct accent colours and table skins for the away-casino menus (Luxor, Excalibur, Bellagio, Circa), plus documentation parity.
+- **1.2.1, 2026-07-27** — Distinct accent colors and table skins for the away-casino menus (Luxor, Excalibur, Bellagio, Circa), plus documentation parity.
 - **1.2.2, 2026-08-26** — Python CLI parity for gambling, including text-mode Arcade Alley and the 37-machine slots catalog, and an Arcade Alley redeem shop whose perks feed the casino (a free-spin voucher, a welcome-drink refill). Fixes from a web-terminal casino audit (pending refunds on leave, in-flight slot and roulette spins) and from a pass over RPG hosted games and overlays, and a second `menuBtn` crash fix in the strip-limo screen.
 :::
 

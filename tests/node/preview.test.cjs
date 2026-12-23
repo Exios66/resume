@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
-const { startPreview, ghPulls, loopback } = require("../../scripts/hillclimb/preview.cjs");
+const { startPreview, ghPulls, loopback, knownHost, urlHost } = require("../../scripts/hillclimb/preview.cjs");
 const net = require("node:net");
 
 function repository(t) {
@@ -154,7 +154,7 @@ test("hc.sh preview --prs serves main and every open pull request that gh lists"
     fs.copyFileSync(path.join(__dirname, "..", "..", "scripts", "hillclimb", file), path.join(tools, file));
   }
   git("remote", "add", "origin", "https://github.com/example/site.git");
-  git("update-ref", "refs/remotes/origin/pr/7", git("rev-parse", "staging"));
+  git("update-ref", "refs/preview/pull/7", git("rev-parse", "staging"));
 
   // A stand-in gh that answers the two calls --prs makes and records what it was asked.
   const bin = fs.mkdtempSync(path.join(os.tmpdir(), "preview-gh-"));
@@ -228,7 +228,7 @@ test("only the machine running the preview can refresh it, and a malformed reque
   const preview = await startPreview({ repo, requests: ["main"], port: 0, fetch: false });
   t.after(() => preview.close());
   const reply = await new Promise((resolve, reject) => {
-    const socket = net.connect(preview.port, "127.0.0.1", () => socket.write("GET // HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"));
+    const socket = net.connect(preview.port, "127.0.0.1", () => socket.write("GET // HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"));
     let text = "";
     socket.on("data", (d) => { text += d; });
     socket.on("end", () => resolve(text));
@@ -438,4 +438,113 @@ test("a file that a render removes while it is being served ends that request, n
   assert.equal((await get(live + "take.mp4")).status, 503);
   fs.statSync = stat;
   assert.equal((await get(live + "take.mp4")).body, "0123456789");
+});
+
+// Read server-sent events until one satisfies the check; fails if none does in time.
+async function eventUntil(t, url, check, ms = 5000) {
+  const controller = new AbortController();
+  t.after(() => controller.abort());
+  const reader = (await fetch(url, { signal: controller.signal })).body.getReader();
+  return {
+    next: async () => {
+      const end = Date.now() + ms;
+      while (Date.now() < end) {
+        const timer = new Promise((resolve) => setTimeout(() => resolve(null), end - Date.now()).unref());
+        const chunk = await Promise.race([reader.read(), timer]);
+        if (!chunk) break;
+        const text = new TextDecoder().decode(chunk.value);
+        if (check(text)) return text;
+      }
+      return assert.fail("no matching event in time");
+    },
+  };
+}
+
+test("a page served before a refresh reloads when it subscribes after it", async (t) => {
+  const { repo, git, write } = repository(t);
+  const preview = await startPreview({ repo, requests: ["main"], port: 0, fetch: false });
+  t.after(() => preview.close());
+  const base = `http://127.0.0.1:${preview.builds[0].port}`;
+  const page = (await get(`${base}/resume/`)).body;
+  const script = /<script>\/\* preview reload \*\/(.*)<\/script>/.exec(page)[1];
+  write("docs/index.html", "<html><body><h1>newer</h1></body></html>");
+  git("commit", "-q", "-am", "Newer build");
+  await preview.refresh();
+  const events = await eventUntil(t, `${base}/__preview/events`, () => true);
+  const first = /data: (\S+)/.exec(await events.next())[1];
+  let reloads = 0;
+  let source;
+  new Function("EventSource", "location", script)(function EventSource() { source = this; }, { reload: () => { reloads += 1; } });
+  source.onmessage({ data: first });
+  assert.equal(reloads, 1, "the first event names another version than the page's own");
+  source.onmessage({ data: first });
+  assert.equal(reloads, 1, "the same version never reloads twice");
+});
+
+test("live reload follows docs/ when a render replaces the folder itself", async (t) => {
+  const { repo, write } = repository(t);
+  const preview = await startPreview({ repo, requests: ["."], port: 0, fetch: false });
+  t.after(() => preview.close());
+  let version = "";
+  const events = await eventUntil(t, `http://127.0.0.1:${preview.builds[0].port}/__preview/events`, (text) => {
+    const changed = text !== version;
+    version = text;
+    return changed;
+  });
+  await events.next();
+  fs.rmSync(path.join(repo, "docs"), { recursive: true });
+  write("docs/index.html", "<html><body>replaced</body></html>");
+  await events.next();
+  // Let the watcher settle on the new folder, then change a file in it.
+  await new Promise((resolve) => setTimeout(resolve, 2500));
+  const before = preview.builds[0].version;
+  write("docs/index.html", "<html><body>changed again</body></html>");
+  await new Promise((resolve) => setTimeout(resolve, 800));
+  assert.notEqual(preview.builds[0].version, before);
+});
+
+test("a request under another site's name is refused by the builds and the dashboard", async (t) => {
+  const { repo } = repository(t);
+  const preview = await startPreview({ repo, requests: ["main"], port: 0, fetch: false });
+  t.after(() => preview.close());
+  // fetch() will not set Host, so speak HTTP directly.
+  const status = (port, host, method = "GET", target = "/resume/") => new Promise((resolve, reject) => {
+    const socket = net.connect(port, "127.0.0.1", () => socket.write(`${method} ${target} HTTP/1.1\r\nHost: ${host}\r\nConnection: close\r\n\r\n`));
+    let reply = "";
+    socket.on("data", (data) => { reply += data; }).on("end", () => resolve(Number(reply.split(" ")[1]))).on("error", reject);
+  });
+  const { port } = preview.builds[0];
+  assert.equal(await status(port, "outside.example"), 421);
+  assert.equal(await status(preview.port, "outside.example:4300", "POST", "/refresh"), 421);
+  assert.equal(await status(port, `localhost:${port}`), 200);
+  assert.equal(await status(port, `[::1]:${port}`), 200);
+  assert.equal(await status(port, `192.168.1.20:${port}`), 200);
+  assert.equal(knownHost(`${os.hostname()}:4300`), true);
+  assert.equal(knownHost(""), false);
+});
+
+test("a branch named pr/7 and pull request 7 keep separate refs", async (t) => {
+  const { repo, git, write } = repository(t);
+  const origin = fs.mkdtempSync(path.join(os.tmpdir(), "preview-origin-"));
+  t.after(() => fs.rmSync(origin, { recursive: true, force: true }));
+  execFileSync("git", ["init", "-q", "--bare", origin]);
+  git("remote", "add", "origin", origin);
+  git("switch", "-q", "-c", "pr/7", "main");
+  write("docs/index.html", "<html><body><h1>branch</h1></body></html>");
+  git("commit", "-q", "-am", "A branch named pr/7");
+  git("push", "-q", "origin", "main", "pr/7", "staging:refs/pull/7/head");
+  const prs = () => ({ number: 7, title: "Staging", head: "staging", base: "main" });
+  const show = async (fetchFirst) => {
+    const preview = await startPreview({ repo, requests: ["pr/7", "#7"], port: 0, fetch: fetchFirst, prs });
+    const pages = await Promise.all(preview.builds.map((b) => get(`http://127.0.0.1:${b.port}/resume/`)));
+    await preview.close();
+    return pages.map((p) => /<h1>(\w+)/.exec(p.body)[1]);
+  };
+  assert.deepEqual(await show(true), ["branch", "staging"]);
+  assert.deepEqual(await show(false), ["branch", "staging"]);
+});
+
+test("printed links put an IPv6 address in brackets", () => {
+  assert.equal(new URL(`http://${urlHost("::1")}:4300/`).port, "4300");
+  assert.equal(urlHost("127.0.0.1"), "127.0.0.1");
 });

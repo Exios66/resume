@@ -373,6 +373,9 @@ html:has(.rotunda[open]) { overflow: hidden; }
 /* Nothing animates behind the open museum. */
 html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: paused !important; }
 .rotunda canvas { width: 100%; height: 100%; touch-action: none; cursor: grab; }
+/* The view being left, moving with the visitor over the one ahead (rotunda.js). */
+.rotunda .carried { position: absolute; inset: 0; pointer-events: none; transform-origin: 0 0; }
+.rotunda > canvas { transform-origin: 0 0; }
 .rotunda canvas.can-open { cursor: pointer; }
 .rotunda canvas:active { cursor: grabbing; }
 .rotunda [hidden] { display: none !important; }
@@ -391,6 +394,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   padding-block: 88px max(28px,env(safe-area-inset-bottom));
   background: linear-gradient(transparent, #050a18c9 50%, #050a18f2);
 }
+.ways { display: flex; gap: 8px; }
 .museum-name {
   margin-inline: 8px auto; font: 500 22px/1.2 var(--serif); letter-spacing: -.02em; text-shadow: 0 1px 5px #000;
 }
@@ -416,23 +420,30 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .rotunda .tools option { background: #101a2d; color: var(--ink); }
 .gallery-nav { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
 .rotunda .gallery-nav button:is(:first-child,:last-child,[data-walk]) { font-size: 20px; padding: 6px 10px; width: 50px; }
-.rotunda :is(.observe,.gallery-nav a,.enter-room,.sound[aria-pressed="true"],.plan[aria-pressed="true"]),
-.rotunda .walk[aria-pressed="true"] { color: #151925; background: var(--brass); border-color: var(--brass); }
+/* One solid brass button at a time: the way on from here. A tool that is on is marked in brass, not filled. */
+.rotunda :is(.enter-room,.begin) { color: #151925; background: var(--brass); border-color: var(--brass); }
+.rotunda .tools > [aria-pressed="true"] { color: var(--brass); box-shadow: -1px -1px 0 #f2d29d2e, inset 0 -3px 0 var(--brass); }
 .rotunda .sound[aria-pressed="true"] { text-decoration: underline 2px; text-underline-offset: 4px; } /* a marker forced colours keep */
-@media (hover: hover) { .rotunda :is(button,a,select):hover { background: #fff0c7; border-color: #fff0c7; color: #081426; } }
+@media (hover: hover) {
+  .rotunda :is(button,a,select):hover { background: #fff0c7; border-color: #fff0c7; color: #081426; }
+  .rotunda .tools > [aria-pressed="true"]:hover { color: #081426; }
+}
 .rotunda .gallery-nav button:active { background: var(--brass); color: #151925; }
 .rotunda :focus-visible { outline: 3px solid #a9faff; outline-offset: 3px; }
+/* Walking with the keys is not going through the buttons: the ring waits for the next Tab. */
+.rotunda.by-foot :is(.gallery-top *,.gallery-base *,.compass):focus-visible { outline-color: transparent; }
 .rotunda :disabled { opacity: .72; cursor: wait; }
 .rotunda:not(.walking) [data-walk], .rotunda.walking .gallery-nav button:is(:first-child,:last-child,.approach),
 .rotunda.walking .plan { display: none; }
 .rotunda [data-walk] { touch-action: none; user-select: none; -webkit-user-select: none; }
 .rotunda.walking .gallery-nav :is(a,.observe,.enter-room), .rotunda :is(.species,.feed) { order: -1; }
-.rotunda[data-space="6"] .aquarium, .rotunda[data-space="7"] .garden { display: none; }
+.rotunda .begin { order: -2; }
+.rotunda[data-space="6"] .aquarium, .rotunda[data-space="7"] .garden, .rotunda.in-room .guest-book { display: none; }
 
 /* Observing: after a still moment the controls fade so the room fills the view.
-   Any pointer, key, focus or wheel input brings them back, and focus never fades. */
-.rotunda.observing :is(.gallery-top,.gallery-base):not(:has(:focus-visible)) { opacity: 0; }
-.rotunda.observing :is(.gallery-top,.gallery-base):not(:has(:focus-visible)) :is(button,a,select) { pointer-events: none; }
+   Any pointer, key, focus or wheel input brings them back, and they stay for someone tabbing through them. */
+.rotunda.observing :is(.gallery-top,.gallery-base):is(.by-foot *, :not(:has(:focus-visible))) { opacity: 0; }
+.rotunda.observing :is(.gallery-top,.gallery-base):is(.by-foot *, :not(:has(:focus-visible))) :is(button,a,select) { pointer-events: none; }
 /* The living rooms keep the view open: a light shade, clearer glass, no second museum title,
    a compact placard and a smaller map. */
 .rotunda:is([data-space="6"],[data-space="7"]) {
@@ -447,6 +458,135 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda:is([data-space="6"],[data-space="7"]) .gallery-top { padding-bottom: 12px; }
   .rotunda:is([data-space="6"],[data-space="7"]) .gallery-base { padding-block: 24px max(14px,env(safe-area-inset-bottom)); gap: 10px; }
 }
+/* The reading panel: a page from the catalogue, laid beside the exhibit. It keeps the site's own paper and ink. */
+.reader {
+  box-sizing: border-box; position: fixed; inset: 0 0 0 auto; width: min(780px,62vw); max-width: none; height: 100dvh; max-height: none;
+  margin: 0; padding: 0; border: 0; border-left: 3px solid #d7a968; background: var(--bg); color: var(--ink);
+  box-shadow: -30px 0 80px #02060fa6; overflow: hidden; grid-template-rows: auto minmax(0,1fr); --away: 100% 0; translate: var(--away); pointer-events: none;
+  transition: translate .36s cubic-bezier(.2,.8,.2,1), overlay .36s allow-discrete, display .36s allow-discrete;
+}
+/* It slides like a drawer, in step with the exhibit, so the edge the room leaves bare is always under it. */
+.reader[open] { display: grid; translate: 0 0; pointer-events: auto; }
+.reader::backdrop { background: #04081500; transition: background-color .36s, overlay .36s allow-discrete, display .36s allow-discrete; }
+.reader[open]::backdrop { background-color: #04081573; }
+@starting-style { .reader[open] { translate: var(--away); } .reader[open]::backdrop { background-color: #04081500; } }
+@keyframes reader-dim { from { opacity: 0; } }
+.reader-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--rule); background: var(--paper); }
+.reader-bar :is(a,button) {
+  box-sizing: border-box; min-height: 44px; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 10px; background: none; color: var(--accent);
+  font: 550 .9rem/1.4 var(--sans); text-decoration: none; cursor: pointer;
+}
+.reader-bar .reader-close { margin-left: auto; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+@media (hover: hover) { .reader-bar :is(.reader-back,.reader-full):hover { background: var(--accent-soft); border-color: var(--brand); } .reader-close:hover { filter: brightness(1.12); } }
+.reader :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.reader-body { overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: 16px; }
+.reader-body:focus-visible { outline-offset: -3px; }
+.reader-body .page { max-width: none; margin: 0; padding: 30px clamp(18px,3vw,40px) 56px; border-radius: 0; box-shadow: none; }
+/* Wide diagrams break out of the site's column on a wide window. Here the panel is the column. */
+.reader-body .page figure.diagram { margin-inline: 0; }
+@media (min-width: 1000px) { .reader-body .diagram svg { min-width: 0; } }
+.reader-body h1.page-title { font-size: clamp(1.9rem,1.2rem + 1.8vw,2.8rem); }
+.reader-body canvas { display: block; width: 100%; aspect-ratio: 640/405; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); }
+.reader-body math { font-size: 1.15rem; margin: 8px 0 20px; }
+.reader-note { padding: 40px clamp(18px,3vw,40px); color: var(--muted); }
+/* The exhibit steps aside, so it stands in the middle of what is left of the view. */
+.rotunda > canvas { transition: translate .36s cubic-bezier(.2,.8,.2,1); }
+@media (min-width: 761px) { .rotunda:has(+ .reader[open]) > canvas { translate: calc(min(780px,62vw) / -2); } }
+@media (max-width: 760px) {
+  .reader { --away: 0 100%; inset: auto 0 0; width: 100%; height: calc(100dvh - 56px); border-left: 0; border-top: 3px solid #d7a968; border-radius: 16px 16px 0 0; box-shadow: 0 -20px 60px #02060fa6; }
+}
+/* Where a closed panel cannot stay on top while it leaves, the exhibit steps back at once. */
+@supports not (overlay: auto) { .rotunda:not(:has(+ .reader[open])) > canvas { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .reader, .reader::backdrop, .rotunda > canvas { transition: none; } }
+@media (forced-colors: active) { .reader { border-color: CanvasText; } }
+/* The guest book: two leaves in the lectern's rose cloth, lit from the upper right by its reading lamp. Closing
+   strips of shade fall into the gutter. Names are in ink, in a hand; the rest is the museum's own type. */
+@font-face { font-family: "La Belle Aurore"; font-display: swap; src: url("../fonts/la-belle-aurore-latin.woff2") format("woff2"); }
+.book {
+  --ink: #1b2450; --rose: #9c2f5f; --line: #8fa6c4; --leaf: #f4e7cd;
+  box-sizing: border-box; position: fixed; inset: 0; width: min(1080px,calc(100vw - 48px)); max-width: none; height: fit-content; max-height: calc(100dvh - 32px);
+  margin: auto; padding: 0; border: 0; background: none; color: var(--ink); overflow: visible;
+  font: 400 16px/1.5 var(--serif); animation: book-in .42s cubic-bezier(.2,.8,.2,1);
+}
+.book::backdrop { background: radial-gradient(circle at 62% 30%, #2a1c22b8, #040815e0 70%); animation: reader-dim .42s; }
+@keyframes book-in { from { opacity: 0; transform: translateY(28px) scale(.96); } }
+.book-spread {
+  display: grid; grid-template-columns: 1fr 1fr; height: min(660px,calc(100dvh - 32px)); padding: 11px 13px 15px; border-radius: 9px;
+  background: #b4567f; box-shadow: inset 0 0 0 1px #d98aac, inset 0 0 0 4px #8a3a5e, 0 34px 90px #000c; box-sizing: border-box;
+}
+.book-page {
+  position: relative; box-sizing: border-box; min-width: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column;
+  padding: 34px 40px 26px; background: radial-gradient(130% 110% at 100% 0, #fff6e2, var(--leaf) 45%, #dcc8a6);
+  box-shadow: inset -34px 0 38px -26px #5b3a2c82, 0 2px 0 #cbb592, 0 4px 0 #efe0c2; border-radius: 5px 0 0 3px;
+}
+.book-page + .book-page { background: radial-gradient(130% 110% at 60% 0, #fff9ea, var(--leaf) 50%, #dfcbaa); box-shadow: inset 34px 0 38px -26px #5b3a2c82, 0 2px 0 #cbb592, 0 4px 0 #efe0c2; border-radius: 0 5px 3px 0; }
+.book :is(h2,h3) { margin: 0 0 14px; font: 500 34px/1.15 var(--serif); letter-spacing: -.02em; color: var(--ink); }
+.book h3 { font-size: 27px; }
+.book :is(h2,.book-thanks):focus { outline: none; }
+.book-entries { list-style: none; margin: 0; padding: 0; min-height: 0; overflow-y: auto; }
+.book-entries li { padding: 7px 0 8px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.book-name, .book-field input { font-family: "La Belle Aurore", var(--serif); font-size: 27px; line-height: 1.2; }
+.book-name { display: inline-block; }
+.book-entries li:nth-child(3n+2) .book-name { color: var(--rose); }
+.book-entries li:nth-child(3n) .book-name { color: #2c4ba8; }
+.book-words { margin: 0; font-size: 16px; line-height: 1.4; }
+.book small { display: block; font: 400 13px/1.5 var(--sans); color: #5b5468; }
+/* A new signature is written in from its first letter. */
+.just-signed li:first-child .book-name { animation: written 1.3s cubic-bezier(.4,.1,.5,1) both; }
+.just-signed li:first-child :is(.book-words,small) { animation: reader-dim .5s 1.1s both; }
+@keyframes written { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -5% -20% 0); } }
+.book-stamp {
+  display: block; width: min(300px,82%); margin: 26px 0 30px; rotate: -7deg; overflow: visible; fill: none; stroke: var(--rose); stroke-width: 3; opacity: .86;
+  animation: pressed .34s .25s cubic-bezier(.3,0,.2,1.3) both;
+}
+.book-stamp text { fill: var(--rose); stroke: none; font: 600 17px var(--sans); letter-spacing: .02em; }
+.book-stamp .book-day { font: 600 25px var(--serif); }
+@keyframes pressed { from { opacity: 0; scale: 1.45; } }
+.book-thanks p { margin: 0; font-size: 18px; max-width: 34ch; }
+.book-note { font-size: 18px; color: #4a4560; }
+.book-note:empty { height: 0; }
+.book-note p { margin: 0 0 12px; }
+.book-leaves { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 16px; font: 400 14px/1.4 var(--sans); color: #5b5468; }
+.book-field { display: grid; gap: 5px; margin-bottom: 10px; }
+.book-field label { font: 550 15px/1.4 var(--sans); }
+.book-field :is(input,textarea) {
+  box-sizing: border-box; width: 100%; padding: 6px 2px 2px; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: none; color: var(--ink);
+}
+.book-field input { min-height: 46px; }
+/* The message is written on ruled lines, which scroll with it. */
+.book-field textarea {
+  resize: none; font: 400 18px/30px var(--serif); padding: 0 2px; min-height: 92px;
+  background: repeating-linear-gradient(transparent 0 29px, var(--line) 29px 30px) local;
+}
+.book-hint { min-height: 1.5em; font: 400 13px/1.5 var(--sans); color: #5b5468; }
+.book-field.wrong :is(input,textarea) { border-color: #a3123f; }
+.book-field.wrong .book-hint, .book-failed { color: #a3123f; font-weight: 600; }
+.book-failed { margin: 10px 0 0; font: 600 14px/1.45 var(--sans); }
+.book-failed:empty { margin: 0; }
+.book-terms { margin: 14px 0 0; font: 400 13px/1.5 var(--sans); color: #5b5468; }
+.book-trap { position: absolute; left: -9999px; }
+.book button {
+  box-sizing: border-box; min-height: 44px; padding: 10px 18px; border: 1px solid var(--ink); border-radius: 10px; background: #fff8e880; color: var(--ink);
+  font: 550 15px/1.4 var(--sans); cursor: pointer;
+}
+.book .book-sign { background: var(--ink); color: #fff6e2; }
+.book .book-close { position: absolute; top: 24px; right: 28px; background: #fff8e8; box-shadow: 0 0 0 5px #f8edd6; }
+.book button:disabled { opacity: .5; cursor: default; }
+@media (hover: hover) { .book button:not(:disabled):hover { background: var(--rose); border-color: var(--rose); color: #fff6e2; } }
+.book :focus-visible { outline: 3px solid #1f6f8b; outline-offset: 2px; }
+.book-field :focus-visible { outline-width: 2px; outline-offset: 1px; }
+@media (max-width: 760px) {
+  /* One leaf at a time: the book is a single column to scroll, names first and the page to sign below them. */
+  .book { width: 100%; max-height: none; height: 100dvh; margin: 0; }
+  .book-spread { display: block; height: 100%; overflow-y: auto; overscroll-behavior: contain; border-radius: 0; padding: 8px 8px 12px; }
+  .book-entries { overflow: visible; }
+  .book-page { padding: 24px 20px; overflow: visible; box-shadow: none; border-radius: 4px 4px 0 0; }
+  .book-page + .book-page { box-shadow: none; border-top: 1px dashed #b89f78; border-radius: 0 0 4px 4px; }
+  .book .book-close { top: 18px; right: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .book, .book::backdrop, .book-stamp, .just-signed li:first-child * { animation: none !important; } }
+@media (forced-colors: active) { .book-spread { border: 2px solid CanvasText; } .book-field :is(input,textarea) { border-bottom-color: CanvasText; } }
+@media print { .book[open] { display: none; } }
 .rotunda .pin {
   position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none;
 }
@@ -454,6 +594,13 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .rotunda .pin::before { width: 38px; height: 38px; border: 2px solid var(--brass); box-shadow: 0 0 0 1px #0a142599, inset 0 0 0 1px #0a142599; }
 .rotunda .pin::after { width: 6px; height: 6px; background: #fff7e6; box-shadow: 0 0 0 1px #0a142599; }
 .rotunda.observing .pin { opacity: 0; }
+/* Where a tapped spot of floor lies: a brass ring in the floor's own perspective. */
+.rotunda .footing { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.rotunda .footing::before {
+  content: ""; position: absolute; width: 84px; height: 30px; translate: -50% -50%; border-radius: 50%;
+  border: 3px solid var(--brass); box-shadow: 0 0 0 1px #0a142580, inset 0 0 0 1px #0a142580, 0 0 18px #f2c77a66;
+  animation: pinned .4s cubic-bezier(.2,.8,.3,1) both;
+}
 @media (prefers-reduced-motion: no-preference) {
   .rotunda .pin::before { animation: pinned .5s cubic-bezier(.2,.8,.3,1) both; }
   .rotunda .pin { transition: opacity .6s; }
@@ -472,16 +619,16 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   left: 50%; top: 46%; transform: translate(-50%,-50%); border-radius: 14px;
 }
 .rotunda .compass[aria-expanded="true"] canvas { border-radius: 12px; cursor: zoom-out; }
-.rotunda:not(.walking) .compass, .rotunda.observing .compass:not(:focus-visible) { display: none; }
+.rotunda:not(.walking) .compass, .rotunda.observing .compass:is(.by-foot *, :not(:focus-visible)) { display: none; }
 .rotunda .field-art { width: 142px; height: 68px; float: left; margin: 0 14px 4px 0;
   border: 1px solid #e2bd78; border-radius: 6px; background: linear-gradient(#116780,#051931); }
 
 /* A touchscreen has no hover to wake the controls. Keep the four directions
    in place so the first tap after watching the reef still moves the camera. */
 @media (any-pointer: coarse) {
-  .rotunda.observing :is(.gallery-top,.gallery-base):not(:has(:focus-visible)) {
+  .rotunda.observing :is(.gallery-top,.gallery-base):is(.by-foot *, :not(:has(:focus-visible))) {
     opacity: 1; background: none;
-    & :is(.leave,.museum-name,.placard,.species,.feed), & .tools > :not(.aquarium,.garden,.walk) { opacity: 0; }
+    & :is(.leave,.museum-name,.placard,.species,.feed,.begin), & .tools > :not(.aquarium,.garden,.walk) { opacity: 0; }
     & .tools { background: none; border-color: transparent; }
     & .tools :is(.aquarium,.garden,.walk) { background: var(--glass); }
     & button:is(.aquarium,.garden,.walk,[data-walk]) { pointer-events: auto; }
@@ -494,7 +641,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .gallery-base { flex-direction: column; text-align: center; align-items: center; gap: 14px; padding-block: 72px max(20px,env(safe-area-inset-bottom)); }
   .placard { max-width: 56ch; }
   .museum-name { display: none; }
-  .gallery-top .leave { margin-right: auto; }
+  .ways { margin-right: auto; }
 }
 @media (max-width: 760px), (max-height: 550px) {
   .rotunda .compass { left: 12px; top: 72px; width: 76px; height: 76px; }
@@ -504,7 +651,8 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .scope .flight button { font-size: .875rem; padding-inline: 5px; }
   /* A phone's tools fill two even rows: how the museum plays, then where to go. */
   .gallery-top { padding: max(10px,env(safe-area-inset-top)) 10px 32px; gap: 6px; align-items: flex-start; }
-  .gallery-top .leave { margin: 0; padding-inline: 10px; }
+  .ways { flex-direction: column; gap: 6px; margin: 0; }
+  .ways button { padding-inline: 10px; }
   .tools { flex: 1; flex-wrap: wrap; }
   .rotunda .tools > * { flex: 1 1 28%; padding: 8px 4px; min-height: 44px; }
   .rotunda .compass { top: 112px; }
@@ -512,10 +660,13 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .gallery-base { padding-inline: 10px; }
   .gallery-nav { gap: 6px; }
   .caption { font-size: 14px; text-wrap: balance; }
-  .rotunda.walking .gallery-nav { display: grid; grid-template-columns: repeat(4,52px); }
-  .rotunda.walking .gallery-nav button[data-walk] { width: auto; }
+  /* Ten columns: five buttons to steer by in one row, the room's own actions in halves above it. */
+  .rotunda.walking .gallery-nav { display: grid; grid-template-columns: repeat(10,1fr); width: min(100%,340px); }
+  .rotunda.walking .gallery-nav :is([data-walk],.gaze) { grid-column: span 2; width: auto; }
+  .rotunda.walking .gallery-nav .gaze { padding-inline: 2px; font-size: 13px; line-height: 1.15; }
   .rotunda.walking .gallery-nav :is(a,.observe,.enter-room,.species) { grid-column: 1 / -1; }
-  .rotunda.walking .gallery-nav .species:has(~ .feed:not([hidden])), .rotunda.walking .gallery-nav .feed { grid-column: span 2; padding-inline: 6px; }
+  .rotunda.walking .gallery-nav .species:has(~ .feed:not([hidden])), .rotunda.walking .gallery-nav .feed,
+  .rotunda.walking .gallery-nav:has(.begin:not([hidden])) :is(a,.observe,.begin) { grid-column: span 5; padding-inline: 6px; }
   .rotunda:not(.walking) .gallery-nav:has(a:not([hidden]),.observe:not([hidden])) {
     display: grid; grid-template-columns: 48px 1fr 1fr 48px; width: min(100%,370px);
   }
@@ -531,7 +682,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda .tools > * { padding-inline: 10px; }
   /* The caption stays: it carries the exhibit note and the way on when 3D fails. */
   .caption { font-size: 13px; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-  .gallery-top .leave { margin-right: auto; }
+  .ways { margin-right: auto; }
   .rotunda .compass { top: 60px; }
   .rotunda .field-art { display: none; }
 }

@@ -336,7 +336,16 @@ for _, hitbox in ipairs(spans(compact)) do
 end
 fails("plot-width requires bars", { kind = "bars", label = "Job", value = "Speedup", ["plot-width"] = "200" }, MAPRED)
 
--- An estimate and its confidence interval are different from two endpoints.
+-- An estimate and its confidence interval are different from two endpoints. Each has a full-width
+-- drawing (names in the gutter, bounds beside their caps) and a phone drawing (names above); the
+-- geometry rules below hold for both.
+local function both(svg) return { wide = svg, phone = PHONE[#PHONE].svg } end
+local function tick_xs(svg)
+  local xs = {}
+  for x in svg:gmatch('<text class="tick" x="([%-%d%.]+)"') do xs[#xs + 1] = tonumber(x) end
+  table.sort(xs)
+  return xs
+end
 local interval_rows = rows_of({ "Comparison", "Mean", "Low", "High" }, {
   { "Backups on minus off", "−0.11", "−0.38", "+0.16" },
 })
@@ -347,13 +356,17 @@ assert_eq(count(ci, '<g class="mark"'), 1, "single interval estimate is valid")
 assert(ci:find('data-source-row="1"', 1, true), "interval mark retains source-row identity")
 assert(ci:find('data-tip-value="−0.11 s; −0.38 s to +0.16 s"', 1, true), "interval tip preserves all three values")
 assert(ci:find('95% paired interval', 1, true), "confidence level is named")
-local lx, hx = ci:match('<line class="interval%-range c1" x1="([%d%.]+)" y1="[%d%.]+" x2="([%d%.]+)"')
-local mx = ci:match('<circle class="dot c1" cx="([%d%.]+)"')
-local zx = ci:match('<line class="ref" x1="([%d%.]+)"')
-lx, hx, mx, zx = tonumber(lx), tonumber(hx), tonumber(mx), tonumber(zx)
-assert(lx < mx and mx < zx and zx < hx, "signed mean and zero lie correctly inside the interval")
-assert(math.abs((mx - lx) / (hx - lx) - .5) < .002, "mean placement follows source values")
-assert(math.abs((zx - lx) / (hx - lx) - .38 / .54) < .002, "zero placement follows source bounds")
+for name, svg in pairs(both(ci)) do
+  local lx, hx = svg:match('<line class="interval%-range c1" x1="([%d%.]+)" y1="[%d%.]+" x2="([%d%.]+)"')
+  local mx = svg:match('<circle class="dot c1" cx="([%d%.]+)"')
+  local zx = svg:match('<line class="ref" x1="([%d%.]+)"')
+  lx, hx, mx, zx = tonumber(lx), tonumber(hx), tonumber(mx), tonumber(zx)
+  -- Coordinates are printed to 0.1 units, and to whole units on phones: allow each its rounding.
+  local slack = name == "phone" and 1.05 or .11
+  assert(lx < mx and mx < zx and zx < hx, name .. ": signed mean and zero lie correctly inside the interval")
+  assert(math.abs((mx - lx) - .5 * (hx - lx)) < slack, name .. ": mean placement follows source values")
+  assert(math.abs((zx - lx) - (hx - lx) * .38 / .54) < slack, name .. ": zero placement follows source bounds")
+end
 fails("interval bounds must contain the estimate", interval_spec,
   rows_of({ "Comparison", "Mean", "Low", "High" }, { { "bad", "0.2", "0.3", "0.4" } }))
 fails("interval axis must include zero and all bounds",
@@ -364,13 +377,16 @@ fails("needs at least one row", interval_spec, {})
 for _, bounds in ipairs({ { min = "-0.38", max = "0.16" }, { min = "-0.38" }, { max = "0.16" } }) do
   local spec = { kind = "interval", label = "Comparison", value = "Mean", lower = "Low", upper = "High",
     min = bounds.min, max = bounds.max }
-  local svg = CHARTS.render(spec, interval_rows)
-  local left, right = svg:match('<line class="interval%-range c1" x1="([%d%.]+)" y1="[%d%.]+" x2="([%d%.]+)"')
-  if bounds.min then assert(math.abs(tonumber(left) - 44) < .01, "explicit lower bound is the axis start") end
-  if bounds.max then assert(math.abs(tonumber(right) - 296) < .01, "explicit upper bound is the axis end") end
-  if bounds.min and bounds.max then
-    local zero = tonumber(svg:match('<line class="ref" x1="([%d%.]+)"'))
-    assert(math.abs(zero - (44 + 252 * .38 / .54)) < .051, "zero follows the authored non-round domain")
+  for name, svg in pairs(both(CHARTS.render(spec, interval_rows))) do
+    local left, right = svg:match('<line class="interval%-range c1" x1="([%d%.]+)" y1="[%d%.]+" x2="([%d%.]+)"')
+    local xs = tick_xs(svg)
+    local first, last = xs[1], xs[#xs]
+    if bounds.min then assert(math.abs(tonumber(left) - first) < .01, name .. ": explicit lower bound is the axis start") end
+    if bounds.max then assert(math.abs(tonumber(right) - last) < .01, name .. ": explicit upper bound is the axis end") end
+    if bounds.min and bounds.max then
+      local zero = tonumber(svg:match('<line class="ref" x1="([%d%.]+)"'))
+      assert(math.abs(zero - (first + (last - first) * .38 / .54)) < (name == "phone" and 1.05 or .11), name .. ": zero follows the authored non-round domain")
+    end
   end
 end
 
@@ -382,53 +398,72 @@ do
 end
 
 -- The rule holds at both ends and for a zero tick: no two tick labels sit closer than 40 units.
-local function tick_xs(svg)
-  local xs = {}
-  for x in svg:gmatch('<text class="tick" x="([%-%d%.]+)"') do xs[#xs + 1] = tonumber(x) end
-  table.sort(xs)
-  return xs
-end
 for _, case in ipairs({
   { min = "-0.001", max = "0.401", row = { "Near zero", "0.2", "0", "0.4" } },
   { min = "-10", max = "0.5", row = { "Below zero", "-5", "-8", "-1" } } }) do
   local svg = CHARTS.render({ kind = "interval", label = "Comparison", value = "Mean", lower = "Low", upper = "High",
     min = case.min, max = case.max }, rows_of({ "Comparison", "Mean", "Low", "High" }, { case.row }))
-  local xs = tick_xs(svg)
-  assert(#xs >= 2, "an interval axis keeps both authored ends")
-  for i = 2, #xs do assert(xs[i] - xs[i - 1] >= 40, "tick labels too close for min " .. case.min .. ", max " .. case.max) end
+  -- 40 of 252 units on the drawing this rule was set for: the same share of either axis.
+  for name, drawing in pairs(both(svg)) do
+    local xs = tick_xs(drawing)
+    assert(#xs >= 2, name .. ": an interval axis keeps both authored ends")
+    for i = 2, #xs do
+      assert((xs[i] - xs[i - 1]) / (xs[#xs] - xs[1]) >= 40 / 252,
+        name .. ": tick labels too close for min " .. case.min .. ", max " .. case.max)
+    end
+  end
 end
 
--- The zero line breaks around a later row's label that would reach it, and stays whole otherwise.
+-- The zero line never runs through a number or a row's name, and no two texts in a drawing overlap.
 do
-  local long = rows_of({ "Comparison", "Mean", "Low", "High" }, {
+  local spec = { kind = "interval", label = "Sessions", value = "Mean", lower = "Low", upper = "High", unit = "pts",
+    min = "-10", max = "30" }
+  local wide = CHARTS.render(spec, rows_of({ "Sessions", "Mean", "Low", "High" }, {
     { "Helpful personas, 7 sessions", "12.3", "6.5", "18.1" },
-    { "Deceitful personas, 11 sessions", "-1", "-6", "4" },
-    { "Gap, helpful minus deceitful", "13.3", "6.3", "20.3" } })
-  local spec = { kind = "interval", label = "Comparison", value = "Mean", lower = "Low", upper = "High", min = "-10", max = "30" }
-  assert_eq(count(CHARTS.render(spec, long), '<line class="ref"'), 3, "zero line breaks around two long labels")
-  local short = rows_of({ "Comparison", "Mean", "Low", "High" }, { { "A", "1", "0", "2" }, { "B", "-1", "-2", "0" } })
-  assert_eq(count(CHARTS.render(spec, short), '<line class="ref"'), 1, "short labels leave the zero line whole")
+    { "Deceitful personas, 11 sessions", "−1.0", "−6.1", "4.1" },
+    { "Just above zero", "1.0", "0.5", "1.5" },
+    { "Gap, helpful minus deceitful", "13.3", "6.3", "20.3" } }))
+  assert(wide:find('viewBox="0 0 640 ', 1, true), "an interval chart fills the reading column")
+  for name, svg in pairs(both(wide)) do
+    local limit = tonumber(svg:match('viewBox="0 0 (%d+) '))
+    local zero = tonumber(svg:match('<line class="ref" x1="([%d%.]+)"'))
+    local boxes, crossed, values = {}, 0, 0
+    for class, vx, vy, anchor, body in svg:gmatch('<text class="(%a+)" x="([%d%.]+)" y="([%d%.]+)" text%-anchor="(%a+)">([^<]*)</text>') do
+      if class == "val" or class == "cat" then
+        vx, vy = tonumber(vx), tonumber(vy)
+        if class == "val" then values = values + 1 end
+        local w = utf8.len(body) * 6.3
+        local x0 = anchor == "start" and vx or anchor == "end" and vx - w or vx - w / 2
+        assert(x0 >= -1 and x0 + w <= limit + 1, name .. ": " .. body .. " runs off the drawing")
+        boxes[#boxes + 1] = { x0 = x0, x1 = x0 + w, y = vy, body = body }
+        if zero >= x0 and zero <= x0 + w then
+          crossed = crossed + 1
+          for y1, y2 in svg:gmatch('<line class="ref" x1="[%d%.]+" y1="([%d%.]+)" x2="[%d%.]+" y2="([%d%.]+)"') do
+            assert(not (tonumber(y1) <= vy and tonumber(y2) >= vy - 10), name .. ": zero line crosses " .. body)
+          end
+        end
+      end
+    end
+    assert_eq(values, 12, name .. ": each row shows its estimate and both bounds")
+    assert(crossed >= 2, name .. ": the fixture puts text across the zero line")
+    for i = 1, #boxes do for j = i + 1, #boxes do
+      local a, b = boxes[i], boxes[j]
+      assert(math.abs(a.y - b.y) >= 12 or a.x1 <= b.x0 or b.x1 <= a.x0, name .. ": " .. a.body .. " overlaps " .. b.body)
+    end end
+  end
+  -- Nothing to avoid: the line stays whole.
+  local clear = CHARTS.render(spec, rows_of({ "Sessions", "Mean", "Low", "High" }, { { "A", "20", "12", "28" } }))
+  assert_eq(count(clear, '<line class="ref"'), 1, "clear labels leave the zero line whole")
 end
 
--- A short interval sets its bound labels side by side instead of stacking them; a wide one centres each on its cap.
+-- An authored bar axis end close to the last nice tick replaces it ("1.6", never "1.5 1.6").
 do
-  local spec = { kind = "interval", label = "Behaviour", value = "Change", lower = "Low", upper = "High",
-    unit = "%", min = "-40", max = "100" }
-  local rows = rows_of({ "Behaviour", "Change", "Low", "High" },
-    { { "Narrow", "0", "-3", "1" }, { "Wide", "21", "-9", "74" } })
-  local svg = CHARTS.render(spec, rows)
-  local low = { svg:match('<text class="val" x="([%d%.]+)" y="[%d%.]+" text%-anchor="(%a+)">−3%%</text>') }
-  local high = { svg:match('<text class="val" x="([%d%.]+)" y="[%d%.]+" text%-anchor="(%a+)">%+1%%</text>') }
-  assert_eq(low[2], "end", "narrow interval: lower label ends left of the middle")
-  assert_eq(high[2], "start", "narrow interval: upper label starts right of the middle")
-  assert(tonumber(low[1]) < tonumber(high[1]), "narrow interval labels do not overlap")
-  assert(svg:find('text-anchor="middle">−9%</text>', 1, true) and svg:find('text-anchor="middle">+74%</text>', 1, true),
-    "wide interval labels stay centred on their caps")
-  -- Proportional digits leave room for two "+6.5 pts"-sized labels 73 units apart (NATD's helpful row).
-  local natd = CHARTS.render({ kind = "interval", label = "Comparison", value = "Mean", lower = "Low", upper = "High",
-    unit = "pts", min = "-10", max = "30" }, rows_of({ "Comparison", "Mean", "Low", "High" }, { { "Helpful", "12.3", "6.5", "18.1" } }))
-  assert(natd:find('text-anchor="middle">+6.5 pts</text>', 1, true) and natd:find('text-anchor="middle">+18.1 pts</text>', 1, true),
-    "labels with room stay centred on their caps")
+  local svg = CHARTS.render({ kind = "bars", label = "L", value = "V", min = "0", max = "1.6" },
+    rows_of({ "L", "V" }, { { "a", "1.2" }, { "b", "1.5" } }))
+  local ticks = {}
+  for t in svg:gmatch('<text class="tick"[^>]*>([^<]*)</text>') do ticks[#ticks + 1] = t end
+  assert_eq(ticks[#ticks], "1.6", "the authored end is labelled")
+  assert(ticks[#ticks - 1] ~= "1.5", "the crowded neighbour is dropped")
 end
 
 -- Labels repeat the source cell's decimal places, so "0.560" is not shown as "0.56" beside "0.567".
@@ -526,6 +561,34 @@ do
   fails("error bars need both lower and upper columns", { kind = "bars", label = "Version", value = "Accuracy", lower = "Lo" }, ARC)
   fails("error bar on row 2 must contain its value", spec,
     rows_of({ "Version", "Accuracy", "Lo", "Hi" }, { { "a", "50" , "40", "60" }, { "b", "70", "72", "80" } }))
+end
+
+-- signed="false": plain values on an axis that need not reach zero, with no plus signs and no zero line.
+do
+  local rows = rows_of({ "Votes", "Accuracy", "Low", "High" }, {
+    { "1 vote", "82.1%", "80.5%", "83.6%" }, { "25 votes", "86.3%", "84.6%", "87.9%" } })
+  local spec = { kind = "interval", title = "Accuracy", label = "Votes", value = "Accuracy", lower = "Low", upper = "High",
+    unit = "%", min = "80", max = "88" }
+  fails("interval axis must include zero and all bounds", spec, rows)
+  spec.signed = "false"
+  local plain = CHARTS.render(spec, rows)
+  assert(not plain:find("+82.1%", 1, true) and plain:find(">82.1%</text>", 1, true), "plain values carry no plus sign")
+  assert(not plain:find("no change", 1, true) and not plain:find("Zero is no change", 1, true), "no zero line or note")
+  for name, svg in pairs(both(plain)) do
+    assert_eq(count(svg, '<line class="ref"'), 0, name .. ": no zero line")
+    assert(svg:find(">80%</text>", 1, true) and not svg:find(">0%</text>", 1, true), name .. ": the axis starts at min")
+  end
+  spec.min = "81"
+  fails("interval axis must include all bounds", spec, rows)
+end
+
+-- Quarto swaps error() for a version that logs and carries on. A faulty chart must stop the build even then.
+do
+  local real = error
+  error = function() end
+  local ok, err = pcall(CHARTS.render, { kind = "bars", label = "Model", value = "Gini", min = "0.2" }, GINI)
+  error = real
+  assert(not ok and tostring(err):find("a bar chart must start at zero", 1, true), "a faulty chart fails under Quarto's error()")
 end
 
 print("chart unit tests passed")

@@ -289,6 +289,16 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     }
     opener = null;
   });
+  // The dialog is on screen before the code behind its controls has arrived, seconds before on a slow line.
+  // A press made meanwhile is kept and carried out then, except the way out, which never waits.
+  let early;
+  gallery.addEventListener("click", event => {
+    const button = !museum && event.target.closest("button");
+    if (!button) return;
+    if (button.matches(".leave")) gallery.close();
+    else early = button;
+  });
+  gallery.addEventListener("close", () => { early = undefined; });
   async function visit() {
     // Logging out restores the prompt, so the museum cannot open over it.
     if (field.hidden || leaving || gallery.open) return;
@@ -300,12 +310,14 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     try {
       const { createGallery } = await import("./rotunda.js");
       if (field.hidden || !gallery.open) return;
-      museum ??= createGallery(gallery, models.studies, portrait, i => {
+      museum ??= createGallery(gallery, models, portrait, i => {
         gallery.close();
         select(i);
         canvas.scrollIntoView({ block: "center" });
       });
       museum();
+      early?.click();
+      early = undefined;
     } catch {
       // Only the visit still on screen reports; a failure after the museum closed or after logout stays quiet.
       if (field.hidden || !gallery.open) return;
@@ -335,6 +347,14 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       return;
     }
     if (!entry) return;
+    // With a case study open beside an exhibit, Back is one page back in it, or back to the exhibit.
+    // It closes the guest book the same way.
+    const beside = document.querySelector(".reader[open],.book[open]");
+    if (beside) {
+      beside.querySelector(".reader-bar button:not([hidden]),.book-close").click();
+      remember();
+      return;
+    }
     entry = false;
     history.scrollRestoration = "auto";
     if (gallery.open) gallery.close();
@@ -1123,6 +1143,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     setInterval(tick, 1000);
   }
 
+  // A link to #museum, from About or Research, is on its way to the museum: the terminal logs in by itself, plays
+  // its boot, and opens the museum. That happens once; after that the page is like any other visit to it.
+  let bound = location.hash === "#museum";
+
   let arrival;
   function enter() {
     if (copy.hidden) return;
@@ -1171,6 +1195,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     document.querySelectorAll(".emergence-studies button").forEach((button, i) => {
       button.addEventListener("click", () => { if (i !== index) select(i); });
     });
+    if (bound) visit();
+    bound = false;
   }
 
   function run(text) {
@@ -1218,4 +1244,5 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   };
   new ResizeObserver(render).observe(canvas);
   render();
+  if (bound) login();
 });

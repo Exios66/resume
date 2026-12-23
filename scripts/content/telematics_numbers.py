@@ -149,10 +149,11 @@ for key, (in_table, in_chart) in NAMES.items():
     m = fm[key]
     row(in_table, [f3(m["poisson_deviance"]), f"{f3(m['gini'])} [{f2(m['gini_lo'])}, {f2(m['gini_hi'])}]",
                    f2(m["ae"]), f3(m["auc_any_claim"])], 0)
-    row(in_chart, [f3(m["gini"])], -1)
+    row(in_chart, [f3(m["gini"]), f2(m["gini_lo"]), f2(m["gini_hi"])], -1)
     # The drawn chart too, not only its source table: each mark's accessible name, in the wide and
-    # the phone drawing, keeps three decimals (the built page curls the apostrophe).
-    name = f'aria-label="{in_chart.replace(chr(39), chr(8217))}: {f3(m["gini"])}"'
+    # the phone drawing, keeps three decimals and its interval (the built page curls the apostrophe).
+    name = (f'aria-label="{in_chart.replace(chr(39), chr(8217))}: {f3(m["gini"])}; '
+            f'95% interval {f2(m["gini_lo"])} to {f2(m["gini_hi"])}"')
     checks.append((f"drawn {key}", BUILT.count(name) == 2, f"twice in docs/: {name}"))
 says("gain in the GLM", f"{up(in_glm['delta_gini'])} Gini within the GLM (95% interval {up(in_glm['lo'])} to {up(in_glm['hi'])})")
 says("gain in the boosted model",

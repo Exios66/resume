@@ -14,10 +14,10 @@ import xml.etree.ElementTree as ET
 import test_links as checks
 
 SITE = "https://exios66.github.io/resume/"
-ORDER = ["neuron-atlas", "digital-mailroom", "mailroom-ml", "mailroom-reloaded",
-         "rvl-cdip-classifier", "telematics-risk", "loss-ledger", "crypto-signal-research", "ai-build-out-ledger", "mailroom-corpus-eda", "aeroglobe", "mapreduce-reloaded",
-         "psychometric-digital-twin", "natd", "llm-personas", "claims-desk-mcp", "llm-island", "wave-laboratory",
-         "langtons-ant", "degen-llms"]
+ORDER = ["neuron-atlas", "claims-desk-mcp", "digital-mailroom", "mailroom-ml", "rvl-cdip-classifier",
+         "mailroom-corpus-eda", "mailroom-reloaded", "loss-ledger", "telematics-risk", "crypto-signal-research",
+         "ai-build-out-ledger", "mapreduce-reloaded", "psychometric-digital-twin", "natd", "wave-laboratory",
+         "aeroglobe", "llm-island", "llm-personas", "langtons-ant", "degen-llms"]
 ID = re.compile(r'\sid="([^"]+)"')
 
 

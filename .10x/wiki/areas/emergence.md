@@ -2,7 +2,7 @@
 title: Studies in Emergence
 summary: The attractor artwork (spec #199, staging #206) and the Owlcot terminal gateway (#207), with its boot and boot-down scenes.
 tags: [area, feature, emergence]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Studies in Emergence
@@ -66,8 +66,30 @@ uniforms, so new material code belongs inside the `#if` of the room and part tha
 materials into plain, ground, and sky or water). Before this, every room paid for every other room's
 branches, and a garden frame cost seven times what it should in software rendering. Read the current
 program afresh in tests, and take the room from its source (`#define hall (7)`), not from a uniform.
-`garden.js` holds the garden's plan and planting, `pond.js` its koi, insects and feeding. The guided hall is
-baked from the walk's renderer by `scripts/build/make-hall.cjs`; rerun it after changing the hall's look.
+`exhibits.js` holds what each study room's exhibit does when set going: its shader movement, trace geometry,
+captions and timing. `bays.js` is the one list of the hall's exhibits: where each hangs, where a visitor stands,
+which room it opens and the order they are met in. Rooms 6 and 7 are the aquarium and the garden; ask
+`isGallery(room)` rather than comparing numbers, because the sorting hall is room 8. `aquarium.js` and `garden.js`
+are each the single source of their plan: where a visitor can stand, what hides what, and what the chart draws.
+`airport.js` is the Flight deck's plan and timetable in one: `fleet(time)` gives the shader every moving airliner, `lamps()` every
+light and `heard(time)` what to play, so picture and sound cannot part. `bones.js` holds the aquarium's skeletons; **Identify** meets
+them after the animals. The signs are one picture, `signs.webp`, drawn by `scripts/build/make-signs.cjs`. Each study room's music is its
+entry in `scores.js`; a new space needs one of its own, since the sound test compares every pair.
+`emergence.html#museum` logs in and opens the museum by itself, once (`bound` in `scope.js`). The card that links to it from
+About and Research is `partials/emergence/_door.qmd`; its three pictures are stills of the walk, taken again when those rooms change.
+`reader.js` is the reading panel: a second dialog beside the museum's that shows a project's own page, fetched from
+`docs/`, so a change to a case study needs nothing here. While it is open `walk.hold(true)` stops the room.
+On a wide screen the exhibit steps aside for it, so the panel stays in the top layer and slides out with the exhibit
+(`--away` in `scope.css`); closed at once, it left a bare strip while the exhibit slid back.
+In `ambience.js` make every envelope with `gain(0)`: a gain node starts at 1, and one sample of that is a click.
+The Tide hall's boat floats on `sea()` in `render-passes.js`, the same waves the water is drawn from; `shelter()` and
+`undrawn` in `exhibits.js` keep the water out of its hull.
+`guestbook.js` is the guest book on the lectern, a third dialog that loads when it is first opened. It exists only
+where `data-guest-book` on the museum's dialog holds an address. Its rules (`guestbook-rules.js`) are checked again by
+the store, `scripts/guestbook/Code.gs`; a Node test keeps the two copies the same, and
+`node tests/node/guestbook-store.cjs 8740` runs the store locally. `hallPath()` in `bays.js` is where the hall can be walked.
+`BUILDING.md` lists every module. The guided hall is baked from the walk's renderer by
+`scripts/build/make-hall.cjs`; rerun it after changing the hall's look.
 `dispose()` in `walk.js` and `retireWorker()` in `rotunda.js` run a minute after the museum closes.
 More in [Pitfalls](../pitfalls.md).
 

@@ -57,7 +57,7 @@ class DigitalMailroomPackageCountTests(unittest.TestCase):
             with self.subTest(page=name):
                 text = visible_text(checks.DOCS / name)
                 # The LangGraph pipeline is one of the five packages, not a sixth piece.
-                self.assertIn("Five Python packages, including a LangGraph pipeline" if name == "index.html"
+                self.assertIn("is five Python packages, including a LangGraph pipeline" if name == "index.html"
                               else "five Python packages to sort claims", text)
                 self.assertNotIn("and one LangGraph pipeline", text)
         for line in lines:
