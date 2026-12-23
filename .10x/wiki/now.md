@@ -72,7 +72,7 @@ A step is ticked when it is finished and checked, not when it is started.
 - [x] Gate again, film the changed chapters again with the new sound, refresh the evidence, and report. Filming found three
       more flaws, now fixed and tested: skeletons glowing across the tank, a boat taking on water, and two rooms' music tuned
       like their neighbours'. A repeat of the gate found a fourth: a press made before the museum was ready was lost. The gate
-      passed on `da33d45e` (885 passed, 2 skipped, 4 chaos runs); the film is 11:23.
+      passed on `da33d45e` (885 passed, 2 skipped, 4 chaos runs); the film, with a chapter on that fix added, is 11:34.
 - [x] Keep #231 reviewed, green and free of conflicts throughout. Merged into staging on the owner's word.
 - [ ] After #206 lands: the test-suite pull request below.
 
