@@ -1,9 +1,10 @@
 // Owned by the walk's WebGL context. Reuse the same shadow map as the camera
 // moves, and reuse the reef's color and depth while only the animals move.
 import { acts, begun, berth } from "./exhibits.js?v=861627f098";
-import { tank } from "./aquarium.js?v=ac1468cc9a";
-import { sea } from "./water.js?v=04387997ae";
-import { spout, spoutBeat } from "./places.js?v=9008186433";
+import { carry, tags } from "./airport.js?v=0d730503a6";
+import { tank } from "./aquarium.js?v=97e4b00dbf";
+import { sea } from "./water.js?v=0bdb76a42a";
+import { spout, spoutBeat } from "./places.js?v=9fd5907df7";
 import { pivots } from "./landmarks.js?v=552a04073f";
 export const netUnit = 13;
 // Starts a program without waiting for it. Asking how a shader fared makes the page wait for that shader, so
@@ -89,6 +90,7 @@ vec3 swell(vec2 p) {
 export const movement = `
 ${swell}
 ${begun}
+${carry}
 // The height of the Tide hall's water: the two model fields, the shelter of the pier, and a passing group.
 float sea(vec2 p) {
   vec3 k = swell(p);
@@ -118,6 +120,10 @@ vec3 moved(vec3 p, float w) {
   }
   // The aircraft waits on its stand until it is sent.
   if (hall == 1 && phase == .75) return flown(p);
+  // The airliners are wherever the timetable has them. No shadow falls so far out: the shadow pass is given no fleet.
+  if (hall == 1 && phase == ${tags[0]}) return taken(0,p);
+  if (hall == 1 && phase == ${tags[1]}) return taken(1,p);
+  if (hall == 1 && phase == ${tags[2]}) return taken(2,p);
   // Tiles the ant has yet to turn are folded away out of sight.
   if (hall == 5 && phase > 0. && since >= 0. && phase > since/${(acts[5].lasts-1).toFixed(1)}) return vec3(0.,0.,-9.);
   if (hall == 3) {

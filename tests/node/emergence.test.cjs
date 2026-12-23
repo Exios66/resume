@@ -77,6 +77,59 @@ test("nothing of the building stands inside the tunnel, the dome or the walkways
   }
   assert.deepEqual([...blocked], []);
 });
+test("what hangs in the aquarium's halls is complete, and clear of heads, walls, ceilings and glass", async () => {
+  const { skeletons, hung } = await import("../../assets/emergence/bones.js");
+  const { aquariumPath, clearSight, windows } = await import("../../assets/emergence/aquarium.js");
+  const halls = [{ x:[-6.4,6.4], y:[-6.3,-.47], top:7.4 }, { x:[-6.4,6.4], y:[16.5,21.9], top:5.2 }, { x:[14.35,17.6], y:[-6,21.9], top:5 }];
+  const bones = [], wires = [], tubes = [], note = m => (...points) => (m===29 ? wires : bones).push(...points);
+  skeletons({
+    limb: (points, radii, m) => { tubes.push({ points, radii }); note(m)(...points.map((p, i) => [...p, radii[i]])); },
+    rod: (a, b, r, m) => note(m)([...a,r],[...b,r]), quad: (a, b, c, d, m) => note(m)(a,b,c,d), tri: (a, b, c, m) => note(m)(a,b,c),
+    curve: (n, at, r, m) => note(m)(...Array.from({ length:n+1 }, (_, i) => at(i/n)))
+  });
+  for (const [x, y, z, r=0] of bones) {
+    const hall = halls.find(({ x:[l,right], y:[b,t] }) => x-r>l && x+r<right && y-r>b && y+r<t);
+    assert.ok(hall, `a bone at ${[x,y,z].map(v => v.toFixed(2))} is inside a hall`);
+    // Nobody tall touches one, and none is buried in a ceiling.
+    assert.ok(z-r > 2.5 && z+r < hall.top-.15, `a bone hangs at ${z.toFixed(2)}`);
+  }
+  // Every wire ends at a bone or near the ceiling over it.
+  for (const [x, y, z] of wires) assert.ok(z > 4.9 || bones.some(b => Math.hypot(b[0]-x,b[1]-y,b[2]-z) < .16), "a wire holds something");
+  // The whale has the bones a whale has: each vertebra is a spool of five rings on the line of its spine.
+  const spools = tubes.filter(({ points, radii }) => points.length===5 && radii[0]===radii[4] && radii[1]===radii[3] && radii[2]<radii[0] && points[0][1]>-3 && points[0][1]<0 && Math.abs(radii[1]/radii[2]-1.3)<1e-6);
+  assert.equal(spools.length, 54);
+  assert.equal(tubes.filter(({ points }) => points.length===13 && points[0][1]<0).length, 26, "thirteen pairs of ribs");
+  // The guide finds each where it is, from a place a visitor can stand.
+  for (const [name, latin, points, size, about] of hung) {
+    assert.ok(latin && about.length < 160, name);
+    for (const [x, y, z] of points) assert.ok(bones.some(b => Math.hypot(b[0]-x,b[1]-y,b[2]-z) < size), `${name} hangs at ${[x,y,z].map(v => v.toFixed(1))}`);
+    const [x, y, z] = points[points.length>>1];
+    assert.ok([-3,-2,-1,1,2,3].some(d => aquariumPath(x,y+d) && clearSight(x,y+d,x,y,z)), name+" can be seen from the floor under it");
+  }
+  assert.ok(windows.south[3] < 6.4);
+});
+test("the aquarium's signs face a visitor who can stand and read them, and the seats, screens and curtains keep clear", async () => {
+  const { signs, signSize, seats, screens, curtains, curtainHigh, arrival, aquariumPath, decks } = await import("../../assets/emergence/aquarium.js");
+  const size = require("node:fs").readFileSync("assets/emergence/signs.webp");
+  // Two columns of four, in the shape of the plates.
+  const kind = size.toString("latin1",12,16), [width,height] = kind==="VP8X" ? [size.readUIntLE(24,3)+1,size.readUIntLE(27,3)+1] : [size.readUInt16LE(26)&16383,size.readUInt16LE(28)&16383];
+  assert.ok(["VP8 ","VP8X"].includes(kind), kind);
+  assert.ok(Math.abs(width/2/(height/4)-signSize[0]/signSize[1]) < .01, `${width} by ${height}`);
+  assert.ok(signs.length <= 8);
+  for (const [[x,y,z],u,v] of signs) {
+    const n = [u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]], flat = Math.hypot(n[0],n[1]);
+    assert.ok(Math.abs(Math.hypot(...n)-1) < 1e-6 && n[2] >= 0, "a sign never faces the floor");
+    assert.ok([.7,.9,1.1].some(d => aquariumPath(x+n[0]/flat*d,y+n[1]/flat*d)), `someone can stand before the sign at ${[x,y]}`);
+    assert.ok(z > .9 && z < 1.8);
+  }
+  for (const [l,r,b,t] of seats) for (const [x,y] of [[l,b],[r,t],[(l+r)/2,(b+t)/2]]) assert.equal(aquariumPath(x,y), false, "nobody walks through the seats");
+  assert.ok(aquariumPath(0,arrival));
+  // Room to pass on both sides of the seats, all the way across the hall.
+  for (const y of [-1.4,-3.6]) for (let x=-3.6;x<5.8;x+=.2) assert.ok(aquariumPath(x,y), `${x.toFixed(1)}, ${y}`);
+  assert.ok(curtainHigh[0] > 2.3, "a curtain ends above a visitor's head");
+  for (const [x,a,b] of curtains) assert.ok(decks.some(([l,r,s,n]) => x>l && x<r && s<b && n>a));
+  for (const [l,r] of screens) assert.ok(r>l);
+});
 test("the way through the aquarium is one loop, from the south hall back to itself", async () => {
   const { aquariumPath, columns, dome } = await import("../../assets/emergence/aquarium.js");
   const step = .2, key = (i, j) => i+","+j, open = new Set(), seen = new Set([key(0, -22)]), queue = [[0, -22]];
@@ -353,6 +406,67 @@ test("ambient events release their nodes: bubbles share one filter, however long
     for (const o of bubbles) assert.ok(o.stopped > o.started, `a bubble starting at ${o.started} stops at ${o.stopped}`);
   } finally {
     Object.assign(globalThis, saved);
+  }
+});
+
+test("every space has a score of its own, made from its exhibit, and an empty room's costs nothing", async (t) => {
+  const { createAmbience, spaceOf } = await import("../../assets/emergence/ambience.js");
+  const { spaces, langton, lag, widening } = await import("../../assets/emergence/scores.js");
+  const { bays } = await import("../../assets/emergence/bays.js");
+  // The walk's numbers for its rooms, and the hall for anything else, as the dialog's data-space says them.
+  assert.deepEqual(bays.map(bay => spaceOf(String(bay.room))), ["orbits","flight","grove","tide","pavilion","lattice","sorting"]);
+  assert.deepEqual([spaceOf("6"),spaceOf("7"),spaceOf("-1"),spaceOf(undefined)], ["aquarium","garden","hall","hall"]);
+  // The ant's road: after its wandering, the same eight phrases of thirteen steps, over and over, and not before.
+  const ant = langton(), walked = Array.from({ length:60 }, () => ant.next().value.map(([right]) => right ? "R" : "L").join(""));
+  for (let k = 30; k < 52; k++) assert.equal(walked[k], walked[k+8]);
+  assert.equal(new Set(walked.slice(30,38)).size, 8);
+  assert.ok(walked.slice(0,8).some((phrase, k) => phrase !== walked[k+8]), "it still wanders at first");
+  // The bells: together at first, further apart with every beat, never by more than half of one.
+  assert.ok(lag(0) < .002 && lag(20) < .012, "nobody hears the first lag");
+  for (let k = 1; k < 104; k++) assert.ok(lag(k) >= lag(k-1) && lag(k) < .65);
+  assert.ok(lag(60) > .3);
+  // The harp: wider each turn, back to where it began every time.
+  const reach = turn => Math.max(...widening(turn).map(Math.abs));
+  assert.deepEqual([0,1,2,3,4,5].map(reach), [1,2,3,4,5,1]);
+  for (let turn = 0; turn < 5; turn++) assert.ok(widening(turn)[0] === 0 && widening(turn).at(-1) === 0);
+
+  const param = () => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime(v) { this.value = v; } });
+  const node = kind => ({ kind, gain: param(), frequency: param(), Q: param(), playbackRate: param(), pan: param(), outs: new Set(),
+    connect(to) { this.outs.add(to); to.from = (to.from || new Set()).add(this); return to; }, disconnect(to) { for (const out of to ? [to] : this.outs) { out.from.delete(this); this.outs.delete(out); } }, start(at) { this.at = at; }, stop() {} });
+  const speakers = node("speakers"), sources = [];
+  const source = kind => { const s = node(kind); sources.push(s); return s; };
+  const ctx = { sampleRate: 4000, currentTime: 0, destination: speakers, createGain: () => node("gain"), createBiquadFilter: () => node("filter"), createStereoPanner: () => node("pan"),
+    createOscillator: () => source("tone"), createBufferSource: () => source("buffer"), createConvolver: () => node("reverb"),
+    createBuffer: (c, n) => ({ getChannelData: () => new Float32Array(n), copyToChannel() {} }), resume() {}, suspend() {} };
+  // What still reaches the speakers.
+  const heard = () => { const seen = new Set([speakers]); for (const n of seen) for (const from of n.from || []) seen.add(from); return new Set([...seen].filter(n => sources.includes(n))); };
+  const saved = globalThis.document;
+  globalThis.document = { hidden: false, addEventListener() {} };
+  t.mock.timers.enable({ apis: ["setTimeout", "setInterval"] });
+  try {
+    const ambience = createAmbience(ctx), beds = [];
+    for (const name of ["hall", ...spaces]) {
+      const before = sources.length;
+      ambience.play(name);
+      const own = sources.slice(before);
+      assert.ok(own.length > 2, name+" has a bed of its own");
+      beds.push(own);
+      // A minute in the room: something plays, and every pitch and level is a number.
+      for (let k = 0; k < 240; k++) { ctx.currentTime += .25; t.mock.timers.tick(250); }
+      const played = sources.slice(before+own.length);
+      assert.ok(played.length > 5, `${name} played ${played.length} notes in a minute`);
+      for (const s of played) assert.ok(Number.isFinite(s.at) && Number.isFinite(s.playbackRate.value) && Number.isFinite(s.frequency.value), name);
+      const live = heard();
+      for (const [k, bed] of beds.entries()) assert.equal(bed.some(s => live.has(s)), k === beds.length-1, `${name}: only the room the visitor is in is still sounding`);
+    }
+    // Back through a door already used, nothing is built again.
+    const built = sources.length;
+    ambience.play("hall");
+    assert.equal(sources.length, built);
+    assert.ok(beds[0].some(s => heard().has(s)));
+  } finally {
+    t.mock.timers.reset();
+    globalThis.document = saved;
   }
 });
 
@@ -654,6 +768,90 @@ test("each room's door is where a visitor sees it, and only from in front", asyn
   }
 });
 
+test("airliners leave and land on the Flight deck's runways without a jump, and each is seen away into the stars", async () => {
+  const { fleet, clocks, turnaround, touchdown, liftoff, runways, level, movers } = await import("../../assets/emergence/airport.js");
+  const poses = time => { const f = fleet(time); return Array.from({ length:movers }, (_, k) => { const [x, y, z, size, yaw, climb, bank, seen] = f.slice(8*k, 8*k+8); return { x, y, z, size, yaw, climb, bank, seen }; }); };
+  const step = .05, eye = [0, -2, 1.8];
+  let before = poses(0), highest = 0;
+  for (let time=step; time<1224; time+=step) {
+    const now = poses(time);
+    now.forEach((p, k) => {
+      const q = before[k], u = clocks(time)[k];
+      // It may only be put back at the start of its round while its lights are out.
+      if (p.seen>.01 && q.seen>.01) assert.ok(Math.hypot(p.x-q.x, p.y-q.y, p.z-q.z) < 11*step, `aircraft ${k} jumps at ${time.toFixed(2)}`);
+      if (p.seen>.01 && q.seen>.01) assert.ok(Math.abs(Math.sin((p.yaw-q.yaw)/2)) < .05, `aircraft ${k} spins at ${time.toFixed(2)}`);
+      // The sky is a box: nothing may leave it, wings and all.
+      assert.ok(Math.abs(p.x)+2.7*p.size < 29+2.7 && Math.abs(p.x) < 29 && p.y > -20 && p.y < 38 && p.z < 30 && p.z > level-1e-6, `aircraft ${k} is at ${[p.x,p.y,p.z].map(v => v.toFixed(1))}`);
+      if (k===0 && u<liftoff) assert.ok(Math.abs(p.z-level) < .006, "its wheels stay down until it lifts off");
+      if (k===1 && u>touchdown) assert.ok(Math.abs(p.z-level) < 1e-6, "its wheels stay down once they have touched");
+    });
+    before = now;
+  }
+  // The moment of leaving the ground is on the runway to the west, and of touching down on the one to the east.
+  const start = turnaround-clocks(0)[0], off = poses(start+liftoff)[0], down = poses(turnaround-clocks(0)[1]+touchdown)[1];
+  assert.ok(Math.abs(off.x-runways.west.x) < .1 && off.y > runways.west.from && off.y < runways.west.to-8);
+  assert.ok(Math.abs(down.x-runways.east.x) < 1 && down.y < runways.east.to);
+  // Going away it only rises, only shrinks, and shows its tail the whole time.
+  let last = off;
+  for (let u=liftoff+2; u<60; u+=1) {
+    const p = poses(start+u)[0], rise = q => (q.z-eye[2])/Math.hypot(q.x-eye[0], q.y-eye[1]);
+    assert.ok(rise(p) > rise(last) && p.size <= last.size+1e-9, `still climbing away after ${u} s`);
+    const away = [p.x-eye[0], p.y-eye[1]], nose = [Math.sin(p.yaw), Math.cos(p.yaw)];
+    if (u>liftoff+4) assert.ok((away[0]*nose[0]+away[1]*nose[1])/Math.hypot(...away) > .8, "a visitor sees it from behind");
+    assert.ok(p.seen === 1);
+    last = p; highest = rise(p);
+  }
+  assert.ok(highest > .3, "it ends well above the ridge");
+});
+test("what is heard on the Flight deck is what is seen: engines before a roll, and before the wheels touch", async () => {
+  const { heard, clocks, turnaround, touchdown, liftoff } = await import("../../assets/emergence/airport.js");
+  let before = heard(0), rolls = 0, lands = 0;
+  for (let time=.1; time<turnaround*3; time+=.1) {
+    const now = heard(time), [leaving, coming] = clocks(time);
+    if (now[0][1]>before[0][1]) { rolls++; assert.ok(leaving > liftoff-13 && leaving < liftoff-8, `the engines open up at ${leaving}`); }
+    if (now[1][1]>before[1][1]) { lands++; assert.ok(coming > touchdown-9 && coming < touchdown-5, `it is heard coming at ${coming}`); }
+    before = now;
+  }
+  assert.deepEqual([rolls, lands], [3, 3]);
+  // The sound of the room answers to the same names.
+  assert.deepEqual(heard(0).map(([name]) => name), ["roll", "land"]);
+  const score = require("node:fs").readFileSync("assets/emergence/scores.js", "utf8");
+  for (const [name] of heard(0)) assert.ok(score.includes(`cue:"${name}"`), name);
+});
+test("the airfield fits under its sky, its aircraft stand clear of each other, and no light of it flashes", async () => {
+  const { gates, masts, terminal, hangars, runways, taxiway, lamps, manner, level, movers, tags } = await import("../../assets/emergence/airport.js");
+  const { interior, landmarks } = { ...await import("../../assets/emergence/rooms.js"), landmarks:(await import("../../assets/emergence/landmarks.js")).pivots };
+  const mesh = interior(1, null, []);
+  for (let i=0; i<mesh.length; i+=4) {
+    const [x, y, z, m] = [mesh[i]/1000, mesh[i+1]/1000, mesh[i+2]/1000, mesh[i+3]];
+    if ((m|0)===6 || tags.includes(m%1)) continue;
+    assert.ok(Math.abs(x)<29 && y>-20 && y<38 && z>level-1 && z<30, `${[x,y,z]} of material ${m}`);
+  }
+  // The outline of an aircraft: nose, tail, and the ends of its wings; checked against the others along both.
+  const outline = ({ x, y, turn }) => { const out = [], c = Math.cos(turn), s = Math.sin(turn), at = (u, v) => out.push([x+u*c+v*s, y-u*s+v*c]);
+    for (let k=0; k<=20; k++) at(0, 2.8-5.6*k/20); for (let k=0; k<=20; k++) for (const e of [-1,1]) at(e*2.64*k/20, .3-1.15*k/20); return out; };
+  const near = (a, b) => Math.min(...a.map(([x,y]) => Math.min(...b.map(([u,v]) => Math.hypot(x-u, y-v)))));
+  gates.forEach((g, i) => {
+    for (const h of gates.slice(i+1)) assert.ok(near(outline(g), outline(h)) > .25, `the aircraft at ${[g.x,g.y]} and ${[h.x,h.y]} are clear of each other`);
+    assert.ok(near(outline(g), masts) > .2, `no mast stands in the wing at ${[g.x,g.y]}`);
+    assert.ok(near(outline(g), [landmarks[1]]) > .95, "the tower stands clear");
+    assert.ok(outline(g).every(([x,y]) => Math.abs(x) > 4.6 && Math.abs(x) < taxiway.x-taxiway.half && y < terminal.y-terminal.deep), "it is on the apron");
+  });
+  for (const { x, half } of Object.values(runways)) assert.ok(Math.abs(x)-half > taxiway.x+taxiway.half && Math.abs(x)+half < Math.abs(hangars[0].x)-3.4);
+  const all = lamps();
+  assert.ok(all.length > 300 && all.length < 900, `${all.length} lights`);
+  assert.ok(all.every(l => l.length===10 && l.every(Number.isFinite) && Object.values(manner).includes(l[7]) && l[9]>=-1 && l[9]<movers));
+  // Every aircraft carries red to port, green to starboard, white behind, and a red light on its fin.
+  for (let k=0; k<movers; k++) {
+    const own = all.filter(l => l[9]===k), one = (how, test) => own.filter(l => l[7]===how && test(l)).length;
+    assert.equal(one(manner.steady, l => l[0]<0 && l[4]>.9 && l[5]<.3), 1); assert.equal(one(manner.steady, l => l[0]>0 && l[5]>.9 && l[4]<.3), 1);
+    assert.equal(one(manner.astern, l => l[1]<-2.7), 1); assert.equal(one(manner.fin, l => l[2]>1.5 && l[4]>.9), 1);
+  }
+  // Three flashes a second is where flashing can do harm. Nothing here comes round even once a second.
+  const { lightsSources } = await import("../../assets/emergence/lights.js");
+  const beats = [...lightsSources.join("\n").matchAll(/clockTime\*(\d*\.\d+)/g)].map(m => +m[1]);
+  assert.ok(beats.length >= 4 && Math.max(...beats) < 1, `${beats}`);
+});
 test("the sorting hall holds one pigeonhole for each document the case study counts", async () => {
   const { kinds, wall, post, hole, letters, posted, sorting, mailroomPath, desk } = await import("../../assets/emergence/mailroom.js");
   const page = readFileSync(path.join(ROOT, "projects/digital-mailroom/appendix.qmd"), "utf8").replace(/,/g, "");

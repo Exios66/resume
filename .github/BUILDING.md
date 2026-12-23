@@ -109,13 +109,15 @@ Only a change to the architecture needs Blender. The normal site build uses the 
 | `reader.js` | the reading panel: a project's own page, or a study's notes, beside its exhibit |
 | `lectern.js`, `guestbook.js`, `guestbook-rules.js` | the lectern in the hall, the guest book on it, and what may be written there (kept by `scripts/guestbook/`, see its README) |
 | `mailroom.js` | the sorting hall: its letters, pigeonholes, tree and desk, and the chute in the hall |
-| `aquarium.js`, `glass.js`, `places.js` | the aquarium's plan, walls and galleries; its glass; where its sounds come from |
+| `airport.js`, `lights.js` | the Flight deck's airfield, its airliners and their timetable; the soft points of light over it |
+| `ambience.js`, `scores.js`, `instruments.js` | the sound: every space's bed and its places; the music of the study rooms; the instruments it is played on |
+| `aquarium.js`, `bones.js`, `glass.js`, `places.js` | the aquarium's plan, walls, seats and signs; the skeletons that hang in it; its glass; where its sounds come from |
 | `reef.js`, `jellies.js`, `skins.js`, `field-guide.js` | the animals, their skins and their cards |
 | `garden.js`, `flora.js`, `pond.js`, `fauna.js` | the garden's plan, planting, koi and other animals |
 | `water.js`, `surfaces.js`, `motes.js`, `ceiling.js` | light in water, reflections, drifting motes and the hall's painted vault |
 | `mesh.js`, `render-passes.js`, `walk.js` | shared mesh tools, the shadow, reef and finishing passes, and the walk itself |
 
- The guided hall is baked from the walk's own renderer, so both show the same hall: run `node scripts/build/make-hall.cjs` after any change to the hall's mesh, murals, materials, lights or finishing pass (it takes view names, so separate runs can share the work: `make-hall.cjs <folder> atrium`). Without it the 2D hall and the 3D walk drift apart. To rebuild them with Blender's Python module in a separate environment, install [`uv`](https://docs.astral.sh/uv/) (needed only for this rebuild, not for routine site builds) and run from the repository root with the agent environment loaded.
+ The guided hall is baked from the walk's own renderer, so both show the same hall: run `node scripts/build/make-hall.cjs` after any change to the hall's mesh, murals, materials, lights or finishing pass (it takes view names, so separate runs can share the work: `make-hall.cjs <folder> atrium`). Without it the 2D hall and the 3D walk drift apart. The aquarium's signs are one picture, `signs.webp`: after changing their words, run `node scripts/build/make-signs.cjs <Shippori Mincho font file>`, whose first lines say where the font comes from. To rebuild them with Blender's Python module in a separate environment, install [`uv`](https://docs.astral.sh/uv/) (needed only for this rebuild, not for routine site builds) and run from the repository root with the agent environment loaded.
 
 ```sh
 uv venv .autoresearch-tools/blender --python 3.11

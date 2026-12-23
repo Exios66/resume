@@ -2,7 +2,7 @@
 title: Studies in Emergence
 summary: The attractor artwork (spec #199, staging #206) and the Owlcot terminal gateway (#207), with its boot and boot-down scenes.
 tags: [area, feature, emergence]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Studies in Emergence
@@ -71,6 +71,12 @@ captions and timing. `bays.js` is the one list of the hall's exhibits: where eac
 which room it opens and the order they are met in. Rooms 6 and 7 are the aquarium and the garden; ask
 `isGallery(room)` rather than comparing numbers, because the sorting hall is room 8. `aquarium.js` and `garden.js`
 are each the single source of their plan: where a visitor can stand, what hides what, and what the chart draws.
+`airport.js` is the Flight deck's plan and timetable in one: `fleet(time)` gives the shader every moving airliner, `lamps()` every
+light and `heard(time)` what to play, so picture and sound cannot part. `bones.js` holds the aquarium's skeletons; **Identify** meets
+them after the animals. The signs are one picture, `signs.webp`, drawn by `scripts/build/make-signs.cjs`. Each study room's music is its
+entry in `scores.js`; a new space needs one of its own, since the sound test compares every pair.
+`emergence.html#museum` logs in and opens the museum by itself, once (`bound` in `scope.js`). The card that links to it from
+About and Research is `partials/emergence/_door.qmd`; its three pictures are stills of the walk, taken again when those rooms change.
 `reader.js` is the reading panel: a second dialog beside the museum's that shows a project's own page, fetched from
 `docs/`, so a change to a case study needs nothing here. While it is open `walk.hold(true)` stops the room.
 On a wide screen the exhibit steps aside for it, so the panel stays in the top layer and slides out with the exhibit

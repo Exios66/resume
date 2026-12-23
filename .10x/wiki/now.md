@@ -66,6 +66,8 @@ A step is ticked when it is finished and checked, not when it is started.
       keeping the walk, the species, the water and the sound.
 - [ ] AeroGlobe room as an airport at night, with airliners landing and taking off and their lights in the sky; the globe and
       its aircraft stay. Bring in the updated case study once #232 is on `main`.
+- [ ] Sound of its own for every exhibit and place (owner, 23 December): the hall, each of the seven exhibits' rooms, the
+      aquarium and the garden each have ambience and music made for that place, inside the limits of the sound review.
 - [ ] A more prominent, tasteful button to the museum near the foot of About and on Research.
 - [ ] Gate again, film the changed chapters again with the new sound, refresh the evidence, and report.
 - [ ] Keep #231 reviewed, green and free of conflicts throughout.

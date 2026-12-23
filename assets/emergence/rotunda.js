@@ -330,7 +330,7 @@ export function createGallery(dialog, models, portrait, observe) {
   const study = (i, caption) => ({ ...models.studies[i], study: i, caption });
   const exhibits = [
     study(1, "Two nearly identical starting points diverge in the Lorenz system."),
-    { slug: "aeroglobe", title: "AeroGlobe", caption: "Follow recorded aircraft positions across a three-dimensional globe." },
+    { slug: "aeroglobe", title: "AeroGlobe", caption: "More than 11,000 recorded aircraft, on an Earth lit by the Sun as it was then." },
     study(0, "Watch a model neuron switch between rapid firing and silence."),
     { slug: "wave-laboratory", title: "Wave Laboratory", caption: "See how a spectrum of ocean waves sets a ship in motion." },
     study(2, "Trace the Rössler spiral as it stretches and folds back on itself."),
@@ -786,7 +786,7 @@ export function createGallery(dialog, models, portrait, observe) {
   // choice carries over when the museum opens again.
   const sound = find(".sound");
   let ambience, ambienceReady, context, standing;
-  const space = () => ({6:"aquarium",7:"garden"})[dialog.dataset.space] ?? "hall";
+  const space = () => ambience.spaceOf(dialog.dataset.space);
   const sounding = () => sound.getAttribute("aria-pressed") === "true";
   function listen() {
     if (!sounding()) return;
@@ -800,8 +800,8 @@ export function createGallery(dialog, models, portrait, observe) {
     context ??= new Context();
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js").then(({createAmbience}) => {
-      ambience = createAmbience(context);
+    ambienceReady ??= import("./ambience.js").then(({createAmbience, spaceOf}) => {
+      ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());
     }).catch(() => {

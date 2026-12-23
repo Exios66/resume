@@ -2959,13 +2959,15 @@ def test_museum_rooms_and_living_collections(site):
         page.close()
 
 
-# Every animal of the aquarium that the opening view shows at a moment of its clock: projected here from the
+# Every animal and every hanging skeleton that the aquarium's opening view shows at a moment of its clock: projected here from the
 # pose data and the walk's camera, and only those no wall hides.
 _SEEN_IN_TANK = """async clock => {
   const { aquarium, counts, species } = await import('./assets/emergence/reef.js');
   const { throughGlass } = await import('./assets/emergence/walk.js');
+  const { arrival } = await import('./assets/emergence/aquarium.js');
+  const { hung } = await import('./assets/emergence/bones.js');
   const p = aquarium(clock), c = document.querySelector('.walk-view').getBoundingClientRect();
-  const f = Math.min(c.width*1.64, c.height*1.16), eye = { x: 0, y: -4.4 }, seen = [];
+  const f = Math.min(c.width*1.64, c.height*1.16), eye = { x: 0, y: arrival }, seen = [];
   let i = 0;
   counts.forEach((n, k) => {
     for (const end = i+n; i < end; i++) {
@@ -2976,6 +2978,15 @@ _SEEN_IN_TANK = """async clock => {
         r: Math.max(16, species[k][4]*size*f/c.width/far*c.width/2) });
     }
   });
+  // The skeletons over the halls, by the points of them that are in view and not behind the museum's own controls.
+  const controls = [...document.querySelectorAll('.rotunda button, .rotunda select')].map(b => b.getBoundingClientRect()).filter(r => r.width);
+  hung.forEach(([name, latin, points, size], k) => points.forEach(([x, y, z]) => {
+    const far = y-eye.y, nx = (x-eye.x)*f/c.width/far, ny = (z-1.8)*f/c.height/far+.07;
+    if (far < .7 || far > 13 || Math.abs(nx) > .96 || Math.abs(ny) > .92 || !throughGlass(eye, x, y, z)) return;
+    const px = c.left+(1+nx)/2*c.width, py = c.top+(1-ny)/2*c.height;
+    if (controls.some(r => px > r.left-9 && px < r.right+9 && py > r.top-24 && py < r.bottom+9)) return;
+    seen.push({ i: -1-k, name, latin, z: far, nx, ny, x: px, y: py, r: Math.max(18, size*f/far/2) });
+  }));
   return seen;
 }"""
 
@@ -3032,6 +3043,9 @@ def test_aquarium_species_guide_and_observing(site, width):
             dialog.locator(".species").press("Enter")
             names.append(dialog.locator("strong").text_content())
         assert sorted(names) == sorted(visible), names
+        # The guide ends with the skeletons, whose drawings keep still. Round again to an animal, whose drawing swims.
+        dialog.locator(".species").press("Enter")
+        assert dialog.locator("strong").text_content() == names[0]
         portrait = dialog.locator(".field-art")
         expect(portrait).to_be_visible()
         first_frame = portrait.evaluate("c => c.toDataURL()")
@@ -3102,6 +3116,47 @@ def test_museum_room_door_leads_back_to_the_hall(site, motion):
         expect(dialog.locator(".walk")).to_have_text("Free walk")
         expect(dialog.locator("strong")).to_have_text("The Eternal Return")
         assert not errors
+    finally:
+        page.close()
+
+
+def test_aquarium_skeletons_answer_a_tap_and_identify(site):
+    """The skeletons in the halls are in the guide with the animals: a tap on the whale's bones names it, pins the spot
+    and draws its card; its card gives way to the next animal; and once it is out of sight the room's own title returns."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        expect(dialog.locator(".pause-reef")).to_have_text("Play")
+        name, pin = dialog.locator(".placard strong"), dialog.locator(".pin")
+        # From where a visitor stops inside the door, the whale is overhead and part of it is in the picture.
+        seen = page.evaluate(_SEEN_IN_TANK, 0)
+        bones = [a for a in seen if a["name"] == "Bryde’s whale"]
+        # Not only its spine, which hangs above the picture: the ribs, jaw and flipper that show.
+        bones = [a for a in bones if abs(a["nx"]) < .7 and .2 < a["ny"] < .85]
+        assert len(bones) > 2, "the whale is in view from the entrance"
+        spot = min(bones, key=lambda a: abs(a["nx"]))
+        expect(pin).to_have_js_property("hidden", True)
+        page.mouse.click(spot["x"], spot["y"])
+        expect(name).to_have_text("Bryde’s whale")
+        expect(dialog.locator(".placard .collection")).to_have_text("Species guide")
+        expect(dialog.locator(".placard .caption")).to_contain_text("Balaenoptera edeni")
+        expect(pin).to_have_js_property("hidden", False)
+        box = pin.bounding_box()
+        assert math.hypot(box["x"] - spot["x"], box["y"] - spot["y"]) < 40, (box, spot)
+        art = dialog.locator(".field-art")
+        expect(art).to_be_visible()
+        # The card holds a drawing in the color of bone.
+        assert art.evaluate("""c => { const p = c.getContext('2d').getImageData(0,0,c.width,c.height).data; let n = 0;
+          for (let i = 0; i < p.length; i += 4) n += p[i] === 236 && p[i+1] === 224 && p[i+2] === 196; return n; }""") > 60
+        dialog.locator(".species").press("Enter")
+        expect(name).not_to_have_text("Bryde’s whale")
+        expect(pin).to_have_js_property("hidden", True)
+        assert not errors, errors
     finally:
         page.close()
 
@@ -3289,13 +3344,14 @@ def test_museum_sound_stays_gentle(site):
     """The sound lies under the pictures. Rendered offline, in loudness as the ear weighs it (BS.1770): every space
     sits near the same quiet level, a whale passing or an exhibit setting off rises only a little out of it, peaks
     stay far below full scale, and little energy lies between 2 and 5 kHz, where the ear tires first. The garden once
-    had a third of its energy there, its falls were 13 dB over its gate, and a whale raised the room by 8 dB."""
+    had a third of its energy there, its falls were 13 dB over its gate, and a whale raised the room by 8 dB.
+    And no two spaces share their music: the hall and the seven study rooms once had one bed between them."""
     browser, base = site
     page = browser.new_page()
     try:
         page.goto(base + "emergence.html")
         heard = page.evaluate("""async () => {
-          const { createAmbience } = await import("./assets/emergence/ambience.js");
+          const { createAmbience, spaceOf } = await import("./assets/emergence/ambience.js");
           const rate = 44100, own = OfflineAudioContext.prototype, chance = Math.random, every = window.setInterval;
           // The same beds each time: the generated noise and the moments of the calls are drawn from one seed.
           const seeded = () => { let k = 7; Math.random = () => (k = (k*1664525+1013904223)>>>0)/2**32; };
@@ -3319,7 +3375,19 @@ def test_museum_sound_stays_gentle(site):
             return out;
           };
           const mean = list => list.reduce((a, b) => a+b, 0)/list.length, dB = v => 10*Math.log10(v+1e-12);
-          async function listen(space, room, [x, y], { mass = 0, mark, cue, seconds = 12 } = {}) {
+          // How much of each note from A2 to A5 there is, against its neighbours: what a room's music is made of.
+          const pitches = buffer => {
+            const step = 8, L = buffer.getChannelData(0), R = buffer.getChannelData(1), n = 2048, low = [];
+            for (let i = rate*4; i+step <= L.length; i += step) { let v = 0; for (let j = i; j < i+step; j++) v += L[j]+R[j]; low.push(v/step); }
+            const levels = Array.from({ length:37 }, (_, k) => {
+              const w = 2*Math.PI*110*2**(k/12)*step/rate, c = 2*Math.cos(w);
+              let sum = 0;
+              for (let at = 0; at+n <= low.length; at += n) { let a = 0, b = 0; for (let i = 0; i < n; i++) { const v = low[at+i]*(.5-.5*Math.cos(2*Math.PI*i/n))+c*a-b; b = a; a = v; } sum += a*a+b*b-c*a*b; }
+              return dB(sum);
+            });
+            return levels.map((v, k) => v-mean(levels.slice(Math.max(0, k-6), k+7)));
+          };
+          async function listen(space, room, [x, y], { mass = 0, mark, cue, once, seconds = 12 } = {}) {
             seeded();
             const ctx = new OfflineAudioContext(2, rate*seconds, rate);
             const halt = own.suspend.bind(ctx), go = own.resume.bind(ctx);
@@ -3332,7 +3400,7 @@ def test_museum_sound_stays_gentle(site):
             window.setInterval = every;
             for (let t = .25; t < seconds; t += .25) halt(t).then(() => {
               if (mark !== undefined && t === 4) ambience.mark(mark);
-              if (cue && t%2 === 0 && t >= 4) ambience.cue(cue);
+              if (cue && (once ? t === 4 : t%2 === 0 && t >= 4)) ambience.cue(cue);
               beat();
               go();
             });
@@ -3343,28 +3411,41 @@ def test_museum_sound_stays_gentle(site):
             const weighed = blocks(await through(buffer, [["highshelf", 1500, 4, .7], ["highpass", 38, 0, -6]]));
             const moments = weighed.slice(3).map((_, i) => mean(weighed.slice(i, i+4)));
             const band = blocks(await through(buffer, [["highpass", 2000, 0, -3], ["highpass", 2000, 0, -3], ["lowpass", 5000, 0, -3], ["lowpass", 5000, 0, -3]]));
-            return { loud: dB(mean(weighed)), moment: dB(Math.max(...moments)), peak: 2*dB(peak), sharp: mean(band)/mean(blocks(buffer)) };
+            return { loud: dB(mean(weighed)), moment: dB(Math.max(...moments)), peak: 2*dB(peak), sharp: mean(band)/mean(blocks(buffer)), pitches: pitches(buffer) };
           }
-          const places = { hall: [-1, [0, 0], [0, 5]], aquarium: [6, [0, -4], [-.8, 4], [0, 9], [16.8, 4], [0, 18]],
+          const places = { hall: [-1, [0, 0], [0, 5]], orbits: [0, [0, -1]], flight: [1, [0, -1]], grove: [2, [0, -1]], tide: [3, [0, -1], [0, 4]],
+            pavilion: [4, [0, -1]], lattice: [5, [0, -1]], sorting: [8, [0, -1]], aquarium: [6, [0, -4], [-.8, 4], [0, 9], [16.8, 4], [0, 18]],
             garden: [7, [0, -5.5], [-2.6, 1], [3.5, 1], [0, 9.2], [3.5, 20.5], [-1, 21.6]] };
           const out = { places: {}, marks: {} };
-          for (const [space, [room, ...spots]] of Object.entries(places)) for (const spot of spots) out.places[space+" "+spot] = await listen(space, room, spot);
+          for (const [space, [room, ...spots]] of Object.entries(places)) for (const spot of spots) out.places[space+" "+spot] = await listen(space, room, spot, { seconds: room < 0 || room > 5 && room < 8 ? 12 : 16 });
           out.whale = await listen("aquarium", 6, [-.8, 4], { mass: 1 });
-          for (const room of [0, 1, 2, 3, 4, 5, 8]) out.marks[room] = await listen("hall", -1, [0, 5], { mark: room });
+          for (const room of [0, 1, 2, 3, 4, 5, 8]) out.marks[room] = await listen(spaceOf(room), room, [0, -1], { mark: room, seconds: 16 });
           out.spout = await listen("garden", 7, [-3.7, 10.3], { cue: "spout" });
           out.frog = await listen("garden", 7, [-2.6, 9.6], { cue: "frog0" });
+          // An airliner leaving the Flight deck's west runway, and one landing on its east one.
+          for (const cue of ["roll", "land"]) out[cue] = await listen("flight", 1, [0, -1], { cue, once: true, seconds: 16 });
           Math.random = chance;
+          // Two rooms with one music would agree note for note.
+          const like = (a, b) => { const top = a.reduce((s, v, i) => s+v*b[i], 0); return top/Math.sqrt(a.reduce((s, v) => s+v*v, 0)*b.reduce((s, v) => s+v*v, 0)); };
+          const music = {};
+          for (const [name, room, spot, seed] of [["hall", -1, [0, 3]], ["orbits", 0, [0, -1]], ["flight", 1, [0, -1]], ["grove", 2, [0, -1]], ["tide", 3, [0, -1]], ["pavilion", 4, [0, -1]],
+            ["lattice", 5, [0, -1]], ["sorting", 8, [0, -1]], ["aquarium", 6, [0, -4]], ["garden", 7, [0, 9]]]) music[name] = (await listen(name, room, spot, { seconds: 26 })).pitches;
+          out.alike = Object.keys(music).flatMap((a, i, all) => all.slice(i+1).map(b => [like(music[a], music[b]), a, b])).sort((a, b) => b[0]-a[0]);
+          for (const heard of [...Object.values(out.places), ...Object.values(out.marks), out.whale, out.spout, out.frog, out.roll, out.land]) delete heard.pitches;
           return out;
         }""")
         rounded = json.dumps(heard, indent=1, default=str)
         places = heard["places"]
-        everything = [*places.values(), heard["whale"], *heard["marks"].values(), heard["spout"], heard["frog"]]
+        everything = [*places.values(), heard["whale"], *heard["marks"].values(), heard["spout"], heard["frog"], heard["roll"], heard["land"]]
         levels = [place["loud"] for place in places.values()]
+        assert len(heard["alike"]) == 45 and heard["alike"][0][0] < .8, "every space has music of its own: " + str(heard["alike"][:3])
         assert max(levels) - min(levels) < 10 and max(levels) < -20 and min(levels) > -36, rounded
         assert max(sound["peak"] for sound in everything) < -7.5, rounded
         assert max(sound["sharp"] for sound in everything) < .12, rounded
         assert heard["whale"]["loud"] - places["aquarium -0.8,4"]["loud"] < 3, rounded
-        assert max(mark["moment"] for mark in heard["marks"].values()) - places["hall 0,5"]["moment"] < 3, rounded
+        rooms = ["orbits", "flight", "grove", "tide", "pavilion", "lattice", None, None, "sorting"]
+        for room, mark in heard["marks"].items():
+            assert mark["moment"] - places[rooms[int(room)] + " 0,-1"]["moment"] < 3, (room, rounded)
     finally:
         page.close()
 
@@ -4991,7 +5072,7 @@ def test_a_visitor_can_walk_all_of_every_space(site, space):
     try:
         dialog = _open_museum(page, base)
         _enter(page, dialog, space)
-        page.wait_for_function("pose()[1] > -4.5", timeout=15000)
+        page.wait_for_function("pose()[1] > %s" % (-5.4 if space == 6 else -4.5), timeout=15000)
         page.wait_for_timeout(400)
         page.evaluate("steps.length = 0")
         for spot in _ROUTES[space]:
@@ -5153,7 +5234,7 @@ def test_aquarium_drag_release_keys_and_failed_target(site):
         expect(dialog.locator(".collection")).to_have_text("Species guide")
         # Hold W, move focus to Render quality, release: the camera must stop.
         page.keyboard.down("w")
-        page.wait_for_function("camera()[1] > -4.3")
+        page.wait_for_function("camera()[1] > -5.2")
         dialog.locator(".quality").focus()
         page.keyboard.up("w")
         page.wait_for_timeout(100)
@@ -6145,7 +6226,7 @@ def test_a_name_leaves_the_placard_once_the_visitor_has_walked_on(site, space, t
     try:
         dialog = _open_museum(page, base)
         _enter(page, dialog, space)
-        page.wait_for_function("pose()[1] > -4.5", timeout=15000)
+        page.wait_for_function("pose()[1] > %s" % (-5.4 if space == 6 else -4.5), timeout=15000)
         name, hint = dialog.locator(".placard strong"), dialog.locator(".placard .caption")
         expect(name).to_have_text(title)
         own = hint.inner_text()
@@ -6199,6 +6280,102 @@ def test_each_painted_sky_has_one_moon(site):
         }""")
         for room, (north, *others) in moons.items():
             assert north > .008 and max(others) < north/2, moons
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("name,motion", [("about", "reduce"), ("research", "no-preference")])
+def test_the_museum_button_leads_from_the_page_into_the_museum(site, name, motion):
+    """About and Research end in a door to the museum. Its button plays the terminal's login and opens the museum
+    without another press; Back returns to the sky, and Back again to the page the visitor came from."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion=motion)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + name + ".html")
+        door = page.locator(".museum-door")
+        door.scroll_into_view_if_needed()
+        for width in (1280, 641, 375):
+            page.set_viewport_size({"width": width, "height": 800})
+            card, button = door.bounding_box(), door.get_by_role("link", name="Enter the museum").bounding_box()
+            windows = [door.locator(".arcade img").nth(i).bounding_box() for i in range(3)]
+            # The windows stand side by side on the card's lower edge, and nothing spills out of it.
+            for window in [*windows, button]:
+                assert window["x"] >= card["x"] and window["x"] + window["width"] <= card["x"] + card["width"] + .5, (width, window, card)
+            assert all(abs(window["y"] + window["height"] - (card["y"] + card["height"] - 3)) < 1.5 for window in windows), (width, windows, card)
+            assert all(a["x"] + a["width"] < b["x"] for a, b in zip(windows, windows[1:])), windows
+            assert button["height"] >= 44 or width > 400, button
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.set_viewport_size({"width": 1280, "height": 800})
+        page.wait_for_function("[...document.querySelectorAll('.arcade img')].every(image => image.complete && image.naturalWidth === 330)")
+        door.get_by_role("link", name="Enter the museum").click()
+        museum = page.get_by_role("dialog", name="Museum of Emergence")
+        if motion != "reduce":
+            # The boot plays, and can be skipped as ever.
+            page.get_by_role("button", name="Skip intro").click(timeout=20000)
+        expect(museum).to_be_visible(timeout=20000)
+        expect(museum.locator(".gallery-nav")).to_be_visible(timeout=20000)
+        page.go_back()
+        expect(museum).to_be_hidden()
+        expect(page.get_by_role("button", name="Museum", exact=True)).to_be_visible()
+        # It opens by itself only once: logging out and in again leaves the choice to the visitor.
+        page.get_by_role("button", name="← Log out").click()
+        if motion != "reduce":
+            page.get_by_role("button", name="Skip", exact=True).click(timeout=20000)
+        expect(page.locator(".scope .login")).to_be_visible(timeout=20000)
+        page.locator(".scope .login").click()
+        if motion != "reduce":
+            page.get_by_role("button", name="Skip intro").click(timeout=20000)
+        expect(page.locator(".museum-entry")).to_be_visible(timeout=20000)
+        page.wait_for_timeout(600)
+        expect(museum).to_be_hidden()
+        page.go_back()
+        expect(page.locator("h1")).to_have_text(name.title())
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_airliners_come_and_go_over_the_flight_deck(site):
+    """The AeroGlobe room is an airport at night. From where a visitor comes in, a departing airliner's red tail light
+    can be followed from the runway into the stars, an arrival's landing lights come down to the other runway, and one
+    that only passes is dark against the moon. The same moment always looks the same."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 480, "height": 300})
+    try:
+        page.goto(base + "404.html")
+        seen = page.evaluate("async () => {" + LIVE_ROOM + """
+          const { fleet, clocks, turnaround, liftoff, touchdown } = await import(new URL('assets/emergence/airport.js', document.baseURI));
+          const from = [0, -4.4], at = time => { draw(...from, 0, 1, time, false, 0, false); return read(canvas); };
+          // Where a point of an aircraft lands in the picture, and the colour a few pixels round it.
+          const spot = (time, k, [x, y, z]) => {
+            const [u, v, w, size, yaw, climb] = fleet(time).slice(8*k), a = y*Math.cos(climb)-z*Math.sin(climb), up = z*Math.cos(climb)+y*Math.sin(climb);
+            const px = u+size*(x*Math.cos(yaw)+a*Math.sin(yaw))-from[0], py = v+size*(a*Math.cos(yaw)-x*Math.sin(yaw))-from[1], pz = w+size*up-1.8, image = at(time);
+            const i = Math.round(image.w/2*(1+px/py*draw.view.sx)), j = Math.round(image.h/2*(1-pz/py*draw.view.sy-draw.view.lift));
+            const best = [0, 0, 0], all = [];
+            for (let q = j-3; q <= j+3; q++) for (let p = i-3; p <= i+3; p++) all.push([...image.data.slice(4*(q*image.w+p), 4*(q*image.w+p)+3)]);
+            return { i, j, all, inside: i > 4 && j > 4 && i < image.w-4 && j < image.h-4 };
+          };
+          const red = ({ all }) => Math.max(...all.map(([r, g, b]) => r-Math.max(g, b))), bright = ({ all }) => Math.max(...all.map(c => Math.min(...c)));
+          const dark = ({ all }) => all.filter(c => Math.max(...c) < 120).length;
+          const start = turnaround-clocks(0)[0], coming = turnaround-clocks(0)[1];
+          const tail = [1, 4, 9, 16, 24, 32].map(s => { const p = spot(start+liftoff+s, 0, [0, -2.6, 1.67]); return { s, i: p.i, j: p.j, red: red(p), inside: p.inside }; });
+          const landing = [-14, -10, -7, -4].map(s => { const p = spot(coming+touchdown+s, 1, [0, .92, .42]); return { s, i: p.i, j: p.j, bright: bright(p), inside: p.inside }; });
+          // The pass over the moon: the dark pixels where its body is, and at the same place when it has gone.
+          const over = Array.from({ length: 1024 }, (_, i) => i*.1).find(t => Math.abs(clocks(t)[2]-51) < .06), body = spot(over, 2, [0, 0, .58]), later = at(over+15);
+          const same = (a, b) => a.data.every((v, i) => v === b.data[i]);
+          const gone = later.data.slice(4*(body.j*later.w+body.i), 4*(body.j*later.w+body.i)+3);
+          return { tail, landing, moon: { dark: dark(body), gone: [...gone] }, same: same(at(12), at(12)), moves: !same(at(12), at(12.5)) };
+        }""")
+        for light in seen["tail"]:
+            assert light["inside"] and light["red"] > 60, seen["tail"]
+        # It climbs the picture as it goes, and keeps clear of the globe.
+        assert [light["j"] for light in seen["tail"]] == sorted((light["j"] for light in seen["tail"]), reverse=True), seen["tail"]
+        assert max(light["i"] for light in seen["tail"]) < 195, seen["tail"]
+        assert all(light["inside"] and light["bright"] > 150 for light in seen["landing"]), seen["landing"]
+        assert seen["moon"]["dark"] >= 6 and min(seen["moon"]["gone"]) > 150, seen["moon"]
+        assert seen["same"] and seen["moves"], seen
     finally:
         page.close()
 

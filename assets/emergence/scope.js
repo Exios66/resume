@@ -1131,6 +1131,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     setInterval(tick, 1000);
   }
 
+  // A link to #museum, from About or Research, is on its way to the museum: the terminal logs in by itself, plays
+  // its boot, and opens the museum. That happens once; after that the page is like any other visit to it.
+  let bound = location.hash === "#museum";
+
   let arrival;
   function enter() {
     if (copy.hidden) return;
@@ -1179,6 +1183,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     document.querySelectorAll(".emergence-studies button").forEach((button, i) => {
       button.addEventListener("click", () => { if (i !== index) select(i); });
     });
+    if (bound) visit();
+    bound = false;
   }
 
   function run(text) {
@@ -1226,4 +1232,5 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   };
   new ResizeObserver(render).observe(canvas);
   render();
+  if (bound) login();
 });

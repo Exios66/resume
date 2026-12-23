@@ -1,7 +1,7 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces } from "./rooms.js?v=88172286de";
-import { floorPlan } from "./floor-plan.js?v=2a5ef80c7c";
+import { spaces } from "./rooms.js?v=9750442687";
+import { floorPlan } from "./floor-plan.js?v=66aca31a00";
 import { bays, tour, isGallery, swing } from "./bays.js?v=cefd867dac";
 import { kinds } from "./mailroom.js?v=fc7f9c51ac";
 import { createReader } from "./reader.js?v=f63b6811c2";
@@ -330,7 +330,7 @@ export function createGallery(dialog, models, portrait, observe) {
   const study = (i, caption) => ({ ...models.studies[i], study: i, caption });
   const exhibits = [
     study(1, "Two nearly identical starting points diverge in the Lorenz system."),
-    { slug: "aeroglobe", title: "AeroGlobe", caption: "Follow recorded aircraft positions across a three-dimensional globe." },
+    { slug: "aeroglobe", title: "AeroGlobe", caption: "More than 11,000 recorded aircraft, on an Earth lit by the Sun as it was then." },
     study(0, "Watch a model neuron switch between rapid firing and silence."),
     { slug: "wave-laboratory", title: "Wave Laboratory", caption: "See how a spectrum of ocean waves sets a ship in motion." },
     study(2, "Trace the Rössler spiral as it stretches and folds back on itself."),
@@ -476,7 +476,7 @@ export function createGallery(dialog, models, portrait, observe) {
     const selected = index;
     walkButton.textContent = "Loading…";
     try {
-      const { createWalk } = await import("./walk.js?v=4e1fdc7824");
+      const { createWalk } = await import("./walk.js?v=5f216813c4");
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       await read();
@@ -786,7 +786,7 @@ export function createGallery(dialog, models, portrait, observe) {
   // choice carries over when the museum opens again.
   const sound = find(".sound");
   let ambience, ambienceReady, context, standing;
-  const space = () => ({6:"aquarium",7:"garden"})[dialog.dataset.space] ?? "hall";
+  const space = () => ambience.spaceOf(dialog.dataset.space);
   const sounding = () => sound.getAttribute("aria-pressed") === "true";
   function listen() {
     if (!sounding()) return;
@@ -800,8 +800,8 @@ export function createGallery(dialog, models, portrait, observe) {
     context ??= new Context();
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=f4ceed1af5").then(({createAmbience}) => {
-      ambience = createAmbience(context);
+    ambienceReady ??= import("./ambience.js?v=cb452e724b").then(({createAmbience, spaceOf}) => {
+      ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());
     }).catch(() => {

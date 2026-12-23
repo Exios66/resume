@@ -1,11 +1,11 @@
 // Where the museum's sounds come from, in the metres of each room's own plan. The things that make
 // them are drawn at the same places: air stones by motes.js, the falls, spout and chimes by garden.js.
-import { columns, alcoves, tunnel, dome, tank } from "./aquarium.js?v=ac1468cc9a";
+import { columns, alcoves, tunnel, dome, tank } from "./aquarium.js?v=97e4b00dbf";
 import { pond, pads } from "./garden.js?v=fe879dacdb";
 
-export { airStones } from "./aquarium.js?v=ac1468cc9a";
+export { airStones } from "./aquarium.js?v=97e4b00dbf";
 export const fountain = [[0,0]];
-export const skeleton = [[-1,-3.1]];
+export const skeleton = [[0,-1.7]];
 export const jellies = columns;
 export const outlets = alcoves.map(({ x, y }) => [(x[0]+x[1])/2, (y[0]+y[1])/2]);
 export const pools = [[-3.4,-1.5],[3.4,-1.5],[-3.4,4.5],[3.4,4.5]];

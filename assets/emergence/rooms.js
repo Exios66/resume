@@ -1,5 +1,6 @@
 // Procedural gallery interiors. Z is up, with one unit per metre.
 // Each surface is a non-indexed triangle list in the Blender mesh's input format.
+import { airfield, airliner, tags } from "./airport.js";
 import { garden, pondSurface } from "./garden.js";
 import { aquarium } from "./aquarium.js";
 import { mailroom, letterChute, chute } from "./mailroom.js";
@@ -11,7 +12,7 @@ const tau = PI*2;
 
 export const spaces = [
   ["Twin orbits", "Follow the two lobes of the Lorenz attractor."],
-  ["Flight deck", "Explore the route globe from the runway."],
+  ["Flight deck", "Watch airliners come and go at night around the route globe."],
   ["Axon grove", "Walk beneath branching fibers and a burst trace."],
   ["Tide hall", "Cross the pier between two model wave fields."],
   ["Spiral pavilion", "Look through the rising helix at the Rössler attractor."],
@@ -166,6 +167,12 @@ export function hallAdditions() {
 export function interior(id, portrait, kelp = []) {
   const { data, random, box, rod, limb, curve, quad, tri, bud, bead, rock, voxels } = workshop();
   const sides = [-1,1];
+  // Something built about its own middle, turned to face its way and set down at x, y, z.
+  function placed(build,x,y,z,turn) {
+    const { data:own, ...kit }=workshop(), s=sin(turn), c=cos(turn);
+    build(kit);
+    for (let i=0;i<own.length;i+=4) data.push(own[i]*c+own[i+1]*s+x*1000,own[i+1]*c-own[i]*s+y*1000,own[i+2]+z*1000,own[i+3]);
+  }
   // The horizon is outside the walkable deck. Each wing has its own envelope.
   // Draw the surrounding sky last so opaque geometry rejects hidden pixels.
   const pathWidth = [7.5,9,6.8,3.6,7,5,13,4.2,14.5][id];
@@ -215,23 +222,23 @@ export function interior(id, portrait, kelp = []) {
       rod([5.5*cos(a),5.5*sin(a),5.5],[2*cos(a),2*sin(a),7.8],.055,0);
     }
   } else if (id===1) {
-    // Twin terminal skylines flank the runway, with inset windows.
-    for(const s of sides) for(let i=0;i<7;i++) {
-      const floors=6+(i*7)%11;
-      voxels([s*(4.7+i*.89),6.8+.55*sin(i),floors*.17],.17,[5,6,2*floors],(x,y,z)=>{
-        if(z>floors-2 && Math.abs(x)>1) return;
-        if(z===floors-.5) return i%2?5:0;
-        return y<0 && x%2===0 && (z+.5)%3===0 ? 4 : 2;
-      });
-    }
-    // Cantilevered control tower, navigation lights and a graticule globe.
+    // An airport at night all round (airport.js). The terrace keeps a runway of its own for the exhibit's aircraft.
+    airfield({ box, rod, limb, quad, tri, bead, voxels, placed });
     for(let i=-6;i<7;i++) {
       box(0,i,.015,.09,.59,.016,1);
-      for(const s of sides) {
-        box(s*3.8,i,.05,.12,.12,.1,(i%2?4:5)+(i+7)/14);
-        box(s*4.6,i,2.5,.13,.18,5,2);
-        rod([s*4.6,i,3.55],[s*5.9,i,5.4],.09,1);
+      for(const s of sides) box(s*3.8,i,.05,.12,.12,.1,(i%2?4:5)+(i+7)/14);
+    }
+    for(const s of sides) {
+      // A few slender posts hold the terrace's canopy; between them runs a rail on wires.
+      for(let i=-2;i<=2;i++) {
+        box(s*4.5,i*3,2.35,.09,.14,4.7,2);
+        rod([s*4.5,i*3,3.5],[s*5.6,i*3,4.95],.055,1);
+        rod([s*4.5,i*3,4.6],[s*3.3,i*3,5.05],.045,1);
       }
+      rod([s*5.6,-6.6,4.95],[s*5.6,6.6,4.95],.05,1); rod([s*3.3,-6.6,5.05],[s*3.3,6.6,5.05],.05,1);
+      rod([s*4.36,-6.9,1.02],[s*4.36,6.9,1.02],.028,0);
+      for(let i=0;i<4;i++) rod([s*4.36,-6.9,.22+i*.2],[s*4.36,6.9,.22+i*.2],.007,29);
+      for(let i=0;i<=8;i++) rod([s*4.36,-6.9+i*1.725,0],[s*4.36,-6.9+i*1.725,1.02],.018,29);
     }
     for (let j=-5;j<=5;j++) {
       const h=j*PI/12;
@@ -261,6 +268,8 @@ export function interior(id, portrait, kelp = []) {
       box(i*.35-1.4,5.9,.52,.22,1,.98,2);
       box(i*.35-1.4,5.9,1.05,.21,.9,.07,4);
     }
+    // The airliners that come and go, built once each where the shader takes them up.
+    tags.forEach((tag,k) => airliner({ limb, quad, tri, box },[19,0,20][k],tag,k<2));
   } else if (id===2) {
     function branch(p,a,n) {
       const q=[p[0]+sin(a)*n*.30,p[1]+random()-.5,p[2]+cos(a)*n*.42];
@@ -417,9 +426,10 @@ export function interior(id, portrait, kelp = []) {
   }
   doorway(id,{ box, rod, quad, tri, bud });
   landmark(id,{ box, rod, limb, curve, quad, tri, bud, bead, rock });
-  // The sky encloses everything a visitor can see; the garden is longer than the other wings, and the
+  // The sky encloses everything a visitor can see; the garden and the airfield are longer than the other wings, and the
   // aquarium's halls have walls and ceilings of their own.
   if (id===7) box(0,9,8,58,58,44,6);
+  else if (id===1) box(0,9,8,58,58,44,6);
   else if (id!==6) box(0,0,4,38,38,24,6);
   const mesh = new Float32Array(id===7 ? data.concat(pondSurface()) : data);
   // The last triangles are the pond's surface, drawn after the koi below it (walk.js).

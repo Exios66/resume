@@ -1,6 +1,7 @@
 const ink="#081528", pearl="#e1ffed", gold="#ffbd59", teal="#447c99";
 // Black skin on a dark card: light enough to keep its outline.
 const sable="#1c3f66";
+const ivory="#ece0c4", horn="#b9a47f";
 // One drawing for each of the later species, in the order of the guide (reef.js) from the hammerhead on.
 // q holds the animal's stroke, -1 to 1; line draws a row of small dots along a function of 0 to 1.
 const drawings=[
@@ -78,6 +79,34 @@ const drawings=[
     for(let i=0;i<10;i++) line(30,t=>[50-w+1+i*(2*w-2)/9+3.4*Math.sin(t*5+i*1.3)*t,15+31*t],()=>.5,"#c4452c");
     for(let i=0;i<3;i++) line(34,t=>[45+i*5+2.6*Math.sin(t*8+i*2+q),14+(26-3*i)*t],t=>2.1-1.5*t+.6*Math.sin(t*40),"#ffd7b8");
     for(let x=-w;x<=w;x++) for(let y=-h;y<=2;y++) { const e=x*x/(w*w)+y*y/(h*h); if(e<=1) dot(50+x,16+y,e>.8?"#ffd27a":Math.abs(Math.sin(x*3.6/(.35+(y+h)/h)))>.86?"#a8431a":"#f09331"); }
+  },
+  // The skeletons that hang in the halls (bones.js) come after every animal. They hold still.
+  function whaleBones({dot,poly,line}) {
+    const at=t=>[8+56*t,13+13*t*t];
+    line(54,at,t=>.8+1.3*Math.sin(Math.PI*Math.min(1,t+.1)),ivory);
+    for(let i=0;i<26;i++) { const [x,y]=at(i/26), h=5*Math.sin(Math.PI*Math.min(1,i/26+.12)); line(4,t=>[x-1.5*t,y-1-h*t],()=>.5,horn); }
+    for(let i=0;i<10;i++) { const [x,y]=at(.60+i*.040), d=9+6*Math.sin(Math.PI*(i+2)/12); line(14,t=>[x-7*t*t,y+2+d*t],()=>.5,i%2?ivory:horn); }
+    poly(ivory,[63,22],[70,21],[74,27],[92,37],[91,39],[72,34],[64,31]);
+    line(26,t=>[67+26*t,34+9*Math.sin(Math.PI*t*.78)],()=>1.2,ivory);
+    for(let i=0;i<9;i++) line(3,t=>[74+i*1.8,34+i*.5+4*t],()=>.5,"#6d5a45");
+    poly(ivory,[57,33],[62,35],[52,43],[47,46],[50,41]);
+  },
+  function porpoiseBones({dot,poly,line}) {
+    for(const [x,y,k] of [[70,15,1],[52,37,.6]]) {
+      const at=t=>[x-54*k*t,y-3*k*Math.sin(t*3.2)];
+      line(46,at,t=>Math.max(.5,1.3*k*(1-t)),ivory);
+      for(let i=0;i<20;i++) { const [u,v]=at(i/22); line(3,t=>[u,v-1-4*k*(1-i/24)*t],()=>.5,horn); }
+      for(let i=0;i<8;i++) { const [u,v]=at(.05+i*.045); line(8,t=>[u-3*k*t*t,v+1+(6+3*Math.sin(i*.42))*k*t],()=>.5,i%2?ivory:horn); }
+      poly(ivory,[x-1,y-3*k],[x+5*k,y-7*k],[x+11*k,y-3*k],[x+19*k,y+2*k],[x+18*k,y+4*k],[x+4*k,y+4*k]);
+      dot(x+8*k,y-k,ink,2,2);
+    }
+  },
+  function oarfishBones({poly,line}) {
+    const at=t=>[80-74*t,26+7*Math.sin(t*6.4+.5)];
+    for(let i=0;i<48;i++) { const [x,y]=at(i/48); line(6,t=>[x,y-7*t],()=>.5,i%2?"#ff8f78":horn); if(i%2) line(4,t=>[x,y+5*(1-i/60)*t],()=>.5,horn); }
+    line(90,at,t=>1.5-.9*t,ivory);
+    for(let i=0;i<5;i++) line(16,t=>[82-(4+4*i)*t,23-(20-2*i)*Math.sin(t*1.5)],()=>.5,"#ff8f78");
+    poly(ivory,[78,22],[86,23],[93,29],[90,33],[79,31]); line(18,t=>[76-24*t,33+10*t],()=>.5,"#ff8f78");
   }
 ];
 // Low-resolution field drawings use the selected animal's actual stroke phase.

@@ -77,7 +77,7 @@ css: assets/emergence/scope.css
     </div>
   </div>
 </div>
-<dialog class="rotunda" data-guest-book="" aria-label="Museum of Emergence">
+<dialog class="rotunda" id="museum" data-guest-book="" aria-label="Museum of Emergence">
   <canvas aria-label="First-person view of a six-bay Roman rotunda. Drag to turn or use the arrow buttons." role="img"></canvas>
   <div class="gallery-top">
     <div class="ways">

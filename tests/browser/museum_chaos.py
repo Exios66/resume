@@ -75,10 +75,11 @@ LECTERN = (-4.9 * .5, 4.9 * math.cos(math.pi / 6), 1.6)
 STOPS = [(2.9 * math.sin(i * math.pi / 3), 2.9 * math.cos(i * math.pi / 3)) for i in range(6)] + [(-4.25, 0)]
 LIMITS = [(3.34, 1), (4, 1), (2.76, .99), (1.46, 4.12), (3, .95), (2.13, 4)]
 # The aquarium's loop: the south hall, the tunnel (which widens to a dome), the north gallery, and the two
-# passages and the long gallery that lead back. Its columns and the bathysphere stand in the way.
+# passages and the long gallery that lead back. Its seats, columns and the bathysphere stand in the way.
 AQUARIUM = [(-6.05, 6.05, -5.86, -.86), (-.86, .86, -1, 17), (-6.05, 6.05, 16.86, 21.4),
             (5.9, 17.15, -5.7, -3.5), (14.86, 17.15, -5.7, 21.4), (5.9, 17.15, 19.5, 21.4)]
-STANDING = [(-3.7, 19.4, .92), (3.7, 19.4, .92), (-4.75, -4.75, .86)]
+SEATS = [(-4.4, -1.36, -3.36, -1.64), (1.36, 5.9, -3.36, -1.64)]
+STANDING = [(-3.7, 19.4, .92), (3.7, 19.4, .92), (-5.0, -5.1, .86)]
 # The garden, as (left, right, south, north): the promenade, the two outer walks, three crossings (the last
 # stops at the pond's shore), the bridge, its viewing deck and the terrace.
 GARDEN = [(-1.75, 1.75, -5.86, 9.25), (-7, -5.03, -5.86, 22.6), (5.03, 7, -5.86, 22.6),
@@ -94,7 +95,8 @@ def walkable(space, x, y):
                 and all(math.hypot(x - u, y - 20.7) > .4 for u in (-1.95, 1.95)))
     if space == 6:
         return (math.hypot(x, y - 8) < 2.2 or any(left < x < right and south < y < north for left, right, south, north in AQUARIUM)
-                ) and all(math.hypot(x - u, y - v) > r + .4 for u, v, r in STANDING)
+                ) and all(math.hypot(x - u, y - v) > r + .4 for u, v, r in STANDING) and not any(
+                    left < x < right and south < y < north for left, right, south, north in SEATS)
     if space == 8:
         # The sorting hall: round to the north, straight to the south, with the tree and the desk in it.
         clear = math.hypot(x, y - 1.4) >= 1.45 and not (abs(x - 2.75) < 1.15 and abs(y + .15) < .9)
@@ -107,7 +109,7 @@ def walkable(space, x, y):
 
 def entry_points(space):
     if space >= 0:
-        return [(0, -4.4), (0, -5.8)]      # with motion on, a visitor walks in from the door
+        return [(0, -5.3 if space == 6 else -4.4), (0, -5.8)]      # with motion on, a visitor walks in from the door
     return [(0, 0), *STOPS]
 
 

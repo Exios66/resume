@@ -115,4 +115,6 @@ My other work in the lab included running EEG recordings and analyzing changes i
 - **CITI Program:** IRB Training for Students and Faculty [2025]{.date}
 :::
 
+{{< include partials/emergence/_door.qmd >}}
+
 :::

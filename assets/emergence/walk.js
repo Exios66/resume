@@ -3,7 +3,8 @@ import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPa
 import { interior, hallAdditions, gardenPath, gardenChart, spaces } from "./rooms.js";
 import { shoal, reefSources, species, counts, reach, casters, firsts, swimmers } from "./reef.js";
 import { pond, pondField, overWater, residents } from "./garden.js";
-import { tank, tunnel, dome, decks, alcoves, columns, columnRadius, bathysphere, lamps, aquariumPath, clearSight } from "./aquarium.js";
+import { tank, tunnel, dome, decks, alcoves, columns, columnRadius, bathysphere, lamps, signs, signSize, screens, screenHigh, curtains, curtainHigh, arrival, aquariumPath, clearSight } from "./aquarium.js";
+import { hung } from "./bones.js";
 import { jellySources } from "./jellies.js";
 import { skins, skinSize } from "./skins.js";
 import { glassPass, glassSources } from "./glass.js";
@@ -18,6 +19,8 @@ import { bays, tour, isGallery, hallPath } from "./bays.js";
 import { lectern, lecternLamp } from "./lectern.js";
 import { vault } from "./ceiling.js";
 import { door, pivots, throughDoor } from "./landmarks.js";
+import { fleet, heard as timetable, tags, masts, mastHigh, runways, taxiway, gates, terminal, level, movers } from "./airport.js";
+import { lightsPass, lightsSources } from "./lights.js";
 import { croaks, caller } from "./fauna.js";
 import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js";
 
@@ -64,6 +67,12 @@ void main() {
 #endif
     // What an exhibit has moved is lit by its faces: its smooth normals describe it at rest.
     if (distance(world,point.xyz*.001)<1e-4) soft = smoothed.xyz;
+#if hall==1
+    // An airliner is stiff: its normals turn with it.
+    if (phase==${tags[0]}) soft = turned(0,smoothed.xyz);
+    if (phase==${tags[1]}) soft = turned(1,smoothed.xyz);
+    if (phase==${tags[2]}) soft = turned(2,smoothed.xyz);
+#endif
   }
   vec2 delta = world.xy-eye.xy;
   float z = dot(delta, eye.zw);
@@ -84,6 +93,9 @@ in float phase;
 flat in int material;
 uniform sampler2D medal, paintings, grains;
 uniform highp sampler2DShadow shade;
+#if hall==1
+uniform vec4 fleet[${2*movers}];
+#endif
 ${sunlight}
 ${waterLight}
 uniform vec4 eye;
@@ -114,7 +126,7 @@ vec3 lamplight(vec3 p, vec3 n) {
 }
 #endif
 #if hall==6
-uniform sampler2D grown;
+uniform sampler2D grown, lettering;
 ${sea}
 // The halls are lit by the sea: whatever window a surface can see, and the brass sconces between them.
 vec3 indoors(vec3 p, vec3 n, float up) {
@@ -139,12 +151,18 @@ vec3 indoors(vec3 p, vec3 n, float up) {
     float net=lightNet(q*.17+vec2(.13,.07)*p.z,clockTime*.8,1.2+.16*sqrt(d));
     sum+=open*vec3(.20,.74,.84)*net*net*1.9/(1.+.055*d)*(.35+.65*max(facing,.6*abs(n.z)));
   }
+  if (p.y>16.2 && abs(p.x)<6.6) {
+    // A lamp hidden over the north gallery washes down its far wall, the ammonite on it and the signs beside it.
+    vec3 v=vec3(clamp(p.x,-2.2,2.2),20.75,4.9)-p;
+    float d=dot(v,v);
+    sum+=vec3(1.,.74,.50)*max(0.,dot(n,v*inversesqrt(d)))*3.6/(1.6+d);
+  }
   const vec3 lamps[LAMPS]=vec3[LAMPS](${lamps.map(l => "vec3("+l.map(v => v.toFixed(2)).join()+")").join()});
   for (int i=0;i<LAMPS;i++) {
     // The light stands a hand's breadth off its wall, so the wall itself glows round it.
     vec3 v=lamps[i]-p+n*.22;
     float d=dot(v,v);
-    if (d<30.) sum+=vec3(1.,.56,.23)*(.20+.80*max(0.,dot(n,v*inversesqrt(d))))*1.15/(.30+d)*(1.-d/30.);
+    if (d<30.) sum+=vec3(1.,.63,.34)*(.20+.80*max(0.,dot(n,v*inversesqrt(d))))*.92/(.34+d)*(1.-d/30.);
   }
   return sum;
 }
@@ -175,6 +193,8 @@ vec3 indoorsSeen(vec3 p, vec3 d) {
   }
   return sum;
 }
+// Lines of a lattice an even distance apart, w metres broad, that melt into their mean when too fine to see.
+float ruled(float x, float w) { float e=fwidth(x)*.75+1e-5, d=abs(fract(x)-.5); return mix(smoothstep(.5-w-e,.5-w+e,d),2.*w,smoothstep(.25,.6,e)); }
 #endif
 // Where each koi's shadow lies on the pond's floor: its middle, then its heading over its length.
 uniform vec4 koi[26];
@@ -327,6 +347,10 @@ void main() {
 #else
       vec4 sky=paintedSky(d);
 #endif
+#if hall==1
+      // Late, over the airfield: the painting darkens, and its moon and stars do not.
+      sky.rgb*=mix(vec3(.40,.44,.62),vec3(1.),smoothstep(.62,.92,min(sky.r,sky.g)));
+#endif
       color=vec4(pixelate(sky.rgb),sky.a);
       return;
     }
@@ -455,6 +479,11 @@ void main() {
     base*=.92+.12*ring;
     n=relief(n,side,p,.6,vec4(.1,.3,.6,0.),.38,wide);
   }
+#endif
+#if hall==1
+  // Aircraft are painted metal: smooth, and a little grey with use.
+  if (material==28) base*=.80+.05*grain.r;
+  else
 #endif
   if(material>=13) base*=.74+.40*grain.g;
 #if hall==7 && PLAIN
@@ -589,6 +618,39 @@ void main() {
     return;
   }
 #endif
+#if hall==1
+  bool craft=abs(phase-${tags[0]})<.002 || abs(phase-${tags[1]})<.002 || abs(phase-${tags[2]})<.002, tarmac=world.z<${(level+.02).toFixed(2)} && side.z>.9;
+  if (tarmac) {
+    vec2 q=world.xy, e=fwidth(q)+.004;
+    float ax=abs(q.x), aw=fwidth(ax)+.004;
+    // Concrete round the gates, asphalt where aircraft roll, and dark grass between.
+    float apron=step(ax,${(taxiway.x-taxiway.half-.25).toFixed(2)})*step(q.y,${(terminal.y).toFixed(2)}), way=smoothstep(${taxiway.half.toFixed(2)}+.25+aw,${taxiway.half.toFixed(2)}+.25,abs(ax-(${taxiway.x.toFixed(2)})));
+    float strip=smoothstep(${(runways.east.half+.3).toFixed(2)}+aw,${(runways.east.half+.3).toFixed(2)},abs(ax-(${runways.east.x.toFixed(2)})));
+    float yard=step(q.y,-10.2)*step(${taxiway.x.toFixed(2)},ax);
+    vec2 slab=paving(q,vec2(1.9,1.9));
+    float worn=cloud(vec3(q*.55,1.)), wetness=smoothstep(.42,.66,cloud(vec3(q*vec2(.8,.35),7.)));
+    vec3 grass=vec3(.018,.044,.034)*(.6+.9*noise(q*vec2(9.,5.))), asphalt=vec3(.050,.056,.074)*(.75+.55*worn), concrete=vec3(.120,.124,.140)*(.82+.26*slab.y)*(1.-.45*slab.x)*(.85+.3*worn);
+    base=mix(grass,asphalt,max(way,max(strip,yard)));
+    base=mix(base,concrete,apron);
+    // Rubber, where the wheels come down.
+    if (q.x>0.) base*=1.-.45*strip*smoothstep(${(runways.east.to-14).toFixed(1)},${(runways.east.to-7).toFixed(1)},q.y)*smoothstep(${(runways.east.to-1).toFixed(1)},${(runways.east.to-5).toFixed(1)},q.y)*smoothstep(.75,.35,abs(abs(ax-(${runways.east.x.toFixed(2)}))-.45));
+    // Paint: white on the runways, yellow for the way to a gate.
+    float r=abs(ax-(${runways.east.x.toFixed(2)})), white=0., yellow=0., top=q.x>0. ? ${runways.east.to.toFixed(2)} : ${runways.west.to.toFixed(2)};
+    float within=step(${runways.east.from.toFixed(2)},q.y)*step(q.y,top);
+    white=within*smoothstep(.045+aw,.045,abs(r-2.12));
+    white=max(white,within*smoothstep(.055+aw,.055,r)*smoothstep(.30+e.y,.30,abs(fract(q.y/2.4)-.5)*1.));
+    float keys=smoothstep(.27+aw/.52,.27,abs(fract(r/.52)-.5))*step(r,1.95)*step(.16,r);
+    white=max(white,keys*max(step(top-2.1,q.y)*step(q.y,top-.35),step(${runways.east.from.toFixed(2)}+.35,q.y)*step(q.y,${runways.east.from.toFixed(2)}+2.1)));
+    white=max(white,within*smoothstep(.30+aw,.30,abs(r-1.0))*smoothstep(.75+e.y,.75,abs(q.y-top+6.)));
+    yellow=smoothstep(.035+aw,.035,abs(ax-(${taxiway.x.toFixed(2)})))*step(${taxiway.from.toFixed(2)},q.y)*step(q.y,${taxiway.to.toFixed(2)});
+    ${gates.slice(0,4).map(g => `if (q.x*${Math.sign(g.x)}.>4.6) yellow=max(yellow,smoothstep(.035+e.y,.035,abs(q.y-(${g.y.toFixed(2)})))*step(ax,${taxiway.x.toFixed(2)}));`).join(" ")}
+    ${gates.slice(4).map(g => `yellow=max(yellow,smoothstep(.035+e.x,.035,abs(q.x-(${g.x.toFixed(2)})))*step(6.4,q.y)*step(q.y,${(g.y+2.6).toFixed(2)}));`).join(" ")}
+    float scuff=.55+.45*smoothstep(.30,.55,noise(q*7.));
+    base=mix(base,vec3(.62,.64,.66),white*scuff);
+    base=mix(base,vec3(.72,.50,.10),yellow*scuff*.85*(1.-white));
+    n=normalize(vec3((noise(q*1.7)-.5)*.05,(noise(q*1.7+9.)-.5)*.05,1.));
+  }
+#endif
   float face=max(0.,dot(n,light));
   float shadow=lit(n);
   float sky=.5+.5*n.z;
@@ -599,6 +661,8 @@ void main() {
   if(hall==2) key=vec3(1.,.47,.68);
   if(hall==3 || hall==6) key=vec3(.42,.92,1.);
   if(hall==4) key=vec3(1.,.59,.31);
+  // On the airfield it is night: the moon is all that lights what the lamps do not.
+  if(hall==1) { key=vec3(.60,.74,1.)*.72; ambient*=vec3(.50,.56,.72); }
   // Ease large pale floors below white, so the slabs and shadows keep their detail.
   float ease=material==1 && side.z>.9 ? .80 : 1.;
   vec3 rgb=base*(ambient+key*(.18+.83*shadow)*face)*ease;
@@ -710,6 +774,11 @@ void main() {
 #else
       rgb=rgb*mix(1.,rest,.7)+vec3(1.,.62,.42)*burst(world.z+.30*(world.y+5.))*.8;
 #endif
+#if hall==1
+    } else if (craft) {
+      // Cabin windows.
+      rgb=base*.95; glow=.30;
+#endif
     } else if (hall==1 && phase>0. && world.z<.2) {
       // Approach lights chase toward the threshold, as on a real runway.
       float head=comet(phase,.42,1.);
@@ -745,7 +814,7 @@ void main() {
   }
 #endif
 #if hall==6
-  bool lamplit=!reef && (material==4 || material==5 || material==26);
+  bool lamplit=!reef && (material==4 || material==5 || material==26 || material==34);
   if (reef) {
     // Sunlight fades and turns blue on its way down.
     rgb*=jewel ? vec3(.92,1.12,1.10)*(.40+.60*smoothstep(.5,2.5,world.z)) : (.16+daylight(world.z))*vec3(.98,.96,.92);
@@ -759,22 +828,65 @@ void main() {
       base=mix(base,vec3(.62,.40,.17),slab.x*.55);
     }
     float shine=material==10 ? .34 : material==19 ? .22 : side.z>.9 ? .05 : .09;
+    vec3 across, along;
+    faceAxes(side,across,along);
+    // Dark timber and plaster take the lantern light below and leave the ceiling to the sea.
+    float gloom=mix(1.,.42,smoothstep(2.6,7.,world.z));
     if (material==2 && side.z<.5 && world.z<1.32 && world.z>.02) {
       // The halls wear glazed tiles to shoulder height, laid like scales, no two fired alike.
-      if (world.z>1.27) { base=vec3(.95,.62,.24)*(.7+.3*grain.b); shine=.45; }
+      if (world.z>1.27) { base=vec3(.050,.042,.045)*(.7+.5*grain.b); shine=.20; }
       else {
-        vec4 tile=scales(p*vec2(1.,1.)/.155);
-        vec3 a, b;
-        faceAxes(side,a,b);
-        base=mix(vec3(.018,.085,.17),vec3(.03,.30,.34),tile.w*tile.w);
-        base=mix(base,vec3(.42,.62,.58),step(.90,tile.w));
-        base=mix(base,vec3(.80,.52,.20),step(.965,tile.w));
-        base*=.82+.32*grain.r;
-        n=normalize(flatFace+(a*tile.x+b*tile.y)*.42);
-        base*=1.-.8*tile.z;
-        shine=.62*(1.-tile.z);
+        vec4 tile=scales(p/.155);
+        base=mix(vec3(.016,.040,.105),vec3(.026,.105,.185),tile.w*tile.w);
+        base=mix(base,vec3(.86,.40,.13),step(.987,tile.w));
+        base*=.84+.28*grain.r;
+        n=normalize(flatFace+(across*tile.x+along*tile.y)*.34);
+        base*=1.-.75*tile.z;
+        shine=.50*(1.-tile.z);
       }
-      rgb=base;
+    } else if (material==2 && side.z<.5 && world.z>1.32 && abs(world.x)<6.6 && (world.y<.001 || world.y>15.999)) {
+      // Above them, upright slats of charred cedar stand a finger apart before the wall.
+      float u=dot(world,across)/.092, e=fwidth(u), q=fract(u)-.5, board=hash(vec2(floor(u),3.));
+      float slat=1.-ruled(u,.17), clear=1.-smoothstep(.22,.7,e);
+      base=mix(vec3(.014,.016,.026),vec3(.185,.130,.100)*(.70+.55*board+.35*noise(vec2(u*9.,world.z*1.6))),slat)*gloom;
+      n=normalize(flatFace+across*q*1.5*clear*slat);
+      shine=.10*slat;
+    } else if (material==2 && side.z>.9 && world.z>2.2) {
+      // Overhead run fine battens, with the dark between them.
+      float u=(abs(world.x)<6.9 ? world.y : world.x>14. ? world.y : world.x)/.155;
+      base=mix(vec3(.010,.012,.022),vec3(.095,.072,.066),1.-ruled(u,.26))*.8;
+      shine=.04;
+    } else if (material==2 && side.z<.5 && world.z>1.32) {
+      // The passages and the gallery are plastered the blue of deep water, drawn smooth by hand.
+      base=mix(vec3(.030,.052,.108),vec3(.046,.082,.150),cloud(world*vec3(.9,.9,2.6)))*(.9+.18*grain.r)*gloom;
+      shine=.07;
+    }
+    if (material==35) { base=vec3(.30,.25,.21)*(.45+.75*noise(vec2(world.x*70.,world.z*3.))); shine=.14; }
+    if (material==36) { base=vec3(.050,.040,.040)*(.62+.75*noise(vec2(dot(world,across)*46.,dot(world,along)*2.2)))*mix(1.,gloom,.6); shine=.12; }
+    if (material==12) { base*=vec3(1.18,1.42,1.60); shine=.13; }
+    if (material==29) { base=vec3(.20,.23,.27); shine=.30; }
+    if (material==21) {
+      // Indigo cloth, and one white crest across the three leaves: waves inside a ring.
+      vec2 q=vec2(world.y-(world.y<8. ? ${((-6.14-3.06)/2).toFixed(2)} : ${((19.06+21.94)/2).toFixed(2)}),world.z-${((curtainHigh[0]+curtainHigh[1])/2-.02).toFixed(3)});
+      float d=length(q), e=fwidth(d)+.002, weave=.86+.14*sin(world.y*900.)*sin(world.z*900.);
+      vec2 cell=vec2(fract(q.x/.17+.5*mod(floor(q.y/.055),2.))-.5,fract(q.y/.055)*.32);
+      float ring=abs(fract(length(cell)*4.6)-.5), mark=smoothstep(.235+e,.235,d)*smoothstep(.16,.26,ring)*(1.-smoothstep(.02,.05,e));
+      mark=max(mark,smoothstep(.012+e,.012,abs(d-.262)));
+      base=mix(vec3(.022,.040,.135)*(.8+.4*cloud(world*3.)),vec3(.74,.70,.62),mark)*weave;
+      shine=0.;
+    }
+    if (material==28) {
+      // Each sign shows its own cell of the sheet they were drawn on.
+      int which=int(phase*8.);
+      const vec3 middle[${signs.length}]=vec3[${signs.length}](${signs.map(([c]) => "vec3("+c.map(v => v.toFixed(3)).join()+")").join()});
+      const vec3 right[${signs.length}]=vec3[${signs.length}](${signs.map(([,u]) => "vec3("+u.map(v => v.toFixed(3)).join()+")").join()});
+      const vec3 upward[${signs.length}]=vec3[${signs.length}](${signs.map(([,,v]) => "vec3("+v.map(v => v.toFixed(3)).join()+")").join()});
+      which=clamp(which,0,${signs.length-1});
+      vec3 from=world-middle[which];
+      vec2 q=vec2(dot(from,right[which])/${signSize[0].toFixed(4)},-dot(from,upward[which])/${signSize[1].toFixed(4)})+.5;
+      base=texture(lettering,(vec2(which&1,which>>1)+clamp(q,.004,.996))*vec2(.5,.25)).rgb;
+      base*=base;
+      shine=.04;
     }
     if (material==10) {
       // The bathysphere's hull: riveted plates under old cream paint, with rust weeping from the seams.
@@ -783,10 +895,10 @@ void main() {
       float edge=min((.5-seam)*.68,abs(belt-.55));
       vec2 stud=vec2(edge-.045,fract((abs(belt-.55)<.08 ? round1*9. : q.z*13.))-.5)*vec2(1.,.075);
       float rivet=smoothstep(.016,.010,length(stud)), weep=cloud(vec3(round1*2.6,q.z*.7,3.))*smoothstep(-.6,.7,-q.z+.4);
-      float chip=smoothstep(.60,.66,cloud(world*7.)+.10*smoothstep(.06,.0,edge));
-      base=vec3(.80,.72,.56)*(.72+.35*cloud(world*4.));
+      float chip=smoothstep(.66,.72,cloud(world*11.)+.16*smoothstep(.05,.0,edge));
+      base=vec3(.56,.50,.40)*(.72+.35*cloud(world*4.));
       base=mix(base,vec3(.42,.16,.06),smoothstep(.40,.66,weep)*.65);
-      base=mix(base,vec3(.17,.11,.09)*(.6+.8*noise3(world*60.)),chip);
+      base=mix(base,vec3(.26,.15,.10)*(.6+.8*noise3(world*60.)),chip);
       base*=1.-.55*smoothstep(.012,.0,edge);
       base+=vec3(.18,.15,.10)*rivet;
       n=normalize(pitted(n,world,26.,.25)+n*rivet*.4);
@@ -799,22 +911,46 @@ void main() {
       base=mix(vec3(.30,.055,.045),vec3(.50,.12,.07),cloud(world*3.))*mix(1.,.62+.6*smoothstep(.0,.35,c.y),clear);
       n=normalize(n+(vec3(c.y,-c.y,0.)-.2)*.12*clear);
     }
-    if (material==18) { base*=.78+.26*cloud(world*9.)+.10*noise3(world*70.); n=pitted(n,world,58.,.5); }
+    // Old bone: ivory gone the colour of tea in its hollows, pitted where it was once alive.
+    if (material==18) { base=mix(vec3(.62,.55,.44),vec3(.84,.79,.69),smoothstep(.20,.70,cloud(world*vec3(2.,7.,7.))))*(.86+.18*noise3(world*70.)); n=pitted(n,world,58.,.45); shine=.05; }
     vec3 fill=indoors(world,n,sky);
-    // Two small lamps on the floor light the skeleton from underneath.
-    if (material==18 && world.z>3.) fill+=vec3(1.,.72,.42)*(.16+.55*max(0.,-n.z)+.25*max(0.,-n.y));
+    // Small lamps in the floor warm the bones from underneath, and the sea edges them with blue.
+    if (material==18 && world.z>3.) fill+=vec3(1.,.82,.62)*(.06+.38*max(0.,-n.z)+.16*max(0.,world.y<0. ? -n.y : world.x>14. ? n.x : n.y));
+    if (material==28) fill+=vec3(1.05,.98,.88);
     rgb=base*fill*1.75;
     // Brass and enamel catch the window as a soft sheen.
     vec3 glint=reflect(-view,n);
     vec3 mirrored=indoorsSeen(world,glint);
     if (material==0) {
+      base=vec3(.80,.54,.27)*(.80+.30*grain.r);
       // Brass warms whatever it mirrors: blue water comes back as pale gold, not as green.
       float bright=dot(mirrored,vec3(.30,.45,.25));
       rgb=rgb*.34+mix(vec3(bright)*1.15,mirrored,.16)*mix(base*1.45,vec3(1.,.95,.86),fresnel*.7)*.86;
     }
     else rgb+=mirrored*shine*(.25+1.6*fresnel);
   }
-  if (material==26) rgb=vec3(1.,.80,.48);
+  if (material==26 && !reef) {
+    // Lantern paper: brightest round the flame, with the fibres of the sheet showing through.
+    float near=4.;
+    vec3 flame=vec3(0.);
+    const vec3 lamps[LAMPS]=vec3[LAMPS](${lamps.map(l => "vec3("+l.map(v => v.toFixed(2)).join()+")").join()});
+    for (int i=0;i<LAMPS;i++) if (distance(lamps[i],world)<near) { near=distance(lamps[i],world); flame=lamps[i]; }
+    rgb=mix(vec3(.62,.35,.16),vec3(1.,.86,.62),exp(-7.*pow(world.z-flame.z,2.)))*(.80+.24*noise(vec2(dot(world.xy,vec2(1.))*60.,world.z*9.)));
+  }
+  if (material==34) {
+    // Screens of paper on a hemp-leaf lattice, lit from behind.
+    vec2 q=vec2(world.z,world.x)/.24;
+    // Its triangles, each split by how near a point is to every side.
+    vec2 c=fract(vec2(q.x-q.y*.57735,q.y*1.1547));
+    vec3 b=c.x+c.y<1. ? vec3(c,1.-c.x-c.y) : vec3(1.-c,c.x+c.y-1.);
+    float w=min(b.x,min(b.y,b.z)), e=max(fwidth(q.x),fwidth(q.y));
+    // From each triangle's middle a line runs to every corner, and from there on along its sides.
+    float second=b.x+b.y+b.z-w-max(b.x,max(b.y,b.z));
+    float spoke=abs(second-w), wood=max(smoothstep(.040+e,.040,w),smoothstep(.050+e,.050,spoke));
+    wood=mix(wood,.30,smoothstep(.28,.8,e));
+    float even=.70+.30*smoothstep(1.2,0.,abs(world.z-${((screenHigh[0]+screenHigh[1])/2).toFixed(2)}))+.10*noise(q*9.);
+    rgb=mix(vec3(.98,.80,.56)*even*.80,vec3(.070,.045,.034),wood);
+  }
   // Whatever lies between the visitor and this point is seen through that much water.
   rgb=through(rgb,vec3(eye.xy,1.8),world);
 #endif
@@ -878,9 +1014,54 @@ void main() {
     if (material==5) { rgb=vec3(1.,.88,.62); glow=.85; }
   }
 #endif
+#if hall==1
+  if (world.z<2.6 && (abs(world.x)>4.05 || world.y>7.1) && !(material==5 || material==26)) {
+    // Floodlights warm the aprons and the flanks of what stands there, and leave what rises above them to the night.
+    float below=smoothstep(2.6,1.1,world.z);
+    const vec2 masts[${masts.length}]=vec2[${masts.length}](${masts.map(m => "vec2("+m.map(v => v.toFixed(2)).join()+")").join()});
+    for (int i=0;i<${masts.length};i++) {
+      vec3 to=vec3(masts[i],${mastHigh.toFixed(2)})-world;
+      float far=dot(to,to);
+      rgb+=base*vec3(1.,.84,.60)*(.14+.86*max(0.,dot(n,to*inversesqrt(far))))*below*7.5/(1.6+far);
+    }
+    // The hall of the terminal shines out over the ground before it, and the pier's windows light its foot.
+    rgb+=base*vec3(1.,.70,.36)*below*(1.1*exp(-.55*max(0.,${(terminal.y-terminal.deep).toFixed(2)}-world.y))*step(abs(world.x),${terminal.half.toFixed(1)})*step(world.y,${terminal.y.toFixed(1)})+.8*exp(-2.2*max(0.,abs(world.x)-4.15))*step(world.y,6.8));
+    if (tarmac) {
+      // Each lamp along a runway or a taxiway sits in its own pool of light.
+      float ax=abs(world.x), a=abs(abs(ax-(${runways.east.x.toFixed(2)}))-(${runways.east.half.toFixed(2)})), b=(fract((world.y-(${runways.east.from.toFixed(2)}))/2.3+.5)-.5)*2.3;
+      rgb+=vec3(1.,.86,.60)*.0045/(.016+a*a+b*b)*step(world.y,world.x>0. ? ${(runways.east.to+1).toFixed(1)} : ${(runways.west.to+1).toFixed(1)})*step(${(runways.east.from-1).toFixed(1)},world.y);
+      a=abs(abs(ax-(${taxiway.x.toFixed(2)}))-(${taxiway.half.toFixed(2)})); b=(fract((world.y-(${(taxiway.from+.6).toFixed(2)}))/2.+.5)-.5)*2.;
+      rgb+=vec3(.16,.32,1.)*.0026/(.012+a*a+b*b)*step(world.y,${(taxiway.to+1).toFixed(1)});
+      // An aircraft's own lights run along the ground ahead of it.
+      for (int k=0;k<2;k++) {
+        vec4 where=fleet[2*k], how=fleet[2*k+1];
+        vec2 to=world.xy-where.xy, nose=vec2(sin(how.x),cos(how.x));
+        float ahead=dot(to,nose)-1.2, beside=dot(to,vec2(nose.y,-nose.x));
+        if (ahead>0.) rgb+=(base*2.6+.035)*vec3(.95,.97,1.)*how.w*exp(-beside*beside/(.10+.10*ahead*ahead)-ahead*.24)*smoothstep(0.,1.2,ahead)*exp(-1.1*max(0.,where.z-(${level.toFixed(2)})))*1.5;
+      }
+    }
+  }
+  if (material==26) {
+    // Walls of light: tall panes between dark mullions, brighter toward the lamps overhead, and people waiting.
+    bool side1=abs(flatFace.x)>.7;
+    float u=side1 ? world.y : world.x, v=world.z-(${level.toFixed(2)}), wide=fwidth(u)+.002, high=fwidth(v)+.002;
+    bool hall1=world.y>${(terminal.y-terminal.deep-.1).toFixed(2)} && world.y<${terminal.y.toFixed(1)} && !side1;
+    rgb=vec3(1.,.66,.33)*(.52+.22*noise(vec2(u*3.1,4.)));
+    if (hall1) {
+      rgb*=.74+.42*smoothstep(0.,1.9,v)+.25*exp(-pow((v-1.05)*7.,2.));
+      vec2 cell=vec2(floor(u/.31),0.), at=vec2((fract(u/.31)-.5)*.31+.07*(hash(cell+3.)-.5),v);
+      float who=step(.52,hash(cell)), body=length((at-vec2(0.,.12))/vec2(.034,.125)), head=length((at-vec2(0.,.262))/.026);
+      rgb=mix(rgb,vec3(.10,.055,.05),who*max(smoothstep(1.15,.85,body),smoothstep(1.2,.8,head))*.85);
+      float pane=max(smoothstep(.016+wide,.016,abs(fract(u/.52)-.5)*.52),smoothstep(.013+high,.013,abs(v-.62)));
+      rgb=mix(rgb,vec3(.045,.045,.07),pane*.9);
+    }
+    glow=.34;
+  }
+  if (material==34) { rgb=vec3(1.,.64,.34)*.50; glow=.10; }
+#endif
 #if hall!=6 && hall!=8
-  vec3 mist=hall==4?vec3(.58,.28,.22):hall==2?vec3(.16,.05,.18):vec3(.10,.17,.29);
-  rgb=mix(rgb,mist,smoothstep(5.,18.,dist)*.45*(1.-.6*glow));
+  vec3 mist=hall==4?vec3(.58,.28,.22):hall==2?vec3(.16,.05,.18):hall==1?vec3(.055,.095,.175):vec3(.10,.17,.29);
+  rgb=mix(rgb,mist,smoothstep(hall==1 ? 9. : 5.,hall==1 ? 40. : 18.,dist)*.45*(1.-.6*glow));
 #endif
   #if hall==6
   // The cached reef keeps how far a face looks up, or marks a lamp, for the composite that lights it again.
@@ -921,7 +1102,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
   // carries the skies, water and materials of the other eight.
   const written = (room, part) => [vertex,fragment].map(source => source.replace("\n","\n#define hall ("+room+")\n#define part ("+part+")\n"));
   // The hall's and the animals' are begun here, so the driver has the downloads' time to work on them.
-  for (const pair of [written(-1,-1),written(-1,3),reefSources,jellySources,gardenSources,glassSources,motesSources]) begin(gl,...pair);
+  for (const pair of [written(-1,-1),written(-1,3),reefSources,jellySources,gardenSources,glassSources,motesSources,lightsSources]) begin(gl,...pair);
   const response = await fetch(new URL("rotunda.bin", import.meta.url), { signal });
   if (!response.ok) throw Error("Missing room geometry");
   const bytes = await response.arrayBuffer();
@@ -934,14 +1115,14 @@ async function build(gl, canvas, tiles, portrait, signal) {
       const [vert,frag] = written(room,part);
       const program = compile(gl,vert,frag);
       set = { program };
-      for (const name of ["eye","scale","dial","clockTime","lift","koi","fed","since","heads","mail","posted"]) set[name] = gl.getUniformLocation(program,name);
+      for (const name of ["eye","scale","dial","clockTime","lift","koi","fed","since","heads","mail","posted","fleet"]) set[name] = gl.getUniformLocation(program,name);
       gl.useProgram(program);
-      for (const [name,unit] of [["medal",0],["paintings",1],["shade",2],["grains",5],["grown",12]]) gl.uniform1i(gl.getUniformLocation(program,name),unit);
+      for (const [name,unit] of [["medal",0],["paintings",1],["shade",2],["grains",5],["grown",12],["lettering",15]]) gl.uniform1i(gl.getUniformLocation(program,name),unit);
       gl.uniform4f(gl.getUniformLocation(program,"sunFrame"),...frame);
       if (part===0) {
         const depthOnly = source => {
           const outline = { program:compile(gl,vert,source) };
-          for (const name of ["eye","scale","clockTime","lift","since","heads","mail"]) outline[name] = gl.getUniformLocation(outline.program,name);
+          for (const name of ["eye","scale","clockTime","lift","since","heads","mail","fleet"]) outline[name] = gl.getUniformLocation(outline.program,name);
           return outline;
         };
         set.outline = depthOnly(outlined);
@@ -1019,7 +1200,8 @@ async function build(gl, canvas, tiles, portrait, signal) {
     return texture;
   });
   // The painted nights, and the patches that take the moon out of them (make-murals.cjs).
-  const murals = ["murals.webp","moonless.webp"].map(name => Object.assign(new Image(),{ src:new URL(name,import.meta.url) }));
+  // With them come the aquarium's signs (make-signs.cjs).
+  const murals = ["murals.webp","moonless.webp","signs.webp"].map(name => Object.assign(new Image(),{ src:new URL(name,import.meta.url) }));
   // Closing the museum while the murals load drops the request at once (renderer then releases
   // this half-built context), so a reopened museum never waits behind an abandoned start.
   await new Promise((resolve, reject) => {
@@ -1040,6 +1222,11 @@ async function build(gl, canvas, tiles, portrait, signal) {
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,atlas);
+  gl.activeTexture(gl.TEXTURE15);
+  gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,murals[2]);
+  gl.generateMipmap(gl.TEXTURE_2D);
   gl.activeTexture(gl.TEXTURE0);
   // A mipmapped tile replaces repeated multi-octave noise at every fragment.
   const pattern = stone();
@@ -1064,7 +1251,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
   const shadows=shadowPass(gl,scene);
   const reef=reefPass(gl,scene);
   const finish=finishPass(gl,scene);
-  const swim=shoal(gl,scene), life=gardenLife(gl,scene), glaze=glassPass(gl,scene), drift=motesPass(gl,scene);
+  const swim=shoal(gl,scene), life=gardenLife(gl,scene), glaze=glassPass(gl,scene), drift=motesPass(gl,scene), glows=lightsPass(gl,scene);
   let meal, started=null;
   let picked=-1;
   const wing = gl.createBuffer(), wingIndex = gl.createBuffer(), wingNormals = gl.createBuffer();
@@ -1096,6 +1283,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
     if (room!==loaded && (room===0 || room===4)) traced=runsOf(room,portrait);
     const lead=since>=0 && (room===0 || room===4) && heads(room,traced,since);
     const mail=room===8 && letters(time,since), filled=mail && posted(time,since);
+    const planes=room===1 && fleet(time);
     // Take up a part's program with everything this frame needs.
     const eaten=meal && time-meal.at<feedingLasts, fish=room===7 && life.at(time,meal,frame);
     const ready = part => {
@@ -1108,6 +1296,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
       gl.uniform1f(at.since,since);
       if (lead) gl.uniform3fv(at.heads,lead);
       if (mail) { gl.uniform4fv(at.mail,mail); gl.uniform4fv(at.posted,filled); }
+      if (planes) gl.uniform4fv(at.fleet,planes);
       if (fish) {
         gl.uniform4fv(at.koi,fish);
         gl.uniform4f(at.fed,eaten ? meal.x : 0,eaten ? meal.y : 0,eaten ? time-meal.at : 0,eaten ? 1 : 0);
@@ -1181,6 +1370,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
       gl.uniform1f(outline.since,since);
       if (lead) gl.uniform3fv(outline.heads,lead);
       if (mail) gl.uniform4fv(outline.mail,mail);
+      if (planes) gl.uniform4fv(outline.fleet,planes);
       gl.colorMask(false,false,false,false);
       parts.forEach(submit);
       gl.colorMask(true,true,true,true);
@@ -1225,8 +1415,18 @@ async function build(gl, canvas, tiles, portrait, signal) {
       life.film(picked);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
-    } else if (room>=0) visibleRoom();
-    else {
+    } else if (room>=0) {
+      visibleRoom();
+      if (planes) {
+        // Light adds to light, and to the glow the finishing pass spreads.
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.ONE,gl.ONE);
+        gl.depthMask(false);
+        glows(time,camera,zoom,lift,h,planes);
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+      }
+    } else {
       ready(3);
       gl.enable(gl.CULL_FACE);
       gl.drawElements(gl.TRIANGLES,over.length,gl.UNSIGNED_SHORT,2*below.length);
@@ -1695,10 +1895,29 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   function choose(i) {
     selected=i;
+    chosen=undefined;
     draw.choose(i);
     if (i < 0) return;
     const [name, latin, , note] = species[guide = groupOf(i)];
     label("Species guide",name,latin + " · " + note);
+    if (paused) paint();
+  }
+  // The skeletons that hang in the halls follow the animals in the guide. Of the points along one, the nearest to a
+  // tap, or to the middle of the view, wears the pin.
+  function hanging(k, rect, px = rect.width/2, py = rect.height/2) {
+    const [,,points,size] = hung[k];
+    let best;
+    for (const [u,w,z] of points) {
+      const at = throughGlass(draw.view,u,w,z) && sight([u,w,z],size,rect), gap = at && Math.hypot(at.x-px,at.y-py);
+      if (at && (!best || gap<best.gap)) best = { ...at, gap, spot:[u,w,z] };
+    }
+    return best;
+  }
+  function chooseBones(k, { spot }) {
+    choose(-1);
+    guide = species.length+k;
+    chosen = { bones:k, at:() => spot };
+    label("Species guide",hung[k][0],hung[k][1]+" · "+hung[k][4]);
     if (paused) paint();
   }
   function pick(e) {
@@ -1708,6 +1927,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     for (let i=0;i<poses.length/8;i++) {
       const at = project(i,poses,rect);
       if (at && at.z < depth && Math.hypot(at.x-e.clientX, at.y-e.clientY) < at.r) { depth = at.z; best = i; }
+    }
+    for (let k=0;k<hung.length;k++) {
+      const at = hanging(k,rect,e.clientX-rect.left,e.clientY-rect.top);
+      if (at && at.gap<at.r && at.z<depth) { chooseBones(k,at); return true; }
     }
     if (best >= 0) choose(best);
     return best >= 0;
@@ -1858,8 +2081,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       return introduce(list.find(item => !named.has(item.key)) ?? list[0]);
     }
     const poses = draw.poses(), rect = canvas.getBoundingClientRect();
-    for (let step=1;step<=species.length;step++) {
-      const k = (guide+step)%species.length, first = counts.slice(0,k).reduce((a,b)=>a+b,0);
+    for (let step=1;step<=species.length+hung.length;step++) {
+      const k = (guide+step)%(species.length+hung.length), bones = k-species.length, held = bones>=0 && hanging(bones,rect);
+      if (held) return chooseBones(bones,held);
+      if (bones>=0) continue;
+      const first = counts.slice(0,k).reduce((a,b)=>a+b,0);
       let best = -1, near = Infinity;
       for (let i=first;i<first+counts[k];i++) {
         const at = project(i,poses,rect);
@@ -1869,8 +2095,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       if (best >= 0) return choose(best);
     }
     // Nothing swims in front of the camera, for example when facing the lobby.
-    guide = selected = -1;
-    draw.choose(-1);
+    choose(-1);
+    guide = -1;
     label("Species guide","No animals in view","Turn toward the glass, then press Identify again.");
     if (paused) paint();
   };
@@ -1880,7 +2106,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (!asked || Math.hypot(x-asked.x,y-asked.y) < 3) return;
     const poses = draw.poses(), rect = canvas.getBoundingClientRect();
     const koi = () => { for (let o=0;o<visitors[0][2]*8;o+=8) if (sight([poses[o],poses[o+1],poses[o+2]],.3,rect)) return true; };
-    if (room===6 ? selected>=0 && project(selected,poses,rect) : chosen && (chosen.key==="v0" ? koi() : sight(chosen.at(),.3,rect))) return;
+    if (room===6 ? chosen ? hanging(chosen.bones,rect) : selected>=0 && project(selected,poses,rect) : chosen && (chosen.key==="v0" ? koi() : sight(chosen.at(),.3,rect))) return;
     placard.forEach((part,i) => { part.textContent = sign[i]; });
     asked = chosen = undefined;
     selected = -1;
@@ -1899,7 +2125,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   for (const type of ["pointerdown","pointermove","pointerup","lostpointercapture","keydown","keyup","focusin","wheel"]) dialog.addEventListener(type, wake, {passive:true, ...own});
   // Tell the page where the visitor stands, so what they hear can follow; at most eight times a second.
-  let heard = 0, knocked, called;
+  let heard = 0, knocked, called, flights;
   function tell() {
     const now = performance.now();
     if (now-heard < 120) return;
@@ -1919,6 +2145,9 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       knocked = cue(Math.floor(time/spoutBeat),knocked,"spout");
       called = cue(croaks(time),called,"frog"+caller(croaks(time)));
     } else knocked = called = undefined;
+    // An airliner opening up for its roll, and one coming down over the threshold.
+    if (room===1) flights = timetable(time).map(([name,count],k) => cue(count,flights?.[k],name));
+    else flights = undefined;
   }
   function paint(dt=0) {
     if (!active) return;
@@ -1933,7 +2162,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     }
     locator.draw(room,x,y,angle,isGallery(room)?Math.floor(time*8):0);
     moveOn();
-    const spot = room===7 && chosen?.at(), seen = spot && sight(spot,.3,canvas.getBoundingClientRect());
+    const spot = chosen?.at(), seen = spot && sight(spot,.3,canvas.getBoundingClientRect());
     pin.hidden = !seen;
     if (seen) pin.style.transform = "translate("+seen.x.toFixed(1)+"px,"+seen.y.toFixed(1)+"px)";
     const foot = goal?.marked && sight([goal.x,goal.y,0],.3,canvas.getBoundingClientRect());
@@ -2213,10 +2442,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       angle = turn;
       x = near ? stand*Math.sin(angle) : 0;
       y = near ? stand*Math.cos(angle) : 0;
+      const stop = room===6 ? arrival : -4.4;
       if (room >= 0) {
         x = angle = 0;
         // With motion on, the visitor walks in from the door.
-        y = calm.matches ? -4.4 : -5.8;
+        y = calm.matches ? stop : -5.8;
       }
       tilt(0);
       gaze.hidden = false;
@@ -2227,7 +2457,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       // The room comes up out of the dark, like eyes adjusting at the door.
       if (active && !calm.matches) {
         canvas.animate([{opacity:0},{opacity:1}],{duration:520,easing:"cubic-bezier(.3,0,.2,1)"});
-        if (room >= 0) walkTo({ x:0, y:-4.4 });
+        if (room >= 0) walkTo({ x:0, y:stop });
       }
       wake();
     },

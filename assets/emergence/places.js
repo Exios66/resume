@@ -5,7 +5,7 @@ import { pond, pads } from "./garden.js";
 
 export { airStones } from "./aquarium.js";
 export const fountain = [[0,0]];
-export const skeleton = [[-1,-3.1]];
+export const skeleton = [[0,-1.7]];
 export const jellies = columns;
 export const outlets = alcoves.map(({ x, y }) => [(x[0]+x[1])/2, (y[0]+y[1])/2]);
 export const pools = [[-3.4,-1.5],[3.4,-1.5],[-3.4,4.5],[3.4,4.5]];

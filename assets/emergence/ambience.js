@@ -1,12 +1,13 @@
 // Generated ambience for the museum. Nothing is recorded or downloaded, and
-// nothing plays until the visitor presses Sound. Each kind of space has its own
-// bed of sound; moving between them crossfades over about two seconds.
-//   hall:     the rotunda and project rooms. Soft room tone, a slow open-fifth
-//             pad and, now and then, a distant chime in a long reverb.
-//   aquarium: muffled deep water that swells and settles, and the low hum of
-//             the life-support pumps.
+// nothing plays until the visitor presses Sound. Every space has its own bed:
+// its own air, and its own music. Moving between them crossfades over about two seconds.
+//   hall:     the rotunda. Soft room tone, a slow open-fifth pad and, now and
+//             then, a distant chime in a long reverb.
+//   aquarium: muffled deep water that swells and settles, the low hum of the
+//             life-support pumps, and long glass notes that rise and sink in it.
 //   garden:   a glasshouse on a moonlit night: warm air under the roof, far-off
-//             crickets, and now and then a nightingale.
+//             crickets, now and then a nightingale, a few plucked strings and, rarely, a bamboo flute.
+//   the study rooms: each made from its exhibit's own subject, in scores.js.
 // It is there to be under the pictures, never over them. Every space sits near the same quiet level, nothing the
 // visitor walks up to is much louder than its bed, nothing starts abruptly, and little lies between 2 and 5 kHz, where
 // the ear tires first. test_museum_sound_stays_gentle in tests/browser/test_browser.py holds each of these to a number.
@@ -15,54 +16,11 @@
 // they face, so each grows as they walk up to it and moves across as they turn.
 import { airStones, falls, skeleton, jellies, outlets, pools, chimes, frogs, shore, spout, fountain, immersed } from "./places.js";
 import { sorting } from "./mailroom.js";
+import { instruments } from "./instruments.js";
+import { scores } from "./scores.js";
+export { spaceOf } from "./scores.js";
 const { random, sin, cos, PI, hypot, min, max } = Math;
-
-// A stereo buffer whose end runs smoothly into its start, so it can loop.
-function seamless(ctx, seconds, fill) {
-  const rate = ctx.sampleRate, length = Math.round(rate*seconds), fade = Math.round(rate*.5);
-  const out = ctx.createBuffer(2, length, rate);
-  for (let c = 0; c < 2; c++) {
-    const data = new Float32Array(length+fade);
-    fill(data, rate);
-    for (let i = 0; i < fade; i++) data[i] = data[i]*i/fade + data[length+i]*(1-i/fade);
-    out.copyToChannel(data.subarray(0, length), c);
-  }
-  return out;
-}
-const brown = data => {
-  let last = 0;
-  for (let i = 0; i < data.length; i++) data[i] = 3.5*(last = (last+.02*(random()*2-1))/1.02);
-};
-const white = data => { for (let i = 0; i < data.length; i++) data[i] = random()*2-1; };
-// Water over stones: short soft grains of noise scattered at random.
-const trickle = (data, rate) => {
-  for (let g = 0; g < data.length/rate*110; g++) {
-    const at = random()*data.length|0, span = rate*(.007+random()*.014)|0, level = .15+random()*.85;
-    for (let i = 0; i < span && at+i < data.length; i++) data[at+i] += (random()*2-1)*level*sin(PI*i/span);
-  }
-};
-
-// A stream of bubbles. Each rings like a small bell that rises as the bubble shrinks its neck and lets go.
-const fizz = (data, rate) => {
-  for (let b = 0; b < data.length/rate*34; b++) {
-    const at = random()*data.length|0, f = 380+random()**2*1900, span = rate*(.018+26/f*(.5+random()))|0, level = (.25+random()*.75)*420/(f+260);
-    let phase = 0;
-    for (let i = 0; i < span && at+i < data.length; i++) {
-      const u = i/span;
-      phase += 2*PI*f*(1+.55*u*u)/rate;
-      data[at+i] += sin(phase)*level*(1-u)**2*min(1, i/40);
-    }
-  }
-};
-// Crickets: three voices, each a run of short pulses, then a rest. The loop is long enough to hide its return.
-const crickets = (data, rate) => {
-  for (const [f, pulse, run, rest, level] of [[2480,.034,3,.62,.5],[2690,.031,4,.93,.34],[2290,.039,3,1.35,.26]]) {
-    for (let t = random()*rest; t < data.length/rate; t += run*pulse+rest*(.85+random()*.3)) for (let k = 0; k < run; k++) {
-      const at = (t+k*pulse)*rate|0, span = pulse*.62*rate|0;
-      for (let i = 0; i < span && at+i < data.length; i++) data[at+i] += sin(2*PI*f*i/rate)*level*sin(PI*i/span)**2;
-    }
-  }
-};
+const pick = list => list[random()*list.length|0];
 
 export function createAmbience(ctx) {
   const master = ctx.createGain();
@@ -86,13 +44,16 @@ export function createAmbience(ctx) {
     return b;
   })();
   reverb.connect(master);
+  const { noise, struck, held } = instruments(ctx);
+  // Two beds may share a noise; each hears it from its own moment, so they do not move together.
   function loop(buffer, to, rate = 1) {
     const s = ctx.createBufferSource();
     s.buffer = buffer;
     s.loop = true;
     s.playbackRate.value = rate;
     s.connect(to);
-    s.start();
+    s.start(0, random()*5);
+    return to;
   }
   function filter(type, frequency, q = .7) {
     const f = ctx.createBiquadFilter();
@@ -119,6 +80,40 @@ export function createAmbience(ctx) {
     o.frequency.value = frequency;
     o.connect(to);
     o.start();
+    return to;
+  }
+  // A way into to that stands to one side: -1 left, 1 right. Without a stereo panner it is the middle.
+  function aside(to, side) {
+    const p = ctx.createStereoPanner?.() ?? gain(1);
+    if (p.pan) p.pan.value = side;
+    p.connect(to);
+    return p;
+  }
+  // One note of a struck or plucked instrument. bend: how far above its pitch it starts.
+  function strike(to, at, name, frequency, level, bend = 0) {
+    const { buffer, base } = struck(name), s = ctx.createBufferSource(), g = gain(level);
+    s.buffer = buffer;
+    s.playbackRate.value = frequency/base;
+    if (bend) {
+      s.playbackRate.setValueAtTime(frequency/base*(1+bend), at);
+      s.playbackRate.linearRampToValueAtTime(frequency/base, at+.18);
+    }
+    s.connect(g).connect(to);
+    s.start(at);
+  }
+  // A held note that grows out of nothing, stays and sinks back.
+  function swell(to, at, name, frequency, level, rise, stay, fall) {
+    const { buffer, base } = held(name), s = ctx.createBufferSource(), g = gain(0);
+    s.buffer = buffer;
+    s.loop = true;
+    s.playbackRate.value = frequency/base;
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(level, at+rise);
+    g.gain.setValueAtTime(level, at+rise+stay);
+    g.gain.linearRampToValueAtTime(0, at+rise+stay+fall);
+    s.connect(g).connect(to);
+    s.start(at, random()*5);
+    s.stop(at+rise+stay+fall+.05);
   }
   // Notes start from a silent gain. A new gain node passes everything until its first event, and a source that
   // starts within the same sample would let one through at full level: a click.
@@ -136,17 +131,16 @@ export function createAmbience(ctx) {
   }
 
   // Breath through a gap: a burst of noise under a soft envelope, for steps and splashes.
-  let hiss;
   function puff(to, at, length, level, rate = 1) {
-    hiss ??= seamless(ctx, 1.5, white);
     const s = ctx.createBufferSource(), g = gain(0);
-    s.buffer = hiss;
+    s.buffer = noise("white");
+    s.loop = true;
     s.playbackRate.value = rate;
     g.gain.setValueAtTime(0, at);
     g.gain.linearRampToValueAtTime(level, at+length*.12);
     g.gain.exponentialRampToValueAtTime(.0001, at+length);
     s.connect(g).connect(to);
-    s.start(at, random());
+    s.start(at, random()*7);
     s.stop(at+length+.02);
   }
   // A gliding call: up to a height, then down, with a softer octave above it.
@@ -169,13 +163,13 @@ export function createAmbience(ctx) {
       // The pool in the middle of the rotunda can be heard from its six doorways, and not from the rooms.
       sources: [{ at:fountain, reach:2.2, level:.075, only:-1, build(to) {
         const pool = filter("bandpass", 1150, .9);
-        loop(seamless(ctx, 5, trickle), pool, .8);
+        loop(noise("trickle"), pool, .8);
         pool.connect(to);
       } }],
       send: .55,
       build(out) {
         const room = gain(.05);
-        loop(seamless(ctx, 9, brown), room);
+        loop(noise("brown"), room);
         room.connect(filter("lowpass", 320)).connect(out);
         // An open fifth on A, each voice breathing at its own pace.
         const pad = filter("lowpass", 900);
@@ -206,13 +200,13 @@ export function createAmbience(ctx) {
         const deep = filter("lowpass", 240), surge = gain(.105);
         sway(deep.frequency, .09, 90);
         sway(surge.gain, .06, .035);
-        loop(seamless(ctx, 11, brown), deep);
+        loop(noise("brown"), deep);
         const weight = this.weight = gain(1);
         deep.connect(surge).connect(weight).connect(out);
         // Water moving past the glass.
         const flow = filter("bandpass", 520, .8), wash = gain(.021);
         sway(wash.gain, .13, .008);
-        loop(seamless(ctx, 7, white), flow);
+        loop(noise("white"), flow);
         flow.connect(wash).connect(out);
         // The pumps: a quiet hum with its second harmonic.
         const hum = gain(.006);
@@ -223,7 +217,7 @@ export function createAmbience(ctx) {
         hum.connect(out);
         // What a visitor hears when something enormous goes by: a slow push of water, felt more than heard.
         const push = filter("lowpass", 130), mass = this.mass = gain(0);
-        loop(seamless(ctx, 8, brown), push);
+        loop(noise("brown"), push, .9);
         push.connect(mass).connect(out);
         // Every bubble shares one soft lid, built once with the bed.
         this.lid = filter("lowpass", 1500);
@@ -242,8 +236,7 @@ export function createAmbience(ctx) {
         // Air rising from the stones on the bed, heard through the glass.
         { at:airStones, reach:1.7, level:.16, build(to, k) {
           const lid = filter("lowpass", 1100);
-          this.air ??= seamless(ctx, 7, fizz);
-          loop(this.air, lid, .82+.07*k);
+          loop(noise("fizz"), lid, .82+.07*k);
           lid.connect(to);
         } },
         // A song under the whale's skeleton. It carries a long way.
@@ -263,9 +256,13 @@ export function createAmbience(ctx) {
         // Water returning to the small tanks.
         { at:outlets, reach:1.8, level:.22, build(to) {
           const pipe = filter("bandpass", 900, 1.4);
-          this.pour ??= seamless(ctx, 5, trickle);
-          loop(this.pour, pipe, .7);
+          loop(noise("trickle"), pipe, .7);
           pipe.connect(to);
+        } },
+        // The music of the deep: long glass notes, one or two at a time, that come up through the water and sink.
+        { every:[7, 12], echo:.6, build(to) { this.sides = [aside(to,-.5), aside(to,.5)]; }, event(to, at) {
+          swell(this.sides[0], at, "air", pick([174.6,220,261.6]), .036, 4.5, 1.5, 6);
+          swell(this.sides[1], at+2.2, "air", pick([329.6,392,440,493.9]), .017, 4, 1, 6);
         } }
       ]
     },
@@ -277,16 +274,16 @@ export function createAmbience(ctx) {
         // Air under the glass roof.
         const air = filter("bandpass", 600, .5), breeze = gain(.034);
         sway(breeze.gain, .11, .012);
-        loop(seamless(ctx, 9, white), air);
+        loop(noise("white"), air);
         air.connect(breeze).connect(out);
         // The warm night itself, low and wide, so that what is above it rests on something.
         const warm = gain(.019);
         sway(warm.gain, .05, .006);
-        loop(seamless(ctx, 12, brown), warm);
+        loop(noise("brown"), warm);
         warm.connect(filter("lowpass", 360)).connect(out);
         const field = filter("lowpass", 2600), night = gain(.019);
         sway(night.gain, .037, .009);
-        loop(seamless(ctx, 13, crickets), field);
+        loop(noise("crickets"), field);
         field.connect(night).connect(out);
       },
       // A nightingale, somewhere above.
@@ -304,13 +301,12 @@ export function createAmbience(ctx) {
         // The four pools murmur; the falls carry over half the garden.
         { at:pools, reach:2.1, level:.30, build(to, k) {
           const pool = filter("bandpass", 980+120*k, .9);
-          this.run ??= seamless(ctx, 6, trickle);
-          loop(this.run, pool, .82+.06*k);
+          loop(noise("trickle"), pool, .82+.06*k);
           pool.connect(to);
         } },
         { at:falls, reach:3.1, level:.16, build(to) {
           const body = filter("bandpass", 460, .5), spray = filter("bandpass", 1900, .6), fine = gain(.05);
-          const rush = seamless(ctx, 7, white);
+          const rush = noise("white");
           const drop = gain(.36);
           sway(drop.gain, .23, .05);
           loop(rush, body, .7);
@@ -318,7 +314,7 @@ export function createAmbience(ctx) {
           loop(rush, spray);
           spray.connect(fine).connect(to);
           const stones = filter("lowpass", 1400), splash = gain(.55);
-          loop(seamless(ctx, 6, trickle), stones, .55);
+          loop(noise("trickle"), stones, .55);
           stones.connect(splash).connect(to);
         } },
         // Koi turning at the surface.
@@ -360,9 +356,29 @@ export function createAmbience(ctx) {
             for (const [ratio, share] of [[1,1],[2.74,.16]]) note(to, t, f*ratio, f*ratio*.9995, 3/ratio, level*share, .02);
             t += .22+random()**2*.9;
           }
+        } },
+        // Someone at a koto, across the water: a few notes, and a long rest.
+        { every:[11, 20], echo:.5, build(to) { this.over = aside(to,-.3); }, event(to, at) {
+          const strings = [147,165,196,220,247,294,330,392,440];
+          let t = at, i = 2+random()*5|0;
+          for (let k = 0, n = 3+random()*4|0; k < n; k++) {
+            strike(this.over, t, "koto", strings[i], .032+.012*random(), k && random() < .3 ? -.055 : .004);
+            if (k === 0) strike(this.over, t+.05, "koto", strings[i > 4 ? i-5 : 0], .022);
+            t += pick([.34,.34,.68,1.02]);
+            i = max(0, min(8, i+pick([-2,-1,-1,1,1,2])));
+          }
+        } },
+        // And rarely, a bamboo flute: three long breaths.
+        { every:[44, 85], echo:1, build(to) { this.over = aside(to,.35); this.lid = filter("lowpass", 1300); this.lid.connect(this.over); }, event(to, at) {
+          let t = at;
+          for (const f of pick([[440,392,294],[330,392,330],[294,440,392]])) {
+            swell(this.lid, t, "bamboo", f, .020, .7, .5+random(), 1.5);
+            t += 2.4+random()*.8;
+          }
         } }
       ]
-    }
+    },
+    ...scores({ gain, filter, loop, tone, sway, note, puff, strike, swell, noise, aside })
   };
   // Where the visitor stands: position, the way they face, the room, and how closely something huge is passing.
   let here = { x:0, y:0, angle:0, room:-1, mass:0 }, walked = 0;
@@ -376,6 +392,7 @@ export function createAmbience(ctx) {
   function settle(bed, soon) {
     const now = ctx.currentTime;
     for (const v of bed.voices) {
+      if (!v.spot) continue;
       const [near, side] = place(v);
       v.gain.gain.setTargetAtTime(near*v.level, now, soon);
       v.pan?.pan.setTargetAtTime(side, now, soon);
@@ -392,21 +409,42 @@ export function createAmbience(ctx) {
     const bed = beds[name];
     if (!bed.gain) {
       bed.gain = gain(0);
-      bed.gain.connect(master);
-      const send = bed.wet = gain(bed.send);
-      bed.gain.connect(send).connect(reverb);
+      // What a voice sends to the reverb over and above the bed's own share.
+      bed.echo = gain(0);
+      bed.wet = gain(bed.send);
+      bed.gain.connect(bed.wet);
       bed.build(bed.gain);
-      // Each source is built once for every place it has. Browsers without a stereo panner hear it in the middle.
-      bed.voices = (bed.sources || []).flatMap(source => source.at.map((spot, k) => {
-        const g = gain(0), pan = ctx.createStereoPanner?.();
+      // A source is built once for every place it has. One without a place is the room's music: it is heard the same
+      // from everywhere. Browsers without a stereo panner hear all of it in the middle.
+      bed.voices = (bed.sources || []).flatMap(source => (source.at || [undefined]).map((spot, k) => {
+        const g = gain(spot ? 0 : source.level ?? 1), pan = spot && ctx.createStereoPanner?.();
         (pan ? (g.connect(pan), pan) : g).connect(bed.gain);
+        if (source.echo) g.connect(gain(source.echo)).connect(bed.echo);
         source.build(g, k);
-        return { ...source, spot, gain:g, pan, next: source.every && ctx.currentTime+source.every[1]*random() };
+        return { ...source, spot, gain:g, pan, next: source.every && ctx.currentTime+(source.every[0] === source.every[1] ? 1 : source.every[spot ? 1 : 0]*random()) };
       }));
       settle(bed, .05);
-      bed.next = ctx.currentTime+bed.every[0]*random();
+      bed.next = bed.every && ctx.currentTime+bed.every[0]*random();
     }
     return bed;
+  }
+  // A bed that has faded out is unplugged, so its loops cost nothing until the visitor is back.
+  function plug(bed) {
+    clearTimeout(bed.idle);
+    if (bed.live) return;
+    bed.live = true;
+    bed.gain.connect(master);
+    bed.wet.connect(reverb);
+    bed.echo.connect(reverb);
+  }
+  function unplug(bed) {
+    clearTimeout(bed.idle);
+    bed.idle = setTimeout(() => {
+      bed.live = false;
+      bed.gain.disconnect(master);
+      bed.wet.disconnect();
+      bed.echo.disconnect();
+    }, 5000);
   }
   let current, timer, hush, playing = false;
   // Events are scheduled a moment ahead from a coarse timer, on the audio clock.
@@ -442,15 +480,19 @@ export function createAmbience(ctx) {
     if (!beds[name] || name === current) return;
     current = name;
     const now = ctx.currentTime;
-    for (const [key, bed] of Object.entries(beds)) {
-      if (key === name) settle(ready(key), .05);
-      if (bed.gain) bed.gain.gain.setTargetAtTime(key === name ? bed.level ?? 1 : 0, now, .6);
+    settle(ready(name), .05);
+    plug(beds[name]);
+    for (const [key, bed] of Object.entries(beds)) if (bed.live) {
+      const level = key === name ? bed.level ?? 1 : 0;
+      bed.gain.gain.setTargetAtTime(level, now, .6);
+      bed.echo.gain.setTargetAtTime(level, now, .6);
+      if (!level) unplug(bed);
     }
   }
-  // What each study room's exhibit sounds like as it sets off, laid over the hall's bed.
+  // What each study room's exhibit sounds like as it sets off, laid over the room's own bed.
   const marks = [
     // Two voices in unison until one drifts away from the other.
-    (out, t) => { for (const end of [330, 392]) { note(out, t, 330, 330, 3.5, .009, .5); note(out, t+3.4, 330, end, 5, .009, .5); } },
+    (out, t) => { for (const end of [330, 415]) { note(out, t, 330, 330, 3.5, .009, .5); note(out, t+3.4, 330, end, 5, .009, .5); } },
     // Engines opening up, a long way off.
     (out, t) => { note(out, t, 82, 123, 7, .017, 2.6); note(out, t, 123, 185, 7, .009, 3); },
     // Six spikes at the pace they climb the fibers.
@@ -462,7 +504,7 @@ export function createAmbience(ctx) {
     // Many small steps, then an even climb.
     (out, t) => {
       for (let k = 0; k < 14; k++) note(out, t+k*.13, 294+random()*300|0, 294+random()*300|0, .14, .007, .02);
-      for (let k = 0; k < 6; k++) note(out, t+2+k*.2, 330*2**(k*2/12), 330*2**(k*2/12), .8, .010, .03);
+      [247,294,330,370,440,494].forEach((f, k) => note(out, t+2+k*.2, f, f, .8, .010, .03));
     }
   ];
   // Letters: a soft tap at the gate for each, and a small bell on the desk when one needs a person.
@@ -489,7 +531,7 @@ export function createAmbience(ctx) {
     scene,
     stand,
     cue,
-    mark(room) { if (playing && !document.hidden) marks[room]?.(ready("hall").gain, ctx.currentTime+.03); },
+    mark(room) { if (awake()) marks[room]?.(beds[current].gain, ctx.currentTime+.03); },
     stop() {
       playing = false;
       clearInterval(timer);

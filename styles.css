@@ -1152,6 +1152,35 @@ a.chip:focus-visible {
   .explore a.explore-card { border: none; padding: 0 0 .4rem; }
 }
 
+/* The door to the Museum of Emergence (partials/emergence/_door.qmd): three arched windows, one to a room, standing
+   on the lower edge of the card as an arcade stands on its floor. */
+.museum-door {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 32px;
+  margin: 56px 0 8px; padding: 28px 28px 0; overflow: hidden;
+  border: 1px solid var(--rule); border-bottom: 3px solid var(--brand); border-radius: 14px 14px 0 0;
+  background: var(--paper); box-shadow: var(--shadow);
+}
+.museum-door-text { align-self: center; padding-bottom: 28px; }
+.page .museum-door h2 { margin: 0 0 .5rem; border: 0; padding: 0; }
+.museum-door p { margin: 0 0 1.1rem; }
+.museum-door p:last-child { margin: 0; }
+.arcade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; min-height: 236px; }
+.arcade img {
+  /* As tall as the words beside them, whatever their own height. */
+  display: block; width: 100%; height: 0; min-height: 100%; object-fit: cover; margin: 0;
+  border: 1px solid color-mix(in srgb, var(--brand) 55%, var(--rule)); border-bottom: 0; border-radius: 999px 999px 0 0;
+  transition: filter var(--motion-med) var(--motion-ease);
+}
+.museum-door:has(.btn:is(:hover, :focus-visible)) .arcade img { filter: brightness(1.16); }
+@media (max-width: 640px) {
+  .museum-door { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 22px 18px 0; }
+  .museum-door-text { padding-bottom: 22px; }
+  .museum-door .btn { display: block; text-align: center; }
+  .arcade { min-height: 0; }
+  .arcade img { height: auto; min-height: 0; aspect-ratio: 330 / 470; }
+}
+@media print { .museum-door { display: none; } }
+
 /* Windows high contrast: drop decorative washes so content stays readable. */
 @media (forced-colors: active) {
   body::before, .site-title::before,
