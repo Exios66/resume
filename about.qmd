@@ -7,7 +7,7 @@ description: "Jack J. Burleson on his work in psychology, machine learning and d
 
 # About {.page-title}
 
-I studied psychology at both UW–Parkside and UW–Madison. At Parkside, I worked in the Cognitive Neuroscience Lab, where I ran EEG recordings and designed a study on how people respond to a chatbot that’s been told to mislead them. I wanted to know whether they’d catch it and what they’d remember afterward.
+I studied psychology at both UW–Parkside and UW–Madison. At Parkside, I worked in the Cognitive Neuroscience Lab, where I recorded brain activity with EEG and designed a study on how people respond to a chatbot that’s been told to mislead them. I wanted to know whether they’d catch it and what they’d remember afterward.
 
 Most of my graduate work at Madison was in data science and data engineering. I used survey responses from 241 people to see how well a language model could predict an individual’s answers. For my capstone with American Family Insurance, I built [Digital Mailroom](projects/digital-mailroom.qmd) and assembled the [Mailroom Dataset](projects/mailroom-corpus-eda.qmd) from 3,302 publicly sourced documents.
 
@@ -30,14 +30,22 @@ I also enjoy building things you can experiment with in a browser. In [Neuron At
 **Languages & Data**
 : Python (pandas, NumPy, scikit-learn, PyTorch, Hugging Face, PyArrow), R, MATLAB, SQL, Parquet, Hive, JavaScript/TypeScript, Git
 
+    [Used in [Loss Ledger](projects/loss-ledger.qmd) (SQL), [Mailroom Corpus EDA](projects/mailroom-corpus-eda.qmd) (pandas, PyArrow) and [Neuron Atlas](projects/neuron-atlas.qmd) (TypeScript, PyTorch)]{.used-in}
+
 **Machine Learning**
 : transformer fine-tuning, neural networks, regularization & penalized models (Lasso/Ridge), ensemble methods (random forests, bagging), resampling methods, model evaluation & calibration, cross-validation, SHAP/feature importance, error analysis, computer vision
+
+    [Used in [Mailroom ML](projects/mailroom-ml.qmd) (fine-tuning, calibration), [Psychometric Digital Twin](projects/psychometric-digital-twin.qmd) (Ridge, random forest, SHAP) and [Telematics Risk Model](projects/telematics-risk.qmd) (boosting)]{.used-in}
 
 **AI Engineering**
 : LangGraph (LangChain), multi-agent pipelines, LLM evaluation (bias and robustness), prompt engineering, model serving (vLLM, Ollama, LM Studio, OpenRouter), ONNX + FastAPI deployment on Modal
 
+    [Used in [Digital Mailroom](projects/digital-mailroom.qmd) (LangGraph), [Claims Desk MCP](projects/claims-desk-mcp.qmd) (LLM evaluation) and [RVL-CDIP Classifier](projects/rvl-cdip-classifier.qmd) (prompt engineering, vision)]{.used-in}
+
 **Engineering & Cloud Services**
 : Docker, gRPC, Apache Spark, PySpark, HDFS, shell scripting (bash), pytest, Quarto, CHTC (high-throughput computing), AWS, Azure, GCP
+
+    [Used in [MapReduce Reloaded](projects/mapreduce-reloaded.qmd) (gRPC, Docker) and [Mailroom Reloaded](projects/mailroom-reloaded.qmd) (Docker, pytest)]{.used-in}
 :::
 
 ## Education

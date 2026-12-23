@@ -330,7 +330,8 @@ assert(uses(group.content, "layers"))
 for text, icon in pairs({ ["Behavioral machine learning"] = "brain", ["LLM agent design"] = "scale",
                           ["Side projects & interests"] = "waves", ["Data engineering & visualization"] = "database",
                           ["Cognitive neuroscience"] = "brain", ["Insurance pricing"] = "gauge",
-                          ["Quantitative finance"] = "chart-line" }) do
+                          ["Quantitative finance"] = "chart-line", ["Graduate research"] = "book-open",
+                          ["More work"] = "layers" }) do
   local h = decorate_header({ tag = "Header", classes = { "group-title" }, content = { str(text) } })
   assert(uses(h.content, icon), text)
 end
@@ -460,6 +461,9 @@ assert(headed.content[1].t == "Header" and headed.content[2].text:find("card%-co
 assert(add_cover({ attributes = {}, classes = {}, content = {} }) == nil, "cards without a cover are untouched")
 assert(not pcall(add_cover, { attributes = { cover = "no-such-project" }, classes = {}, content = {} }))
 assert(not pcall(add_cover, { attributes = { cover = "../secret" }, classes = {}, content = {} }))
+local opening = page_cover({ attributes = { cover = "loss-ledger" }, classes = { "page-cover" }, content = {} })
+assert(opening.text:find('^<div class="card%-cover page%-cover" aria%-hidden="true"><svg viewBox="0 0 320 120"'), opening.text:sub(1, 80))
+assert(not pcall(page_cover, { attributes = {}, classes = { "page-cover" }, content = {} }), "a page cover must name its project")
 print("icon decoration ok")
 
 -- Per-project schema.org data: one-level case studies get it; the index and nested pages do not.
@@ -496,10 +500,10 @@ local ll_page = ll.blocks[2]
 local ll_last = ll_page.content[#ll_page.content]
 assert(ll_last and ll_last.text, "Loss Ledger must get a project pager")
 local ll_pager = ll_last.text
-contains(ll_pager, '<a class="pager-prev" href="../projects/telematics-risk.html" rel="prev">')
+contains(ll_pager, '<a class="pager-prev" href="../projects/mailroom-reloaded.html" rel="prev">')
+contains(ll_pager, '<span class="pager-name">Mailroom Reloaded</span>')
+contains(ll_pager, '<a class="pager-next" href="../projects/telematics-risk.html" rel="next">')
 contains(ll_pager, '<span class="pager-name">Telematics Risk Model</span>')
-contains(ll_pager, '<a class="pager-next" href="../projects/crypto-signal-research.html" rel="next">')
-contains(ll_pager, '<span class="pager-name">Crypto Signal Research</span>')
 local ll_json = ll.blocks[#ll.blocks].text:match('<script type="application/ld%+json">(.-)</script>')
 assert(ll_json, "Loss Ledger schema must be present")
 contains(ll_json, '"@type":"CreativeWork"')
@@ -507,31 +511,31 @@ contains(ll_json, '"name":"Loss Ledger"')
 contains(ll_json, '"url":"https://exios66.github.io/resume/projects/loss-ledger.html"')
 print("loss ledger pager and schema ok")
 
--- AI Build-out Ledger is registered between Crypto Signal Research and Mailroom Corpus EDA.
+-- AI Build-out Ledger is registered between Crypto Signal Research and MapReduce Reloaded.
 quarto = { doc = { input_file = "projects/ai-build-out-ledger.qmd" }, project = { directory = "" } }
 local ai = Pandoc({ blocks = { { t = "Div", classes = { "page" }, content = {} } },
   meta = { description = "A record of AI share prices" } })
 local ai_page = ai.blocks[2]
 local ai_pager = ai_page.content[#ai_page.content].text
 contains(ai_pager, '<a class="pager-prev" href="../projects/crypto-signal-research.html" rel="prev">')
-contains(ai_pager, '<a class="pager-next" href="../projects/mailroom-corpus-eda.html" rel="next">')
+contains(ai_pager, '<a class="pager-next" href="../projects/mapreduce-reloaded.html" rel="next">')
 -- Each arrow stands on the side it points to: before the previous name, after the next one.
 assert(ai_pager:find('rel="prev"><svg[^>]*><use href="#i%-arrow%-left"/></svg><span class="pager%-text">'), "the back arrow comes first")
-assert(ai_pager:find('Mailroom Corpus EDA</span></span><svg[^>]*><use href="#i%-arrow%-right"/></svg></a>'), "the next arrow comes last")
+assert(ai_pager:find('MapReduce Reloaded</span></span><svg[^>]*><use href="#i%-arrow%-right"/></svg></a>'), "the next arrow comes last")
 local ai_json = ai.blocks[#ai.blocks].text:match('<script type="application/ld%+json">(.-)</script>')
 assert(ai_json, "AI Build-out Ledger schema must be present")
 contains(ai_json, '"name":"AI Build-out Ledger"')
 contains(ai_json, '"url":"https://exios66.github.io/resume/projects/ai-build-out-ledger.html"')
 print("ai build-out ledger pager and schema ok")
 
--- LLM Island is registered between Claims Desk MCP and Wave Laboratory.
+-- LLM Island is registered after Wave Laboratory.
 quarto = { doc = { input_file = "projects/llm-island.qmd" }, project = { directory = "" } }
 local island = Pandoc({ blocks = { { t = "Div", classes = { "page" }, content = {} } },
   meta = { description = "An agent simulation" } })
 local island_page = island.blocks[2]
 local island_pager = island_page.content[#island_page.content].text
-contains(island_pager, '<a class="pager-prev" href="../projects/claims-desk-mcp.html" rel="prev">')
-contains(island_pager, '<a class="pager-next" href="../projects/wave-laboratory.html" rel="next">')
+contains(island_pager, '<a class="pager-prev" href="../projects/wave-laboratory.html" rel="prev">')
+contains(island_pager, '<a class="pager-next" href="../projects/aeroglobe.html" rel="next">')
 local island_json = island.blocks[#island.blocks].text:match('<script type="application/ld%+json">(.-)</script>')
 assert(island_json, "LLM Island schema must be present")
 contains(island_json, '"@type":"CreativeWork"')

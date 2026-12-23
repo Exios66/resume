@@ -1,7 +1,5 @@
-ml-baseline-mae-group.jpg <- source repo: docs/figures/ml_baseline_mae_group.png
-ca-by-employment.jpg <- source repo: docs/figures/eda_ca_by_employment.png
-Both are aggregate charts (error rates and group means). None shows participant-level rows, identifiers, free text or coordinates. The latitude/longitude scatter was deliberately not used.
-
 The error-by-tier and SHAP charts are no longer images. They are themed charts drawn by scripts/filters/charts.lua from tables
 in the page source, with values from the source repo at 100110f: artifacts/posit_full_cohort/ml_vs_llm/tier_ablation.csv
 (group and interpersonal MAE by tier) and shap_ml_group_raw.csv / shap_llm_surrogate_group_raw.csv (mean |SHAP|).
+The employment and classical-model charts (formerly two JPEGs) are themed charts too. The first uses the six group means the source
+image printed (docs/figures/eda_ca_by_employment.png); the second is drawn from the report's own table of error by model and tier.

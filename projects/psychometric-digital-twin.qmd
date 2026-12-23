@@ -19,13 +19,20 @@ image-alt: "Psychometric Digital Twin project motif"
 
 [Version 1.0.1]{.tag .status} [PSYCH 755 · Summer 2026]{.tag}
 
+::: {.page-cover cover="psychometric-digital-twin"}
+:::
+
 Can a language model stand in for a real survey respondent? I gave LLMs a description of each of 241 people and asked them to predict that person's scores on a standard questionnaire about anxiety when communicating. Then I compared them with simple statistical models. This was my final project for PSYCH 755 at UW–Madison, taught by Dr. Adam Ross Nelson (Summer 2026).
+
+::: {.actions}
+[View the code](https://github.com/Exios66/psych755-jjb){.btn .primary} [Technical report](psychometric-digital-twin/report.qmd){.btn}
+:::
 
 ## At a glance
 
 ::: {.stats}
 ::: {.stat}
-[241]{.stat-value} [survey respondents analysed, from 252 matched Prolific and Qualtrics records]{.stat-label}
+[241]{.stat-value} [survey respondents analyzed, from 252 matched Prolific and Qualtrics records]{.stat-label}
 :::
 ::: {.stat}
 [5.02 vs 4.49]{.stat-value} [average error, in points on a 6–30 scale, when predicting a person's group-discussion score: best LLM persona against best classical model. Lower is better]{.stat-label}

@@ -592,8 +592,10 @@ class TranslationReadyTests(unittest.TestCase):
         page = ('<body><div class="code-copy-outer-scaffold"><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>'
                 '<a class="fig-zoom" href="a.jpg" title="Open full size"><img src="a.jpg" class="fig"></a>'
                 '<figure class="diagram"><svg></svg><figcaption>How it fits.</figcaption></figure>'
+                '<figure class="diagram diagram-compact"><svg></svg><figcaption>It fits a phone.</figcaption></figure>'
                 '<figure class="chart chart-dots"><p class="chart-tools"></p></figure></body>')
         out = self.prepare(page)
+        self.assertIn("<figcaption>It fits a phone.</figcaption>", out)
         self.assertIn('<span class="cc-copy">Copy</span><span class="cc-done">Copied</span></button>', out)
         self.assertIn('<img src="a.jpg" class="fig"><span class="zoom-hint">Tap to open full size</span></a>', out)
         self.assertIn('<figcaption><span class="scroll-hint" aria-hidden="true">Scroll sideways to see the whole diagram. </span>How it fits.</figcaption>', out)

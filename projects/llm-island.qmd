@@ -21,7 +21,11 @@ resources:
 
 [In active development]{.tag .status} [Version 0.1.0]{.tag .status}
 
-A Python sandbox in which agents run by a large language model (LLM) live in a simulated island town. It is built to study what happens between agents, not inside one: whether a group holds together, who gets blamed when food runs short, how a rumour travels. The simulator, its measures and its tests are built. No experiment with a real model is published yet.
+A Python sandbox in which agents run by a large language model (LLM) live in a simulated island town. It is built to study what happens between agents, not inside one: whether a group holds together, who gets blamed when food runs short, how a rumor travels. The simulator, its measures and its tests are built. No experiment with a real model is published yet.
+
+::: {.actions}
+[View the code](https://github.com/Exios66/llm-island){.btn .primary}
+:::
 
 ![The viewer replaying the offline test run: six agents, two simulated days.](llm-island/figures/viewer.jpg){.fig fig-alt="A blocky 3D island town under a blue sky: stone and brick houses around a central square, trees, a sandy shore and open sea. Speech bubbles float above the square and a label reads food 100. A toolbar below holds Play, speed and quality controls, a tick scrubber at tick 5 of 16, and an agent picker." width="100%" srcset="llm-island/figures/viewer-720w.webp 720w, llm-island/figures/viewer-1080w.webp 1080w, llm-island/figures/viewer.jpg 1440w" sizes="(max-width: 720px) calc(100vw - 40px), 720px"}
 
@@ -33,7 +37,7 @@ A Python sandbox in which agents run by a large language model (LLM) live in a s
 
 ::: {.stats}
 ::: {.stat}
-[7]{.stat-value} [kinds of shock a town can be given: five to a group (scarcity, rumour, exclusion, leader change, betrayal) and two to individuals (job loss, mugging)]{.stat-label}
+[7]{.stat-value} [kinds of shock a town can be given: five to a group (scarcity, rumor, exclusion, leader change, betrayal) and two to individuals (job loss, mugging)]{.stat-label}
 :::
 ::: {.stat}
 [10]{.stat-value} [questionnaires the agents answer, five about themselves and five about their groups, each stored as data with its source]{.stat-label}
@@ -50,16 +54,16 @@ In short, this is a research instrument that is built and tested but not yet use
 
 ## The question
 
-Most studies of LLM agents measure one agent at a time. Many of the interesting questions are about the group. Does a shock to some members spread to the rest? Who gets blamed when a shared resource runs short? Does a rumour travel along friendships? What happens to someone a club decides to shut out?
+Most studies of LLM agents measure one agent at a time. Many of the interesting questions are about the group. Does a shock to some members spread to the rest? Who gets blamed when a shared resource runs short? Does a rumor travel along friendships? What happens to someone a club decides to shut out?
 
-LLM Island makes the group the unit of analysis. It is modelled on *Concordia Island*, a sandbox from Google DeepMind for evaluating the psychology of single agents ([Cross et al., arXiv:2612.16981](https://arxiv.org/abs/2612.16981)). It is a standalone package, not a copy of that code. It keeps the paper's core design and adds the structure a group study needs.
+LLM Island makes the group the unit of analysis. It is modeled on *Concordia Island*, a sandbox from Google DeepMind for evaluating the psychology of single agents ([Cross et al., arXiv:2612.16981](https://arxiv.org/abs/2612.16981)). It is a standalone package, not a copy of that code. It keeps the paper's core design and adds the structure a group study needs.
 
 ## How it works
 
 - **A game master owns the world.** One program holds the state of the town. Time moves in two-hour steps (ticks), and an agent sees only what happens where it is.
 - **Each agent has a persona.** Personality traits are sampled so that the town covers the range evenly. A model then writes each agent's worldview and formative memories.
 - **Agents decide in one of three ways.** *Minimal* acts from the persona and recent events in one model call. *Rational* weighs its options first, in three calls. *ESA* (Enacted Self Agent) works through what it feels and how it sees itself before it acts, in four calls, and keeps a daily journal.
-- **Shocks change the situation, never the behaviour.** A shock cuts the garden's stock, plants a false claim, or has a club shut a member out. What the agents do next is up to them. Agents who could have been hit, but were not, are logged as the comparison group.
+- **Shocks change the situation, never the behavior.** A shock cuts the garden's stock, plants a false claim, or has a club shut a member out. What the agents do next is up to them. Agents who could have been hit, but were not, are logged as the comparison group.
 - **Questionnaires are asked outside the world.** Agents answer on a schedule, and the answers are never written to their memory, so measuring does not change the town.
 
 ## What I added for groups
@@ -68,7 +72,7 @@ LLM Island makes the group the unit of analysis. It is modelled on *Concordia Is
 - **A relationship graph.** Each pair has affinity, trust and familiarity. They change with the tone of each conversation, which a model rates, and the graph is saved daily.
 - **Shared resources.** A stock such as the town garden regrows, and members can vote a limit on what each person may take.
 - **Group measures.** Questionnaires on cohesion, belonging, trust in fellow members and perceived support, plus ratings of the people each agent knows best.
-- **Metrics from the logs.** Network measures for cohesion and polarization, how concentrated the blame is (a sign of scapegoating), how far a rumour reached, and whether one agent's mood follows another's.
+- **Metrics from the logs.** Network measures for cohesion and polarization, how concentrated the blame is (a sign of scapegoating), how far a rumor reached, and whether one agent's mood follows another's.
 - **An auditor.** A model scores a finished run on 19 rubric dimensions and must quote the log for each score. A score with no valid quote is marked incomplete.
 - **A viewer.** One command turns a run into a single web page that replays the town in 3D, with no network access needed. It shows only what the run logged.
 

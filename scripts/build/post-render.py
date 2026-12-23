@@ -297,7 +297,7 @@ def build_search_index():
         description = re.search(r'<meta name="description" content="([^"]*)"', source)
         main = re.search(r'<main id="main">(.*?)</main>', source, re.S)
         body_source = main.group(1) if main else source
-        # Inert templates contain content available only after entering the terminal.
+        # A template is inert: its text is not on the page until a script puts it there.
         body_source = without_templates(body_source)
         headings = " ".join(plain_text(h) for h in re.findall(r"<h[23][^>]*>(.*?)</h[23]>", body_source, re.S))
         entries.append({
@@ -699,7 +699,8 @@ def prepare_translation(text):
     rest = FIGURE_SVG.sub(lambda f: re.sub(r"<svg(?=[\s>])(?![^>]*\stranslate=)", '<svg translate="no"', f.group(0)), rest)
     rest = rest.replace(COPY_ICON, COPY_LABELS)
     rest = ZOOM_LINK.sub(r'\1<span class="zoom-hint">Tap to open full size</span>\2', rest)
-    rest = DIAGRAM.sub(lambda f: f.group(0) if DIAGRAM_HINT in f.group(0)
+    # A compact diagram fits its column on every screen, so it has nothing to scroll to.
+    rest = DIAGRAM.sub(lambda f: f.group(0) if DIAGRAM_HINT in f.group(0) or "diagram-compact" in f.group(0).split(">", 1)[0]
                        else re.sub(r"(<figcaption[^>]*>)", lambda c: c.group(1) + DIAGRAM_HINT, f.group(0), count=1), rest)
     rest = CHART.sub(lambda f: f.group(0) if CHART_HINT in f.group(0)
                      else f.group(0)[:-len("</figure>")] + CHART_HINT + "</figure>", rest)

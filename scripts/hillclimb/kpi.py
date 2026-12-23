@@ -88,8 +88,8 @@ def main():
     index = text("projects/index.html")
     m = {}
 
-    cards = re.findall(r'<div[^>]*class="[^"]*\bcard\b[^"]*"[^>]*>', index)
-    m["cards_without_cover"] = len(slugs) - index.count('<div class="card-cover"')
+    cards = re.findall(r'<section[^>]*class="[^"]*\bcard\b(?!-)[^"]*"[^>]*>', index)
+    m["cards_without_cover"] = len(cards) - index.count('<div class="card-cover"')
     titles = re.findall(r"<h3[^>]*>\s*<a [^>]*>(.*?)</a>", index, re.S)
     m["repo_style_titles"] = sum(
         bool(REPO_STYLE.match(re.sub(r"<[^>]+>", "", t).strip())) for t in titles
