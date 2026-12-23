@@ -55,8 +55,9 @@ or unpublished.
 Complete every piece of assigned museum work, in this order, without stalling. An hourly check-in returns to this list.
 A step is ticked when it is finished and checked, not when it is started.
 
-- [ ] Film the full walkthrough and deliver it: first cut sent; then the garden, the aquarium and the whole film.
-- [ ] Review all of the museum's sound: ambient, never harsh or dramatic. Measure, soften, test, and redo the film's sound.
+- [x] Film the full walkthrough and deliver it: first cut, garden, aquarium and the whole film (10:07) sent.
+- [x] Review all of the museum's sound: ambient, never harsh or dramatic. Measured, softened and held by a test. The film's sound
+      is redone with the changed chapters, below.
 - [x] The flaws seen while filming: the guide card outstaying what it names, links inside the reading panel, controls that
       never faded for keyboard walkers, a focus ring while walking, a moon on every wall, lanterns, wisteria and posts in
       the way in the garden, and the phone map's names running into the edge and the placard.
@@ -66,7 +67,7 @@ A step is ticked when it is finished and checked, not when it is started.
 - [ ] AeroGlobe room as an airport at night, with airliners landing and taking off and their lights in the sky; the globe and
       its aircraft stay. Bring in the updated case study once #232 is on `main`.
 - [ ] A more prominent, tasteful button to the museum near the foot of About and on Research.
-- [ ] Gate again, film the changed chapters again, refresh the evidence, and report.
+- [ ] Gate again, film the changed chapters again with the new sound, refresh the evidence, and report.
 - [ ] Keep #231 reviewed, green and free of conflicts throughout.
 - [ ] After #206 lands: the test-suite pull request below.
 

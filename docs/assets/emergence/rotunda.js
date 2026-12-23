@@ -800,7 +800,7 @@ export function createGallery(dialog, models, portrait, observe) {
     context ??= new Context();
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=98f9d36820").then(({createAmbience}) => {
+    ambienceReady ??= import("./ambience.js?v=f4ceed1af5").then(({createAmbience}) => {
       ambience = createAmbience(context);
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());

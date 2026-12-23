@@ -5,8 +5,11 @@
 //             pad and, now and then, a distant chime in a long reverb.
 //   aquarium: muffled deep water that swells and settles, and the low hum of
 //             the life-support pumps.
-//   garden:   a glasshouse on a moonlit night: air under the roof, crickets,
-//             and now and then a nightingale.
+//   garden:   a glasshouse on a moonlit night: warm air under the roof, far-off
+//             crickets, and now and then a nightingale.
+// It is there to be under the pictures, never over them. Every space sits near the same quiet level, nothing the
+// visitor walks up to is much louder than its bed, nothing starts abruptly, and little lies between 2 and 5 kHz, where
+// the ear tires first. test_museum_sound_stays_gentle in tests/browser/test_browser.py holds each of these to a number.
 // Over each bed lie sources with a place of their own: the falls, a stream of
 // bubbles, the wind chime. stand() tells them where the visitor is and which way
 // they face, so each grows as they walk up to it and moves across as they turn.
@@ -31,10 +34,10 @@ const brown = data => {
   for (let i = 0; i < data.length; i++) data[i] = 3.5*(last = (last+.02*(random()*2-1))/1.02);
 };
 const white = data => { for (let i = 0; i < data.length; i++) data[i] = random()*2-1; };
-// Water over stones: short bright grains of noise scattered at random.
+// Water over stones: short soft grains of noise scattered at random.
 const trickle = (data, rate) => {
   for (let g = 0; g < data.length/rate*110; g++) {
-    const at = random()*data.length|0, span = rate*(.003+random()*.01)|0, level = .15+random()*.85;
+    const at = random()*data.length|0, span = rate*(.007+random()*.014)|0, level = .15+random()*.85;
     for (let i = 0; i < span && at+i < data.length; i++) data[at+i] += (random()*2-1)*level*sin(PI*i/span);
   }
 };
@@ -53,7 +56,7 @@ const fizz = (data, rate) => {
 };
 // Crickets: three voices, each a run of short pulses, then a rest. The loop is long enough to hide its return.
 const crickets = (data, rate) => {
-  for (const [f, pulse, run, rest, level] of [[4150,.031,3,.42,.5],[4420,.027,4,.61,.34],[3890,.036,3,.95,.26]]) {
+  for (const [f, pulse, run, rest, level] of [[2480,.034,3,.62,.5],[2690,.031,4,.93,.34],[2290,.039,3,1.35,.26]]) {
     for (let t = random()*rest; t < data.length/rate; t += run*pulse+rest*(.85+random()*.3)) for (let k = 0; k < run; k++) {
       const at = (t+k*pulse)*rate|0, span = pulse*.62*rate|0;
       for (let i = 0; i < span && at+i < data.length; i++) data[at+i] += sin(2*PI*f*i/rate)*level*sin(PI*i/span)**2;
@@ -64,7 +67,14 @@ const crickets = (data, rate) => {
 export function createAmbience(ctx) {
   const master = ctx.createGain();
   master.gain.value = 0;
-  master.connect(ctx.destination);
+  // One soft edge for everything: no rumble below what a speaker can play, and less of what is bright.
+  const floor = ctx.createBiquadFilter(), lid = ctx.createBiquadFilter();
+  floor.type = "highpass";
+  floor.frequency.value = 48;
+  lid.type = "highshelf";
+  lid.frequency.value = 2600;
+  lid.gain.value = -7;
+  master.connect(floor).connect(lid).connect(ctx.destination);
   // A long, dark tail shared by every space; each sets how much it sends.
   const reverb = ctx.createConvolver();
   reverb.buffer = (() => {
@@ -113,7 +123,7 @@ export function createAmbience(ctx) {
   // Notes start from a silent gain. A new gain node passes everything until its first event, and a source that
   // starts within the same sample would let one through at full level: a click.
   // A short note: a sine that glides from one pitch to another under an envelope.
-  function note(to, at, from, glide, length, level, attack = .006) {
+  function note(to, at, from, glide, length, level, attack = .014) {
     const o = ctx.createOscillator(), g = gain(0);
     o.frequency.setValueAtTime(from, at);
     o.frequency.exponentialRampToValueAtTime(glide, at+length);
@@ -157,8 +167,8 @@ export function createAmbience(ctx) {
   const beds = {
     hall: {
       // The pool in the middle of the rotunda can be heard from its six doorways, and not from the rooms.
-      sources: [{ at:fountain, reach:2.2, level:.055, only:-1, build(to) {
-        const pool = filter("bandpass", 1900, 1.1);
+      sources: [{ at:fountain, reach:2.2, level:.075, only:-1, build(to) {
+        const pool = filter("bandpass", 1150, .9);
         loop(seamless(ctx, 5, trickle), pool, .8);
         pool.connect(to);
       } }],
@@ -180,7 +190,7 @@ export function createAmbience(ctx) {
       every: [14, 30],
       event(out, at) {
         const f = [261.6,293.7,329.6,392,440][random()*5|0]*(random() < .5 ? 1 : 2);
-        for (const [ratio, level] of [[1,.02],[2.76,.007],[5.4,.0025]]) note(out, at, f*ratio, f*ratio*.999, 4.5/ratio, level, .01);
+        for (const [ratio, level] of [[1,.015],[2.76,.004],[5.4,.001]]) note(out, at, f*ratio, f*ratio*.999, 4.5/ratio, level, .03);
       }
     },
     aquarium: {
@@ -189,13 +199,13 @@ export function createAmbience(ctx) {
       feel(send, now) {
         const under = immersed(here.x, here.y);
         send.gain.setTargetAtTime(.42-.32*under, now, .4);
-        this.weight.gain.setTargetAtTime(.75+.75*under, now, .4);
+        this.weight.gain.setTargetAtTime(.85+.22*under, now, .4);
       },
       build(out) {
         // Deep water: brown noise under a low lid that opens and closes with the surge.
-        const deep = filter("lowpass", 240), surge = gain(.125);
+        const deep = filter("lowpass", 240), surge = gain(.105);
         sway(deep.frequency, .09, 90);
-        sway(surge.gain, .06, .05);
+        sway(surge.gain, .06, .035);
         loop(seamless(ctx, 11, brown), deep);
         const weight = this.weight = gain(1);
         deep.connect(surge).connect(weight).connect(out);
@@ -216,7 +226,7 @@ export function createAmbience(ctx) {
         loop(seamless(ctx, 8, brown), push);
         push.connect(mass).connect(out);
         // Every bubble shares one soft lid, built once with the bed.
-        this.lid = filter("lowpass", 2400);
+        this.lid = filter("lowpass", 1500);
         this.lid.connect(out);
       },
       every: [1.2, 5],
@@ -225,13 +235,13 @@ export function createAmbience(ctx) {
         const count = 1+random()*4|0;
         for (let k = 0; k < count; k++) {
           const f = 260+random()*520, t = at+k*(.05+random()*.11);
-          note(lid, t, f, f*(1.8+random()*.8), .05+random()*.07, .018+random()*.02);
+          note(lid, t, f, f*(1.5+random()*.5), .07+random()*.08, .012+random()*.012);
         }
       },
       sources: [
         // Air rising from the stones on the bed, heard through the glass.
-        { at:airStones, reach:1.7, level:.30, build(to, k) {
-          const lid = filter("lowpass", 1500);
+        { at:airStones, reach:1.7, level:.16, build(to, k) {
+          const lid = filter("lowpass", 1100);
           this.air ??= seamless(ctx, 7, fizz);
           loop(this.air, lid, .82+.07*k);
           lid.connect(to);
@@ -240,19 +250,19 @@ export function createAmbience(ctx) {
         { at:skeleton, reach:5, level:.5, every:[16, 34], build() {}, event(to, at) {
           let t = at;
           for (let k = 0, n = 2+random()*3|0; k < n; k++) {
-            const low = 130+random()*90, length = 1.3+random()*1.9;
-            call(to, t, low, low*(1.5+random()*.9), low*(.7+random()*.4), length, .045);
-            t += length+.25+random()*.7;
+            const low = 130+random()*80, length = 1.9+random()*2.1;
+            call(to, t, low, low*(1.3+random()*.5), low*(.75+random()*.3), length, .030);
+            t += length+.5+random()*.9;
           }
         } },
         // The jellies move without a sound; the gallery gives them one, slow and glassy.
         { at:jellies, reach:2.6, level:.5, every:[2.4, 6], build() {}, event(to, at) {
-          const f = [523.3,587.3,659.3,784,880,1046.5][random()*6|0];
-          for (const [ratio, level] of [[1,.03],[2,.011],[3.01,.004]]) note(to, at, f*ratio, f*ratio*1.003, 3.6, level, 1.1);
+          const f = [392,440,523.3,587.3,659.3,784][random()*6|0];
+          for (const [ratio, level] of [[1,.03],[2,.011],[3.01,.004]]) note(to, at, f*ratio, f*ratio*1.003, 3.6, level, 1.2);
         } },
         // Water returning to the small tanks.
         { at:outlets, reach:1.8, level:.22, build(to) {
-          const pipe = filter("bandpass", 1250, 1.6);
+          const pipe = filter("bandpass", 900, 1.4);
           this.pour ??= seamless(ctx, 5, trickle);
           loop(this.pour, pipe, .7);
           pipe.connect(to);
@@ -260,84 +270,95 @@ export function createAmbience(ctx) {
       ]
     },
     garden: {
+      // Lighter sounds than the halls', lifted a little so that the garden is no quieter to walk into.
+      level: 1.45,
       send: .32,
       build(out) {
         // Air under the glass roof.
-        const air = filter("bandpass", 620, .5), breeze = gain(.026);
-        sway(breeze.gain, .11, .016);
+        const air = filter("bandpass", 600, .5), breeze = gain(.034);
+        sway(breeze.gain, .11, .012);
         loop(seamless(ctx, 9, white), air);
         air.connect(breeze).connect(out);
-        const field = filter("bandpass", 4300, 2.2), night = gain(.05);
-        sway(night.gain, .037, .022);
+        // The warm night itself, low and wide, so that what is above it rests on something.
+        const warm = gain(.019);
+        sway(warm.gain, .05, .006);
+        loop(seamless(ctx, 12, brown), warm);
+        warm.connect(filter("lowpass", 360)).connect(out);
+        const field = filter("lowpass", 2600), night = gain(.019);
+        sway(night.gain, .037, .009);
         loop(seamless(ctx, 13, crickets), field);
         field.connect(night).connect(out);
       },
       // A nightingale, somewhere above.
       every: [7, 19],
       event(out, at) {
-        const notes = 2+random()*4|0, base = 2100+random()*1300;
+        const notes = 2+random()*3|0, base = 1350+random()*650;
         let t = at;
         for (let k = 0; k < notes; k++) {
-          const length = .05+random()*.09;
-          note(out, t, base*(1+.08*k), base*(1.2+random()*.35), length, .006+random()*.006, .01);
-          t += length+.04+random()*.09;
+          const length = .10+random()*.14;
+          note(out, t, base*(1+.05*k), base*(1.12+random()*.2), length, .008+random()*.006, .03);
+          t += length+.07+random()*.13;
         }
       },
       sources: [
         // The four pools murmur; the falls carry over half the garden.
-        { at:pools, reach:2.1, level:.42, build(to, k) {
-          const pool = filter("bandpass", 2300+260*k, 1.4);
+        { at:pools, reach:2.1, level:.30, build(to, k) {
+          const pool = filter("bandpass", 980+120*k, .9);
           this.run ??= seamless(ctx, 6, trickle);
           loop(this.run, pool, .82+.06*k);
           pool.connect(to);
         } },
-        { at:falls, reach:3.1, level:.26, build(to) {
-          const body = filter("bandpass", 720, .5), spray = filter("highpass", 2600), fine = gain(.045);
+        { at:falls, reach:3.1, level:.16, build(to) {
+          const body = filter("bandpass", 460, .5), spray = filter("bandpass", 1900, .6), fine = gain(.05);
           const rush = seamless(ctx, 7, white);
-          const drop = gain(.34);
-          sway(drop.gain, .23, .07);
+          const drop = gain(.36);
+          sway(drop.gain, .23, .05);
           loop(rush, body, .7);
           body.connect(drop).connect(to);
           loop(rush, spray);
           spray.connect(fine).connect(to);
-          loop(seamless(ctx, 6, trickle), to, .55);
+          const stones = filter("lowpass", 1400), splash = gain(.55);
+          loop(seamless(ctx, 6, trickle), stones, .55);
+          stones.connect(splash).connect(to);
         } },
         // Koi turning at the surface.
         { at:shore, reach:3, level:.8, every:[4, 13], build() {}, event(to, at) {
-          note(to, at, 210+random()*90, 520+random()*260, .10, .06, .004);
-          if (random() < .5) note(to, at+.09, 380, 820, .06, .018, .004);
-          puff(to, at+.02, .16, .010, .7);
+          note(to, at, 200+random()*70, 380+random()*140, .16, .030, .02);
+          if (random() < .5) note(to, at+.13, 340, 560, .10, .010, .02);
+          puff(to, at+.02, .26, .006, .5);
         } },
-        // Three frogs take turns (fauna.js keeps their time): a creak of nine quick pulses, each frog at its own pitch.
+        // Three frogs take turns (fauna.js keeps their time): a low creak of nine quick pulses, each frog at its own pitch.
         ...frogs.map((place, k) => ({ at:[place], reach:2.6, level:.5, cue:"frog"+k, build() {}, event(to, at) {
-          const g = gain(0), pitch = [1720, 1960, 1540][k];
+          const g = gain(0), pitch = [840, 950, 750][k];
+          g.gain.setValueAtTime(0, at);
           for (let j = 0; j < 9; j++) {
-            g.gain.setValueAtTime(.0001, at+j*.021);
-            g.gain.linearRampToValueAtTime(.085*Math.sin((j+1.5)*.29), at+j*.021+.005);
-            g.gain.linearRampToValueAtTime(.0001, at+j*.021+.017);
+            // Each pulse sinks into the next rather than to nothing, and the whole creak swells and fades.
+            const swell = .05*Math.sin((j+.5)*PI/9);
+            g.gain.linearRampToValueAtTime(swell, at+j*.028+.014);
+            g.gain.linearRampToValueAtTime(j < 8 ? swell*.3 : 0, at+j*.028+.028);
           }
-          for (const [ratio, share] of [[1,1],[2.02,.55]]) {
+          for (const [ratio, share] of [[1,1],[2.02,.25]]) {
             const o = ctx.createOscillator(), part = gain(share);
             o.frequency.setValueAtTime(pitch*ratio*.93, at);
-            o.frequency.linearRampToValueAtTime(pitch*ratio, at+.08);
+            o.frequency.linearRampToValueAtTime(pitch*ratio, at+.11);
             o.connect(part).connect(g);
             o.start(at);
-            o.stop(at+.21);
+            o.stop(at+.28);
           }
           g.connect(to);
         } })),
-        // The bamboo spout fills, tips and knocks on its stone.
+        // The bamboo spout fills, tips and knocks, hollow, on its stone.
         { at:spout, reach:3.4, level:.9, cue:"spout", build() {}, event(to, at) {
-          for (const [f, length, level] of [[196,.16,.07],[612,.07,.05],[1190,.035,.022]]) note(to, at, f*1.06, f, length, level, .001);
-          puff(to, at-.0, .5, .012, .6);
+          for (const [f, length, level] of [[165,.26,.028],[440,.13,.014],[830,.07,.004]]) note(to, at, f*1.04, f, length, level, .01);
+          puff(to, at, .6, .006, .4);
         } },
         // Glass tubes under the pavilion's eaves, stirred by the same air that moves the leaves.
         { at:chimes, reach:3.6, level:.6, every:[5, 15], build() {}, event(to, at) {
           let t = at;
           for (let k = 0, n = 1+random()*5|0; k < n; k++) {
-            const f = [1318.5,1568,1760,2093,2349.3][random()*5|0], level = .024+random()*.024;
-            for (const [ratio, share] of [[1,1],[2.74,.35],[5.36,.12]]) note(to, t, f*ratio, f*ratio*.9995, 2.2/ratio, level*share, .002);
-            t += .09+random()**2*.8;
+            const f = [587.3,659.3,784,880,1046.5][random()*5|0], level = .015+random()*.013;
+            for (const [ratio, share] of [[1,1],[2.74,.16]]) note(to, t, f*ratio, f*ratio*.9995, 3/ratio, level*share, .02);
+            t += .22+random()**2*.9;
           }
         } }
       ]
@@ -359,13 +380,13 @@ export function createAmbience(ctx) {
       v.gain.gain.setTargetAtTime(near*v.level, now, soon);
       v.pan?.pan.setTargetAtTime(side, now, soon);
     }
-    bed.mass?.gain.setTargetAtTime(.38*here.mass, now, .5);
+    bed.mass?.gain.setTargetAtTime(.10*here.mass, now, .9);
     bed.feel?.(bed.wet, now);
   }
   // What a sole meets: stone rings a little, a boardwalk knocks, and both are quiet.
   const steps = {
-    stone(to, at) { note(to, at, 150, 92, .05, .020, .002); puff(to, at, .055, .011, 1.1); },
-    wood(to, at) { note(to, at, 205, 128, .075, .030, .002); note(to, at, 420, 330, .03, .008, .001); puff(to, at, .04, .006, .8); }
+    stone(to, at) { note(to, at, 132, 88, .08, .016, .012); puff(to, at, .09, .0055, .6); },
+    wood(to, at) { note(to, at, 168, 112, .10, .018, .012); note(to, at, 300, 240, .06, .004, .012); puff(to, at, .08, .0035, .5); }
   };
   function ready(name) {
     const bed = beds[name];
@@ -423,31 +444,31 @@ export function createAmbience(ctx) {
     const now = ctx.currentTime;
     for (const [key, bed] of Object.entries(beds)) {
       if (key === name) settle(ready(key), .05);
-      if (bed.gain) bed.gain.gain.setTargetAtTime(key === name ? 1 : 0, now, .6);
+      if (bed.gain) bed.gain.gain.setTargetAtTime(key === name ? bed.level ?? 1 : 0, now, .6);
     }
   }
   // What each study room's exhibit sounds like as it sets off, laid over the hall's bed.
   const marks = [
     // Two voices in unison until one drifts away from the other.
-    (out, t) => { for (const end of [330, 392]) { note(out, t, 330, 330, 3.5, .012, .4); note(out, t+3.4, 330, end, 5, .012, .3); } },
-    // Engines opening up.
-    (out, t) => { note(out, t, 62, 172, 5, .05, 1.2); note(out, t, 93, 259, 5, .022, 1.4); },
+    (out, t) => { for (const end of [330, 392]) { note(out, t, 330, 330, 3.5, .009, .5); note(out, t+3.4, 330, end, 5, .009, .5); } },
+    // Engines opening up, a long way off.
+    (out, t) => { note(out, t, 82, 123, 7, .017, 2.6); note(out, t, 123, 185, 7, .009, 3); },
     // Six spikes at the pace they climb the fibers.
-    (out, t) => { for (let k = 0; k < 6; k++) note(out, t+k*.42, 190, 520, .16, .035, .01); },
+    (out, t) => { for (let k = 0; k < 6; k++) note(out, t+k*.42, 196, 294, .26, .016, .03); },
     // The group arriving: two swells, the second higher.
-    (out, t) => { note(out, t+1, 70, 88, 5, .05, 2); note(out, t+5, 82, 118, 5, .05, 2); },
+    (out, t) => { note(out, t+1, 82, 98, 5, .019, 2.2); note(out, t+5, 98, 123, 5, .019, 2.2); },
     // A turn that widens, then falls back to where it began.
     (out, t) => { [220,247,277,330,370,440,220].forEach((f, k) => note(out, t+k*.55, f, f, 1.6, .014, .05)); },
     // Many small steps, then an even climb.
     (out, t) => {
-      for (let k = 0; k < 14; k++) note(out, t+k*.13, 330+random()*520|0, 330+random()*520|0, .09, .01);
-      for (let k = 0; k < 6; k++) note(out, t+2+k*.2, 440*2**(k*2/12), 440*2**(k*2/12), .5, .014);
+      for (let k = 0; k < 14; k++) note(out, t+k*.13, 294+random()*300|0, 294+random()*300|0, .14, .007, .02);
+      for (let k = 0; k < 6; k++) note(out, t+2+k*.2, 330*2**(k*2/12), 330*2**(k*2/12), .8, .010, .03);
     }
   ];
-  // Letters: a soft click at the gate for each, and a bell on the desk when one needs a person.
+  // Letters: a soft tap at the gate for each, and a small bell on the desk when one needs a person.
   marks[8] = (out, t) => {
-    for (let k = 0; k < 24; k++) { const f = 620+90*(k*5%7); note(out, t+1.5+k*.36, f, f*.8, .07, .013, .004); }
-    for (const [f, at] of [[1318, 0], [1976, .02]]) note(out, t+sorting.person+at, f, f, 1.8, .012, .004);
+    for (let k = 0; k < 24; k++) { const f = 392+50*(k*5%7); note(out, t+1.5+k*.36, f, f*.86, .12, .009, .014); }
+    for (const [f, level] of [[784, .009], [1176, .004]]) note(out, t+sorting.person, f, f, 2.4, level, .02);
   };
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) ctx.suspend();

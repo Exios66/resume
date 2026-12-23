@@ -3285,6 +3285,90 @@ def test_no_footstep_or_note_starts_with_a_click(site):
         page.close()
 
 
+def test_museum_sound_stays_gentle(site):
+    """The sound lies under the pictures. Rendered offline, in loudness as the ear weighs it (BS.1770): every space
+    sits near the same quiet level, a whale passing or an exhibit setting off rises only a little out of it, peaks
+    stay far below full scale, and little energy lies between 2 and 5 kHz, where the ear tires first. The garden once
+    had a third of its energy there, its falls were 13 dB over its gate, and a whale raised the room by 8 dB."""
+    browser, base = site
+    page = browser.new_page()
+    try:
+        page.goto(base + "emergence.html")
+        heard = page.evaluate("""async () => {
+          const { createAmbience } = await import("./assets/emergence/ambience.js");
+          const rate = 44100, own = OfflineAudioContext.prototype, chance = Math.random, every = window.setInterval;
+          // The same beds each time: the generated noise and the moments of the calls are drawn from one seed.
+          const seeded = () => { let k = 7; Math.random = () => (k = (k*1664525+1013904223)>>>0)/2**32; };
+          const through = async (buffer, chain) => {
+            const ctx = new OfflineAudioContext(2, buffer.length, rate), source = ctx.createBufferSource();
+            source.buffer = buffer;
+            let last = source;
+            for (const [type, frequency, gain, q] of chain) {
+              const f = ctx.createBiquadFilter();
+              f.type = type; f.frequency.value = frequency; f.gain.value = gain; f.Q.value = q;
+              last = last.connect(f);
+            }
+            last.connect(ctx.destination);
+            source.start();
+            return own.startRendering.call(ctx);
+          };
+          // Mean square of both channels in blocks of a tenth of a second, from the fourth second on.
+          const blocks = buffer => {
+            const out = [], n = rate/10, L = buffer.getChannelData(0), R = buffer.getChannelData(1);
+            for (let i = rate*4; i+n <= L.length; i += n) { let e = 0; for (let j = i; j < i+n; j++) e += L[j]**2+R[j]**2; out.push(e/n); }
+            return out;
+          };
+          const mean = list => list.reduce((a, b) => a+b, 0)/list.length, dB = v => 10*Math.log10(v+1e-12);
+          async function listen(space, room, [x, y], { mass = 0, mark, cue, seconds = 12 } = {}) {
+            seeded();
+            const ctx = new OfflineAudioContext(2, rate*seconds, rate);
+            const halt = own.suspend.bind(ctx), go = own.resume.bind(ctx);
+            ctx.resume = ctx.suspend = () => Promise.resolve();
+            let beat;
+            window.setInterval = f => { beat = f; return 0; };
+            const ambience = createAmbience(ctx);
+            ambience.stand(x, y, 0, room, mass);
+            ambience.play(space);
+            window.setInterval = every;
+            for (let t = .25; t < seconds; t += .25) halt(t).then(() => {
+              if (mark !== undefined && t === 4) ambience.mark(mark);
+              if (cue && t%2 === 0 && t >= 4) ambience.cue(cue);
+              beat();
+              go();
+            });
+            const buffer = await own.startRendering.call(ctx);
+            ambience.stop();
+            let peak = 0;
+            for (const c of [0, 1]) for (const v of buffer.getChannelData(c)) peak = Math.max(peak, Math.abs(v));
+            const weighed = blocks(await through(buffer, [["highshelf", 1500, 4, .7], ["highpass", 38, 0, -6]]));
+            const moments = weighed.slice(3).map((_, i) => mean(weighed.slice(i, i+4)));
+            const band = blocks(await through(buffer, [["highpass", 2000, 0, -3], ["highpass", 2000, 0, -3], ["lowpass", 5000, 0, -3], ["lowpass", 5000, 0, -3]]));
+            return { loud: dB(mean(weighed)), moment: dB(Math.max(...moments)), peak: 2*dB(peak), sharp: mean(band)/mean(blocks(buffer)) };
+          }
+          const places = { hall: [-1, [0, 0], [0, 5]], aquarium: [6, [0, -4], [-.8, 4], [0, 9], [16.8, 4], [0, 18]],
+            garden: [7, [0, -5.5], [-2.6, 1], [3.5, 1], [0, 9.2], [3.5, 20.5], [-1, 21.6]] };
+          const out = { places: {}, marks: {} };
+          for (const [space, [room, ...spots]] of Object.entries(places)) for (const spot of spots) out.places[space+" "+spot] = await listen(space, room, spot);
+          out.whale = await listen("aquarium", 6, [-.8, 4], { mass: 1 });
+          for (const room of [0, 1, 2, 3, 4, 5, 8]) out.marks[room] = await listen("hall", -1, [0, 5], { mark: room });
+          out.spout = await listen("garden", 7, [-3.7, 10.3], { cue: "spout" });
+          out.frog = await listen("garden", 7, [-2.6, 9.6], { cue: "frog0" });
+          Math.random = chance;
+          return out;
+        }""")
+        rounded = json.dumps(heard, indent=1, default=str)
+        places = heard["places"]
+        everything = [*places.values(), heard["whale"], *heard["marks"].values(), heard["spout"], heard["frog"]]
+        levels = [place["loud"] for place in places.values()]
+        assert max(levels) - min(levels) < 10 and max(levels) < -20 and min(levels) > -36, rounded
+        assert max(sound["peak"] for sound in everything) < -7.5, rounded
+        assert max(sound["sharp"] for sound in everything) < .12, rounded
+        assert heard["whale"]["loud"] - places["aquarium -0.8,4"]["loud"] < 3, rounded
+        assert max(mark["moment"] for mark in heard["marks"].values()) - places["hall 0,5"]["moment"] < 3, rounded
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize("width", [375, 1280])
 def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
     """Sound stays silent until pressed. Then each space plays its own generated bed: the garden is
