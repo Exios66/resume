@@ -4924,6 +4924,37 @@ def test_aquarium_idle_fade_resumes_after_blur_drops_a_held_key(site):
         page.close()
 
 
+def test_controls_fade_after_a_walk_on_the_keys_but_stay_for_the_tab_key(site):
+    """A browser marks the focused button after any key, a walking key too. That used to keep the bars up for good
+    for anyone who walked by keyboard. Someone tabbing through the controls keeps them."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        bars = [dialog.locator(".gallery-top"), dialog.locator(".gallery-base")]
+        page.keyboard.press("w")
+        # The browser does mark the button, so this is the case that used to fail.
+        assert dialog.evaluate("e => !!e.querySelector('.gallery-top :focus-visible')")
+        expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
+        for bar in bars:
+            expect(bar).to_have_css("opacity", "0")
+        page.keyboard.press("Tab")
+        expect(dialog).not_to_have_class(re.compile(r"\bobserving\b"))
+        expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
+        page.wait_for_timeout(1100)
+        for bar in bars:
+            expect(bar).to_have_css("opacity", "1")
+        expect(dialog.locator(":focus-visible")).to_be_visible()
+        page.keyboard.press("ArrowUp")
+        expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
+        for bar in bars:
+            expect(bar).to_have_css("opacity", "0")
+    finally:
+        page.close()
+
+
 def test_aquarium_drag_release_keys_and_failed_target(site):
     """A drag out and back is not a tap; a key released on Render quality stops the walk; a render
     target that fails after entry returns the visitor to the guide."""

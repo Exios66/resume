@@ -1882,8 +1882,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     draw.choose(-1);
   }
   // Standing still in the aquarium or the garden fades the controls; any input brings them back.
-  function wake() {
+  // They stay for someone going through them with the keyboard. Walking by the keys is not that, though a
+  // browser then marks whichever button has the focus just the same.
+  function wake(e) {
     dialog.classList.remove("observing");
+    if (e?.type==="keydown" ? e.key==="Tab" || Object.hasOwn(controls,e.code) : e?.type==="pointerdown") dialog.classList.toggle("by-key",e.key==="Tab");
     clearTimeout(idle);
     if (active && isGallery(room)) idle = setTimeout(() => {
       if (!inputs.size && !drag) dialog.classList.add("observing");

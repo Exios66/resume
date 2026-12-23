@@ -476,7 +476,7 @@ export function createGallery(dialog, models, portrait, observe) {
     const selected = index;
     walkButton.textContent = "Loading…";
     try {
-      const { createWalk } = await import("./walk.js?v=9f6c6a8b99");
+      const { createWalk } = await import("./walk.js?v=a2c4c04098");
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       await read();

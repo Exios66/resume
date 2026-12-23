@@ -401,8 +401,8 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .rotunda.walking .gallery-nav :is(a,.observe,.enter-room), .rotunda :is(.species,.feed) { order: -1; }
 .rotunda .begin { order: -2; }
 .rotunda[data-space="6"] .aquarium, .rotunda[data-space="7"] .garden, .rotunda.in-room .guest-book { display: none; }
-.rotunda.observing :is(.gallery-top,.gallery-base):not(:has(:focus-visible)) { opacity: 0; }
-.rotunda.observing :is(.gallery-top,.gallery-base):not(:has(:focus-visible)) :is(button,a,select) { pointer-events: none; }
+.rotunda.observing:not(.by-key) :is(.gallery-top,.gallery-base) { opacity: 0; }
+.rotunda.observing:not(.by-key) :is(.gallery-top,.gallery-base) :is(button,a,select) { pointer-events: none; }
 .rotunda:is([data-space="6"],[data-space="7"]) {
   --glass: #0a142594;
   .gallery-top { background: linear-gradient(#0308176b, transparent); padding-bottom: 24px; }
@@ -564,11 +564,11 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   left: 50%; top: 46%; transform: translate(-50%,-50%); border-radius: 14px;
 }
 .rotunda .compass[aria-expanded="true"] canvas { border-radius: 12px; cursor: zoom-out; }
-.rotunda:not(.walking) .compass, .rotunda.observing .compass:not(:focus-visible) { display: none; }
+.rotunda:not(.walking) .compass, .rotunda.observing:not(.by-key) .compass { display: none; }
 .rotunda .field-art { width: 142px; height: 68px; float: left; margin: 0 14px 4px 0;
   border: 1px solid #e2bd78; border-radius: 6px; background: linear-gradient(#116780,#051931); }
 @media (any-pointer: coarse) {
-  .rotunda.observing :is(.gallery-top,.gallery-base):not(:has(:focus-visible)) {
+  .rotunda.observing:not(.by-key) :is(.gallery-top,.gallery-base) {
     opacity: 1; background: none;
     & :is(.leave,.museum-name,.placard,.species,.feed,.begin), & .tools > :not(.aquarium,.garden,.walk) { opacity: 0; }
     & .tools { background: none; border-color: transparent; }
