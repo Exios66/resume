@@ -2,7 +2,7 @@
 title: Owner
 summary: Facts the owner confirmed, standing preferences, and decisions that only the owner can make.
 tags: [owner, content]
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 
 # Owner
