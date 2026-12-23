@@ -1,6 +1,6 @@
 ---
 pagetitle: "The Mandalay Bay: appendix — Jack J. Burleson"
-description: "Supporting notes for The Mandalay Bay: game inventory, save format and the RNG/return disclosure."
+description: "Supporting notes for The Mandalay Bay: what is in the resort, the house edge of every game, and the rules for saves and the clock."
 image: https://exios66.github.io/resume/assets/og/degen-llms.png
 image-alt: "The Mandalay Bay project motif"
 ---
@@ -14,35 +14,51 @@ image-alt: "The Mandalay Bay project motif"
 
 # The Mandalay Bay: appendix {.page-title}
 
-[Game inventory · save format · return disclosure]{.kicker}
+[What is in it · what it costs · how it saves]{.kicker}
 
-Supporting material for [The Mandalay Bay case study](../degen-llms.qmd). Counts are the October 2026 snapshot and can move with content updates.
+Supporting material for [The Mandalay Bay case study](../degen-llms.qmd). Counts are from the version of 23 December 2026 and can move with updates.
 
-## Game inventory
+## What is in it
 
-| Surface | Contents |
+| Place | Contents |
 | --- | --- |
-| Casino floor | 8 themed floors, table games, sports book, arcade, slots |
-| Slot catalog | 37 machines |
-| Trading floor | 744 stored contracts, 337 sports events, 204 prediction scenarios |
-| Resort | Hotel, pool complex, dining, rewards program |
-| Pixel RPG | Walkable Strip overworld and hosted games |
-| Save system | 5 slots; web save format version 8 |
+| Table games | Blackjack with two side bets, no-limit hold'em, single-zero roulette, craps |
+| Slot floor | 37 machines with wheel, pick, free-game and hold-and-spin features |
+| Betting | Sports book with live watching and cash-out, fight night, prediction markets, horse racing, dressage, show jumping, lottery and scratch tickets |
+| Trading floor | Futures and options on simulated shares, commodities and crypto |
+| Arcade | Four cabinets, a prize counter, a driving game and a drum stage |
+| Resort | Hotel, balcony, pool complex, three restaurants, eight bars, sixteen shops, a spa, a members' club and a rewards phone |
+| The walk | 33 rooms, 78 people, 14 quests, 22 secrets and a map |
+
+## What each game costs
+
+House edge is the share of each bet the game keeps on average.
+
+| Game | Bet | House edge |
+| --- | --- | ---: |
+| Hold'em | Against other players | none |
+| Blackjack | Main bet, basic strategy | 0.53% |
+| Craps | Don't pass | 1.36% |
+| Craps | Pass line | 1.41% |
+| Trading | At-the-money option held to expiry | about 2.4% |
+| Roulette | Any bet | 2.70% |
+| Sports | Point spread | 4.48% |
+| Slots | 37 machines at standard stakes | 5.3% to 5.7% |
+| Slots | 37 machines at penny stakes | 10.8% to 11.2% |
+| Racing | Win ticket | 17.0% |
+| Lottery | Pick 3, straight | 30.0% |
+
+They describe this game, not any real casino.
 
 ## Save and clock rules
 
-- The browser save, the terminal game and the RPG share one chip wallet. Play chips only; nothing is purchasable.
-- The resort clock maps two real hours to one in-game day.
-- The save stores lifetime totals; rewards tiers are recomputed on load, so a player who had maxed an old ladder can drop until they wager more.
+- The casino and the walk share five save slots in the browser. The Python version keeps its own files.
+- The browser save format is version 8. Saves made before the December 2026 rebuild still load.
+- A bet that is interrupted by closing the page is settled or refunded.
+- Two real hours are one day at the resort. Room, resort and parking charges post each night.
 
-## Randomness and returns
+## Randomness
 
-A test pins the `fortune` machine's return to player between 155% and 185%, and every one of the 37 machines is above 100%. That is deliberate for a play-money arcade, not a claim about real casino economics.
-
-The core games draw from a cryptographic random-number generator in both the Python and the browser builds. Some side venues still use `Math.random`. There is no provable fairness and no real-money settlement.
-
-## Snapshot boundaries
-
-Test and line counts on the case study and report are dated and were not re-counted for this appendix. The deployed Pages build is manual, so the live demo can lag `main`.
+Every result comes from a cryptographic random-number generator, in both the Python and the browser versions. Scenery and animation use a repeatable generator, so a room looks the same on each visit. There is no provable fairness scheme and no real-money settlement.
 
 :::

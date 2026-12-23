@@ -469,11 +469,15 @@ def langtons_ant():
 
 
 def degen_llms():
-    # one chip wallet shared by a terminal game, a card table and a pixel overworld
-    out = shaded(22, 22, 96, 70, 6) + path("cv-line", "M22 36 H118")
-    out += circle("cv-dotsoft", 31, 29, 2) + circle("cv-dotsoft", 39, 29, 2) + circle("cv-dotsoft", 47, 29, 2)
-    out += path("cv-accent", "M34 48 l8 6 l-8 6 M48 60 h14") + rect("cv-fill", 66, 51, 5, 10, 1)
-    out += path("cv-line", "M34 72 h52 M34 81 h30")
+    # the resort on the Strip: a three-winged hotel tower and a palm, beside the chips and cards on its tables
+    out = path("cv-shade", "M29 105 V45 L53 33 H89 L113 45 V105 Z")
+    out += path("cv-page", "M26 102 V42 L50 30 V102 Z") + path("cv-page", "M86 102 V30 L110 42 V102 Z")
+    out += rect("cv-page", 50, 22, 36, 80) + rect("cv-soft", 50, 22, 36, 80)
+    out += path("cv-accent", "M50 22 H86 M50 29 H86")
+    out += path("cv-line", "".join(f"M56 {y} h24 M31 {y + 9} l14 -3 M91 {y + 6} l14 3 " for y in range(38, 87, 8)).strip())
+    out += path("cv-page", "M62 102 V94 a6 6 0 0 1 12 0 V102 Z")
+    out += path("cv-accent", "M122 102 q-3 -16 1 -30 M123 72 q-9 -5 -15 3 M123 72 q-6 -10 -13 -7 M123 72 q1 -9 7 -8 M123 72 q5 -3 7 4")
+    out += path("cv-line", "M20 102 H134")
     out += glow(168, 76, 34)
     for cx, count in ((150, 5), (186, 3)):
         top = 96 - (count - 1) * 9

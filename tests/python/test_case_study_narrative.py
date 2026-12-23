@@ -37,7 +37,7 @@ EXPLAINED = {
     "langtons-ant.qmd": ("Langton's ant is a two-rule program",),
     "aeroglobe.qmd": ("timed reports of one aircraft's position",),
     "llm-personas.qmd": ("makes a language model argue before it decides", "personas (characters the model plays)"),
-    "degen-llms.qmd": ("role-playing game (RPG)",),
+    "degen-llms.qmd": ("The house edge is the share of each bet the game keeps", "three.js, a 3D library for the web"),
     "crypto-signal-research.qmd": ("Pre-registered means", "A basis point (bp) is 0.01%"),
     "ai-build-out-ledger.qmd": ("**Equal weight** means", "A **random walk** is a path", "a short code that changes if any byte does",
                                 "**I picked the companies with hindsight.**"),

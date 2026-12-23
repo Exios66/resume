@@ -79,7 +79,7 @@ Parts of the capstone, a pilot study, smaller projects and work that has no resu
 | **[LLM Island](https://exios66.github.io/resume/projects/llm-island.html)** | A sandbox where LLM agents live in a simulated island town, for studying group dynamics; simulator and tests built, no real-model experiment published yet | WIP |
 | **[MORNINGSTAR](https://exios66.github.io/resume/projects/llm-personas.html)** | A courtroom of LLM personas that argue, vote, and rule on engineering decisions | — |
 | **[Langton's Ant](https://exios66.github.io/resume/projects/langtons-ant.html)** | A browser simulator for Langton's ant and other turmites on an unbounded grid, with an ant-colony mode, live charts and a pinned determinism test | — |
-| **[The Mandalay Bay](https://exios66.github.io/resume/projects/degen-llms.html)** | A satirical casino resort simulator, play chips only | — |
+| **[The Mandalay Bay](https://exios66.github.io/resume/projects/degen-llms.html)** | A parody Las Vegas resort to walk through in 3D, with a casino whose odds are worked out from its own rules; play chips only | — |
 
 ## Background
 

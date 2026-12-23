@@ -76,7 +76,7 @@ FIGURES = {
                         ("(97.1% against 99.0%)", "97.1% task success for GPT-6 Luna against 99.0%"),
                         ("8.5× lower cost per task ($0.00012 against $0.00102)", "8.5× cheaper per task than Haiku for Luna ($0.00012 against $0.00102)")],
     "degen-llms": [("37 slot machines on 8 floors", "37 slot machines on 8 floors"),
-                   ("744 make-believe futures and options", "744 make-believe futures and options contracts")],
+                   ("walk through in 3D: 33 rooms", "33 rooms to walk through in 3D")],
     "wave-laboratory": [("11 hulls, from a lifeboat to an aircraft carrier", "11 parametric hulls, from a lifeboat to an aircraft carrier"),
                         ("40 automated tests check the physics against known results", "40 that check the physics against known results")],
     "langtons-ant": [("gallery of 20 published rule sets", "20 ready-made rule sets (machines) in the gallery")],

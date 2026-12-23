@@ -224,11 +224,11 @@ A browser simulator for Langton’s ant and other turmites, with a gallery of 20
 
 ::: {.card cover="degen-llms"}
 ### [The Mandalay Bay](degen-llms.qmd)
-[Game systems · CLI, browser & pixel RPG]{.kicker}
+[Game systems · 3D resort & casino simulator]{.kicker}
 
-A satirical casino with 37 slot machines on 8 floors and 744 make-believe futures and options, playable as a Python command-line game, a browser terminal or a pixel-art RPG. All three share one save format, and the chips are fictional.
+A parody Las Vegas resort to walk through in 3D: 33 rooms, every casino game, and 37 slot machines on 8 floors. Each game shows what a bet costs, worked out from its own rules. The chips are fictional.
 
-[Python]{.tag} [JavaScript]{.tag} [Phaser]{.tag} [Testing]{.tag}
+[JavaScript]{.tag} [three.js]{.tag} [Python]{.tag} [Testing]{.tag}
 :::
 :::
 
