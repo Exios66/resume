@@ -7,7 +7,7 @@
 //   lattice   an even patter of tiles that follows the ant: wandering at first, then the same steps for ever.
 //   sorting   a post office lobby in the 1930s. A vibraphone, a clock, paper and brass.
 // Every room keeps to notes that sit with the hall's open fifth on A, so a door can be crossed in the middle of a phrase.
-import { berth } from "./exhibits.js?v=861627f098";
+import { berth } from "./exhibits.js?v=c47e9d049b";
 import { pivots } from "./landmarks.js?v=552a04073f";
 const { random, sin, exp, floor, min, max, abs } = Math;
 

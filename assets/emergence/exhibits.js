@@ -86,6 +86,8 @@ vec3 flown(vec3 p) {
 }
 // How far the pier's end keeps the sea off a point beyond it, 0 to 1: the boat lies in quieter, lower water.
 float shelter(vec2 p) { return exp(-p.x*p.x/4.8)*smoothstep(3.6,5.4,p.y)*(1.-smoothstep(7.,11.5,p.y)); }
+// Close round the hull the water lies with the boat (render-passes.js). 0 there, 1 where the waves have it to themselves.
+float clearOf(vec2 p) { return smoothstep(1.,1.9,length((p-vec2(0.,${berth.toFixed(1)}))/vec2(1.95,.80))); }
 // A passing group fades before it reaches the planks.
 float landing(vec2 p) { return 1.-exp(-p.x*p.x/4.8)*(1.-smoothstep(4.9,7.4,p.y))*smoothstep(3.6,5.4,p.y); }
 // The everyday swell settles while a group passes, so the group can be read.

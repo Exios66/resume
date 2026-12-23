@@ -5938,6 +5938,62 @@ LIVE_ROOM = """
 """
 
 
+def test_the_boat_stays_dry_on_every_wave(site):
+    """The wave a visitor sends is steeper than the boat can lean. The museum's own movement code says where the rail,
+    the keel and the water beside them are, ten times a second through two passing groups and a minute of plain swell:
+    no crest stands above the rail, and no trough leaves the keel in the air."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 480, "height": 300})
+    try:
+        page.goto(base + "404.html")
+        seen = page.evaluate("""async () => {
+          const from = name => import(new URL('assets/emergence/'+name, document.baseURI));
+          const { movement } = await from('render-passes.js'), { interior } = await from('rooms.js'), { acts } = await from('exhibits.js');
+          const gl = document.createElement('canvas').getContext('webgl2'), program = gl.createProgram();
+          for (const [kind, text] of [[gl.VERTEX_SHADER, `#version 300 es
+            layout(location=0) in vec4 point; uniform highp int hall; out vec3 at; ${movement}
+            void main() { at = moved(point.xyz*.001,point.w); gl_Position = vec4(0.); gl_PointSize = 1.; }`],
+            [gl.FRAGMENT_SHADER, `#version 300 es\nprecision highp float; out vec4 c; void main() { c = vec4(1.); }`]]) {
+            const shader = gl.createShader(kind); gl.shaderSource(shader, text); gl.compileShader(shader); gl.attachShader(program, shader);
+            if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+          }
+          gl.transformFeedbackVaryings(program, ['at'], gl.SEPARATE_ATTRIBS); gl.linkProgram(program); gl.useProgram(program);
+          const set = name => gl.getUniformLocation(program, name), input = gl.createBuffer(), output = gl.createBuffer();
+          gl.uniform1i(set('hall'), 3); gl.enable(gl.RASTERIZER_DISCARD); gl.enableVertexAttribArray(0);
+          const move = (points, clock, since) => {
+            const n = points.length/4, out = new Float32Array(n*3);
+            gl.uniform1f(set('clockTime'), clock); gl.uniform1f(set('since'), since);
+            gl.bindBuffer(gl.ARRAY_BUFFER, input); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.DYNAMIC_DRAW); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+            gl.bindBuffer(gl.TRANSFORM_FEEDBACK_BUFFER, output); gl.bufferData(gl.TRANSFORM_FEEDBACK_BUFFER, out.byteLength, gl.DYNAMIC_READ); gl.bindBuffer(gl.TRANSFORM_FEEDBACK_BUFFER, null);
+            gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, output); gl.beginTransformFeedback(gl.POINTS); gl.drawArrays(gl.POINTS, 0, n); gl.endTransformFeedback();
+            gl.getBufferSubData(gl.TRANSFORM_FEEDBACK_BUFFER, 0, out); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null); return out; };
+          // The rail is the widest part of the boat and the keel the lowest, hand's breadth by hand's breadth along it.
+          const mesh = interior(3), rail = {}, keel = {};
+          for (let i = 0; i < mesh.length; i += 4) {
+            const v = [mesh[i], mesh[i+1], mesh[i+2], mesh[i+3]], k = Math.round(v[0]/200), side = Math.sign(v[1]-5000)+':'+k;
+            if (Math.abs(v[3]%1-.5) > 1e-6 || Math.abs(k) > 5) continue;
+            if (!rail[side] || Math.abs(v[1]-5000) > Math.abs(rail[side][1]-5000)) rail[side] = v;
+            if (!keel[k] || v[2] < keel[k][2]) keel[k] = v;
+          }
+          const rails = Object.values(rail).filter(v => Math.abs(v[1]-5000) > 200), keels = Object.values(keel), boat = [...rails, ...keels].flat();
+          const lowest = { rail:9, keel:9 }, moments = [];
+          for (let t = 0; t < 60; t += .1) moments.push([t, -1]);
+          for (const start of [20, 47]) for (let t = 0; t < acts[3].lasts; t += .1) moments.push([start+t, t]);
+          for (const [clock, since] of moments) {
+            const at = move(boat, clock, since), beside = [];
+            for (let i = 0; i < at.length; i += 3) beside.push(at[i]*1000, at[i+1]*1000, 0, 11);
+            const water = move(beside, clock, since);
+            for (let i = 0; i < at.length/3; i++) { const above = at[3*i+2]-water[3*i+2]; if (i < rails.length) lowest.rail = Math.min(lowest.rail, above); else lowest.keel = Math.min(lowest.keel, -above); }
+          }
+          return { ...lowest, rails:rails.length, keels:keels.length, moments:moments.length, error:gl.getError() };
+        }""")
+        assert seen["error"] == 0 and seen["rails"] >= 20 and seen["keels"] == 11 and seen["moments"] > 700, seen
+        assert seen["rail"] > .1, seen
+        assert seen["keel"] > .05, seen
+    finally:
+        page.close()
+
+
 def test_the_guided_hall_is_a_picture_of_the_live_one_without_a_seam(site):
     """The guided hall shows stored pictures and Free walk draws the same hall live, so the two must agree
     direction by direction. A change to the renderer without make-hall.cjs fails here. The picture wraps

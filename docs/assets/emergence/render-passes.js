@@ -1,6 +1,6 @@
 // Owned by the walk's WebGL context. Reuse the same shadow map as the camera
 // moves, and reuse the reef's color and depth while only the animals move.
-import { acts, begun, berth } from "./exhibits.js?v=861627f098";
+import { acts, begun, berth } from "./exhibits.js?v=c47e9d049b";
 import { carry, tags } from "./airport.js?v=0d730503a6";
 import { tank } from "./aquarium.js?v=97e4b00dbf";
 import { sea } from "./water.js?v=0bdb76a42a";
@@ -97,6 +97,20 @@ float sea(vec2 p) {
   float s = shelter(p);
   return .1-.36*s+hush()*(1.-.8*s)*(.54*sin(k.x)+.24*cos(k.y)+.38*sin(k.z))+train(p.y).x*landing(p);
 }
+// The boat floats: the water under its middle and either side of it sets its height, pitch and roll.
+vec3 afloat() {
+  const vec2 at = vec2(0.,${berth.toFixed(1)});
+  float bow = sea(at+vec2(1.1,0.)), stern = sea(at-vec2(1.1,0.)), far = sea(at+vec2(0.,.5)), near = sea(at-vec2(0.,.5));
+  return vec3((2.*sea(at)+bow+stern+far+near)/6., clamp((bow-stern)*.36,-.3,.3)+.02*sin(clockTime*.62+.7), clamp((far-near)*.55,-.3,.3)+.03*sin(clockTime*.8));
+}
+// A wave can be steeper than a boat can lean. The water at the hull lies with it and runs out into the wave,
+// so no crest stands inside the boat and no trough leaves it hanging.
+float lapping(vec2 p) {
+  float z = sea(p), free = clearOf(p);
+  if (free >= 1.) return z;
+  vec3 lie = afloat();
+  return mix(lie.x+p.x*lie.y+(p.y-${berth.toFixed(1)})*lie.z, z, free);
+}
 vec3 moved(vec3 p, float w) {
   float phase = fract(w);
   if ((hall == 0 || hall == 4) && w > 8. && w < 9.) return since < 0. ? vec3(0.,0.,-9.) : p+heads[phase > .5 ? 1 : 0];
@@ -127,16 +141,12 @@ vec3 moved(vec3 p, float w) {
   // Tiles the ant has yet to turn are folded away out of sight.
   if (hall == 5 && phase > 0. && since >= 0. && phase > since/${(acts[5].lasts-1).toFixed(1)}) return vec3(0.,0.,-9.);
   if (hall == 3) {
-    if (w == 11.) p.z = sea(p.xy);
+    if (w == 11.) p.z = lapping(p.xy);
     if (phase == .5) {
-      // It floats: the water under its middle and either side of it sets its height, pitch and roll.
-      vec2 at = vec2(0.,${berth.toFixed(1)});
-      float bow = sea(at+vec2(1.1,0.)), stern = sea(at-vec2(1.1,0.)), far = sea(at+vec2(0.,.5)), near = sea(at-vec2(0.,.5));
-      float pitch = clamp((bow-stern)*.36,-.3,.3)+.02*sin(clockTime*.62+.7), roll = clamp((far-near)*.55,-.3,.3)+.03*sin(clockTime*.8);
-      vec3 q = p-vec3(0.,5.,.95);
-      q.yz += vec2(-q.z,q.y)*roll;
-      q.xz += vec2(-q.z,q.x)*pitch;
-      p = q+vec3(at,(2.*sea(at)+bow+stern+far+near)/6.);
+      vec3 lie = afloat(), q = p-vec3(0.,5.,.95);
+      q.yz += vec2(-q.z,q.y)*lie.z;
+      q.xz += vec2(-q.z,q.x)*lie.y;
+      p = q+vec3(0.,${berth.toFixed(1)},lie.x);
     }
   }
   if (hall == 7) {

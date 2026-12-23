@@ -1,18 +1,18 @@
 import { portraitCard } from "./field-guide.js?v=40571ba16e";
-import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=bb2076bb04";
-import { interior, hallAdditions, gardenPath, gardenChart, spaces } from "./rooms.js?v=9750442687";
-import { shoal, reefSources, species, counts, reach, casters, firsts, swimmers } from "./reef.js?v=32e9a4a40a";
+import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=9f4153050e";
+import { interior, hallAdditions, gardenPath, gardenChart, spaces } from "./rooms.js?v=9421202369";
+import { shoal, reefSources, species, counts, reach, casters, firsts, swimmers } from "./reef.js?v=131c590a26";
 import { pond, pondField, overWater, residents } from "./garden.js?v=fe879dacdb";
 import { tank, tunnel, dome, decks, alcoves, columns, columnRadius, bathysphere, lamps, signs, signSize, screens, screenHigh, curtains, curtainHigh, arrival, aquariumPath, clearSight } from "./aquarium.js?v=97e4b00dbf";
 import { hung } from "./bones.js?v=7de35f37af";
-import { jellySources } from "./jellies.js?v=d1852261e8";
+import { jellySources } from "./jellies.js?v=32d932acc3";
 import { skins, skinSize } from "./skins.js?v=7769bb7424";
-import { glassPass, glassSources } from "./glass.js?v=861c71a156";
+import { glassPass, glassSources } from "./glass.js?v=340716800a";
 import { creased, surfaces } from "./surfaces.js?v=baa0adce12";
 import { sea, caustics, net } from "./water.js?v=0bdb76a42a";
-import { motesPass, motesSources } from "./motes.js?v=3dca25a2be";
+import { motesPass, motesSources } from "./motes.js?v=150261dae6";
 import { paving, spoutBeat } from "./places.js?v=9fd5907df7";
-import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=861627f098";
+import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=c47e9d049b";
 import { crowns } from "./flora.js?v=59ffdfcf72";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, desk, gate, wall } from "./mailroom.js?v=fc7f9c51ac";
 import { bays, tour, isGallery, hallPath } from "./bays.js?v=cefd867dac";
@@ -20,9 +20,9 @@ import { lectern, lecternLamp } from "./lectern.js?v=c7a4c69dfb";
 import { vault } from "./ceiling.js?v=afbdda2fc2";
 import { door, pivots, throughDoor } from "./landmarks.js?v=552a04073f";
 import { fleet, heard as timetable, tags, masts, mastHigh, runways, taxiway, gates, terminal, level, movers } from "./airport.js?v=0d730503a6";
-import { lightsPass, lightsSources } from "./lights.js?v=2c4cfcbce8";
+import { lightsPass, lightsSources } from "./lights.js?v=d1fecb34e2";
 import { croaks, caller } from "./fauna.js?v=004a8a9b6e";
-import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=404cc805c0";
+import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=f91e33f25f";
 
 const vertex = `#version 300 es
 layout(location=0) in vec4 point;
@@ -374,6 +374,7 @@ void main() {
     float passing=train(world.y).y*landing(world.xy);
     float a=cos(k.x), b=sin(k.y), c=cos(k.z);
     vec2 slope=hush()*(1.-.8*shelter(world.xy))*vec2(1.08*a-.24*b+.38*c,.378*a-.72*b-.38*c)+vec2(0.,passing);
+    slope*=mix(.3,1.,clearOf(world.xy));
     vec2 uv=world.xy*vec2(.63,1.4)+slope*.12+vec2(-.05,.11)*clockTime;
     vec2 ripple=texture(grains,uv*.73).rg-.5;
     vec3 n=normalize(vec3(-slope+.32*ripple,1.));

@@ -374,6 +374,7 @@ void main() {
     float passing=train(world.y).y*landing(world.xy);
     float a=cos(k.x), b=sin(k.y), c=cos(k.z);
     vec2 slope=hush()*(1.-.8*shelter(world.xy))*vec2(1.08*a-.24*b+.38*c,.378*a-.72*b-.38*c)+vec2(0.,passing);
+    slope*=mix(.3,1.,clearOf(world.xy));
     vec2 uv=world.xy*vec2(.63,1.4)+slope*.12+vec2(-.05,.11)*clockTime;
     vec2 ripple=texture(grains,uv*.73).rg-.5;
     vec3 n=normalize(vec3(-slope+.32*ripple,1.));

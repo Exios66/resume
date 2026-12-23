@@ -6,7 +6,7 @@ import { aquarium } from "./aquarium.js?v=97e4b00dbf";
 import { mailroom, letterChute, chute } from "./mailroom.js?v=fc7f9c51ac";
 import { lectern, lecternModel } from "./lectern.js?v=c7a4c69dfb";
 import { doorway, landmark } from "./landmarks.js?v=552a04073f";
-import { parting, runsOf, tracePoint } from "./exhibits.js?v=861627f098";
+import { parting, runsOf, tracePoint } from "./exhibits.js?v=c47e9d049b";
 const { cos, sin, PI } = Math;
 const tau = PI*2;
 
