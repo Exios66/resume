@@ -43,10 +43,11 @@ The five hyphenated repository names now show as professional titles (owner-appr
 The owner chose quality over quantity (2026-12-22). A full card needs a measured result or a strong demo, evidence
 behind it, a fit with the site's aim, and no overlap with another card.
 
-- **Home (6):** Digital Mailroom, Mailroom ML, Neuron Atlas, Claims Desk MCP, Loss Ledger, Telematics Risk Model.
-- **Projects, full cards (12):** those six, RVL-CDIP Classifier, Crypto Signal Research, AI Build-out Ledger,
+- **Home (7):** Digital Mailroom, Mailroom ML, Neuron Atlas, Claims Desk MCP, Loss Ledger, Telematics Risk Model and
+  AeroGlobe (owner, 2026-12-22, once its redesign was finished).
+- **Projects, full cards (13):** those seven, RVL-CDIP Classifier, Crypto Signal Research, AI Build-out Ledger,
   MapReduce Reloaded, Psychometric Digital Twin and Wave Laboratory.
-- **More work, compact cards (5):** LLM Island and AeroGlobe until they have results or a finished build; MORNINGSTAR
+- **More work, compact cards (4):** LLM Island until it has results; MORNINGSTAR
   until it is compared with a plain prompt; Langton's Ant; The Mandalay Bay.
 - **No card (3):** Mailroom Corpus EDA and Mailroom Reloaded are linked from the capstone's section, and the
   truth-and-deception pilot from Research and More work. `WITHOUT_CARD` in `scripts/build/check_versions.py` lists them.

@@ -12,10 +12,11 @@ when the state changes; move anything that shipped to one line in [History](hist
 
 ## Main
 
-`main` is at `79f25e6b` (#230, the whole-site polish, approved by the owner on 22 December): see its line in [History](history.md).
+`main` carries the portfolio sweep (#230) and the rebuilt AeroGlobe pages (#232): see their lines in [History](history.md).
 GitHub Pages deploys `main:/docs` to https://exios66.github.io/resume/. The Owlcot terminal and the Museum of Emergence are not on
-`main` yet. They wait on `staging/studies-in-emergence` (#206); this page is on #231's branch, which holds all of `main` up to #230.
-Once live, the museum is reached from Home → Explore → **Open the Owlcot terminal** → log in → **Museum** (or type `museum`).
+`main` yet. They wait on `staging/studies-in-emergence` (#206); this page is on #231's branch, which holds all of `main` up to #232.
+Once live, the museum is reached from the card at the end of About and Research, or from Home → Explore →
+**Open the Owlcot terminal** → log in → **Museum** (or type `museum`).
 
 ## Numbers on main
 
@@ -32,19 +33,18 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #206 | Owlcot terminal and Museum of Emergence, staging → `main` | open; needs the owner's approval. It conflicts with `main` since #230; #231 carries the merge that settles this |
+| #206 | Owlcot terminal and Museum of Emergence, staging → `main` | open; needs the owner's approval. It conflicts with `main` since #230 and #232; #231 carries the merge that settles this |
 | #231 | The museum's second round, `claude/nice-bell-1dynua` → staging | open; see below |
-| #232 | The rebuilt AeroGlobe case study, into `main` | another session's; waits for Exios66/aeroglobe#83 |
 | #233 | Claims Desk MCP and Loss Ledger on the résumé | another session's |
 
 #219 and #229 are superseded by #230. #226 (koi garden, reflections, per-room shaders, clean release, joined boot and shutdown)
 landed on staging as `e8b2d708`. #231 adds the aquarium as a loop through the tank, a replanted garden, sounds with places,
-landmarks, a painted ceiling, the Digital Mailroom as the seventh exhibit, case studies read beside their exhibits, and a guest
+landmarks, a painted ceiling, an airport at night, skeletons over the aquarium's halls, music for every space, the Digital Mailroom as the seventh exhibit, case studies read beside their exhibits, and a guest
 book ([spec](../specs/emergence/museum.md)). The guest book stays closed until the owner sets up its store
 ([steps](../../scripts/guestbook/README.md)).
 
 `main` was merged into #231 on 23 December: `main`'s side for the site's prose, cards and charts, this side for the terminal and
-museum. Outside the museum's own files the branch now matches `main`. Nothing merges without the owner's word: [Workflow](workflow.md).
+museum. Outside the museum's own files, and its card on About and Research, the branch matches `main`. Nothing merges without the owner's word: [Workflow](workflow.md).
 
 `tests/python/test_card_claims.py` checks the figures in its `FIGURES` map, with their surrounding words, against the card and the
 case study. When writing a card, take numbers and model names from the case study, and say when a result is an upper bound, untested
@@ -62,13 +62,13 @@ A step is ticked when it is finished and checked, not when it is started.
       never faded for keyboard walkers, a focus ring while walking, a moon on every wall, lanterns, wisteria and posts in
       the way in the garden, and the phone map's names running into the edge and the placard.
 - [ ] Run the full gate on the head commit; publish recordings and screenshots to `evidence` and link them from #231.
-- [ ] Aquarium: audit and rebuild the hanging skeletons and the visitor halls in the spirit of the great Japanese aquariums,
+- [x] Aquarium: audit and rebuild the hanging skeletons and the visitor halls in the spirit of the great Japanese aquariums,
       keeping the walk, the species, the water and the sound.
-- [ ] AeroGlobe room as an airport at night, with airliners landing and taking off and their lights in the sky; the globe and
-      its aircraft stay. Bring in the updated case study once #232 is on `main`.
-- [ ] Sound of its own for every exhibit and place (owner, 23 December): the hall, each of the seven exhibits' rooms, the
+- [x] AeroGlobe room as an airport at night, with airliners landing and taking off and their lights in the sky; the globe and
+      its aircraft stay. The updated case study came in with `main` (#232) and opens beside the exhibit.
+- [x] Sound of its own for every exhibit and place (owner, 23 December): the hall, each of the seven exhibits' rooms, the
       aquarium and the garden each have ambience and music made for that place, inside the limits of the sound review.
-- [ ] A more prominent, tasteful button to the museum near the foot of About and on Research.
+- [x] A more prominent, tasteful button to the museum near the foot of About and on Research.
 - [ ] Gate again, film the changed chapters again with the new sound, refresh the evidence, and report.
 - [ ] Keep #231 reviewed, green and free of conflicts throughout.
 - [ ] After #206 lands: the test-suite pull request below.

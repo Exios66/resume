@@ -17,7 +17,7 @@ SITE = "https://exios66.github.io/resume/"
 ORDER = ["neuron-atlas", "claims-desk-mcp", "digital-mailroom", "mailroom-ml", "rvl-cdip-classifier",
          "mailroom-corpus-eda", "mailroom-reloaded", "loss-ledger", "telematics-risk", "crypto-signal-research",
          "ai-build-out-ledger", "mapreduce-reloaded", "psychometric-digital-twin", "natd", "wave-laboratory",
-         "llm-island", "aeroglobe", "llm-personas", "langtons-ant", "degen-llms"]
+         "aeroglobe", "llm-island", "llm-personas", "langtons-ant", "degen-llms"]
 ID = re.compile(r'\sid="([^"]+)"')
 
 

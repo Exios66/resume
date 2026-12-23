@@ -2,7 +2,7 @@
 title: Site
 summary: What pages exist, where their sources live, how the site deploys, and the analytics switch.
 tags: [area, site]
-updated: 2026-12-18
+updated: 2026-12-23
 ---
 
 # Site
@@ -15,9 +15,9 @@ Exios66/resume). Layout in full: [README.md](../../../README.md) and
 
 | Page | Source |
 | --- | --- |
-| Home | `index.qmd`: hero, six featured projects, Explore, forecast accuracy, research questions |
+| Home | `index.qmd`: hero, seven featured projects, Explore, forecast accuracy, research questions |
 | About, Research, Résumé, Search, 404 | `about.qmd`, `research.qmd`, `resume.qmd`, `search.qmd`, `404.qmd` |
-| Projects | `projects/index.qmd` (12 full cards by group, 5 compact ones under More work) and 20 case studies ([Projects](../projects.md)) |
+| Projects | `projects/index.qmd` (13 full cards by group, 4 compact ones under More work) and 20 case studies ([Projects](../projects.md)) |
 | Writing | `writing/` |
 | Owlcot terminal (on #207 only) | `emergence.qmd` ([Studies in Emergence](emergence.md)) |
 
