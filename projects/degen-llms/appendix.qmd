@@ -1,6 +1,6 @@
 ---
 pagetitle: "The Mandalay Bay: appendix — Jack J. Burleson"
-description: "Supporting notes for The Mandalay Bay: what is in the resort, the house edge of every game, and the rules for saves and the clock."
+description: "Supporting notes for The Mandalay Bay: what is in the resort, the house edge of the main games, and the rules for saves and the clock."
 image: https://exios66.github.io/resume/assets/og/degen-llms.png
 image-alt: "The Mandalay Bay project motif"
 ---
@@ -23,7 +23,7 @@ Supporting material for [The Mandalay Bay case study](../degen-llms.qmd). Counts
 | Place | Contents |
 | --- | --- |
 | Table games | Blackjack with two side bets, no-limit hold'em, single-zero roulette, craps |
-| Slot floor | 37 machines with wheel, pick, free-game and hold-and-spin features |
+| Slot floor | 37 machines across the main floor, the High Limit Salon and four other resorts; six have a wheel, pick, free-game or hold-and-spin feature |
 | Betting | Sports book with live watching and cash-out, fight night, prediction markets, horse racing, dressage, show jumping, lottery and scratch tickets |
 | Trading floor | Futures and options on simulated shares, commodities and crypto |
 | Arcade | Four cabinets, a prize counter, a driving game and a drum stage |
@@ -40,25 +40,27 @@ House edge is the share of each bet the game keeps on average.
 | Blackjack | Main bet, basic strategy | 0.53% |
 | Craps | Don't pass | 1.36% |
 | Craps | Pass line | 1.41% |
-| Trading | At-the-money option held to expiry | about 2.4% |
-| Roulette | Any bet | 2.70% |
+| Trading | At-the-money option held to expiry | 2.1% to 2.4% |
+| Roulette | Any bet (even-money bets in the High Limit Salon cost 1.35%) | 2.70% |
 | Sports | Point spread | 4.48% |
 | Slots | 37 machines at standard stakes | 5.3% to 5.7% |
 | Slots | 37 machines at penny stakes | 10.8% to 11.2% |
 | Racing | Win ticket | 17.0% |
 | Lottery | Pick 3, straight | 30.0% |
 
-They describe this game, not any real casino.
+Slot figures assume a bet large enough to win the jackpot on the eight progressive machines. A smaller bet there costs more: about 10% to 14% at standard stakes and 18% to 20% at penny stakes.
+
+These figures describe this game, not any real casino.
 
 ## Save and clock rules
 
 - The casino and the walk share five save slots in the browser. The Python version keeps its own files.
 - The browser save format is version 8. Saves made before the December 2026 rebuild still load.
-- A bet that is interrupted by closing the page is settled or refunded.
-- Two real hours are one day at the resort. Room, resort and parking charges post each night.
+- A bet that is interrupted by closing the page is settled or refunded. Craps bets still on the table and open trading positions are kept in the save.
+- Two real hours are one day at the resort. During a stay, room, resort and parking charges post each night; if you are away longer, only one night is charged.
 
 ## Randomness
 
-Every result comes from a cryptographic random-number generator, in both the Python and the browser versions. Scenery and animation use a repeatable generator, so a room looks the same on each visit. There is no provable fairness scheme and no real-money settlement.
+Every card, spin, roll and race comes from a cryptographic random-number generator, in both the Python and the browser versions. Hold'em opponents use an ordinary generator to estimate how good their hand is. Scenery and animation use a repeatable generator, so a room looks the same on each visit. There is no provable fairness scheme and no real-money settlement.
 
 :::

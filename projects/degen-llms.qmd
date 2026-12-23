@@ -28,7 +28,7 @@ A parody Las Vegas resort in the browser. Walk its 33 rooms in 3D, sit down at a
 :::
 
 ::: {.caveat}
-**Satire, with play money.** Chips are fictional and cannot be bought or cashed out. This is an unofficial fan project. It is not affiliated with MGM Resorts International or the real Mandalay Bay.
+**Satire, with play money.** Chips are fictional and cannot be bought with real money or cashed out for it. This is an unofficial fan project. It is not affiliated with MGM Resorts International or the real Mandalay Bay.
 :::
 
 ## At a glance
@@ -74,15 +74,15 @@ The first version did that, but it did not look or feel like a place. It was a t
 
 ![Craps with a point of six and six bets on the table. Point at any bet and the line below says what wins it and what it pays.](degen-llms/figures/craps.jpg){.fig fig-alt="A craps table: two dice on green felt, a marker showing the point is 6, chips on the pass line, odds, come, field and place bets, and buttons to undo, clear or roll." width="100%" srcset="degen-llms/figures/craps-720w.webp 720w, degen-llms/figures/craps-1080w.webp 1080w, degen-llms/figures/craps-1440w.webp 1440w, degen-llms/figures/craps.jpg 2880w" sizes="(max-width: 720px) calc(100vw - 40px), 720px"}
 
-- **A casino floor.** Blackjack, no-limit hold'em, roulette and craps with their full betting layouts, 37 slot machines on 8 floors, a lottery, a sports book, a trading floor, an arcade and a racetrack.
+- **Eight casino floors.** Blackjack, no-limit hold'em, roulette and craps with their full betting layouts, 37 slot machines, a lottery, a sports book, a trading floor, an arcade and a racetrack.
 - **A resort around it.** Check in at the front desk, go up to your room, step onto the balcony, catch a wave, order dinner and settle the bill. The resort keeps its own clock, with day and night.
 - **People and quests.** Guests and staff to talk to, 14 quests, 22 secrets and a map that remembers where you have been.
-- **Games to watch.** Bet on a match and watch it in a 3D stadium with close shots and replays. Horse races, show jumping and boxing are played out the same way.
+- **Games to watch.** Bet on a match and watch it in a 3D venue. Big scores in football, hockey, soccer and baseball get a close shot and a replay. Horse races, show jumping and boxing are played out in 3D too.
 - **An odds room.** It ranks the games by what they cost, plays out hundreds of nights on a budget you choose, and compares your own results with what the odds predict.
-- **One save.** The casino and the walk share five save slots in the browser. Close the tab in the middle of a bet and the wager is settled or refunded.
-- **A command-line version.** The same rules in Python, using only its standard library.
+- **One save.** The casino and the walk share five save slots in the browser. Close the tab in the middle of a bet and the wager is settled, refunded or kept waiting for you.
+- **A command-line version.** Nearly all the same rules in Python, using only its standard library.
 
-![The odds room ranks the games by house edge. Picking one opens every bet it offers.](degen-llms/figures/odds-room.jpg){.fig fig-alt="A page titled What each game costs, with a bar for each game: hold'em 0.00%, blackjack 0.53%, craps 1.41%, markets 2.36%, roulette 2.70%, sports 4.79%, slots 5.61%, racing 15.77% and dressage 16.11%." width="100%" srcset="degen-llms/figures/odds-room-720w.webp 720w, degen-llms/figures/odds-room-1080w.webp 1080w, degen-llms/figures/odds-room-1440w.webp 1440w, degen-llms/figures/odds-room.jpg 2880w" sizes="(max-width: 720px) calc(100vw - 40px), 720px"}
+![The odds room ranks the games by house edge. Picking one opens every bet it offers.](degen-llms/figures/odds-room.jpg){.fig fig-alt="The odds room, with a panel headed What each game costs. The games in view are hold'em 0.00%, blackjack 0.53%, craps 1.41%, markets 2.36%, roulette 2.70%, sports 4.79%, slots 5.61%, racing 15.77% and dressage 16.11%." width="100%" srcset="degen-llms/figures/odds-room-720w.webp 720w, degen-llms/figures/odds-room-1080w.webp 1080w, degen-llms/figures/odds-room-1440w.webp 1440w, degen-llms/figures/odds-room.jpg 2880w" sizes="(max-width: 720px) calc(100vw - 40px), 720px"}
 
 It works on a phone and from the keyboard, with options for reduced motion, text size and graphics quality. Where 3D is not available, the walk becomes a flat map with every room and person still in it.
 
@@ -106,16 +106,16 @@ Roulette and craps follow from the rules, and match the textbook figures for a s
 
 ## How it was checked
 
-Every suite was run on the finished version on 23 December 2026, and all of them passed: 795 Python tests, 24 Node suites and eight suites that play the game in a real browser. They include 226 checks that compare the published odds with the real game code, and 6,675 checks on the 3D resort, such as whether every door leads somewhere and every person can be reached on foot. The [technical report](degen-llms/report.qmd) lists them, along with odds simulations written separately as a second opinion.
+Every suite was run on the finished version on 23 December 2026, and all of them passed: 795 Python tests, 24 Node suites and eight suites that run the game in a real browser. They include 226 checks on the published odds and the game code behind them, and 6,675 checks on the 3D resort, such as whether every door leads somewhere and every person can be reached on foot. The [technical report](degen-llms/report.qmd) lists them, along with odds simulations written separately as a second opinion.
 
 The project's automatic checks on GitHub are switched off, so these were run by hand.
 
-Those checks used a software renderer in Chromium. I have not measured frame rate on a range of real graphics cards and phones, or tested it in Safari, Firefox or with a screen reader.
+The browser checks ran in Chromium without a graphics card. The suites that open the walk use its flat map by default, so its 3D rooms were checked mostly by eye, from pictures and recordings. I have not measured frame rate on a range of real graphics cards and phones, or tested it in Safari, Firefox or with a screen reader.
 
 ## What I learned
 
 - Showing the odds changed the design. Once every bet had its price beside it, a machine that paid back 168% was no longer a joke; it was a bug.
-- Writing a screen once and mounting it in two places removed a whole kind of drift, and it survived replacing the entire 3D side underneath it.
+- Writing a screen once and mounting it in two places removed a whole kind of drift, and it survived replacing the whole pixel-art walk with a 3D one.
 - The most useful reviews came from playing as a stranger: with no chips, on a small phone, leaving in the middle of a bet.
 - Style comes from limits. One palette, one lighting model and no outside art made 33 rooms look like one building.
 

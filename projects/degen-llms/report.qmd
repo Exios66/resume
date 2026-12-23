@@ -59,15 +59,15 @@ An earlier version of the trading floor stored 744 fixed contracts. It now holds
 
 {{< include ../../partials/diagrams/_degen-llms.qmd >}}
 
-**One screen, two hosts.** Each screen is written once in `docs/js/ui/` as a `buildXRenderers(ctx)` factory. It returns a map from view name to a function that draws the view. The casino's `app.js` mounts those functions as pages. The walk's `TerminalHostOverlay` builds the same `ctx` and mounts them in a panel over the room. An earlier version kept separate copies of blackjack, hold'em and roulette for the walk; those copies are gone.
+**One screen, two hosts.** Most screens are written once as a `buildXRenderers(ctx)` factory, nearly all in `docs/js/ui/`. The bars, dining rooms, pool, balcony, arcade cabinets and phone are overlay classes that both sides share. A factory returns a map from view name to a function that draws the view. The casino's `app.js` mounts those functions as pages. The walk's `TerminalHostOverlay` builds the same `ctx` and mounts them in a panel over the room. An earlier version kept separate copies of blackjack, hold'em and roulette for the walk; those copies are gone.
 
-**Two views of one world.** The walk's logic knows about tiles, doors, people and triggers, and nothing about how they are drawn. A three.js renderer and a flat map read the same room data, and the game does not care which one is running. The flat map takes over when WebGL is missing, and most of the walk's automated tests use it because it is fast.
+**Two views of one world.** The walk's logic knows about tiles, doors, people and triggers, and nothing about how they are drawn. A three.js renderer and a flat map read the same room data, and the game does not care which one is running. The flat map takes over when WebGL is missing, and the walk's browser tests use it by default, because starting 3D can stall in a test browser without a graphics card.
 
-**The 3D kit.** `docs/js/gfx/` holds the props, the people and the materials, all built from code at load time. A room is a list of furniture with positions. Repeated props are drawn in batches. Four quality levels set shadows, resolution and crowd size, and the game steps down by itself when frames run slow. The pictures on the casino's menus are stills of the same rooms.
+**The 3D kit.** `docs/js/gfx/` holds the props, the people and the materials, all built from code at load time. A room is a list of furniture with positions. Repeated props are drawn in batches. Four quality levels set shadows, resolution and crowd size, and the game steps down by itself when frames run slow. The pictures on the casino's lobby cards are stills of the same rooms, and the hotel, bar and dining pictures are stills of separate sets built from the same props.
 
 **One wallet and the save format.** A single wallet records every movement of chips. The casino and the walk share five slots in the browser's `localStorage`. The CLI keeps its own files and cannot open browser saves. The browser save is still version 8, so saves from before the rebuild load.
 
-**The resort clock.** Two real hours are one day at the resort. The clock drives the light in the walk, nightly hotel charges and what is open.
+**The resort clock.** Two real hours are one day at the resort. The clock drives the light in the walk, the nightly hotel charges, the check-in rule and where some of the people stand.
 
 ### Randomness
 
@@ -79,7 +79,7 @@ An earlier version of this report found 30 calls to `Math.random` in 14 files, s
 
 ### How they are worked out
 
-Each betting game has a module in `docs/js/odds/` that reads the game's own rules and returns, for every bet, what it pays, how often it wins and what it costs.
+Each betting game has a module in `docs/js/odds/` that reads the game's own rules and returns, for the main bets it offers, what they pay, how often they win and what they cost, where those figures apply.
 
 | Game | Method |
 | --- | --- |
@@ -93,9 +93,9 @@ For a slot machine the module walks every combination of the reel strips and the
 
 ### How they were checked
 
-226 automated checks compare the published odds with the real game code. Where a figure can be counted, it is counted twice by different routes. Where it cannot, the engine plays thousands of rounds and the average must fall within four standard errors of the published figure.
+226 automated checks cover the published odds. Some confirm that the reports are complete and sensible; the others compare the figures with the real game code. Some figures that can be counted, such as the lottery returns, are counted a second time by a different route. Elsewhere the engine plays thousands of rounds, and the average must fall within a set margin of the published figure, in most checks 4 to 4.6 standard errors.
 
-A second pass used separately written simulations rather than the odds modules:
+A second pass used separately written calculations and simulations rather than the odds modules:
 
 | Bet | Published | Separate check |
 | --- | ---: | --- |
@@ -135,7 +135,7 @@ Run on 23 December 2026 on the finished rebuild, version 2.0.0, in a Linux conta
 | Resort world checks, part of the Node suites | 6,675 passed |
 | Browser suites (Playwright, Chromium) | 8 suites passed |
 
-The world checks confirm that every door leads somewhere, every person can be reached on foot, and every conversation and quest can be finished. The browser suites place real bets, use the keyboard, resize to a phone and read the balance afterwards.
+The world checks confirm that every door leads somewhere, every person can be reached on foot, no conversation points to a missing line, and every quest can be started. Five of the 14 quests are played to the end. The browser suites place real bets, use the keyboard, resize to a phone and read the balance afterwards.
 
 The repository has the same list as a GitHub Actions workflow, but it is switched off there, so these results come from running each suite by hand.
 
@@ -152,7 +152,7 @@ The repository has the same list as a GitHub Actions workflow, but it is switche
 
 ![A race on the dirt track. The finishing order is decided before the start and the horses run to it.](figures/racing.jpg){.fig fig-alt="Six horses and jockeys run in a tight group down a dirt track, with the running order at the top left, a track map and 490 metres to go at the top right, and two tickets below." width="100%" loading="lazy"}
 
-![A football game in the sports book, just after a touchdown. Seven sports have a 3D venue.](figures/stadium.jpg){.fig fig-alt="A football field in a full stadium with confetti falling and a banner reading Touchdown, Chiefs. The score is seven all in the first quarter, with the live chance of winning beside it." width="100%" loading="lazy"}
+![A football game in the sports book, just after a touchdown. Seven sports have a 3D venue, and boxing and UFC fights have a ring or a cage.](figures/stadium.jpg){.fig fig-alt="A football field in a full stadium with confetti falling and a banner reading Touchdown, Chiefs. The score is seven all in the first quarter, with the live chance of winning beside it." width="100%" loading="lazy"}
 
 All the pictures were captured from the finished version in Chromium with software rendering. None is a mock-up.
 
@@ -172,7 +172,7 @@ The site is static files, so any static host can serve it. Nothing loads from an
 ## Limitations and next steps
 
 - **Not measured on real hardware.** All testing used software rendering in Chromium. Frame rate on phones and older laptops is unknown, and Safari, Firefox and screen readers are untested.
-- **Two copies of the rules.** Python and JavaScript each implement the games. Parity tests compare them, but they can still drift where no test looks. The French roulette bets and the salon's roulette rule exist only in the browser.
+- **Two copies of the rules.** Python and JavaScript each implement the games. Parity tests compare them, but they can still drift where no test looks. The French roulette bets and the salon's roulette rule can be played only in the browser.
 - **The odds are this game's odds.** Roulette, craps and blackjack follow real rules. Slot, sports, racing and lottery costs were chosen to sit near real ones and do not describe any real casino.
 - **Some drawings are plainer than others.** Shop goods and room service dishes are flat drawings beside 3D rooms. Without WebGL, races, matches and the walk fall back to much simpler flat views.
 - **The live demo is published by hand**, so it can lag the code.

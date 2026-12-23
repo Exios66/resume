@@ -226,7 +226,7 @@ A browser simulator for Langton’s ant and other turmites, with a gallery of 20
 ### [The Mandalay Bay](degen-llms.qmd)
 [Game systems · 3D resort & casino simulator]{.kicker}
 
-A parody Las Vegas resort to walk through in 3D: 33 rooms, every casino game, and 37 slot machines on 8 floors. Each game shows what a bet costs, worked out from its own rules. The chips are fictional.
+A parody Las Vegas resort to walk through in 3D: 33 rooms and an eight-floor casino with table games, 37 slot machines, a sports book and racing. Each game shows what a bet costs, worked out from its own rules. The chips are fictional.
 
 [JavaScript]{.tag} [three.js]{.tag} [Python]{.tag} [Testing]{.tag}
 :::
