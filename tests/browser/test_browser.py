@@ -3379,10 +3379,13 @@ def test_museum_sound_stays_gentle(site):
     try:
         page.goto(base + "emergence.html")
         heard = page.evaluate("""async () => {
+          // The same performance each time: the noise and the moments of the calls are drawn from one seed. The sound's
+          // code keeps its own Math.random from the moment it loads, so the seeded one must be there before it.
+          const chance = Math.random;
+          let k = 7;
+          Math.random = () => (k = (k*1664525+1013904223)>>>0)/2**32;
           const { createAmbience, spaceOf } = await import("./assets/emergence/ambience.js");
-          const rate = 44100, own = OfflineAudioContext.prototype, chance = Math.random, every = window.setInterval;
-          // The same beds each time: the generated noise and the moments of the calls are drawn from one seed.
-          const seeded = () => { let k = 7; Math.random = () => (k = (k*1664525+1013904223)>>>0)/2**32; };
+          const rate = 44100, own = OfflineAudioContext.prototype, every = window.setInterval;
           const through = async (buffer, chain) => {
             const ctx = new OfflineAudioContext(2, buffer.length, rate), source = ctx.createBufferSource();
             source.buffer = buffer;
@@ -3415,8 +3418,8 @@ def test_museum_sound_stays_gentle(site):
             });
             return levels.map((v, k) => v-mean(levels.slice(Math.max(0, k-6), k+7)));
           };
-          async function listen(space, room, [x, y], { mass = 0, mark, cue, once, seconds = 12 } = {}) {
-            seeded();
+          async function listen(space, room, [x, y], { mass = 0, mark, cue, once, seconds = 12, seed = 7 } = {}) {
+            k = seed;
             const ctx = new OfflineAudioContext(2, rate*seconds, rate);
             const halt = own.suspend.bind(ctx), go = own.resume.bind(ctx);
             ctx.resume = ctx.suspend = () => Promise.resolve();
@@ -3452,13 +3455,19 @@ def test_museum_sound_stays_gentle(site):
           out.frog = await listen("garden", 7, [-2.6, 9.6], { cue: "frog0" });
           // An airliner leaving the Flight deck's west runway, and one landing on its east one.
           for (const cue of ["roll", "land"]) out[cue] = await listen("flight", 1, [0, -1], { cue, once: true, seconds: 16 });
-          Math.random = chance;
-          // Two rooms with one music would agree note for note.
+          const again = await listen("hall", -1, [0, 0]);
+          out.same = Math.abs(again.loud-out.places["hall 0,0"].loud) < .001;
+          // Two rooms with one music would agree note for note. Two performances of each are compared both ways round:
+          // by chance alone, one of them can sit further from its neighbor than the rooms are.
           const like = (a, b) => { const top = a.reduce((s, v, i) => s+v*b[i], 0); return top/Math.sqrt(a.reduce((s, v) => s+v*v, 0)*b.reduce((s, v) => s+v*v, 0)); };
           const music = {};
-          for (const [name, room, spot, seed] of [["hall", -1, [0, 3]], ["orbits", 0, [0, -1]], ["flight", 1, [0, -1]], ["grove", 2, [0, -1]], ["tide", 3, [0, -1]], ["pavilion", 4, [0, -1]],
-            ["lattice", 5, [0, -1]], ["sorting", 8, [0, -1]], ["aquarium", 6, [0, -4]], ["garden", 7, [0, 9]]]) music[name] = (await listen(name, room, spot, { seconds: 26 })).pitches;
-          out.alike = Object.keys(music).flatMap((a, i, all) => all.slice(i+1).map(b => [like(music[a], music[b]), a, b])).sort((a, b) => b[0]-a[0]);
+          for (const [name, room, spot] of [["hall", -1, [0, 3]], ["orbits", 0, [0, -1]], ["flight", 1, [0, -1]], ["grove", 2, [0, -1]], ["tide", 3, [0, -1]], ["pavilion", 4, [0, -1]],
+            ["lattice", 5, [0, -1]], ["sorting", 8, [0, -1]], ["aquarium", 6, [0, -4]], ["garden", 7, [0, 9]]]) {
+            music[name] = [];
+            for (const seed of [7, 11]) music[name].push((await listen(name, room, spot, { seconds: 26, seed })).pitches);
+          }
+          Math.random = chance;
+          out.alike = Object.keys(music).flatMap((a, i, all) => all.slice(i+1).map(b => [Math.max(...music[a].flatMap(x => music[b].map(y => like(x, y)))), a, b])).sort((a, b) => b[0]-a[0]);
           for (const heard of [...Object.values(out.places), ...Object.values(out.marks), out.whale, out.spout, out.frog, out.roll, out.land]) delete heard.pitches;
           return out;
         }""")
@@ -3466,7 +3475,8 @@ def test_museum_sound_stays_gentle(site):
         places = heard["places"]
         everything = [*places.values(), heard["whale"], *heard["marks"].values(), heard["spout"], heard["frog"], heard["roll"], heard["land"]]
         levels = [place["loud"] for place in places.values()]
-        assert len(heard["alike"]) == 45 and heard["alike"][0][0] < .8, "every space has music of its own: " + str(heard["alike"][:3])
+        assert heard["same"], "one seed must give one performance"
+        assert len(heard["alike"]) == 45 and heard["alike"][0][0] < .78, "every space has music of its own: " + str(heard["alike"][:3])
         assert max(levels) - min(levels) < 10 and max(levels) < -20 and min(levels) > -36, rounded
         assert max(sound["peak"] for sound in everything) < -7.5, rounded
         assert max(sound["sharp"] for sound in everything) < .12, rounded

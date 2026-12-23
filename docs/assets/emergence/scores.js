@@ -6,7 +6,8 @@
 //   pavilion  a harbour at sunset. A harp's figure opens a little wider each time round, then folds back to its start.
 //   lattice   an even patter of tiles that follows the ant: wandering at first, then the same steps for ever.
 //   sorting   a post office lobby in the 1930s. A vibraphone, a clock, paper and brass.
-// Every room keeps to notes that sit with the hall's open fifth on A, so a door can be crossed in the middle of a phrase.
+// Every room keeps to notes that sit with the hall's open fifth on A, so a door can be crossed in the middle of a phrase,
+// and no two are tuned alike: the thumb piano once had the garden's own five notes.
 import { berth } from "./exhibits.js?v=c47e9d049b";
 import { pivots } from "./landmarks.js?v=552a04073f";
 const { random, sin, exp, floor, min, max, abs } = Math;
@@ -62,9 +63,9 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, strike, swe
   let beats = 0, turn = 0, burst = 0, chord = 0, tide = 0, card = 0, tock = 0, steps;
   const bells = [494,415,554,370,330,415,494,740];
   const field = [[147,220,277,330,370],[123.5,185,220,277,330],[98,147,185,247,370],[110,165,247,277,330]];
-  const spikes = [165,196,220,247,294,330,392,440,494,587];
+  const spikes = [165,196,220,277,330,392,440,554,659,784];
   const sea = [[147,220,330],[131,196,330],[98,147,247],[110,165,262]];
-  const strings = [110,123.5,138.6,165,185,220,247,277,330,370,440,494,554];
+  const strings = [82.4,110,123.5,138.6,165,208,247,277,330,415,494,554,659];
   const tiles = [247,294,330,370,440,494,587,659];
   const lobby = [[87.3,131,220,330,392],[73.4,147,220,262,349],[98,147,233,349,440],[65.4,131,233,294,392]];
 
@@ -134,7 +135,7 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, strike, swe
           for (let k = 0; k < n; k++) strike(this.near, at+k*.19, "thumb", spikes[min(9,from+k)], .040-.003*k);
           for (let k = 0; k < n-2; k++) strike(this.far, at+n*.19+.55+k*.22, "thumb", spikes[min(9,from+k+2)], .026-.003*k);
         } },
-        { every:[11,15], echo:.4, build() {}, event(to, at) { swell(to, at, "air", pick([165,196,247]), .022, 4, 2, 5); } }
+        { every:[11,15], echo:.4, build() {}, event(to, at) { swell(to, at, "air", pick([165,196,277]), .022, 4, 2, 5); } }
       ]
     },
     tide: {
@@ -178,7 +179,7 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, strike, swe
           });
           strike(to, at, "harp", pick([110,138.6,165]), .034);
         } },
-        { every:[13,17], echo:.4, build() {}, event(to, at) { const [low, high] = pick([[147,277],[185,277],[165,247]]); swell(to, at, "air", low, .022, 5, 1.5, 6); swell(to, at+1.6, "air", high, .011, 5, 1, 6); } },
+        { every:[13,17], echo:.4, build() {}, event(to, at) { const [low, high] = pick([[165,277],[208,277],[165,247]]); swell(to, at, "air", low, .022, 5, 1.5, 6); swell(to, at+1.6, "air", high, .011, 5, 1, 6); } },
         // A rope bridge taking up its slack.
         { at:[[-3.4,3],[3.4,5]], reach:2.4, level:.6, every:[14,31], build() {}, event(to, at) { note(to, at, 196, 233, .5, .005, .12); puff(to, at, .6, .003, .4); } }
       ]
