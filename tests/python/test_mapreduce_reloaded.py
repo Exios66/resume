@@ -158,11 +158,11 @@ class MapReduceReloadedTests(unittest.TestCase):
         _, parser = self.read_page("projects/index.html")
         card = self.one(parser, "section", id="aeroglobe")
         text = parser.text(card)
-        self.assertIn("An early version is live", text)
-        self.assertIn("recorded when the site was built", text)
-        # The card names what is planned precisely: a real historical day, not just "full-day" playback.
-        self.assertIn("Full-day playback of a real historical day is planned", text)
-        self.assertIn("not on the live site yet", text)
+        self.assertIn("11,483 recorded aircraft", text)
+        self.assertIn("labeled as projected", text)
+        self.assertIn("It is not a live feed", text)
+        # The card names what is planned precisely: a full real day.
+        self.assertIn("A full real day is planned but not published yet", text)
         self.assertIn("In active development", text)
         self.assertNotIn("current traffic", text)
 

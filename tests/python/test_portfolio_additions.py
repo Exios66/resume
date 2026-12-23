@@ -96,7 +96,7 @@ class PortfolioAdditionTests(unittest.TestCase):
         self.assertEqual(len(matches), 1, f"Expected one {tag} with {attributes}")
         return matches[0]
 
-    def test_projects_page_shows_twelve_full_cards_and_a_short_list_of_more_work(self):
+    def test_projects_page_shows_thirteen_full_cards_and_a_short_list_of_more_work(self):
         """The chosen projects, by group: a dropped, added or moved card has to be a decision, not a slip."""
         page, parser = self.read_page("projects/index.html")
         groups, group = {}, None
@@ -112,12 +112,12 @@ class PortfolioAdditionTests(unittest.TestCase):
             "insurance-pricing": ["loss-ledger", "telematics-risk"],
             "quantitative-finance": ["crypto-signal-research", "ai-build-out-ledger"],
             "graduate-research": ["mapreduce-reloaded", "psychometric-digital-twin"],
-            "side-projects-interests": ["wave-laboratory"],
-            "more-work": ["llm-island", "aeroglobe", "llm-personas", "langtons-ant", "degen-llms"],
+            "side-projects-interests": ["wave-laboratory", "aeroglobe"],
+            "more-work": ["llm-island", "llm-personas", "langtons-ant", "degen-llms"],
         })
         compact = [attrs for _, attrs, _ in parser.elements if "cards-side" in checks.classes(attrs)]
         self.assertEqual(len(compact), 1)
-        self.assertEqual(len([1 for t, a in parser.children(compact[0]) if t == "section"]), 5)
+        self.assertEqual(len([1 for t, a in parser.children(compact[0]) if t == "section"]), 4)
 
     def test_capstone_section_links_the_two_mailroom_projects_without_cards(self):
         page, parser = self.read_page("projects/index.html")
@@ -148,7 +148,7 @@ class PortfolioAdditionTests(unittest.TestCase):
                     expected = {"Case study": page.resolve(),
                                 "Appendix": (checks.DOCS / "projects/aeroglobe/appendix.html").resolve(),
                                 "Code": "https://github.com/Exios66/aeroglobe",
-                                "Live site": "https://exios66.github.io/aeroglobe/"}
+                                "Live demo": "https://exios66.github.io/aeroglobe/"}
                 else:
                     expected = {"Case study": study, "Technical report": report,
                                 "Appendix": (checks.DOCS / "projects/mailroom-corpus-eda/appendix.html").resolve(),
@@ -190,37 +190,41 @@ class PortfolioAdditionTests(unittest.TestCase):
                     if element == "span" and {"tag", "status"} <= set(checks.classes(attrs))]
         self.assertEqual([parser.text(s) for s in statuses], ["In active development"])
         caveat = self.one(parser, "div", **{"class": "caveat"})
-        self.assertIn("Work in progress", parser.text(caveat))
-        # The live build is the 8 November gh-pages deploy of a011ff7; its controls were
-        # checked on 26 November 2026 (Timeline, Time zones, Logbook, Search flights).
-        self.assertIn("last deployed on 8 November 2026", parser.text(caveat))
+        # The live build is the 23 December gh-pages deploy of the code at aaa74f0. The page must say which part of the
+        # demo is recorded, which is projected and which is simulated.
+        self.assertIn("about half a minute of real traffic recorded on 8 November 2026", parser.text(caveat))
         self.assertIn("not a live feed", parser.text(caveat))
-        self.assertIn("no real historical day is published yet", parser.text(caveat))
+        self.assertIn("carries the traffic forward for up to an hour, and a second day is simulated", parser.text(caveat))
+        self.assertIn("No full real day is published yet", parser.text(caveat))
         caveat_links = [checks.attr(attrs, "href") for tag, attrs in parser.children(caveat) if tag == "a"]
         self.assertEqual(caveat_links, [
             "https://exios66.github.io/aeroglobe/",
-            "https://github.com/Exios66/aeroglobe/blob/a011ff7b46c0/README.md"])
+            "https://github.com/Exios66/aeroglobe/blob/aaa74f0e0c7a/README.md"])
         planned = self.one(parser, "h2", id="what-is-planned")
         self.assertEqual(parser.text(planned), "What is planned")
         body = self.one(parser, "div", **{"class": "page"})
         self.assertIn("personal logbook", parser.text(body))
-        self.assertIn("451 tests passed in 54 of 56 files", parser.text(body))
+        self.assertIn("all 1,003 tests passed in 84 files", parser.text(body))
         self.assertIn("In active development", parser.text(body))
         self.assertNotIn("None of these is built yet", parser.text(body))
-        # One screenshot, captured from the live site with its provenance recorded; the caption must
-        # say the "live" header shows a build-time snapshot.
+        # Three screenshots of the deployed version, with their provenance recorded. The first caption must
+        # say the traffic is recorded and when.
         images = [(attrs, ancestors) for tag, attrs, ancestors in parser.elements if tag == "img"]
         self.assertEqual([urlsplit(checks.attr(attrs, "src")).path.rsplit("/", 1)[-1] for attrs, _ in images],
-                         ["globe-traffic.jpg"], "Only the verified live-site capture")
-        image, ancestors = images[0]
-        self.assertGreater(len(checks.attr(image, "alt").split()), 20)
-        figures = [attrs for tag, attrs in ancestors if tag == "figure"]
-        self.assertEqual(len(figures), 1)
-        captions = [attrs for tag, attrs in parser.children(figures[0]) if tag == "figcaption"]
-        self.assertEqual(len(captions), 1)
-        self.assertIn("snapshot was recorded when the site was built", parser.text(captions[0]))
+                         ["globe-traffic.jpg", "flight-chase.jpg", "globe-day.jpg"], "Only the verified captures")
+        captions = []
+        for image, ancestors in images:
+            self.assertGreater(len(checks.attr(image, "alt").split()), 20)
+            figures = [attrs for tag, attrs in ancestors if tag == "figure"]
+            self.assertEqual(len(figures), 1)
+            caption = [attrs for tag, attrs in parser.children(figures[0]) if tag == "figcaption"]
+            self.assertEqual(len(caption), 1)
+            captions.append(parser.text(caption[0]))
+        self.assertIn("recorded traffic at 18:58 UTC on 8 November 2026", captions[0])
         manifest = (checks.ROOT / "projects/aeroglobe/figures/MANIFEST.txt").read_text(encoding="utf-8")
-        self.assertIn("globe-traffic.jpg <- captured for this site from the live site", manifest)
+        self.assertIn("at 9c195fb", manifest)
+        for name in ("globe-traffic.jpg", "flight-chase.jpg", "globe-day.jpg"):
+            self.assertIn(f"{name} <- ", manifest)
         self.assertFalse((checks.DOCS / "projects/aeroglobe/report.html").exists(), "AeroGlobe is a case study only")
         actions = self.one(parser, "div", **{"class": "actions"})
         action_links = [checks.attr(attrs, "href") for tag, attrs in parser.children(actions) if tag == "a"]
@@ -295,9 +299,10 @@ class PortfolioAdditionTests(unittest.TestCase):
 
     def test_readme_links_each_new_project_to_its_published_case_study(self):
         readme = (checks.ROOT / "README.md").read_text(encoding="utf-8")
-        for label, slug in (("Mailroom Corpus EDA", "mailroom-corpus-eda"), ("AeroGlobe", "aeroglobe")):
+        # AeroGlobe is featured, so it is in "Start here" as well as in its table.
+        for label, slug, links in (("Mailroom Corpus EDA", "mailroom-corpus-eda", 1), ("AeroGlobe", "aeroglobe", 2)):
             with self.subTest(project=slug):
-                self.assertEqual(readme.count(f"[{label}]({SITE_URL}projects/{slug}.html)"), 1)
+                self.assertEqual(readme.count(f"[{label}]({SITE_URL}projects/{slug}.html)"), links)
 
     def test_mailroom_report_source_counts_reconcile_with_the_case_study_total(self):
         _, report = self.read_page("projects/mailroom-corpus-eda/report.html")

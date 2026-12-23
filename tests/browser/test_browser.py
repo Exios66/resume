@@ -2191,13 +2191,16 @@ def test_cards_keep_their_parts_apart_and_home_rows_full(site, width):
 
 @pytest.mark.parametrize("width", [721, 768, 900, 986, 990, 998, 1280])
 def test_cards_alone_on_a_row_put_the_cover_beside_the_text(site, width):
-    """A lone card, or the last of three while the grid has two columns, spans its row with the cover at the side."""
+    """A lone card, or the last of three while the grid has two columns, spans its row with the cover at the side.
+
+    Every group fills its rows on wide screens, so the page is also measured with AeroGlobe's card taken out,
+    which leaves Wave Laboratory alone."""
     browser, base = site
     page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
     try:
         page.goto(base + "projects/index.html")
         page.evaluate("document.fonts.ready")
-        rows = page.evaluate("""() => [...document.querySelectorAll('.gallery .cards-wide')].map(grid => {
+        measure = """() => [...document.querySelectorAll('.gallery .cards-wide')].map(grid => {
             const cards = [...grid.children], box = el => el.getBoundingClientRect();
             const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').filter(c => parseFloat(c) > 0).length;
             return cards.map((card, i) => {
@@ -2210,9 +2213,12 @@ def test_cards_alone_on_a_row_put_the_cover_beside_the_text(site, width):
                                   && !getComputedStyle(card).gridTemplateRows.startsWith('subgrid'),
                          id: card.id };
             });
-        }).flat()""")
-        assert any(card["alone"] for card in rows), "the gallery must have a card alone on its row to check"
-        for card in rows:
+        }).flat()"""
+        built = page.evaluate(measure)
+        page.evaluate("document.querySelector('#aeroglobe').remove()")
+        alone = page.evaluate(measure)
+        assert any(card["alone"] for card in alone), "the gallery must have a card alone on its row to check"
+        for card in built + alone:
             if card["alone"]:
                 assert card["full"] and card["beside"] and card["centred"], card
             else:

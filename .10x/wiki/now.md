@@ -2,18 +2,19 @@
 title: Now
 summary: The current state of main, open pull requests, live numbers and the next steps. Rewritten, never appended.
 tags: [state]
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
-# Now (22 December 2026)
+# Now (23 December 2026)
 
 Trust GitHub over this page for merge state: `gh pr list`, `git log origin/main`. Rewrite this page
 when the state changes; move anything that shipped to one line in [History](history.md).
 
 ## Main
 
-`main` carries the portfolio sweep (#230, approved by the owner on 22 December): see its line in [History](history.md). GitHub
-Pages deploys `main:/docs` to https://exios66.github.io/resume/. The Owlcot terminal and the Museum of Emergence are not on `main`.
+`main` carries the portfolio sweep (#230, approved by the owner on 22 December): see its line in [History](history.md).
+#232 follows it: the AeroGlobe pages match the rebuilt app (Exios66/aeroglobe#83), and AeroGlobe is a full Projects card and the seventh
+Home card. GitHub Pages deploys `main:/docs` to https://exios66.github.io/resume/. The Owlcot terminal and the Museum of Emergence are not on `main`.
 
 ## Numbers on main
 
@@ -35,7 +36,8 @@ See [Quality bars](quality-bars.md) for what each counts.
 | #219 | Card claims checked against case studies | superseded by #230; close |
 
 Merge `main` into #206 next. The shared pages and files overlap, so take `main`'s side for the site's prose,
-cards and charts, and #206's side for the terminal and museum. Nothing merges without the owner's word: [Workflow](workflow.md).
+cards and charts, and #206's side for the terminal and museum. #232 changed the featured set (seven Home cards, thirteen
+full Projects cards) and put AeroGlobe before LLM Island in the project order, so lists and counts there must follow. Nothing merges without the owner's word: [Workflow](workflow.md).
 
 `tests/python/test_card_claims.py` checks the figures in its `FIGURES` map, with their surrounding words, against the card and the
 case study. When writing a card, take numbers and model names from the case study, and say when a result is an upper bound, untested
