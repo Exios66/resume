@@ -26,7 +26,7 @@ Mailroom ML trains a hierarchical ModernBERT-base classifier for legal and insur
 
 On the final run, scored on the 323-document test split (541 windows), document-type accuracy is 0.9505 and window ECE is 0.0152. Under the routing gate, 74.3% of documents take the fast path, meaning they are handled without an LLM call. The fast-path and coverage numbers are optimistic, because the sweep that supports the 0.97 routing cutoff and the decode sweep both ran on this same split (see Routing and selective risk). Three of four acceptance gates are met. Contract subclass F1 is 0.162 against a floor of 0.20, so the subclass heads are not ready to act without the LLM.
 
-Numbers on this page labelled "test split" come from those 323 documents. The split was kept out of training, out of checkpoint selection (done on validation) and out of calibration fitting. It is not untouched, though. I used it to compare runs, to run the selective-risk sweep that supports the 0.97 cutoff, and to run the decode sweep. The 0.97 value itself is a preset in the project's config, and the sweep recommended the same value. I name the project's runs as follows. Run 3 is an early two-epoch run, Arm A and Arm B are two comparison runs (a one-epoch smoke run and a three-epoch run), and M9b is the final four-epoch run. The six figures are from Arm B, not from the final run. Where the two differ I say so.
+Numbers on this page labeled "test split" come from those 323 documents. The split was kept out of training, out of checkpoint selection (done on validation) and out of calibration fitting. It is not untouched, though. I used it to compare runs, to run the selective-risk sweep that supports the 0.97 cutoff, and to run the decode sweep. The 0.97 value itself is a preset in the project's config, and the sweep recommended the same value. I name the project's runs as follows. Run 3 is an early two-epoch run, Arm A and Arm B are two comparison runs (a one-epoch smoke run and a three-epoch run), and M9b is the final four-epoch run. The six figures are from Arm B, not from the final run. Where the two differ I say so.
 
 ## System and data
 
@@ -35,7 +35,7 @@ Numbers on this page labelled "test split" come from those 323 documents. The sp
 | Stage | What it does | Module |
 | --- | --- | --- |
 | Configuration | One file holds the pinned data revisions, taxonomy, window sizes and routing thresholds that every other module imports | `src/mailroom_ml/config.py` |
-| Normalisation | A deterministic text clerk that runs before training and before inference, so the two see the same bytes | `src/mailroom_ml/normalize.py` |
+| Normalization | A deterministic text clerk that runs before training and before inference, so the two see the same bytes | `src/mailroom_ml/normalize.py` |
 | Windowing | Token-level windows of 8,192 tokens with 512 tokens of overlap, plurality vote across windows | `src/mailroom_ml/windows.py` |
 | Dataset build | Stages the training set, splits it, and runs the leak audits | `src/mailroom_ml/dataset.py` |
 | Provenance | sha256 helpers and a byte-deterministic build manifest | `src/mailroom_ml/provenance.py` |
@@ -54,12 +54,12 @@ The test split contains 60 contracts, 47 corporate records, 85 pieces of corresp
 
 ### Data lineage
 
-Every source in the build is pinned to an exact revision, never a floating tip. The build manifest records the source revision, split rule, label-normalisation rules, and leak-audit counts. It contains no timestamps, so rebuilding from the same inputs gives the same bytes, and the publish step checks each file's sha256 against what was uploaded. A test module covers the provenance code.
+Every source in the build is pinned to an exact revision, never a floating tip. The build manifest records the source revision, split rule, label-normalization rules, and leak-audit counts. It contains no timestamps, so rebuilding from the same inputs gives the same bytes, and the publish step checks each file's sha256 against what was uploaded. A test module covers the provenance code.
 
 ## Iteration history
 
 ::: {.timeline}
-- **Run 3** — Two epochs, class weights, leak-fixed and clerk-normalised data. *Test-split document-type accuracy 0.8947, window ECE 0.0203. Contract and correspondence heads close to useless.*
+- **Run 3** — Two epochs, class weights, leak-fixed and clerk-normalized data. *Test-split document-type accuracy 0.8947, window ECE 0.0203. Contract and correspondence heads close to useless.*
 - **Arm A** — One epoch with document-type loss weight 0.50, a short smoke run. *Accuracy 0.8638; under-trained.*
 - **Arm B** — Three epochs, document-type loss weight 0.65. *Accuracy 0.9505, window ECE 0.0259, subclass accuracy given a correct type 0.5831. Chosen as the candidate release.*
 - **Final run (M9b)** — Four epochs, same loss weight, logit-adjusted subclass loss with no class weights. *Accuracy 0.9505, ECE 0.0152, subclass accuracy 0.6287, fast-path rate 0.743 (up from 0.303). Contract F1 rose from 0.020 to 0.162; merger agreement fell from 0.238 to 0.000.*
@@ -162,7 +162,7 @@ Training cost on Modal was estimated at about $6.0 for three epochs and $7.79 fo
 
 ## Figures
 
-All six figures come from the earlier 3-epoch Arm B run. Its document-type accuracy matches the final run, but its calibration and fast-path numbers do not. The coverage chart is a saved image; on narrow screens, scroll it sideways to read its labels.
+All six figures come from the earlier 3-epoch Arm B run. Its document-type accuracy matches the final run, but its calibration and fast-path numbers do not.
 
 Which type each test-split document was routed to, from the earlier 3-epoch Arm B run. Rows are the true type and columns the predicted type; the bold cell is the correct one.
 
@@ -197,8 +197,18 @@ Which type each test-split document was routed to, from the earlier 3-epoch Arm 
 | Merger agreement | 0.108 |
 :::
 
-::: {.chart-scroll tabindex="0" role="region" aria-label="Accuracy and coverage by confidence; scroll sideways to see the full chart"}
-![Accuracy of accepted windows against share accepted as the confidence cutoff changes, from the earlier 3-epoch Arm B run. Arm B's sweep picked 0.90; the final run's gate is 0.97.](figures/selective_risk.svg){.fig fig-alt="Line chart from the earlier Arm B run over confidence thresholds from 0.60 to 0.99 showing accuracy of accepted windows rising and coverage falling, with a Wilson lower bound. Arm B's pick at 0.90 accepts 87% of windows at 99.4% accuracy. The final M9b run's gate is 0.97." width="100%"}
+A stricter confidence cutoff accepts fewer windows and gets fewer of them wrong. These are the 541 test windows of the earlier 3-epoch Arm B run. Its sweep picked 0.90; the final run's gate is 0.97.
+
+::: {.chart kind="dumbbell" title="Share of windows accepted, and accuracy on them, by confidence cutoff (Arm B)" label="Cutoff" from="Accepted" to="Accuracy" from-name="Share of windows accepted" to-name="Accuracy on accepted windows" unit="%" min="0" max="100"}
+| Cutoff | Windows accepted | Wrong | Accepted | Accuracy |
+| --- | ---: | ---: | ---: | ---: |
+| 0.60 | 530 of 541 | 17 | 98.0% | 96.8% |
+| 0.70 | 520 of 541 | 13 | 96.1% | 97.5% |
+| 0.80 | 514 of 541 | 11 | 95.0% | 97.9% |
+| 0.90 (sweep pick) | 470 of 541 | 3 | 86.9% | 99.4% |
+| 0.95 | 380 of 541 | 2 | 70.2% | 99.5% |
+| 0.97 | 299 of 541 | 1 | 55.3% | 99.7% |
+| 0.99 | 204 of 541 | 1 | 37.7% | 99.5% |
 :::
 
 ::: {.chart kind="bars" title="Document-type accuracy by document length, Arm B, with 95% intervals" label="Length" value="Accuracy" lower="95% lower" upper="95% upper" unit="%" min="0" max="100" interval-label="Wilson interval" summary="Arm B document-type accuracy by number of 8,192-token windows: 1 window 94.9% of 274 (95% interval 91.6 to 96.9); 2 to 3 windows 92.0% of 25 (75.0 to 97.8); 4 to 8 windows 100% of 9 (70.1 to 100); 9 or more windows 100% of 15 (79.6 to 100). Full values in the table below."}
@@ -264,7 +274,7 @@ Seeds and pins: every split and shuffle uses seed 42. The final run's recorded s
 - At [01c2272](https://github.com/LLM-Mailroom-Services/mailroom-ml/tree/01c2272f7ee6625b9196c25095346812d39d42ff) (still `main` on 16 December 2026), 491 test functions in 33 test files, plus a shared `conftest.py`, covering calibration, windowing, routing, provenance, OOD, dataset build, evaluation CLI, training and deployment code.
 - CI on pushes to `main` and on pull requests: `ruff` and `pytest -m "not fullcorpus"`, with strict markers.
 - Deploy-layer tests skip themselves when heavy extras are missing and never touch the network.
-- Failure behaviour is explicit: if the model is missing, fails to load, or has a label mismatch, the document goes to the LLM path instead of getting a guess. Flagged out-of-distribution documents fail the fast path, and so do catch-all `other` predictions and subclasses with fewer than 5 training rows.
+- Failure behavior is explicit: if the model is missing, fails to load, or has a label mismatch, the document goes to the LLM path instead of getting a guess. Flagged out-of-distribution documents fail the fast path, and so do catch-all `other` predictions and subclasses with fewer than 5 training rows.
 - A non-smoke Modal run exports ONNX and runs the parity check, and promotes the checkpoint only if both pass.
 
 ## Limitations and next steps

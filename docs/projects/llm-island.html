@@ -91,7 +91,7 @@ ul.task-list li input[type="checkbox"] {
 </script>
 
 
-<link rel="stylesheet" href="../styles.css?v=9bbbd78261">
+<link rel="stylesheet" href="../styles.css?v=bd857128a5">
 <meta property="og:title" content="LLM Island — Jack J. Burleson">
 <meta property="og:description" content="A Python sandbox where LLM agents live in a simulated island town, built to study group dynamics such as cohesion and scapegoating. In active development.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/llm-island.png">
@@ -138,7 +138,10 @@ ul.task-list li input[type="checkbox"] {
 <h1 class="page-title" id="llm-island"><span translate="no">LLM Island</span></h1>
 <p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Multi-agent simulation</span><span class="seg"> <span class="sep">·</span> group psychology sandbox</span></span></span></span></p>
 <p><span class="tag status">In active development</span> <span class="tag status">Version 0.1.0</span></p>
-<p>A Python sandbox in which agents run by a large language model (LLM) live in a simulated island town. It is built to study what happens between agents, not inside one: whether a group holds together, who gets blamed when food runs short, how a rumour travels. The simulator, its measures and its tests are built. No experiment with a real model is published yet.</p>
+<p>A Python sandbox in which agents run by a large language model (LLM) live in a simulated island town. It is built to study what happens between agents, not inside one: whether a group holds together, who gets blamed when food runs short, how a rumor travels. The simulator, its measures and its tests are built. No experiment with a real model is published yet.</p>
+<div class="actions">
+<p><a href="https://github.com/Exios66/llm-island" class="btn primary">View the code</a></p>
+</div>
 <div class="quarto-figure quarto-figure-center">
 <figure>
 <p><a class="fig-zoom" href="llm-island/figures/viewer.jpg" title="Open full size"><img src="llm-island/figures/viewer.jpg" class="fig" srcset="llm-island/figures/viewer-720w.webp 720w, llm-island/figures/viewer-1080w.webp 1080w, llm-island/figures/viewer.jpg 1440w" sizes="(max-width: 720px) calc(100vw - 40px), 720px" loading="eager" decoding="async" alt="A blocky 3D island town under a blue sky: stone and brick houses around a central square, trees, a sandy shore and open sea. Speech bubbles float above the square and a label reads food 100. A toolbar below holds Play, speed and quality controls, a tick scrubber at tick 5 of 16, and an agent picker." width="1440" height="810"><span class="zoom-hint">Tap to open full size</span></a></p>
@@ -151,7 +154,7 @@ ul.task-list li input[type="checkbox"] {
 <h2 id="at-a-glance">At a glance</h2>
 <div class="stats">
 <div class="stat">
-<p><span class="stat-value">7</span> <span class="stat-label">kinds of shock a town can be given: five to a group (scarcity, rumour, exclusion, leader change, betrayal) and two to individuals (job loss, mugging)</span></p>
+<p><span class="stat-value">7</span> <span class="stat-label">kinds of shock a town can be given: five to a group (scarcity, rumor, exclusion, leader change, betrayal) and two to individuals (job loss, mugging)</span></p>
 </div>
 <div class="stat">
 <p><span class="stat-value">10</span> <span class="stat-label">questionnaires the agents answer, five about themselves and five about their groups, each stored as data with its source</span></p>
@@ -165,14 +168,14 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <p>In short, this is a research instrument that is built and tested but not yet used. The next step is the first experiment with real models.</p>
 <h2 id="the-question">The question</h2>
-<p>Most studies of LLM agents measure one agent at a time. Many of the interesting questions are about the group. Does a shock to some members spread to the rest? Who gets blamed when a shared resource runs short? Does a rumour travel along friendships? What happens to someone a club decides to shut out?</p>
-<p><span translate="no">LLM Island</span> makes the group the unit of analysis. It is modelled on <em>Concordia Island</em>, a sandbox from Google DeepMind for evaluating the psychology of single agents (<a href="https://arxiv.org/abs/2612.16981">Cross et al., arXiv:2612.16981⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>). It is a standalone package, not a copy of that code. It keeps the paper’s core design and adds the structure a group study needs.</p>
+<p>Most studies of LLM agents measure one agent at a time. Many of the interesting questions are about the group. Does a shock to some members spread to the rest? Who gets blamed when a shared resource runs short? Does a rumor travel along friendships? What happens to someone a club decides to shut out?</p>
+<p><span translate="no">LLM Island</span> makes the group the unit of analysis. It is modeled on <em>Concordia Island</em>, a sandbox from Google DeepMind for evaluating the psychology of single agents (<a href="https://arxiv.org/abs/2612.16981">Cross et al., arXiv:2612.16981⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>). It is a standalone package, not a copy of that code. It keeps the paper’s core design and adds the structure a group study needs.</p>
 <h2 id="how-it-works">How it works</h2>
 <ul>
 <li><strong>A game master owns the world.</strong> One program holds the state of the town. Time moves in two-hour steps (ticks), and an agent sees only what happens where it is.</li>
 <li><strong>Each agent has a persona.</strong> Personality traits are sampled so that the town covers the range evenly. A model then writes each agent’s worldview and formative memories.</li>
 <li><strong>Agents decide in one of three ways.</strong> <em>Minimal</em> acts from the persona and recent events in one model call. <em>Rational</em> weighs its options first, in three calls. <em>ESA</em> (Enacted Self Agent) works through what it feels and how it sees itself before it acts, in four calls, and keeps a daily journal.</li>
-<li><strong>Shocks change the situation, never the behaviour.</strong> A shock cuts the garden’s stock, plants a false claim, or has a club shut a member out. What the agents do next is up to them. Agents who could have been hit, but were not, are logged as the comparison group.</li>
+<li><strong>Shocks change the situation, never the behavior.</strong> A shock cuts the garden’s stock, plants a false claim, or has a club shut a member out. What the agents do next is up to them. Agents who could have been hit, but were not, are logged as the comparison group.</li>
 <li><strong>Questionnaires are asked outside the world.</strong> Agents answer on a schedule, and the answers are never written to their memory, so measuring does not change the town.</li>
 </ul>
 <h2 id="what-i-added-for-groups">What I added for groups</h2>
@@ -181,7 +184,7 @@ ul.task-list li input[type="checkbox"] {
 <li><strong>A relationship graph.</strong> Each pair has affinity, trust and familiarity. They change with the tone of each conversation, which a model rates, and the graph is saved daily.</li>
 <li><strong>Shared resources.</strong> A stock such as the town garden regrows, and members can vote a limit on what each person may take.</li>
 <li><strong>Group measures.</strong> Questionnaires on cohesion, belonging, trust in fellow members and perceived support, plus ratings of the people each agent knows best.</li>
-<li><strong>Metrics from the logs.</strong> Network measures for cohesion and polarization, how concentrated the blame is (a sign of scapegoating), how far a rumour reached, and whether one agent’s mood follows another’s.</li>
+<li><strong>Metrics from the logs.</strong> Network measures for cohesion and polarization, how concentrated the blame is (a sign of scapegoating), how far a rumor reached, and whether one agent’s mood follows another’s.</li>
 <li><strong>An auditor.</strong> A model scores a finished run on 19 rubric dimensions and must quote the log for each score. A score with no valid quote is marked incomplete.</li>
 <li><strong>A viewer.</strong> One command turns a run into a single web page that replays the town in 3D, with no network access needed. It shows only what the run logged.</li>
 </ul>
@@ -210,7 +213,7 @@ ul.task-list li input[type="checkbox"] {
 </ul>
 <h2 id="stack">Stack</h2>
 <p><span class="tag">Python</span> <span class="tag">pydantic</span> <span class="tag">NetworkX</span> <span class="tag">pandas</span> <span class="tag">Three.js</span> <span class="tag">Chaos testing</span> <span class="tag">pytest</span></p>
-<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/claims-desk-mcp.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">Claims Desk MCP</span></span></span></a><a class="pager-next" href="../projects/wave-laboratory.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">Wave Laboratory</span></span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>
+<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../projects/aeroglobe.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">AeroGlobe</span></span></span></a><a class="pager-next" href="../projects/llm-personas.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">MORNINGSTAR</span></span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>
 </div>
 
 </main>
@@ -219,7 +222,7 @@ ul.task-list li input[type="checkbox"] {
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
   <p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>
 </footer>
-<script src="../assets/js/site.js?v=ace0a97df3" defer=""></script>
+<script src="../assets/js/site.js?v=3636a15dab" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>

@@ -14,7 +14,7 @@ image-alt: "RVL-CDIP Classifier project motif"
 
 # RVL-CDIP Classifier: appendix {.page-title}
 
-[Slice table · prompt registry · cost]{.kicker}
+[Slices · document classes · prompts · cost]{.kicker}
 
 Supporting tables for the [RVL-CDIP case study](../rvl-cdip-classifier.qmd). All accuracy figures use prompt v11.8 on `qwen/qwen3.7-flash` unless stated.
 
@@ -28,7 +28,32 @@ Supporting tables for the [RVL-CDIP case study](../rvl-cdip-classifier.qmd). All
 | 800 | Not the tuning slice | 83.1% (665/800) |
 | 1,120 balanced | Not the tuning slice; shares at least 320 images with the 800 | 82.6% (925/1,120) |
 
-The tuning number is an upper bound, not a generalisation result. The 1,120 slice overlaps the 800 slice, so those two results are not independent.
+The tuning number is an upper bound, not a generalization result. The 1,120 slice overlaps the 800 slice, so those two results are not independent.
+
+## Accuracy by document class
+
+The 1,120-image run holds 70 pages of each class. The lowest four are the ones the model mixes up: letters read as memos, budgets as invoices, presentations as scientific reports, and scientific reports as forms.
+
+::: {.chart kind="bars" title="Accuracy by document class, 1,120-image run" label="Class" value="Accuracy" unit="%" min="0" max="100" ref="82.6" ref-label="82.6% overall"}
+| Class | Correct of 70 | Accuracy |
+| --- | ---: | ---: |
+| Resume | 67 | 95.7% |
+| File folder | 63 | 90.0% |
+| Email | 63 | 90.0% |
+| Handwritten | 62 | 88.6% |
+| Specification | 61 | 87.1% |
+| Questionnaire | 61 | 87.1% |
+| Memo | 61 | 87.1% |
+| Form | 61 | 87.1% |
+| News article | 60 | 85.7% |
+| Scientific publication | 59 | 84.3% |
+| Advertisement | 57 | 81.4% |
+| Invoice | 55 | 78.6% |
+| Scientific report | 50 | 71.4% |
+| Presentation | 49 | 70.0% |
+| Letter | 49 | 70.0% |
+| Budget | 47 | 67.1% |
+:::
 
 ## Prompt history
 
@@ -53,6 +78,22 @@ The registry holds 29 versions including subversions such as v11.8 and v17.2; �
 | v19 run, per image | $0.000377 |
 
 About 61–63% of prompt tokens were cache hits, which explains the gap between billed and projected cost.
+
+## More votes per page
+
+Taking a majority vote over several answers per page helps a little, then flattens. These values are simulated from recorded answers on 1,512 images, which mix models and prompt versions (`reports/monte_carlo/ensemble_accuracy_vs_k.md`).
+
+::: {.chart kind="interval" title="Simulated accuracy by number of votes, with 95% intervals" label="Votes per page" value="Accuracy" lower="95% lower" upper="95% upper" unit="%" min="80" max="88" signed="false"}
+| Votes per page | Accuracy | 95% lower | 95% upper | Cost |
+| --- | ---: | ---: | ---: | ---: |
+| 1 vote | 82.1% | 80.5% | 83.6% | 1× |
+| 3 votes | 83.6% | 82.0% | 85.1% | 3× |
+| 5 votes | 84.4% | 82.8% | 85.9% | 5× |
+| 7 votes | 85.0% | 83.4% | 86.5% | 7× |
+| 10 votes | 85.3% | 83.7% | 86.9% | 10× |
+| 15 votes | 85.9% | 84.2% | 87.4% | 15× |
+| 25 votes | 86.3% | 84.6% | 87.9% | 25× |
+:::
 
 ## What the simulations did not reproduce
 

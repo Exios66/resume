@@ -257,6 +257,14 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     }
     opener = null;
   });
+  let early;
+  gallery.addEventListener("click", event => {
+    const button = !museum && event.target.closest("button");
+    if (!button) return;
+    if (button.matches(".leave")) gallery.close();
+    else early = button;
+  });
+  gallery.addEventListener("close", () => { early = undefined; });
   async function visit() {
     if (field.hidden || leaving || gallery.open) return;
     opener = document.activeElement;
@@ -264,14 +272,16 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     if (!entry && !returning) remember();
     cancelAnimationFrame(frame);
     try {
-      const { createGallery } = await import("./rotunda.js?v=b4ae32ea61");
+      const { createGallery } = await import("./rotunda.js?v=f73d258a65");
       if (field.hidden || !gallery.open) return;
-      museum ??= createGallery(gallery, models.studies, portrait, i => {
+      museum ??= createGallery(gallery, models, portrait, i => {
         gallery.close();
         select(i);
         canvas.scrollIntoView({ block: "center" });
       });
       museum();
+      early?.click();
+      early = undefined;
     } catch {
       if (field.hidden || !gallery.open) return;
       gallery.close();
@@ -295,6 +305,12 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       return;
     }
     if (!entry) return;
+    const beside = document.querySelector(".reader[open],.book[open]");
+    if (beside) {
+      beside.querySelector(".reader-bar button:not([hidden]),.book-close").click();
+      remember();
+      return;
+    }
     entry = false;
     history.scrollRestoration = "auto";
     if (gallery.open) gallery.close();
@@ -588,7 +604,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   function warmMuseum() {
     if (warmed || navigator.connection?.saveData) return;
     warmed = true;
-    import("./rotunda.js?v=b4ae32ea61").catch(() => {});
+    import("./rotunda.js?v=f73d258a65").catch(() => {});
     fetch("assets/emergence/atrium.webp", { priority: "low" }).then(response => response.blob()).catch(() => {});
   }
   let g;
@@ -980,6 +996,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     tick();
     setInterval(tick, 1000);
   }
+  let bound = location.hash === "#museum";
   let arrival;
   function enter() {
     if (copy.hidden) return;
@@ -1025,6 +1042,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     document.querySelectorAll(".emergence-studies button").forEach((button, i) => {
       button.addEventListener("click", () => { if (i !== index) select(i); });
     });
+    if (bound) visit();
+    bound = false;
   }
   function run(text) {
     const name = text.trim().toLowerCase().replace("ö", "o");
@@ -1070,4 +1089,5 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   };
   new ResizeObserver(render).observe(canvas);
   render();
+  if (bound) login();
 });

@@ -38,9 +38,18 @@ The survey was collected through Prolific and Qualtrics for the course. Two Prol
 | Moderate band (14–19) | 25.3% | 28.6% |
 | High band (20 or more) | 20.7% | 18.3% |
 
-Group means differ by employment. Full-time (n = 148) is 13.32, part-time (n = 31) is 16.16 and other (n = 62) is 16.95. Mean group CA also falls with public-transit use, from 17.38 for riders who never use transit (n = 50) to 12.84 for those riding eight or more days a month (n = 55).
+Full-time workers (n = 148) scored lower than part-time workers (n = 31) and everyone else (n = 62). Mean group CA also falls with public-transit use, from 17.38 for riders who never use transit (n = 50) to 12.84 for those riding eight or more days a month (n = 55).
 
-![Mean PRCA scores by employment status in the analysed cohort.](figures/ca-by-employment.jpg){.fig fig-alt="Grouped bar chart of mean group and interpersonal PRCA scores for full-time, part-time and other employment. Full-time is lowest at 13.32 and 12.99. Part-time is 16.16 and 16.10. Other is highest at 16.95 and 16.56." width="100%"}
+::: {.chart kind="bars" title="Mean anxiety score by employment status (scale 6 to 30, higher is more anxious)" label="Employment and setting" value="Mean score" series="Setting" min="0" max="20"}
+| Employment and setting | Setting | Mean score |
+| --- | --- | ---: |
+| Full-time, group | Group discussion | 13.32 |
+| Full-time, interpersonal | Interpersonal | 12.99 |
+| Part-time, group | Group discussion | 16.16 |
+| Part-time, interpersonal | Interpersonal | 16.10 |
+| Other, group | Group discussion | 16.95 |
+| Other, interpersonal | Interpersonal | 16.56 |
+:::
 
 ### Persona tiers
 
@@ -53,7 +62,7 @@ Each tier adds to the one before it.
 | demos | Age, sex, country, student status |
 | employment | Employment status |
 | geo | Survey latitude and longitude |
-| transit | Public-transit, ride-share, licence and car-access answers |
+| transit | Public-transit, ride-share, license and car-access answers |
 | full | Two open-text answers (LLM prompts only) |
 
 Prompts are a second-person narrative ("You are a ...") with the request to report one's own scores as JSON. Version 1 used full-precision coordinates and a soft JSON request. Version 2 rounded coordinates to one decimal, skipped follow-up transit questions when the answer was "never", asked for the two subscales independently and used guided JSON. Version 3 added three single-cue tiers (ride-share only, public transit only, open text only). The classical models see the first four tiers only.
@@ -68,8 +77,9 @@ The classical suite is Ridge, Elastic Net, k-NN (k = 3), random forest (200 tree
 
 ### Classical baselines
 
-Group-score MAE by model and tier, lower is better:
+Every model did better with more information about the person. With all four tiers, five of the seven beat always guessing the average score, which misses by 4.93 points (explained below).
 
+::: {.chart kind="dumbbell" title="Mean error on the group score, from demographics alone to all four tiers (points, lower is better)" label="Model" from="demos" to="transit" from-name="Demographics only" to-name="All four tiers" min="4" max="6" ref="4.93" ref-label="average guess 4.93"}
 | Model | demos | employment | geo | transit |
 | --- | --- | --- | --- | --- |
 | Ridge | 4.97 | 4.66 | 4.68 | **4.49** |
@@ -79,12 +89,11 @@ Group-score MAE by model and tier, lower is better:
 | Histogram gradient boosting | 5.15 | 5.05 | 5.01 | 4.87 |
 | XGBoost | 5.81 | 5.90 | 5.26 | 4.99 |
 | k-NN | 5.83 | 5.84 | 5.74 | 5.21 |
+:::
 
-Linear models were the strongest floor. Boosting did not win, which fits a small sample with few features. The best transit-tier band accuracy for group CA was 0.481, and R-squared peaked at only about 0.13 to 0.15 at transit for the best models. The classical models explain a small share of individual differences. The interpersonal table is in the repository; its best transit MAE is 4.25 (Elastic Net).
+Linear models did best. Boosting did not win, which fits a small sample with few features. The best transit-tier band accuracy for group CA was 0.481, and R-squared peaked at only about 0.13 to 0.15 at transit for the best models. The classical models explain a small share of individual differences. The interpersonal table is in the repository; its best transit MAE is 4.25 (Elastic Net).
 
-![Group-score MAE across the seven classical models by tier.](figures/ml-baseline-mae-group.jpg){.fig fig-alt="Line chart of mean absolute error by tier for seven models. Ridge, Elastic Net and the neural net sit lowest, near 4.9 at demos and about 4.5 to 4.6 at transit. The random forest, highlighted, falls from about 5.7 to 4.7. k-NN is highest throughout, ending near 5.2." width="100%"}
-
-A constant guess is a useful reference. From the committed cohort table I computed the MAE of always predicting the cohort mean, which is 4.93 for group CA and 4.63 for interpersonal CA, and of always predicting the median, 4.74 and 4.51. This is my own calculation and is in-sample, so it flatters the constant guess a little. It still shows the room above the floor is small.
+A constant guess is a useful reference. From the committed cohort table I computed the MAE of always predicting the cohort mean, which is 4.93 for group CA and 4.63 for interpersonal CA, and of always predicting the median, 4.74 and 4.51. This is my own in-sample calculation, so it flatters the constant guess a little. Even so, the best models beat it only slightly.
 
 ### LLM personas
 
@@ -103,7 +112,7 @@ Version 2 improved DeepSeek (group 5.02, interpersonal 5.26) and made the others
 
 ### Per-tier results
 
-Group-score MAE by tier, with the best classical value and the persona runs. The chart draws each row from the demos tier to the transit tier; lower is better. The best-classical row is the lowest classical error at each tier, not one model: the neural net at demos (4.90) and Ridge at transit (4.49). The random forest drops by about a point and DeepSeek version 2 by 0.08, while DeepSeek version 1 and the 70B model end slightly higher than they started.
+Group-score MAE by tier, with the best classical value and the persona runs. The best-classical row is the lowest classical error at each tier, not one model: the neural net at demos (4.90) and Ridge at transit (4.49). The random forest drops by about a point. DeepSeek and the 70B model barely move.
 
 ::: {.chart kind="dumbbell" title="Group-score MAE from the demos tier to the transit tier (lower is better)" label="Run" from="demos" to="transit" from-name="Demos tier" to-name="Transit tier" min="4" max="6.5"}
 | Run | demos | employment | geo | transit |
@@ -117,7 +126,7 @@ Group-score MAE by tier, with the best classical value and the persona runs. The
 | Llama 3.3 70B Instruct, v1 | 6.05 | 6.07 | 6.07 | 6.08 |
 :::
 
-The same two agents averaged across both subscales. This view differs from the group-score table above: averaged, DeepSeek is also behind the forest at the geo (location) tier.
+Averaged across both subscales, DeepSeek also falls behind the forest at the employment and location tiers.
 
 ::: {.chart kind="bars" title="Error by tier averaged across both subscales, random forest and DeepSeek version 2 (points, lower is better)" label="Tier and agent" value="Averaged MAE (points)" series="Agent" unit="pts" min="0" max="7" summary="Mean absolute error averaged across the group and interpersonal subscales. Random forest: demographics 5.47, employment 5.35, location 4.75, transit 4.48 points. DeepSeek version 2: 5.08, 5.47, 5.05 and 5.03. Full values in the table below."}
 | Tier and agent | Agent | Averaged MAE (points) |
@@ -132,7 +141,7 @@ The same two agents averaged across both subscales. This view differs from the g
 | Transit, DeepSeek v2 | DeepSeek v2 | 5.03 |
 :::
 
-The random forest improved at each step in the averaged view, from 5.47 at demos to 4.48 at transit. DeepSeek version 2 went 5.08, 5.47, 5.05 and 5.03, so employment was its worst tier. DeepSeek version 2 beats the random forest at demos, but not the best classical model. The open-text tier had mixed effects. It gave Llama 3.2 3B Instruct its best group MAE (5.29) and DeepSeek version 1 its best interpersonal MAE (5.42), while Llama 3.1's interpersonal error at that tier (6.92) stayed above its demos value.
+The forest improved at each step, while DeepSeek version 2 barely moved overall and did worst at the employment tier. It beats the random forest at demos, but not the best classical model. The open-text tier had mixed effects. It gave Llama 3.2 3B Instruct its best group MAE (5.29) and DeepSeek version 1 its best interpersonal MAE (5.42), while Llama 3.1's interpersonal error at that tier (6.92) stayed above its demos value.
 
 One failure is large. Llama 3.1's interpersonal MAE rose from 4.67 at demos to 8.17 at transit, its band accuracy fell from 51.9% to 15.4%, and its mean signed error went from -2.21 to +6.52. It began predicting high apprehension for people whose transit answers were added. Version 2's rewrite did not remove it (transit 8.23). In the version 3 ablations the bundled transit tier gave 7.77, while public transit alone gave 4.85, open text alone 5.82 and ride-share alone 5.92. Only the combined bundle triggered it. I do not know why, and I did not test an explanation.
 
@@ -149,7 +158,7 @@ Error in points hid how poorly the personas ranked people. At the transit tier:
 
 DeepSeek version 2 made no group-CA predictions in the high band (0 of 240). The forest made 12, and only 25% of them were truly high. Both did best on the low band. DeepSeek's scores stayed close to the cohort mean, which keeps the MAE reasonable and leaves the ranking near chance.
 
-Low-versus-high AUC for the same two agents across the four tiers, drawn from the demos tier to the transit tier. The forest climbs away from the chance line; DeepSeek version 2 ends on either side of it. AUCs are from `band_discrimination_ml_llm.csv` in the project repository (commit 100110f); DeepSeek had 240 scored respondents at the employment and transit tiers and 241 elsewhere.
+The forest gets better than chance at telling low from high; DeepSeek version 2 ends on either side of it. AUCs are from `band_discrimination_ml_llm.csv` in the project repository (commit 100110f); DeepSeek had 240 scored respondents at the employment and transit tiers and 241 elsewhere.
 
 ::: {.chart kind="dumbbell" title="Low-versus-high AUC from the demos tier to the transit tier (higher is better; 0.5 is chance)" label="Agent and target" from="demos" to="transit" from-name="Demos tier" to-name="Transit tier" min="0.4" max="0.8" ref="0.5" ref-label="chance 0.5"}
 | Agent and target | demos | employment | geo | transit |
@@ -162,7 +171,7 @@ Low-versus-high AUC for the same two agents across the four tiers, drawn from th
 
 ### Features
 
-In a forest predicting true group CA at the transit tier, mean absolute SHAP values were highest for ride-share days (Q28, 1.93), then employment (0.83), public-transit days (0.58), latitude (0.57), longitude (0.54) and age (0.53). I also fit a surrogate forest to DeepSeek's outputs (R-squared 0.74). Its top features were latitude (0.27), age (0.21), longitude (0.21) and Q28 (0.19), with magnitudes about seven times smaller. The persona leaned on place and age, while the real signal was in ride-share use and employment. Permutation importance on the full cohort agrees that Q28 comes first (1.518), but ranks age second.
+In a forest predicting true group CA at the transit tier, ride-share days mattered most (Q28, mean absolute SHAP 1.93), more than twice as much as employment (0.83). I also fit a surrogate forest to DeepSeek's outputs (R-squared 0.74). Its top features were latitude (0.27), age (0.21), longitude (0.21) and Q28 (0.19), with magnitudes about seven times smaller. The persona leaned on place and age, while the real signal was in ride-share use and employment. Permutation importance on the full cohort agrees that Q28 comes first (1.518), but ranks age second.
 
 ::: {.chart kind="bars" title="Mean absolute SHAP value at the transit tier, six largest features of the forest" label="Feature and model" value="Mean absolute SHAP (points)" series="Model" min="0" summary="Mean absolute SHAP values for group communication apprehension at the transit tier. Forest predicting true scores: ride-share days 1.93, employment 0.83, public-transit days 0.58, latitude 0.57, longitude 0.54, age 0.53. Surrogate fit to DeepSeek's outputs: 0.19, 0.13, 0.15, 0.27, 0.21 and 0.21. Full values in the table below."}
 | Feature and model | Model | Mean absolute SHAP (points) |

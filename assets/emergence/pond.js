@@ -2,25 +2,29 @@
 // fireflies. Every position is a function of the clock, so a paused garden holds still and an
 // opened one always begins the same way; only feeding the koi adds a moment of its own.
 import { compile, sunlight, waterLight, swell } from "./render-passes.js";
-import { builder, stations, spine, weld } from "./reef.js";
+import { builder, stations, spine, weld } from "./mesh.js";
 import { pads, pond, pondField, pondBed } from "./garden.js";
+import { peacock, frog, moonMoth, lights, swarm, beat, puff, train, bearing, plumage } from "./fauna.js";
 const { sin, cos, PI, atan2, hypot, min, max, abs, floor, sqrt } = Math;
 const tau = PI*2;
 const H = (i,k) => { const v = sin(i*127.1+k*311.7)*43758.5453; return v-floor(v); };
 const smooth = v => { const t = max(0,min(1,v)); return t*t*(3-2*t); };
 
-// Name, Latin name, count, note, reach in metres for a tap.
+// Name, Latin name, count, note, reach in metres for a tap, and how far above its feet to point at.
 export const visitors = [
   ["Nishikigoi", "Cyprinus rubrofuscus", 26, "Living brocade: kohaku, sanke, showa, ogon, asagi and one red-capped tancho. Tap the water to feed them.", .4],
   ["Butterflies", "Lepidoptera", 18, "Blue morphos, monarchs, swallowtails and glasswings. A morpho’s blue is structure, not pigment.", .3],
   ["Dragonflies", "Anax", 7, "Each of the four wings steers by itself, so a dragonfly can hover, dart and fly backwards.", .3],
   ["Hummingbirds", "Trochilidae", 3, "The only birds that hover in still air, drawing a figure of eight with every beat.", .3],
-  ["Fireflies", "Lampyridae", 46, "Cold light: almost none of the energy is lost as heat.", .2]
+  ["Synchronous fireflies", "Photinus carolinus", swarm, "No one leads. Each nudges its neighbours’ timing, and within a minute the whole garden flashes as one.", .2],
+  ["Peacock", "Pavo cristatus", 1, "The blue is structure, not pigment: rods of melanin, spaced to favour one colour. Wait, and he raises his train.", .7, .85],
+  ["Japanese tree frogs", "Dryophytes japonicus", 3, "Neighbours call in turn, never together, so each of them can be heard.", .3, .05],
+  ["Moon moths", "Actias luna", 5, "A grown moth never eats. It has about a week, and spends it looking for another.", .35]
 ];
-const [koi,butterflies,dragonflies,birds,fireflies] = visitors.map(v => v[2]);
-const pellets = 7;
-export const crowd = koi+butterflies+dragonflies+birds+fireflies+pellets;
-const from = [0,koi,koi+butterflies,koi+butterflies+dragonflies,koi+butterflies+dragonflies+birds];
+const koi = visitors[0][2], pellets = 7;
+// Where each kind begins in the list of poses.
+const from = visitors.map((_,k) => visitors.slice(0,k).reduce((n,v) => n+v[2],0));
+export const crowd = visitors.reduce((n,v) => n+v[2],pellets);
 const crumbs = crowd-pellets;
 
 // Piers of the bridge that no fish swims through.
@@ -97,7 +101,7 @@ export function feeding(x,y,t,before) {
 }
 
 // Flowers the winged visitors work: x, y, height.
-const blooms = [[4.42,10.2,1.2],[-4.5,9.75,1.05],[4.62,11.5,1.2],[2.9,17.2,.7],[-3,11.5,.5],[-3.35,-1.5,3.2],[3.35,-1.5,3],[-3.35,4.5,3.1],[6,12.5,2],[-6,14.5,2],[-6,17.6,1.9],[7.4,15,1.2],[-7.4,12,1.2],[-7.55,2.6,1.6],[7.55,2.6,1.6],[2.95,24.4,1.2],[-2.95,24.4,1.2],[0,20.2,1.6]];
+const blooms = [[4.42,10.2,1.2],[-4.75,11.7,1.05],[4.62,11.5,1.2],[2.9,17.2,.7],[-3,11.5,.5],[-3.35,-1.5,3.2],[3.35,-1.5,3],[-3.35,4.5,3.1],[-5.55,23.3,.9],[4.75,23.3,.9],[6,12.5,2],[-6,14.5,2],[-6,17.6,1.9],[7.4,15,1.2],[-7.4,12,1.2],[-7.55,2.6,1.6],[7.55,2.6,1.6],[2.95,24.4,1.2],[-2.95,24.4,1.2],[0,20.2,1.6]];
 const path = [0,0,0];
 function flight(kind,i,t) {
   const a = H(i,kind*20+1)*tau;
@@ -119,6 +123,10 @@ function flight(kind,i,t) {
     const b = p[(i+n)%2*2+(i===2 ? 1 : 0)], c = p[(i+n+1)%2*2+(i===2 ? 1 : 0)];
     path[0] = b[0]+(c[0]-b[0])*u-.42+.05*sin(t*1.7+a);
     path[1] = b[1]+(c[1]-b[1])*u+.1*sin(t*1.1+a*2); path[2] = b[2]+(c[2]-b[2])*u+.05*sin(t*2.3+a)+.3*sin(u*PI);
+  } else if (kind===7) {
+    // Round a lamp in uneven loops, now close, now wide, and never quite into it.
+    const [x,y,z] = lights[i%lights.length], s = t*(.62+.2*H(i,142))*(i%2 ? 1 : -1)+a, r = .62+.26*sin(t*.37+a*2);
+    path[0] = x+r*cos(s)+.08*sin(t*2.9+a); path[1] = y+r*sin(s)+.08*cos(t*2.3+a*3); path[2] = z+.22+.24*sin(t*.71+a)+.06*sin(t*3.3+a*5);
   } else {
     path[0] = (H(i,82)-.5)*17+.7*sin(t*.23+a); path[1] = -4+H(i,83)*29+.7*cos(t*.19+a*2); path[2] = .35+2.1*H(i,84)+.3*sin(t*.37+a*3);
   }
@@ -143,8 +151,8 @@ export function life(t, feed, out = new Float32Array(crowd*8)) {
     out[o] = at[0]; out[o+1] = at[1]; out[o+2] = at[2]; out[o+3] = .52+.34*H(i,8);
     out[o+4] = atan2(dy,dx); out[o+5] = t*(2.1+1.3*H(i,10))+i*1.7+pull*7; out[o+6] = max(-.4,min(.4,atan2(dz,hypot(dx,dy)+.02)))+.24*pull**4; out[o+7] = 0;
   }
-  const size = [0,.13,.21,.115,.010];
-  for (let kind=1;kind<5;kind++) for (let i=0;i<visitors[kind][2];i++) {
+  const size = [0,.13,.21,.115,.010,0,0,.17];
+  for (const kind of [1,2,3,4,7]) for (let i=0;i<visitors[kind][2];i++) {
     const o = (from[kind]+i)*8;
     flight(kind,i,t-h);
     const x = path[0], y = path[1], z = path[2];
@@ -154,11 +162,22 @@ export function life(t, feed, out = new Float32Array(crowd*8)) {
     out[o] = path[0]; out[o+1] = path[1]; out[o+2] = path[2]; out[o+3] = size[kind]*(.85+.4*H(i,kind*20+7));
     // A hummingbird faces its flower; the rest face where they are going.
     out[o+4] = kind===3 ? .2*sin(t*.7) : atan2(dy,dx);
-    const pace = [0,9,46,64,1][kind];
+    const pace = [0,9,46,64,1,0,0,11][kind];
     // Between beats a butterfly glides.
-    out[o+5] = t*pace+i*2.1+(kind===1 ? 2.6*sin(t*1.1+i) : 0);
+    out[o+5] = t*pace+i*2.1+(kind===1 || kind===7 ? 2.6*sin(t*1.1+i) : 0);
     out[o+6] = kind===3 ? .62 : kind===4 ? 0 : max(-.5,min(.5,atan2(dz,hypot(dx,dy)+.05)));
-    out[o+7] = kind===4 ? H(i,95)*tau : .25*sin(t*.9+i*2);
+    out[o+7] = kind===4 ? beat(i,t) : .25*sin(t*.9+i*2);
+  }
+  {
+    // The peacock keeps his lawn and turns to whoever may be watching; a raised train sways with him.
+    const o = from[5]*8, open = train(t);
+    out[o] = 6.05+.10*sin(t*.11); out[o+1] = 24.15; out[o+2] = -.02; out[o+3] = 1.18;
+    out[o+4] = -2.35+.42*sin(t*.13)*(1-.5*open)+.03*sin(t*1.7)*open; out[o+5] = t; out[o+6] = .02*sin(t*.9)*(1-open); out[o+7] = open;
+  }
+  for (let i=0;i<3;i++) {
+    const [x,y,r] = pads[i], o = (from[6]+i)*8, a = [-.5,.35,-1.2][i];
+    out[o] = x+r*.42*cos(a); out[o+1] = y+r*.42*sin(a); out[o+2] = -.082; out[o+3] = .20-.015*i;
+    out[o+4] = a+.12*sin(floor(t/7+i)*2.7); out[o+5] = puff(i,t); out[o+6] = 0; out[o+7] = 0;
   }
   for (let k=0;k<pellets;k++) {
     const o = (crumbs+k)*8, age = feed ? t-feed.at : -1, a = k*2.4;
@@ -246,14 +265,53 @@ vec2 ripples(vec2 p, float t) {
   }
   return slope;
 }
+// The surface of still water is never still: slow swells, and fine ripples that level out far away.
+vec2 stir(vec2 p, float away, float t) {
+  vec2 g=.020*vec2(.8,.6)*cos(dot(p,vec2(.8,.6))*1.7+t*.8)+.018*vec2(-.45,.89)*cos(dot(p,vec2(-.45,.89))*2.6-t*.95+1.7);
+  vec2 q=p*.23+vec2(.013,-.009)*t;
+  float h=lightNet(q,t*.6,1.8), fine=exp(-away*.09);
+  return g+fine*.16*vec2(lightNet(q+vec2(.02,0.),t*.6,1.8)-h,lightNet(q+vec2(0.,.02),t*.6,1.8)-h);
+}
 // Light through a depth of clear green water, from a point below the surface to the eye.
 vec3 immersed(vec3 rgb, vec3 at, vec3 eye, float shade, float t) {
   float depth=${pond.level.toFixed(3)}-at.z;
   vec3 ray=normalize(at-eye);
   float path=min(3.4,depth/max(.16,-ray.z));
-  rgb+=rgb*vec3(1.1,1.3,1.15)*caustic(at.xy*1.35+ripples(at.xy,t)*.06,t*.8)*(.25+.75*shade)*exp(-depth*.5);
-  rgb*=exp(-path*vec3(.62,.20,.24));
-  return mix(rgb,vec3(.012,.115,.125),1.-exp(-path*.40));
+  // Light arrives already gathered into a net by the surface above, and is lost again on its way up.
+  float gathered=caustic(at.xy*1.15+ripples(at.xy,t)*.09,t*.8);
+  rgb*=.60+vec3(2.2,2.7,2.4)*gathered*(.12+.88*shade)*exp(-depth*.35);
+  rgb*=exp(-path*vec3(.80,.22,.28));
+  return mix(rgb,vec3(.010,.125,.140),1.-exp(-path*.42));
+}`;
+
+// The shallow pools of the south half. Needs pondLight, and paintedSky from the walk.
+export const poolLight = `
+// A pool two feet deep: every sight line bends at the surface and lands on pebbles.
+vec3 pool(vec3 at, vec3 eye, float shade, float t) {
+  vec3 ray=at-eye;
+  float away=length(ray.xy);
+  ray=normalize(ray);
+  vec2 slope=stir(at.xy,away,t);
+  vec3 wave=normalize(vec3(-slope,1.)), inward=refract(ray,wave,.75);
+  float path=.58/max(.24,-inward.z);
+  vec2 bed=at.xy+inward.xy*path, g=bed*6.5, cell=floor(g-.5);
+  float near=9., tone=0., clear=1.-smoothstep(.25,.9,fwidth(at.x)*6.5+fwidth(at.y)*6.5);
+  for (int i=0;i<4;i++) {
+    vec2 k=cell+vec2(i&1,i>>1);
+    float h=hash(k), d=length((g-k-.5-(vec2(h,fract(h*57.3))-.5)*.5)*vec2(1.,1.25));
+    if (d<near) { near=d; tone=fract(h*91.7); }
+  }
+  vec3 stone=mix(vec3(.20,.25,.22),vec3(.62,.58,.47),tone*tone)*(1.-.62*smoothstep(.26,.60,near));
+  stone=mix(vec3(.25,.27,.22),stone,clear);
+  stone=mix(stone,vec3(.10,.19,.08),.65*smoothstep(.45,.75,noise(bed*1.3)));
+  float gathered=caustic(bed*1.25,t*.8);
+  vec3 rgb=stone*(.42+.55*shade+gathered*(.35+1.9*shade));
+  rgb=mix(vec3(.012,.120,.135),rgb,exp(-path*vec3(1.35,.62,.66)));
+  // Leaves of light on the skin itself.
+  float facing=.02+.98*pow(1.-max(0.,-dot(ray,wave)),4.);
+  vec3 back=reflect(ray,wave);
+  float moon=pow(max(0.,dot(back,normalize(vec3(-.58,.37,1.)))),140.)*shade;
+  return mix(rgb,paintedSky(back).rgb,facing)+vec3(1.,.88,.66)*moon*.8;
 }`;
 
 const vertex = `#version 300 es
@@ -268,6 +326,7 @@ uniform int chosen;
 out vec3 world, local, turn;
 flat out int material, which, picked;
 flat out float glow;
+${bearing}
 vec3 attitude(vec3 v, vec4 m) {
   float cb=cos(m.w), sb=sin(m.w), cp=cos(m.z), sp=sin(m.z), cy=cos(m.x), sy=sin(m.x);
   v=vec3(v.x,v.y*cb-v.z*sb,v.y*sb+v.z*cb);
@@ -299,11 +358,24 @@ void main() {
     if (material==38) p.x+=reach*.32*cos(m.y);
     n=vec3(0.,-side*sin(a),cos(a));
   } else if (material==39) {
-    // Fireflies blink in their own time: a quick rise and a slow fade.
-    float beat=fract(clockTime*.21+m.w);
-    glow=smoothstep(0.,.06,beat)*(1.-smoothstep(.08,.5,beat));
+    // Fireflies keep the time that fauna.js gives them: a quick rise and a slow fade.
+    glow=smoothstep(0.,.05,m.w)*(1.-smoothstep(.07,.42,m.w));
     p*=.5+.9*glow;
     m=vec4(0.);
+  } else if (material==47) {
+    float side=sign(p.y), reach=abs(p.y), a=.18+.62*sin(m.y-.9*max(0.,-p.x));
+    p.y=side*reach*cos(a); p.z=reach*sin(a)-.10*max(0.,-p.x-.5);
+    n=vec3(0.,-side*sin(a),cos(a));
+  } else if (material==42) {
+    feather(p,n,m.w,m.y);
+    m.w=0.;
+  } else if (material==41 || material==43) {
+    // The neck draws back as the train goes up.
+    float neck=smoothstep(.62,.95,p.z);
+    p.x-=neck*(.07*m.w+.02*sin(m.y*1.3)); p.z-=neck*.03*m.w;
+    m.w=0.;
+  } else if (material==45) {
+    p=vec3(.27,0.,.225)+(p-vec3(.26,0.,.235))*(1.+vec3(.95,1.05,1.15)*m.y)-vec3(-.09,0.,.05)*m.y;
   }
   world=pose.xyz+pose.w*attitude(p,m);
   turn=attitude(n,m);
@@ -352,6 +424,7 @@ vec3 brocade(vec3 p, out float metal) {
   if (fin) c=mix(c,white,.35)*(.8+.2*sin(p.x*170.+abs(p.y)*90.));
   return c;
 }
+${plumage}
 vec3 scales(vec2 p, out float gloss) {
   // Wing patterns in the plane of the wing: p.x forward, p.y outward.
   float r=length(p*vec2(1.,.92)), edge=smoothstep(.62,.80,r+.05*noise(p*14.)), vein=0.;
@@ -398,7 +471,27 @@ void main() {
     }
     color=vec4(base*(.80+.45*sun)+gleam*vec3(1.,.95,.85),min(1.,solid+gleam*.7+(picked==1 ? .2 : 0.)));
     return;
-  } else if (material==33) {
+  } else if (material==42) {
+    n*=sign(dot(n,V)+1e-4);
+    vec4 eye1=ocellus(local,1.-abs(dot(n,V)));
+    if (eye1.a<.5) discard;
+    base=eye1.rgb*1.5; gloss=1.1; sheen=.8;
+  } else if (material==41) { base=peacockSkin(local,1.-max(0.,dot(n,V))); gloss=1.3; sheen=.7; }
+  else if (material==43) { base=vec3(.42,.36,.30); }
+  else if (material==44) { base=frogSkin(local,which); gloss=1.5; }
+  else if (material==45) { base=vec3(.93,.88,.62); gloss=1.5; }
+  else if (material==46) {
+    // A gold iris and a level pupil.
+    vec2 e=vec2(local.x-.305,local.z-.432);
+    base=mix(vec3(.90,.66,.16),vec3(.02),smoothstep(1.05,.8,length(e*vec2(40.,95.)))); gloss=2.;
+  } else if (material==47) {
+    n*=sign(dot(n,V)+1e-4);
+    float through1;
+    base=moonWing(vec2(local.x,abs(local.y)),through1);
+    // Lamplight and moonlight come through the wing.
+    base*=1.12; gloss=.1;
+  } else if (material==48) { base=vec3(.93,.92,.84)*(.8+.3*noise(local.xy*60.)); gloss=.05; }
+  else if (material==33) {
     n*=sign(dot(n,V));
     base=scales(vec2(local.x,abs(local.y)),sheen);
     if (which%4==3 && noise(local.xy*40.)>.5 && length(local.xy)<.6) base*=1.2;
@@ -421,6 +514,7 @@ void main() {
   color=vec4(rgb,0.);
 }`;
 
+export const gardenSources = [vertex, fragment];
 export function gardenLife(gl, scene) {
   const program = compile(gl,vertex,fragment);
   const [eye,scale,clock,sun,chosen,fed,lift,clear] = ["eye","scale","clockTime","sunFrame","chosen","fed","lift","film"].map(name => gl.getUniformLocation(program,name));
@@ -431,7 +525,7 @@ export function gardenLife(gl, scene) {
   gl.bindBuffer(gl.ARRAY_BUFFER,instances);
   gl.bufferData(gl.ARRAY_BUFFER,poses.byteLength,gl.DYNAMIC_DRAW);
   const starts = [...from,crumbs], counts = [...visitors.map(v => v[2]),pellets];
-  const models = [carp(),butterfly(),dragonfly(),hummingbird(),mote(),crumb()].map((mesh,k) => {
+  const models = [carp(),butterfly(),dragonfly(),hummingbird(),mote(),peacock(),frog(),moonMoth(),crumb()].map((mesh,k) => {
     const {vertices,index} = weld(mesh), vao = gl.createVertexArray();
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());

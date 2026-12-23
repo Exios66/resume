@@ -34,7 +34,7 @@ I build data pipelines and machine learning systems. My research starts with a q
   <div class="forecast">
     <div class="field-label">Insurance claims · SQL</div>
     <h2>Were the payout ranges wide enough?</h2>
-    <p>I used records through 2007 to forecast insurance claim payouts. For each of 332 forecasts, I checked whether the amount paid by 2016 fell between the low and high estimates.</p>
+    <p>I used records through 2007 to forecast insurance claim payouts. Then I checked how many of the 332 totals paid by 2016 fell inside their range.</p>
     <fieldset>
       <legend>What share of payouts should fall within the range?</legend>
       <input id="wide" type="radio" name="interval" checked><label for="wide">95%</label>
@@ -80,7 +80,7 @@ I earned my M.S. in Psychology: Data Science in Human Behavior at UW–Madison i
 ### [Digital Mailroom](projects/digital-mailroom.qmd)
 [Capstone · American Family Insurance]{.kicker}
 
-Five Python packages, including a LangGraph pipeline, sort claims, contracts and other mail, then flag uncertain cases for review. I compared four sorters on 1,000 labeled documents from my Mailroom Dataset.
+My capstone is five Python packages, including a LangGraph pipeline that sorts an insurer's mail and sends uncertain documents to a person for review. On 1,000 labeled documents from my Mailroom Dataset, the production sorter (qwen3.7-flash) was 99.8% accurate for $0.83, a sixth of Haiku 5.5's bill. Two errors still passed unreviewed.
 
 [Version 0.10.0]{.tag .status}
 :::
@@ -89,7 +89,7 @@ Five Python packages, including a LangGraph pipeline, sort claims, contracts and
 ### [Mailroom ML](projects/mailroom-ml.qmd)
 [Training, evaluation & calibration]{.kicker}
 
-My classifier sorted 310 of 323 documents correctly. Only 126 met the confidence threshold I set for skipping a second review by a larger model.
+A mid-sized text model, ModernBERT, that names a document's type and says how sure it is. It got 310 of 323 held-out test documents right (96.0%). At a 0.94 confidence cutoff, 126 were confident enough to skip the language-model check, before the other routing checks. That is an upper bound, because I picked the cutoff on the same test set.
 
 [Version 0.3.1]{.tag .status}
 :::
@@ -98,18 +98,43 @@ My classifier sorted 310 of 323 documents correctly. Only 126 met the confidence
 ### [Neuron Atlas](projects/neuron-atlas.qmd)
 [Interpretability · live browser model]{.kicker}
 
-Pick one of 8,192 neurons in TinyStories and switch it off. Generate the same story again to see which words change.
+Push one neuron in a small language model and watch its story change, live in your browser. I also tested whether single neurons matter. Of the 8,192 neurons in TinyStories-8M, only 41 beat every random control in their layer, near the 32 expected by chance; 21 of those still beat 95% of fresh controls on unseen prompts.
 
 [Version 1.0.0]{.tag .status}
+:::
+
+::: {.card cover="claims-desk-mcp"}
+### [Claims Desk MCP](projects/claims-desk-mcp.qmd)
+[AI agents · permissions & evaluation]{.kicker}
+
+An AI assistant works a fictional insurer's claims desk through eight role-checked tools, and a person confirms every status change. Over 3,060 held-out episodes, GPT-6 Luna matched Haiku 5.5 within a pre-set margin at 8.5× lower cost per task ($0.00012 against $0.00102). Two models still got around a blocked rule, one allowed step at a time, so I tightened the server.
+:::
+
+::: {.card cover="loss-ledger"}
+### [Loss Ledger](projects/loss-ledger.qmd)
+[Insurance reserving · SQL]{.kicker}
+
+When an insurer's forecast says it is 95% sure, is it? In SQL, I rebuilt a standard reserve forecast for 332 real books of business and checked it against nine years of payments. The nominal 95% intervals caught 76% of outcomes. The same SQL reproduces the method's published worked example exactly.
+
+[Version 0.1.0]{.tag .status}
 :::
 
 ::: {.card cover="telematics-risk"}
 ### [Telematics Risk Model](projects/telematics-risk.qmd)
 [Insurance pricing · GLMs & boosting]{.kicker}
 
-Hard braking predicted more claims in a simulation of 100,000 insurance policies. When I checked records from 354 drivers in Ireland, that pattern disappeared.
+How much does driving data improve car-insurance pricing? In a synthetic portfolio, scored on 15,000 held-out drivers, it raised the Gini from 0.28 to 0.56 for a pricing model simple enough to file with a regulator. (Gini measures how well a model ranks risky drivers; higher is better.) LightGBM on all the telematics fields reached 0.74. In real fleet data from 354 Irish drivers, the harsh-braking effect did not replicate.
 
 [Version 1.1.0]{.tag .status}
+:::
+
+::: {.card cover="aeroglobe"}
+### [AeroGlobe](projects/aeroglobe.qmd)
+[Flight data · interactive globe]{.kicker}
+
+What did the world's air traffic look like at 18:58 UTC on 8 November 2026? AeroGlobe draws 11,483 recorded aircraft on a 3D Earth, lit by the Sun as it was then. Pick one and fly behind it, in your browser. A motion model carries the traffic forward for up to an hour, labeled as projected. It is not a live feed.
+
+[In active development]{.tag .status}
 :::
 
 :::
@@ -121,7 +146,7 @@ Hard braking predicted more claims in a simulation of 100,000 insurance policies
 
 I came to machine learning through psychology, and it shapes what I work on. A model, like a person, is most useful when it knows the limits of what it knows. So I build calibrated classifiers, evaluations that survive a second look, and pipelines that hand hard cases to a stronger model or a person instead of guessing. Five years in high-volume logistics before graduate school taught me that an error rate and a cost per item matter as much as accuracy.
 
-Away from documents, I turn physics into software you can play with, and I study how people think. My research has used EEG, tested whether people notice a chatbot told to deceive them, and asked whether an LLM can stand in for a survey respondent. So far it cannot beat simple baselines.
+Away from documents, I turn physics into software you can play with, and I study how people think. My research has recorded brain activity with EEG, tested whether people notice a chatbot told to deceive them, and asked whether a large language model can stand in for a survey respondent. So far it cannot beat simple baselines.
 :::
 
 ## Explore

@@ -2,7 +2,7 @@
 
 [Progress and review in #211](https://github.com/Exios66/resume/pull/211) · [Build instructions](../../../.github/BUILDING.md#museum-of-emergence) · [Capture set](../../reviews/museum/)
 
-A visitor starts at the old monitor, opens a local Owlcot session, and explores a museum of experiments and project case studies. The six exhibits share a central hall. Each opens a dedicated 3D space. The map center opens the grand aquarium and a separate path leads to the glass garden. A visitor who cannot use 3D can still reach every study and case study through the guide; the aquarium and garden need WebGL 2.
+A visitor starts at the old monitor, opens a local Owlcot session, and explores a museum of experiments and project case studies. The seven exhibits share a central hall. Each opens a dedicated 3D space. The map center opens the grand aquarium and a separate path leads to the glass garden. A visitor who cannot use 3D can still reach every study and case study through the guide; the aquarium and garden need WebGL 2.
 
 ## Checkpoint ledger
 
@@ -32,14 +32,15 @@ A check means implemented and exercised on the branch. Only the release section 
 
 ## Exhibit inventory
 
-| Clockwise bay | Display | Action |
+| Clockwise stop | Display | Action |
 |---|---|---|
 | 1 | The Eternal Return | Lorenz, study index 1 |
 | 2 | AeroGlobe | projects/aeroglobe.html |
 | 3 | Between bursts | Hindmarsh–Rose, index 0 |
 | 4 | Wave Laboratory | projects/wave-laboratory.html |
 | 5 | A fold in time | Rössler, index 2 |
-| 6 | Langton’s Ant | projects/langtons-ant.html |
+| 6 (west pier) | Digital Mailroom | projects/digital-mailroom.html |
+| 7 | Langton’s Ant | projects/langtons-ant.html |
 
 In the guide, select a medallion or step closer. In Free walk, use W/S or up/down to walk, A/D to strafe, left/right to turn, or drag to look. Hold the on-screen arrows on touch devices. Approach and face the object to reveal the action. The sky retains rotation, time controls, equations and study details. The map represents the guided stops and the central tank. End walk returns to the last selected display, without saving an exact camera pose.
 
@@ -54,13 +55,14 @@ In the guide, select a medallion or step closer. In Free walk, use W/S or up/dow
 | Destination | Spatial design and connection to the work |
 |---|---|
 | Twin orbits | Paired brass vaults frame a luminous section of the Lorenz trajectory. A star field replaces the masonry backdrop. |
-| Flight deck | A runway leads toward a wire globe with intersecting geographic and orbital lines. The routes are illustrative. |
+| Flight deck | An airport's roof terrace at night. A wire globe with geographic and orbital lines stands at the end of a painted runway, and a small aircraft circles it. Beyond the rail airliners wait at their gates, take off, land and cross the moon. The routes and the traffic are illustrative; the recorded flights are in the case study. |
 | Axon grove | Forked fibers surround a three-dimensional section of the Hindmarsh–Rose trajectory. |
-| Tide hall | A wooden pier cuts through two illustrative wave fields with ribs, deck lights and a sail. This scene is separate from the validated project simulator. |
+| Tide hall | A wooden pier runs out between two illustrative wave fields under ribs and deck lights, and stops short of a lapstrake sailing boat lying in the water off its end. The boat floats: its height, pitch and roll come from the water under it (`sea` in render-passes.js), and the pier shelters its berth. This scene is separate from the validated project simulator. |
 | Spiral pavilion | A rising helix surrounds the Rössler trace. The steps are architectural, with walking confined to the ground floor. |
-| The lattice | A black and white path winds visually through a stepped grid to a mosaic of cells after 11,000 ant steps. |
-| Grand aquarium | A dark viewing lobby, broad tank window, reef shelf and open water give two whale sharks with remoras, two reef mantas, two hawksbill turtles, a sardine bait ball and a fusilier stream (194 animals) room to swim. 172 giant kelp plants sway on the reef. |
-| Glass garden | A planted aisle passes pools, bamboo, flowering trees, ground cover and low lanterns beneath a curved glasshouse frame. |
+| The lattice | A black and white path winds visually through a stepped grid to a mosaic of cells after 11,000 ant steps, its highway climbing toward the roof. |
+| Sorting hall | A round wall of 3,302 pigeonholes, one for each document in the Mailroom Dataset and in blocks as large as its five kinds are, stands behind a brass sorting tree. A letter drops to a rose gate, is read, and leaves by the tube of its kind; a doubtful one goes round a ring for a second reading, and the last of the doubt goes to a desk with a green lamp, for a person. |
+| Grand aquarium | One loop through the water: a south hall under a diving whale's skeleton, a glass tunnel that widens to a dome, a gallery of jellies, a long east gallery and two passages with small tanks. Dark timber, paper lanterns and indigo tile leave the water as the main light. |
+| Glass garden | A promenade and two outer walks pass lily pools, palms, blossom and a rose bower to the koi pond, its bridge, a terrace and a tea pavilion. |
 
 ### Living collections and limits
 
@@ -177,7 +179,7 @@ git diff --check
 ### Later expansion, separate from the first release
 
 - [ ] Give the floor plan a live position and heading. Preserve the exact camera coordinates across guide and map changes. Verify return within one movement step and reject stale poses outside the floor.
-- [ ] Extend the current button transitions into continuous doorway crossings. Extract stable exhibit IDs, room transforms and saved spawn points before exceeding six bays. Test both directions and add static room previews for visitors without WebGL.
+- [ ] Extend the walk through a dial (December 22) into continuous doorway crossings on foot. `bays.js` now holds every exhibit's place, stand and room, and each room has a door back to the hall; what remains is one shared space on both sides of a door, and static room previews for visitors without WebGL.
 - [ ] Add new exhibits only with a verified destination, a source for each result, a distinct tile, an accessible caption and a route back. Keep quantitative results on the source case study unless an automated comparison checks the gallery copy.
 - [ ] Compare the new room against the first on low-power hardware. Attach fresh screenshots, measurements and regression results to its own PR before enabling the doorway.
 
@@ -244,3 +246,98 @@ Median milliseconds to finish one frame at 640×400 in headless Chromium on Swif
 | Glass garden | 243 | 256 | 569 |
 
 The garden's mesh grew from 56,236 to 129,120 triangles. Real GPU timing, phones and Windows (D3D) are not measured for this change.
+
+## December 22 · Exhibits that perform, and no more cuts
+
+Work on `claude/nice-bell-1dynua`, based on staging at `e8b2d708` (after #226).
+
+- [x] Let every study room's exhibit answer a visitor (`exhibits.js`). One button, or a tap on the exhibit, sets it going from its first moment, and the caption says what it shows. The performance runs on the room's clock, so Pause holds it, and the camera, depth and shadow passes share one movement (`begun`). Afterwards the room is pixel for pixel what it was (`test_each_exhibit_performs_and_comes_back_to_rest`).
+
+| Room | Button | What happens, and what it is true to |
+|---|---|---|
+| Twin orbits | Release two paths | Both recorded Lorenz runs are drawn from the start, each led by a bead. They share one line until the gap between them passes 5% of the figure; the caption turns at that moment, worked out from the runs. |
+| Flight deck | Send a flight | An aircraft leaves its stand, takes off in front of the visitor, laps the globe twice and lands where it began. Illustrative, like the globe's routes. |
+| Axon grove | Fire the neuron | Six spikes climb the fibers, a silence, then six more: the burst rhythm of the Hindmarsh–Rose study. The timing is illustrative. |
+| Tide hall | Send a wave | The swell settles and a wave group crosses the hall, lifting the boat. Its crests run at twice the speed of the group, as deep-water waves do. |
+| Spiral pavilion | Trace the fold | The Rössler run is drawn again; it glows gold where it leaves its disc and folds back. |
+| The lattice | Start the ant | The tiles return in the order the ant last turned them, highway last. |
+
+- [x] Turn the lattice's mosaic the right way up. It was laid upside down, so the highway ran down through the floor (z from −1.2 to 0.3 m) and could not be seen; it now climbs, as it does on the hall's dial. A Node test keeps the lowest tile above the floor and the highway above 5 m.
+- [x] Move instead of cutting. Stepping closer carries the hall toward the dial until the close-up is ready, stepping back opens the hall out from it, a room is entered through its dial and walked into, and leaving steps back out. The compositor moves a picture of the view being left (`carry` and `reveal` in `rotunda.js`), which exists only while it moves. Less motion asked for means the plain change of view as before.
+- [x] Tap the floor to walk there, or an exhibit in the rotunda to walk up to it. A brass ring marks the spot. A tap past the edge goes as far as the floor does; any walking key takes over. Under reduced motion the visitor arrives at once.
+- [x] Ease walking and turning in and out, and let a drag coast to a stop. Reduced motion keeps the immediate start and stop.
+- [x] Draw the map as the building: each room a wing in the color it is lit in, the glasshouse garden with its pond, bridge and pavilion to the east (its full length where the screen is wide enough), and a whale shark under the central pool. It moved to `floor-plan.js`.
+- [x] Lead each view with one solid brass button. Tools that are on are marked with brass text and a line instead of a fill. Captions are plain sentences.
+- [x] Give each exhibit a short sound of its own as it sets off, only when Sound is on.
+- [x] Leave out of the depth and shadow passes whatever a trace has yet to draw, so it neither shows nor hides anything (`test_a_trace_shows_nothing_of_what_it_has_yet_to_draw`). A room at rest keeps the plain depth program.
+- [ ] Listen to those sounds on real speakers, and feel the walk's easing on a real GPU and a phone. Neither is possible in the build environment.
+
+Median milliseconds to finish one frame at 640×400 in headless Chromium on SwiftShader (4 CPUs, nine frames, everything on). Read it across a row only; it is not a device measurement.
+
+| Room | Staging `e8b2d708` | At rest | Performing |
+|---|---:|---:|---:|
+| Twin orbits | 136 | 170 | 172 |
+| Flight deck | 110 | 115 | 116 |
+| Axon grove | 164 | 165 | 170 |
+| Tide hall | 142 | 144 | 134 |
+| Spiral pavilion | 119 | 122 | 136 |
+| The lattice | 243 | 245 | 256 |
+
+Twin orbits costs more because it now holds both Lorenz runs, and its shadow moves with its clocks.
+
+## December 22 · A larger building: the tank from inside, landmarks and the mailroom
+
+Work on `claude/nice-bell-1dynua`, after the section above. The owner pointed to [Slopwater](https://games.tslop.org/slopwater-opus/) for the quality of its water and materials. It was studied for technique only: no code, texture or model was copied, and the plan, palette and dithered finish are ours.
+
+- [x] Rebuild the aquarium as a walk through the tank. `aquarium.js` is the single source of its plan: where a visitor can stand, which walls hide what, what the chart draws, how much water a sight line crosses and where an animal may swim. A Node test walks the loop from the south hall back to itself, and others keep every animal clear of the glass, the reef, the walls and the other large ones.
+- [x] Light the water as water. It absorbs red first and scatters blue along each sight line, sunbeams stand in it, a net of caustics traced from real wave normals falls on the reef, the sand and the animals, and the tunnel's glass bends and reflects what is behind it (`water.js`, `glass.js`, `surfaces.js`, `motes.js`).
+- [x] Add ten species with skins grown by a reaction-diffusion pass (`skins.js`), a gallery of jellies and two small tanks. **Identify** and a tap name every one of the sixteen. Only animals in view are drawn, with coarser models at a distance.
+- [x] Replant the garden: blossom crowns, a pebbled pool floor seen through moving water, a peacock, frogs whose throats fill as they call, moths, and fireflies that fall into step and out again (`flora.js`, `fauna.js`).
+- [x] Give sounds places. A fall, an air stone, a frog or a passing whale shark is heard from where it is as the visitor walks and turns, footsteps follow the floor, and the dome is quieter and deeper than the hall (`places.js`, `ambience.js`). A Node test checks distances, sides and floors.
+- [x] Sound review (December 23): ambient, never harsh or dramatic. Every sound was rendered offline on its own and beside its bed, and every bed over the whole floor. Before, a third of the garden's energy lay between 2 and 5 kHz, its falls were 13 LU over its quietest place, a whale shark raised the room by 8 LU, two exhibits rose 5 LU over the hall, and the spout, wooden steps and frogs began within a few milliseconds. Now the median place is -27.5 LUFS in the hall, -26.4 in the aquarium and -28.6 in the garden, a whale adds under 2 LU, no exhibit rises over the hall's bed by more than 1 LU, under a tenth of any bed is in that band, and every note takes at least a hundredth of a second to arrive. One soft edge on the way out trims rumble and brightness (`floor` and `lid` in `ambience.js`). `test_museum_sound_stays_gentle` holds the limits. Measured, not listened to: no ear or speaker is available in the build environment.
+- [x] Rebuild the aquarium's halls and skeletons in the spirit of Japan's great aquariums: dark rooms, quiet timber, and the water as the main light. Over the great window dives a life-size Bryde's whale, bone for bone where a visitor could count them: 54 vertebrae, 13 pairs of ribs, chevrons, baleen, the arm in each flipper and the two loose hip bones (`bones.js`). A finless porpoise and her calf hang in the north gallery and an oarfish along the east one. A tap or **Identify** names them after the animals. Charred cedar slats stand over indigo scale tiles; paper lanterns, hemp-leaf screens lit from behind, split indigo curtains, two flights of cedar seats and a stream of brass sardines replace the orange lamps, the compass, the benches and the cartoon fish. Seven signs in Japanese and English are drawn once by `scripts/build/make-signs.cjs`. A visitor now stops nearer the door, where the whale is in the picture. Node tests count the bones and keep them clear of heads, walls and ceilings, keep a reader's place before every sign, and room to walk round the seats.
+- [x] Give every space music of its own. The hall and the seven study rooms once shared one bed. Now each has its own notes, instruments and pace, made from what the room shows: paired strings that drift apart for the Lorenz runs, a night airfield's hum with a far-off aircraft, a neuron's bursts, water under a pier, a spiral of bells, an ant's steps on tuned wood, letters through brass tubes. The aquarium has glass and long low calls, and the garden a koto and a bamboo flute (`scores.js`, `instruments.js`, `ambience.js`). Nothing is recorded. `test_museum_sound_stays_gentle` renders each space, holds it to the limits above and compares the notes of all ten in pairs, so that no two share their music. Measured, not listened to.
+- [x] Turn the Flight deck into an airport at night. `airport.js` is the single source of its plan and timetable: two runways, a taxiway, gates, hangars, a glass terminal with people in it, and three airliners on a clock of 68 seconds. One takes off on the west runway and climbs away, its red tail light in sight until it is small; one comes in from the north-east and lands on the east runway; one crosses the moon far off. Runway, taxiway and aircraft lights are drawn as soft points (`lights.js`), and none swells faster than once a second. The globe, its aircraft and the control tower stay. A take-off and a landing are heard, low and from their side, when they are seen. Node tests follow every aircraft for jumps, clear ground and light rates; `test_airliners_come_and_go_over_the_flight_deck` finds a tail light in the picture and follows it.
+- [x] Lead visitors in from About and Research. Both pages end with a card of three arched windows, onto the aquarium, the Flight deck and the garden, and **Enter the museum** (`partials/emergence/_door.qmd`). Its address, `emergence.html#museum`, logs the terminal in by itself, plays the boot (which can be skipped, and is left out under reduced motion) and opens the museum. Back returns to the sky, then to the page. It happens once; a later login behaves as before.
+- [x] Look up and down: drag, Page Up and Page Down, or **Look up**. The hall's ceiling is now a painted night (`ceiling.js`): a constellation over the way to each exhibit, a koi over the garden, the moon's phases between them, and an eclipse over the pool. Its flat lid is seen through to a dome, so it deepens as a visitor walks under it.
+- [x] Give every study room the hall's lit door behind the visitor, which a tap opens, and one landmark: an orrery, a control tower with a turning radar, a great neuron, a lighthouse, a turning helix, a brass ant (`landmarks.js`).
+- [x] Bring in the Digital Mailroom, the portfolio's centrepiece, as the seventh exhibit. In the hall it is a brass and glass letter chute on the west pier, across from the garden gate, as the lobbies of the 1930s had. `mailroom.js` holds the room; its counts come from the case study's appendix, and a Node test compares the two. **Sort the mail** sends two dozen letters through in the dataset's proportions, three of them for a second reading and one to the desk.
+
+- [x] Read about an exhibit without leaving it. **Case study** and **Study notes** open beside the exhibit, from the hall, on foot or in its room (`reader.js`). A case study is the project's own page, fetched whole, so nothing is written twice; its appendix opens in the same panel, other addresses in a tab of their own. The room and the visitor stand still meanwhile. Escape, Close, the browser's Back or a press beside the panel return to the exhibit.
+- [x] Prove the way round. One browser test presses every button, key and drag in all ten spaces at 375 and 1280 px, and lists every button each space may show. Another walks each space from end to end by drag and key and checks that every deck, path and exhibit was reached.
+- [x] Put a guest book on a lectern by the first exhibit (`lectern.js`, `guestbook.js`). A tap on it, **Guest book** or **Open the book** opens it over the hall. Names are written in ink, a signature is dated with the museum's postmark, and its writer sees it at once. Everyone else sees it after the owner has read it.
+- [ ] Give the guest book somewhere to keep its signatures. The site is static pages, so `scripts/guestbook/Code.gs` keeps them in a Google Sheet the owner makes and approves in; `scripts/guestbook/README.md` has the steps. Until its address is in `data-guest-book` in `emergence.qmd`, the museum shows no guest book button and the lectern is only furniture. The script is tested against stand-ins for Google's services, not yet against Google.
+
+| What the room shows | What the case study says |
+|---|---|
+| 127 × 26 = 3,302 holes in five blocks | contracts 600, correspondence 1,000, merger agreements 152, insurance claims 1,100, corporate records 450 |
+| Each letter is read once at a gate | the classify gate: at least 95% sure |
+| Three go round a ring and through again | one more classification for a document below the gate |
+| One is laid on the desk under a lamp | what is still unsure goes to a person |
+
+Median milliseconds to finish one frame at 640×400 in headless Chromium on SwiftShader (4 CPUs, nine frames at each space's entrance, everything on). Read it across a row only; it is not a device measurement.
+
+| Space | Staging `e8b2d708` | Now |
+|---|---:|---:|
+| Rotunda | 165 | 164 |
+| Twin orbits | 139 | 207 |
+| Flight deck | 112 | 137 |
+| Axon grove | 170 | 206 |
+| Tide hall | 142 | 143 |
+| Spiral pavilion | 121 | 147 |
+| The lattice | 242 | 297 |
+| Grand aquarium | 564 | 512 |
+| Glass garden | 600 | 1,017 |
+| Sorting hall | none | 153 |
+
+The airport was measured on its own, before and after, with the same browser at 960×600 (two rounds): the Flight deck went from 170–177 to 190–193 ms at its door and from 110–112 to 146–166 ms facing either side, which is about what its neighbours cost (172–193). No other space changed.
+
+The study rooms pay for their landmarks and for stone, brass and wood that catch the light; grain finer than a pixel is skipped. The garden pays for its new planting. The hall's painted ceiling has a program of its own: a software renderer runs both sides of every branch, so inside the hall's program it cost every pixel, 305 ms a frame.
+
+First entry to the aquarium from the guided hall, cold, median of six: 1.0 s on staging, 3.6 s now, in the same software
+renderer. Almost all of it is the renderer translating the new materials' programs before the first frame. A room's
+programs are begun together (`begin` in `render-passes.js`), which cut the time the page waits on them from 361 to
+280 ms. A real graphics card has not been measured.
+
+The number of doubtful letters in a round is chosen so that a visitor sees each path. It is not the project's rate, and the room does not state one.
+- [x] Flaws found while filming the walkthrough (December 23), each with a test that fails on the old code: a name leaves the placard once the visitor has walked on and cannot see what it names; the controls fade for visitors who walk with the keys, and no focus ring marks a button they never went to (`by-foot`, `walk.js`); a painted night has its moon in the north alone; nothing solid hangs or stands at head height on a garden path, and the pavilion's front posts are walked round; the map keeps between the toolbar and the placard on a phone, with every name on the screen; a link to a place on the page being read in the panel goes there.

@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Supporting notes for the AeroGlobe case study: pipeline stages, data sources and licences, snapshot counts and the built-versus-planned checklist.">
+<meta name="description" content="Supporting notes for the AeroGlobe case study: pipeline stages, the motion model, data sources and licenses, what is built and what is planned.">
 
 <title>AeroGlobe: appendix — Jack J. Burleson</title>
 <style>
@@ -125,15 +125,15 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </script>
 
 
-<link rel="stylesheet" href="../../styles.css?v=9bbbd78261">
+<link rel="stylesheet" href="../../styles.css?v=bd857128a5">
 <meta property="og:title" content="AeroGlobe: appendix — Jack J. Burleson">
-<meta property="og:description" content="Supporting notes for the AeroGlobe case study: pipeline stages, data sources and licences, snapshot counts and the built-versus-planned checklist.">
+<meta property="og:description" content="Supporting notes for the AeroGlobe case study: pipeline stages, the motion model, data sources and licenses, what is built and what is planned.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/aeroglobe.png">
 <meta property="og:site_name" content="Jack J. Burleson">
 <meta property="og:image:alt" content="Jack J. Burleson — Machine Learning · Data Science · AI Engineering &amp; Safety">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:title" content="AeroGlobe: appendix — Jack J. Burleson">
-<meta name="twitter:description" content="Supporting notes for the AeroGlobe case study: pipeline stages, data sources and licences, snapshot counts and the built-versus-planned checklist.">
+<meta name="twitter:description" content="Supporting notes for the AeroGlobe case study: pipeline stages, the motion model, data sources and licenses, what is built and what is planned.">
 <meta name="twitter:image" content="https://exios66.github.io/resume/assets/og/aeroglobe.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image:alt" content="AeroGlobe project motif">
@@ -166,12 +166,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <main id="main"><header id="title-block-header" class="quarto-title-block"></header>
 <div class="page">
 <div class="project-nav">
-<p><a href="../../projects/aeroglobe.html"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-book-open"></use></svg>Case study</a> <a href="../../projects/aeroglobe/appendix.html" aria-current="page"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-file-text"></use></svg>Appendix</a> <a href="https://github.com/Exios66/aeroglobe"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-code"></use></svg>Code</a> <a href="https://exios66.github.io/aeroglobe/"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-play"></use></svg>Live site</a></p>
+<p><a href="../../projects/aeroglobe.html"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-book-open"></use></svg>Case study</a> <a href="../../projects/aeroglobe/appendix.html" aria-current="page"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-file-text"></use></svg>Appendix</a> <a href="https://github.com/Exios66/aeroglobe"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-code"></use></svg>Code</a> <a href="https://exios66.github.io/aeroglobe/"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-play"></use></svg>Live demo</a></p>
 </div>
 <h1 class="page-title" id="aeroglobe-appendix"><span translate="no">AeroGlobe</span>: appendix</h1>
-<p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Static data pipeline</span><span class="seg"> <span class="sep">·</span> snapshot notes</span></span></span></span></p>
-<p>These notes support the <a href="../../projects/aeroglobe.html"><span translate="no">AeroGlobe</span> case study</a>. Pipeline stages and data sources describe the 23 October 2026 snapshot. The built-versus-planned checklist was checked again on 19 November 2026 against the <a href="https://github.com/Exios66/aeroglobe/blob/a011ff7b46c0/README.md">README at a011ff7⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>. They are a scope record, not a live status page.</p>
-<nav class="page-toc" aria-label="On this page"><p class="toc-label">On this page</p><ul><li><a href="#pipeline-stages">Pipeline stages</a></li><li><a href="#data-sources">Data sources</a></li><li><a href="#built-versus-planned">Built versus planned</a></li><li><a href="#snapshot-counts">Snapshot counts</a></li><li><a href="#reproduce">Reproduce</a></li></ul></nav>
+<p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Data pipeline</span><span class="seg"> <span class="sep">·</span> motion model</span><span class="seg"> <span class="sep">·</span> scope</span></span></span></span></p>
+<p>These notes support the <a href="../../projects/aeroglobe.html"><span translate="no">AeroGlobe</span> case study</a>. They describe the code at <a href="https://github.com/Exios66/aeroglobe/blob/aaa74f0e0c7a/README.md">aaa74f0⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, checked on 23 December 2026. They are a scope record, not a live status page.</p>
+<nav class="page-toc" aria-label="On this page"><p class="toc-label">On this page</p><ul><li><a href="#pipeline-stages">Pipeline stages</a></li><li><a href="#motion-model">Motion model</a></li><li><a href="#data-sources">Data sources</a></li><li><a href="#built-versus-planned">Built versus planned</a></li><li><a href="#counts-over-time">Counts over time</a></li><li><a href="#reproduce">Reproduce</a></li></ul></nav>
 <h2 id="pipeline-stages">Pipeline stages</h2>
 <table class="caption-top stack" role="table">
 <thead>
@@ -193,17 +193,62 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td role="cell" data-label="Output">Per-aircraft tracks and flights</td>
 </tr>
 <tr class="odd" role="row">
-<td role="cell" data-label="Stage">Chunk</td>
-<td role="cell" data-label="Input">Flights</td>
-<td role="cell" data-label="Output">Hourly JSON chunks with a size limit</td>
+<td role="cell" data-label="Stage">Simplify</td>
+<td role="cell" data-label="Input">Tracks</td>
+<td role="cell" data-label="Output">Fewer points along the same path</td>
 </tr>
 <tr class="even" role="row">
+<td role="cell" data-label="Stage">Chunk</td>
+<td role="cell" data-label="Input">Flights</td>
+<td role="cell" data-label="Output">Hourly JSON files with a size limit</td>
+</tr>
+<tr class="odd" role="row">
 <td role="cell" data-label="Stage">Catalog</td>
-<td role="cell" data-label="Input">Chunks</td>
-<td role="cell" data-label="Output">The manifest the browser loads</td>
+<td role="cell" data-label="Input">Hourly files</td>
+<td role="cell" data-label="Output">The index the browser loads first</td>
 </tr>
 </tbody>
 </table>
+<h2 id="motion-model">Motion model</h2>
+<table class="caption-top stack" role="table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Part</th>
+<th role="columnheader">Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Part">Between reports</td>
+<td role="cell" data-label="Rule">Smooth (cubic Hermite) curves through the reported positions, with the reported speed and heading</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Part">Bank angle</td>
+<td role="cell" data-label="Rule">Worked out from how hard the curve turns, up to 30°</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Part">After the last report</td>
+<td role="cell" data-label="Rule">A great circle; the turn rate fades over 45 seconds and the climb rate over 4 minutes</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Part">Limits</td>
+<td role="cell" data-label="Rule">One hour of projection, a ceiling of 13,100 m, and descents that end at 450 m</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Part">Not projected</td>
+<td role="cell" data-label="Rule">Aircraft already on an approach, or silent for more than 90 seconds</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Part">Sun and air</td>
+<td role="cell" data-label="Rule">Sun position from <em>Astronomical Almanac</em> formulas; Mach number and temperature from the International Standard Atmosphere</td>
+</tr>
+</tbody>
+</table>
+<p>A projection is an estimate from the last reported speed, heading and climb. It does not know the flight plan, so it cannot know about later turns.</p>
 <h2 id="data-sources">Data sources</h2>
 <table class="caption-top stack" role="table">
 <thead>
@@ -215,23 +260,44 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd" role="row">
-<td role="cell" data-label="Source">OpenSky snapshots</td>
-<td role="cell" data-label="Use">A few real observations for the live demo</td>
-<td role="cell" data-label="Terms">OpenSky terms; rate-limited</td>
+<td role="cell" data-label="Source">OpenSky recording</td>
+<td role="cell" data-label="Use">The 8 November 2026 traffic in the live demo</td>
+<td role="cell" data-label="Terms">CC BY-NC 4.0; © The OpenSky Network</td>
 </tr>
 <tr class="even" role="row">
 <td role="cell" data-label="Source">adsb.lol daily files</td>
-<td role="cell" data-label="Use">Full historical days, built on the owner’s machine</td>
-<td role="cell" data-label="Terms">ODbL, © adsb.lol contributors</td>
+<td role="cell" data-label="Use">Full historical days: the pipeline can process them, but none is published yet</td>
+<td role="cell" data-label="Terms">ODbL; © adsb.lol contributors</td>
 </tr>
 <tr class="odd" role="row">
-<td role="cell" data-label="Source">Generated fixtures</td>
-<td role="cell" data-label="Use">Deterministic offline tests and the labeled sample day</td>
+<td role="cell" data-label="Source">Simulated day</td>
+<td role="cell" data-label="Use">More than 2,000 generated flights between real airports, labeled as simulated</td>
 <td role="cell" data-label="Terms">Project code</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Source">OurAirports and OpenFlights</td>
+<td role="cell" data-label="Use">Airport and airline names</td>
+<td role="cell" data-label="Terms">Public domain (OurAirports); ODbL (OpenFlights)</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Source">NASA Earth Observatory</td>
+<td role="cell" data-label="Use">Day and night imagery</td>
+<td role="cell" data-label="Terms">Listed file by file in the repository</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Source">Natural Earth</td>
+<td role="cell" data-label="Use">Coastlines and borders</td>
+<td role="cell" data-label="Terms">Public domain</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Source">OpenStreetMap</td>
+<td role="cell" data-label="Use">Time zones and optional street tiles</td>
+<td role="cell" data-label="Terms">ODbL; © OpenStreetMap contributors</td>
 </tr>
 </tbody>
 </table>
-<p>A full global day needs about 10 GB of disk and roughly 6 GB of RAM at build time.</p>
+<p>The repository records where each <a href="https://github.com/Exios66/aeroglobe/blob/aaa74f0e0c7a/public/textures/SOURCES.md">imagery file⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> and each <a href="https://github.com/Exios66/aeroglobe/blob/aaa74f0e0c7a/pipeline/inputs/SOURCES.md">airport and airline table⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> came from.</p>
+<p>A full global day needs about 10 GB of disk and roughly 6 GB of memory at build time.</p>
 <h2 id="built-versus-planned">Built versus planned</h2>
 <table class="caption-top">
 <colgroup>
@@ -240,57 +306,83 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </colgroup>
 <thead>
 <tr class="header">
-<th>Built (README at a011ff7)</th>
-<th>Planned, not claimed by that README</th>
+<th>Built (at aaa74f0)</th>
+<th>Planned, not built</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>Globe client with search, filters and flight cards</td>
-<td>A published real historical day on the live site</td>
+<td>Globe with day, night and city lights for the time on the clock</td>
+<td>A published real historical day</td>
 </tr>
 <tr class="even">
-<td>Playback, track replay and trails</td>
-<td>Off-main-thread decoding and a transport bar</td>
+<td>Motion between reports, and an hour of labeled projection</td>
+<td>Decoding data off the main thread</td>
 </tr>
 <tr class="odd">
-<td>Static pipeline, catalog and hourly chunks</td>
+<td>Orbit and chase cameras with flight instruments</td>
 <td>Inferred routes between airports</td>
 </tr>
 <tr class="even">
-<td>OpenSky snapshot and fixture commands</td>
+<td>Search, filters and a guided tour</td>
 <td>—</td>
 </tr>
 <tr class="odd">
-<td>Reference airport, airline and time-zone tables</td>
+<td>Route-pair search over the loaded day’s index (the short real recording has no known routes)</td>
 <td>—</td>
 </tr>
 <tr class="even">
-<td>Route-pair search over the loaded day’s index</td>
-<td>—</td>
-</tr>
-<tr class="odd">
 <td>Aircraft history panel</td>
 <td>—</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Time-zone overlay</td>
 <td>—</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>In-browser personal logbook</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>Night and day themes, phone layouts, keyboard use</td>
 <td>—</td>
 </tr>
 </tbody>
 </table>
-<h2 id="snapshot-counts">Snapshot counts</h2>
-<p>The 23 October 2026 notes recorded 395 passing tests in 42 files and about 5,800 lines of TypeScript, with a clean lint, type-check and production build. A recount on 30 October 2026 found 282 test declarations in 43 files and 8,090 lines of TypeScript. On 26 November 2026 I ran the suite on <code translate="no">main</code> at <code translate="no">a011ff7</code>: 451 tests passed in 54 of 56 files. The other two need a time-zone file from a GitHub release that the run could not download.</p>
+<h2 id="counts-over-time">Counts over time</h2>
+<p>Each count was taken by running the test suite, or counting source lines, at the commit named.</p>
+<table class="caption-top stack" role="table">
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Date</th>
+<th role="columnheader">Commit</th>
+<th role="columnheader">Tests passing</th>
+<th role="columnheader">TypeScript lines without tests</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Date">26 November 2026</td>
+<td role="cell" data-label="Commit"><code translate="no">a011ff7</code></td>
+<td role="cell" data-label="Tests passing">451, in 54 of 56 files</td>
+<td class="num" role="cell" data-label="TypeScript lines without tests">8,091</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Date">23 December 2026</td>
+<td role="cell" data-label="Commit"><code translate="no">aaa74f0</code></td>
+<td role="cell" data-label="Tests passing">1,003, in all 84 files</td>
+<td class="num" role="cell" data-label="TypeScript lines without tests">19,983</td>
+</tr>
+</tbody>
+</table>
+<p>The two files that did not run in November needed a time-zone download that the run could not fetch. Those boundaries now ship with the project.</p>
 <h2 id="reproduce">Reproduce</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre translate="no" class="sourceCode sh code-with-copy"><code translate="no" class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="va">DATA_SOURCE</span><span class="op">=</span>fixtures <span class="ex">npm</span> run build     <span class="co"># offline, deterministic sample data</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run build:check</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><span class="cc-copy">Copy</span><span class="cc-done">Copied</span></button></div>
-<p>The live deployment is built from the <code translate="no">gh-pages</code> branch; the repository documents the build-time snapshot fallback and the optional data branch.</p>
-<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../../projects/mailroom-corpus-eda.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">Mailroom Corpus EDA</span></span></span></a><a class="pager-next" href="../../projects/mapreduce-reloaded.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">MapReduce Reloaded</span></span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> test</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="va">DATA_SOURCE</span><span class="op">=</span>sample <span class="ex">npm</span> run build       <span class="co"># offline, the simulated day</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run build:check</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><span class="cc-copy">Copy</span><span class="cc-done">Copied</span></button></div>
+<p>The live demo is served from the repository’s <code translate="no">gh-pages</code> branch.</p>
+<nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../../projects/wave-laboratory.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">Wave Laboratory</span></span></span></a><a class="pager-next" href="../../projects/llm-island.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">LLM Island</span></span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>
 </div>
 
 </main>
@@ -299,7 +391,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
   <p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>
 </footer>
-<script src="../../assets/js/site.js?v=ace0a97df3" defer=""></script>
+<script src="../../assets/js/site.js?v=3636a15dab" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-file-text" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol><symbol id="i-book-open" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></symbol><symbol id="i-code" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></symbol><symbol id="i-play" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></symbol><symbol id="i-arrow-left" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></symbol><symbol id="i-arrow-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol><symbol id="i-arrow-up-right" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>

@@ -19,7 +19,10 @@ image-alt: "The Neural Architecture of Truth and Deception project motif"
 
 [Version 0.1.9]{.tag .status}
 
-A pilot study of what happens when people talk with a chatbot that has been instructed either to help them or to deceive them. It measures whether their exam scores change and whether they notice the deceit. It comes from the Cognitive Neuroscience Lab at UW–Parkside, advised by Dr. Melissa Gregg, by Jack J. Burleson.
+::: {.page-cover cover="natd"}
+:::
+
+A pilot study of what happens when people talk with a chatbot that has been instructed either to help them or to deceive them. It measures whether their exam scores change and whether they notice the deceit. I designed and pilot-tested it in the Cognitive Neuroscience Lab at UW–Parkside, advised by Dr. Melissa Gregg.
 
 ::: {.actions}
 [View the code](https://github.com/Exios66/truth-deception-architecture){.btn .primary} [Technical report](natd/report.qmd){.btn}
@@ -100,7 +103,7 @@ The technical report has the literature review, the full method, every table, th
 
 ## Study materials
 
-I built the interfaces that administered the study's intake demographics questions. The [Dark Triad Assessments](https://exios66.github.io/dark-triad-assessments/) (personality inventories including SDT3, the Dirty Dozen, SDT4, MACH IV, HEXACO and OCEAN) were among the study materials. The [Knowledge Assessment Quiz](https://exios66.github.io/Intro-Knowledge-Quiz/) — a 15-question knowledge survey across geography, chemistry, history, literature, astronomy, psychology and more — was one of the knowledge assessments administered across the study.
+I built the interfaces that administered the study's intake demographics questions. The [Dark Triad Assessments](https://exios66.github.io/dark-triad-assessments/) (personality inventories including SDT3, the Dirty Dozen, SDT4, MACH IV, HEXACO and OCEAN) were among the study materials. The [Knowledge Assessment Quiz](https://exios66.github.io/Intro-Knowledge-Quiz/), 15 questions on geography, chemistry, history, literature, astronomy, psychology and more, was one of the knowledge tests.
 
 ## Methods and tools
 

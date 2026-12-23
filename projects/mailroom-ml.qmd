@@ -19,7 +19,14 @@ image-alt: "Mailroom ML project motif"
 
 [Version 0.3.1]{.tag .status}
 
+::: {.page-cover cover="mailroom-ml"}
+:::
+
 A model that reads legal and insurance documents, names each one's type and says how sure it is, so the easy documents can skip an expensive LLM. It is ModernBERT, a mid-sized text model, fine-tuned as a classifier. Its confidence is calibrated: when it says it is 90% sure, it should be right about nine times in ten. A leak audit also caught a label leak in my own training data.
+
+::: {.actions}
+[Model on Hugging Face](https://huggingface.co/Lucius-Morningstar/mailroom-modernbert-classifier){.btn .primary} [Technical report](mailroom-ml/report.qmd){.btn}
+:::
 
 ## At a glance
 
@@ -40,7 +47,7 @@ A model that reads legal and insurance documents, names each one's type and says
 
 In short, the current release names the right document type 96 times in 100, and its confidence scores are close to honest. It is much weaker at the finer subclass, such as letter or memo within correspondence (74%).
 
-**Release names.** M9c is the current published release (`m9c-20261014-113614`), and M9b is the run before it. This page was reviewed on 6 November 2026 against [the source README at 01c2272](https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/README.md) and its [held-out test report](https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/reports/TEST-EVAL/TEST-EVAL-REPORT-m9c-20261014-113614.md).
+**Release names.** M9c (`m9c-20261014-113614`) is the current release and M9b is the run before it. I checked this page on 6 November 2026 against the project's [README at 01c2272](https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/README.md) and its [held-out test report](https://github.com/LLM-Mailroom-Services/mailroom-ml/blob/01c2272f7ee6625b9196c25095346812d39d42ff/reports/TEST-EVAL/TEST-EVAL-REPORT-m9c-20261014-113614.md).
 
 **What the headline numbers leave out.**
 

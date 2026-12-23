@@ -172,7 +172,7 @@ expect("gini row: all seven", f"| All seven rating factors (minimum bias) | {GIN
 expect("gini row: bonus-malus", f"| Bonus-malus alone | {GINI['one_way:bonus_malus']['gini']:.3f} |")
 expect("gini row: flat", f"| Flat rate, one price for all | {GINI['flat']['gini']:.3f} |")
 assert PR["glm_relative_difference_below"] == 1e-9
-expect("GLM agreement", "equal a statsmodels Poisson GLM's to within a relative 10^−9^")
+expect("GLM agreement", "match a statsmodels Poisson GLM's to within one part in a billion")
 expect("young drivers", f"Drivers aged 18 to 20 claim {YOUNG['one_way_relativity']:.2f} times the base rate on their own, "
        f"but {YOUNG['relativity']:.2f} times once the other factors are fitted")
 expect("young drivers' bonus-malus", f"Of these drivers, {pct(PR['high_bonus_malus_share']['drivers_18_20'])} have a bonus-malus of 81 or more")
@@ -213,7 +213,7 @@ expect("console check", f"A headless-browser check runs all {CASEBOOK_QUERIES} i
 
 # the Postgres run (M6b): tests/test_postgres.py asserts 36 models and holds these tolerances
 expect("postgres models", "`make postgres` builds 36 of them there, bootstrap included")
-expect("postgres tolerance", "decimals must agree to within a relative 10^−9^ (the bootstrap's net reserves to within 10^−10^ of the gross sums they come from)")
+expect("postgres tolerance", "decimals must agree to within one part in a billion. The bootstrap's net reserves must agree to within one part in ten billion of the gross sums they come from")
 
 # query performance (M6c), from results/performance.json
 PERF = {(c["id"], c["engine"]): c for c in PERFORMANCE["cases"]}
@@ -270,9 +270,12 @@ expect("nested loops", f"the fast version has more of them, {word(LOOPS[0])} aga
 expect("timing machine", f"timings from one {word(PERFORMANCE['machine']['cpus'])}-core machine")
 
 # index card and README row
-expect("index card", f"I tested {n} forecasts", INDEX)
-expect("index card coverage", f"The 95% prediction intervals covered just {pct(TOTAL['coverage_95'])} of the actual totals", INDEX)
-expect("index card BF", f"A method that leans on premium came closer, at {pct(BF['coverage_95'])}, but the standard method still scored better on most forecasts", INDEX)
+expect("index card", f"I rebuilt chain-ladder reserves for {n} US insurer books", INDEX)
+expect("index card coverage", f"The nominal 95% intervals caught {pct(TOTAL['coverage_95'])} of outcomes, "
+                              f"and bootstrap intervals {pct(METHODS['paid_cl_odp']['coverage_95'])}", INDEX)
+expect("index card BF", f"Bornhuetter–Ferguson's caught {pct(BF['coverage_95'])}, but the chain-ladder bootstrap still scored "
+                        f"better on {pct(1 - E1['share_method_better']['value'])} of books", INDEX)
+expect("index card pricing", f"price French motor insurance on {PR['ingest']['policies']:,} real policies", INDEX)
 expect("README row", f"on {n} real US insurer books: chain-ladder's nominal 95% intervals caught {pct(TOTAL['coverage_95'])}", README)
 
 failed = [c for c in checks if not c[1]]

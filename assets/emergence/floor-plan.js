@@ -1,0 +1,241 @@
+// The museum's plan: six rooms as wings round the rotunda, the aquarium under its pool, the glasshouse
+// garden to the east and the round sorting hall to the west. Shares the first-person view's bays.
+import { spaces } from "./rooms.js";
+import { bays } from "./bays.js";
+import { kinds } from "./mailroom.js";
+
+// The visitor on the plan: the night watch's owl, one square per pixel.
+const owl = [
+  " kk     kk ", " kbk   kbk ", " kbbkkkbbk ", " kbbbbbbbk ",
+  "kbooobooobk", "kbokobokobk", "kbooogooobk", "kbbbbgbbbbk",
+  "kblwlwlwlbk", "kblllwlllbk", "kbblwlwlbbk", " kbblllbbk ",
+  "  kbbbbbk  ", "   kgkgk   "
+];
+const plumage = { k:"#0a1124", b:"#8a6547", l:"#e9d3a8", o:"#fff2c9", g:"#ffb347", w:"#b98d5f" };
+
+// Each wing's floor takes the colour its room is lit in.
+const floors = ["#34398c","#216b95","#86285f","#17757a","#9a4a34","#1a6b57"];
+
+// free is the height between the toolbar and the placard on a screen that stacks them, which the plan and its names
+// then keep to. Returns where everything is, in the drawing buffer's pixels, for taps.
+export function floorPlan(ctx, tiles, index, near, free = [0,ctx.canvas.height]) {
+  const turn = Math.PI/3, wings = tiles.slice(0,6), post = bays[6];
+  const { width, height } = ctx.canvas;
+  const span = 1.17, size = Math.min(width*.88, height*.57, (free[1]-free[0])/span);
+  const cx = width/2, cy = Math.max(free[0]+size*span/2,Math.min(free[1]-size*span/2,height*.43));
+  const r = size*.38, brass = "#d7a968", ink = "#0a1326", unit = Math.min(width/375,height/800);
+  const at = (radius,a) => [cx+radius*Math.sin(a),cy-radius*Math.cos(a)];
+  const spot = (x,y,radius,style) => { ctx.beginPath(); ctx.arc(x,y,radius,0,2*Math.PI); ctx.fillStyle=style; ctx.fill(); };
+  const disc = (radius,style) => spot(cx,cy,radius,style);
+  const ring = (radius,line,style) => { ctx.beginPath(); ctx.arc(cx,cy,radius,0,2*Math.PI); ctx.lineWidth=line; ctx.strokeStyle=style; ctx.stroke(); };
+  // One sector of a ring, in turns from north.
+  const sector = (inner,outer,from,to,style) => {
+    ctx.beginPath();
+    ctx.arc(cx,cy,outer,from-Math.PI/2,to-Math.PI/2);
+    ctx.arc(cx,cy,inner,to-Math.PI/2,from-Math.PI/2,true);
+    ctx.closePath(); ctx.fillStyle=style; ctx.fill();
+  };
+  const outline = points => { ctx.beginPath(); points.forEach(([x,y]) => ctx.lineTo(x,y)); ctx.closePath(); };
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.lineCap = ctx.lineJoin = "round";
+  const night = ctx.createRadialGradient(cx,cy,size*.1,cx,cy,Math.max(width,height)*.7);
+  night.addColorStop(0,"#1a2c50"); night.addColorStop(1,"#070b1a");
+  ctx.fillStyle = night;
+  ctx.fillRect(0,0,width,height);
+
+  // The glasshouse, drawn from the rotunda outward: its porch fits between two wings, and where the
+  // screen is wide enough the garden runs its full length beyond them.
+  const reach = Math.min(1.02,width/2/size-.02), long = reach>.8;
+  const g = (u,v) => [cx+size*u,cy+size*v], end = long ? reach : Math.min(.545,reach-.012), half = long ? .132 : .150;
+  const glass = [[.262,.016],[.40,.078],long ? [.50,half] : [end,half],[end,half]];
+  const house = [...glass.map(([u,v]) => g(u,-v)),...glass.map(([u,v]) => g(u,v)).reverse()];
+  outline(house);
+  ctx.lineWidth=size*.018; ctx.strokeStyle=ink; ctx.stroke();
+  const lawn = ctx.createLinearGradient(cx+size*.26,0,cx+size*end,0);
+  lawn.addColorStop(0,"#1d5a48"); lawn.addColorStop(1,"#17483c");
+  ctx.fillStyle=lawn; ctx.fill();
+  ctx.save();
+  ctx.clip();
+  const path = (u,v,w,h) => { ctx.fillStyle="#a9bdb4"; ctx.fillRect(cx+size*(u-w/2),cy+size*(v-h/2),size*w,size*h); };
+  const blossom = (u,v,s) => {
+    for (let k=0; k<5; k++) spot(...g(u+s*.62*Math.sin(k*1.257),v+s*.62*Math.cos(k*1.257)),size*s*.66,"#f08fb4");
+    spot(...g(u,v),size*s*.5,"#ffc1d6");
+  };
+  path((.262+end)/2,0,end-.262,long ? .022 : .017);
+  if (long) {
+    const mid = .5+(end-.5)*.56, tea = end-.062;
+    path((.5+mid)/2,-.078,mid-.5,.011); path((.5+mid)/2,.078,mid-.5,.011);
+    path(.515,0,.011,.156);
+    // The koi pond, its bridge and its fish.
+    ctx.beginPath(); ctx.ellipse(...g(mid,0),size*.082,size*.106,0,0,2*Math.PI);
+    ctx.fillStyle="#1c7f95"; ctx.fill(); ctx.lineWidth=size*.005; ctx.strokeStyle="#8fb9a8"; ctx.stroke();
+    path(mid,0,.17,.018);
+    [[-.04,-.055,.5],[.02,-.07,1.9],[.045,.05,.9],[-.02,.066,2.6],[-.05,.032,1.4]].forEach(([u,v,a],k) => {
+      ctx.beginPath(); ctx.ellipse(...g(mid+u,v),size*.0125,size*.0052,a,0,2*Math.PI);
+      ctx.fillStyle=k%2 ? "#fff1df" : "#ff9a55"; ctx.fill();
+    });
+    for (const [u,v] of [[.565,-.04],[.62,.04],[.565,.04],[.62,-.04]]) spot(...g(u,v),size*.0165,"#1a6d80");
+    // The tea pavilion under its tiled roof.
+    ctx.fillStyle="#b9492f"; ctx.fillRect(cx+size*(tea-.036),cy-size*.05,size*.072,size*.10);
+    ctx.strokeStyle="#7c2a1c"; ctx.lineWidth=size*.004;
+    outline([g(tea-.036,-.05),g(tea+.036,.05)]); ctx.stroke(); outline([g(tea-.036,.05),g(tea+.036,-.05)]); ctx.stroke();
+    for (const [u,v] of [[.54,-.108],[.65,-.108],[.54,.108],[.65,.108],[end-.03,-.106],[end-.03,.106]]) blossom(u,v,.02);
+  } else {
+    for (const v of [-.062,.062]) {
+      ctx.beginPath(); ctx.ellipse(...g(.468,v),size*.036,size*.024,v>0 ? .4 : -.4,0,2*Math.PI);
+      ctx.fillStyle="#1c7f95"; ctx.fill();
+    }
+    for (const v of [-.104,.104]) blossom(.52,v,.019);
+  }
+  // Ribs of the glass roof.
+  ctx.lineWidth=Math.max(1,size*.0022); ctx.strokeStyle="#d9fff02e";
+  for (let u=.30; u<end; u+=.028) { ctx.beginPath(); ctx.moveTo(...g(u,-.2)); ctx.lineTo(...g(u,.2)); ctx.stroke(); }
+  ctx.restore();
+  outline(house);
+  ctx.lineWidth=size*.0055; ctx.strokeStyle="#8fdcb8"; ctx.stroke();
+
+  // The sorting hall: a short passage, then a round floor of walnut with its wall of pigeonholes behind.
+  const here = index===6, m = (u,v) => [cx-size*u,cy+size*v], drum = { u:.438, r:.094 }, neck = .3;
+  const round = grow => {
+    ctx.beginPath();
+    ctx.lineTo(...m(.24,-.024-grow)); ctx.lineTo(...m(neck,-.036-grow));
+    ctx.arc(...m(drum.u,0),size*(drum.r+grow),-.42,.42,true);
+    ctx.lineTo(...m(neck,.036+grow)); ctx.lineTo(...m(.24,.024+grow));
+    ctx.closePath();
+  };
+  round(.009); ctx.fillStyle=ink; ctx.fill();
+  round(0); ctx.fillStyle="#5b331d"; ctx.fill();
+  const [mx,my] = m(drum.u,0), all = kinds.reduce((n,kind) => n+kind[1],0), arc = 1.36;
+  kinds.reduce((from,[,n],k) => {
+    // Each kind of document takes its share of the wall.
+    const to = from+2*arc*n/all;
+    ctx.beginPath(); ctx.arc(mx,my,size*.080,Math.PI-arc+from+.02,Math.PI-arc+to-.02);
+    ctx.lineCap="butt"; ctx.lineWidth=size*.017; ctx.strokeStyle=["#8fefff","#ffbd61","#ff6bad","#4fd3a0","#b79bff"][k]; ctx.stroke();
+    return to;
+  },0);
+  ctx.lineCap="round";
+  round(0); ctx.lineWidth=size*(here ? .008 : .0045); ctx.strokeStyle=here ? "#ffd891" : "#d7a968"; ctx.stroke();
+
+  // The six wings, each a hall that runs out from the rotunda to a lit end wall.
+  const wide = size*.114, near_ = size*.20, far = size*.512;
+  wings.forEach((_,i) => {
+    const here = i===index;
+    ctx.save();
+    ctx.translate(cx,cy);
+    ctx.rotate(i*turn);
+    const wing = [[-wide,-near_],[-wide,-far],[wide,-far],[wide,-near_]];
+    outline(wing);
+    ctx.lineWidth=size*.018; ctx.strokeStyle=ink; ctx.stroke();
+    ctx.fillStyle=floors[i]; ctx.fill();
+    ctx.save();
+    ctx.clip();
+    // Paving, then the light that falls from the end wall.
+    ctx.lineWidth=Math.max(1,size*.002); ctx.strokeStyle="#0a13263d";
+    for (let k=0; k<9; k++) {
+      const v = -near_-k*size*.039;
+      ctx.beginPath(); ctx.moveTo(-wide,v); ctx.lineTo(wide,v); ctx.stroke();
+      for (let j=-2; j<=2; j++) {
+        const u = (j+(k%2 ? .5 : 0))*wide*.5;
+        ctx.beginPath(); ctx.moveTo(u,v); ctx.lineTo(u,v-size*.039); ctx.stroke();
+      }
+    }
+    const light = ctx.createLinearGradient(0,-far,0,-near_);
+    light.addColorStop(0,here ? "#ffe0a0b8" : "#ffe0a038"); light.addColorStop(.5,here ? "#ffe0a02e" : "#ffe0a000"); light.addColorStop(1,"#0a13268c");
+    ctx.fillStyle=light; ctx.fillRect(-wide,-far,2*wide,far-near_);
+    ctx.restore();
+    ctx.lineWidth=size*(here ? .008 : .0045); ctx.strokeStyle=here ? "#ffd891" : brass;
+    outline(wing); ctx.stroke();
+    ctx.restore();
+  });
+
+  // The rotunda over their thresholds: wall, twin columns, then the hall's own chequer.
+  disc(size*.236,ink);
+  disc(size*.229,"#173247");
+  for (let row=0; row<3; row++) for (let k=0; k<24; k++) {
+    if ((k+row)%2) continue;
+    const step = size*.036, inner = size*.115+row*step;
+    sector(inner,inner+step,k*Math.PI/12,(k+1)*Math.PI/12,"#24506a");
+  }
+  ring(size*.232,size*.006,brass);
+  ring(size*.113,size*.005,brass);
+  // A doorway for every wing, one for the garden and one for the sorting hall.
+  for (let i=0; i<6; i++) sector(size*.224,size*.240,i*turn-.24,i*turn+.24,i===index ? "#ffd891" : floors[i]);
+  sector(size*.224,size*.240,Math.PI/2-.075,Math.PI/2+.075,"#a9bdb4");
+  sector(size*.224,size*.240,post.turn-.10,post.turn+.10,here ? "#ffd891" : "#5b331d");
+  for (let i=0; i<6; i++) for (const side of [-.125,.125]) {
+    const [x,y] = at(size*.232,(i+.5)*turn+side);
+    spot(x,y,size*.0125,"#c9bfb3");
+    ctx.lineWidth=size*.004; ctx.strokeStyle=ink; ctx.stroke();
+  }
+  const dx = Math.sin(bays[index].turn), dy = -Math.cos(bays[index].turn);
+  // The walk to the chosen exhibit, one stud a pace.
+  for (let i=size*.13; i<r*.68; i+=size*.022) spot(cx+dx*i,cy+dy*i,size*.0042,"#ffe3a0");
+  tiles.forEach((tile,i) => {
+    const own = i<6, [x,y] = own ? at(r,i*turn) : m(drum.u-.012,0), side = size*(own ? i===index ? .225 : .178 : here ? .134 : .118);
+    if (i === index) {
+      const glow = ctx.createRadialGradient(x,y,side*.4,x,y,side*.72);
+      glow.addColorStop(0,"#ffd68a99"); glow.addColorStop(1,"#ffd68a00");
+      ctx.fillStyle = glow;
+      ctx.fillRect(x-side,y-side,2*side,2*side);
+    }
+    ctx.drawImage(tile,x-side/2,y-side/2,side,side);
+  });
+  // The central pool opens the ocean tank from the floor plan.
+  const water = ctx.createRadialGradient(cx,cy-size*.03,size*.01,cx,cy,size*.1);
+  water.addColorStop(0,"#2fb6d8"); water.addColorStop(1,"#0b4668");
+  disc(size*.1,water);
+  // A whale shark crosses it, with a shoal for company.
+  ctx.save();
+  ctx.translate(cx,cy-size*.004);
+  ctx.rotate(-.42);
+  ctx.beginPath();
+  for (const [u,v] of [[.066,0],[.050,-.015],[.010,-.019],[-.036,-.008],[-.060,-.004],[-.080,-.022],[-.073,0],[-.080,.022],[-.060,.004],[-.036,.008],[.010,.019],[.050,.015]]) ctx.lineTo(u*size,v*size);
+  ctx.closePath(); ctx.fillStyle="#0a3550"; ctx.fill();
+  for (const v of [-1,1]) { ctx.beginPath(); ctx.moveTo(.030*size,v*.014*size); ctx.lineTo(.004*size,v*.040*size); ctx.lineTo(.008*size,v*.014*size); ctx.fill(); }
+  for (let k=0; k<14; k++) spot((.052-.0075*k)*size,(k%3-1)*.0072*size,size*.0021,"#c9f4ff");
+  ctx.restore();
+  for (const [u,v] of [[.046,.050],[.058,.040],[.036,.060],[.052,.056],[-.050,-.054],[-.040,-.064],[-.060,-.044]]) spot(cx+u*size,cy+v*size,size*.0036,"#ffd98f");
+  const scale = Math.max(1,Math.round(size/105));
+  const distance = near ? r*.55 : -r*.48;
+  const vx = Math.round(cx+distance*dx), vy = Math.round(cy+distance*dy);
+  // Name each stop. Hit testing stays in the drawing buffer's coordinates.
+  const font=Math.round(Math.min(18*unit,size*.039));
+  ctx.textAlign="center";
+  ctx.font="600 "+font+"px "+getComputedStyle(ctx.canvas).fontFamily;
+  function tag(text,x,y,color) {
+    ctx.lineWidth=Math.max(3,font*.34);
+    ctx.strokeStyle=ink;
+    ctx.strokeText(text,x,y);
+    ctx.fillStyle=color;
+    ctx.fillText(text,x,y);
+  }
+  // The porch counts as the garden too, from the rotunda's wall.
+  const gate={x:cx+size*(.24+end)/2,y:cy,w:size*(end-.24),h:size*2*half};
+  // The visitor stands on the plan, under the text labels.
+  owl.forEach((row,j) => [...row].forEach((pixel,i) => {
+    if (pixel === " ") return;
+    ctx.fillStyle = plumage[pixel];
+    ctx.fillRect(vx+(i-5)*scale,vy+(j-7)*scale,scale,scale);
+  }));
+  // Rooms are named past the end of their wing, clear of its walls.
+  wings.forEach((_,i)=>{
+    const above=i<2 || i===5, [x,y]=at(r,i*turn);
+    const clear=size*(i%3 ? .180 : .146);
+    tag(spaces[i][0],x,y+(above ? -clear : clear+font*.72),i===index ? "#ffe2a0" : "#f1f6ff");
+  });
+  // On a phone the garden runs to the edge of the plan, and its name must not run past it.
+  const rim=ctx.canvas.width-ctx.measureText("Garden").width/2-font*.5;
+  tag("Garden",long ? cx+size*(.5+(end-.5)*.56) : Math.min(rim,cx+size*.4525),long ? cy+size*half+font*1.25 : cy+font*.35,"#ffd5e2");
+  // The sorting hall's name goes beside it, or where the screen ends too soon, over its foot.
+  const name = spaces[post.room][0], beside = cx-size*(drum.u+drum.r+.02);
+  const fits = beside-ctx.measureText(name).width > font*.5;
+  if (fits) ctx.textAlign="right";
+  tag(name,fits ? beside : cx-size*drum.u,cy+(fits ? font*.35 : size*.088),here ? "#ffe2a0" : "#f1f6ff");
+  ctx.textAlign="center";
+  const mail={x:cx-size*(.24+drum.u+drum.r)/2,y:cy,w:size*(drum.u+drum.r-.24),h:size*2*drum.r};
+  const pool={x:cx,y:cy+size*.136-font*.35,w:ctx.measureText("Aquarium").width+font,h:font*1.6};
+  tag("Aquarium",cx,cy+size*.136,"#a8f6ff");
+  const figure={x:vx+.5*scale,y:vy,w:11*scale,h:14*scale};
+  return { cx,cy,r,gate,pool,figure,post:mail };
+}

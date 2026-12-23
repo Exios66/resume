@@ -1,6 +1,6 @@
 ---
 pagetitle: "Mailroom Corpus EDA: appendix — Jack J. Burleson"
-description: "Supporting tables for the mailroom dataset: published configurations, class composition, sources and licences, label provenance and context-window bands."
+description: "Supporting tables for the mailroom dataset: published configurations, class composition, sources and licenses, label provenance and context-window bands."
 image: https://exios66.github.io/resume/assets/og/mailroom-corpus-eda.png
 image-alt: "Mailroom Corpus EDA project motif"
 ---
@@ -14,7 +14,7 @@ image-alt: "Mailroom Corpus EDA project motif"
 
 # Mailroom Corpus EDA: appendix {.page-title}
 
-[Published v9.2 tables · configuration, provenance, sources and licences]{.kicker}
+[Published v9.2 tables · configuration, provenance, sources and licenses]{.kicker}
 
 These tables support the [Mailroom Corpus EDA case study](../mailroom-corpus-eda.qmd). They describe the published `v9.2` revision of [mailroom-dataset](https://huggingface.co/datasets/Lucius-Morningstar/mailroom-dataset/tree/v9.2) and come from its dataset card. No documents or participant-level records are reproduced here.
 
@@ -40,9 +40,9 @@ These tables support the [Mailroom Corpus EDA case study](../mailroom-corpus-eda
 | Corporate record | 450 | 13.6% |
 | Merger agreement | 152 | 4.6% |
 
-## Sources and licences
+## Sources and licenses
 
-| Class | Source | Licence |
+| Class | Source | License |
 | --- | --- | --- |
 | Contract | CUAD v1 (509) plus SEC EDGAR EX-10 exhibits (91) | CC BY 4.0; US public domain |
 | Merger agreement | MAUD v1, Zenodo 7500064 | CC BY 4.0 |

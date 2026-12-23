@@ -307,32 +307,37 @@ def mailroom_corpus_eda():
 
 
 def aeroglobe():
-    # a globe with its graticule, routes between cities, and one aircraft in flight
-    cx, cy, r = 160, 62, 46
-    out = glow(cx, cy, 54) + circle("cv-page", cx, cy, r)
-    out += path("cv-soft", f"M{cx} {cy - r} A{r} {r} 0 0 1 {cx} {cy + r} A{r * 0.42} {r} 0 0 0 {cx} {cy - r} Z")
-    for rx in (r * 0.36, r * 0.74):
-        out += ellipse("cv-line cv-faint", cx, cy, rx, r)
-    out += path("cv-line cv-faint", f"M{cx} {cy - r} V{cy + r}")
-    for dy in (-26, 0, 26):
-        half = math.sqrt(r * r - dy * dy)
-        out += path("cv-line cv-faint", f"M{n(cx - half)} {cy + dy} Q{cx} {cy + dy + 9} {n(cx + half)} {cy + dy}")
+    # the Earth's edge with day on one side and night on the other, traffic over it, and one tracked
+    # aircraft: a solid line for the path it was seen on, a dashed one with time marks for the projection
+    cx, cy, r = 146, 176, 136
+    out = circle("cv-glow", cx, cy, r + 9) + circle("cv-page", cx, cy, r)
+    out += path("cv-soft", f"M{cx} {cy - r} A{r} {r} 0 0 1 {cx} {cy + r} A{n(r * 0.3)} {r} 0 0 1 {cx} {cy - r} Z")
+    for rx in (0.36, 0.74):
+        out += ellipse("cv-line cv-faint", cx, cy, r * rx, r)
+    for lat in (56, 32):
+        half, y = r * math.cos(math.radians(lat)), cy - r * math.sin(math.radians(lat))
+        out += path("cv-line cv-faint", f"M{n(cx - half)} {n(y)} Q{cx} {n(y + 16)} {n(cx + half)} {n(y)}")
     out += circle("cv-accent", cx, cy, r)
-    cities = {"a": (134, 46), "b": (178, 38), "c": (187, 76), "d": (141, 84), "w": (34, 80), "e": (290, 38), "s": (266, 100)}
-    routes = [("a", "c", (166, 44), ""), ("d", "b", (150, 52), ""), ("w", "a", (74, 18), " cv-dash"),
-              ("c", "e", (246, 34), " cv-dash"), ("d", "s", (204, 122), " cv-dash")]
-    for a, b, ctrl, dash in routes:
-        (x0, y0), (x1, y1) = cities[a], cities[b]
-        out += path("cv-accent" + dash, f"M{x0} {y0} Q{ctrl[0]} {ctrl[1]} {x1} {y1}")
-    for name, (x, y) in cities.items():
-        out += circle("cv-dot", x, y, 3.2 if name in "abcd" else 2.6)
-    (x0, y0), (qx, qy), (x1, y1), t = cities["c"], (246, 34), cities["e"], 0.56
-    px = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * qx + t * t * x1
-    py = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * qy + t * t * y1
-    ang = math.degrees(math.atan2(2 * (1 - t) * (qy - y0) + 2 * t * (y1 - qy), 2 * (1 - t) * (qx - x0) + 2 * t * (x1 - qx)))
+    start, bend, end = (40, 112), (128, 34), (302, 20)
+    at = lambda t: tuple((1 - t) ** 2 * a + 2 * (1 - t) * t * b + t * t * c for a, b, c in zip(start, bend, end))
+    turn = lambda t: math.degrees(math.atan2(*reversed([(1 - t) * (b - a) + t * (c - b) for a, b, c in zip(start, bend, end)])))
     plane = ("M10 0 Q8 -1.7 4 -1.7 L1 -1.7 L-3 -9 L-5.6 -9 L-3.6 -1.7 L-8 -1.5 L-10 -4.6 L-11.6 -4.6 L-10.9 0 "
              "L-11.6 4.6 L-10 4.6 L-8 1.5 L-3.6 1.7 L-5.6 9 L-3 9 L1 1.7 L4 1.7 Q8 1.7 10 0 Z")
-    out += group(f"translate({n(px)} {n(py)}) rotate({n(ang)})", life("nudge", path("cv-fill cv-pop", plane)))
+    rng, placed, here = random.Random(18), [], 0.46
+    path_points = [at(k / 30) for k in range(31)]
+    while len(placed) < 26:
+        x, y = rng.uniform(24, 270), rng.uniform(48, 114)
+        clear = all(math.hypot(x - a, y - b) > 14 for a, b in placed) and all(math.hypot(x - a, y - b) > 11 for a, b in path_points)
+        if clear and math.hypot(x - cx, y - cy) < r - 7 and math.hypot(x - at(here)[0], y - at(here)[1]) > 26:
+            placed.append((x, y))
+            out += group(f"translate({n(x)} {n(y)}) rotate({rng.randrange(360)}) scale(.42)", path("cv-dot", plane))
+    out += path("cv-accent", smooth([at(k * here / 6) for k in range(7)]))
+    out += path("cv-accent cv-dash", smooth([at(here + k * (1 - here) / 6) for k in range(7)]))
+    for t in (0.66, 0.83, 1):
+        out += circle("cv-dot", *at(t), 2.6)
+    x, y = at(here)
+    out += glow(x, y, 24) + circle("cv-page", x, y, 17)
+    out += group(f"translate({n(x)} {n(y)}) rotate({n(turn(here))})", life("nudge", path("cv-fill cv-pop", plane)))
     return out
 
 

@@ -91,8 +91,8 @@ ul.task-list li input[type="checkbox"] {
 </script>
 
 
-<link rel="stylesheet" href="styles.css?v=9bbbd78261">
-<link rel="stylesheet" href="assets/emergence/scope.css?v=8f1cc1be58">
+<link rel="stylesheet" href="styles.css?v=bd857128a5">
+<link rel="stylesheet" href="assets/emergence/scope.css?v=5b59588848">
 <meta property="og:title" content="Owlcot Terminal — Jack J. Burleson">
 <meta property="og:description" content="Log in to Jack J. Burleson’s interactive terminal, a tribute to Hermes and the Owlcot journal.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og-image.png">
@@ -201,10 +201,13 @@ ul.task-list li input[type="checkbox"] {
     </div>
   </div>
 </div>
-<dialog class="rotunda" aria-label="Museum of Emergence">
+<dialog class="rotunda" id="museum" data-guest-book="" aria-label="Museum of Emergence">
   <canvas aria-label="First-person view of a six-bay Roman rotunda. Drag to turn or use the arrow buttons." role="img"></canvas>
   <div class="gallery-top">
-    <button class="leave">← Sky</button>
+    <div class="ways">
+      <button class="leave">← Sky</button>
+      <button class="guest-book" hidden="">Guest book</button>
+    </div>
     <span class="museum-name">Museum of Emergence</span>
     <div class="tools" role="group" aria-label="Museum tools">
       <select class="quality" aria-label="Render quality" title="Auto adjusts detail while moving. UHD favors detail over frame rate.">
@@ -231,17 +234,19 @@ ul.task-list li input[type="checkbox"] {
       <button data-walk="up" aria-label="Walk forward">↑</button>
       <button data-walk="down" aria-label="Walk backward">↓</button>
       <button data-walk="right" aria-label="Turn right">↷</button>
-      <button class="approach">Step closer ↑</button>
+      <button class="gaze" hidden="">Look up</button>
+      <button class="approach">Step closer</button>
       <button class="enter-room">Enter room</button>
-      <a hidden="">Case study ↗</a>
-      <button class="observe" hidden="">Open study</button>
+      <a hidden="">Case study</a>
+      <button class="observe" hidden="">Study notes</button>
       <button class="species" hidden="" aria-label="Identify the next species">Identify</button>
+      <button class="begin" hidden=""></button>
       <button class="feed" hidden="">Feed the koi</button>
       <button aria-label="Next exhibit">→</button>
     </div>
   </div>
 </dialog>
-<script defer="" src="assets/emergence/scope.js?v=7315061b38"></script>
+<script defer="" src="assets/emergence/scope.js?v=be9bc53c51"></script>
 <template id="studies">
 <section class="emergence" aria-labelledby="emergence-heading">
   <h2 id="emergence-heading">Studies in Emergence</h2>
@@ -288,7 +293,7 @@ ul.task-list li input[type="checkbox"] {
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
   <p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>
 </footer>
-<script src="assets/js/site.js?v=ace0a97df3" defer=""></script>
+<script src="assets/js/site.js?v=3636a15dab" defer=""></script>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol><symbol id="i-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"></path></symbol></svg>
 
 <script>

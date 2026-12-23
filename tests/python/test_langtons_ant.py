@@ -19,7 +19,7 @@ PAGE = "projects/langtons-ant.html"
 DEMO_URL = "https://exios66.github.io/langtons-ant/"
 CODE_URL = "https://github.com/Exios66/langtons-ant"
 FIGURES = ["colony-four-way-war.jpg", "turmite-analytics.jpg"]
-SIDE_PROJECT_CARDS = ["wave-laboratory", "langtons-ant", "the-mandalay-bay"]
+MORE_WORK_CARDS = ["llm-island", "morningstar", "langtons-ant", "the-mandalay-bay"]
 
 
 class LangtonsAntTests(unittest.TestCase):
@@ -35,14 +35,14 @@ class LangtonsAntTests(unittest.TestCase):
         self.assertEqual(len(matches), 1, f"Expected one {tag} with {attributes}")
         return matches[0]
 
-    def test_card_sits_in_the_side_projects_group_and_links_to_the_case_study(self):
+    def test_card_sits_in_more_work_and_links_to_the_case_study(self):
         page, parser = self.read_page("projects/index.html")
-        heading = self.one(parser, "h2", id="side-projects-interests")
+        heading = self.one(parser, "h2", id="more-work")
         start = next(i for i, (_, attrs, _) in enumerate(parser.elements) if attrs is heading)
         end = next((i for i in range(start + 1, len(parser.elements))
                     if parser.elements[i][0] == "h2"), len(parser.elements))
         cards = [attrs for _, attrs, _ in parser.elements[start:end] if "card" in checks.classes(attrs)]
-        self.assertCountEqual([checks.attr(card, "id") for card in cards], SIDE_PROJECT_CARDS)
+        self.assertCountEqual([checks.attr(card, "id") for card in cards], MORE_WORK_CARDS)
         card = next(card for card in cards if checks.attr(card, "id") == "langtons-ant")
         headings = [attrs for tag, attrs in parser.children(card) if tag == "h3"]
         self.assertEqual(len(headings), 1)

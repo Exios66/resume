@@ -14,26 +14,27 @@ local NAV = {
   { label = "Search",   href = "search.html",         section = "search.html", shortcut = "/" },
 }
 
--- Reading order for the previous/next pager; mirrors projects/index.qmd.
+-- Reading order for the previous/next pager; mirrors projects/index.qmd. The two Mailroom projects without a
+-- card follow their capstone, and the pilot study listed on Research follows the graduate research.
 local PROJECTS = {
   { slug = "neuron-atlas", label = "Neuron Atlas" },
+  { slug = "claims-desk-mcp", label = "Claims Desk MCP" },
   { slug = "digital-mailroom", label = "Digital Mailroom" },
   { slug = "mailroom-ml", label = "Mailroom ML" },
-  { slug = "mailroom-reloaded", label = "Mailroom Reloaded" },
   { slug = "rvl-cdip-classifier", label = "RVL-CDIP Classifier" },
-  { slug = "telematics-risk", label = "Telematics Risk Model" },
+  { slug = "mailroom-corpus-eda", label = "Mailroom Corpus EDA" },
+  { slug = "mailroom-reloaded", label = "Mailroom Reloaded" },
   { slug = "loss-ledger", label = "Loss Ledger" },
+  { slug = "telematics-risk", label = "Telematics Risk Model" },
   { slug = "crypto-signal-research", label = "Crypto Signal Research" },
   { slug = "ai-build-out-ledger", label = "AI Build-out Ledger" },
-  { slug = "mailroom-corpus-eda", label = "Mailroom Corpus EDA" },
-  { slug = "aeroglobe", label = "AeroGlobe" },
   { slug = "mapreduce-reloaded", label = "MapReduce Reloaded" },
   { slug = "psychometric-digital-twin", label = "Psychometric Digital Twin" },
   { slug = "natd", label = "The Neural Architecture of Truth and Deception" },
-  { slug = "llm-personas", label = "MORNINGSTAR" },
-  { slug = "claims-desk-mcp", label = "Claims Desk MCP" },
-  { slug = "llm-island", label = "LLM Island" },
   { slug = "wave-laboratory", label = "Wave Laboratory" },
+  { slug = "aeroglobe", label = "AeroGlobe" },
+  { slug = "llm-island", label = "LLM Island" },
+  { slug = "llm-personas", label = "MORNINGSTAR" },
   { slug = "langtons-ant", label = "Langton's Ant" },
   { slug = "degen-llms", label = "The Mandalay Bay" },
 }
@@ -140,6 +141,7 @@ local GROUP_ICONS = {
   { "behavioral machine learning", "brain" },
   { "cognitive neuroscience", "brain" },
   { "llm agent design", "scale" }, { "side projects", "waves" },
+  { "graduate research", "book-open" }, { "more work", "layers" },
 }
 
 --- Icon for a project-nav tab, chosen from its label.
@@ -344,6 +346,30 @@ function split_separators(span)
   span.classes:insert("segs")
 end
 
+--- Read a project's drawn motif, partials/covers/<slug>.svg.
+-- @param slug string Project slug; other characters than letters, digits and hyphens raise an error,
+-- and so does a file that cannot be opened.
+-- @return string The SVG markup.
+local function read_cover(slug)
+  assert(slug:match("^[%w-]+$"), "card cover must be a project slug, got: " .. slug)
+  local root = (quarto and quarto.project and quarto.project.directory) or "."
+  local path = root .. "/partials/covers/" .. slug .. ".svg"
+  local file = assert(io.open(path, "r"), "card cover not found: " .. path)
+  local svg = file:read("a"):gsub("%s+$", "")
+  file:close()
+  return svg
+end
+
+--- Open a case study with its card's drawing, written as `::: {.page-cover cover="<slug>"}` with no content.
+-- The drawing is decorative: the page title above it already names the project.
+-- @param div Pandoc Div with class "page-cover".
+-- @return Pandoc RawBlock The cover band.
+function page_cover(div)
+  assert(div.attributes.cover, "a page cover needs cover=\"<slug>\"")
+  return pandoc.RawBlock("html", '<div class="card-cover page-cover" aria-hidden="true">'
+    .. read_cover(div.attributes.cover) .. '</div>')
+end
+
 --- Add a project's drawn motif to a card written as `::: {.card cover="<slug>"}`.
 -- The SVG comes from partials/covers/<slug>.svg and is decorative: the card's heading already names the project.
 -- Removes the cover attribute, adds the has-cover class, and inserts the SVG after an initial heading or first otherwise.
@@ -354,12 +380,7 @@ end
 function add_cover(div)
   local slug = div.attributes and div.attributes.cover
   if not slug or slug == "" then return nil end
-  assert(slug:match("^[%w-]+$"), "card cover must be a project slug, got: " .. slug)
-  local root = (quarto and quarto.project and quarto.project.directory) or "."
-  local path = root .. "/partials/covers/" .. slug .. ".svg"
-  local file = assert(io.open(path, "r"), "card cover not found: " .. path)
-  local svg = file:read("a"):gsub("%s+$", "")
-  file:close()
+  local svg = read_cover(slug)
   div.attributes.cover = nil
   div.classes:insert("has-cover")
   -- After the heading, not before it: Quarto gives the card the id of a heading that comes first, and
@@ -375,6 +396,7 @@ local DECORATE = {
   traverse = "topdown",
   Div = function(div)
     if has_class(div, "card") then return add_cover(div) end
+    if has_class(div, "page-cover") then return page_cover(div) end
     if has_class(div, "project-nav") then
       return pandoc.walk_block(div, { Link = decorate_nav_link }), false
     end
@@ -601,13 +623,13 @@ function prepare_content_image(image, eager)
     file = directory .. "/" .. src
   end
   local handle, reason = io.open(file, "rb")
-  if not handle then error("Cannot read content image " .. file .. ": " .. tostring(reason)) end
+  assert(handle, "Cannot read content image " .. file .. ": " .. tostring(reason)) -- Quarto's error() only logs
   local bytes = handle:read("*a")
   handle:close()
   local ok, size = pcall(pandoc.image.size, bytes)
   if not ok or not size or not size.width or not size.height
       or size.width <= 0 or size.height <= 0 then
-    error("Cannot determine intrinsic size of content image " .. file)
+    assert(false, "Cannot determine intrinsic size of content image " .. file)
   end
   image.attributes.width = tostring(math.floor(size.width + 0.5))
   image.attributes.height = tostring(math.floor(size.height + 0.5))
