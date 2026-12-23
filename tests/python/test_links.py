@@ -363,7 +363,7 @@ class PortfolioRegressionTests(unittest.TestCase):
                                 and any("card" in classes(parent) for _, parent in ancestors)}
                 expected = {(DOCS / "projects" / f"{slug}.html").resolve() for slug in slugs}
                 if name == "index.html":
-                    self.assertEqual(expected, destinations, "Home must feature exactly the six selected projects")
+                    self.assertEqual(expected, destinations, "Home must feature exactly the seven selected projects")
                 else:
                     self.assertTrue(expected <= destinations, f"{name} is missing project cards")
         self.assertIn((DOCS / "projects/wave-laboratory.html").resolve(), linked_targets(DOCS / "about.html"))

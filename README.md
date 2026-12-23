@@ -47,6 +47,7 @@ Each project has a case study on the [portfolio](https://exios66.github.io/resum
 4. **[Claims Desk MCP](https://exios66.github.io/resume/projects/claims-desk-mcp.html)** — an AI assistant works a fictional insurer's claims desk through role-checked tools, with a person confirming every status change; models scored on 3,060 held-out episodes.
 5. **[Loss Ledger](https://exios66.github.io/resume/projects/loss-ledger.html)** — a SQL backtest of a standard insurance reserving method on 332 real books: its nominal 95% intervals caught 76% of outcomes.
 6. **[Telematics Risk Model](https://exios66.github.io/resume/projects/telematics-risk.html)** — how far driving data should move a driver's price: driving data and a boosted model lift Gini from 0.28 to 0.74, and a fileable model with driving data captures 61% of that gain (synthetic data).
+7. **[AeroGlobe](https://exios66.github.io/resume/projects/aeroglobe.html)** — recorded air traffic on a 3D globe lit by the real Sun, with a motion model that keeps thousands of aircraft moving between reports.
 
 ## Selected work
 
@@ -64,6 +65,7 @@ Each project has a case study on the [portfolio](https://exios66.github.io/resum
 | **[MapReduce Reloaded](https://exios66.github.io/resume/projects/mapreduce-reloaded.html)** | A from-scratch MapReduce rebuild with a 24-item paper mapping, S3 storage, compression, fault injection and a small-scale VM evaluation | Core complete |
 | **[Psychometric Digital Twin](https://exios66.github.io/resume/projects/psychometric-digital-twin.html)** | LLM "digital twin" personas against seven classical models on 241 survey respondents — the personas did not beat simple baselines | — |
 | **[Wave Laboratory](https://exios66.github.io/resume/projects/wave-laboratory.html)** | A real-time 3D ocean and ship-motion sandbox that runs in the browser | — |
+| **[AeroGlobe](https://exios66.github.io/resume/projects/aeroglobe.html)** | 11,483 recorded aircraft on a 3D Earth lit by the Sun as it was at that minute, with an hour of labeled projection, over plain static files. [Live demo](https://exios66.github.io/aeroglobe/) | WIP |
 
 ### More work
 
@@ -75,7 +77,6 @@ Parts of the capstone, a pilot study, smaller projects and work that has no resu
 | **[Mailroom Reloaded](https://exios66.github.io/resume/projects/mailroom-reloaded.html)** | The mailroom rebuilt as one deployable service, with an audit log of every decision | — |
 | **[The Neural Architecture of Truth and Deception](https://exios66.github.io/resume/projects/natd.html)** | A pilot study of nine people and 18 sessions with helpful and deceitful chatbot personas; the physiological, EEG and eye-tracking data are withheld until authenticated | — |
 | **[LLM Island](https://exios66.github.io/resume/projects/llm-island.html)** | A sandbox where LLM agents live in a simulated island town, for studying group dynamics; simulator and tests built, no real-model experiment published yet | WIP |
-| **[AeroGlobe](https://exios66.github.io/resume/projects/aeroglobe.html)** | 11,483 recorded aircraft on a 3D Earth lit by the Sun as it was at that minute, with an hour of labeled projection, over plain static files. [Live demo](https://exios66.github.io/aeroglobe/) | WIP |
 | **[MORNINGSTAR](https://exios66.github.io/resume/projects/llm-personas.html)** | A courtroom of LLM personas that argue, vote, and rule on engineering decisions | — |
 | **[Langton's Ant](https://exios66.github.io/resume/projects/langtons-ant.html)** | A browser simulator for Langton's ant and other turmites on an unbounded grid, with an ant-colony mode, live charts and a pinned determinism test | — |
 | **[The Mandalay Bay](https://exios66.github.io/resume/projects/degen-llms.html)** | A satirical casino resort simulator, play chips only | — |

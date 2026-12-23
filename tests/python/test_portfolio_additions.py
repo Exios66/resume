@@ -96,7 +96,7 @@ class PortfolioAdditionTests(unittest.TestCase):
         self.assertEqual(len(matches), 1, f"Expected one {tag} with {attributes}")
         return matches[0]
 
-    def test_projects_page_shows_twelve_full_cards_and_a_short_list_of_more_work(self):
+    def test_projects_page_shows_thirteen_full_cards_and_a_short_list_of_more_work(self):
         """The chosen projects, by group: a dropped, added or moved card has to be a decision, not a slip."""
         page, parser = self.read_page("projects/index.html")
         groups, group = {}, None
@@ -190,7 +190,7 @@ class PortfolioAdditionTests(unittest.TestCase):
                     if element == "span" and {"tag", "status"} <= set(checks.classes(attrs))]
         self.assertEqual([parser.text(s) for s in statuses], ["In active development"])
         caveat = self.one(parser, "div", **{"class": "caveat"})
-        # The live build is the 22 December gh-pages deploy of 0423d1c. The page must say which part of the
+        # The live build is the 23 December gh-pages deploy of the code at aaa74f0. The page must say which part of the
         # demo is recorded, which is projected and which is simulated.
         self.assertIn("about half a minute of real traffic recorded on 8 November 2026", parser.text(caveat))
         self.assertIn("not a live feed", parser.text(caveat))
@@ -199,12 +199,12 @@ class PortfolioAdditionTests(unittest.TestCase):
         caveat_links = [checks.attr(attrs, "href") for tag, attrs in parser.children(caveat) if tag == "a"]
         self.assertEqual(caveat_links, [
             "https://exios66.github.io/aeroglobe/",
-            "https://github.com/Exios66/aeroglobe/blob/623641717d2e/README.md"])
+            "https://github.com/Exios66/aeroglobe/blob/aaa74f0e0c7a/README.md"])
         planned = self.one(parser, "h2", id="what-is-planned")
         self.assertEqual(parser.text(planned), "What is planned")
         body = self.one(parser, "div", **{"class": "page"})
         self.assertIn("personal logbook", parser.text(body))
-        self.assertIn("all 990 tests passed in 84 files", parser.text(body))
+        self.assertIn("all 1,003 tests passed in 84 files", parser.text(body))
         self.assertIn("In active development", parser.text(body))
         self.assertNotIn("None of these is built yet", parser.text(body))
         # Three screenshots of the deployed version, with their provenance recorded. The first caption must
@@ -222,7 +222,7 @@ class PortfolioAdditionTests(unittest.TestCase):
             captions.append(parser.text(caption[0]))
         self.assertIn("recorded traffic at 18:58 UTC on 8 November 2026", captions[0])
         manifest = (checks.ROOT / "projects/aeroglobe/figures/MANIFEST.txt").read_text(encoding="utf-8")
-        self.assertIn("at 5f59b65, whose app code is the same as 0423d1c", manifest)
+        self.assertIn("at 9c195fb", manifest)
         for name in ("globe-traffic.jpg", "flight-chase.jpg", "globe-day.jpg"):
             self.assertIn(f"{name} <- ", manifest)
         self.assertFalse((checks.DOCS / "projects/aeroglobe/report.html").exists(), "AeroGlobe is a case study only")
@@ -299,9 +299,10 @@ class PortfolioAdditionTests(unittest.TestCase):
 
     def test_readme_links_each_new_project_to_its_published_case_study(self):
         readme = (checks.ROOT / "README.md").read_text(encoding="utf-8")
-        for label, slug in (("Mailroom Corpus EDA", "mailroom-corpus-eda"), ("AeroGlobe", "aeroglobe")):
+        # AeroGlobe is featured, so it is in "Start here" as well as in its table.
+        for label, slug, links in (("Mailroom Corpus EDA", "mailroom-corpus-eda", 1), ("AeroGlobe", "aeroglobe", 2)):
             with self.subTest(project=slug):
-                self.assertEqual(readme.count(f"[{label}]({SITE_URL}projects/{slug}.html)"), 1)
+                self.assertEqual(readme.count(f"[{label}]({SITE_URL}projects/{slug}.html)"), links)
 
     def test_mailroom_report_source_counts_reconcile_with_the_case_study_total(self):
         _, report = self.read_page("projects/mailroom-corpus-eda/report.html")

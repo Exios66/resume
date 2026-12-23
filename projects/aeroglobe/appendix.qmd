@@ -16,7 +16,7 @@ image-alt: "AeroGlobe project motif"
 
 [Data pipeline · motion model · scope]{.kicker}
 
-These notes support the [AeroGlobe case study](../aeroglobe.qmd). They describe the code at [0423d1c](https://github.com/Exios66/aeroglobe/blob/0423d1c6e07f/README.md), checked on 22 December 2026. They are a scope record, not a live status page.
+These notes support the [AeroGlobe case study](../aeroglobe.qmd). They describe the code at [aaa74f0](https://github.com/Exios66/aeroglobe/blob/aaa74f0e0c7a/README.md), checked on 23 December 2026. They are a scope record, not a live status page.
 
 ## Pipeline stages
 
@@ -53,13 +53,13 @@ A projection is an estimate from the last reported speed, heading and climb. It 
 | Natural Earth | Coastlines and borders | Public domain |
 | OpenStreetMap | Time zones and optional street tiles | ODbL; © OpenStreetMap contributors |
 
-The repository records where each [imagery file](https://github.com/Exios66/aeroglobe/blob/0423d1c6e07f/public/textures/SOURCES.md) and each [airport and airline table](https://github.com/Exios66/aeroglobe/blob/0423d1c6e07f/pipeline/inputs/SOURCES.md) came from.
+The repository records where each [imagery file](https://github.com/Exios66/aeroglobe/blob/aaa74f0e0c7a/public/textures/SOURCES.md) and each [airport and airline table](https://github.com/Exios66/aeroglobe/blob/aaa74f0e0c7a/pipeline/inputs/SOURCES.md) came from.
 
 A full global day needs about 10 GB of disk and roughly 6 GB of memory at build time.
 
 ## Built versus planned
 
-| Built (at 0423d1c) | Planned, not built |
+| Built (at aaa74f0) | Planned, not built |
 | --- | --- |
 | Globe with day, night and city lights for the time on the clock | A published real historical day |
 | Motion between reports, and an hour of labeled projection | Decoding data off the main thread |
@@ -78,7 +78,7 @@ Each count was taken by running the test suite, or counting source lines, at the
 | Date | Commit | Tests passing | TypeScript lines without tests |
 | --- | --- | --- | --- |
 | 26 November 2026 | `a011ff7` | 451, in 54 of 56 files | 8,091 |
-| 22 December 2026 | `0423d1c` | 990, in all 84 files | 19,929 |
+| 23 December 2026 | `aaa74f0` | 1,003, in all 84 files | 19,983 |
 
 The two files that did not run in November needed a time-zone download that the run could not fetch. Those boundaries now ship with the project.
 
@@ -87,7 +87,7 @@ The two files that did not run in November needed a time-zone download that the 
 ```sh
 npm install
 npm test
-DATA_SOURCE=fixtures npm run build     # offline, the simulated day only
+DATA_SOURCE=sample npm run build       # offline, the simulated day
 npm run build:check
 ```
 

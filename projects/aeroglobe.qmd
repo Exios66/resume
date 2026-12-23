@@ -30,7 +30,7 @@ Open the globe and nearly ten thousand aircraft are already moving, on an Earth 
 :::
 
 ::: {.caveat}
-**What is real.** The [live demo](https://exios66.github.io/aeroglobe/) replays about half a minute of real traffic recorded on 8 November 2026 by OpenSky, a public flight-tracking network. It is not a live feed. A motion model then carries the traffic forward for up to an hour, and a second day is simulated; the app labels both. No full real day is published yet. Source: the [README at 6236417](https://github.com/Exios66/aeroglobe/blob/623641717d2e/README.md).
+**What is real.** The [live demo](https://exios66.github.io/aeroglobe/) replays about half a minute of real traffic recorded on 8 November 2026 by OpenSky, a public flight-tracking network. It is not a live feed. A motion model then carries the traffic forward for up to an hour, and a second day is simulated; the app labels both. No full real day is published yet. Source: the [README at aaa74f0](https://github.com/Exios66/aeroglobe/blob/aaa74f0e0c7a/README.md).
 :::
 
 ## At a glance
@@ -43,7 +43,7 @@ Open the globe and nearly ten thousand aircraft are already moving, on an Earth 
 [60 min]{.stat-value} [of projected flight from about half a minute of recording, labeled as projected and fading as it becomes less certain]{.stat-label}
 :::
 ::: {.stat}
-[990]{.stat-value} [automated tests passing in 84 files, run on 22 December 2026]{.stat-label}
+[1,003]{.stat-value} [automated tests passing in 84 files, run on 23 December 2026]{.stat-label}
 :::
 :::
 
@@ -82,7 +82,7 @@ It has layouts for phones, full keyboard control and a reduced-motion mode. Imag
 
 ## How it was checked
 
-On 22 December 2026, at commit [0423d1c](https://github.com/Exios66/aeroglobe/commit/0423d1c6e07f), all 990 tests passed in 84 files, along with the linter, the type-checker and the production build. The public demo was then opened in Chromium: aircraft moved, a link to a single flight opened its card, and no request or script failed.
+On 23 December 2026, at commit [aaa74f0](https://github.com/Exios66/aeroglobe/commit/aaa74f0e0c7a), all 1,003 tests passed in 84 files, along with the linter, the type-checker and the production build. The public demo was then opened in Chromium: aircraft moved, a link to a single flight opened its card, and no request or script failed.
 
 Those checks used a software renderer. I have not yet measured it on a range of graphics cards and phones, or tested it in Safari, Firefox or a screen reader.
 

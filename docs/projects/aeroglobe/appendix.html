@@ -170,7 +170,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <h1 class="page-title" id="aeroglobe-appendix"><span translate="no">AeroGlobe</span>: appendix</h1>
 <p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Data pipeline</span><span class="seg"> <span class="sep">·</span> motion model</span><span class="seg"> <span class="sep">·</span> scope</span></span></span></span></p>
-<p>These notes support the <a href="../../projects/aeroglobe.html"><span translate="no">AeroGlobe</span> case study</a>. They describe the code at <a href="https://github.com/Exios66/aeroglobe/blob/0423d1c6e07f/README.md">0423d1c⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, checked on 22 December 2026. They are a scope record, not a live status page.</p>
+<p>These notes support the <a href="../../projects/aeroglobe.html"><span translate="no">AeroGlobe</span> case study</a>. They describe the code at <a href="https://github.com/Exios66/aeroglobe/blob/aaa74f0e0c7a/README.md">aaa74f0⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, checked on 23 December 2026. They are a scope record, not a live status page.</p>
 <nav class="page-toc" aria-label="On this page"><p class="toc-label">On this page</p><ul><li><a href="#pipeline-stages">Pipeline stages</a></li><li><a href="#motion-model">Motion model</a></li><li><a href="#data-sources">Data sources</a></li><li><a href="#built-versus-planned">Built versus planned</a></li><li><a href="#counts-over-time">Counts over time</a></li><li><a href="#reproduce">Reproduce</a></li></ul></nav>
 <h2 id="pipeline-stages">Pipeline stages</h2>
 <table class="caption-top stack" role="table">
@@ -296,7 +296,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>The repository records where each <a href="https://github.com/Exios66/aeroglobe/blob/0423d1c6e07f/public/textures/SOURCES.md">imagery file⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> and each <a href="https://github.com/Exios66/aeroglobe/blob/0423d1c6e07f/pipeline/inputs/SOURCES.md">airport and airline table⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> came from.</p>
+<p>The repository records where each <a href="https://github.com/Exios66/aeroglobe/blob/aaa74f0e0c7a/public/textures/SOURCES.md">imagery file⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> and each <a href="https://github.com/Exios66/aeroglobe/blob/aaa74f0e0c7a/pipeline/inputs/SOURCES.md">airport and airline table⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> came from.</p>
 <p>A full global day needs about 10 GB of disk and roughly 6 GB of memory at build time.</p>
 <h2 id="built-versus-planned">Built versus planned</h2>
 <table class="caption-top">
@@ -306,7 +306,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </colgroup>
 <thead>
 <tr class="header">
-<th>Built (at 0423d1c)</th>
+<th>Built (at aaa74f0)</th>
 <th>Planned, not built</th>
 </tr>
 </thead>
@@ -368,10 +368,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td class="num" role="cell" data-label="TypeScript lines without tests">8,091</td>
 </tr>
 <tr class="even" role="row">
-<td role="cell" data-label="Date">22 December 2026</td>
-<td class="num" role="cell" data-label="Commit"><code translate="no">0423d1c</code></td>
-<td role="cell" data-label="Tests passing">990, in all 84 files</td>
-<td class="num" role="cell" data-label="TypeScript lines without tests">19,929</td>
+<td role="cell" data-label="Date">23 December 2026</td>
+<td role="cell" data-label="Commit"><code translate="no">aaa74f0</code></td>
+<td role="cell" data-label="Tests passing">1,003, in all 84 files</td>
+<td class="num" role="cell" data-label="TypeScript lines without tests">19,983</td>
 </tr>
 </tbody>
 </table>
@@ -379,7 +379,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 id="reproduce">Reproduce</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre translate="no" class="sourceCode sh code-with-copy"><code translate="no" class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> test</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="va">DATA_SOURCE</span><span class="op">=</span>fixtures <span class="ex">npm</span> run build     <span class="co"># offline, the simulated day only</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="va">DATA_SOURCE</span><span class="op">=</span>sample <span class="ex">npm</span> run build       <span class="co"># offline, the simulated day</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run build:check</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><span class="cc-copy">Copy</span><span class="cc-done">Copied</span></button></div>
 <p>The live demo is served from the repository’s <code translate="no">gh-pages</code> branch.</p>
 <nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../../projects/wave-laboratory.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">Wave Laboratory</span></span></span></a><a class="pager-next" href="../../projects/llm-island.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">LLM Island</span></span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>
