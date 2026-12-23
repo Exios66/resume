@@ -38,7 +38,7 @@ It is satire. Chips are fictional, no real money is involved, and it is not affi
 | The resort walk | `docs/rpg/index.html` | 33 rooms in 3D over the same rules, screens and save |
 | The Python CLI | `python3 -m mandalay_bay` | The rules in Python, as text menus. Standard library only, Python 3.11 or later |
 
-By line count (`wc`, blank lines included, the bundled three.js left out), the browser code is about LINESJS lines of JavaScript, of which the walk is about LINESRPG. The Python package and its card engines are about LINESPY lines, and the Python tests about LINESTESTS.
+By line count (`wc`, blank lines included, the bundled three.js left out), the browser code is about 74,800 lines of JavaScript, of which the walk is about 9,300. The Python package and its card engines are about 19,400 lines, and the Python tests about 8,700.
 
 ### Content as data
 
@@ -93,7 +93,7 @@ For a slot machine the module walks every combination of the reel strips and the
 
 ### How they were checked
 
-ODDSCHECKCOUNT automated checks compare the published odds with the real game code. Where a figure can be counted, it is counted twice by different routes. Where it cannot, the engine plays thousands of rounds and the average must fall within four standard errors of the published figure.
+226 automated checks compare the published odds with the real game code. Where a figure can be counted, it is counted twice by different routes. Where it cannot, the engine plays thousands of rounds and the average must fall within four standard errors of the published figure.
 
 A second pass used separately written simulations rather than the odds modules:
 
@@ -106,9 +106,9 @@ A second pass used separately written simulations rather than the odds modules:
 | Racing, win ticket, house edge | 16.98% | 16.86% |
 | Five-day call option, chance of profit | 33.69% | 33.58% |
 
-The craps result sits a little over one standard error from the published figure, which is ordinary for a sample of that size.
+The craps result sits a little over one standard error from the published figure, which is ordinary for a sample of that size. The racing figure moves by a few hundredths with the runners drawn.
 
-![FIG-SLOT-CAPTION](figures/slot-machine.jpg){.fig fig-alt="FIG-SLOT-ALT" width="100%" loading="lazy"}
+![Mandalay Fortune. The panel on the right shows the last spins and what the machine returns, worked out from its reels.](figures/slot-machine.jpg){.fig fig-alt="A red and gold slot machine with three reels. A paytable is on the left; on the right are the last three spins, a return of 94.4% and a pay on 20.4% of spins." width="100%" loading="lazy"}
 
 ## Iteration history
 
@@ -125,19 +125,19 @@ There are no benchmarks of speed on real hardware. The evidence is the test runs
 
 ### Tests
 
-TESTDATE
+Run on 23 December 2026 on the finished rebuild, version 2.0.0, in a Linux container with software rendering.
 
 | Suite | Result |
 | --- | --- |
-| pytest | PYTESTCOUNT passed |
-| Node suites | NODECOUNT passed |
-| Odds checks, part of the Node suites | ODDSCHECKCOUNT passed |
-| Resort world checks, part of the Node suites | WORLDCHECKS passed |
-| Browser suites (Playwright, Chromium) | BROWSERCOUNT passed |
+| pytest | 795 passed |
+| Node suites | 24 suites passed |
+| Odds checks, part of the Node suites | 226 passed |
+| Resort world checks, part of the Node suites | 6,675 passed |
+| Browser suites (Playwright, Chromium) | 8 suites passed |
 
 The world checks confirm that every door leads somewhere, every person can be reached on foot, and every conversation and quest can be finished. The browser suites place real bets, use the keyboard, resize to a phone and read the balance afterwards.
 
-GITHUBCHECKS
+The repository has the same list as a GitHub Actions workflow, but it is switched off there, so these results come from running each suite by hand.
 
 ### Bugs worth naming
 
@@ -146,13 +146,15 @@ GITHUBCHECKS
 
 ## Figures
 
-![FIG-LOBBY-CAPTION](figures/lobby.jpg){.fig fig-alt="FIG-LOBBY-ALT" width="100%" loading="lazy"}
+![The casino lobby. The pictures on the cards are stills of the game's own 3D rooms.](figures/lobby.jpg){.fig fig-alt="The lobby of The Mandalay Bay, with a button to walk the resort in 3D, a rewards panel, and picture cards for table games, slots, the lottery, the sports book and more." width="100%" loading="lazy"}
 
-![FIG-BEACH-CAPTION](figures/walk-beach.jpg){.fig fig-alt="FIG-BEACH-ALT" width="100%" loading="lazy"}
+![Mandalay Beach at dusk in the walk. The resort clock moves the light from dawn to late night.](figures/walk-beach.jpg){.fig fig-alt="A guest on a boardwalk at a sandy beach at dusk, with a wave pool, striped umbrellas, loungers, a lifeguard tower and a volleyball net." width="100%" loading="lazy"}
 
-![FIG-RACE-CAPTION](figures/racing.jpg){.fig fig-alt="FIG-RACE-ALT" width="100%" loading="lazy"}
+![A race on the dirt track. The finishing order is decided before the start and the horses run to it.](figures/racing.jpg){.fig fig-alt="Six horses and jockeys run in a tight group down a dirt track, with the running order at the top left, a track map and 490 metres to go at the top right, and two tickets below." width="100%" loading="lazy"}
 
-FIGNOTE
+![A football game in the sports book, just after a touchdown. Seven sports have a 3D venue.](figures/stadium.jpg){.fig fig-alt="A football field in a full stadium with confetti falling and a banner reading Touchdown, Chiefs. The score is seven all in the first quarter, with the live chance of winning beside it." width="100%" loading="lazy"}
+
+All the pictures were captured from the finished version in Chromium with software rendering. None is a mock-up.
 
 ## Reproducibility
 
@@ -172,7 +174,7 @@ The site is static files, so any static host can serve it. Nothing loads from an
 - **Not measured on real hardware.** All testing used software rendering in Chromium. Frame rate on phones and older laptops is unknown, and Safari, Firefox and screen readers are untested.
 - **Two copies of the rules.** Python and JavaScript each implement the games. Parity tests compare them, but they can still drift where no test looks. The French roulette bets and the salon's roulette rule exist only in the browser.
 - **The odds are this game's odds.** Roulette, craps and blackjack follow real rules. Slot, sports, racing and lottery costs were chosen to sit near real ones and do not describe any real casino.
-- **Some drawings are plainer than others.** Food, drinks and team sports are flat drawings beside 3D rooms.
+- **Some drawings are plainer than others.** Shop goods and room service dishes are flat drawings beside 3D rooms. Without WebGL, races, matches and the walk fall back to much simpler flat views.
 - **The live demo is published by hand**, so it can lag the code.
 
 :::

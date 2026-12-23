@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Supporting notes for The Mandalay Bay: game inventory, save format and the RNG/return disclosure.">
+<meta name="description" content="Supporting notes for The Mandalay Bay: what is in the resort, the house edge of every game, and the rules for saves and the clock.">
 
 <title>The Mandalay Bay: appendix — Jack J. Burleson</title>
 <style>
@@ -93,13 +93,13 @@ ul.task-list li input[type="checkbox"] {
 
 <link rel="stylesheet" href="../../styles.css?v=d6194c5c1d">
 <meta property="og:title" content="The Mandalay Bay: appendix — Jack J. Burleson">
-<meta property="og:description" content="Supporting notes for The Mandalay Bay: game inventory, save format and the RNG/return disclosure.">
+<meta property="og:description" content="Supporting notes for The Mandalay Bay: what is in the resort, the house edge of every game, and the rules for saves and the clock.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/degen-llms.png">
 <meta property="og:site_name" content="Jack J. Burleson">
 <meta property="og:image:alt" content="Jack J. Burleson — Machine Learning · Data Science · AI Engineering &amp; Safety">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:title" content="The Mandalay Bay: appendix — Jack J. Burleson">
-<meta name="twitter:description" content="Supporting notes for The Mandalay Bay: game inventory, save format and the RNG/return disclosure.">
+<meta name="twitter:description" content="Supporting notes for The Mandalay Bay: what is in the resort, the house edge of every game, and the rules for saves and the clock.">
 <meta name="twitter:image" content="https://exios66.github.io/resume/assets/og/degen-llms.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image:alt" content="The Mandalay Bay project motif">
@@ -135,10 +135,10 @@ ul.task-list li input[type="checkbox"] {
 <p><a href="../../projects/degen-llms.html"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-book-open"></use></svg>Case study</a> <a href="../../projects/degen-llms/report.html"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-file-text"></use></svg>Technical report</a> <a href="../../projects/degen-llms/appendix.html" aria-current="page"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-file-text"></use></svg>Appendix</a> <a href="https://github.com/Exios66/degen-llms"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-code"></use></svg>Code</a> <a href="https://exios66.github.io/degen-llms/"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-play"></use></svg>Live demo</a></p>
 </div>
 <h1 class="page-title" id="the-mandalay-bay-appendix"><span translate="no">The Mandalay Bay</span>: appendix</h1>
-<p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Game inventory</span><span class="seg"> <span class="sep">·</span> save format</span><span class="seg"> <span class="sep">·</span> return disclosure</span></span></span></span></p>
-<p>Supporting material for <a href="../../projects/degen-llms.html"><span translate="no">The Mandalay Bay</span> case study</a>. Counts are the October 2026 snapshot and can move with content updates.</p>
-<nav class="page-toc" aria-label="On this page"><p class="toc-label">On this page</p><ul><li><a href="#game-inventory">Game inventory</a></li><li><a href="#save-and-clock-rules">Save and clock rules</a></li><li><a href="#randomness-and-returns">Randomness and returns</a></li><li><a href="#snapshot-boundaries">Snapshot boundaries</a></li></ul></nav>
-<h2 id="game-inventory">Game inventory</h2>
+<p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">What is in it</span><span class="seg"> <span class="sep">·</span> what it costs</span><span class="seg"> <span class="sep">·</span> how it saves</span></span></span></span></p>
+<p>Supporting material for <a href="../../projects/degen-llms.html"><span translate="no">The Mandalay Bay</span> case study</a>. Counts are from the version of 23 December 2026 and can move with updates.</p>
+<nav class="page-toc" aria-label="On this page"><p class="toc-label">On this page</p><ul><li><a href="#what-is-in-it">What is in it</a></li><li><a href="#what-each-game-costs">What each game costs</a></li><li><a href="#save-and-clock-rules">Save and clock rules</a></li><li><a href="#randomness">Randomness</a></li></ul></nav>
+<h2 id="what-is-in-it">What is in it</h2>
 <table class="caption-top stack" role="table">
 <colgroup>
 <col style="width: 50%">
@@ -146,48 +146,119 @@ ul.task-list li input[type="checkbox"] {
 </colgroup>
 <thead>
 <tr class="header" role="row">
-<th role="columnheader">Surface</th>
+<th role="columnheader">Place</th>
 <th role="columnheader">Contents</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd" role="row">
-<td role="cell" data-label="Surface">Casino floor</td>
-<td role="cell" data-label="Contents">8 themed floors, table games, sports book, arcade, slots</td>
+<td role="cell" data-label="Place">Table games</td>
+<td role="cell" data-label="Contents">Blackjack with two side bets, no-limit hold’em, single-zero roulette, craps</td>
 </tr>
 <tr class="even" role="row">
-<td role="cell" data-label="Surface">Slot catalog</td>
-<td class="num" role="cell" data-label="Contents">37 machines</td>
+<td role="cell" data-label="Place">Slot floor</td>
+<td role="cell" data-label="Contents">37 machines with wheel, pick, free-game and hold-and-spin features</td>
 </tr>
 <tr class="odd" role="row">
-<td role="cell" data-label="Surface">Trading floor</td>
-<td role="cell" data-label="Contents">744 stored contracts, 337 sports events, 204 prediction scenarios</td>
+<td role="cell" data-label="Place">Betting</td>
+<td role="cell" data-label="Contents">Sports book with live watching and cash-out, fight night, prediction markets, horse racing, dressage, show jumping, lottery and scratch tickets</td>
 </tr>
 <tr class="even" role="row">
-<td role="cell" data-label="Surface">Resort</td>
-<td role="cell" data-label="Contents">Hotel, pool complex, dining, rewards program</td>
+<td role="cell" data-label="Place">Trading floor</td>
+<td role="cell" data-label="Contents">Futures and options on simulated shares, commodities and crypto</td>
 </tr>
 <tr class="odd" role="row">
-<td role="cell" data-label="Surface">Pixel RPG</td>
-<td role="cell" data-label="Contents">Walkable Strip overworld and hosted games</td>
+<td role="cell" data-label="Place">Arcade</td>
+<td role="cell" data-label="Contents">Four cabinets, a prize counter, a driving game and a drum stage</td>
 </tr>
 <tr class="even" role="row">
-<td role="cell" data-label="Surface">Save system</td>
-<td role="cell" data-label="Contents">5 slots; web save format version 8</td>
+<td role="cell" data-label="Place">Resort</td>
+<td role="cell" data-label="Contents">Hotel, balcony, pool complex, three restaurants, eight bars, sixteen shops, a spa, a members’ club and a rewards phone</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Place">The walk</td>
+<td role="cell" data-label="Contents">33 rooms, 78 people, 14 quests, 22 secrets and a map</td>
 </tr>
 </tbody>
 </table>
+<h2 id="what-each-game-costs">What each game costs</h2>
+<p>House edge is the share of each bet the game keeps on average.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Game</th>
+<th>Bet</th>
+<th style="text-align: right;">House edge</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Hold’em</td>
+<td>Against other players</td>
+<td style="text-align: right;">none</td>
+</tr>
+<tr class="even">
+<td>Blackjack</td>
+<td>Main bet, basic strategy</td>
+<td style="text-align: right;">0.53%</td>
+</tr>
+<tr class="odd">
+<td>Craps</td>
+<td>Don’t pass</td>
+<td style="text-align: right;">1.36%</td>
+</tr>
+<tr class="even">
+<td>Craps</td>
+<td>Pass line</td>
+<td style="text-align: right;">1.41%</td>
+</tr>
+<tr class="odd">
+<td>Trading</td>
+<td>At-the-money option held to expiry</td>
+<td style="text-align: right;">about 2.4%</td>
+</tr>
+<tr class="even">
+<td>Roulette</td>
+<td>Any bet</td>
+<td style="text-align: right;">2.70%</td>
+</tr>
+<tr class="odd">
+<td>Sports</td>
+<td>Point spread</td>
+<td style="text-align: right;">4.48%</td>
+</tr>
+<tr class="even">
+<td>Slots</td>
+<td>37 machines at standard stakes</td>
+<td style="text-align: right;">5.3% to 5.7%</td>
+</tr>
+<tr class="odd">
+<td>Slots</td>
+<td>37 machines at penny stakes</td>
+<td style="text-align: right;">10.8% to 11.2%</td>
+</tr>
+<tr class="even">
+<td>Racing</td>
+<td>Win ticket</td>
+<td style="text-align: right;">17.0%</td>
+</tr>
+<tr class="odd">
+<td>Lottery</td>
+<td>Pick 3, straight</td>
+<td style="text-align: right;">30.0%</td>
+</tr>
+</tbody>
+</table>
+<p>They describe this game, not any real casino.</p>
 <h2 id="save-and-clock-rules">Save and clock rules</h2>
 <ul>
-<li>The browser save, the terminal game and the RPG share one chip wallet. Play chips only; nothing is purchasable.</li>
-<li>The resort clock maps two real hours to one in-game day.</li>
-<li>The save stores lifetime totals; rewards tiers are recomputed on load, so a player who had maxed an old ladder can drop until they wager more.</li>
+<li>The casino and the walk share five save slots in the browser. The Python version keeps its own files.</li>
+<li>The browser save format is version 8. Saves made before the December 2026 rebuild still load.</li>
+<li>A bet that is interrupted by closing the page is settled or refunded.</li>
+<li>Two real hours are one day at the resort. Room, resort and parking charges post each night.</li>
 </ul>
-<h2 id="randomness-and-returns">Randomness and returns</h2>
-<p>A test pins the <code translate="no">fortune</code> machine’s return to player between 155% and 185%, and every one of the 37 machines is above 100%. That is deliberate for a play-money arcade, not a claim about real casino economics.</p>
-<p>The core games draw from a cryptographic random-number generator in both the Python and the browser builds. Some side venues still use <code translate="no">Math.random</code>. There is no provable fairness and no real-money settlement.</p>
-<h2 id="snapshot-boundaries">Snapshot boundaries</h2>
-<p>Test and line counts on the case study and report are dated and were not re-counted for this appendix. The deployed Pages build is manual, so the live demo can lag <code translate="no">main</code>.</p>
+<h2 id="randomness">Randomness</h2>
+<p>Every result comes from a cryptographic random-number generator, in both the Python and the browser versions. Scenery and animation use a repeatable generator, so a room looks the same on each visit. There is no provable fairness scheme and no real-money settlement.</p>
 <nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../../projects/langtons-ant.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name">Langton's Ant</span></span></a></nav>
 </div>
 

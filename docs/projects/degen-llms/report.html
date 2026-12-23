@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="Architecture, shared-screen rule, save format, randomness, exact slot return calculation, test counts, bugs fixed and limitations for The Mandalay Bay.">
+<meta name="description" content="How The Mandalay Bay works: shared screens, the 3D resort, exact odds and how they were checked, randomness, saves, tests and known limits.">
 
 <title>The Mandalay Bay: technical report — Jack J. Burleson</title>
 <style>
@@ -127,13 +127,13 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <link rel="stylesheet" href="../../styles.css?v=d6194c5c1d">
 <meta property="og:title" content="The Mandalay Bay: technical report — Jack J. Burleson">
-<meta property="og:description" content="Architecture, shared-screen rule, save format, randomness, exact slot return calculation, test counts, bugs fixed and limitations for The Mandalay Bay.">
+<meta property="og:description" content="How The Mandalay Bay works: shared screens, the 3D resort, exact odds and how they were checked, randomness, saves, tests and known limits.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/degen-llms.png">
 <meta property="og:site_name" content="Jack J. Burleson">
 <meta property="og:image:alt" content="Jack J. Burleson — Machine Learning · Data Science · AI Engineering &amp; Safety">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:title" content="The Mandalay Bay: technical report — Jack J. Burleson">
-<meta name="twitter:description" content="Architecture, shared-screen rule, save format, randomness, exact slot return calculation, test counts, bugs fixed and limitations for The Mandalay Bay.">
+<meta name="twitter:description" content="How The Mandalay Bay works: shared screens, the 3D resort, exact odds and how they were checked, randomness, saves, tests and known limits.">
 <meta name="twitter:image" content="https://exios66.github.io/resume/assets/og/degen-llms.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image:alt" content="The Mandalay Bay project motif">
@@ -171,11 +171,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h1 class="page-title" id="the-mandalay-bay-technical-report"><span translate="no">The Mandalay Bay</span>: technical report</h1>
 <p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Side project</span><span class="seg"> <span class="sep">·</span> game systems &amp; simulation</span></span></span></span></p>
 <div class="actions">
-<p><a href="https://exios66.github.io/degen-llms/" class="btn primary">Open the terminal</a> <a href="https://exios66.github.io/degen-llms/rpg/" class="btn">Walk the RPG</a></p>
+<p><a href="https://exios66.github.io/degen-llms/" class="btn primary">Play the casino</a> <a href="https://exios66.github.io/degen-llms/rpg/" class="btn">Walk the resort</a></p>
 </div>
-<nav class="page-toc" aria-label="On this page"><p class="toc-label">On this page</p><ul><li><a href="#summary">Summary</a></li><li><a href="#system-and-data">System and data</a></li><li><a href="#iteration-history">Iteration history</a></li><li><a href="#results">Results</a></li><li><a href="#figures">Figures</a></li><li><a href="#reproducibility">Reproducibility</a></li><li><a href="#engineering-quality">Engineering quality</a></li><li><a href="#limitations-and-next-steps">Limitations and next steps</a></li></ul></nav>
+<nav class="page-toc" aria-label="On this page"><p class="toc-label">On this page</p><ul><li><a href="#summary">Summary</a></li><li><a href="#system-and-data">System and data</a></li><li><a href="#the-odds">The odds</a></li><li><a href="#iteration-history">Iteration history</a></li><li><a href="#results">Results</a></li><li><a href="#figures">Figures</a></li><li><a href="#reproducibility">Reproducibility</a></li><li><a href="#limitations-and-next-steps">Limitations and next steps</a></li></ul></nav>
 <h2 id="summary">Summary</h2>
-<p><span translate="no">The Mandalay Bay</span> is a satirical choose-your-adventure resort and casino simulator with one chip wallet. It runs as a Python command-line program, as a browser terminal and as a Phaser pixel-art overworld. The repository is named degen-llms as a joke. There is no language model in it. It is a systems project: one economy, three front ends, a save format that crosses them, and tests around the parts most likely to drift.</p>
+<p><span translate="no">The Mandalay Bay</span> is a satirical resort and casino simulator with one chip wallet. It runs as a casino in the browser, as a resort you walk through in 3D, and as a Python command-line program. The repository is named degen-llms as a joke. There is no language model in it.</p>
+<p>This report covers the rebuild of December 2026: how one set of game screens serves two front ends, how the 3D resort is made, how the odds are worked out and checked, and what has not been tested.</p>
 <p>It is satire. Chips are fictional, no real money is involved, and it is not affiliated with MGM Resorts International or the real <span translate="no">Mandalay Bay</span>.</p>
 <h2 id="system-and-data">System and data</h2>
 <h3 id="surfaces">Surfaces</h3>
@@ -189,23 +190,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd" role="row">
-<td role="cell" data-label="Surface">Python CLI</td>
-<td role="cell" data-label="Entry"><code translate="no">python3 -m mandalay_bay</code></td>
-<td role="cell" data-label="Role">Reference rules. Standard library only at runtime, Python 3.11 or later</td>
+<td role="cell" data-label="Surface">The casino</td>
+<td role="cell" data-label="Entry"><code translate="no">docs/</code><wbr><code translate="no">index.</code><wbr><code translate="no">html</code></td>
+<td role="cell" data-label="Role">Every game and resort screen, in plain JavaScript modules, HTML and CSS</td>
 </tr>
 <tr class="even" role="row">
-<td role="cell" data-label="Surface">Browser terminal</td>
-<td role="cell" data-label="Entry"><code translate="no">docs/</code><wbr><code translate="no">index.</code><wbr><code translate="no">html</code></td>
-<td role="cell" data-label="Role">Hand-written vanilla JavaScript ES modules under <code translate="no">docs/js/</code>. Not Python compiled for the browser</td>
+<td role="cell" data-label="Surface">The resort walk</td>
+<td role="cell" data-label="Entry"><code translate="no">docs/</code><wbr><code translate="no">rpg/</code><wbr><code translate="no">index.</code><wbr><code translate="no">html</code></td>
+<td role="cell" data-label="Role">33 rooms in 3D over the same rules, screens and save</td>
 </tr>
 <tr class="odd" role="row">
-<td role="cell" data-label="Surface">Pixel RPG</td>
-<td role="cell" data-label="Entry"><code translate="no">docs/</code><wbr><code translate="no">rpg/</code><wbr><code translate="no">index.</code><wbr><code translate="no">html</code></td>
-<td role="cell" data-label="Role">Phaser overworld over the same modules</td>
+<td role="cell" data-label="Surface">The Python CLI</td>
+<td role="cell" data-label="Entry"><code translate="no">python3 -m mandalay_bay</code></td>
+<td role="cell" data-label="Role">The rules in Python, as text menus. Standard library only, Python 3.11 or later</td>
 </tr>
 </tbody>
 </table>
-<p>By line count (<code translate="no">wc</code>, blank lines included) <code translate="no">docs/js</code> holds about 33k lines of JavaScript, and about 44k with <code translate="no">docs/rpg/js</code> added (the RPG layer is about 10k). The repository has about 27.4k lines of Python in all, including about 5.2k in tests and 6.8k in scripts. The runtime package itself is much smaller.</p>
+<p>By line count (<code translate="no">wc</code>, blank lines included, the bundled three.js left out), the browser code is about 74,800 lines of JavaScript, of which the walk is about 9,300. The Python package and its card engines are about 19,400 lines, and the Python tests about 8,700.</p>
 <h3 id="content-as-data">Content as data</h3>
 <table class="caption-top">
 <thead>
@@ -216,135 +217,230 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd">
-<td>Floors</td>
+<td>Casino floors</td>
 <td>8</td>
 </tr>
 <tr class="even">
-<td>Slot machines (<code translate="no">slots_catalog.json</code>)</td>
+<td>Slot machines</td>
 <td>37</td>
 </tr>
 <tr class="odd">
-<td>Futures and options contracts</td>
-<td>744</td>
+<td>Rooms in the walk</td>
+<td>33</td>
 </tr>
 <tr class="even">
-<td>Sports scenarios</td>
-<td>337</td>
+<td>People to talk to</td>
+<td>78</td>
 </tr>
 <tr class="odd">
-<td>Prediction scenarios</td>
-<td>204</td>
+<td>Quests</td>
+<td>14</td>
+</tr>
+<tr class="even">
+<td>Secrets</td>
+<td>22</td>
+</tr>
+<tr class="odd">
+<td>Sports scenarios</td>
+<td>175</td>
+</tr>
+<tr class="even">
+<td>Prediction markets</td>
+<td>130</td>
 </tr>
 </tbody>
 </table>
+<p>An earlier version of the trading floor stored 744 fixed contracts. It now holds listing rules instead, and builds each contract from the current price, so every quote comes from one model.</p>
 <h3 id="architecture">Architecture</h3>
-<figure class="diagram" role="img" aria-labelledby="degen-cap" tabindex="0"><svg translate="no" viewbox="0 0 800 380" aria-hidden="true" focusable="false"><defs><marker id="degen-ah" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="8" markerheight="8" orient="auto"><path d="M0 0L10 5L0 10z"></path></marker></defs><rect class="d-box" x="16" y="30" width="200" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="116" y="60" text-anchor="middle" font-weight="600">Python CLI</text><text x="116" y="77" text-anchor="middle">mandalay_bay package</text><text x="116" y="94" text-anchor="middle">stdlib only</text><rect class="d-box" x="300" y="30" width="200" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="400" y="60" text-anchor="middle" font-weight="600">Browser terminal</text><text x="400" y="77" text-anchor="middle">app.js RENDERERS</text><text x="400" y="94" text-anchor="middle">vanilla ES modules</text><rect class="d-box" x="584" y="30" width="200" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="684" y="60" text-anchor="middle" font-weight="600">Phaser RPG /rpg/</text><text x="684" y="77" text-anchor="middle">TerminalHostOverlay</text><text x="684" y="94" text-anchor="middle">+ 4 bespoke screens</text><rect class="d-box d-accent" x="300" y="160" width="200" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="400" y="190" text-anchor="middle" font-weight="600">buildXRenderers(ctx)</text><text x="400" y="207" text-anchor="middle">shared UI factories</text><text x="400" y="224" text-anchor="middle">in docs/js/ui/</text><rect class="d-box" x="300" y="290" width="200" height="70" rx="8" fill="none" stroke="currentColor"></rect><text x="400" y="318" text-anchor="middle" font-weight="600">ChipWallet</text><text x="400" y="336" text-anchor="middle">one balance, 5 slots</text><path class="d-arrow" d="M400 160V116" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M500 202H684V116" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M400 244V288" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M116 114V325H298" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><text class="d-muted" x="130" y="196" font-size="13">same save schema,</text><text class="d-muted" x="130" y="213" font-size="13">separate port</text><text class="d-muted" x="130" y="230" font-size="13">of the rules</text><text class="d-accent" x="595" y="190" text-anchor="middle" font-size="12">same renderers</text></svg><figcaption id="degen-cap"><span class="scroll-hint" aria-hidden="true">Scroll sideways to see the whole diagram. </span><span translate="no">The Mandalay Bay</span> architecture: a Python CLI and a browser terminal each implement the rules; shared UI factories feed both the terminal and the Phaser RPG overlay; each surface reads and writes the same five-slot wallet schema, kept in the CLI's per-user directory or the browser's localStorage.</figcaption></figure>
-<p><strong>The delegation rule.</strong> The RPG never reimplements a game screen. Casino, hotel, pool, shops, sportsbook, racing, cashier and the meta screens are each written once in <code translate="no">docs/js/ui/</code> as a <code translate="no">buildXRenderers(ctx)</code> factory. It returns a map from view name to render function. The terminal spreads those maps into its <code translate="no">RENDERERS</code> table. The RPG’s <code translate="no">TerminalHostOverlay</code> builds the same <code translate="no">ctx</code> and mounts the same functions inside an encounter panel. Four screens are drawn by the RPG itself because they read better in the world: blackjack, hold’em, roulette and the House of Blues rhythm game. They still use the shared stake picker for bet entry. The architecture note adds a direction: new logic goes in <code translate="no">docs/js/</code> first and the RPG consumes it, never the reverse.</p>
-<p><strong>One wallet and the save format.</strong> A single <code translate="no">ChipWallet</code> is the source of truth. There are five save slots. The CLI keeps them in a per-user directory and the browser keeps a library in <code translate="no">localStorage</code>. They use the same schema but are not one live store, so a save moves between them only if someone copies it. The web save is version 8, and it carries an <code translate="no">rpg</code> block with map, position and flags. The CLI reads the version field tolerantly.</p>
-<p><strong>The resort clock.</strong> <code translate="no">world-cycle.js</code> is the single clock for the resort. Two real hours equal one in-game day, which it divides into four named phases.</p>
+<figure class="diagram" role="img" aria-labelledby="degen-cap" tabindex="0"><svg translate="no" viewbox="0 0 800 400" aria-hidden="true" focusable="false"><defs><marker id="degen-ah" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="8" markerheight="8" orient="auto"><path d="M0 0L10 5L0 10z"></path></marker></defs><rect class="d-box" x="16" y="30" width="200" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="116" y="60" text-anchor="middle" font-weight="600">The casino</text><text x="116" y="77" text-anchor="middle">screens open as pages</text><text x="116" y="94" text-anchor="middle">in the browser</text><rect class="d-box" x="300" y="30" width="200" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="400" y="60" text-anchor="middle" font-weight="600">The resort walk</text><text x="400" y="77" text-anchor="middle">same screens open</text><text x="400" y="94" text-anchor="middle">over the 3D room</text><rect class="d-box" x="584" y="30" width="200" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="684" y="60" text-anchor="middle" font-weight="600">Python version</text><text x="684" y="77" text-anchor="middle">text menus,</text><text x="684" y="94" text-anchor="middle">its own copy of the rules</text><rect class="d-box d-accent" x="158" y="170" width="200" height="70" rx="8" fill="none" stroke="currentColor"></rect><text x="258" y="199" text-anchor="middle" font-weight="600">Game screens</text><text x="258" y="217" text-anchor="middle">each written once</text><rect class="d-box" x="158" y="300" width="200" height="70" rx="8" fill="none" stroke="currentColor"></rect><text x="258" y="329" text-anchor="middle" font-weight="600">Game rules</text><text x="258" y="347" text-anchor="middle">deal, settle, save</text><rect class="d-box" x="440" y="170" width="200" height="70" rx="8" fill="none" stroke="currentColor"></rect><text x="540" y="199" text-anchor="middle" font-weight="600">Odds</text><text x="540" y="217" text-anchor="middle">worked out from the rules</text><path class="d-arrow" d="M218 170V142H116V116" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M298 170V142H400V116" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M258 300V242" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M358 325H540V242" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M440 205H360" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M684 114V350H360" marker-end="url(#degen-ah)" stroke-dasharray="5 5" fill="none" stroke="currentColor"></path><text class="d-muted" x="672" y="282" text-anchor="end" font-size="13">tests compare</text><text class="d-muted" x="672" y="299" text-anchor="end" font-size="13">the two copies</text></svg><figcaption id="degen-cap"><span class="scroll-hint" aria-hidden="true">Scroll sideways to see the whole diagram. </span>How <span translate="no">The Mandalay Bay</span> fits together. The browser rules feed the game screens and the odds shown on them. Each screen is written once and opens both in the casino and over the 3D room in the walk. The Python version has its own copy of the rules, and tests compare the two.</figcaption></figure>
+<p><strong>One screen, two hosts.</strong> Each screen is written once in <code translate="no">docs/js/ui/</code> as a <code translate="no">buildXRenderers(ctx)</code> factory. It returns a map from view name to a function that draws the view. The casino’s <code translate="no">app.js</code> mounts those functions as pages. The walk’s <code translate="no">TerminalHostOverlay</code> builds the same <code translate="no">ctx</code> and mounts them in a panel over the room. An earlier version kept separate copies of blackjack, hold’em and roulette for the walk; those copies are gone.</p>
+<p><strong>Two views of one world.</strong> The walk’s logic knows about tiles, doors, people and triggers, and nothing about how they are drawn. A three.js renderer and a flat map read the same room data, and the game does not care which one is running. The flat map takes over when WebGL is missing, and most of the walk’s automated tests use it because it is fast.</p>
+<p><strong>The 3D kit.</strong> <code translate="no">docs/js/gfx/</code> holds the props, the people and the materials, all built from code at load time. A room is a list of furniture with positions. Repeated props are drawn in batches. Four quality levels set shadows, resolution and crowd size, and the game steps down by itself when frames run slow. The pictures on the casino’s menus are stills of the same rooms.</p>
+<p><strong>One wallet and the save format.</strong> A single wallet records every movement of chips. The casino and the walk share five slots in the browser’s <code translate="no">localStorage</code>. The CLI keeps its own files and cannot open browser saves. The browser save is still version 8, so saves from before the rebuild load.</p>
+<p><strong>The resort clock.</strong> Two real hours are one day at the resort. The clock drives the light in the walk, nightly hotel charges and what is open.</p>
 <h3 id="randomness">Randomness</h3>
-<p>The core table games and slots use a cryptographically secure generator. In Python that is a <code translate="no">secrets.SystemRandom</code> singleton, with Fisher–Yates shuffles for decks. In the browser the game modules draw from <code translate="no">crypto.getRandomValues</code>. A seeded generator is injected only in tests, so those tests are repeatable.</p>
-<p>One gap: the repository documentation says gameplay never uses <code translate="no">Math.random</code>, and that is not true. I grepped <code translate="no">docs/js</code> and <code translate="no">docs/rpg/js</code> and found 30 calls in 14 files. Several side-venue rolls that change chips or rewards still use it: the tip-back roll and amounts in the Gentleman’s Club (<code translate="no">gentlemans-club.js</code>), the bar encounter roll (<code translate="no">bar.js</code>), dining encounters (<code translate="no">dining.js</code>) and the pit top-up perk (<code translate="no">rewards-perks.js</code>). The arcade cabinets, the Strip Drive game and the rhythm overlay use it for spawns and sequences. The rest is cosmetic: dealer quips, message ids, effects and animation timing. The claim is wrong as written.</p>
-<h3 id="exact-slot-returns">Exact slot returns</h3>
-<p><code translate="no">estimate_base_game_rtp</code> in <code translate="no">mandalay_bay/activities/slots.py</code> does not simulate spins. It loops over every combination of symbols on the three reels. It multiplies the three symbol probabilities, runs the real payout function on that combination and sums probability times win. It returns the return to player and the hit frequency, excluding progressives. The result is exact, so a test can assert on it with no tolerance for sampling noise.</p>
-<p>The numbers are not realistic. A test named for the parody machine <code translate="no">fortune</code> pins its return between 155% and 185%, with a hit frequency of at least 28%. I also ran the estimator over all 37 machines in the catalog. Every one returns more than 100% in the base game: the lowest are <code translate="no">fortune</code> and <code translate="no">high_roller</code> at about 168%, and the highest is a salon machine at about 1,049%. Hit frequency ranges from about 4% to about 36%. These machines pay the player on average. That is the satire. Nothing here models real casino odds.</p>
-<h2 id="iteration-history">Iteration history</h2>
-<p>The changelog runs from 1.1.0 (2026-07-26) to 1.2.2 (2026-08-26). Merge history at the 30 October 2026 snapshot reaches the 160s, and the source changelog does not yet describe the later merges. I did not count commits.</p>
-<div class="timeline">
-<ul>
-<li><strong>1.1.0, 2026-07-26</strong> — Trading Floor with 744 stored contracts, 337 sports events and 204 prediction scenarios, Arcade Alley cabinets, Vegas Strip Drive, craps and a lottery counter, and the walkable Strip overworld in the RPG. Rewards tier thresholds aligned to the docs: saves keep their lifetime totals and the tier is recomputed, so a player who had maxed the old ladder can drop until they wager more. Valet garage exit softlock fixed.</li>
-<li><strong>1.2.0, 2026-07-27</strong> — Gentleman’s Club, resort dining and first-person bar overlays, the Mandalay Beach pool overlay, Strip Ride to away casinos, Rewards Phone audio and the Shoppes expansion. Fixes include the module cache bug, the slot redraw bug, tier gate syncing and a Strip Ride blank-screen crash (missing <code translate="no">menuBtn</code> helper).</li>
-<li><strong>1.2.1, 2026-07-27</strong> — Distinct accent colors and table skins for the away-casino menus (Luxor, Excalibur, Bellagio, Circa), plus documentation parity.</li>
-<li><strong>1.2.2, 2026-08-26</strong> — Python CLI parity for gambling, including text-mode Arcade Alley and the 37-machine slots catalog, and an Arcade Alley redeem shop whose perks feed the casino (a free-spin voucher, a welcome-drink refill). Fixes from a web-terminal casino audit (pending refunds on leave, in-flight slot and roulette spins) and from a pass over RPG hosted games and overlays, and a second <code translate="no">menuBtn</code> crash fix in the strip-limo screen.</li>
-</ul>
-</div>
-<h3 id="bugs-worth-naming">Bugs worth naming</h3>
-<ul>
-<li><strong>Module cache skew.</strong> The casino boot path loaded <code translate="no">venues.js</code> more than once because of ES-module cache skew, which duplicated its instances. The changelog lists it as fixed. I did not trace the fix itself.</li>
-<li><strong>Slot redraw.</strong> The slot screen replaced the whole page every 90 ms while the reels spun, which glitched the spin. It now updates the reels in place.</li>
-<li><strong>Valet garage softlock.</strong> The changelog describes a softlock when leaving the valet garage. It was fixed with wayfinding signs, path ramps and an interactive keys desk.</li>
-</ul>
-<h2 id="results">Results</h2>
-<p>There are no performance benchmarks. The evidence is the test suite, the CI run list and the screenshots below.</p>
-<h3 id="test-counts">Test counts</h3>
-<p>I ran pytest and the Node scripts on <code translate="no">main</code> at <code translate="no">80399bf</code> on 26 November 2026; every test passed. The browser smoke test was not run.</p>
+<p>Every roll that decides a result uses the operating system’s secure source: <code translate="no">secrets.SystemRandom</code> in Python and <code translate="no">crypto.getRandomValues</code> in the browser.</p>
+<p>An earlier version of this report found 30 calls to <code translate="no">Math.random</code> in 14 files, some of which moved chips, against the project’s own claim. That is fixed. One call remains, which picks a line of dealer chat. A check in the test run fails if another appears anywhere that is not on a short list of cosmetic uses.</p>
+<h2 id="the-odds">The odds</h2>
+<h3 id="how-they-are-worked-out">How they are worked out</h3>
+<p>Each betting game has a module in <code translate="no">docs/js/odds/</code> that reads the game’s own rules and returns, for every bet, what it pays, how often it wins and what it costs.</p>
 <table class="caption-top stack" role="table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
 <thead>
 <tr class="header" role="row">
-<th role="columnheader">Suite</th>
-<th role="columnheader">Count</th>
-<th role="columnheader">Source</th>
+<th role="columnheader">Game</th>
+<th role="columnheader">Method</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd" role="row">
-<td role="cell" data-label="Suite">pytest</td>
-<td class="num" role="cell" data-label="Count">419 passed</td>
-<td role="cell" data-label="Source"><code translate="no">tests/</code>, re-run on <code translate="no">main</code> at <code translate="no">80399bf</code> on 26 November 2026</td>
+<td role="cell" data-label="Game">Roulette, craps, lottery, slots</td>
+<td role="cell" data-label="Method">Exact: every outcome is counted, using the paytable the game pays from</td>
 </tr>
 <tr class="even" role="row">
-<td role="cell" data-label="Suite">Node smoke and regression scripts</td>
-<td class="num" role="cell" data-label="Count">18 passed (13 smoke, 5 regression)</td>
-<td role="cell" data-label="Source"><code translate="no">scripts/</code><wbr><code translate="no">smoke-</code><wbr><code translate="no">test-</code><wbr><code translate="no">*.</code><wbr><code translate="no">mjs</code>, <code translate="no">scripts/</code><wbr><code translate="no">test-</code><wbr><code translate="no">*-</code><wbr><code translate="no">regressions.</code><wbr><code translate="no">mjs</code>, same run</td>
+<td role="cell" data-label="Game">Blackjack</td>
+<td role="cell" data-label="Method">Works through every hand the dealer can finish with and the basic-strategy play for each of yours; your own draws use a close approximation</td>
 </tr>
 <tr class="odd" role="row">
-<td role="cell" data-label="Suite">Browser smoke test</td>
-<td role="cell" data-label="Count">1 script, not run here</td>
-<td role="cell" data-label="Source"><code translate="no">scripts/</code><wbr><code translate="no">smoke-</code><wbr><code translate="no">test-</code><wbr><code translate="no">web.</code><wbr><code translate="no">py</code></td>
+<td role="cell" data-label="Game">Hold’em</td>
+<td role="cell" data-label="Method">Counts every seven-card hand and plays out common all-in match-ups; there is no house edge because players bet against each other</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Game">Sports, racing, show jumping, dressage</td>
+<td role="cell" data-label="Method">The probability model that also decides the result and sets the price</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Game">Trading</td>
+<td role="cell" data-label="Method">An option-pricing model over a fair random walk, plus the gap between buying and selling prices</td>
 </tr>
 </tbody>
 </table>
-<p>CI (<code translate="no">.github/workflows/checks.yml</code>) runs pytest on Python 3.11. A second job runs on Node 22: a validation that every import under <code translate="no">docs/js</code> resolves, the browser smoke test, and all 18 Node scripts (13 smoke, 5 regression).</p>
-<p><code translate="no">tests/test_save_version_migration.py</code> covers a version 3 save with no rewards state, version 7 tier fields, and a version 8 web save with an <code translate="no">rpg</code> block loading in the CLI.</p>
+<p>For a slot machine the module walks every combination of the reel strips and the whole tree of the bonus feature. All 37 machines return between 94.3% and 94.7% at standard stakes. Penny machines return about 89% and the highest stakes about 97%, which copies the way real casinos favor larger bets. The first version of the game returned from 168% to 1,049%.</p>
+<h3 id="how-they-were-checked">How they were checked</h3>
+<p>226 automated checks compare the published odds with the real game code. Where a figure can be counted, it is counted twice by different routes. Where it cannot, the engine plays thousands of rounds and the average must fall within four standard errors of the published figure.</p>
+<p>A second pass used separately written simulations rather than the odds modules:</p>
+<table class="caption-top stack" role="table">
+<thead>
+<tr class="header" role="row">
+<th role="columnheader">Bet</th>
+<th style="text-align: right;" role="columnheader">Published</th>
+<th role="columnheader">Separate check</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd" role="row">
+<td role="cell" data-label="Bet">Blackjack main bet, house edge</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Published">0.532%</td>
+<td role="cell" data-label="Separate check">0.527% and 0.545% in two runs of 40 million hands (± 0.018)</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Bet">Craps pass line, house edge</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Published">1.414%</td>
+<td role="cell" data-label="Separate check">1.26% in 600,000 rounds (± 0.13)</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Bet">Roulette, all 157 bets</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Published">2.703%</td>
+<td role="cell" data-label="Separate check">2.703%, counted</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Bet">Slot machine Mandalay Fortune, return</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Published">94.390%</td>
+<td role="cell" data-label="Separate check">94.390%, counted</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Bet">Racing, win ticket, house edge</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Published">16.98%</td>
+<td class="num" role="cell" data-label="Separate check">16.86%</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Bet">Five-day call option, chance of profit</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Published">33.69%</td>
+<td class="num" role="cell" data-label="Separate check">33.58%</td>
+</tr>
+</tbody>
+</table>
+<p>The craps result sits a little over one standard error from the published figure, which is ordinary for a sample of that size. The racing figure moves by a few hundredths with the runners drawn.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><a class="fig-zoom" href="figures/slot-machine.jpg" title="Open full size"><img src="figures/slot-machine.jpg" class="fig" loading="lazy" decoding="async" alt="A red and gold slot machine with three reels. A paytable is on the left; on the right are the last three spins, a return of 94.4% and a pay on 20.4% of spins." width="1800" height="1125"><span class="zoom-hint">Tap to open full size</span></a></p>
+<figcaption>Mandalay Fortune. The panel on the right shows the last spins and what the machine returns, worked out from its reels.</figcaption>
+</figure>
+</div>
+<h2 id="iteration-history">Iteration history</h2>
+<div class="timeline">
+<ul>
+<li><strong>1.1.0, 2026-07-26</strong> — Trading floor, sports events and prediction scenarios, arcade cabinets, craps, a lottery counter and a walkable Strip.</li>
+<li><strong>1.2.0 to 1.2.2, July and August 2026</strong> — Resort dining and bars, the beach pool, rides to other resorts, the rewards phone, and the 37-machine slot catalog in Python.</li>
+<li><strong>1.3.0, 2026-12-16</strong> — A bug sweep and speed work for the live site, secure randomness everywhere it matters, and parity tests between Python and JavaScript.</li>
+<li><strong>The rebuild, December 2026</strong> — The walk in 3D, a new look and full betting layouts for the casino, odds cards and the odds room, slots that no longer pay more than they take, new sound, and phone layouts. Phaser, the tile art and the borrowed card images are gone.</li>
+</ul>
+</div>
+<h2 id="results">Results</h2>
+<p>There are no benchmarks of speed on real hardware. The evidence is the test runs and the pictures below.</p>
+<h3 id="tests">Tests</h3>
+<p>Run on 23 December 2026 on the finished rebuild, version 2.0.0, in a Linux container with software rendering.</p>
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th>Suite</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>pytest</td>
+<td>795 passed</td>
+</tr>
+<tr class="even">
+<td>Node suites</td>
+<td>24 suites passed</td>
+</tr>
+<tr class="odd">
+<td>Odds checks, part of the Node suites</td>
+<td>226 passed</td>
+</tr>
+<tr class="even">
+<td>Resort world checks, part of the Node suites</td>
+<td>6,675 passed</td>
+</tr>
+<tr class="odd">
+<td>Browser suites (Playwright, Chromium)</td>
+<td>8 suites passed</td>
+</tr>
+</tbody>
+</table>
+<p>The world checks confirm that every door leads somewhere, every person can be reached on foot, and every conversation and quest can be finished. The browser suites place real bets, use the keyboard, resize to a phone and read the balance afterwards.</p>
+<p>The repository has the same list as a GitHub Actions workflow, but it is switched off there, so these results come from running each suite by hand.</p>
+<h3 id="bugs-worth-naming">Bugs worth naming</h3>
+<ul>
+<li><strong>A better room that never came.</strong> Guests who reached a high rewards tier in the casino were moved to a better room. The walk had never been told about that rule, so the same guest got nothing there.</li>
+<li><strong>An empty balcony.</strong> A change that centered one kind of picture made another collapse to nothing, so the hotel balcony was blank. A test now opens it and measures it.</li>
+</ul>
 <h2 id="figures">Figures</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a class="fig-zoom" href="figures/casino-floor.jpg" title="Open full size"><img src="figures/casino-floor.jpg" class="fig" loading="lazy" decoding="async" alt="A dark browser terminal page titled The Mandalay Bay with a floor chip balance of 1,000 and a list of eight venues: Table Games, Slot Machines, Lottery Counter, Sports Book, Trading Floor, Arcade Alley, Racing Pavilion and Equestrian Arena." width="1800" height="1650"><span class="zoom-hint">Tap to open full size</span></a></p>
-<figcaption>The terminal front page on a guest visit, with floor chips and the venues on the floor today.</figcaption>
+<p><a class="fig-zoom" href="figures/lobby.jpg" title="Open full size"><img src="figures/lobby.jpg" class="fig" loading="lazy" decoding="async" alt="The lobby of The Mandalay Bay, with a button to walk the resort in 3D, a rewards panel, and picture cards for table games, slots, the lottery, the sports book and more." width="1800" height="1125"><span class="zoom-hint">Tap to open full size</span></a></p>
+<figcaption>The casino lobby. The pictures on the cards are stills of the game’s own 3D rooms.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a class="fig-zoom" href="figures/table-games.jpg" title="Open full size"><img src="figures/table-games.jpg" class="fig" loading="lazy" decoding="async" alt="A terminal menu headed Table Games listing Mandalay Blackjack, Mandalay Hold'em, Mandalay Roulette and Mandalay Craps, each with a minimum bet and a one-line description." width="1800" height="1162"><span class="zoom-hint">Tap to open full size</span></a></p>
-<figcaption>The table games menu.</figcaption>
+<p><a class="fig-zoom" href="figures/walk-beach.jpg" title="Open full size"><img src="figures/walk-beach.jpg" class="fig" loading="lazy" decoding="async" alt="A guest on a boardwalk at a sandy beach at dusk, with a wave pool, striped umbrellas, loungers, a lifeguard tower and a volleyball net." width="1800" height="1125"><span class="zoom-hint">Tap to open full size</span></a></p>
+<figcaption>Mandalay Beach at dusk in the walk. The resort clock moves the light from dawn to late night.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a class="fig-zoom" href="figures/slot-machines.jpg" title="Open full size"><img src="figures/slot-machines.jpg" class="fig" loading="lazy" decoding="async" alt="A terminal menu headed Slot Machines with one entry, Mandalay BaySlots, minimum 1 chip, described as nearly 1,000 reel games from penny slots to high-limit progressives, and a Back option." width="1800" height="790"><span class="zoom-hint">Tap to open full size</span></a></p>
-<figcaption>The slot machines menu. Its blurb says “nearly 1,000 reel games”; the catalog in the data holds 37 machines.</figcaption>
+<p><a class="fig-zoom" href="figures/racing.jpg" title="Open full size"><img src="figures/racing.jpg" class="fig" loading="lazy" decoding="async" alt="Six horses and jockeys run in a tight group down a dirt track, with the running order at the top left, a track map and 490 metres to go at the top right, and two tickets below." width="1800" height="1125"><span class="zoom-hint">Tap to open full size</span></a></p>
+<figcaption>A race on the dirt track. The finishing order is decided before the start and the horses run to it.</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a class="fig-zoom" href="figures/sportsbook.jpg" title="Open full size"><img src="figures/sportsbook.jpg" class="fig" loading="lazy" decoding="async" alt="A terminal menu headed Sports Book with one entry, Mandalay Sportsbook, minimum 10 chips, described as 125-plus stored sports scenarios and prediction markets with moneyline, spread, totals, props, parlays and futures, and a Back option." width="1800" height="790"><span class="zoom-hint">Tap to open full size</span></a></p>
-<figcaption>The sports book menu. Its blurb says “125-plus” scenarios, which is true but low: the data hold 337 sports scenarios and 204 prediction scenarios.</figcaption>
+<p><a class="fig-zoom" href="figures/stadium.jpg" title="Open full size"><img src="figures/stadium.jpg" class="fig" loading="lazy" decoding="async" alt="A football field in a full stadium with confetti falling and a banner reading Touchdown, Chiefs. The score is seven all in the first quarter, with the live chance of winning beside it." width="1920" height="1080"><span class="zoom-hint">Tap to open full size</span></a></p>
+<figcaption>A football game in the sports book, just after a touchdown. Seven sports have a 3D venue.</figcaption>
 </figure>
 </div>
-<p>These screenshots come from the current web terminal (commit 80399bf on main), opened as a guest. One menu blurb contradicts the data: the slot screen says “nearly 1,000 reel games” against a 37-machine catalog. The sports book’s “125-plus” scenarios is true but undercounts the 337 sports and 204 prediction scenarios. The counts in the tables on this page come from the data files.</p>
+<p>All the pictures were captured from the finished version in Chromium with software rendering. None is a mock-up.</p>
 <h2 id="reproducibility">Reproducibility</h2>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre translate="no" class="sourceCode sh code-with-copy"><code translate="no" class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> mandalay_bay                   <span class="co"># play the CLI</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> mandalay_bay <span class="at">--list-saves</span>      <span class="co"># list save slots</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> pytest                         <span class="co"># Python tests</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> scripts/validate-docs-imports.mjs    <span class="co"># check browser module imports</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> scripts/smoke-test-rpg.mjs           <span class="co"># RPG world data check</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><span class="cc-copy">Copy</span><span class="cc-done">Copied</span></button></div>
-<p>The browser terminal is static files in <code translate="no">docs/</code>, so any static host can serve it. Playing cards in the games use the Kenney Playing Cards Pack (kenney.nl), released under CC0.</p>
-<h2 id="engineering-quality">Engineering quality</h2>
-<ul>
-<li><strong>Tests near the economy.</strong> Wallet, rewards, saves, hotel, sportsbook, lottery and slots each have their own test file.</li>
-<li><strong>Import validation.</strong> A script walks the browser modules and fails if an import does not resolve.</li>
-<li><strong>Tolerant saves.</strong> The CLI accepts newer web saves instead of refusing them.</li>
-<li><strong>No runtime dependencies in Python.</strong> The package needs only the standard library.</li>
-</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre translate="no" class="sourceCode sh code-with-copy"><code translate="no" class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/Exios66/degen-llms.git <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> degen-llms</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> http.server 8000 <span class="at">-d</span> docs       <span class="co"># the casino, and the walk at /rpg/</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> mandalay_bay                   <span class="co"># the command-line version</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> pytest                         <span class="co"># Python tests</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> scripts/smoke-test-odds.mjs          <span class="co"># published odds against the real games</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> scripts/check-rooms.mjs              <span class="co"># every room can be walked</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><span class="cc-copy">Copy</span><span class="cc-done">Copied</span></button></div>
+<p>The site is static files, so any static host can serve it. Nothing loads from another server: three.js and the fonts are in the repository.</p>
 <h2 id="limitations-and-next-steps">Limitations and next steps</h2>
 <ul>
-<li>The README lags the code: it still says “200+ tests”, while the 30 October snapshot declares 379 pytest tests. The data files and the test tree are the authority.</li>
-<li>Package metadata says version 1.0.0 while the changelog is at 1.2.2.</li>
-<li>The Pages deploy is manual from the <code translate="no">gh-pages</code> branch, so the live demo can lag <code translate="no">main</code>.</li>
-<li>Blackjack rule tests are small: <code translate="no">test_rules.py</code> has 9 tests and <code translate="no">test_hand.py</code> has 8.</li>
-<li>Slot returns are parody numbers, not realistic odds.</li>
-<li>The <code translate="no">Math.random</code> calls in side-venue code (tips, bar, dining, rewards perk), described above, are a known gap against the project’s own claim.</li>
-<li>Python and the browser each implement the rules, so they can drift. The shared save schema and tests reduce that risk but do not remove it.</li>
+<li><strong>Not measured on real hardware.</strong> All testing used software rendering in Chromium. Frame rate on phones and older laptops is unknown, and Safari, Firefox and screen readers are untested.</li>
+<li><strong>Two copies of the rules.</strong> Python and JavaScript each implement the games. Parity tests compare them, but they can still drift where no test looks. The French roulette bets and the salon’s roulette rule exist only in the browser.</li>
+<li><strong>The odds are this game’s odds.</strong> Roulette, craps and blackjack follow real rules. Slot, sports, racing and lottery costs were chosen to sit near real ones and do not describe any real casino.</li>
+<li><strong>Some drawings are plainer than others.</strong> Shop goods and room service dishes are flat drawings beside 3D rooms. Without WebGL, races, matches and the walk fall back to much simpler flat views.</li>
+<li><strong>The live demo is published by hand</strong>, so it can lag the code.</li>
 </ul>
 <nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../../projects/langtons-ant.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name">Langton's Ant</span></span></a></nav>
 </div>
