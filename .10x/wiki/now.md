@@ -14,7 +14,7 @@ when the state changes; move anything that shipped to one line in [History](hist
 
 `main` carries the portfolio sweep (#230) and the rebuilt AeroGlobe pages (#232): see their lines in [History](history.md).
 GitHub Pages deploys `main:/docs` to https://exios66.github.io/resume/. The Owlcot terminal and the Museum of Emergence are not on
-`main` yet. They wait on `staging/studies-in-emergence` (#206), which holds all of `main` up to #232 and #231.
+`main` yet. They wait on `staging/studies-in-emergence` (#206), which holds all of `main` up to #232, #231 and #233.
 Once live, the museum is reached from the card at the end of About and Research, or from Home → Explore →
 **Open the Owlcot terminal** → log in → **Museum** (or type `museum`).
 
@@ -34,16 +34,15 @@ See [Quality bars](quality-bars.md) for what each counts.
 | PR | What | State |
 | --- | --- | --- |
 | #206 | Owlcot terminal and Museum of Emergence, staging → `main` | open; needs the owner's approval. `main` up to #232 is merged into it |
-| #233 | Claims Desk MCP and Loss Ledger on the résumé | another session's |
 
-#219 and #229 are superseded by #230. #226 (koi garden, reflections, per-room shaders, clean release, joined boot and shutdown)
+#233, merged into staging on 23 December, puts Claims Desk MCP and Loss Ledger on the résumé page and its PDF. #219 and #229 are superseded by #230. #226 (koi garden, reflections, per-room shaders, clean release, joined boot and shutdown)
 landed on staging as `e8b2d708`. #231, merged into staging on 23 December, adds the aquarium as a loop through the tank, a replanted garden, sounds with places,
 landmarks, a painted ceiling, an airport at night, skeletons over the aquarium's halls, music for every space, the Digital Mailroom as the seventh exhibit, case studies read beside their exhibits, and a guest
 book ([spec](../specs/emergence/museum.md)). The guest book stays closed until the owner sets up its store
 ([steps](../../scripts/guestbook/README.md)).
 
 `main` was merged into staging with #231 on 23 December: `main`'s side for the site's prose, cards and charts, this side for the terminal and
-museum. Outside the museum's own files, and its card on About and Research, staging matches `main`. Nothing merges without the owner's word: [Workflow](workflow.md).
+museum. Outside the museum's own files, its card on About and Research, and the résumé (#233), staging matches `main`. Nothing merges without the owner's word: [Workflow](workflow.md).
 
 `tests/python/test_card_claims.py` checks the figures in its `FIGURES` map, with their surrounding words, against the card and the
 case study. When writing a card, take numbers and model names from the case study, and say when a result is an upper bound, untested
