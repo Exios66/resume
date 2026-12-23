@@ -87,9 +87,11 @@ export function createReader(gallery, models, { enterSky, hold }) {
       show(make("div", { className:"reader-note", role:"alert" }, make("p", { textContent:(title || "This page")+" did not load. Check the connection and try again, or open the full page." }), again));
     } finally { clearTimeout(waiting); }
   }
+  // As in any page: a name it does not have goes nowhere, and no name goes to the top.
   function jump(id) {
-    const place = body.querySelector("#"+CSS.escape(decodeURIComponent(id)));
-    if (place) place.scrollIntoView({ block:"start" });
+    if (!id) { body.scrollTop = 0; return; }
+    try { id = decodeURIComponent(id); } catch { /* Not an encoded name, so it is looked for as it is written. */ }
+    body.querySelector("#"+CSS.escape(id))?.scrollIntoView({ block:"start" });
   }
   function draw(canvas, study, i) {
     const css = getComputedStyle(document.documentElement), pen = canvas.getContext("2d");
@@ -154,7 +156,11 @@ export function createReader(gallery, models, { enterSky, hold }) {
     if (href.startsWith("#")) { event.preventDefault(); jump(href.slice(1)); return; }
     if (!inside(link.href)) return;
     event.preventDefault();
-    if (bare(link.href) === bare(trail.at(-1))) return;
+    if (bare(link.href) === bare(trail.at(-1))) {
+      const place = link.href.split("#")[1];
+      if (place !== undefined) jump(place);
+      return;
+    }
     // A page already on the way here is gone back to, so its tabs can be switched without end.
     const before = trail.findIndex(url => bare(url) === bare(link.href));
     if (before >= 0) trail.length = before;

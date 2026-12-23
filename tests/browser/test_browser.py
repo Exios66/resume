@@ -4289,6 +4289,47 @@ def test_the_reading_panel_finds_its_way_back(site):
         page.close()
 
 
+def test_links_to_a_place_on_the_page_being_read_go_there(site):
+    """In the panel, a link to a section goes there whether it is written "#place" or with the page's own address, a bare
+    "#" goes to the top, and a badly written one does nothing. None of them raises an error or loads the page again."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        dialog, reader = _open_museum(page, base), page.locator(".reader")
+        dialog.get_by_role("button", name="Previous exhibit").click()
+        dialog.locator(".gallery-nav a").click()
+        expect(reader.locator("h1")).to_have_text("Langton’s Ant")
+        address = base + "projects/langtons-ant.html"
+        place = reader.locator(".reader-body").evaluate("""(body, address) => {
+            const last = [...body.querySelectorAll('h2[id], section[id]')].at(-1);
+            const links = {own: address+'#'+last.id, bare: '#', bad: '#%zz', short: '#'+last.id};
+            const bar = document.createElement('p');
+            bar.style = 'position:sticky;top:0;z-index:9';
+            for (const [name, href] of Object.entries(links)) bar.append(Object.assign(document.createElement('a'), {href, textContent: 'to '+name, className: name}), ' ');
+            body.prepend(bar);
+            return last.id;
+        }""", address)
+        assert place
+        top = "document.querySelector('.reader-body').scrollTop === 0"
+        arrived = f"!({top}) && (box => box.top >= 0 && box.top < innerHeight)(document.getElementById('{place}').getBoundingClientRect())"
+        reader.locator("a.own").click()
+        page.wait_for_function(arrived, timeout=5000)
+        reader.locator("a.bare").click()
+        page.wait_for_function(top, timeout=5000)
+        reader.locator("a.short").click()
+        page.wait_for_function(arrived, timeout=5000)
+        reader.locator("a.bad").click()
+        page.wait_for_timeout(100)
+        assert page.evaluate(arrived)
+        # The same page is still here: the links added to it were not swept away by a second load.
+        expect(reader.locator("a.own")).to_be_visible()
+        assert not errors, errors
+    finally:
+        page.close()
+
+
 def test_a_room_waits_while_its_case_study_is_read(site):
     """In a room the same button opens the case study. The room's clock and the visitor stand still meanwhile,
     the arrow keys scroll the page, and walking goes on once the panel closes."""
