@@ -102,11 +102,11 @@ The house edge is the share of each bet the game keeps on average. These figures
 | Lottery, Pick 3 straight | 30.00% |
 :::
 
-Roulette and craps follow from the rules, and match the textbook figures for a single-zero wheel and the pass line. The slot, sports, racing and lottery figures are my own design choices, set to sit near real ones. Sports and racing move a little with each game or field, which is why the picture above shows slightly different numbers. They describe this game, not any real casino.
+Roulette and craps follow from the rules, and match the textbook figures for a single-zero wheel and the pass line. The slot, sports, racing and lottery figures are my own design choices, set to sit near real ones. The picture above prices one football game and one race's favorite, so its sports and racing figures differ a little from these. They describe this game, not any real casino.
 
 ## How it was checked
 
-On 23 December 2026 I ran every suite on the finished version, and all of them passed: 795 Python tests, 24 Node suites and eight suites that play the game in a real browser. They include 226 checks that compare the published odds with the real game code, and 6,675 checks on the 3D resort, such as whether every door leads somewhere and every person can be reached on foot. The [technical report](degen-llms/report.qmd) lists them, along with odds simulations written separately as a second opinion.
+Every suite was run on the finished version on 23 December 2026, and all of them passed: 795 Python tests, 24 Node suites and eight suites that play the game in a real browser. They include 226 checks that compare the published odds with the real game code, and 6,675 checks on the 3D resort, such as whether every door leads somewhere and every person can be reached on foot. The [technical report](degen-llms/report.qmd) lists them, along with odds simulations written separately as a second opinion.
 
 The project's automatic checks on GitHub are switched off, so these were run by hand.
 
