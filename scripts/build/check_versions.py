@@ -2,7 +2,7 @@
 """Check that every project's version tag on the site is its repository's latest release.
 
 Run from the repository root: python3 scripts/build/check_versions.py
-Part of autoresearch.checks.sh. It reads each case study's repository from the "Code" tab of its
+Part of scripts/checks.py. It reads each case study's repository from the "Code" tab of its
 project navigation, lists the repository's tags with `git ls-remote` (public repositories need no
 token), and compares the newest release with the version shown on the case study, on the
 project's card in projects/index.qmd and, for a featured project, on its home-page card in index.qmd.
@@ -90,7 +90,7 @@ def manifest_version(files):
 
 def remote_tags(url):
     out = subprocess.run(["git", "ls-remote", "--tags", "--refs", url], capture_output=True, text=True,
-                         timeout=120, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+                         timeout=120, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}, encoding="utf-8")
     if out.returncode:
         raise Unreachable(f"{url}: git ls-remote failed: {out.stderr.strip()[:200]}")
     return [line.split("refs/tags/", 1)[1] for line in out.stdout.splitlines() if "refs/tags/" in line]
@@ -100,12 +100,12 @@ def remote_manifest(url):
     with tempfile.TemporaryDirectory() as tmp:
         clone = subprocess.run(["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--no-checkout", url, tmp],
                                capture_output=True, text=True, timeout=300,
-                               env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_LFS_SKIP_SMUDGE": "1"})
+                               env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_LFS_SKIP_SMUDGE": "1"}, encoding="utf-8")
         if clone.returncode:
             raise Unreachable(f"{url}: clone failed: {clone.stderr.strip()[:200]}")
         files = {}
         for name in ("package.json", "pyproject.toml"):
-            show = subprocess.run(["git", "-C", tmp, "show", f"HEAD:{name}"], capture_output=True, text=True)
+            show = subprocess.run(["git", "-C", tmp, "show", f"HEAD:{name}"], capture_output=True, text=True, encoding="utf-8")
             if show.returncode == 0:
                 files[name] = show.stdout
         return manifest_version(files)

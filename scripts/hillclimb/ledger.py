@@ -94,7 +94,7 @@ def confidence(values):
 
 def head_commit():
     out = subprocess.run(["git", "rev-parse", "--short=7", "HEAD"], cwd=ROOT,
-                         capture_output=True, text=True)
+                         capture_output=True, text=True, encoding="utf-8")
     return out.stdout.strip() if out.returncode == 0 else "unknown"
 
 

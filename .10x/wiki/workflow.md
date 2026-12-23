@@ -33,8 +33,8 @@ worktree (`git worktree add -b <branch> ../resume-<name> origin/main`) and run s
 "$QUARTO" render --quiet
 git diff --stat -- docs/sitemap.xml      # restore it if only timestamps changed
 scripts/hillclimb/hc.sh quick            # fast inner loop, not the gate
-RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/browser/test_browser.py -k <area>
-RUN_BROWSER_TESTS=1 bash autoresearch.checks.sh   # the gate: "All checks passed."
+python scripts/checks.py museum                  # one area: lua, node, versions, python, site, terminal, museum, chaos
+bash autoresearch.checks.sh                      # the gate: "All checks passed." Without bash: python scripts/checks.py
 .venv/bin/python scripts/hillclimb/kpi.py         # experience_gaps, budgets
 ```
 

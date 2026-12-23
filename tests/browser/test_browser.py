@@ -73,6 +73,26 @@ def site(playwright):
     thread.join()
 
 
+def _open_museum(page, base, drawn=True):
+    """From the terminal into the guided hall, with the motion the page asked for once inside. Logging in plays a nine-second
+    arrival that has tests of its own (test_owlcot_arrival_*), so this goes in under reduced motion and then gives the setting back;
+    the museum follows it live. A test that never looks at the 3D picture passes drawn=False: everything runs but the draw calls,
+    which are drawn on the CPU here, take seconds a frame in the aquarium, and starve the tests running beside them."""
+    if not drawn:
+        page.add_init_script(_UNDRAWN)
+    page.goto(base + "emergence.html")
+    moving = page.evaluate("!matchMedia('(prefers-reduced-motion: reduce)').matches")
+    if moving:
+        page.emulate_media(reduced_motion="reduce")
+    page.locator(".login").click()
+    page.locator(".museum-entry").click()
+    dialog = page.locator(".rotunda")
+    expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+    if moving:
+        page.emulate_media(reduced_motion="no-preference")
+    return dialog
+
+
 @pytest.mark.parametrize("width", [375, 768, 1280])
 @pytest.mark.parametrize("theme", ["light", "dark"])
 def test_research_coursework_keeps_body_text_prominence(site, width, theme):
@@ -1279,7 +1299,7 @@ def test_mapreduce_evidence_audit_rejects_wrong_cpu_and_missing_measurement(site
     """Review regression: apparently plausible plots cannot hide misstated context."""
     browser, base = site
     page = browser.new_page()
-    audit = (ROOT / "autoresearch.audit.cjs").read_text()
+    audit = (ROOT / "autoresearch.audit.cjs").read_text(encoding="utf-8")
     start = audit.index("function inspectMapReduceEvidence()")
     end = audit.index("// Exercise discovery", start)
     inspect = "() => { " + audit[start:end] + "; return inspectMapReduceEvidence(); }"
@@ -3035,11 +3055,7 @@ def test_aquarium_species_guide_and_observing(site, width):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
-        page.goto(base + "emergence.html")
-        page.locator(".login").click()
-        page.locator(".museum-entry").click()
-        dialog = page.locator(".rotunda")
-        expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+        dialog = _open_museum(page, base)
         expect(dialog.locator(".species")).to_be_hidden()
         dialog.locator(".aquarium").click()
         expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
@@ -3120,7 +3136,7 @@ def test_museum_room_door_leads_back_to_the_hall(site, motion):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
-        dialog = _open_museum(page, base)
+        dialog = _open_museum(page, base, drawn=False)
         dialog.locator(".enter-room").press("Enter")
         expect(dialog).to_have_attribute("data-space", "0", timeout=20000)
         canvas = dialog.locator(".walk-view")
@@ -3163,7 +3179,7 @@ def test_aquarium_skeletons_answer_a_tap_and_identify(site):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
-        dialog = _open_museum(page, base)
+        dialog = _open_museum(page, base, drawn=False)
         dialog.locator(".aquarium").click()
         expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
         expect(dialog.locator(".pause-reef")).to_have_text("Play")
@@ -3223,11 +3239,7 @@ def test_aquarium_tap_names_the_nearest_animal(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
     try:
-        page.goto(base + "emergence.html")
-        page.locator(".login").click()
-        page.locator(".museum-entry").click()
-        dialog = page.locator(".rotunda")
-        expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+        dialog = _open_museum(page, base, drawn=False)
         dialog.locator(".aquarium").click()
         expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
         # Reduced motion opens the tank paused at clock 0, so the poses are fixed.
@@ -3265,11 +3277,7 @@ def test_aquarium_kelp_sways_with_the_water(site):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
-        page.goto(base + "emergence.html")
-        page.locator(".login").click()
-        page.locator(".museum-entry").click()
-        dialog = page.locator(".rotunda")
-        expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+        dialog = _open_museum(page, base)
         dialog.locator(".aquarium").click()
         expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
         expect(dialog.locator(".pause-reef")).to_have_text("Pause")
@@ -3402,6 +3410,7 @@ def test_museum_sound_stays_gentle(site):
     sits near the same quiet level, a whale passing or an exhibit setting off rises only a little out of it, peaks
     stay far below full scale, and little energy lies between 2 and 5 kHz, where the ear tires first. The garden once
     had a third of its energy there, its falls were 13 dB over its gate, and a whale raised the room by 8 dB.
+    The garden is more than twice as bright as the aquarium's deep water.
     And no two spaces share their music: the hall and the seven study rooms once had one bed between them."""
     browser, base = site
     page = browser.new_page()
@@ -3435,6 +3444,19 @@ def test_museum_sound_stays_gentle(site):
             return out;
           };
           const mean = list => list.reduce((a, b) => a+b, 0)/list.length, dB = v => 10*Math.log10(v+1e-12);
+          // Where the middle of the sound lies in Hz, from the fourth second on.
+          const middle = async buffer => {
+            const ctx = new OfflineAudioContext(2, buffer.length, rate), source = ctx.createBufferSource(), tap = ctx.createAnalyser();
+            const halt = own.suspend.bind(ctx), go = own.resume.bind(ctx);
+            source.buffer = buffer; tap.fftSize = 4096; source.connect(tap).connect(ctx.destination); source.start();
+            const bins = new Float32Array(tap.frequencyBinCount);
+            let power = 0, moment = 0;
+            for (let t = 4; t < buffer.duration; t += .1) halt(t).then(() => {
+              tap.getFloatFrequencyData(bins); bins.forEach((db, i) => { const v = 10**(db/10); power += v; moment += v*i; }); go();
+            });
+            await own.startRendering.call(ctx);
+            return moment/power*rate/tap.fftSize;
+          };
           // How much of each note from A2 to A5 there is, against its neighbours: what a room's music is made of.
           const pitches = buffer => {
             const step = 8, L = buffer.getChannelData(0), R = buffer.getChannelData(1), n = 2048, low = [];
@@ -3447,7 +3469,7 @@ def test_museum_sound_stays_gentle(site):
             });
             return levels.map((v, k) => v-mean(levels.slice(Math.max(0, k-6), k+7)));
           };
-          async function listen(space, room, [x, y], { mass = 0, mark, cue, once, seconds = 12, seed = 7 } = {}) {
+          async function listen(space, room, [x, y], { mass = 0, mark, cue, once, seconds = 12, seed = 7, bright = false } = {}) {
             k = seed;
             const ctx = new OfflineAudioContext(2, rate*seconds, rate);
             const halt = own.suspend.bind(ctx), go = own.resume.bind(ctx);
@@ -3471,7 +3493,7 @@ def test_museum_sound_stays_gentle(site):
             const weighed = blocks(await through(buffer, [["highshelf", 1500, 4, .7], ["highpass", 38, 0, -6]]));
             const moments = weighed.slice(3).map((_, i) => mean(weighed.slice(i, i+4)));
             const band = blocks(await through(buffer, [["highpass", 2000, 0, -3], ["highpass", 2000, 0, -3], ["lowpass", 5000, 0, -3], ["lowpass", 5000, 0, -3]]));
-            return { loud: dB(mean(weighed)), moment: dB(Math.max(...moments)), peak: 2*dB(peak), sharp: mean(band)/mean(blocks(buffer)), pitches: pitches(buffer) };
+            return { loud: dB(mean(weighed)), moment: dB(Math.max(...moments)), peak: 2*dB(peak), sharp: mean(band)/mean(blocks(buffer)), pitches: pitches(buffer), middle: bright && await middle(buffer) };
           }
           const places = { hall: [-1, [0, 0], [0, 5]], orbits: [0, [0, -1]], flight: [1, [0, -1]], grove: [2, [0, -1]], tide: [3, [0, -1], [0, 4]],
             pavilion: [4, [0, -1]], lattice: [5, [0, -1]], sorting: [8, [0, -1]], aquarium: [6, [0, -4], [-.8, 4], [0, 9], [16.8, 4], [0, 18]],
@@ -3490,10 +3512,13 @@ def test_museum_sound_stays_gentle(site):
           // by chance alone, one of them can sit further from its neighbor than the rooms are.
           const like = (a, b) => { const top = a.reduce((s, v, i) => s+v*b[i], 0); return top/Math.sqrt(a.reduce((s, v) => s+v*v, 0)*b.reduce((s, v) => s+v*v, 0)); };
           const music = {};
+          out.middle = {};
           for (const [name, room, spot] of [["hall", -1, [0, 3]], ["orbits", 0, [0, -1]], ["flight", 1, [0, -1]], ["grove", 2, [0, -1]], ["tide", 3, [0, -1]], ["pavilion", 4, [0, -1]],
             ["lattice", 5, [0, -1]], ["sorting", 8, [0, -1]], ["aquarium", 6, [0, -4]], ["garden", 7, [0, 9]]]) {
-            music[name] = [];
-            for (const seed of [7, 11]) music[name].push((await listen(name, room, spot, { seconds: 26, seed })).pitches);
+            const both = [];
+            for (const seed of [7, 11]) both.push(await listen(name, room, spot, { seconds: 26, seed, bright: name === "aquarium" || name === "garden" }));
+            music[name] = both.map(one => one.pitches);
+            out.middle[name] = both.map(one => one.middle);
           }
           Math.random = chance;
           out.alike = Object.keys(music).flatMap((a, i, all) => all.slice(i+1).map(b => [Math.max(...music[a].flatMap(x => music[b].map(y => like(x, y)))), a, b])).sort((a, b) => b[0]-a[0]);
@@ -3506,6 +3531,7 @@ def test_museum_sound_stays_gentle(site):
         levels = [place["loud"] for place in places.values()]
         assert heard["same"], "one seed must give one performance"
         assert len(heard["alike"]) == 45 and heard["alike"][0][0] < .78, "every space has music of its own: " + str(heard["alike"][:3])
+        assert min(heard["middle"]["garden"]) > 2 * max(heard["middle"]["aquarium"]), "the garden is brighter than deep water: " + str(heard["middle"])
         assert max(levels) - min(levels) < 10 and max(levels) < -20 and min(levels) > -36, rounded
         assert max(sound["peak"] for sound in everything) < -7.5, rounded
         assert max(sound["sharp"] for sound in everything) < .12, rounded
@@ -3545,15 +3571,22 @@ def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
         return { centroid: moment/power*tap.context.sampleRate/tap.fftSize,
           rms: Math.sqrt(wave.reduce((s, x) => s + x*x, 0)/wave.length), state: tap.context.state };
       };
+      // One look lasts a twelfth of a second and the music is made up as it goes, so a place is judged over three seconds.
+      window.hear = async () => {
+        const bins = new Float32Array(tap.frequencyBinCount), power = new Float64Array(bins.length), looks = [];
+        for (let k = 0; k < 30; k++) {
+          await new Promise(done => setTimeout(done, 100));
+          tap.getFloatFrequencyData(bins); bins.forEach((db, i) => { power[i] += 10 ** (db/10); }); looks.push(listen());
+        }
+        const all = power.reduce((s, v) => s+v, 0);
+        return { centroid: power.reduce((s, v, i) => s+v*i, 0)/all*tap.context.sampleRate/tap.fftSize,
+          rms: looks.map(l => l.rms).sort((a, b) => a-b)[15], state: looks.at(-1).state };
+      };
     })()""")
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
-        page.goto(base + "emergence.html")
-        page.locator(".login").click()
-        page.locator(".museum-entry").click()
-        dialog = page.locator(".rotunda")
-        expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+        dialog = _open_museum(page, base, drawn=False)
         sound = dialog.locator(".sound")
         expect(sound).to_be_visible()
         expect(sound).to_have_attribute("aria-pressed", "false")
@@ -3568,8 +3601,9 @@ def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
             # From the keyboard: a frame drawn in software can outlast the wait that fades the controls.
             dialog.locator("." + space).press("Enter")
             expect(dialog).to_have_attribute("data-space", "6" if space == "aquarium" else "7", timeout=20000)
+            # The last place's sound has gone by then.
             page.wait_for_timeout(3500)
-            return page.evaluate("listen()")
+            return page.evaluate("hear()")
 
         sound.click()
         expect(sound).to_have_attribute("aria-pressed", "true")
@@ -3579,7 +3613,8 @@ def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
         garden = heard("garden")
         for bed in (hall, water, garden):
             assert bed["state"] == "running" and .003 < bed["rms"] < .2, bed
-        assert garden["centroid"] > 2 * water["centroid"], (water, garden)
+        # How much brighter depends on which birds sing just then; test_museum_sound_stays_gentle holds the figure.
+        assert garden["centroid"] > water["centroid"], (water, garden)
         page.mouse.move(5, 5)
         page.mouse.move(9, 9)
         sound.click()
@@ -3862,7 +3897,7 @@ def test_living_rooms_keep_the_view_open(site, width):
     browser, base = site
     page = browser.new_page(viewport={"width": width, "height": 812}, reduced_motion="reduce")
     try:
-        dialog = _open_museum(page, base)
+        dialog = _open_museum(page, base, drawn=False)
         if width > 1020:
             expect(dialog.locator(".museum-name")).to_be_visible()
         expect(dialog.locator(".aquarium")).to_be_enabled(timeout=20000)
@@ -3939,7 +3974,7 @@ def test_a_right_click_on_the_map_garden_gate_keeps_the_map(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
     try:
-        dialog = _open_museum(page, base)
+        dialog = _open_museum(page, base, drawn=False)
         dialog.locator(".plan").click()
         # The gate panel's centre, from rotunda.js floorPlan, in CSS pixels.
         gate = dialog.locator("canvas").first.evaluate("""c => {
@@ -4382,21 +4417,12 @@ def test_failed_room_image_cannot_unlock_after_logout(site):
     finally:
         page.close()
 
-def _open_museum(page, base):
-    page.goto(base + "emergence.html")
-    page.locator(".login").click()
-    page.locator(".museum-entry").click()
-    dialog = page.locator(".rotunda")
-    expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
-    return dialog
-
-
 def test_museum_map_names_and_aquarium_label(site):
     """The map renames the canvas while it shows, and the Aquarium label opens the tank like its pool."""
     browser, base = site
     page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
     try:
-        dialog = _open_museum(page, base)
+        dialog = _open_museum(page, base, drawn=False)
         canvas = dialog.locator("canvas").first
         first_person = canvas.get_attribute("aria-label")
         dialog.locator(".plan").click()
@@ -4462,7 +4488,7 @@ def test_the_mailroom_is_the_seventh_exhibit(site):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
-        dialog = _open_museum(page, base)
+        dialog = _open_museum(page, base, drawn=False)
         ordinal, title = dialog.locator(".ordinal"), dialog.locator("strong")
         dialog.get_by_role("button", name="Previous exhibit").click()
         expect(ordinal).to_have_text("7 of 7")
@@ -5222,7 +5248,7 @@ def test_aquarium_idle_fade_resumes_after_blur_drops_a_held_key(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
     try:
-        dialog = _open_museum(page, base)
+        dialog = _open_museum(page, base, drawn=False)
         dialog.locator(".aquarium").click()
         expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
         page.locator(".walk-view").hover()
@@ -5242,7 +5268,7 @@ def test_controls_fade_after_a_walk_on_the_keys_but_stay_for_the_tab_key(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
     try:
-        dialog = _open_museum(page, base)
+        dialog = _open_museum(page, base, drawn=False)
         dialog.locator(".aquarium").click()
         expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
         bars = [dialog.locator(".gallery-top"), dialog.locator(".gallery-base")]
@@ -5276,7 +5302,7 @@ def test_aquarium_drag_release_keys_and_failed_target(site):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
-        dialog = _open_museum(page, base)
+        dialog = _open_museum(page, base, drawn=False)
         dialog.locator(".aquarium").click()
         expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
         expect(dialog.locator(".pause-reef")).to_have_text("Play")
@@ -5462,7 +5488,7 @@ def test_walk_short_steps_and_independent_controls(site, touch):
     page = browser.new_page(viewport={"width": 375 if touch else 1280, "height": 812},
                             has_touch=touch, is_mobile=touch, reduced_motion="reduce")
     try:
-        dialog = _open_museum(page, base)
+        dialog = _open_museum(page, base, drawn=False)
         dialog.locator(".walk").click()
         expect(dialog.locator(".walk-view")).to_be_visible(timeout=20000)
         page.evaluate("""() => {
@@ -5772,7 +5798,7 @@ def test_museum_controls_fit_every_screen(site, width, height):
     browser, base = site
     page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
     try:
-        dialog = _open_museum(page, base)
+        dialog = _open_museum(page, base, drawn=False)
         assert dialog.evaluate(CONTROL_FAULTS) == []
         page.keyboard.press("ArrowRight")
         page.keyboard.press("ArrowUp")
@@ -6162,7 +6188,7 @@ def test_an_exhibit_is_set_going_by_button_or_touch_and_says_what_it_shows(site)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
-        dialog = _open_museum(page, base)
+        dialog = _open_museum(page, base, drawn=False)
         dialog.locator(".enter-room").click()
         expect(dialog).to_have_attribute("data-space", "0", timeout=20000)
         begin = dialog.locator(".begin")
@@ -6194,7 +6220,7 @@ def test_a_tap_on_the_floor_walks_there(site, motion):
     browser, base = site
     page = browser.new_page(viewport={"width": 960, "height": 600}, reduced_motion="reduce")
     try:
-        dialog = _open_museum(page, base)
+        dialog = _open_museum(page, base, drawn=False)
         page.emulate_media(reduced_motion=motion)
         dialog.locator(".walk").click()
         expect(dialog.locator(".walk-view")).to_be_visible(timeout=20000)
@@ -6257,7 +6283,7 @@ def test_one_brass_button_leads_every_museum_view(site):
     page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
     filled = """d => [...d.querySelectorAll('button,a,select')].filter(e => e.checkVisibility() && getComputedStyle(e).backgroundColor === 'rgb(242, 210, 157)').map(e => e.textContent.trim())"""
     try:
-        dialog = _open_museum(page, base)
+        dialog = _open_museum(page, base, drawn=False)
         assert dialog.evaluate(filled) == ["Enter room"]
         dialog.locator(".approach").click()
         expect(dialog.locator(".observe")).to_be_visible()
@@ -6285,7 +6311,7 @@ def test_the_map_opens_the_garden_from_its_glasshouse(site, width, height):
     browser, base = site
     page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
     try:
-        dialog = _open_museum(page, base)
+        dialog = _open_museum(page, base, drawn=False)
         dialog.locator(".plan").click()
         # On a wide screen the garden reaches far beyond the wings; its pavilion end opens it too.
         size = min(width * .88, height * .57)

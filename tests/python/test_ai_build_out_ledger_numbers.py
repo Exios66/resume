@@ -29,7 +29,7 @@ def fixture() -> Path:
 
 def run(page: Path) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, "-I", str(SCRIPT), str(fixture()), str(page)],
-                          capture_output=True, text=True, check=False)
+                          capture_output=True, text=True, check=False, encoding="utf-8")
 
 
 def test_page_matches_its_pinned_results():
@@ -140,15 +140,15 @@ def test_extract_reads_a_checkout(tmp_path):
     write_csv(tmp_path / "data/ledger/revisions.csv",
               [{"kind": k, "field": f} for k, f in (("bar", "volume"), ("bar", "volume"), ("fear", "score"))])
     (tmp_path / "results/summary.md").write_text(
-        "The slope of index returns on SPY was 1.50 here. The correlation with the 10-year yield was 0.10 here.\n")
+        "The slope of index returns on SPY was 1.50 here. The correlation with the 10-year yield was 0.10 here.\n", encoding="utf-8")
     (tmp_path / "results/explosive.md").write_text(
         "Critical values come from 2,000 walks. Breadth on 2022-12-05 was 50%. Its low\n"
-        "## Every series\n| Series | x |\n| INDEX | yes |\n| BBB | too short to test |\n## Episodes\n")
+        "## Every series\n| Series | x |\n| INDEX | yes |\n| BBB | too short to test |\n## Episodes\n", encoding="utf-8")
     (tmp_path / "sql/examples").mkdir(parents=True)
-    (tmp_path / "sql/examples/one.sql").write_text("SELECT 1;\n")
-    (tmp_path / "sql/views.sql").write_text("CREATE VIEW a AS SELECT 1;\nCREATE VIEW b AS SELECT 2;\n")
+    (tmp_path / "sql/examples/one.sql").write_text("SELECT 1;\n", encoding="utf-8")
+    (tmp_path / "sql/views.sql").write_text("CREATE VIEW a AS SELECT 1;\nCREATE VIEW b AS SELECT 2;\n", encoding="utf-8")
     result = subprocess.run([sys.executable, "-I", str(SCRIPT), "--extract", str(tmp_path)],
-                            capture_output=True, text=True, check=True)
+                            capture_output=True, text=True, check=True, encoding="utf-8")
     facts = json.loads(result.stdout)
     assert facts["revisions"] == 3
     assert facts["revised"] == {"bar volume": 2, "fear score": 1}

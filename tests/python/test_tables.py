@@ -35,7 +35,7 @@ def test_long_code_keeps_one_anchor_and_preserves_classes_and_data():
     source = '| Item | Value |\n| --- | --- |\n| Key | `long/path/component`{#code-ref .token data-source="sample"} |\n'
     result = subprocess.run([os.environ.get('QUARTO', 'quarto'), 'pandoc',
                              '--from=markdown', '--to=html', '--lua-filter=scripts/filters/tables.lua'],
-                            cwd=ROOT, input=source, capture_output=True, text=True, check=True)
+                            cwd=ROOT, input=source, capture_output=True, text=True, check=True, encoding="utf-8")
     fragments = CodeFragments(result.stdout).fragments
     assert ''.join(text for _, text in fragments) == 'long/path/component'
     assert [attrs.get('id') for attrs, _ in fragments] == ['code-ref', None, None]
@@ -48,7 +48,7 @@ def test_code_with_spaces_is_not_split_at_flag_separators():
     source = '| Item | Value |\n| --- | --- |\n| Flags | `--subset test --sample 0` |\n'
     result = subprocess.run([os.environ.get('QUARTO', 'quarto'), 'pandoc',
                              '--from=markdown', '--to=html', '--lua-filter=scripts/filters/tables.lua'],
-                            cwd=ROOT, input=source, capture_output=True, text=True, check=True)
+                            cwd=ROOT, input=source, capture_output=True, text=True, check=True, encoding="utf-8")
     fragments = CodeFragments(result.stdout).fragments
     assert [text for _, text in fragments] == ['--subset test --sample 0']
 
@@ -56,7 +56,7 @@ def test_code_with_spaces_is_not_split_at_flag_separators():
 def _render(source):
     return subprocess.run([os.environ.get('QUARTO', 'quarto'), 'pandoc',
                            '--from=markdown', '--to=html', '--columns=72', '--lua-filter=scripts/filters/tables.lua'],
-                          cwd=ROOT, input=source, capture_output=True, text=True, check=True).stdout
+                          cwd=ROOT, input=source, capture_output=True, text=True, check=True, encoding="utf-8").stdout
 
 
 def test_even_split_widths_give_way_to_content():

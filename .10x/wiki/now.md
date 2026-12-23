@@ -89,8 +89,11 @@ A step is ticked when it is finished and checked, not when it is started.
   and a way to run one area alone. Measured 23 December on four processors: 886 tests hold 2,409 s of work, 98% of it in
   `test_browser.py`, and take 1,061 s; perfectly shared they would take about 600 s, so slow tests are bunching at the end.
   `test_every_control_answers_in_every_space` alone is 587 s, and the first five museum tests are 43% of the total.
-  `--dist worksteal` by itself is not safe: it put software-drawn 3D tests side by side and one missed its 20 s limit. Make
-  the 3D tests cheaper first (few of them need the picture), then share them out.
+  Built and measured on `claude/nice-bell-1dynua`, waiting for #206: tests go into the museum without the nine-second arrival, the
+  17 that never look at the 3D picture skip its draw calls, tests are shared out as workers finish, and the ambient-sound test no
+  longer depends on which birds sing. The whole gate takes 12:13 instead of about 22 minutes, with the same 891 tests and 11 new.
+  `python scripts/checks.py [area]` runs it, or one part, without bash. Not yet run on macOS or Windows; the tests of the bash
+  setup scripts still need bash there.
 - Next hill-climb segment: fix the measure bar for nested lists (MapReduce artefact) at a segment
   boundary ([Hill-climb](areas/hillclimb.md)).
 - In-flight branches that still add files under `.10x/reviews/` must publish them with

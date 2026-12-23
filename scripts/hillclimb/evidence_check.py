@@ -47,7 +47,7 @@ def commit_exists(rev: str) -> bool:
 
 def shallow() -> bool:
     return subprocess.run(["git", "rev-parse", "--is-shallow-repository"], cwd=ROOT,
-                          capture_output=True, text=True).stdout.strip() == "true"
+                          capture_output=True, text=True, encoding="utf-8").stdout.strip() == "true"
 
 
 def record_path(run: str) -> Path | None:
@@ -69,7 +69,7 @@ def attestations(run: str) -> list[dict]:
     for base in (LIVE, SNAP):
         path = base / f"run-{run}.attest.jsonl"
         if path.is_file():
-            return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+            return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
     return []
 
 
@@ -159,7 +159,7 @@ def document_rows(rec: dict, name: object, strict: bool) -> list[tuple[str, str]
 
 
 def verify_rows(rec_path: Path, commit: str | None, strict: bool) -> list[tuple[str, str]]:
-    rec = json.loads(rec_path.read_text())
+    rec = json.loads(rec_path.read_text(encoding="utf-8"))
     summary = rec.get("summary", {})
     name = rec_path.relative_to(ROOT) if rec_path.is_relative_to(ROOT) else rec_path
     if summary.get("ok"):
@@ -185,7 +185,7 @@ def check_run(run: str, strict: bool) -> list[tuple[str, str]]:
     path = record_path(run)
     if path is None:
         return [("FAIL", f"run {run}: no evidence record")]
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     match = COMMIT.search(text)
     commit = match.group(1) if match else None
     rows = commit_rows(text, commit, strict)

@@ -25,12 +25,12 @@ def load_checker():
 
 
 def head() -> str:
-    return subprocess.run(["git", "rev-parse", "--short=7", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    return subprocess.run(["git", "rev-parse", "--short=7", "HEAD"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8").stdout.strip()
 
 
 def write_record(live: Path, run: str, body: str) -> None:
     live.mkdir(parents=True, exist_ok=True)
-    (live / f"run-{run}.md").write_text(f"# Evidence for run {run}\n\n- Commit: `{head()} experiment: test` (parent `x`)\n{body}")
+    (live / f"run-{run}.md").write_text(f"# Evidence for run {run}\n\n- Commit: `{head()} experiment: test` (parent `x`)\n{body}", encoding="utf-8")
 
 
 def test_evidence_check_accepts_matching_hashes_and_rejects_a_changed_file(tmp_path, monkeypatch):
@@ -53,8 +53,8 @@ def test_evidence_check_flags_checks_stamped_on_another_commit_and_a_failed_veri
     write_record(tmp_path / "live", "8", "- Command: `bash autoresearch.checks.sh` on `0000000`\n")
     (tmp_path / "live/verify").mkdir()
     (tmp_path / "live/verify/run-8-claim.json").write_text(json.dumps(
-        {"commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip(),
-         "summary": {"ok": False, "failed": 1, "cases": 1, "expectations": 1}, "cases": []}))
+        {"commit": subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8").stdout.strip(),
+         "summary": {"ok": False, "failed": 1, "cases": 1, "expectations": 1}, "cases": []}), encoding="utf-8")
     failures = [message for status, message in checker.check_run("8", strict=False) if status == "FAIL"]
     assert any("checks stamped on 0000000" in m for m in failures)
     assert any("verification failed" in m for m in failures)
@@ -70,13 +70,13 @@ def site(tmp_path: Path, name: str, paragraph: str, extra: str = "") -> Path:
     (docs / "index.html").write_text(
         "<!doctype html><html><head><meta charset=utf-8><meta name=viewport content=\"width=device-width\"><title>t</title>"
         "<style>body{margin:0;font:16px/24px sans-serif} p{width:300px}</style></head>"
-        f"<body><main><p class=note>{paragraph}</p>{extra}</main></body></html>")
+        f"<body><main><p class=note>{paragraph}</p>{extra}</main></body></html>", encoding="utf-8")
     return docs
 
 
 def run_verify(tmp_path: Path, *args: str) -> subprocess.CompletedProcess:
     env = {**os.environ, "VERIFY_OUT": str(tmp_path / "records"), "SHOT_OUT": str(tmp_path / "shots")}
-    return subprocess.run(["node", str(VERIFY), *args], cwd=ROOT, env=env, capture_output=True, text=True, timeout=180)
+    return subprocess.run(["node", str(VERIFY), *args], cwd=ROOT, env=env, capture_output=True, text=True, timeout=180, encoding="utf-8")
 
 
 @needs_browser
@@ -87,7 +87,7 @@ def test_verify_proves_a_change_against_the_build_before_it(tmp_path):
                         "--widths", "800", "--themes", "light", "--expect", "lines:p.note max <= 1",
                         "--expect", "errors count == 0", "--expect-fail-before", "--shots")
     assert result.returncode == 0, result.stdout + result.stderr
-    record = json.loads((tmp_path / "records/claim.json").read_text())
+    record = json.loads((tmp_path / "records/claim.json").read_text(encoding="utf-8"))
     assert record["summary"] == {"cases": 1, "expectations": 2, "failed": 0, "before_failed": 1, "before_crashed": 0,
                                  "ok": True}
     after_case = next(c for c in record["cases"] if c["source"] == "after")
@@ -111,12 +111,12 @@ def test_verify_reports_errors_runs_steps_and_emulates_a_device(tmp_path):
     docs = site(tmp_path, "docs", "hello", "<button id=b onclick=\"this.textContent='done'\">go</button>"
                 "<script>console.error('boom')</script>")
     steps = tmp_path / "steps.json"
-    steps.write_text(json.dumps([{"action": "click", "selector": "#b"}]))
+    steps.write_text(json.dumps([{"action": "click", "selector": "#b"}]), encoding="utf-8")
     result = run_verify(tmp_path, "--name", "steps", "--docs", str(docs), "--devices", "iPhone 15", "--engines", "webkit",
                         "--themes", "dark", "--steps", str(steps), "--expect", "text:#b all == done",
                         "--expect", "errors count == 0")
     assert result.returncode == 1, result.stdout + result.stderr
-    case = json.loads((tmp_path / "records/steps.json").read_text())["cases"][0]
+    case = json.loads((tmp_path / "records/steps.json").read_text(encoding="utf-8"))["cases"][0]
     assert case["engine"] == "webkit" and case["viewport"]["width"] == 393
     assert [e["pass"] for e in case["expectations"]] == [True, False]
     assert case["measures"]["errors"]["values"] == ["boom"]
@@ -140,7 +140,7 @@ def test_evidence_check_finds_a_kept_screenshot_in_the_tracked_archive(tmp_path,
 
 
 def full_head() -> str:
-    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8").stdout.strip()
 
 
 def committed_index_hash() -> str:
@@ -153,7 +153,7 @@ def write_verify_record(tmp_path: Path, run: str, record: dict) -> None:
     (tmp_path / "live/verify").mkdir(exist_ok=True)
     (tmp_path / f"live/verify/run-{run}-claim.json").write_text(json.dumps(
         {"commit": full_head(), "dirty": False, "summary": {"ok": True, "failed": 0, "cases": 1, "expectations": 1},
-         "cases": [], **record}))
+         "cases": [], **record}), encoding="utf-8")
 
 
 def test_evidence_check_binds_served_documents_and_the_measured_build_to_the_commit(tmp_path, monkeypatch):
@@ -184,12 +184,12 @@ def test_verify_refuses_a_before_build_that_crashed_and_keeps_every_measure_and_
     after = site(tmp_path, "after", "word", "<input id=f>" + items)
     steps = tmp_path / "steps.json"
     steps.write_text(json.dumps([{"action": "shot"}, {"action": "fill", "selector": "#f", "text": "hi"},
-                                 {"action": "shot"}]))
+                                 {"action": "shot"}]), encoding="utf-8")
     result = run_verify(tmp_path, "--name", "crashy", "--before-docs", str(before), "--docs", str(after),
                         "--widths", "800", "--themes", "light", "--steps", str(steps),
                         "--expect", "text:li count == 450", "--expect-fail-before")
     assert result.returncode == 1, result.stdout + result.stderr
-    record = json.loads((tmp_path / "records/crashy.json").read_text())
+    record = json.loads((tmp_path / "records/crashy.json").read_text(encoding="utf-8"))
     assert record["summary"]["before_crashed"] == 1 and record["summary"]["before_failed"] == 0
     assert "crashed before the change" in record["summary"]["failed_reason"]
     after_case = next(c for c in record["cases"] if c["source"] == "after")
@@ -208,29 +208,29 @@ def test_keep_is_refused_when_a_listed_capture_is_missing(tmp_path):
     for name in ("hc.sh", "ledger.py", "evidence_check.py"):
         (hill / name).write_bytes((ROOT / "scripts/hillclimb" / name).read_bytes())
     git = lambda *a: subprocess.run(["git", "-c", "user.email=t@example.com", "-c", "user.name=t", *a], cwd=tmp_path,
-                                    capture_output=True, text=True, check=True).stdout.strip()
+                                    capture_output=True, text=True, check=True, encoding="utf-8").stdout.strip()
     git("init", "-q")
     for text in ("one", "two"):
-        (tmp_path / "a.txt").write_text(text)
+        (tmp_path / "a.txt").write_text(text, encoding="utf-8")
         git("add", "-A")
         git("commit", "-qm", f"experiment: {text}")
     subprocess.run(["python3", str(hill / "ledger.py"), "segment", "test"], cwd=tmp_path, capture_output=True, check=True)
-    (tmp_path / "run.log").write_text("METRIC polish_defects=0\nMETRIC experience_gaps=5\n")
+    (tmp_path / "run.log").write_text("METRIC polish_defects=0\nMETRIC experience_gaps=5\n", encoding="utf-8")
     baseline = subprocess.run(["bash", str(hill / "hc.sh"), "log", "keep", "baseline", "{}"], cwd=tmp_path,
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, encoding="utf-8")
     assert baseline.returncode == 0, baseline.stdout + baseline.stderr  # a segment's first run needs no evidence
-    run = subprocess.run(["python3", str(hill / "ledger.py"), "next"], cwd=tmp_path, capture_output=True, text=True).stdout.strip()
+    run = subprocess.run(["python3", str(hill / "ledger.py"), "next"], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8").stdout.strip()
     short = git("rev-parse", "--short=7", "HEAD")
-    (tmp_path / "checks.ok").write_text(short + "\n")
+    (tmp_path / "checks.ok").write_text(short + "\n", encoding="utf-8")
     capture = tmp_path / "capture.png"
     capture.write_bytes(b"phone pixels")
     (tmp_path / ".hillclimb-evidence").mkdir()
     (tmp_path / f".hillclimb-evidence/run-{run}.md").write_text(
         f"# Evidence for run {run}\n\n- Commit: `{short} experiment: two` (parent `x`)\n"
         f"- Command: `bash autoresearch.checks.sh` on `{short}`\n- Reviewer notes: looked at it\n"
-        f"- `capture.png` sha256 {hashlib.sha256(b'phone pixels').hexdigest()}\n")
+        f"- `capture.png` sha256 {hashlib.sha256(b'phone pixels').hexdigest()}\n", encoding="utf-8")
     keep = lambda: subprocess.run(["bash", str(hill / "hc.sh"), "log", "keep", "a test keep", '{"hypothesis": "h"}'],
-                                  cwd=tmp_path, capture_output=True, text=True)
+                                  cwd=tmp_path, capture_output=True, text=True, encoding="utf-8")
     capture.unlink()
     refused = keep()
     assert refused.returncode == 1

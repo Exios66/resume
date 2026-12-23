@@ -84,22 +84,22 @@ def setup_tree(tmp_path):
     executable = '#!' + sys.executable + '\n' + FAKE
     for name in ('git', 'node', 'npm', 'npx', 'python3', 'uname', 'curl', 'quarto'):
         p = bindir / name
-        p.write_text(executable)
+        p.write_text(executable, encoding="utf-8")
         p.chmod(0o755)
     venv = root / '.venv/bin'
     venv.mkdir(parents=True)
     p = venv / 'python'
-    p.write_text(executable)
+    p.write_text(executable, encoding="utf-8")
     p.chmod(0o755)
-    (root / 'requirements-test.txt').write_text('playwright==1.64.1\npypdf==7.0.0\n')
+    (root / 'requirements-test.txt').write_text('playwright==1.64.1\npypdf==7.0.0\n', encoding="utf-8")
     # The old cache wildcard would mistake this incomplete revision for readiness.
     (root / 'stale-cache/chromium_headless_shell-obsolete').mkdir(parents=True)
     doctor = root / 'scripts/hillclimb/hc.sh'
     doctor.parent.mkdir(parents=True)
-    doctor.write_text('#!/bin/sh\ntest "$LC_ALL" = C || exit 1\necho "All tools present."\n')
+    doctor.write_text('#!/bin/sh\ntest "$LC_ALL" = C || exit 1\necho "All tools present."\n', encoding="utf-8")
     pandoc = bindir / 'tools/test/pandoc'
     pandoc.parent.mkdir(parents=True)
-    pandoc.write_text(executable)
+    pandoc.write_text(executable, encoding="utf-8")
     pandoc.chmod(0o755)
     env = {**os.environ, 'PATH': str(bindir) + ':/usr/bin:/bin',
            'SETUP_TEST_ROOT': str(root), 'SETUP_TEST_REAL_NODE': shutil.which('node'),
@@ -119,7 +119,7 @@ def run_setup(root, env, download=False):
 quarto_ok() { case "$1" in /opt/*) return 1;; esac; test_quarto_ok "$1"; }; '''
     command += 'main'
     return subprocess.run(['bash', '-c', command, 'setup-test', str(SETUP)],
-                          cwd=root, env=env, capture_output=True, text=True)
+                          cwd=root, env=env, capture_output=True, text=True, encoding="utf-8")
 
 
 def test_existing_venv_stale_cache_and_sourced_locale_are_repaired(setup_tree):
@@ -127,7 +127,7 @@ def test_existing_venv_stale_cache_and_sourced_locale_are_repaired(setup_tree):
     env['LC_ALL'] = 'C'
     result = run_setup(root, env)
     assert result.returncode == 0, result.stdout + result.stderr
-    calls = (root / 'state/calls').read_text()
+    calls = (root / 'state/calls').read_text(encoding="utf-8")
     assert "'pip', 'install'" in calls
     assert 'playwright@1.64.1' in calls
     assert "npx ['--no-install', 'playwright', 'install', 'chromium', 'firefox', 'webkit']" in calls
@@ -136,7 +136,7 @@ def test_existing_venv_stale_cache_and_sourced_locale_are_repaired(setup_tree):
     # The env file must safely round-trip a Quarto path containing spaces.
     check = subprocess.run(['bash', '-c', '. "$1"; "$QUARTO" --version; echo "$LC_ALL"',
                             'env-test', str(root / '.autoresearch-tools/env.sh')],
-                           env=env, capture_output=True, text=True, check=True)
+                           env=env, capture_output=True, text=True, check=True, encoding="utf-8")
     assert check.stdout.splitlines() == ['1.10.19', 'C']
 
 
@@ -152,7 +152,7 @@ def test_setup_requires_a_node_that_detects_module_syntax(setup_tree, version, o
     else:
         assert result.returncode == 1
         assert 'Node 20.19+ or 22.7+ is required' in result.stderr
-        assert "'pip', 'install'" not in (root / 'state/calls').read_text()
+        assert "'pip', 'install'" not in (root / 'state/calls').read_text(encoding="utf-8")
 
 
 def test_pip_failure_stops_before_readiness(setup_tree):
@@ -195,7 +195,7 @@ def test_wrong_path_version_downloads_and_extracts_the_pinned_archive(setup_tree
     env.update(SETUP_TEST_OS=system, SETUP_TEST_ARCH=arch, SETUP_TEST_QUARTO_VERSION='1.10.18')
     result = run_setup(root, env, download=True)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert (root / 'state/archive-url').read_text().endswith(f'quarto-1.10.19-{asset}.tar.gz')
+    assert (root / 'state/archive-url').read_text(encoding="utf-8").endswith(f'quarto-1.10.19-{asset}.tar.gz')
     assert (root / '.autoresearch-tools/bin/quarto').is_file()
     assert 'All tools present.' in result.stdout
 
@@ -214,7 +214,7 @@ def test_setup_repairs_each_missing_engine(setup_tree, client, missing):
     result = run_setup(root, env)
     assert result.returncode == 0, result.stdout + result.stderr
     assert (state / f'{client}-{missing}').exists()
-    calls = (state / 'calls').read_text()
+    calls = (state / 'calls').read_text(encoding="utf-8")
     assert 'pw.firefox.launch()' in calls and 'pw.webkit.launch()' in calls
     assert 'p.firefox' in calls and 'p.webkit' in calls
 
@@ -226,12 +226,12 @@ def test_hillclimb_preserves_setup_cache_selection(setup_tree, cache):
     env.pop('PLAYWRIGHT_BROWSERS_PATH', None)
     if cache is not None:
         env['PLAYWRIGHT_BROWSERS_PATH'] = cache
-    prefix = (ROOT / 'scripts/hillclimb/hc.sh').read_text().split('ledger()')[0]
+    prefix = (ROOT / 'scripts/hillclimb/hc.sh').read_text(encoding="utf-8").split('ledger()')[0]
     # Model a host with /opt/pw-browsers without creating a system directory.
     command = '''function [() { if builtin [ "$#" = 2 ] && builtin [ "$1" = -d ] && builtin [ "$2" = /opt/pw-browsers ]; then return 0; fi; builtin [ "$@"; }
 ''' + prefix + '\nprintf "%s\\n" "${PLAYWRIGHT_BROWSERS_PATH-unset}"'
     result = subprocess.run(['bash', '-c', command], cwd=root, env=env,
-                            capture_output=True, text=True, check=True)
+                            capture_output=True, text=True, check=True, encoding="utf-8")
     assert result.stdout.strip() == (cache or 'unset')
 
 
@@ -274,13 +274,13 @@ def test_opt_in_installs_linux_browser_libraries(setup_tree):
 def test_node_browser_check_prints_the_launch_error(tmp_path):
     """The real node_browsers script must print Playwright's error, which the launch hint points to."""
     import re
-    script = re.search(r"node_browsers\(\) \{\n  node -e '(.*?)'\n\}", SETUP.read_text(), re.S).group(1)
+    script = re.search(r"node_browsers\(\) \{\n  node -e '(.*?)'\n\}", SETUP.read_text(encoding="utf-8"), re.S).group(1)
     module = tmp_path / 'node_modules' / 'playwright'
     module.mkdir(parents=True)
     (module / 'index.js').write_text(
         "const engine = { launch: () => Promise.reject(new Error('fake launch error: libgtk-4.so.1 missing')) };\n"
-        "module.exports = { chromium: engine, firefox: engine, webkit: engine };\n")
-    result = subprocess.run(['node', '-e', script], cwd=tmp_path, capture_output=True, text=True)
+        "module.exports = { chromium: engine, firefox: engine, webkit: engine };\n", encoding="utf-8")
+    result = subprocess.run(['node', '-e', script], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8")
     assert result.returncode == 1
     assert 'fake launch error: libgtk-4.so.1 missing' in result.stderr
 
@@ -290,14 +290,14 @@ HOOK = ROOT / '.claude/hooks/agent-env.sh'
 
 def _run_hook(project, env_file):
     env = {**os.environ, 'CLAUDE_PROJECT_DIR': str(project), 'CLAUDE_ENV_FILE': str(env_file)}
-    return subprocess.run(['sh', str(HOOK)], env=env, capture_output=True, text=True, check=True).stdout
+    return subprocess.run(['sh', str(HOOK)], env=env, capture_output=True, text=True, check=True, encoding="utf-8").stdout
 
 
 def _quarto_after(env_file):
     # Claude Code runs the registered lines before each command, in a fresh shell
     clean = {k: v for k, v in os.environ.items() if k not in ('QUARTO', 'LC_ALL')}
     out = subprocess.run(['bash', '-c', f'. "{env_file}"; printf %s "${{QUARTO-unset}}"'],
-                         env=clean, capture_output=True, text=True)
+                         env=clean, capture_output=True, text=True, encoding="utf-8")
     return out.stdout
 
 
@@ -309,7 +309,7 @@ def test_session_hook_loads_the_toolchain_even_when_setup_runs_later(tmp_path, f
     assert 'not set up yet' in _run_hook(project, env_file)
     assert _quarto_after(env_file) == 'unset'
     # setup runs mid-session: the next command picks the toolchain up without another hook run
-    (project / '.autoresearch-tools/env.sh').write_text('export QUARTO=/pinned/quarto\nexport LC_ALL=C\n')
+    (project / '.autoresearch-tools/env.sh').write_text('export QUARTO=/pinned/quarto\nexport LC_ALL=C\n', encoding="utf-8")
     assert _quarto_after(env_file) == '/pinned/quarto'
 
 
@@ -317,7 +317,7 @@ def test_session_hook_loads_the_toolchain_even_when_setup_runs_later(tmp_path, f
 def test_session_hook_says_when_it_cannot_register(tmp_path, set_up):
     (tmp_path / '.autoresearch-tools').mkdir()
     if set_up:
-        (tmp_path / '.autoresearch-tools/env.sh').write_text('export QUARTO=/pinned/quarto\n')
+        (tmp_path / '.autoresearch-tools/env.sh').write_text('export QUARTO=/pinned/quarto\n', encoding="utf-8")
     out = _run_hook(tmp_path, tmp_path / 'missing-dir/claude-env')
     assert 'Could not register' in out
     assert 'load .autoresearch-tools/env.sh' not in out and 'load it automatically' not in out

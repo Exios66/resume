@@ -29,7 +29,7 @@ def pinned_fixture(kind: str = "results") -> Path:
 def run(page: Path, performance: Path | None = None) -> subprocess.CompletedProcess:
     performance = performance or pinned_fixture("performance")
     return subprocess.run([sys.executable, "-I", str(SCRIPT), str(pinned_fixture()), str(page), str(performance)],
-                          capture_output=True, text=True, check=False)
+                          capture_output=True, text=True, check=False, encoding="utf-8")
 
 
 def test_page_matches_its_pinned_results():

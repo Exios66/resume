@@ -13,12 +13,12 @@ STUB = '#!{bash}\nprintf "%s{sep}" "$@" >> "{log}"; printf "\\n" >> "{log}"\nexi
 
 def stub(path, name, log):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(STUB.format(bash=shutil.which('bash'), sep=SEP, log=log, name=name))
+    path.write_text(STUB.format(bash=shutil.which('bash'), sep=SEP, log=log, name=name), encoding="utf-8")
     path.chmod(0o755)
 
 
 def calls(log):
-    return [line.split(SEP)[:-1] for line in log.read_text().splitlines()] if log.exists() else []
+    return [line.split(SEP)[:-1] for line in log.read_text(encoding="utf-8").splitlines()] if log.exists() else []
 
 
 @pytest.fixture
@@ -45,7 +45,7 @@ def checkout(tmp_path):
 def run_quick(checkout, *args, **env):
     root, logs, base = checkout
     return subprocess.run([shutil.which('bash'), str(root / 'scripts/hillclimb/quick-checks.sh'), *args],
-                          capture_output=True, text=True, env={**base, **env})
+                          capture_output=True, text=True, env={**base, **env}, encoding="utf-8")
 
 
 def test_quick_runs_lua_node_and_python_without_browsers(checkout):
@@ -80,7 +80,7 @@ def test_hc_quick_dispatches_forwards_arguments_and_never_stamps_checks(tmp_path
     stub(root / 'scripts/hillclimb/quick-checks.sh', 'quick', log)
     subprocess.run(['git', 'init', '-q', str(root)], check=True)
     result = subprocess.run(['bash', str(root / 'scripts/hillclimb/hc.sh'), 'quick', '-k', 'a b'], cwd=root,
-                            capture_output=True, text=True, env={**os.environ, 'STUB_STATUS_quick': str(status)})
+                            capture_output=True, text=True, env={**os.environ, 'STUB_STATUS_quick': str(status)}, encoding="utf-8")
     assert result.returncode == status, result.stderr
     assert calls(log) == [['-k', 'a b']]
     assert not (root / 'checks.ok').exists()
@@ -104,12 +104,12 @@ def test_doctor_reports_a_missing_test_module(tmp_path, module):
     root = hc_checkout(tmp_path)
     python = root / '.venv/bin/python'
     python.parent.mkdir(parents=True)
-    python.write_text(FAKE_PYTHON.format(bash=shutil.which('bash')))
+    python.write_text(FAKE_PYTHON.format(bash=shutil.which('bash')), encoding="utf-8")
     python.chmod(0o755)
     stub(tmp_path / 'bin/node', 'node', tmp_path / 'node.log')
     env = {**os.environ, 'PATH': f'{tmp_path / "bin"}:{os.environ["PATH"]}', 'MISSING_MODULE': module}
     result = subprocess.run(['bash', str(root / 'scripts/hillclimb/hc.sh'), 'doctor'], cwd=root,
-                            capture_output=True, text=True, env=env)
+                            capture_output=True, text=True, env=env, encoding="utf-8")
     assert result.returncode == 1
     assert 'MISSING .venv with pytest + xdist + playwright + pypdf' in result.stdout
     assert 'All tools present.' not in result.stdout
@@ -125,12 +125,12 @@ def test_doctor_requires_a_node_that_detects_module_syntax(tmp_path, version, ok
     # The pin is a regular file: on Linux, preloading /dev/stdin from a heredoc pipe can fail before
     # the check runs.
     pin = tmp_path / 'pin.cjs'
-    pin.write_text(f"Object.defineProperty(process.versions,'node',{{value:'{version}'}})\n")
-    node.write_text(f'#!{shutil.which("bash")}\nexec "{shutil.which("node")}" -r "{pin}" "$@"\n')
+    pin.write_text(f"Object.defineProperty(process.versions,'node',{{value:'{version}'}})\n", encoding="utf-8")
+    node.write_text(f'#!{shutil.which("bash")}\nexec "{shutil.which("node")}" -r "{pin}" "$@"\n', encoding="utf-8")
     node.chmod(0o755)
     env = {**os.environ, 'PATH': f'{node.parent}:{os.environ["PATH"]}'}
     result = subprocess.run(['bash', str(root / 'scripts/hillclimb/hc.sh'), 'doctor'], cwd=root,
-                            capture_output=True, text=True, env=env)
+                            capture_output=True, text=True, env=env, encoding="utf-8")
     assert ('ok    node 20.19+ or 22.7+' in result.stdout) is ok, result.stdout
     assert ('MISSING node 20.19+ or 22.7+' in result.stdout) is not ok
     if not ok:
@@ -140,6 +140,6 @@ def test_doctor_requires_a_node_that_detects_module_syntax(tmp_path, version, ok
 def test_unknown_subcommand_prints_usage_and_fails(tmp_path):
     root = hc_checkout(tmp_path)
     result = subprocess.run(['bash', str(root / 'scripts/hillclimb/hc.sh'), 'no-such-command'], cwd=root,
-                            capture_output=True, text=True)
+                            capture_output=True, text=True, encoding="utf-8")
     assert result.returncode == 2
     assert 'hc.sh quick' in result.stdout and 'hc.sh doctor' in result.stdout

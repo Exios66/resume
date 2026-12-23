@@ -10,7 +10,7 @@ SCRIPT = ROOT / "scripts" / "hillclimb" / "excellence.cjs"
 def call(expression):
     """Evaluate a JavaScript expression against the module's exports and return its JSON value."""
     code = f"const x = require({json.dumps(str(SCRIPT))}); console.log(JSON.stringify({expression}));"
-    out = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True, cwd=ROOT)
+    out = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True, cwd=ROOT, encoding="utf-8")
     return json.loads(out.stdout)
 
 

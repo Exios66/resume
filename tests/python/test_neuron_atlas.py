@@ -47,7 +47,7 @@ def test_figure_is_local_described_and_published_byte_for_byte():
     assert len(checks.attr(images[0], "alt").split()) > 20
     source = checks.ROOT / "projects/neuron-atlas/figures/steering-studio.jpg"
     assert source.read_bytes() == (checks.DOCS / source.relative_to(checks.ROOT)).read_bytes()
-    assert REVISION in source.with_name("MANIFEST.txt").read_text()
+    assert REVISION in source.with_name("MANIFEST.txt").read_text(encoding="utf-8")
 
 
 def test_m9c_is_current_and_m9b_report_is_explicitly_historical():
@@ -75,6 +75,6 @@ def test_quick_issue_fixes_keep_model_data_citation_and_degree_distinct():
         text = " ".join(t for t, _ in parser.text_fragments)
         assert "Psychology & Data Science" not in text
         assert "Psychology: Data Science in Human Behavior" in text
-    release = (checks.ROOT / ".github/release-notes/v1.0.0.md").read_text()
+    release = (checks.ROOT / ".github/release-notes/v1.0.0.md").read_text(encoding="utf-8")
     assert "Historical release record" in release
     assert "current `gh-pages`" not in release

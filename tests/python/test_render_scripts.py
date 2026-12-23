@@ -300,9 +300,9 @@ class PostRenderTests(unittest.TestCase):
 
     def test_main_removes_search_index_and_is_repeatable(self):
         self.docs.mkdir()
-        (self.docs / "search.json").write_text("{}")
+        (self.docs / "search.json").write_text("{}", encoding="utf-8")
         unrelated = self.docs / "index.html"
-        unrelated.write_text("keep me")
+        unrelated.write_text("keep me", encoding="utf-8")
 
         def publish():
             self.assertTrue((self.docs / ".nojekyll").is_file())
@@ -311,7 +311,7 @@ class PostRenderTests(unittest.TestCase):
         with patch.dict(GLOBALS, {"publish_pdf": Mock(side_effect=publish)}):
             self.run_quietly(POST["main"])
             self.run_quietly(POST["main"])
-        self.assertEqual(unrelated.read_text(), "keep me")
+        self.assertEqual(unrelated.read_text(encoding="utf-8"), "keep me")
 
 
 class SocialImageTests(BrowserTestCase):

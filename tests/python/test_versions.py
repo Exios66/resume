@@ -78,7 +78,7 @@ def test_a_featured_project_shows_its_version_on_the_home_page_card(monkeypatch,
     home = cv.HOME.read_text(encoding="utf-8")
     assert "[Version 1.1.0]{.tag .status}" in cv.card_for(home, "projects/telematics-risk")
     stripped = tmp_path / "index.qmd"
-    stripped.write_text(home.replace("[Version 1.1.0]{.tag .status} ", "").replace("[Version 1.1.0]{.tag .status}", ""))
+    stripped.write_text(home.replace("[Version 1.1.0]{.tag .status} ", "").replace("[Version 1.1.0]{.tag .status}", ""), encoding="utf-8")
     monkeypatch.setattr(cv, "HOME", stripped)
     _, problems = cv.check(slugs={"telematics-risk"}, tags_of=lambda url: ["v1.1.0"], manifest_of=lambda url: None)
     assert problems == ["telematics-risk: home page card shows no version; newest release of "

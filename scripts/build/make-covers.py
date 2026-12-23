@@ -669,5 +669,5 @@ if __name__ == "__main__":
     for slug, draw in MOTIFS.items():
         body = draw()
         (out / f"{slug}.svg").write_text(
-            f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice" focusable="false">{body}</svg>\n')
+            f'<svg viewBox="0 0 {W} {H}" preserveAspectRatio="xMidYMid slice" focusable="false">{body}</svg>\n', encoding="utf-8")
         print(f"{slug}.svg {len(body)} bytes")

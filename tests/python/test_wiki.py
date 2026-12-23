@@ -16,7 +16,7 @@ BINARY = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".mp4", ".webm", ".mov", ".l
 
 
 def run(*args, cwd=ROOT):
-    return subprocess.run([sys.executable, *map(str, args)], cwd=cwd, capture_output=True, text=True)
+    return subprocess.run([sys.executable, *map(str, args)], cwd=cwd, capture_output=True, text=True, encoding="utf-8")
 
 
 def page(path: Path, title: str, body: str, **meta):
@@ -66,14 +66,14 @@ def test_queries_follow_links_and_tickets(tmp_path):
 
 
 def test_no_binary_evidence_is_committed_under_10x():
-    files = subprocess.run(["git", "ls-files", ".10x"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    files = subprocess.run(["git", "ls-files", ".10x"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8").stdout.split()
     binary = [f for f in files if Path(f).suffix.lower() in BINARY]
     assert not binary, (f"{len(binary)} evidence files under .10x/ (first: {binary[:3]}). Publish them with "
                         "scripts/evidence/publish.py; see .10x/wiki/evidence.md")
 
 
 def git(cwd, *args):
-    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout.strip()
+    return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True, encoding="utf-8").stdout.strip()
 
 
 @pytest.fixture
@@ -81,7 +81,7 @@ def repo(tmp_path):
     git(tmp_path, "init", "-q", "-b", "main")
     git(tmp_path, "config", "user.email", "test@example.invalid")
     git(tmp_path, "config", "user.name", "Test")
-    (tmp_path / "site.txt").write_text("site\n")
+    (tmp_path / "site.txt").write_text("site\n", encoding="utf-8")
     git(tmp_path, "add", "site.txt")
     git(tmp_path, "commit", "-q", "-m", "site")
     return tmp_path
@@ -91,7 +91,7 @@ def test_publish_commits_to_the_evidence_branch_without_touching_the_checkout(re
     shots = repo / ".10x" / "evidence" / "task"
     shots.mkdir(parents=True)
     (shots / "a.png").write_bytes(b"png")
-    (shots / "README.md").write_text("proof\n")
+    (shots / "README.md").write_text("proof\n", encoding="utf-8")
     head, status = git(repo, "rev-parse", "HEAD"), git(repo, "status", "--porcelain")
     result = run(PUBLISH, shots, cwd=repo)
     assert result.returncode == 0, result.stderr
@@ -110,14 +110,14 @@ def test_publish_commits_to_the_evidence_branch_without_touching_the_checkout(re
 
 def test_publish_refuses_the_site_and_secrets(repo):
     (repo / "docs").mkdir()
-    (repo / "docs" / "index.html").write_text("<p>")
+    (repo / "docs" / "index.html").write_text("<p>", encoding="utf-8")
     assert "published site" in run(PUBLISH, repo / "docs", cwd=repo).stderr
     leak = repo / "leak"
     leak.mkdir()
-    (leak / ".env").write_text("TOKEN=x")
+    (leak / ".env").write_text("TOKEN=x", encoding="utf-8")
     assert "looks like a secret" in run(PUBLISH, leak, cwd=repo).stderr
     # A harmless name that links to a secret must not publish the secret's contents.
-    (repo / "key.pem").write_text("PRIVATE")
+    (repo / "key.pem").write_text("PRIVATE", encoding="utf-8")
     disguised = repo / "disguised"
     disguised.mkdir()
     (disguised / "notes.txt").symlink_to(repo / "key.pem")
@@ -131,7 +131,7 @@ def test_publish_keeps_unpushed_local_evidence(repo, tmp_path_factory):
     git(repo, "remote", "add", "origin", str(remote))
     for name in ("pushed", "local", "later"):
         (repo / name).mkdir()
-        (repo / name / "a.txt").write_text(name)
+        (repo / name / "a.txt").write_text(name, encoding="utf-8")
     assert run(PUBLISH, repo / "pushed", "--push", cwd=repo).returncode == 0
     assert run(PUBLISH, repo / "local", cwd=repo).returncode == 0
     # The remote-tracking tip is now behind local evidence; the next publish must build on local.

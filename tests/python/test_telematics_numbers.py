@@ -31,7 +31,7 @@ def pinned_fixture() -> Path:
 
 def run(root: Path, data: Path | None = None) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, "-I", str(SCRIPT), str(data or pinned_fixture()), str(root / PAGE)],
-                          capture_output=True, text=True, check=False)
+                          capture_output=True, text=True, check=False, encoding="utf-8")
 
 
 def copy_site(to: Path) -> None:

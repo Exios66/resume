@@ -62,7 +62,7 @@ def test_kpi_reports_the_primary_metric_and_no_missing_covers():
         [sys.executable, str(ROOT / "scripts/hillclimb/kpi.py")],
         capture_output=True,
         text=True,
-        check=True,
+        check=True, encoding="utf-8"
     ).stdout
     metrics = dict(re.findall(r"METRIC (\w+)=(\d+)", out))
     assert out.startswith("METRIC experience_gaps=")
