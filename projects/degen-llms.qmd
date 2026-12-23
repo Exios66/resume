@@ -110,7 +110,7 @@ Every suite was run on the finished version on 23 December 2026, and all of them
 
 The project's automatic checks on GitHub are switched off, so these were run by hand.
 
-The browser checks ran in Chromium without a graphics card. The suites that open the walk use its flat map by default, so its 3D rooms were checked mostly by eye, from pictures and recordings. I have not measured frame rate on a range of real graphics cards and phones, or tested it in Safari, Firefox or with a screen reader.
+The browser checks ran in Chromium without a graphics card. Most suites that open the walk use its flat map, so the main one was run a second time with 3D on, and a separate sweep opened all 33 rooms in 3D and found no errors. I have not measured frame rate on a range of real graphics cards and phones, or tested it in Safari, Firefox or with a screen reader.
 
 ## What I learned
 

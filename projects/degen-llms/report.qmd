@@ -135,7 +135,7 @@ Run on 23 December 2026 on the finished rebuild, version 2.0.0, in a Linux conta
 | Resort world checks, part of the Node suites | 6,675 passed |
 | Browser suites (Playwright, Chromium) | 8 suites passed |
 
-The world checks confirm that every door leads somewhere, every person can be reached on foot, no conversation points to a missing line, and every quest can be started. Five of the 14 quests are played to the end. The browser suites place real bets, use the keyboard, resize to a phone and read the balance afterwards.
+The world checks confirm that every door leads somewhere, every person can be reached on foot, no conversation points to a missing line, and every quest can be started. Five of the 14 quests are played to the end. The browser suites place real bets, use the keyboard, resize to a phone and read the balance afterwards. They open the walk on its flat map, so its main suite was run again with the 3D view on, and it passed. A separate sweep then entered all 33 rooms in 3D and found no errors or blank views.
 
 The repository has the same list as a GitHub Actions workflow, but it is switched off there, so these results come from running each suite by hand.
 
