@@ -14,7 +14,7 @@ when the state changes; move anything that shipped to one line in [History](hist
 
 `main` carries the portfolio sweep (#230) and the rebuilt AeroGlobe pages (#232): see their lines in [History](history.md).
 GitHub Pages deploys `main:/docs` to https://exios66.github.io/resume/. The Owlcot terminal and the Museum of Emergence are not on
-`main` yet. They wait on `staging/studies-in-emergence` (#206); this page is on #231's branch, which holds all of `main` up to #232.
+`main` yet. They wait on `staging/studies-in-emergence` (#206), which holds all of `main` up to #232 and #231.
 Once live, the museum is reached from the card at the end of About and Research, or from Home → Explore →
 **Open the Owlcot terminal** → log in → **Museum** (or type `museum`).
 
@@ -33,18 +33,17 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #206 | Owlcot terminal and Museum of Emergence, staging → `main` | open; needs the owner's approval. It conflicts with `main` since #230 and #232; #231 carries the merge that settles this |
-| #231 | The museum's second round, `claude/nice-bell-1dynua` → staging | open; see below |
+| #206 | Owlcot terminal and Museum of Emergence, staging → `main` | open; needs the owner's approval. `main` up to #232 is merged into it |
 | #233 | Claims Desk MCP and Loss Ledger on the résumé | another session's |
 
 #219 and #229 are superseded by #230. #226 (koi garden, reflections, per-room shaders, clean release, joined boot and shutdown)
-landed on staging as `e8b2d708`. #231 adds the aquarium as a loop through the tank, a replanted garden, sounds with places,
+landed on staging as `e8b2d708`. #231, merged into staging on 23 December, adds the aquarium as a loop through the tank, a replanted garden, sounds with places,
 landmarks, a painted ceiling, an airport at night, skeletons over the aquarium's halls, music for every space, the Digital Mailroom as the seventh exhibit, case studies read beside their exhibits, and a guest
 book ([spec](../specs/emergence/museum.md)). The guest book stays closed until the owner sets up its store
 ([steps](../../scripts/guestbook/README.md)).
 
-`main` was merged into #231 on 23 December: `main`'s side for the site's prose, cards and charts, this side for the terminal and
-museum. Outside the museum's own files, and its card on About and Research, the branch matches `main`. Nothing merges without the owner's word: [Workflow](workflow.md).
+`main` was merged into staging with #231 on 23 December: `main`'s side for the site's prose, cards and charts, this side for the terminal and
+museum. Outside the museum's own files, and its card on About and Research, staging matches `main`. Nothing merges without the owner's word: [Workflow](workflow.md).
 
 `tests/python/test_card_claims.py` checks the figures in its `FIGURES` map, with their surrounding words, against the card and the
 case study. When writing a card, take numbers and model names from the case study, and say when a result is an upper bound, untested
@@ -52,7 +51,7 @@ or unpublished.
 
 ## Standing goal (owner, 23 December 2026)
 
-Complete every piece of assigned museum work, in this order, without stalling. An hourly check-in returns to this list.
+Complete every piece of assigned museum work, in this order, without stalling. A daily check-in returns to this list.
 A step is ticked when it is finished and checked, not when it is started.
 
 - [x] Film the full walkthrough and deliver it: first cut, garden, aquarium and the whole film (10:07) sent.
@@ -72,8 +71,9 @@ A step is ticked when it is finished and checked, not when it is started.
 - [x] A more prominent, tasteful button to the museum near the foot of About and on Research.
 - [x] Gate again, film the changed chapters again with the new sound, refresh the evidence, and report. Filming found three
       more flaws, now fixed and tested: skeletons glowing across the tank, a boat taking on water, and two rooms' music tuned
-      like their neighbours'. The gate passed on `3f9dcacd` (884 passed, 2 skipped, 4 chaos runs); the film is 11:23.
-- [ ] Keep #231 reviewed, green and free of conflicts throughout.
+      like their neighbours'. A repeat of the gate found a fourth: a press made before the museum was ready was lost. The gate
+      passed on `da33d45e` (885 passed, 2 skipped, 4 chaos runs); the film is 11:23.
+- [x] Keep #231 reviewed, green and free of conflicts throughout. Merged into staging on the owner's word.
 - [ ] After #206 lands: the test-suite pull request below.
 
 ## Next steps
@@ -86,7 +86,11 @@ A step is ticked when it is finished and checked, not when it is started.
 - After #206 lands, a pull request of its own makes the test suite faster and the same on every platform (owner's
   request, 22 December 2026). Baseline that day with four workers and software-drawn 3D: 839 passed, 2 skipped in
   17:07, then the four chaos runs. Every test stays; time per test is measured first, then waits, worker balance
-  and a way to run one area alone.
+  and a way to run one area alone. Measured 23 December on four processors: 886 tests hold 2,409 s of work, 98% of it in
+  `test_browser.py`, and take 1,061 s; perfectly shared they would take about 600 s, so slow tests are bunching at the end.
+  `test_every_control_answers_in_every_space` alone is 587 s, and the first five museum tests are 43% of the total.
+  `--dist worksteal` by itself is not safe: it put software-drawn 3D tests side by side and one missed its 20 s limit. Make
+  the 3D tests cheaper first (few of them need the picture), then share them out.
 - Next hill-climb segment: fix the measure bar for nested lists (MapReduce artefact) at a segment
   boundary ([Hill-climb](areas/hillclimb.md)).
 - In-flight branches that still add files under `.10x/reviews/` must publish them with

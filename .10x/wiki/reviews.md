@@ -20,7 +20,7 @@ Add a line here when you publish a new folder.
 | `project-card-copy` | 12-18 | #200 | card copy rewrite, with `check.cjs` |
 | `projects-intro-and-test-speed` | 12-17 | #197 | projects intro shortened; local test speed |
 | `museum-worlds` | 12-23 | #231 | the museum's second round: a recording with sound of each part of the museum, and 17 views at 375 and 1280 px in both themes |
-| `museum-performs` | 12-22 | branch `claude/nice-bell-1dynua` | the six exhibits performing (paused mid-run), stepping closer mid-move, and the new map at 375 and 1280 px, both themes |
+| `museum-performs` | 12-22 | #231 (staging) | the six exhibits performing (paused mid-run), stepping closer mid-move, and the new map at 375 and 1280 px, both themes |
 | `museum-polish` | 12-22 | #226 | museum renderer, koi pond garden, toolbar, boot and shutdown: staging against the branch at 375 and 1280 px; museum captures identical in both themes |
 | `ai-build-out-ledger` | 12-22 | #225 | AI Build-out Ledger page and its card at 375 and 1280 px, both themes; 53 number checks at `4ed8a44`; before and after of the site-wide layout fixes |
 | `loss-ledger-m6c` | 12-21 | #224 | The Postgres and query-timing section at 375 and 1280 px, both themes; 90 number checks at `4b5a186` |
