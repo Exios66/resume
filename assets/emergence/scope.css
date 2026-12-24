@@ -1,7 +1,7 @@
 /* The Owlcot TUI (exios66.github.io/owlcot): its palette, phosphor glow and CRT. */
 .observatory .scope {
   --bg-deep: #050709; --bg: #0a0d11; --bg-soft: #0e1217; --bg-elev: #131820;
-  --fg: #d8d4ce; --fg-dim: #8a93a1; --fg-faint: #2a303c; --border: #1d2530;
+  --fg: #d8d4ce; --fg-dim: #9ba4b2; --fg-faint: #2a303c; --border: #1d2530;
   --accent: #ffb86c; --accent-bright: #ffd09b; --ok: #4ade80; --prompt: #4ade80; --path: #67e8f9; --yellow: #facc15;
   color-scheme: dark;
   font: 400 .92rem/1.55 var(--mono);
@@ -18,7 +18,7 @@
    morning star, rose glow. Every colour below comes from these tokens, so the whole shell changes at once. */
 .observatory .scope[data-tui="morningstar"] {
   --bg-deep: #07051a; --bg: #0c0920; --bg-soft: #120e2a; --bg-elev: #1a1438;
-  --fg: #eee8f8; --fg-dim: #a49cc2; --fg-faint: #2f2852; --border: #2a2350;
+  --fg: #eee8f8; --fg-dim: #a8a0c5; --fg-faint: #2f2852; --border: #2a2350;
   --accent: #f9a8d4; --accent-bright: #fbcfe8; --ok: #fcd34d; --prompt: #c4b5fd; --path: #fde68a;
 }
 .observatory .scope[data-tui="morningstar"] .scope-screen {

@@ -725,9 +725,9 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   }
   // The monitor's palettes. Owlcot: a green prompt, green OK, warm text, amber progress.
   // Morningstar Unlimited: a violet prompt, gold OK and path, rose progress, violet glass.
-  const owlTui = { prompt: "#4ade80", ok: "#4ade80", text: "#d8d4ce", dim: "#8a93a1", accent: "#ffb86c", bright: "#ffd09b",
+  const owlTui = { prompt: "#4ade80", ok: "#4ade80", text: "#d8d4ce", dim: "#9ba4b2", accent: "#ffb86c", bright: "#ffd09b",
     path: "#67e8f9", spark: "#67e8f9", faint: "#2a303c", glow: "#ffb86c66", glass: ["#1a140ccc", "#05070966"] };
-  const starTui = { prompt: "#c4b5fd", ok: "#fcd34d", text: "#eee8f8", dim: "#a49cc2", accent: "#f9a8d4", bright: "#fde68a",
+  const starTui = { prompt: "#c4b5fd", ok: "#fcd34d", text: "#eee8f8", dim: "#a8a0c5", accent: "#f9a8d4", bright: "#fde68a",
     path: "#fde68a", spark: "#c4b5fd", faint: "#2f2852", glow: "#f9a8d466", glass: ["#1b1035cc", "#07051a66"] };
   let tui = owlTui;
   // One log line, typed to `shown` characters, coloured as on the page: a green prompt with a cyan
