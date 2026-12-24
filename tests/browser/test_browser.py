@@ -5822,14 +5822,16 @@ def test_walk_short_steps_and_independent_controls(site, touch):
 
 
 # Counts the WebGL 2 contexts the page makes and the ones it gives back.
+# Each canvas is held: one the page has let go of can be freed before its "lost" event is due, and then none comes.
 GL_CONTEXTS = """(() => {
-  const gl = window.__gl = { made: 0, lost: 0 };
+  const gl = window.__gl = { made: 0, lost: 0, held: [] };
   const get = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function(kind, options) {
     const fresh = !this.__counted, ctx = get.call(this, kind, options);
     if (ctx && kind === "webgl2" && fresh) {
       this.__counted = true;
       gl.made++;
+      gl.held.push(this);
       this.addEventListener("webglcontextlost", () => gl.lost++);
     }
     return ctx;
