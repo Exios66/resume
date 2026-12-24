@@ -353,10 +353,13 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   // Back steps are asynchronous, so a visitor can leave and come straight back before one lands:
   // "returning" marks a Back this page asked for, which must not close a museum reopened meanwhile.
   let entry = false, returning = false;
+  // The entry carries this load's own mark. A reload keeps the entry but not the visit, and Back onto it from a link
+  // on the page must not open the museum.
+  const mark = { museum: performance.timeOrigin }, ours = () => history.state?.museum === mark.museum;
   function remember() {
     history.scrollRestoration = "manual";
     // After Back, or a reload, the page can already be on the museum's entry. One is enough.
-    if (!history.state?.museum) history.pushState({ museum: true }, "");
+    if (!ours()) history[history.state?.museum ? "replaceState" : "pushState"](mark, "");
     entry = true;
   }
   addEventListener("popstate", () => {
@@ -368,7 +371,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     }
     if (!entry) {
       // Forward, onto the entry of a visit that Back had closed, goes back in.
-      if (history.state?.museum) visit();
+      if (ours()) visit();
       return;
     }
     // With a case study open beside an exhibit, Back is one page back in it, or back to the exhibit.

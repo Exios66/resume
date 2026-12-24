@@ -90,19 +90,27 @@ GARDEN = [(-1.75, 1.75, -5.86, 9.25), (-7, -5.03, -5.86, 22.6), (5.03, 7, -5.86,
 def walkable(space, x, y):
     """The walkable area of each space, written out independently of walk.js's inside()."""
     if space == 7:
-        # The tea pavilion's front posts stand on the terrace.
+        # The tea pavilion's front posts stand on the terrace, and a stone of the cascade juts over the shore path.
         return (any(left < x < right and south < y < north for left, right, south, north in GARDEN)
-                and all(math.hypot(x - u, y - 20.7) > .4 for u in (-1.95, 1.95)))
+                and all(math.hypot(x - u, y - 20.7) > .4 for u in (-1.95, 1.95))
+                and math.hypot(x - 4.9, y - 19.1) > .4)
     if space == 6:
         return (math.hypot(x, y - 8) < 2.2 or any(left < x < right and south < y < north for left, right, south, north in AQUARIUM)
                 ) and all(math.hypot(x - u, y - v) > r + .4 for u, v, r in STANDING) and not any(
                     left < x < right and south < y < north for left, right, south, north in SEATS)
     if space == 8:
-        # The sorting hall: round to the north, straight to the south, with the tree and the desk in it.
-        clear = math.hypot(x, y - 1.4) >= 1.45 and not (abs(x - 2.75) < 1.15 and abs(y + .15) < .9)
+        # The sorting hall: round to the north, straight to the south, with the tree, the desk and its chair in it.
+        clear = (math.hypot(x, y - 1.4) >= 1.45 and not (abs(x - 2.75) < 1.15 and abs(y + .15) < .9)
+                 and math.hypot(x - 2.8, y + .93) >= .45)
         return clear and y > -5.86 and (abs(x) < 6.2 if y < 1.4 else math.hypot(x, y - 1.4) < 6.2)
     if space >= 0:
         width, end = LIMITS[space]
+        # The spiral pavilion's ring of columns, open at the door, and the step the lattice's brass ant stands on.
+        if space == 4 and any(math.dist((x, y), (5 * math.cos(turn), 5 * math.sin(turn))) <= .62
+                              for turn in (i * math.pi / 10 for i in range(20) if i != 15)):
+            return False
+        if space == 5 and x >= 1.65 and 1.55 <= y <= 3.15:
+            return False
         return abs(x) < width and -5.86 < y < end
     return math.hypot(x, y) <= 5.65 and all(math.hypot(x - bx, y - by) >= clear for bx, by, clear in [*BAYS, LECTERN])
 

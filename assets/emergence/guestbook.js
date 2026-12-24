@@ -124,7 +124,11 @@ export function createBook(gallery, store, hold) {
       // Nothing new leaves the page, and where someone is reading on it, as it was.
       if (entries && JSON.stringify(now) === JSON.stringify(entries)) return;
       entries = now;
+      const held = document.activeElement;
       show();
+      // A button that goes with the last page, or a list that no longer scrolls, would drop the focus.
+      if (held === list && !list.hasAttribute("tabindex") || [newer,older].includes(held) && (leaves.hidden || held.disabled))
+        (held === list || leaves.hidden ? heading : held === newer ? older : newer).focus();
     } catch {
       if (asking !== turn || entries) return;
       const again = make("button", { type:"button", textContent:"Try again" });

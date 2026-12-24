@@ -288,7 +288,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     if (!entry && !returning) remember();
     cancelAnimationFrame(frame);
     try {
-      const { createGallery } = await import("./rotunda.js?v=dcd11dfd14");
+      const { createGallery } = await import("./rotunda.js?v=ea5688585d");
       if (field.hidden || !gallery.open) return;
       museum ??= createGallery(gallery, models, portrait, i => {
         gallery.close();
@@ -308,9 +308,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   get(".museum-entry").onclick = visit;
   gallery.onclose = () => { if (!gallery.open) render(); };
   let entry = false, returning = false;
+  const mark = { museum: performance.timeOrigin }, ours = () => history.state?.museum === mark.museum;
   function remember() {
     history.scrollRestoration = "manual";
-    if (!history.state?.museum) history.pushState({ museum: true }, "");
+    if (!ours()) history[history.state?.museum ? "replaceState" : "pushState"](mark, "");
     entry = true;
   }
   addEventListener("popstate", () => {
@@ -321,7 +322,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       return;
     }
     if (!entry) {
-      if (history.state?.museum) visit();
+      if (ours()) visit();
       return;
     }
     const beside = document.querySelector(".reader[open],.book[open]");
@@ -623,7 +624,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   function warmMuseum() {
     if (warmed || navigator.connection?.saveData) return;
     warmed = true;
-    import("./rotunda.js?v=dcd11dfd14").catch(() => {});
+    import("./rotunda.js?v=ea5688585d").catch(() => {});
     fetch("assets/emergence/atrium.webp", { priority: "low" }).then(response => response.blob()).catch(() => {});
   }
   let g;

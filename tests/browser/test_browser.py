@@ -5028,9 +5028,14 @@ _ROUTES = {
         (6, 7.4), (0, 7.4), (0, 14.4), (1.6, 14.4), (-1.6, 14.4), (0, 14.4), (0, 21.4)],
     8: [(-4.6, -3), (-4.9, 1.4), (-3.5, 4.9), (0, 6.4), (3.5, 4.9), (4.9, 1.4), (4.6, -3), (0, -3)],
     **{i: [(-w, -5.4), (-w, end), (w, end), (w, -5.4)] for i, (w, end) in enumerate((w - .3, end - .3) for w, end in museum_chaos.LIMITS)},
+    # In through the open bay and out to each corner, and round the brass ant's step.
+    4: [(0, -5.6), (-2.7, -5.6), (0, -5.6), (0, -3), (-2.7, .65), (2.7, .65), (0, -3), (0, -5.6), (2.7, -5.6)],
+    5: [(-1.83, -5.4), (-1.83, 3.7), (1.83, 3.7), (1, 3.6), (1, 1.1), (1.83, 1), (1.83, -5.4)],
 }
 
 
+# How to reach a spot that cannot be walked to straight from the door.
+_ON_THE_WAY = {7: [(0, -4.5), (6, -4.5)]}
 _STORE = "https://script.google.com/macros/s/guest-book/exec"
 
 
@@ -5182,6 +5187,12 @@ def test_an_open_guest_book_drops_a_signature_that_was_taken_out(site):
         state["entries"] = [entry for entry in _visitors(6) if entry["name"] != "Visitor F"]
         page.clock.run_for(60000)
         expect(names).to_have_text(["Visitor E"])
+        # When the last page goes, its buttons go too, and the keyboard is left on the book's title.
+        book.get_by_role("button", name="Newer").focus()
+        state["entries"] = _visitors(4)
+        page.clock.run_for(60000)
+        expect(names).to_have_count(4)
+        expect(book.get_by_role("heading", name="Guest book")).to_be_focused()
         page.keyboard.press("Escape")
         expect(book).to_be_hidden()
         before = len(asked)
@@ -5526,6 +5537,31 @@ def test_a_visitor_can_walk_all_of_every_space(site, space):
         dialog.locator(".walk").click()
         expect(dialog.locator(".walk")).to_have_text("Free walk")
         assert not errors, errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("space,start,solid", [
+    (4, (1.55, -2.8), (1.55, -4.76)), (5, (0, 2.4), (1.9, 2.4)), (7, (6, 19.1), (4.9, 19.1)), (8, (2.8, -3), (2.8, -.93)),
+], ids=["column", "ant-step", "cascade", "chair"])
+def test_a_visitor_walking_at_something_solid_stops_before_it(site, space, start, solid):
+    """Walked straight at, a column, the ant's step, the cascade's stone and the desk chair each stop the visitor."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
+    page.add_init_script(_BRISK + _UNDRAWN)
+    page.add_init_script("""window.steps = []; const mark = () => { const [x, y] = pose(), last = steps.at(-1);
+      if (!last || Math.hypot(x-last[0], y-last[1]) > .02) steps.push([x, y]); requestAnimationFrame(mark); }; requestAnimationFrame(mark);""")
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, space)
+        page.wait_for_function("pose()[1] > -4.5", timeout=15000)
+        page.wait_for_timeout(400)
+        page.evaluate("steps.length = 0")
+        for spot in _ON_THE_WAY.get(space, []):
+            _walk_to(page, *spot)
+        _walk_to(page, *start, near=.3)
+        _walk_to(page, *solid, near=.95)
+        assert all(museum_chaos.walkable(space, x, y) for x, y in page.evaluate("steps"))
     finally:
         page.close()
 
@@ -6144,6 +6180,28 @@ def test_leaving_and_reopening_at_once_keeps_the_museum_open(site, order):
         page.close()
 
 
+def test_a_visitor_back_before_the_close_event_starts_in_the_hall(site):
+    """Leaving on foot and coming back in one task: the new visit puts the last one's walk away itself, for the close
+    event finds the museum open and leaves it alone."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 640, "height": 420}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        for _ in range(2):
+            dialog.locator(".walk").press("Enter")
+            expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=20000)
+            page.evaluate("""() => { document.querySelector('.rotunda').close();
+                                     document.querySelector('.museum-entry').click(); }""")
+            page.wait_for_timeout(500)
+            expect(dialog).to_be_visible()
+            expect(dialog).not_to_have_class(re.compile("walking"))
+            expect(dialog.locator(".walk-view")).to_be_hidden()
+            page.wait_for_function("document.querySelector('.rotunda canvas:not(.walk-view)').width > 1", timeout=20000)
+            assert page.evaluate("document.querySelector('.rotunda').contains(document.activeElement)")
+    finally:
+        page.close()
+
+
 def test_a_late_close_event_leaves_the_next_visit_alone(site):
     """The browser sends the close event a task after the museum closes. One that arrives after the visitor is back
     must not end their walk, wipe the view or start the minute after which everything is given back."""
@@ -6152,7 +6210,7 @@ def test_a_late_close_event_leaves_the_next_visit_alone(site):
     try:
         dialog = _open_museum(page, base)
         late = "() => document.querySelector('.rotunda').dispatchEvent(new Event('close'))"
-        size = "document.querySelector('.rotunda canvas').width"
+        size = "document.querySelector('.rotunda canvas:not(.walk-view)').width"
         assert page.evaluate(size) > 1
         page.evaluate(late)
         assert page.evaluate(size) > 1, "the view was wiped"
@@ -6195,6 +6253,20 @@ def test_forward_goes_back_into_the_museum_and_adds_no_history(site):
         page.locator(".museum-entry").click()
         expect(dialog).to_be_visible()
         assert page.evaluate("history.length") == length
+        page.keyboard.press("Escape")
+        expect(dialog).to_be_hidden()
+        page.wait_for_function("history.state === null")
+        # Back from a link on a page reloaded inside the museum comes to that entry again, and that is not a way in.
+        page.locator(".museum-entry").click()
+        page.reload()
+        page.locator(".login").click()
+        page.evaluate("location.hash = 'quarto-document-content'")
+        page.go_back()
+        page.wait_for_function("history.state?.museum")
+        page.wait_for_timeout(300)
+        expect(dialog).to_be_hidden()
+        page.locator(".museum-entry").click()
+        expect(dialog).to_be_visible()
         page.keyboard.press("Escape")
         expect(dialog).to_be_hidden()
         page.wait_for_function("history.state === null")
