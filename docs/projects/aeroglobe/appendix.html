@@ -170,8 +170,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <h1 class="page-title" id="aeroglobe-appendix"><span translate="no">AeroGlobe</span>: appendix</h1>
 <p><span class="kicker segs"><span class="seg-line"><span class="seg-run"><span class="seg">Data pipeline</span><span class="seg"> <span class="sep">·</span> motion model</span><span class="seg"> <span class="sep">·</span> scope</span></span></span></span></p>
-<p>These notes support the <a href="../../projects/aeroglobe.html"><span translate="no">AeroGlobe</span> case study</a>. They describe the code at <a href="https://github.com/Exios66/aeroglobe/blob/0f629723751a/README.md">0f62972⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, checked on 24 December 2026. They are a scope record, not a live status page.</p>
-<nav class="page-toc" aria-label="On this page"><p class="toc-label">On this page</p><ul><li><a href="#pipeline-stages">Pipeline stages</a></li><li><a href="#motion-model">Motion model</a></li><li><a href="#quality-of-the-recording">Quality of the recording</a></li><li><a href="#data-sources">Data sources</a></li><li><a href="#built-versus-planned">Built versus planned</a></li><li><a href="#counts-over-time">Counts over time</a></li><li><a href="#reproduce">Reproduce</a></li></ul></nav>
+<p>These notes support the <a href="../../projects/aeroglobe.html"><span translate="no">AeroGlobe</span> case study</a>. They describe the code at <a href="https://github.com/Exios66/aeroglobe/blob/6a1088aa9162/README.md">6a1088a⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, checked on 24 December 2026. They are a scope record, not a live status page.</p>
+<nav class="page-toc" aria-label="On this page"><p class="toc-label">On this page</p><ul><li><a href="#pipeline-stages">Pipeline stages</a></li><li><a href="#motion-model">Motion model</a></li><li><a href="#the-recording">The recording</a></li><li><a href="#data-sources">Data sources</a></li><li><a href="#built-versus-planned">Built versus planned</a></li><li><a href="#counts-over-time">Counts over time</a></li><li><a href="#reproduce">Reproduce</a></li></ul></nav>
 <h2 id="pipeline-stages">Pipeline stages</h2>
 <table class="caption-top stack" role="table">
 <thead>
@@ -188,14 +188,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td role="cell" data-label="Output">One record shape</td>
 </tr>
 <tr class="even" role="row">
-<td role="cell" data-label="Stage">Segment</td>
+<td role="cell" data-label="Stage">Simplify</td>
 <td role="cell" data-label="Input">Normalized observations</td>
-<td role="cell" data-label="Output">Per-aircraft tracks and flights</td>
+<td role="cell" data-label="Output">Fewer points along the same path, within 150 m at first</td>
 </tr>
 <tr class="odd" role="row">
-<td role="cell" data-label="Stage">Simplify</td>
+<td role="cell" data-label="Stage">Segment</td>
 <td role="cell" data-label="Input">Tracks</td>
-<td role="cell" data-label="Output">Fewer points along the same path</td>
+<td role="cell" data-label="Output">Flights, with the airports at each end where they were seen</td>
 </tr>
 <tr class="even" role="row">
 <td role="cell" data-label="Stage">Chunk</td>
@@ -227,64 +227,74 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td role="cell" data-label="Rule">Smooth (cubic Hermite) curves through the reported positions, each curve’s direction set by the positions around it. Reported speed and heading are blended separately</td>
 </tr>
 <tr class="even" role="row">
+<td role="cell" data-label="Part">Out of range</td>
+<td role="cell" data-label="Rule">After more than 10 minutes without a report: if the average speed over the gap is at least 60% of the reported speed, the aircraft is drawn on the way, fainter. Otherwise it leaves the globe</td>
+</tr>
+<tr class="odd" role="row">
 <td role="cell" data-label="Part">Bank angle</td>
 <td role="cell" data-label="Rule">Worked out from how hard the curve turns, up to 30°</td>
 </tr>
-<tr class="odd" role="row">
-<td role="cell" data-label="Part">After the last report</td>
-<td role="cell" data-label="Rule">A great circle; the turn rate fades over 45 seconds and the climb rate over 4 minutes</td>
-</tr>
 <tr class="even" role="row">
+<td role="cell" data-label="Part">After the last report</td>
+<td role="cell" data-label="Rule">A great circle; the turn rate fades over 10 seconds and the climb rate over 4 minutes</td>
+</tr>
+<tr class="odd" role="row">
 <td role="cell" data-label="Part">Limits</td>
 <td role="cell" data-label="Rule">One hour of projection and a ceiling of 13,100 m. A descent from higher up ends at 450 m</td>
 </tr>
-<tr class="odd" role="row">
+<tr class="even" role="row">
 <td role="cell" data-label="Part">Landing</td>
 <td role="cell" data-label="Rule">Aircraft already low and not climbing carry on along their approach for at most 90 seconds after their last report: level or descending where their reports show which, and otherwise on an assumed standard 3° slope</td>
 </tr>
-<tr class="even" role="row">
+<tr class="odd" role="row">
 <td role="cell" data-label="Part">Not projected</td>
 <td role="cell" data-label="Rule">Aircraft too slow to be flying, or silent for more than 90 seconds when the recording ends</td>
 </tr>
-<tr class="odd" role="row">
+<tr class="even" role="row">
 <td role="cell" data-label="Part">Sun and air</td>
 <td role="cell" data-label="Rule">Sun position from <em>Astronomical Almanac</em> formulas; Mach number and temperature from the International Standard Atmosphere</td>
 </tr>
 </tbody>
 </table>
 <p>A projection is an estimate from the last reported speed, heading and climb. It does not know the flight plan, so it cannot know about later turns.</p>
-<h2 id="quality-of-the-recording">Quality of the recording</h2>
-<table class="caption-top stack" role="table" data-prose-rows="true">
+<h2 id="the-recording">The recording</h2>
+<table class="caption-top stack" role="table">
 <thead>
 <tr class="header" role="row">
-<th role="columnheader">Check</th>
+<th role="columnheader">Measure</th>
 <th role="columnheader">Count</th>
-<th role="columnheader">What the app does</th>
+<th role="columnheader">Note</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd" role="row">
-<td role="cell" data-label="Check">Aircraft with a single report</td>
-<td role="cell" data-label="Count">1,506 of 12,476</td>
-<td role="cell" data-label="What the app does">Leaves them out of the accuracy test. 989 had gone silent; 328 were still flying and are projected</td>
+<td role="cell" data-label="Measure">Aircraft</td>
+<td class="num" role="cell" data-label="Count">54,860</td>
+<td role="cell" data-label="Note">Each flew at least once within range on 22 December 2026</td>
 </tr>
 <tr class="even" role="row">
-<td role="cell" data-label="Check">Silent for more than 90 seconds at the end</td>
-<td class="num" role="cell" data-label="Count">989</td>
-<td role="cell" data-label="What the app does">Does not show or project them</td>
+<td role="cell" data-label="Measure">Flights, whole or in part</td>
+<td class="num" role="cell" data-label="Count">168,067</td>
+<td role="cell" data-label="Note">53,068 have a known airport at both ends, 56,013 at one end and 58,986 at neither</td>
 </tr>
 <tr class="odd" role="row">
-<td role="cell" data-label="Check">Reported speed above 350 m/s</td>
-<td role="cell" data-label="Count">29 of 24,692 reports</td>
-<td role="cell" data-label="What the app does">Treats the speed as missing</td>
+<td role="cell" data-label="Measure">Aircraft heard or flying in one hour</td>
+<td role="cell" data-label="Count">11,890 to 21,745</td>
+<td role="cell" data-label="Note">Fewest from 07:00 UTC, most from 16:00</td>
 </tr>
 <tr class="even" role="row">
-<td role="cell" data-label="Check">Steps that imply more than 350 m/s</td>
-<td role="cell" data-label="Count">58 of 12,216</td>
-<td role="cell" data-label="What the app does">Draws them as reported; the cause is not established</td>
+<td role="cell" data-label="Measure">Size of an hourly file</td>
+<td role="cell" data-label="Count">2.0 to 3.0 MB, compressed</td>
+<td role="cell" data-label="Note">The browser loads one at a time</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Measure">In the air at 16:00 UTC</td>
+<td class="num" role="cell" data-label="Count">12,760</td>
+<td role="cell" data-label="Note">2,332 of them were out of range, between two reports</td>
 </tr>
 </tbody>
 </table>
+<p>An airport is named only if the aircraft was low and close to it when it was first or last heard. Coverage depends on volunteers’ receivers and is best over North America and Europe.</p>
 <h2 id="data-sources">Data sources</h2>
 <table class="caption-top stack" role="table">
 <thead>
@@ -296,14 +306,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </thead>
 <tbody>
 <tr class="odd" role="row">
-<td role="cell" data-label="Source">OpenSky recording</td>
-<td role="cell" data-label="Use">The 8 November 2026 traffic in the live demo</td>
-<td role="cell" data-label="Terms">CC BY-NC 4.0; © The OpenSky Network</td>
+<td role="cell" data-label="Source">adsb.lol daily archive</td>
+<td role="cell" data-label="Use">The 22 December 2026 traffic in the live demo, and the accuracy test</td>
+<td role="cell" data-label="Terms">ODbL; © adsb.lol contributors</td>
 </tr>
 <tr class="even" role="row">
-<td role="cell" data-label="Source">adsb.lol daily files</td>
-<td role="cell" data-label="Use">Full historical days: the pipeline can process them, but none is published yet</td>
-<td role="cell" data-label="Terms">ODbL; © adsb.lol contributors</td>
+<td role="cell" data-label="Source">OpenSky</td>
+<td role="cell" data-label="Use">An optional short recording of current traffic, not used in the live demo</td>
+<td role="cell" data-label="Terms">CC BY-NC 4.0; © The OpenSky Network</td>
 </tr>
 <tr class="odd" role="row">
 <td role="cell" data-label="Source">Simulated day</td>
@@ -316,8 +326,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td role="cell" data-label="Terms">Public domain (OurAirports); ODbL (OpenFlights)</td>
 </tr>
 <tr class="odd" role="row">
-<td role="cell" data-label="Source">NASA Earth Observatory</td>
-<td role="cell" data-label="Use">Day and night imagery</td>
+<td role="cell" data-label="Source">NASA and USGS</td>
+<td role="cell" data-label="Use">Day and night imagery, and Landsat land up close</td>
 <td role="cell" data-label="Terms">Listed file by file in the repository</td>
 </tr>
 <tr class="even" role="row">
@@ -332,7 +342,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>The repository records where each <a href="https://github.com/Exios66/aeroglobe/blob/0f629723751a/public/textures/SOURCES.md">imagery file⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> and each <a href="https://github.com/Exios66/aeroglobe/blob/0f629723751a/pipeline/inputs/SOURCES.md">airport and airline table⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> came from.</p>
+<p>The repository records where each <a href="https://github.com/Exios66/aeroglobe/blob/6a1088aa9162/public/textures/SOURCES.md">imagery file⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> and each <a href="https://github.com/Exios66/aeroglobe/blob/6a1088aa9162/pipeline/inputs/SOURCES.md">airport and airline table⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> came from.</p>
 <p>A full global day needs about 10 GB of disk and roughly 6 GB of memory at build time.</p>
 <h2 id="built-versus-planned">Built versus planned</h2>
 <table class="caption-top">
@@ -342,14 +352,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </colgroup>
 <thead>
 <tr class="header">
-<th>Built (at 0f62972)</th>
+<th>Built (at 6a1088a)</th>
 <th>Planned, not built</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>Globe with day, night and city lights for the time on the clock</td>
-<td>A published real historical day</td>
+<td>More than one real day</td>
 </tr>
 <tr class="even">
 <td>Motion between reports, and an hour of labeled projection</td>
@@ -357,33 +367,37 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="odd">
 <td>Orbit and chase cameras with flight instruments</td>
-<td>Inferred routes between airports</td>
+<td>Airports of flights only partly in range</td>
 </tr>
 <tr class="even">
 <td>Search, filters and a guided tour</td>
-<td>Accuracy at 1 to 60 minutes, which needs a full day</td>
+<td>—</td>
 </tr>
 <tr class="odd">
 <td>An accuracy test against two baselines</td>
 <td>—</td>
 </tr>
 <tr class="even">
-<td>Route-pair search over the loaded day’s index (the short real recording has no known routes)</td>
+<td>Route-pair search over the loaded day’s index</td>
 <td>—</td>
 </tr>
 <tr class="odd">
+<td>A full real day, hour by hour</td>
+<td>—</td>
+</tr>
+<tr class="even">
 <td>Aircraft history panel</td>
 <td>—</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Time-zone overlay</td>
 <td>—</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>In-browser personal logbook</td>
 <td>—</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Night and day themes, phone layouts, keyboard use</td>
 <td>—</td>
 </tr>
@@ -419,14 +433,20 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td role="cell" data-label="Tests passing">1,074, in all 90 files</td>
 <td class="num" role="cell" data-label="TypeScript lines without tests">20,922</td>
 </tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Date">24 December 2026</td>
+<td class="num" role="cell" data-label="Commit"><code translate="no">6a1088a</code></td>
+<td role="cell" data-label="Tests passing">1,125, in all 91 files</td>
+<td class="num" role="cell" data-label="TypeScript lines without tests">21,907</td>
+</tr>
 </tbody>
 </table>
 <p>The two files that did not run in November needed a time-zone download that the run could not fetch. Those boundaries now ship with the project.</p>
 <h2 id="reproduce">Reproduce</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre translate="no" class="sourceCode sh code-with-copy"><code translate="no" class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> install</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> test</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run evaluate <span class="at">--</span> <span class="at">--data</span> https://exios66.github.io/aeroglobe/data/</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="va">DATA_SOURCE</span><span class="op">=</span>sample <span class="ex">npm</span> run build       <span class="co"># offline, the simulated day</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run evaluate <span class="at">--</span> <span class="at">--date</span> 2026-12-22 <span class="at">--traces</span> path/to/traces   <span class="co"># from the adsb.lol archive</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="va">DATA_SOURCE</span><span class="op">=</span>fixtures <span class="ex">npm</span> run build     <span class="co"># offline, the simulated day alone</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">npm</span> run build:check</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><span class="cc-copy">Copy</span><span class="cc-done">Copied</span></button></div>
 <p>The live demo is served from the repository’s <code translate="no">gh-pages</code> branch.</p>
 <nav class="project-pager" aria-label="Project navigation"><a class="pager-prev" href="../../projects/wave-laboratory.html" rel="prev"><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-left"></use></svg><span class="pager-text"><span class="pager-label">Previous project</span><span class="pager-name"><span translate="no">Wave Laboratory</span></span></span></a><a class="pager-next" href="../../projects/llm-island.html" rel="next"><span class="pager-text"><span class="pager-label">Next project</span><span class="pager-name"><span translate="no">LLM Island</span></span></span><svg class="icon" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-right"></use></svg></a></nav>

@@ -1,6 +1,6 @@
-Captured for this site on 24 December 2026 from local builds of Exios66/aeroglobe whose code is that at 0f62972 in these views. Chromium with SwiftShader WebGL, 1440x900 at device scale 2, high drawing quality, clock paused at the end of the recording
-(18:58 UTC, 8 November 2026) with the app's own Go to recording button. JPEG quality 80, no other changes. The -720w, -1080w and -1440w WebP files are the same captures, made with
+Captured for this site on 24 December 2026 from a local build of Exios66/aeroglobe whose code is that at 6a1088a. Chromium with SwiftShader WebGL, 1440x900 at device scale 2, high drawing quality, clock paused in the recording
+of 22 December 2026 (adsb.lol). JPEG quality 80, no other changes. The -720w, -1080w and -1440w WebP files are the same captures, made with
 scripts/build/make-srcset.py (globe-traffic-720w.webp with --quality 62, to keep the page under 150 KB on a phone).
-globe-traffic.jpg <- the opening view, night theme
-flight-chase.jpg <- flight SAS927 (#flight=478f5c), Chase camera, night theme
-globe-day.jpg <- the opening view, day theme
+globe-traffic.jpg <- the opening view, night theme, paused at 16:12 UTC
+flight-chase.jpg <- flight BAW7NY (#flight=4005bc) at 16:24 UTC, Chase camera, night theme
+globe-day.jpg <- the opening view, day theme, paused at 16:08 UTC

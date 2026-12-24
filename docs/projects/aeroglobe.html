@@ -6,7 +6,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="description" content="More than 11,000 recorded aircraft on a 3D Earth in your browser, lit by the Sun as it was then. React, CesiumJS and custom WebGL over plain static files.">
+<meta name="description" content="A full day of real air traffic on a 3D Earth in your browser, lit by the Sun as it was then. React, CesiumJS and custom WebGL over plain static files.">
 
 <title>AeroGlobe — Jack J. Burleson</title>
 <style>
@@ -93,13 +93,13 @@ ul.task-list li input[type="checkbox"] {
 
 <link rel="stylesheet" href="../styles.css?v=bd857128a5">
 <meta property="og:title" content="AeroGlobe — Jack J. Burleson">
-<meta property="og:description" content="More than 11,000 recorded aircraft on a 3D Earth in your browser, lit by the Sun as it was then. React, CesiumJS and custom WebGL over plain static files.">
+<meta property="og:description" content="A full day of real air traffic on a 3D Earth in your browser, lit by the Sun as it was then. React, CesiumJS and custom WebGL over plain static files.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og/aeroglobe.png">
 <meta property="og:site_name" content="Jack J. Burleson">
 <meta property="og:image:alt" content="Jack J. Burleson — Machine Learning · Data Science · AI Engineering &amp; Safety">
 <meta property="og:locale" content="en_US">
 <meta name="twitter:title" content="AeroGlobe — Jack J. Burleson">
-<meta name="twitter:description" content="More than 11,000 recorded aircraft on a 3D Earth in your browser, lit by the Sun as it was then. React, CesiumJS and custom WebGL over plain static files.">
+<meta name="twitter:description" content="A full day of real air traffic on a 3D Earth in your browser, lit by the Sun as it was then. React, CesiumJS and custom WebGL over plain static files.">
 <meta name="twitter:image" content="https://exios66.github.io/resume/assets/og/aeroglobe.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image:alt" content="AeroGlobe project motif">
@@ -140,8 +140,8 @@ ul.task-list li input[type="checkbox"] {
 <p><span class="tag status">In active development</span></p>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a class="fig-zoom" href="aeroglobe/figures/globe-traffic.jpg" title="Open full size"><img src="aeroglobe/figures/globe-traffic.jpg" class="fig" srcset="aeroglobe/figures/globe-traffic-720w.webp 720w, aeroglobe/figures/globe-traffic-1080w.webp 1080w, aeroglobe/figures/globe-traffic-1440w.webp 1440w, aeroglobe/figures/globe-traffic.jpg 2880w" sizes="(max-width: 720px) calc(100vw - 40px), 720px" loading="eager" decoding="async" alt="AeroGlobe in its night theme. A globe turned to the Atlantic floats in a star field, sunlit over the Americas and dark over Europe and Africa. Thousands of small points of light, amber near the ground and pale blue at cruise, crowd the United States and western Europe. The title reads: 10,573 aircraft were in the sky at 18:58 UTC. Below it are two buttons, Take the tour and Explore on your own, and a time bar split into recorded and projected." width="2880" height="1800"><span class="zoom-hint">Tap to open full size</span></a></p>
-<figcaption>The opening view of the live demo: recorded traffic at 18:58 UTC on 8 November 2026, colored by altitude, with night falling where it fell at that minute.</figcaption>
+<p><a class="fig-zoom" href="aeroglobe/figures/globe-traffic.jpg" title="Open full size"><img src="aeroglobe/figures/globe-traffic.jpg" class="fig" srcset="aeroglobe/figures/globe-traffic-720w.webp 720w, aeroglobe/figures/globe-traffic-1080w.webp 1080w, aeroglobe/figures/globe-traffic-1440w.webp 1440w, aeroglobe/figures/globe-traffic.jpg 2880w" sizes="(max-width: 720px) calc(100vw - 40px), 720px" loading="eager" decoding="async" alt="AeroGlobe in its night theme. A globe turned to North America floats in a star field, sunlit over the United States and dark over Alaska and the Pacific. Thousands of small points of light, amber near the ground and pale blue at cruise, crowd the United States and trail out over both oceans. The title reads: 12,760 aircraft were in the sky at 16:00 UTC. Below it are two buttons, Take the tour and Explore on your own, and a time bar with a column for each of the 24 hours." width="2880" height="1800"><span class="zoom-hint">Tap to open full size</span></a></p>
+<figcaption>The opening view of the live demo: recorded traffic shortly after 16:00 UTC on 22 December 2026, colored by altitude, with night falling where it fell at that minute.</figcaption>
 </figure>
 </div>
 <p>Open the globe and more than ten thousand aircraft are already moving, on an Earth lit by the Sun as it was at that minute. Pick one to fly behind it. The flight data is processed ahead of time into plain files, so the site needs no server or database.</p>
@@ -149,58 +149,59 @@ ul.task-list li input[type="checkbox"] {
 <p><a href="https://exios66.github.io/aeroglobe/" class="btn primary">Open the live demo</a> <a href="https://github.com/Exios66/aeroglobe" class="btn">View the code</a></p>
 </div>
 <div class="caveat">
-<p><strong>What is real.</strong> The <a href="https://exios66.github.io/aeroglobe/">live demo⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> replays about half a minute of real traffic recorded on 8 November 2026 by OpenSky, a public flight-tracking network. It is not a live feed. A motion model then carries the traffic forward for up to an hour, and a second day is simulated; the app labels both. No full real day is published yet. Source: the <a href="https://github.com/Exios66/aeroglobe/blob/0f629723751a/README.md">README at 0f62972⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>.</p>
+<p><strong>What is real.</strong> The <a href="https://exios66.github.io/aeroglobe/">live demo⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> replays a full day of real traffic, 22 December 2026, recorded by the volunteers of adsb.lol, a public flight-tracking network. It is not a live feed. Where the recording ends, a motion model carries the traffic forward for up to an hour, and a second day is simulated; the app labels both. Aircraft crossing an ocean out of range are drawn fainter, on the way between two reports. Source: the <a href="https://github.com/Exios66/aeroglobe/blob/6a1088aa9162/README.md">README at 6a1088a⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>.</p>
 </div>
 <h2 id="at-a-glance">At a glance</h2>
 <div class="stats">
 <div class="stat">
-<p><span class="stat-value">12,476</span> <span class="stat-label">aircraft in the recording. The opening view draws 11,483 of them; nearly all the others had been silent for more than 90 seconds</span></p>
+<p><span class="stat-value">54,860</span> <span class="stat-label">aircraft over the 24 hours. The app opens at 16:00 UTC, the busiest hour, with 12,760 in the air</span></p>
 </div>
 <div class="stat">
-<p><span class="stat-value">78 m</span> <span class="stat-label">median error of a position projected about 31 seconds ahead, over 9,824 aircraft. Flying straight on does as well</span></p>
+<p><span class="stat-value">143 m</span> <span class="stat-label">median error of a position projected one minute ahead, over 3,414 aircraft. Flying straight on does as well</span></p>
 </div>
 <div class="stat">
-<p><span class="stat-value">1,074</span> <span class="stat-label">automated tests passing in 90 files, run on 24 December 2026</span></p>
+<p><span class="stat-value">1,125</span> <span class="stat-label">automated tests passing in 91 files, run on 24 December 2026</span></p>
 </div>
 </div>
 <h2 id="the-problem">The problem</h2>
 <p>Most flight trackers show what is in the air now. I wanted to look at flights that have already happened: where an aircraft went, and what a busy hour of global traffic looks like on a globe. That is a data problem before it is a graphics problem. Bulk historical flight logs are large, free and awkward, and a live API gives you only a short window.</p>
-<p>The first public version solved the data half and left the picture flat. The recording was so short that nothing visibly moved. Aircraft pointed the wrong way unless the view faced north, and the header said “live” over a recording. In December 2026 the interface, the globe and the motion were rebuilt on the same recording and file format, with a much larger simulated day.</p>
+<p>The first public version solved the data half and left the picture flat. The recording was so short that nothing visibly moved. Aircraft pointed the wrong way unless the view faced north, and the header said “live” over a recording. In December 2026 I rebuilt the interface, the globe and the motion, and then replaced half a minute of recording with a full day.</p>
 <h2 id="approach">Approach</h2>
-<figure class="diagram" role="img" aria-labelledby="aero-cap" tabindex="0"><svg translate="no" viewbox="0 0 800 212" aria-hidden="true" focusable="false"><defs><marker id="aero-ah" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="8" markerheight="8" orient="auto"><path d="M0 0L10 5L0 10z"></path></marker></defs><rect class="d-box" x="0" y="30" width="138" height="120" rx="8" fill="none" stroke="currentColor"></rect><text x="69.0" y="60" text-anchor="middle" font-weight="600">Flight data</text><text x="69.0" y="79" text-anchor="middle">OpenSky sample,</text><text x="69.0" y="96" text-anchor="middle">adsb.lol days or</text><text x="69.0" y="113" text-anchor="middle">a simulated day</text><rect class="d-box" x="163" y="30" width="138" height="120" rx="8" fill="none" stroke="currentColor"></rect><text x="232.0" y="60" text-anchor="middle" font-weight="600">pipeline/</text><text x="232.0" y="79" text-anchor="middle">segment</text><text x="232.0" y="96" text-anchor="middle">simplify</text><text x="232.0" y="113" text-anchor="middle">chunk, index</text><rect class="d-box d-accent" x="326" y="30" width="138" height="120" rx="8" fill="none" stroke="currentColor"></rect><text x="395.0" y="60" text-anchor="middle" font-weight="600">Static files</text><text x="395.0" y="79" text-anchor="middle">catalog.json</text><text x="395.0" y="96" text-anchor="middle">hourly tracks</text><text x="395.0" y="113" text-anchor="middle">flight index</text><rect class="d-box" x="489" y="30" width="138" height="120" rx="8" fill="none" stroke="currentColor"></rect><text x="558.0" y="60" text-anchor="middle" font-weight="600">Motion model</text><text x="558.0" y="79" text-anchor="middle">smooth curves,</text><text x="558.0" y="96" text-anchor="middle">then up to an hour</text><text x="558.0" y="113" text-anchor="middle">of projection</text><rect class="d-box" x="652" y="30" width="138" height="120" rx="8" fill="none" stroke="currentColor"></rect><text x="721.0" y="60" text-anchor="middle" font-weight="600">The globe</text><text x="721.0" y="79" text-anchor="middle">CesiumJS with</text><text x="721.0" y="96" text-anchor="middle">batched WebGL</text><text x="721.0" y="113" text-anchor="middle">for the fleet</text><path class="d-arrow" d="M138 90.0H161" marker-end="url(#aero-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M301 90.0H324" marker-end="url(#aero-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M464 90.0H487" marker-end="url(#aero-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M627 90.0H650" marker-end="url(#aero-ah)" fill="none" stroke="currentColor"></path><text class="d-muted" x="0" y="184" font-size="13">Built ahead of time, on one machine</text><text class="d-muted" x="489" y="184" font-size="13">Runs in the browser</text></svg><figcaption id="aero-cap"><span class="scroll-hint" aria-hidden="true">Scroll sideways to see the whole diagram. </span><span translate="no">AeroGlobe</span> data flow: an OpenSky recording, full adsb.lol days or a simulated day pass through a Node pipeline that splits tracks into flights, simplifies them and cuts them into hourly files with an index. In the browser, a motion model joins the reported positions with smooth curves and projects them up to an hour past the last report. CesiumJS then draws the globe, with the whole fleet in a few batched WebGL calls. The live demo ships one short OpenSky recording and one simulated day; no full real day is published yet.</figcaption></figure>
-<p><strong>The data comes first.</strong> A Node and TypeScript pipeline takes state vectors (timed reports of one aircraft’s position, altitude and speed), joins them into tracks and splits each track into flights. It then writes hourly files plus an index. A static host can serve the result. The pipeline puts a size limit on each hourly file. It simplifies tracks further to fit, and stops with an error if that is not enough.</p>
+<figure class="diagram" role="img" aria-labelledby="aero-cap" tabindex="0"><svg translate="no" viewbox="0 0 800 212" aria-hidden="true" focusable="false"><defs><marker id="aero-ah" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="8" markerheight="8" orient="auto"><path d="M0 0L10 5L0 10z"></path></marker></defs><rect class="d-box" x="0" y="30" width="138" height="120" rx="8" fill="none" stroke="currentColor"></rect><text x="69.0" y="60" text-anchor="middle" font-weight="600">Flight data</text><text x="69.0" y="79" text-anchor="middle">adsb.lol archive</text><text x="69.0" y="96" text-anchor="middle">for real days, or</text><text x="69.0" y="113" text-anchor="middle">a simulated day</text><rect class="d-box" x="163" y="30" width="138" height="120" rx="8" fill="none" stroke="currentColor"></rect><text x="232.0" y="60" text-anchor="middle" font-weight="600">pipeline/</text><text x="232.0" y="79" text-anchor="middle">segment</text><text x="232.0" y="96" text-anchor="middle">simplify</text><text x="232.0" y="113" text-anchor="middle">chunk, index</text><rect class="d-box d-accent" x="326" y="30" width="138" height="120" rx="8" fill="none" stroke="currentColor"></rect><text x="395.0" y="60" text-anchor="middle" font-weight="600">Static files</text><text x="395.0" y="79" text-anchor="middle">catalog.json</text><text x="395.0" y="96" text-anchor="middle">hourly tracks</text><text x="395.0" y="113" text-anchor="middle">flight index</text><rect class="d-box" x="489" y="30" width="138" height="120" rx="8" fill="none" stroke="currentColor"></rect><text x="558.0" y="60" text-anchor="middle" font-weight="600">Motion model</text><text x="558.0" y="79" text-anchor="middle">smooth curves,</text><text x="558.0" y="96" text-anchor="middle">then up to an hour</text><text x="558.0" y="113" text-anchor="middle">of projection</text><rect class="d-box" x="652" y="30" width="138" height="120" rx="8" fill="none" stroke="currentColor"></rect><text x="721.0" y="60" text-anchor="middle" font-weight="600">The globe</text><text x="721.0" y="79" text-anchor="middle">CesiumJS with</text><text x="721.0" y="96" text-anchor="middle">batched WebGL</text><text x="721.0" y="113" text-anchor="middle">for the fleet</text><path class="d-arrow" d="M138 90.0H161" marker-end="url(#aero-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M301 90.0H324" marker-end="url(#aero-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M464 90.0H487" marker-end="url(#aero-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M627 90.0H650" marker-end="url(#aero-ah)" fill="none" stroke="currentColor"></path><text class="d-muted" x="0" y="184" font-size="13">Built ahead of time, on one machine</text><text class="d-muted" x="489" y="184" font-size="13">Runs in the browser</text></svg><figcaption id="aero-cap"><span class="scroll-hint" aria-hidden="true">Scroll sideways to see the whole diagram. </span><span translate="no">AeroGlobe</span> data flow: a full recorded day from the adsb.lol archive or a simulated day passes through a Node pipeline that splits tracks into flights, simplifies them and cuts them into hourly files with an index. In the browser, a motion model joins the reported positions with smooth curves and projects them up to an hour past the last report. CesiumJS then draws the globe, with the whole fleet in a few batched WebGL calls. The live demo ships one full recorded day and one simulated day.</figcaption></figure>
+<p><strong>The data comes first.</strong> A Node and TypeScript pipeline takes state vectors (timed reports of one aircraft’s position, altitude and speed), joins them into tracks and splits each track into flights. It then writes hourly files plus an index. A static host can serve the result. The day’s 3.5 GB archive becomes 24 files of 2.0 to 3.0 MB, compressed, and the browser loads one hour at a time. A first try at the busiest hours fitted only by dropping most of the detail, so I changed the file format instead: each position is stored as the difference from where the last report was heading, which is a small number.</p>
 <p><strong>Then the motion.</strong> Smooth curves join the reported positions, so aircraft turn and bank instead of snapping between points. After the last report, each one continues along a great circle, the shortest path over the Earth, while its turn and climb ease off. An aircraft close to landing carries on along its approach for at most 90 seconds. One that had been silent for more than 90 seconds when the recording ended is not projected.</p>
+<p><strong>A long silence needs a decision.</strong> Few receivers hear aircraft over oceans. If an aircraft comes back into range about as far on as it would have flown, the app draws it on the way, fainter and with a dashed path. If it comes back much nearer than that, it must have landed somewhere out of range, so it leaves the globe in between. At 16:00 UTC, 2,332 of the 12,760 aircraft in the air were on such a crossing.</p>
 <p><strong>Then the drawing.</strong> One object per aircraft was too slow to animate, so the whole fleet is drawn in a few batched WebGL calls inside CesiumJS. The app works out sizes and overlaps before drawing, so what you see is what you can click. A paused globe draws nothing.</p>
 <h2 id="what-i-built">What I built</h2>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a class="fig-zoom" href="aeroglobe/figures/flight-chase.jpg" title="Open full size"><img src="aeroglobe/figures/flight-chase.jpg" class="fig" srcset="aeroglobe/figures/flight-chase-720w.webp 720w, aeroglobe/figures/flight-chase-1080w.webp 1080w, aeroglobe/figures/flight-chase-1440w.webp 1440w, aeroglobe/figures/flight-chase.jpg 2880w" sizes="(max-width: 720px) calc(100vw - 40px), 720px" loading="lazy" decoding="async" alt="The view from behind an airliner at 40,000 feet over eastern Canada, with two contrails behind it and a dashed line ahead of it toward a bright horizon where more aircraft are in flight. The card on the right is titled SAS927, Scandinavian Airlines System, observed at 18:58 UTC. It shows heading 233 degrees southwest, ground speed 428 knots, an altitude chart, the Sun 14 degrees above the horizon and Mach 0.75." width="2880" height="1800"><span class="zoom-hint">Tap to open full size</span></a></p>
-<figcaption>Following SAS927 from behind, with its instruments beside it. The path already flown is solid; the projected path is dashed.</figcaption>
+<p><a class="fig-zoom" href="aeroglobe/figures/flight-chase.jpg" title="Open full size"><img src="aeroglobe/figures/flight-chase.jpg" class="fig" srcset="aeroglobe/figures/flight-chase-720w.webp 720w, aeroglobe/figures/flight-chase-1080w.webp 1080w, aeroglobe/figures/flight-chase-1440w.webp 1440w, aeroglobe/figures/flight-chase.jpg 2880w" sizes="(max-width: 720px) calc(100vw - 40px), 720px" loading="lazy" decoding="async" alt="The view from behind an airliner at 38,000 feet over the sea, with two contrails behind it and the coast of New England on its right. A line ahead of it runs toward a horizon crowded with other aircraft. The card on the right is titled BAW7NY, British Airways, observed at 16:24 UTC, London to New York. It shows heading 222 degrees southwest, ground speed 449 knots, an altitude chart with the descent to come, and the Sun 23 degrees above the horizon." width="2880" height="1800"><span class="zoom-hint">Tap to open full size</span></a></p>
+<figcaption>Following BAW7NY, a flight from London to New York, along the coast of New England. The path shows where it went next.</figcaption>
 </figure>
 </div>
 <ul>
 <li><strong>An Earth with the right light.</strong> Day, night, twilight and city lights follow the Sun’s position at the time on the clock.</li>
 <li><strong>Flight following.</strong> Orbit an aircraft or fly behind it. Its card shows heading, bank, altitude, speed, Mach number, outside temperature and the height of the Sun.</li>
-<li><strong>Search and filters.</strong> Find a callsign, airline, airport or route, such as <code translate="no">ORD-DEN</code> on the simulated day. Filter by altitude, phase of flight, region and airline.</li>
-<li><strong>A guided tour</strong> of views worked out from the loaded data, such as the busiest region and the fastest aircraft in daylight.</li>
-<li><strong>An aircraft history</strong> that jumps the clock to any flight that aircraft made that day. This and route search need a full day of data, so they come alive on the simulated day; the real recording is too short to show where flights began or ended.</li>
+<li><strong>Search and filters.</strong> Find a callsign, airline, airport or route, such as <code translate="no">JFK-LHR</code>. Filter by altitude, phase of flight, region and airline.</li>
+<li><strong>A guided tour</strong> of views worked out from the loaded data, such as the busiest region and the crossing of the North Atlantic.</li>
+<li><strong>An aircraft history</strong> that jumps the clock to any flight that aircraft made that day. Airports are named only where the aircraft was heard near them.</li>
 <li><strong>A time-zone overlay</strong> with real boundaries and the local time under the pointer.</li>
 <li><strong>A personal logbook</strong> kept in the browser, with arcs on the globe and JSON and CSV import and export. Nothing in it leaves the browser.</li>
 <li><strong>Links that reopen the same view</strong>, down to the day, time and flight.</li>
 </ul>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a class="fig-zoom" href="aeroglobe/figures/globe-day.jpg" title="Open full size"><img src="aeroglobe/figures/globe-day.jpg" class="fig" srcset="aeroglobe/figures/globe-day-720w.webp 720w, aeroglobe/figures/globe-day-1080w.webp 1080w, aeroglobe/figures/globe-day-1440w.webp 1440w, aeroglobe/figures/globe-day.jpg 2880w" sizes="(max-width: 720px) calc(100vw - 40px), 720px" loading="lazy" decoding="async" alt="The opening view in the day theme: the same globe on a pale blue background with white panels. Traffic over the sunlit United States is drawn in darker altitude colors, and traffic over Europe, in the dark, as bright points." width="2880" height="1800"><span class="zoom-hint">Tap to open full size</span></a></p>
+<p><a class="fig-zoom" href="aeroglobe/figures/globe-day.jpg" title="Open full size"><img src="aeroglobe/figures/globe-day.jpg" class="fig" srcset="aeroglobe/figures/globe-day-720w.webp 720w, aeroglobe/figures/globe-day-1080w.webp 1080w, aeroglobe/figures/globe-day-1440w.webp 1440w, aeroglobe/figures/globe-day.jpg 2880w" sizes="(max-width: 720px) calc(100vw - 40px), 720px" loading="lazy" decoding="async" alt="The opening view in the day theme: the same globe on a pale blue background with white panels. Traffic over the sunlit United States is drawn in darker altitude colors, and traffic over the side in the dark as bright points." width="2880" height="1800"><span class="zoom-hint">Tap to open full size</span></a></p>
 <figcaption>The day theme. The altitude colors keep their order but are deeper, so aircraft stand out over sunlit ground.</figcaption>
 </figure>
 </div>
-<p>It has layouts for phones, full keyboard control and a reduced-motion mode. Imagery, coastlines and fonts ship with the site, so the globe needs no map server or key; NASA satellite tiles sharpen the view when they are available.</p>
+<p>It has layouts for phones, full keyboard control and a reduced-motion mode. Imagery, coastlines and fonts ship with the site, so the globe needs no map server or key; NASA and USGS satellite tiles sharpen the view when they are available, down to 30 m per pixel near the ground.</p>
 <h2 id="how-accurate-is-it">How accurate is it?</h2>
-<p>The app moves aircraft past the end of the recording, so I measured how far off that puts them. The test takes aircraft that were in the air and reported at least twice. It hides the last report, asks the motion model for that moment, and measures the distance to the real position.</p>
-<table class="caption-top stack" role="table" data-prose-rows="true">
+<p>The app moves aircraft past the end of the recording, so I measured how far off that puts them. The test uses the raw reports of the whole day. It cuts the recording at 16:00 UTC as if it had stopped there, asks the motion model where each aircraft will be, and measures the distance to where it really was. The same is done with two simpler guesses.</p>
+<table class="caption-top stack" role="table">
 <thead>
 <tr class="header" role="row">
-<th role="columnheader">Test</th>
+<th role="columnheader">Ahead</th>
 <th style="text-align: right;" role="columnheader">Aircraft</th>
 <th style="text-align: right;" role="columnheader">Motion model</th>
 <th style="text-align: right;" role="columnheader">Flying straight on</th>
@@ -209,41 +210,55 @@ ul.task-list li input[type="checkbox"] {
 </thead>
 <tbody>
 <tr class="odd" role="row">
-<td role="cell" data-label="Test">One report known, about 31 seconds ahead</td>
-<td class="num" style="text-align: right;" role="cell" data-label="Aircraft">9,824</td>
-<td class="num" style="text-align: right;" role="cell" data-label="Motion model">78 m</td>
-<td class="num" style="text-align: right;" role="cell" data-label="Flying straight on">78 m</td>
-<td class="num" style="text-align: right;" role="cell" data-label="Left standing still">6,064 m</td>
+<td role="cell" data-label="Ahead">1 minute</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Aircraft">3,414</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Motion model">143 m</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Flying straight on">136 m</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Left standing still">11.8 km</td>
 </tr>
 <tr class="even" role="row">
-<td role="cell" data-label="Test">Two reports that show a turn, about 7 seconds ahead</td>
-<td class="num" style="text-align: right;" role="cell" data-label="Aircraft">510</td>
-<td class="num" style="text-align: right;" role="cell" data-label="Motion model">63 m</td>
-<td class="num" style="text-align: right;" role="cell" data-label="Flying straight on">104 m</td>
-<td class="num" style="text-align: right;" role="cell" data-label="Left standing still">776 m</td>
+<td role="cell" data-label="Ahead">5 minutes</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Aircraft">2,933</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Motion model">1.5 km</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Flying straight on">1.4 km</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Left standing still">62 km</td>
+</tr>
+<tr class="odd" role="row">
+<td role="cell" data-label="Ahead">30 minutes</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Aircraft">1,985</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Motion model">41 km</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Flying straight on">41 km</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Left standing still">378 km</td>
+</tr>
+<tr class="even" role="row">
+<td role="cell" data-label="Ahead">60 minutes</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Aircraft">1,328</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Motion model">105 km</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Flying straight on">104 km</td>
+<td class="num" style="text-align: right;" role="cell" data-label="Left standing still">769 km</td>
 </tr>
 </tbody>
 </table>
-<p><em>Median distance from the real position.</em></p>
-<p>From a single report the model has no turn to follow, so it does no better than flying straight on. It gains once a turn is visible. The second test favors it, though: the pipeline had already dropped many of the reports that lay on a straight line.</p>
-<p>The test also found a mistake. The motion model as first built stopped aircraft in the air when they were close to landing, which put one in ten more than 1,197 m out. Letting them carry on along their approach cut that to 540 m. I made that change after seeing these aircraft, so the new figure is not an independent check.</p>
-<p>Nothing beyond about half a minute has been measured, although the app can project for an hour. The <a href="https://github.com/Exios66/aeroglobe/blob/0f629723751a/docs/evaluation.md">full evaluation⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> has the intervals, the breakdown by altitude and the limits.</p>
+<p><em>Median distance from the real position. Aircraft that had landed or gone out of range by then are not counted.</em></p>
+<p>So the projection is good for a few minutes. After that it shows roughly where traffic is heading, not where an aircraft is. The model does no better than flying straight on: its turns and landings make the picture more believable, not more accurate. Ten other cuts through the day gave similar results.</p>
+<p>The tests also found two mistakes. The model as first built stopped aircraft in the air when they were close to landing, and it held a turn for too long. The second I corrected on one group of aircraft and measured on others, so the figures above are an independent check of it.</p>
+<p>It is one day, mostly over North America and Europe, where adsb.lol has the most receivers. The <a href="https://github.com/Exios66/aeroglobe/blob/6a1088aa9162/docs/evaluation.md">full evaluation⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> has the intervals, the other cuts and the limits.</p>
 <h2 id="how-it-was-checked">How it was checked</h2>
-<p>On 24 December 2026, at commit <a href="https://github.com/Exios66/aeroglobe/commit/0f629723751a">0f62972⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, all 1,074 tests passed in 90 files, along with the linter, the type-checker and the production build. That build was then opened in Chromium at desktop and phone sizes. Searches, the simulated day and a single flight’s card worked, and no script failed.</p>
+<p>On 24 December 2026, at commit <a href="https://github.com/Exios66/aeroglobe/commit/6a1088aa9162">6a1088a⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, all 1,125 tests passed in 91 files, along with the linter, the type-checker and the production build. That build was then opened in Chromium at desktop and phone sizes. The tour, searches, a flight’s card and playing from one hour into the next worked, and no script failed.</p>
 <p>Those checks used a software renderer. I have not yet measured it on a range of graphics cards and phones, or tested it in Safari, Firefox or a screen reader.</p>
 <h2 id="what-is-planned">What is planned</h2>
 <p>Not built yet:</p>
 <ul>
-<li>a real historical day on the live site. The pipeline can already process full days from adsb.lol, a public archive, but a global day needs about 10 GB of disk to build;</li>
-<li>decoding data away from the main thread, so larger days load without a pause;</li>
-<li>inferred routes between airports, as distinct from searching flights already in the index.</li>
+<li>more than one real day. The pipeline can process any day in adsb.lol’s archive;</li>
+<li>decoding data away from the main thread, so an hour loads without a pause;</li>
+<li>a guess at the airports of flights that were only partly in range.</li>
 </ul>
 <h2 id="what-im-learning">What I’m learning</h2>
 <ul>
 <li>Choose where the work happens before choosing the framework. Moving the heavy work into a build step is what makes a historical view possible without running a server.</li>
 <li>Fixtures are worth building early. Because the pipeline can run on generated flights, every stage has a test that needs no network.</li>
 <li>An audit of my own first version was more useful than adding features to it.</li>
-<li>Measure a model against the dullest alternative. Flying straight on turned out to be hard to beat, and the comparison exposed a rule that made things worse.</li>
+<li>Measure a model against the dullest alternative. Flying straight on turned out to be as good as my motion model, and the comparison exposed two rules that made things worse.</li>
 </ul>
 <h2 id="stack">Stack</h2>
 <p><span class="tag">TypeScript</span> <span class="tag">React</span> <span class="tag">CesiumJS</span> <span class="tag">WebGL</span> <span class="tag">Zustand</span> <span class="tag">Tailwind CSS</span> <span class="tag">Vite</span> <span class="tag">Node</span> <span class="tag">Vitest</span></p>
@@ -251,7 +266,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 
 </main>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"AeroGlobe","description":"More than 11,000 recorded aircraft on a 3D Earth in your browser, lit by the Sun as it was then. React, CesiumJS and custom WebGL over plain static files.","url":"https://exios66.github.io/resume/projects/aeroglobe.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/aeroglobe.png"}</script><footer class="site-footer">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"CreativeWork","name":"AeroGlobe","description":"A full day of real air traffic on a 3D Earth in your browser, lit by the Sun as it was then. React, CesiumJS and custom WebGL over plain static files.","url":"https://exios66.github.io/resume/projects/aeroglobe.html","author":{"@type":"Person","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"isPartOf":{"@type":"WebSite","name":"Jack J. Burleson","url":"https://exios66.github.io/resume/"},"image":"https://exios66.github.io/resume/assets/og/aeroglobe.png"}</script><footer class="site-footer">
   <p class="footer-links"><a href="https://github.com/Exios66">GitHub</a> <a href="https://www.linkedin.com/in/jackjburleson">LinkedIn</a> <a href="mailto:jackjburleson@proton.me">Email</a> <a href="../writing/index.html">Writing</a></p>
   <p>© 2026 <span translate="no">Jack J. Burleson</span> · Built with <a href="https://quarto.org">Quarto</a></p>
   <p class="privacy-note" hidden="">This site uses Microsoft Clarity, which records clicks, scrolling and sessions to show how pages are used and may set cookies (<a href="https://privacy.microsoft.com/privacystatement">Microsoft Privacy Statement</a>). It is off if your browser sends Global Privacy Control or Do Not Track.</p>

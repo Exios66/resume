@@ -16,15 +16,15 @@ image-alt: "AeroGlobe project motif"
 
 [Data pipeline · motion model · scope]{.kicker}
 
-These notes support the [AeroGlobe case study](../aeroglobe.qmd). They describe the code at [0f62972](https://github.com/Exios66/aeroglobe/blob/0f629723751a/README.md), checked on 24 December 2026. They are a scope record, not a live status page.
+These notes support the [AeroGlobe case study](../aeroglobe.qmd). They describe the code at [6a1088a](https://github.com/Exios66/aeroglobe/blob/6a1088aa9162/README.md), checked on 24 December 2026. They are a scope record, not a live status page.
 
 ## Pipeline stages
 
 | Stage | Input | Output |
 | --- | --- | --- |
 | Normalize | OpenSky state vectors or adsb.lol day files | One record shape |
-| Segment | Normalized observations | Per-aircraft tracks and flights |
-| Simplify | Tracks | Fewer points along the same path |
+| Simplify | Normalized observations | Fewer points along the same path, within 150 m at first |
+| Segment | Tracks | Flights, with the airports at each end where they were seen |
 | Chunk | Flights | Hourly JSON files with a size limit |
 | Catalog | Hourly files | The index the browser loads first |
 
@@ -33,8 +33,9 @@ These notes support the [AeroGlobe case study](../aeroglobe.qmd). They describe 
 | Part | Rule |
 | --- | --- |
 | Between reports | Smooth (cubic Hermite) curves through the reported positions, each curve's direction set by the positions around it. Reported speed and heading are blended separately |
+| Out of range | After more than 10 minutes without a report: if the average speed over the gap is at least 60% of the reported speed, the aircraft is drawn on the way, fainter. Otherwise it leaves the globe |
 | Bank angle | Worked out from how hard the curve turns, up to 30° |
-| After the last report | A great circle; the turn rate fades over 45 seconds and the climb rate over 4 minutes |
+| After the last report | A great circle; the turn rate fades over 10 seconds and the climb rate over 4 minutes |
 | Limits | One hour of projection and a ceiling of 13,100 m. A descent from higher up ends at 450 m |
 | Landing | Aircraft already low and not climbing carry on along their approach for at most 90 seconds after their last report: level or descending where their reports show which, and otherwise on an assumed standard 3° slope |
 | Not projected | Aircraft too slow to be flying, or silent for more than 90 seconds when the recording ends |
@@ -42,41 +43,45 @@ These notes support the [AeroGlobe case study](../aeroglobe.qmd). They describe 
 
 A projection is an estimate from the last reported speed, heading and climb. It does not know the flight plan, so it cannot know about later turns.
 
-## Quality of the recording
+## The recording
 
-| Check | Count | What the app does |
+| Measure | Count | Note |
 | --- | --- | --- |
-| Aircraft with a single report | 1,506 of 12,476 | Leaves them out of the accuracy test. 989 had gone silent; 328 were still flying and are projected |
-| Silent for more than 90 seconds at the end | 989 | Does not show or project them |
-| Reported speed above 350 m/s | 29 of 24,692 reports | Treats the speed as missing |
-| Steps that imply more than 350 m/s | 58 of 12,216 | Draws them as reported; the cause is not established |
+| Aircraft | 54,860 | Each flew at least once within range on 22 December 2026 |
+| Flights, whole or in part | 168,067 | 53,068 have a known airport at both ends, 56,013 at one end and 58,986 at neither |
+| Aircraft heard or flying in one hour | 11,890 to 21,745 | Fewest from 07:00 UTC, most from 16:00 |
+| Size of an hourly file | 2.0 to 3.0 MB, compressed | The browser loads one at a time |
+| In the air at 16:00 UTC | 12,760 | 2,332 of them were out of range, between two reports |
+
+An airport is named only if the aircraft was low and close to it when it was first or last heard. Coverage depends on volunteers' receivers and is best over North America and Europe.
 
 ## Data sources
 
 | Source | Use | Terms |
 | --- | --- | --- |
-| OpenSky recording | The 8 November 2026 traffic in the live demo | CC BY-NC 4.0; © The OpenSky Network |
-| adsb.lol daily files | Full historical days: the pipeline can process them, but none is published yet | ODbL; © adsb.lol contributors |
+| adsb.lol daily archive | The 22 December 2026 traffic in the live demo, and the accuracy test | ODbL; © adsb.lol contributors |
+| OpenSky | An optional short recording of current traffic, not used in the live demo | CC BY-NC 4.0; © The OpenSky Network |
 | Simulated day | More than 2,000 generated flights between real airports, labeled as simulated | Project code |
 | OurAirports and OpenFlights | Airport and airline names | Public domain (OurAirports); ODbL (OpenFlights) |
-| NASA Earth Observatory | Day and night imagery | Listed file by file in the repository |
+| NASA and USGS | Day and night imagery, and Landsat land up close | Listed file by file in the repository |
 | Natural Earth | Coastlines and borders | Public domain |
 | OpenStreetMap | Time zones and optional street tiles | ODbL; © OpenStreetMap contributors |
 
-The repository records where each [imagery file](https://github.com/Exios66/aeroglobe/blob/0f629723751a/public/textures/SOURCES.md) and each [airport and airline table](https://github.com/Exios66/aeroglobe/blob/0f629723751a/pipeline/inputs/SOURCES.md) came from.
+The repository records where each [imagery file](https://github.com/Exios66/aeroglobe/blob/6a1088aa9162/public/textures/SOURCES.md) and each [airport and airline table](https://github.com/Exios66/aeroglobe/blob/6a1088aa9162/pipeline/inputs/SOURCES.md) came from.
 
 A full global day needs about 10 GB of disk and roughly 6 GB of memory at build time.
 
 ## Built versus planned
 
-| Built (at 0f62972) | Planned, not built |
+| Built (at 6a1088a) | Planned, not built |
 | --- | --- |
-| Globe with day, night and city lights for the time on the clock | A published real historical day |
+| Globe with day, night and city lights for the time on the clock | More than one real day |
 | Motion between reports, and an hour of labeled projection | Decoding data off the main thread |
-| Orbit and chase cameras with flight instruments | Inferred routes between airports |
-| Search, filters and a guided tour | Accuracy at 1 to 60 minutes, which needs a full day |
+| Orbit and chase cameras with flight instruments | Airports of flights only partly in range |
+| Search, filters and a guided tour | — |
 | An accuracy test against two baselines | — |
-| Route-pair search over the loaded day's index (the short real recording has no known routes) | — |
+| Route-pair search over the loaded day's index | — |
+| A full real day, hour by hour | — |
 | Aircraft history panel | — |
 | Time-zone overlay | — |
 | In-browser personal logbook | — |
@@ -91,6 +96,7 @@ Each count was taken by running the test suite, or counting source lines, at the
 | 26 November 2026 | `a011ff7` | 451, in 54 of 56 files | 8,091 |
 | 23 December 2026 | `aaa74f0` | 1,003, in all 84 files | 19,983 |
 | 24 December 2026 | `0f62972` | 1,074, in all 90 files | 20,922 |
+| 24 December 2026 | `6a1088a` | 1,125, in all 91 files | 21,907 |
 
 The two files that did not run in November needed a time-zone download that the run could not fetch. Those boundaries now ship with the project.
 
@@ -99,8 +105,8 @@ The two files that did not run in November needed a time-zone download that the 
 ```sh
 npm install
 npm test
-npm run evaluate -- --data https://exios66.github.io/aeroglobe/data/
-DATA_SOURCE=sample npm run build       # offline, the simulated day
+npm run evaluate -- --date 2026-12-22 --traces path/to/traces   # from the adsb.lol archive
+DATA_SOURCE=fixtures npm run build     # offline, the simulated day alone
 npm run build:check
 ```
 
