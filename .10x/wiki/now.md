@@ -2,10 +2,10 @@
 title: Now
 summary: The current state of main, open pull requests, live numbers and the next steps. Rewritten, never appended.
 tags: [state]
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
-# Now (23 December 2026)
+# Now (24 December 2026)
 
 Trust GitHub over this page for merge state: `gh pr list`, `git log origin/main`. Rewrite this page
 when the state changes; move anything that shipped to one line in [History](history.md).
@@ -15,6 +15,9 @@ when the state changes; move anything that shipped to one line in [History](hist
 `main` carries the portfolio sweep (#230, approved by the owner on 22 December): see its line in [History](history.md).
 #232 follows it: the AeroGlobe pages match the rebuilt app (Exios66/aeroglobe#83), and AeroGlobe is a full Projects card and the seventh
 Home card. GitHub Pages deploys `main:/docs` to https://exios66.github.io/resume/. The Owlcot terminal and the Museum of Emergence are not on `main`.
+
+#236 is the change that brings AeroGlobe 2.0.0 (Exios66/aeroglobe#85): a measured accuracy section, new counts
+and captures, pinned to `0f62972`. Its state is on GitHub, not here.
 
 ## Numbers on main
 

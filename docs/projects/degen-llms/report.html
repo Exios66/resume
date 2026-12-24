@@ -306,7 +306,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h3 id="how-they-were-checked">How they were checked</h3>
 <p>226 automated checks cover the published odds. Some confirm that the reports are complete and sensible; the others compare the figures with the real game code. Some figures that can be counted, such as the lottery returns, are counted a second time by a different route. Elsewhere the engine plays thousands of rounds, and the average must fall within a set margin of the published figure, in most checks 4 to 4.6 standard errors.</p>
 <p>A second pass used separately written calculations and simulations rather than the odds modules:</p>
-<table class="caption-top stack" role="table">
+<table class="caption-top stack" role="table" data-prose-rows="true">
 <thead>
 <tr class="header" role="row">
 <th role="columnheader">Bet</th>
@@ -326,7 +326,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td role="cell" data-label="Separate check">1.26% in 600,000 rounds (± 0.13)</td>
 </tr>
 <tr class="odd" role="row">
-<td role="cell" data-label="Bet">Roulette, all 157 bets</td>
+<td role="cell" data-label="Bet">Roulette at a standard table, all 157 bets</td>
 <td class="num" style="text-align: right;" role="cell" data-label="Published">2.703%</td>
 <td role="cell" data-label="Separate check">2.703%, counted</td>
 </tr>
@@ -347,7 +347,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>The craps result sits a little over one standard error from the published figure, which is ordinary for a sample of that size. The racing figure moves by a few hundredths with the runners drawn.</p>
+<p>Even-money roulette bets in the High Limit Salon cost half as much, 1.35%, because of that room’s rule on zero. The craps result sits a little over one standard error from the published figure, which is ordinary for a sample of that size. The racing figure moves by a few hundredths with the runners drawn.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure>
 <p><a class="fig-zoom" href="figures/slot-machine.jpg" title="Open full size"><img src="figures/slot-machine.jpg" class="fig" loading="lazy" decoding="async" alt="A red and gold slot machine with three reels. A paytable is on the left; on the right are the last three spins, a return of 94.4% and a pay on 20.4% of spins." width="1800" height="1125"><span class="zoom-hint">Tap to open full size</span></a></p>
@@ -434,11 +434,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 id="reproducibility">Reproducibility</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre translate="no" class="sourceCode sh code-with-copy"><code translate="no" class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/Exios66/degen-llms.git <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> degen-llms</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> http.server 8000 <span class="at">-d</span> docs       <span class="co"># the casino, and the walk at /rpg/</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><span class="cc-copy">Copy</span><span class="cc-done">Copied</span></button></div>
-<p>The server keeps running until you stop it. Run the rest from the same folder in a second terminal:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre translate="no" class="sourceCode sh code-with-copy"><code translate="no" class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> mandalay_bay                   <span class="co"># the command-line version</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> pytest                         <span class="co"># Python tests</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> scripts/smoke-test-odds.mjs          <span class="co"># published odds against the real games</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> scripts/check-rooms.mjs              <span class="co"># every room can be walked</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><span class="cc-copy">Copy</span><span class="cc-done">Copied</span></button></div>
+<p>The server keeps running until you stop it. For the rest, open a second terminal where you ran the first commands. The game needs Python 3.11 or newer, and the last two checks need Node.js.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre translate="no" class="sourceCode sh code-with-copy"><code translate="no" class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> degen-llms</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> venv .venv <span class="kw">&amp;&amp;</span> <span class="bu">.</span> .venv/bin/activate</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> pip install <span class="at">-e</span> <span class="st">".[dev]"</span>        <span class="co"># pytest, for the tests</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> mandalay_bay                   <span class="co"># the command-line version</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-m</span> pytest                         <span class="co"># Python tests</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> scripts/smoke-test-odds.mjs          <span class="co"># published odds against the real games</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="ex">node</span> scripts/check-rooms.mjs              <span class="co"># every room can be walked</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><span class="cc-copy">Copy</span><span class="cc-done">Copied</span></button></div>
 <p>The site is static files, so any static host can serve it. Nothing loads from another server: three.js and the fonts are in the repository.</p>
 <h2 id="limitations-and-next-steps">Limitations and next steps</h2>
 <ul>

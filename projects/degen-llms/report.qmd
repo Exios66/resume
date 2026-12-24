@@ -102,12 +102,12 @@ A second pass used separately written calculations and simulations rather than t
 | --- | ---: | --- |
 | Blackjack main bet, house edge | 0.532% | 0.527% and 0.545% in two runs of 40 million hands (± 0.018) |
 | Craps pass line, house edge | 1.414% | 1.26% in 600,000 rounds (± 0.13) |
-| Roulette, all 157 bets | 2.703% | 2.703%, counted |
+| Roulette at a standard table, all 157 bets | 2.703% | 2.703%, counted |
 | Slot machine Mandalay Fortune, return | 94.390% | 94.390%, counted |
 | Racing, win ticket, house edge | 16.98% | 16.86% |
 | Five-day call option, chance of profit | 33.69% | 33.58% |
 
-The craps result sits a little over one standard error from the published figure, which is ordinary for a sample of that size. The racing figure moves by a few hundredths with the runners drawn.
+Even-money roulette bets in the High Limit Salon cost half as much, 1.35%, because of that room's rule on zero. The craps result sits a little over one standard error from the published figure, which is ordinary for a sample of that size. The racing figure moves by a few hundredths with the runners drawn.
 
 ![Mandalay Fortune. The panel on the right shows the last spins and what the machine returns, worked out from its reels.](figures/slot-machine.jpg){.fig fig-alt="A red and gold slot machine with three reels. A paytable is on the left; on the right are the last three spins, a return of 94.4% and a pay on 20.4% of spins." width="100%" loading="lazy"}
 
@@ -165,9 +165,12 @@ git clone https://github.com/Exios66/degen-llms.git && cd degen-llms
 python3 -m http.server 8000 -d docs       # the casino, and the walk at /rpg/
 ```
 
-The server keeps running until you stop it. Run the rest from the same folder in a second terminal:
+The server keeps running until you stop it. For the rest, open a second terminal where you ran the first commands. The game needs Python 3.11 or newer, and the last two checks need Node.js.
 
 ```sh
+cd degen-llms
+python3 -m venv .venv && . .venv/bin/activate
+python3 -m pip install -e ".[dev]"        # pytest, for the tests
 python3 -m mandalay_bay                   # the command-line version
 python3 -m pytest                         # Python tests
 node scripts/smoke-test-odds.mjs          # published odds against the real games
