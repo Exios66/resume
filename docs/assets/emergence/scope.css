@@ -605,7 +605,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .caption { font-size: 14px; text-wrap: balance; }
   .rotunda.walking .gallery-nav { display: grid; grid-template-columns: repeat(10,1fr); width: min(100%,340px); }
   .rotunda.walking .gallery-nav :is([data-walk],.gaze) { grid-column: span 2; width: auto; }
-  .rotunda.walking .gallery-nav .gaze { padding-inline: 2px; font-size: 13px; line-height: 1.15; }
+  .rotunda.walking .gallery-nav .gaze { padding: 4px 2px; font-size: 13px; line-height: 1.15; white-space: normal; }
   .rotunda.walking .gallery-nav :is(a,.observe,.enter-room,.species) { grid-column: 1 / -1; }
   .rotunda.walking .gallery-nav .species:has(~ .feed:not([hidden])), .rotunda.walking .gallery-nav .feed,
   .rotunda.walking .gallery-nav:has(.begin:not([hidden])) :is(a,.observe,.begin) { grid-column: span 5; padding-inline: 6px; }

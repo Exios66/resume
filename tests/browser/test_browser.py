@@ -569,6 +569,36 @@ def test_recording_matches_the_site_theme(site, scheme, stored):
         page.close()
 
 
+@pytest.mark.parametrize("engine", ["chromium", "webkit"])
+def test_the_museum_buttons_hold_their_words_on_a_phone(site, engines, engine):
+    """On a phone the five steering buttons share one row, and each keeps its label inside its own outline."""
+    page = engines(engine).new_page(viewport={"width": 375, "height": 800})
+    try:
+        page.goto(site[1] + "emergence.html")
+        for width in (320, 375, 430, 600):
+            page.set_viewport_size({"width": width, "height": 800})
+            faults = page.locator("dialog.rotunda").evaluate("""dialog => {
+              if (!dialog.open) dialog.showModal();
+              dialog.classList.add('walking');
+              const gaze = dialog.querySelector('.gaze'), faults = [];
+              gaze.hidden = false;
+              for (const words of ['Look up', 'Look ahead']) {
+                gaze.textContent = words;
+                for (const button of dialog.querySelectorAll('.gaze, [data-walk]')) {
+                  const text = document.createRange();
+                  text.selectNodeContents(button);
+                  const inner = text.getBoundingClientRect(), outer = button.getBoundingClientRect();
+                  if (outer.height < 44 || inner.left < outer.left || inner.right > outer.right || inner.top < outer.top || inner.bottom > outer.bottom)
+                    faults.push(button.textContent);
+                }
+              }
+              return faults;
+            }""")
+            assert not faults, f"{faults} at {width}"
+    finally:
+        page.close()
+
+
 def test_recording_pause_survives_theme_switch(site):
     """A reader's pause on one take carries over to the other take after a theme switch."""
     browser, base = site

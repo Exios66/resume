@@ -37,7 +37,7 @@ Open the globe and more than ten thousand aircraft are already moving, on an Ear
 
 ::: {.stats}
 ::: {.stat}
-[12,476]{.stat-value} [aircraft in the recording. The opening view draws 11,483 of them, 10,573 of those in the air; nearly all the others had been silent for more than 90 seconds]{.stat-label}
+[12,476]{.stat-value} [aircraft in the recording. The opening view draws 11,483 of them, 10,573 of those in the air. It leaves out 993, nearly all of them silent for more than 90 seconds]{.stat-label}
 :::
 ::: {.stat}
 [78 m]{.stat-value} [median error of a position projected about 31 seconds ahead, over 9,824 aircraft. Flying straight on does as well]{.stat-label}
