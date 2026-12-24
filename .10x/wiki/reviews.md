@@ -2,7 +2,7 @@
 title: Reviews
 summary: One line per evidence folder on the evidence branch, what it proves, and how to open it.
 tags: [evidence, history]
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Reviews
@@ -13,6 +13,7 @@ Add a line here when you publish a new folder.
 
 | Folder | Date | PR | What it proves |
 | --- | --- | --- | --- |
+| `museum-release` | 12-24 | #206, #235 | the museum and terminal before and after the CodeFactor refactor: 60 pairs at 375 and 1280 px, 46 pixel-identical, and the changed states |
 | `2026-12-17-shipping-audit` | 12-17 | #196 | audit of #184–#195: 142/142 deployed files match `c0c4773e`; 56 threads read |
 | `forecast-print-focus` | 12-18 | #198 | forecast print ink and white focus ring |
 | `home-hero-type` | 12-17 | #197 | Home hero name set to the frame; rejected options in the redesign spec |

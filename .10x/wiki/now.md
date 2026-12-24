@@ -36,6 +36,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | another session's, base `main`; leave `projects/degen-llms*` to it |
 
 #206 holds #226, #231, #233 and #235. #235 deals with CodeFactor's 40 source findings and an independent sweep.
+Before the merge, every finding in its review bodies was answered and an independent adversarial review read the whole change and its fixes.
 The guest book stays closed until the owner sets up its store ([steps](../../scripts/guestbook/README.md)). Nothing merges
 without the owner's word: [Workflow](workflow.md).
 
