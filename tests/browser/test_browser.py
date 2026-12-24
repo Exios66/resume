@@ -3592,13 +3592,18 @@ def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
         return connect.call(this, target, ...rest);
       };
       window.listen = () => {
-        const bins = new Float32Array(tap.frequencyBinCount), wave = new Float32Array(tap.fftSize);
-        tap.getFloatFrequencyData(bins);
+        const wave = new Float32Array(tap.fftSize);
         tap.getFloatTimeDomainData(wave);
-        let power = 0, moment = 0;
-        bins.forEach((db, i) => { const v = 10 ** (db/10); power += v; moment += v*i; });
-        return { centroid: moment/power*tap.context.sampleRate/tap.fftSize,
-          rms: Math.sqrt(wave.reduce((s, x) => s + x*x, 0)/wave.length), state: tap.context.state };
+        return { rms: Math.sqrt(wave.reduce((s, x) => s + x*x, 0)/wave.length), state: tap.context.state };
+      };
+      // The notes fall at random, so one moment says little of how bright a space is. This hears three seconds of it.
+      window.brightness = async () => {
+        const sum = new Float64Array(tap.frequencyBinCount), bins = new Float32Array(sum.length);
+        for (const end = performance.now()+3000; performance.now() < end; await new Promise(r => setTimeout(r, 90))) {
+          tap.getFloatFrequencyData(bins);
+          bins.forEach((db, i) => { sum[i] += 10 ** (db/10); });
+        }
+        return sum.reduce((m, v, i) => m + v*i, 0)/sum.reduce((p, v) => p + v, 0)*tap.context.sampleRate/tap.fftSize;
       };
     })()""")
     errors = []
@@ -3623,8 +3628,8 @@ def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
             # From the keyboard: a frame drawn in software can outlast the wait that fades the controls.
             dialog.locator("." + space).press("Enter")
             expect(dialog).to_have_attribute("data-space", "6" if space == "aquarium" else "7", timeout=20000)
-            page.wait_for_timeout(3500)
-            return page.evaluate("listen()")
+            page.wait_for_timeout(2500)
+            return page.evaluate("async () => ({ centroid: await brightness(), ...listen() })")
 
         sound.click()
         expect(sound).to_have_attribute("aria-pressed", "true")
