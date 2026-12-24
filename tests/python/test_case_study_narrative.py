@@ -37,7 +37,7 @@ EXPLAINED = {
     "langtons-ant.qmd": ("Langton's ant is a two-rule program",),
     "aeroglobe.qmd": ("timed reports of one aircraft's position",),
     "llm-personas.qmd": ("makes a language model argue before it decides", "personas (characters the model plays)"),
-    "degen-llms.qmd": ("role-playing game (RPG)",),
+    "degen-llms.qmd": ("The house edge is the share of each bet the game keeps", "three.js, a 3D library for the web"),
     "crypto-signal-research.qmd": ("Pre-registered means", "A basis point (bp) is 0.01%"),
     "ai-build-out-ledger.qmd": ("**Equal weight** means", "A **random walk** is a path", "a short code that changes if any byte does",
                                 "**I picked the companies with hindsight.**"),
@@ -99,6 +99,12 @@ class CaseStudyNarrativeTests(unittest.TestCase):
             for phrase in phrases:
                 with self.subTest(page=name, phrase=phrase):
                     self.assertIn(phrase, source)
+
+    def test_house_edge_is_defined_before_it_is_used(self):
+        source = (PROJECTS / "degen-llms.qmd").read_text(encoding="utf-8")
+        definition = source.index("The house edge is the share of each bet the game keeps")
+        first_use = re.search(r"house edge", source, re.I).start()
+        self.assertEqual(first_use, source.index("house edge", definition), "the term appears before its definition")
 
 
 if __name__ == "__main__":

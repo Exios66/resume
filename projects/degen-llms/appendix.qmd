@@ -1,6 +1,6 @@
 ---
 pagetitle: "The Mandalay Bay: appendix — Jack J. Burleson"
-description: "Supporting notes for The Mandalay Bay: game inventory, save format and the RNG/return disclosure."
+description: "Supporting notes for The Mandalay Bay: what is in the resort, the house edge of the main games, and the rules for saves and the clock."
 image: https://exios66.github.io/resume/assets/og/degen-llms.png
 image-alt: "The Mandalay Bay project motif"
 ---
@@ -14,35 +14,53 @@ image-alt: "The Mandalay Bay project motif"
 
 # The Mandalay Bay: appendix {.page-title}
 
-[Game inventory · save format · return disclosure]{.kicker}
+[What is in it · what it costs · how it saves]{.kicker}
 
-Supporting material for [The Mandalay Bay case study](../degen-llms.qmd). Counts are the October 2026 snapshot and can move with content updates.
+Supporting material for [The Mandalay Bay case study](../degen-llms.qmd). Counts are from the version of 24 December 2026 and can move with updates.
 
-## Game inventory
+## What is in it
 
-| Surface | Contents |
+| Place | Contents |
 | --- | --- |
-| Casino floor | 8 themed floors, table games, sports book, arcade, slots |
-| Slot catalog | 37 machines |
-| Trading floor | 744 stored contracts, 337 sports events, 204 prediction scenarios |
-| Resort | Hotel, pool complex, dining, rewards program |
-| Pixel RPG | Walkable Strip overworld and hosted games |
-| Save system | 5 slots; web save format version 8 |
+| Table games | Blackjack with two side bets, no-limit hold'em, single-zero roulette, craps |
+| Slot floor | 37 machines across the main floor, the High Limit Salon and four other resorts; six have a wheel, pick, free-game or hold-and-spin feature |
+| Betting | Sports book with live watching and cash-out, fight night, prediction markets, horse racing, dressage, show jumping, lottery and scratch tickets |
+| Trading floor | Futures and options on simulated shares, commodities and crypto |
+| Arcade | Four cabinets, a prize counter, a driving game and a drum stage |
+| Resort | Hotel, balcony, pool complex, three restaurants, eight bars, sixteen shops, a spa, a members' club and a rewards phone |
+| The walk | 33 rooms, 78 people, 14 quests, 22 secrets, 544 things to look at or use, a map, a photo mode and an optional pixel art style |
+
+## What each game costs
+
+House edge is the share of each bet the game keeps on average.
+
+| Game | Bet | House edge |
+| --- | --- | ---: |
+| Hold'em | Against other players | none |
+| Blackjack | Main bet, basic strategy | 0.53% |
+| Craps | Don't pass | 1.36% |
+| Craps | Pass line | 1.41% |
+| Trading | At-the-money option held to expiry | 2.1% to 2.4% |
+| Roulette | Any bet (even-money bets in the High Limit Salon cost 1.35%) | 2.70% |
+| Sports | Point spread | 4.48% |
+| Slots | 37 machines at standard stakes | 5.3% to 5.7% |
+| Slots | 37 machines at penny stakes | 10.8% to 11.2% |
+| Racing | Win ticket | 17.0% |
+| Lottery | Pick 3, straight | 30.0% |
+
+Slot figures assume a bet large enough to win the jackpot on the eight progressive machines. A smaller bet there costs more: about 10% to 14% at standard stakes and 18% to 20% at penny stakes.
+
+These figures describe this game, not any real casino.
 
 ## Save and clock rules
 
-- The browser save, the terminal game and the RPG share one chip wallet. Play chips only; nothing is purchasable.
-- The resort clock maps two real hours to one in-game day.
-- The save stores lifetime totals; rewards tiers are recomputed on load, so a player who had maxed an old ladder can drop until they wager more.
+- The casino and the walk share five save slots in the browser. The Python version keeps its own files.
+- The browser save format is version 8. Saves made before the December 2026 rebuild still load.
+- A bet that is interrupted by closing the page is settled or refunded. Craps bets still on the table and open trading positions are kept in the save.
+- Two real hours are one day at the resort. During a stay, room, resort and parking charges post each night; if you are away longer, only one night is charged.
 
-## Randomness and returns
+## Randomness
 
-A test pins the `fortune` machine's return to player between 155% and 185%, and every one of the 37 machines is above 100%. That is deliberate for a play-money arcade, not a claim about real casino economics.
-
-The core games draw from a cryptographic random-number generator in both the Python and the browser builds. Some side venues still use `Math.random`. There is no provable fairness and no real-money settlement.
-
-## Snapshot boundaries
-
-Test and line counts on the case study and report are dated and were not re-counted for this appendix. The deployed Pages build is manual, so the live demo can lag `main`.
+Every card, spin, roll and race comes from a cryptographic random-number generator, in both the Python and the browser versions. Hold'em opponents use an ordinary generator to estimate how good their hand is. Scenery and animation use a repeatable generator, so a room looks the same on each visit. There is no provable fairness scheme and no real-money settlement.
 
 :::

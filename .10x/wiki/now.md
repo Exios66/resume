@@ -35,6 +35,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 | PR | What | State |
 | --- | --- | --- |
 | #206 | Owlcot terminal and Museum of Emergence | in active development (owner, 22 December): better graphics, a fuller aquarium and garden, and a Digital Mailroom room |
+| #234 | The Mandalay Bay pages for the rebuilt game (Exios66/degen-llms#170) | open; merge only after the new game is live, since the page describes it |
 | #229 | Twelve featured projects | superseded by #230; close |
 | #219 | Card claims checked against case studies | superseded by #230; close |
 
