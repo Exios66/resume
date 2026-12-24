@@ -59,7 +59,7 @@ The first public version solved the data half and left the picture flat. The rec
 
 **The data comes first.** A Node and TypeScript pipeline takes state vectors (timed reports of one aircraft's position, altitude and speed), joins them into tracks and splits each track into flights. It then writes hourly files plus an index. A static host can serve the result. The pipeline puts a size limit on each hourly file. It simplifies tracks further to fit, and stops with an error if that is not enough.
 
-**Then the motion.** Smooth curves join the reported positions, so aircraft turn and bank instead of snapping between points. After the last report, each one continues along a great circle, the shortest path over the Earth, while its turn and climb ease off. An aircraft close to landing carries on along its approach for at most 90 seconds. One that had stopped reporting is not projected.
+**Then the motion.** Smooth curves join the reported positions, so aircraft turn and bank instead of snapping between points. After the last report, each one continues along a great circle, the shortest path over the Earth, while its turn and climb ease off. An aircraft close to landing carries on along its approach for at most 90 seconds. One that had been silent for more than 90 seconds when the recording ended is not projected.
 
 **Then the drawing.** One object per aircraft was too slow to animate, so the whole fleet is drawn in a few batched WebGL calls inside CesiumJS. The app works out sizes and overlaps before drawing, so what you see is what you can click. A paused globe draws nothing.
 
@@ -82,7 +82,7 @@ It has layouts for phones, full keyboard control and a reduced-motion mode. Imag
 
 ## How accurate is it?
 
-The app moves aircraft past the end of the recording, so I measured how far off that puts them. The test hides each airborne aircraft's last report, asks the motion model for that moment, and measures the distance to the real position.
+The app moves aircraft past the end of the recording, so I measured how far off that puts them. The test takes aircraft that were in the air and reported at least twice. It hides the last report, asks the motion model for that moment, and measures the distance to the real position.
 
 | Test | Aircraft | Motion model | Flying straight on | Left standing still |
 | --- | ---: | ---: | ---: | ---: |
