@@ -106,11 +106,11 @@ Roulette and craps follow from the rules, and match the textbook figures for a s
 
 ## How it was checked
 
-Every suite was run on the finished version on 23 December 2026, and all of them passed: 795 Python tests, 24 Node suites and eight suites that run the game in a real browser. They include 226 checks on the published odds and the game code behind them, and 6,675 checks on the 3D resort, such as whether every door leads somewhere and every person can be reached on foot. The [technical report](degen-llms/report.qmd) lists them, along with odds simulations written separately as a second opinion.
+Every suite was run on the finished version on 23 December 2026, and all of them passed: 795 Python tests, 24 Node suites and eight suites that run the game in a real browser. They include 226 checks on the published odds and the game code behind them. Another 6,675 cover the 3D resort, such as whether every door leads somewhere and every person can be reached on foot. The [technical report](degen-llms/report.qmd) lists them, along with odds simulations written separately as a second opinion.
 
 The project's automatic checks on GitHub are switched off, so these were run by hand.
 
-The browser checks ran in Chromium without a graphics card. Most suites that open the walk use its flat map, so the main one was run a second time with 3D on, and a separate sweep opened all 33 rooms in 3D and found no errors. I have not measured frame rate on a range of real graphics cards and phones, or tested it in Safari, Firefox or with a screen reader.
+The browser checks ran in Chromium without a graphics card. Most suites that open the walk use its flat map, so the main one was run a second time with 3D on. A separate sweep opened all 33 rooms in 3D and found no errors. I have not measured frame rate on a range of real graphics cards and phones, or tested it in Safari, Firefox or with a screen reader.
 
 ## What I learned
 
