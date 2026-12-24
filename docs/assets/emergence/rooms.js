@@ -3,10 +3,10 @@
 import { airfield, airliner, tags } from "./airport.js?v=50426a604d";
 import { garden, pondSurface } from "./garden.js?v=6c17a900b7";
 import { aquarium } from "./aquarium.js?v=da094df89d";
-import { mailroom, letterChute, chute } from "./mailroom.js?v=37ab776d42";
+import { mailroom, letterChute, chute } from "./mailroom.js?v=b0271d0aa9";
 import { lectern, lecternModel } from "./lectern.js?v=c7a4c69dfb";
 import { doorway, landmark } from "./landmarks.js?v=fbd9e8f60c";
-import { parting, runsOf, tracePoint } from "./exhibits.js?v=a1e3d39fc8";
+import { parting, runsOf, tracePoint } from "./exhibits.js?v=629a8c7244";
 const { cos, sin, PI } = Math;
 const tau = PI*2, sides = [-1,1];
 

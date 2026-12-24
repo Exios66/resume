@@ -49,6 +49,10 @@ renderer's `draw`, the maps, the boot and shutdown), with the seeded `random` ca
 before. A few functions sit just over the limit on purpose; the reasons are on #206. The two findings from #210 (`main` in
 `scripts/evidence/publish.py` and in `scripts/wiki/kg.py`) go in a pull request of their own to `main`.
 
+36 older threads on #206 and the pull requests merged into it had been resolved without a reply. Each was checked against the source on
+24 December. All but two findings already held; those two are fixed: shader maths that GLSL ES 3.00 leaves undefined (102 `smoothstep`
+calls with reversed edges, and `pow` on numbers that can be negative), and a browser test that could skip its own check.
+
 `tests/python/test_card_claims.py` checks the figures in its `FIGURES` map, with their surrounding words, against the card and the
 case study. When writing a card, take numbers and model names from the case study, and say when a result is an upper bound, untested
 or unpublished.

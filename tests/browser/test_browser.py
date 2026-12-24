@@ -2371,19 +2371,18 @@ def test_terminal_studies_in_emergence_draws_on_scroll_and_by_hand(site, width):
         expect(page.locator(".emergence")).to_have_count(0)
         page.get_by_role("button", name="Skip intro").click()
         page.evaluate("window.scrollTo(0, 0)")
-        # The 600 px margin is measured from the figure: the section's text can be inside it while the figure is not.
-        figure_top = page.evaluate("document.querySelector('.emergence-figure').getBoundingClientRect().top + scrollY")
-        section_top = page.evaluate("document.querySelector('.emergence').getBoundingClientRect().top + scrollY")
-        figure_near = figure_top < page.evaluate("scrollY + innerHeight + 600")
-        if not figure_near:
-            assert not _emergence_state(page)["live"], "the figure must not start before it nears the viewport"
-        page.evaluate(f"window.scrollTo(0, {figure_top} - innerHeight - 700)")
-        text_in_margin = section_top < page.evaluate("scrollY + innerHeight + 600")
-        figure_near = page.evaluate("document.querySelector('.emergence-figure').getBoundingClientRect().top") < page.evaluate("innerHeight + 600")
-        assert text_in_margin or width > 375, "on a phone the text above the figure must reach the margin first"
-        if text_in_margin and not figure_near:
-            page.wait_for_timeout(300)
+        # The 600 px margin is measured from the figure, not from the section whose text comes before it.
+        below = "q => document.querySelector(q).getBoundingClientRect().top - innerHeight - 600"
+        if width == 375:
+            assert page.evaluate(below, ".emergence-figure") > 0, "on a phone the figure starts out of reach"
+            page.evaluate("y => window.scrollTo(0, y)", page.evaluate(below, ".emergence-figure") - 100)
+            assert page.evaluate(below, ".emergence") < 0 < page.evaluate(below, ".emergence-figure")
+            page.wait_for_timeout(800)
             assert not _emergence_state(page)["live"], "the section's text must not start the figure"
+        else:
+            assert page.evaluate(below, ".emergence-figure") < 0, "on a desktop the figure is in reach from the start"
+            page.wait_for_function("!document.querySelector('.emergence canvas').hidden")
+            assert page.evaluate("scrollY") == 0, "and draws before the reader scrolls"
         page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
         page.wait_for_function("!document.querySelector('.emergence canvas').hidden")
         # The controls appear with the canvas, so the page grows; scroll to its new end.

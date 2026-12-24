@@ -93,7 +93,7 @@ vec4 scales(vec2 p) {
     float row=top-float(i), off=.5*mod(row,2.);
     vec2 middle=vec2(floor(p.x-off)+.5+off,row*.42), q=p-middle;
     float d=length(q);
-    if (d<.56) return vec4(q*smoothstep(.10,.56,d)*.9,smoothstep(.030+fwidth(p.y),.012,.56-d),hash(middle+3.));
+    if (d<.56) return vec4(q*smoothstep(.10,.56,d)*.9,1.-smoothstep(.012,.030+fwidth(p.y),.56-d),hash(middle+3.));
   }
   return vec4(0.);
 }
@@ -119,8 +119,8 @@ vec3 surroundings(vec3 d) {
   vec3 low=vec3(.05,.05,.08), level=vec3(.30,.34,.48), high=vec3(.09,.10,.20), lamp=vec3(1.,.84,.58);
 #endif
   vec3 c=mix(level,high,smoothstep(.02,.75,d.z));
-  c=mix(c,low,smoothstep(.04,-.30,d.z));
+  c=mix(c,low,1.-smoothstep(-.30,.04,d.z));
   // Six tall lights stand round the horizon. Their edges are what make metal look like metal.
   float round1=abs(fract(atan(d.x,d.y)*.95493)-.5);
-  return c+lamp*smoothstep(.13,.06,round1)*smoothstep(-.12,.02,d.z)*smoothstep(.62,.30,d.z)*.85;
+  return c+lamp*(1.-smoothstep(.06,.13,round1))*smoothstep(-.12,.02,d.z)*(1.-smoothstep(.30,.62,d.z))*.85;
 }`;

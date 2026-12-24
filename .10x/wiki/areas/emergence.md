@@ -2,7 +2,7 @@
 title: Studies in Emergence
 summary: The attractor artwork (spec #199, staging #206) and the Owlcot terminal gateway (#207), with its boot and boot-down scenes.
 tags: [area, feature, emergence]
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Studies in Emergence
@@ -66,6 +66,9 @@ uniforms, so new material code belongs inside the `#if` of the room and part tha
 materials into plain, ground, and sky or water). Before this, every room paid for every other room's
 branches, and a garden frame cost seven times what it should in software rendering. Read the current
 program afresh in tests, and take the room from its source (`#define hall (7)`), not from a uniform.
+In shaders, give `smoothstep` its lower edge first (`1.-smoothstep(lo,hi,x)` to fade out) and `pow` a base that cannot be
+negative: GLSL ES 3.00 leaves both undefined otherwise. This machine draws them the way we meant, so nothing here looks wrong,
+but a phone's driver need not. Two Node tests read every shader for it.
 `exhibits.js` holds what each study room's exhibit does when set going: its shader movement, trace geometry,
 captions and timing. `bays.js` is the one list of the hall's exhibits: where each hangs, where a visitor stands,
 which room it opens and the order they are met in. Rooms 6 and 7 are the aquarium and the garden; ask

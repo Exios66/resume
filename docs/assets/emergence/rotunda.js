@@ -1,9 +1,9 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces } from "./rooms.js?v=43ef66119e";
-import { floorPlan } from "./floor-plan.js?v=560dbd0639";
-import { bays, tour, isGallery, swing } from "./bays.js?v=dd12287d0c";
-import { kinds } from "./mailroom.js?v=37ab776d42";
+import { spaces } from "./rooms.js?v=b1f7e1ee29";
+import { floorPlan } from "./floor-plan.js?v=977b5a1677";
+import { bays, tour, isGallery, swing } from "./bays.js?v=a4ff796b44";
+import { kinds } from "./mailroom.js?v=b0271d0aa9";
 import { createReader } from "./reader.js?v=f63b6811c2";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
 const turn = Math.PI / 3;
@@ -518,7 +518,7 @@ export function createGallery(dialog, models, portrait, observe) {
     const selected = index;
     walkButton.textContent = "Loading…";
     try {
-      const { createWalk } = await import("./walk.js?v=208bd0b769");
+      const { createWalk } = await import("./walk.js?v=fcc7286dc3");
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       await read();
@@ -825,7 +825,7 @@ export function createGallery(dialog, models, portrait, observe) {
     context ??= new Context();
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=30b10a882c").then(({createAmbience, spaceOf}) => {
+    ambienceReady ??= import("./ambience.js?v=c851336edc").then(({createAmbience, spaceOf}) => {
       ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());
