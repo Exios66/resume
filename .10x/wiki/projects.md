@@ -62,7 +62,7 @@ Every case study keeps its URL.
   `performance.json`). The script asserts the directions the prose states, so a result that flips
   fails it rather than leaving a stale sentence.
 - AI Build-out Ledger: `python3 -I scripts/content/ai_build_out_ledger_numbers.py tests/fixtures/ai-build-out-ledger-cb79884.json projects/ai-build-out-ledger.qmd`
-  (62 checks at `cb79884`). The checker fails if the bubble test ever becomes clear (under 5% of like random walks), because the
+  (62 checks at `cb79884`). The checker fails if the bubble test ever becomes clear (a printed 5% or less of like random walks), because the
   page, card and README say it is not. The live site gains a session each weekday, so the page stays pinned to one close. To re-pin:
   1. Check out the new bubble-tracker commit, run the script with `--extract <checkout>` and save the output as
      `tests/fixtures/ai-build-out-ledger-<sha>.json`; delete the old fixture.

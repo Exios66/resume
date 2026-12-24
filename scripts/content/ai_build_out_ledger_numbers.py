@@ -107,8 +107,9 @@ def check(facts, page, index, readme):
     expect("worst fall tile", f"[{pct(worst['fall'])}%]{{.stat-value}} [the index's worst fall from a peak, between {day(worst['peak'], False)} and {day(worst['trough'])}]")
     bubble = facts["bubble"]
     expect("bubble tile", f"[{bubble['same_spells']}]{{.stat-value}} [of simulated random paths")
-    # the page, the card and the README say the test does not clearly show a bubble: false once under 5% of like walks match it
-    holds("no clear bubble", int(bubble["same_spells"].rstrip("%")) >= 5, bubble)
+    # the page, the card and the README say the test does not clearly show a bubble: false once under 5% of like walks match it.
+    # The tracker prints a whole percent, so a printed 5% may be 4.6%: too close to claim either way.
+    holds("no clear bubble", int(bubble["same_spells"].rstrip("%")) > 5, bubble)
     holds("every index stretch is a rise", all(e["direction"] == "rising" for e in mine), mine)
     expect("prices through", f"with prices through {last}")
     volumes = sum(n for kind, n in facts["revised"].items() if kind.endswith(" volume"))

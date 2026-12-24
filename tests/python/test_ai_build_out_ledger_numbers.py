@@ -144,12 +144,13 @@ def test_a_statement_the_facts_no_longer_support_fails(change, label):
     assert label in {name for name, passed, _ in checker["check"](facts, *texts) if not passed}
 
 
-def test_five_percent_is_still_not_a_clear_bubble():
-    """The line is under 5%, as the wiki says; exactly 5% does not cross it."""
+@pytest.mark.parametrize(("printed", "holds"), [("4%", False), ("5%", False), ("6%", True)])
+def test_a_chance_printed_as_five_percent_is_too_close_to_call(printed, holds):
+    """The tracker prints a whole percent, so its 5% may be 4.6%, which is a clear bubble."""
     checker = runpy.run_path(str(SCRIPT))
     facts = json.loads(fixture().read_text(encoding="utf-8"))
-    facts["bubble"]["same_spells"] = "5%"
-    assert next(passed for name, passed, _ in checker["check"](facts, "", "", "") if name == "no clear bubble")
+    facts["bubble"]["same_spells"] = printed
+    assert next(passed for name, passed, _ in checker["check"](facts, "", "", "") if name == "no clear bubble") is holds
 
 
 def test_a_changed_count_or_a_longer_fund_stretch_is_judged_on_its_own_terms():
