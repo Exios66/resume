@@ -195,7 +195,7 @@ class PortfolioAdditionTests(unittest.TestCase):
         self.assertIn("replays a full day of real traffic, 22 December 2026, recorded by the volunteers of adsb.lol", parser.text(caveat))
         self.assertIn("not a live feed", parser.text(caveat))
         self.assertIn("carries the traffic forward for up to an hour, and a second day is simulated", parser.text(caveat))
-        self.assertIn("Aircraft crossing an ocean out of range are drawn fainter", parser.text(caveat))
+        self.assertIn("if it could have flown from one to the other at its own speed", parser.text(caveat))
         caveat_links = [checks.attr(attrs, "href") for tag, attrs in parser.children(caveat) if tag == "a"]
         self.assertEqual(caveat_links, [
             "https://exios66.github.io/aeroglobe/",

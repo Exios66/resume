@@ -15,6 +15,7 @@ evidence. Long-form notes up to 19 December 2026 are in
 
 | Date | PR or run | What shipped |
 | --- | --- | --- |
+| 2026-12-24 | #240 | AeroGlobe pages follow its full recorded day, 22 December 2026, pinned to `0b6318d`: accuracy up to an hour ahead, how aircraft out of range are drawn, new counts and three new captures |
 | 2026-12-24 | AI Build-out Ledger correction | The page, card and README no longer call three stretches bubble-like growth: 20% of like random walks score as high. Repinned to bubble-tracker `cb79884`, with new revision counts and lead image; 62 number checks |
 | 2026-12-24 | #206 | The Owlcot terminal and the Museum of Emergence ship to `main`: seven exhibits, an aquarium and a garden on foot or through a guide, case studies beside their exhibits, and a card to it on About and Research. Claims Desk MCP and Loss Ledger join the résumé (#233). An independent final sweep found a 3D lock-out and seven smaller faults, fixed first |
 | 2026-12-24 | #236 | AeroGlobe pages follow version 2.0.0, pinned to `0f62972`: a measured accuracy section, the landing rule, new counts and three new captures |

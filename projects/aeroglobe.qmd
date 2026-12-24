@@ -30,7 +30,7 @@ Open the globe and more than ten thousand aircraft are already moving, on an Ear
 :::
 
 ::: {.caveat}
-**What is real.** The [live demo](https://exios66.github.io/aeroglobe/) replays a full day of real traffic, 22 December 2026, recorded by the volunteers of adsb.lol, a public flight-tracking network. It is not a live feed. Where the recording ends, a motion model carries the traffic forward for up to an hour, and a second day is simulated; the app labels both. Aircraft crossing an ocean out of range are drawn fainter, on the way between two reports. Source: the [README at 0b6318d](https://github.com/Exios66/aeroglobe/blob/0b6318db1df4/README.md).
+**What is real.** The [live demo](https://exios66.github.io/aeroglobe/) replays a full day of real traffic, 22 December 2026, recorded by the volunteers of adsb.lol, a public flight-tracking network. It is not a live feed. Where the recording ends, a motion model carries the traffic forward for up to an hour, and a second day is simulated; the app labels both. An aircraft out of range is drawn fainter, on the way between two reports, if it could have flown from one to the other at its own speed. Source: the [README at 0b6318d](https://github.com/Exios66/aeroglobe/blob/0b6318db1df4/README.md).
 :::
 
 ## At a glance
