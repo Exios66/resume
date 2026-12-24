@@ -183,98 +183,118 @@ def check(pages: list[Page]) -> list[str]:
     return problems
 
 
+# One function for each command. Each prints its answer and returns the exit status, if it is not zero.
+def brief(args, pages: list[Page], nodes: dict, edges: list) -> None:
+    print(f"Agent wiki: {len(pages)} pages in {WIKI.relative_to(ROOT) if ROOT in WIKI.parents else WIKI}. "
+          "Open a page with `kg.py show <name>`.\n")
+    for page in pages:
+        print(f"- {page.slug}: {page.title}. {page.summary} [{', '.join(page.tags)}; {page.meta.get('updated', '?')}]")
+
+
+def find(args, pages: list[Page], nodes: dict, edges: list) -> None:
+    term = " ".join(args.terms).lower()
+    if not term:
+        sys.exit("find needs a term")
+    ranked = []
+    for page in pages:
+        hits = [line.strip() for line in page.body.splitlines() if term in line.lower()]
+        head = term in (page.title + " " + page.summary + " " + " ".join(page.tags)).lower()
+        if hits or head:
+            ranked.append((-(len(hits) + 5 * head), page, hits))
+    for _, page, hits in sorted(ranked, key=lambda r: r[0]):
+        print(f"{page.slug}: {page.title}")
+        for line in hits[:4]:
+            print(f"    {line[:200]}")
+    if not ranked:
+        print(f"No page mentions {term!r}. Try `git grep -n {term!r} -- .10x` or the evidence branch.")
+
+
+def show(args, pages: list[Page], nodes: dict, edges: list) -> None:
+    node = resolve(args.terms[0] if args.terms else "index", nodes)
+    if not node.startswith("page:"):
+        sys.exit(f"{node} is not a page; use neighbors")
+    page = next(p for p in pages if f"page:{p.slug}" == node)
+    print(page.path.read_text(encoding="utf-8"))
+    incoming = sorted(s[5:] for s, t, k in edges if t == node and k == "links")
+    print(f"\n— linked from: {', '.join(incoming) or 'nothing'}")
+
+
+def neighbors(args, pages: list[Page], nodes: dict, edges: list) -> None:
+    node = resolve(args.terms[0], nodes)
+    print(f"{node}: {json.dumps(nodes[node], ensure_ascii=False)}")
+    for source, target, kind in edges:
+        if source == node:
+            print(f"  → {kind} {target}")
+        elif target == node:
+            print(f"  ← {kind} {source}")
+
+
+def path(args, pages: list[Page], nodes: dict, edges: list) -> int | None:
+    if len(args.terms) != 2:
+        sys.exit("path needs two nodes")
+    start, goal = (resolve(t, nodes) for t in args.terms)
+    adjacent: dict[str, set[str]] = {}
+    for source, target, _ in edges:
+        adjacent.setdefault(source, set()).add(target)
+        adjacent.setdefault(target, set()).add(source)
+    previous, queue = {start: None}, deque([start])
+    while queue and goal not in previous:
+        node = queue.popleft()
+        for nxt in sorted(adjacent.get(node, ())):
+            if nxt not in previous:
+                previous[nxt] = node
+                queue.append(nxt)
+    if goal not in previous:
+        print("No path.")
+        return 1
+    route, node = [], goal
+    while node:
+        route.append(node)
+        node = previous[node]
+    print(" → ".join(reversed(route)))
+
+
+def as_json(args, pages: list[Page], nodes: dict, edges: list) -> None:
+    print(json.dumps({"nodes": nodes, "edges": [{"source": s, "target": t, "kind": k} for s, t, k in edges]},
+                     indent=1, ensure_ascii=False))
+
+
+def report(args, pages: list[Page], nodes: dict, edges: list) -> int | None:
+    problems = check(pages)
+    for problem in problems:
+        print(f"FAIL {problem}")
+    print(f"{len(pages)} pages, {len(nodes)} nodes, {len(edges)} edges: "
+          + ("ok" if not problems else f"{len(problems)} problems"))
+    return 1 if problems else 0
+
+
+def draw(args, pages: list[Page], nodes: dict, edges: list) -> None:
+    diagram = mermaid(pages, edges)
+    if not args.write:
+        print(diagram)
+        return
+    index = WIKI / "index.md"
+    text = index.read_text(encoding="utf-8")
+    before, _, rest = text.partition(START)
+    _, _, after = rest.partition(END)
+    index.write_text(f"{before}{START}\n{diagram}\n{END}{after}", encoding="utf-8")
+    print("index.md overview updated.")
+
+
+COMMANDS = {"brief": brief, "find": find, "show": show, "neighbors": neighbors, "path": path,
+            "json": as_json, "check": report, "mermaid": draw}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("command", choices=["brief", "find", "show", "neighbors", "path", "json", "check", "mermaid"])
+    parser.add_argument("command", choices=list(COMMANDS))
     parser.add_argument("terms", nargs="*")
     parser.add_argument("--write", action="store_true", help="mermaid: write the diagram into index.md")
     parser.add_argument("--wiki", type=Path, default=WIKI, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
     pages = load(args.wiki)
     nodes, edges, _ = graph(pages)
-
-    if args.command == "brief":
-        print(f"Agent wiki: {len(pages)} pages in {WIKI.relative_to(ROOT) if ROOT in WIKI.parents else WIKI}. "
-              "Open a page with `kg.py show <name>`.\n")
-        for page in pages:
-            print(f"- {page.slug}: {page.title}. {page.summary} [{', '.join(page.tags)}; {page.meta.get('updated', '?')}]")
-    elif args.command == "find":
-        term = " ".join(args.terms).lower()
-        if not term:
-            sys.exit("find needs a term")
-        ranked = []
-        for page in pages:
-            hits = [line.strip() for line in page.body.splitlines() if term in line.lower()]
-            head = term in (page.title + " " + page.summary + " " + " ".join(page.tags)).lower()
-            if hits or head:
-                ranked.append((-(len(hits) + 5 * head), page, hits))
-        for _, page, hits in sorted(ranked, key=lambda r: r[0]):
-            print(f"{page.slug}: {page.title}")
-            for line in hits[:4]:
-                print(f"    {line[:200]}")
-        if not ranked:
-            print(f"No page mentions {term!r}. Try `git grep -n {term!r} -- .10x` or the evidence branch.")
-    elif args.command == "show":
-        node = resolve(args.terms[0] if args.terms else "index", nodes)
-        if not node.startswith("page:"):
-            sys.exit(f"{node} is not a page; use neighbors")
-        page = next(p for p in pages if f"page:{p.slug}" == node)
-        print(page.path.read_text(encoding="utf-8"))
-        incoming = sorted(s[5:] for s, t, k in edges if t == node and k == "links")
-        print(f"\n— linked from: {', '.join(incoming) or 'nothing'}")
-    elif args.command == "neighbors":
-        node = resolve(args.terms[0], nodes)
-        print(f"{node}: {json.dumps(nodes[node], ensure_ascii=False)}")
-        for source, target, kind in edges:
-            if source == node:
-                print(f"  → {kind} {target}")
-            elif target == node:
-                print(f"  ← {kind} {source}")
-    elif args.command == "path":
-        if len(args.terms) != 2:
-            sys.exit("path needs two nodes")
-        start, goal = (resolve(t, nodes) for t in args.terms)
-        adjacent: dict[str, set[str]] = {}
-        for source, target, _ in edges:
-            adjacent.setdefault(source, set()).add(target)
-            adjacent.setdefault(target, set()).add(source)
-        previous, queue = {start: None}, deque([start])
-        while queue and goal not in previous:
-            node = queue.popleft()
-            for nxt in sorted(adjacent.get(node, ())):
-                if nxt not in previous:
-                    previous[nxt] = node
-                    queue.append(nxt)
-        if goal not in previous:
-            print("No path.")
-            return 1
-        route, node = [], goal
-        while node:
-            route.append(node)
-            node = previous[node]
-        print(" → ".join(reversed(route)))
-    elif args.command == "json":
-        print(json.dumps({"nodes": nodes, "edges": [{"source": s, "target": t, "kind": k} for s, t, k in edges]},
-                         indent=1, ensure_ascii=False))
-    elif args.command == "check":
-        problems = check(pages)
-        for problem in problems:
-            print(f"FAIL {problem}")
-        print(f"{len(pages)} pages, {len(nodes)} nodes, {len(edges)} edges: "
-              + ("ok" if not problems else f"{len(problems)} problems"))
-        return 1 if problems else 0
-    elif args.command == "mermaid":
-        diagram = mermaid(pages, edges)
-        if not args.write:
-            print(diagram)
-            return 0
-        index = WIKI / "index.md"
-        text = index.read_text(encoding="utf-8")
-        before, _, rest = text.partition(START)
-        _, _, after = rest.partition(END)
-        index.write_text(f"{before}{START}\n{diagram}\n{END}{after}", encoding="utf-8")
-        print("index.md overview updated.")
-    return 0
+    return COMMANDS[args.command](args, pages, nodes, edges) or 0
 
 
 if __name__ == "__main__":

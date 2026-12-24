@@ -57,52 +57,43 @@ def repository_url(remote: str) -> str | None:
     return f"https://github.com/{match[1]}/{match[2]}" if match else None
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("source", type=Path, help="folder of evidence to publish")
-    parser.add_argument("--dest", help="path on the evidence branch (default reviews/<folder name>)")
-    parser.add_argument("--message", help="commit message")
-    parser.add_argument("--remote", default="origin")
-    parser.add_argument("--push", action="store_true", help="push the new commit to <remote>/evidence")
-    args = parser.parse_args(argv)
-
-    os.chdir(git("rev-parse", "--show-toplevel"))
-    source = args.source.resolve()
+def collect(folder: Path) -> tuple[Path, list[Path]]:
+    """The folder to publish and its files, after refusing anything that must not be public."""
+    source = folder.resolve()
     if not source.is_dir():
-        sys.exit(f"{args.source} is not a folder")
+        sys.exit(f"{folder} is not a folder")
     if Path("docs").resolve() in [source, *source.parents]:
         sys.exit("docs/ is the published site, not evidence")
-    dest = (args.dest or f"reviews/{source.name}").strip("/")
     # A symlink would publish its target's contents under its own, harmless-looking name.
     links = sorted(p.relative_to(source).as_posix() for p in source.rglob("*") if p.is_symlink())
     if links:
         sys.exit(f"refusing {links[0]}: it is a symbolic link; copy the file in instead")
     files = sorted(p for p in source.rglob("*") if p.is_file() and p.name != ".DS_Store")
     if not files:
-        sys.exit(f"{args.source} has no files")
+        sys.exit(f"{folder} has no files")
     for path in files:
         rel = path.relative_to(source).as_posix()
         if REFUSED.search(rel):
             sys.exit(f"refusing {rel}: it looks like a secret")
         if path.stat().st_size > LARGE:
             sys.exit(f"refusing {rel}: over 50 MB; compress it or link it from the pull request")
+    return source, files
 
-    if args.push:
-        git("fetch", "--quiet", args.remote, f"+refs/heads/{BRANCH}:refs/remotes/{args.remote}/{BRANCH}", check=False)
-    remote_tip = git("rev-parse", "--verify", "--quiet", f"refs/remotes/{args.remote}/{BRANCH}", check=False)
-    local_tip = git("rev-parse", "--verify", "--quiet", f"refs/heads/{BRANCH}", check=False)
-    # Build on whichever tip contains the other, so neither unpushed local evidence nor a newer
-    # remote publish is dropped. Diverged tips need a person to reconcile them.
-    if remote_tip and local_tip and remote_tip != local_tip:
-        if is_ancestor(remote_tip, local_tip):
-            parent = local_tip
-        elif is_ancestor(local_tip, remote_tip):
-            parent = remote_tip
-        else:
-            sys.exit(f"Local {BRANCH} and {args.remote}/{BRANCH} have diverged; reconcile them before publishing.")
-    else:
-        parent = local_tip or remote_tip
 
+def tip(remote: str) -> str:
+    """The commit to build on: whichever of the local and remote branch holds the other, so neither unpushed
+    local evidence nor a newer remote publish is dropped. Tips that diverged need a person to reconcile them."""
+    ours = git("rev-parse", "--verify", "--quiet", f"refs/heads/{BRANCH}", check=False)
+    theirs = git("rev-parse", "--verify", "--quiet", f"refs/remotes/{remote}/{BRANCH}", check=False)
+    if not (ours and theirs) or ours == theirs or is_ancestor(theirs, ours):
+        return ours or theirs
+    if is_ancestor(ours, theirs):
+        return theirs
+    sys.exit(f"Local {BRANCH} and {remote}/{BRANCH} have diverged; reconcile them before publishing.")
+
+
+def write_tree(parent: str, dest: str, source: Path, files: list[Path]) -> str:
+    """The parent's tree with ``dest`` replaced by these files, written through an index of its own."""
     with tempfile.TemporaryDirectory() as scratch:
         env = {**os.environ, "GIT_INDEX_FILE": str(Path(scratch) / "index")}
         if parent:
@@ -114,7 +105,36 @@ def main(argv: list[str] | None = None) -> int:
         for path in files:
             blob = git("hash-object", "-w", "--", str(path))
             git("update-index", "--add", "--cacheinfo", f"100644,{blob},{dest}/{path.relative_to(source).as_posix()}", env=env)
-        tree = git("write-tree", env=env)
+        return git("write-tree", env=env)
+
+
+def print_links(remote: str, commit: str, dest: str, source: Path, files: list[Path]) -> None:
+    base = repository_url(remote)
+    if not base:
+        return
+    print(f"\nFolder: {base}/tree/{commit}/{dest}")
+    for path in files[:60]:
+        print(f"{base}/blob/{commit}/{dest}/{path.relative_to(source).as_posix()}")
+    if len(files) > 60:
+        print(f"… and {len(files) - 60} more in the folder link.")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("source", type=Path, help="folder of evidence to publish")
+    parser.add_argument("--dest", help="path on the evidence branch (default reviews/<folder name>)")
+    parser.add_argument("--message", help="commit message")
+    parser.add_argument("--remote", default="origin")
+    parser.add_argument("--push", action="store_true", help="push the new commit to <remote>/evidence")
+    args = parser.parse_args(argv)
+
+    os.chdir(git("rev-parse", "--show-toplevel"))
+    source, files = collect(args.source)
+    dest = (args.dest or f"reviews/{source.name}").strip("/")
+    if args.push:
+        git("fetch", "--quiet", args.remote, f"+refs/heads/{BRANCH}:refs/remotes/{args.remote}/{BRANCH}", check=False)
+    parent = tip(args.remote)
+    tree = write_tree(parent, dest, source, files)
     if parent and git("rev-parse", f"{parent}^{{tree}}") == tree:
         print(f"{dest} is already published at {parent[:12]}; nothing to commit.")
         commit = parent
@@ -128,13 +148,7 @@ def main(argv: list[str] | None = None) -> int:
         if pushed.returncode:
             sys.exit("Push was rejected. Someone published meanwhile: run the same command again.")
         print(f"Pushed to {args.remote}/{BRANCH}.")
-    base = repository_url(args.remote)
-    if base:
-        print(f"\nFolder: {base}/tree/{commit}/{dest}")
-        for path in files[:60]:
-            print(f"{base}/blob/{commit}/{dest}/{path.relative_to(source).as_posix()}")
-        if len(files) > 60:
-            print(f"… and {len(files) - 60} more in the folder link.")
+    print_links(args.remote, commit, dest, source, files)
     if not args.push:
         print("\nNot pushed. Add --push to publish these links.")
     return 0
