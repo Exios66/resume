@@ -25,8 +25,10 @@ The address is public, and that is fine: it can only add a signature that passes
 ## Look after it
 
 - Each signature is a row. **Tick Show** to let visitors see it, usually within a minute. Untick it, or delete the row,
-  to take it out again. A row without a box works too: type `TRUE` under Show. A visitor who already has the book open
-  keeps what it showed until they open it again; a page cannot be called back from someone's screen.
+  to take it out again. A row without a box works too: type `TRUE` under Show. A book that is open on someone's
+  screen looks again every minute, so it follows within about two.
+- To close the book, empty `data-guest-book`, render the site, and stop the script as well: **Deploy › Manage
+  deployments › Archive**. The address would go on answering otherwise.
 - You get one short email an hour at most when someone signs. Set `NOTIFY` to `false` to stop that.
 - After changing the script, use **Deploy › Manage deployments › Edit › New version**. The address stays the same.
 

@@ -5119,6 +5119,39 @@ def test_a_visitor_reads_and_signs_the_guest_book(site, width):
         page.close()
 
 
+def test_an_open_guest_book_drops_a_signature_that_was_taken_out(site):
+    """The owner can untick a signature while someone has the book open. The open book looks again every minute, keeps
+    its place when nothing has changed or the line fails, and stops looking once it is closed."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    state, asked = {"entries": _visitors(6)}, []
+    try:
+        page.clock.install()
+        dialog, book, _ = _guest_book(page, base, lambda: asked.append(1) or (state["entries"] and {"entries": state["entries"]}))
+        dialog.locator(".guest-book").click()
+        names = book.locator(".book-name")
+        expect(names).to_have_count(4)
+        book.get_by_role("button", name="Older").click()
+        expect(names).to_have_text(["Visitor E", "Visitor F"])
+        for answer in (state["entries"], None):
+            state["entries"] = answer
+            before = len(asked)
+            page.clock.run_for(60000)
+            page.wait_for_function("() => true")
+            expect(names).to_have_text(["Visitor E", "Visitor F"])
+            assert len(asked) == before + 1
+        state["entries"] = [entry for entry in _visitors(6) if entry["name"] != "Visitor F"]
+        page.clock.run_for(60000)
+        expect(names).to_have_text(["Visitor E"])
+        page.keyboard.press("Escape")
+        expect(book).to_be_hidden()
+        before = len(asked)
+        page.clock.run_for(180000)
+        assert len(asked) == before
+    finally:
+        page.close()
+
+
 def test_the_guest_book_says_what_went_wrong_and_loses_nothing(site):
     """Signatures that do not load can be asked for again. One that does not send, or that the store refuses, stays on
     the page as it was written."""

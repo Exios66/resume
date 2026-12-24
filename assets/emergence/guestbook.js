@@ -120,7 +120,10 @@ export function createBook(gallery, store, hold) {
     try {
       const answer = await ask(store);
       if (asking !== turn) return;
-      entries = answer.entries.map(e => ({ name:String(e.name), message:String(e.message ?? ""), signed:e.signed }));
+      const now = answer.entries.map(e => ({ name:String(e.name), message:String(e.message ?? ""), signed:e.signed }));
+      // Nothing new leaves the page, and where someone is reading on it, as it was.
+      if (entries && JSON.stringify(now) === JSON.stringify(entries)) return;
+      entries = now;
       show();
     } catch {
       if (asking !== turn || entries) return;
@@ -169,11 +172,12 @@ export function createBook(gallery, store, hold) {
   };
   for (const field of Object.values(fields)) field.input.oninput = () => field.say("");
   close.onclick = () => book.close();
-  let pressed, opener;
+  let pressed, opener, watch;
   book.onpointerdown = event => { pressed = event.target === book; };
   book.onclick = event => { if (event.target === book && pressed) book.close(); };
   book.addEventListener("close",() => {
     asking = null;
+    clearInterval(watch);
     hold(false);
     if (gallery.open && !gallery.contains(document.activeElement)) opener?.focus({ preventScroll:true });
   });
@@ -186,5 +190,7 @@ export function createBook(gallery, store, hold) {
     book.showModal();
     show();
     load();
+    // A signature that has been taken out goes from an open book too, not only from the next one opened.
+    watch = setInterval(() => { if (entries && !document.hidden) load(); },60000);
   };
 }

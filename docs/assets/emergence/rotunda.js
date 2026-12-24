@@ -780,7 +780,7 @@ export function createGallery(dialog, models, portrait, observe) {
   book.onclick = async () => {
     try {
       // Kept from the first press, so a second one while the code is on its way does not make a second book.
-      openBook ??= import("./guestbook.js?v=5845b4eec0").then(({createBook}) => createBook(dialog,store,on => walk?.hold(on)));
+      openBook ??= import("./guestbook.js?v=8c94f355b7").then(({createBook}) => createBook(dialog,store,on => walk?.hold(on)));
       (await openBook)();
     } catch {
       openBook = undefined;

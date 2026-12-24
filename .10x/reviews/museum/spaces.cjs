@@ -13,6 +13,7 @@ const assert = require("node:assert/strict");
     page.setDefaultTimeout(18000);
     await page.goto('http://127.0.0.1:8729/emergence.html');
     const click = s=>page.locator(s).click();
+    const key = s=>page.locator(s).press('Enter');  // the aquarium's controls fade; the keyboard still reaches them
     const shot = async name => {
       await page.evaluate(()=>document.fonts.ready);
       await page.waitForTimeout(180);
@@ -46,10 +47,10 @@ const assert = require("node:assert/strict");
     await click('.aquarium');
     await page.locator('[data-space="6"]').waitFor();
     await shot('aquarium');
-    await click('.pause-reef');
+    await key('.pause-reef');
     await page.waitForTimeout(640);
-    await click('.pause-reef');
-    await click('.garden');
+    await key('.pause-reef');
+    await key('.garden');
     await page.locator('[data-space="7"]').waitFor();
     await shot('garden');
     await page.keyboard.press("Escape");
