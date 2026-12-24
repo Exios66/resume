@@ -26,6 +26,9 @@ from playwright.sync_api import Error as PlaywrightError, expect, sync_playwrigh
 import museum_chaos
 
 ROOT = Path(__file__).resolve().parents[2]
+# How long, in milliseconds, a room of the museum may take to open. Without a graphics card the aquarium needs about 9 s
+# alone and over 30 s when four tests draw at once, so this only bounds a hang; it is not a speed target.
+ROOM_OPENS = 60000
 PAGES = sorted(path.relative_to(ROOT / "docs").as_posix()
                for path in (ROOT / "docs").rglob("*.html") if "site_libs" not in path.parts)
 
@@ -2844,7 +2847,7 @@ def test_rotunda_walk(site, width):
         assert not any(url.split("?")[0].endswith(("walk.js", "rotunda.bin")) for url in requests)
         page.locator(".walk").click()
         # The 3D load compiles shaders in a software renderer; under a parallel suite it can pass 5 s.
-        expect(page.locator(".walk-view")).to_be_visible(timeout=20000)
+        expect(page.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
         assert any(url.split("?")[0].endswith("rotunda.bin") for url in requests)
         # Read the actual camera uniform used to draw the room.
         page.evaluate("""() => {
@@ -2866,7 +2869,7 @@ def test_rotunda_walk(site, width):
         page.keyboard.down("w")
         page.wait_for_function("camera()[1] > 0 && camera()[1] < 2")
         # Walking pace follows the frame rate once frames take over 0.15 s, as on the suite's CPU-drawn 3D under load.
-        expect(page.locator(".observe")).to_be_visible(timeout=20000)
+        expect(page.locator(".observe")).to_be_visible(timeout=ROOM_OPENS)
         page.wait_for_function("camera()[1] > 3.44")
         page.wait_for_timeout(250)
         page.keyboard.up("w")
@@ -2960,7 +2963,7 @@ def test_a_room_that_did_not_download_can_be_tried_again(site, dropped):
         expect(dialog.locator(".walk")).to_have_text("Free walk")
         expect(dialog.locator(".garden")).to_be_focused()
         page.keyboard.press("Enter")
-        expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=20000)
+        expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=ROOM_OPENS)
         assert dialog.get_attribute("data-space") == "7"
         expect(page.locator(".walk-view")).to_have_role("img")
     finally:
@@ -3010,9 +3013,9 @@ def test_museum_rooms_and_living_collections(site):
         expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
         dialog.locator(".plan").click()
         # A pool tap is ignored while the rooms load (the buttons are disabled then too), so wait for them.
-        expect(dialog.locator(".walk")).to_be_enabled(timeout=20000)
+        expect(dialog.locator(".walk")).to_be_enabled(timeout=ROOM_OPENS)
         dialog.locator("canvas").click(position={"x": 187, "y": 344})
-        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
         page.evaluate("""() => {
           const gl=document.querySelector('.walk-view').getContext('webgl2');
           window.uniform=name=>{ const p=gl.getParameter(gl.CURRENT_PROGRAM); return gl.getUniform(p,gl.getUniformLocation(p,name)); };
@@ -3105,7 +3108,7 @@ def test_aquarium_species_guide_and_observing(site, width):
         expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
         expect(dialog.locator(".species")).to_be_hidden()
         dialog.locator(".aquarium").click()
-        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
         expect(dialog.locator(".species")).to_be_visible()
         # Press Pause from the keyboard. Focus wakes controls that faded while slow software
         # frames drew, and needs no hit test, which a fade can race under parallel load.
@@ -3184,7 +3187,7 @@ def test_museum_room_door_leads_back_to_the_hall(site, motion):
     try:
         dialog = _open_museum(page, base)
         dialog.locator(".enter-room").press("Enter")
-        expect(dialog).to_have_attribute("data-space", "0", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "0", timeout=ROOM_OPENS)
         canvas = dialog.locator(".walk-view")
         page.evaluate("""() => {
           const gl = document.querySelector('.walk-view').getContext('webgl2');
@@ -3209,7 +3212,7 @@ def test_museum_room_door_leads_back_to_the_hall(site, motion):
         page.wait_for_timeout(300)
         expect(dialog).to_have_attribute("data-space", "0")
         page.mouse.click(*spot(0, 1.4))
-        expect(dialog).not_to_have_attribute("data-space", "0", timeout=20000)
+        expect(dialog).not_to_have_attribute("data-space", "0", timeout=ROOM_OPENS)
         expect(dialog.locator(".walk")).to_have_text("Free walk")
         expect(dialog.locator("strong")).to_have_text("The Eternal Return")
         assert not errors
@@ -3227,7 +3230,7 @@ def test_aquarium_skeletons_answer_a_tap_and_identify(site):
     try:
         dialog = _open_museum(page, base)
         dialog.locator(".aquarium").click()
-        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
         expect(dialog.locator(".pause-reef")).to_have_text("Play")
         name, pin = dialog.locator(".placard strong"), dialog.locator(".pin")
         # From where a visitor stops inside the door, the whale is overhead and part of it is in the picture.
@@ -3291,7 +3294,7 @@ def test_aquarium_tap_names_the_nearest_animal(site):
         dialog = page.locator(".rotunda")
         expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
         dialog.locator(".aquarium").click()
-        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
         # Reduced motion opens the tank paused at clock 0, so the poses are fixed.
         expect(dialog.locator(".pause-reef")).to_have_text("Play")
         # A farther animal of another species whose centre lies inside a nearer one.
@@ -3333,7 +3336,7 @@ def test_aquarium_kelp_sways_with_the_water(site):
         dialog = page.locator(".rotunda")
         expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
         dialog.locator(".aquarium").click()
-        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
         expect(dialog.locator(".pause-reef")).to_have_text("Pause")
         kelp = page.evaluate("""async () => {
           const { models } = await import('./assets/emergence/reef.js');
@@ -3634,7 +3637,7 @@ def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
             page.mouse.move(9, 9)
             # From the keyboard: a frame drawn in software can outlast the wait that fades the controls.
             dialog.locator("." + space).press("Enter")
-            expect(dialog).to_have_attribute("data-space", "6" if space == "aquarium" else "7", timeout=20000)
+            expect(dialog).to_have_attribute("data-space", "6" if space == "aquarium" else "7", timeout=ROOM_OPENS)
             page.wait_for_timeout(2500)
             return page.evaluate("async () => ({ centroid: await brightness(), ...listen() })")
 
@@ -3706,7 +3709,7 @@ def test_walk_reopen_and_second_pointer(site):
         expect(page.locator(".walk")).to_be_enabled()
         expect(page.locator(".walk")).not_to_have_text("Loading…")
         page.locator(".walk").click()
-        expect(page.locator(".walk-view")).to_be_visible(timeout=20000)
+        expect(page.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
         page.evaluate("""() => {
           const gl = document.querySelector('.walk-view').getContext('webgl2');
           const program = gl.getParameter(gl.CURRENT_PROGRAM);
@@ -3938,10 +3941,10 @@ def test_living_rooms_keep_the_view_open(site, width):
         dialog = _open_museum(page, base)
         if width > 1020:
             expect(dialog.locator(".museum-name")).to_be_visible()
-        expect(dialog.locator(".aquarium")).to_be_enabled(timeout=20000)
+        expect(dialog.locator(".aquarium")).to_be_enabled(timeout=ROOM_OPENS)
         for room, space in ((".aquarium", "6"), (".garden", "7")):
             dialog.locator(room).click()
-            expect(dialog).to_have_attribute("data-space", space, timeout=20000)
+            expect(dialog).to_have_attribute("data-space", space, timeout=ROOM_OPENS)
             page.mouse.move(width / 2, 400)
             look = dialog.evaluate("""d => {
               const box = s => d.querySelector(s).getBoundingClientRect(), css = s => getComputedStyle(d.querySelector(s));
@@ -4025,7 +4028,7 @@ def test_a_right_click_on_the_map_garden_gate_keeps_the_map(site):
         expect(dialog).not_to_have_class(re.compile(r"\bwalking\b"))
         expect(dialog.locator("canvas").first).to_have_attribute("aria-label", re.compile("^Floor plan"))
         page.mouse.click(gate["x"], gate["y"])
-        expect(dialog).to_have_attribute("data-space", "7", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "7", timeout=ROOM_OPENS)
         expect(dialog).to_have_class(re.compile(r"\bwalking\b"))
     finally:
         page.close()
@@ -4217,14 +4220,14 @@ def test_back_closes_the_museum_and_keeps_the_session(site):
         page.locator(".login").click()
         page.locator(".museum-entry").click()
         dialog = page.locator(".rotunda")
-        expect(dialog.locator(".caption")).to_contain_text("Drag to turn", timeout=20000)
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn", timeout=ROOM_OPENS)
         page.go_back()
         expect(dialog).not_to_be_visible()
         assert page.url.endswith("emergence.html")
         expect(page.locator(".scope-bar .host")).to_have_text("morningstar@unlimited")
         expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
         page.locator(".museum-entry").click()
-        expect(dialog.locator(".caption")).to_contain_text("Drag to turn", timeout=20000)
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn", timeout=ROOM_OPENS)
         dialog.locator(".leave").click()
         expect(dialog).not_to_be_visible()
         page.wait_for_timeout(300)
@@ -4245,9 +4248,9 @@ def test_living_rooms_recover_from_a_lost_gpu_context(site):
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
         dialog = _open_museum(page, base)
-        expect(dialog.locator(".aquarium")).to_be_enabled(timeout=20000)
+        expect(dialog.locator(".aquarium")).to_be_enabled(timeout=ROOM_OPENS)
         dialog.locator(".aquarium").click()
-        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
         assert page.evaluate("document.querySelector('.walk-view').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext() ?? true")
         expect(dialog).not_to_have_attribute("data-space", "6", timeout=5000)
         expect(dialog.locator(".caption")).to_have_text("The 3D view was interrupted. Choose a room to reopen it.")
@@ -4255,7 +4258,7 @@ def test_living_rooms_recover_from_a_lost_gpu_context(site):
         for room in (".garden", ".aquarium"):
             expect(dialog.locator(room)).to_be_enabled()
         dialog.locator(".garden").click()
-        expect(dialog).to_have_attribute("data-space", "7", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "7", timeout=ROOM_OPENS)
         fresh = page.evaluate("""() => { const c = document.querySelector('.walk-view'), gl = c.getContext('webgl2');
           const p = new Uint8Array(4); gl.readPixels(c.width >> 1, c.height >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
           return { lost: gl.isContextLost(), views: document.querySelectorAll('.walk-view').length, visible: !c.hidden }; }""")
@@ -4287,7 +4290,7 @@ def test_login_warms_the_museum_hall(site, save_data):
         assert any(url.endswith("atrium.webp") for url in fetched) != save_data, fetched
         assert not any(url.split("?")[0].endswith(("walk.js", "rotunda.bin")) for url in fetched)
         page.locator(".museum-entry").click()
-        expect(page.locator(".rotunda .caption")).to_contain_text("Drag to turn", timeout=20000)
+        expect(page.locator(".rotunda .caption")).to_contain_text("Drag to turn", timeout=ROOM_OPENS)
     finally:
         page.close()
 
@@ -4314,8 +4317,8 @@ def test_museum_paints_its_panorama_off_the_main_thread(site, worker):
     })()""" % ("true" if worker == "fails" else "false"))
     try:
         dialog = _open_museum(page, base)
-        expect(dialog.locator(".caption")).to_contain_text("Drag to turn", timeout=20000)
-        expect(dialog.locator(".aquarium")).to_be_enabled(timeout=30000)
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn", timeout=ROOM_OPENS)
+        expect(dialog.locator(".aquarium")).to_be_enabled(timeout=ROOM_OPENS)
         assert page.evaluate("window.__workers") == 1
         lit = page.evaluate("""() => {
           const c = [...document.querySelectorAll('.rotunda canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0];
@@ -4484,7 +4487,7 @@ def test_museum_map_names_and_aquarium_label(site):
           return [r.left + w/2*k, r.top + (h*.43 + size*.136 - font*.35)*k];
         }""")
         page.mouse.click(x, y)
-        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
     finally:
         page.close()
 
@@ -4555,7 +4558,7 @@ def test_the_mailroom_is_the_seventh_exhibit(site):
         expect(ordinal).to_have_text("6 of 7")
         expect(dialog.locator(".gallery-nav a")).to_have_attribute("href", "projects/digital-mailroom.html")
         dialog.locator(".enter-room").click()
-        expect(dialog).to_have_attribute("data-space", "8", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "8", timeout=ROOM_OPENS)
         expect(title).to_have_text("Sorting hall")
         expect(dialog.locator(".species")).to_be_hidden()
         expect(dialog.locator(".gallery-nav a")).to_be_visible()
@@ -4729,7 +4732,7 @@ def test_a_room_waits_while_its_case_study_is_read(site):
         dialog, reader = _open_museum(page, base), page.locator(".reader")
         dialog.get_by_role("button", name="Next exhibit").click()
         dialog.locator(".enter-room").click()
-        expect(dialog).to_have_attribute("data-space", "1", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "1", timeout=ROOM_OPENS)
         page.wait_for_function("window.seen && window.seen.at(-1) > .3", timeout=30000)
         page.keyboard.down("ArrowUp")
         dialog.locator(".gallery-nav a").click()
@@ -4782,8 +4785,8 @@ def _enter(page, dialog, space):
                 break
             dialog.get_by_role("button", name="Next exhibit").click()
         dialog.locator(".enter-room").click()
-    expect(dialog.locator("strong")).to_have_text(_SPACES[space], timeout=20000)
-    expect(dialog.locator(".walk-view")).to_be_visible(timeout=20000)
+    expect(dialog.locator("strong")).to_have_text(_SPACES[space], timeout=ROOM_OPENS)
+    expect(dialog.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
 
 
 class _Hands:
@@ -4944,7 +4947,7 @@ class _Hands:
         """The other two living collections open from here, and the way back leads to the hall. Then Escape."""
         page, dialog, space = self.page, self.dialog, self.space
         dialog.locator(".garden" if space != 7 else ".aquarium").click()
-        expect(dialog).to_have_attribute("data-space", "7" if space != 7 else "6", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "7" if space != 7 else "6", timeout=ROOM_OPENS)
         dialog.locator(".walk").click()
         expect(dialog.locator(".walk")).to_have_text("Free walk")
         for pressed in ("true", "false"):
@@ -5165,7 +5168,7 @@ def test_the_aquarium_s_screen_sized_pictures_are_freed_when_the_3d_view_is_put_
     try:
         dialog = _open_museum(page, base)
         dialog.locator(".aquarium").press("Enter")
-        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
         page.wait_for_timeout(500)
         before = page.evaluate("freed.all")
         dialog.locator(".walk").press("Enter")
@@ -5363,7 +5366,7 @@ def test_a_room_overtaken_while_its_notes_are_read_can_be_opened_again(site, end
         expect(reader).to_be_visible()
         for route in held:
             route.continue_()
-        page.wait_for_selector(".rotunda > .walk-view", state="attached", timeout=20000)
+        page.wait_for_selector(".rotunda > .walk-view", state="attached", timeout=ROOM_OPENS)
         if ending == "left for the sky":
             reader.get_by_role("button", name="See it in the sky").click()
             expect(dialog).to_be_hidden()
@@ -5378,7 +5381,7 @@ def test_a_room_overtaken_while_its_notes_are_read_can_be_opened_again(site, end
         for name in (".walk", ".enter-room", ".aquarium", ".garden"):
             expect(dialog.locator(name)).to_be_enabled()
         dialog.locator(".enter-room").click()
-        expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=20000)
+        expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=ROOM_OPENS)
         assert dialog.get_attribute("data-space") == "0"
         # One view is alive, and nothing was left behind.
         assert page.evaluate("window.__gl.made - window.__gl.lost") == 1
@@ -5670,7 +5673,7 @@ def test_aquarium_idle_fade_resumes_after_blur_drops_a_held_key(site):
     try:
         dialog = _open_museum(page, base)
         dialog.locator(".aquarium").click()
-        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
         page.locator(".walk-view").hover()
         page.keyboard.down("w")
         page.wait_for_timeout(6500)
@@ -5692,7 +5695,7 @@ def test_controls_fade_after_a_walk_on_the_keys_but_stay_for_the_tab_key(site):
         page.add_init_script(_UNDRAWN)
         dialog = _open_museum(page, base)
         dialog.locator(".aquarium").click()
-        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
         bars = [dialog.locator(".gallery-top"), dialog.locator(".gallery-base")]
         page.keyboard.press("w")
         # The browser does mark the button, so this is the case that used to fail. Its ring says nothing about walking.
@@ -5725,7 +5728,7 @@ def test_controls_fade_on_time_however_slowly_the_device_draws(site):
         page.add_init_script(_UNDRAWN)
         dialog = _open_museum(page, base)
         dialog.locator(".aquarium").click()
-        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
         # No frame is drawn from here on.
         page.evaluate("window.requestAnimationFrame = () => 0")
         page.keyboard.down("w")
@@ -5749,7 +5752,7 @@ def test_aquarium_drag_release_keys_and_failed_target(site):
     try:
         dialog = _open_museum(page, base)
         dialog.locator(".aquarium").click()
-        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
         expect(dialog.locator(".pause-reef")).to_have_text("Play")
         page.evaluate("""() => {
           const gl = document.querySelector('.walk-view').getContext('webgl2');
@@ -5791,8 +5794,8 @@ def test_aquarium_drag_release_keys_and_failed_target(site):
         expect(dialog.locator(".quality")).to_have_value("auto")
         assert page.locator(".walk-view").count() == 0
         dialog.locator(".aquarium").click()
-        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
-        expect(dialog.locator(".walk-view")).to_be_visible(timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
         assert not errors
     finally:
         page.close()
@@ -5806,7 +5809,7 @@ def test_uhd_steps_down_when_the_device_needs_seconds_for_a_frame(site):
     try:
         dialog = _open_museum(page, base)
         dialog.locator(".walk").click()
-        expect(dialog.locator(".walk-view")).to_be_visible(timeout=20000)
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
         # Drawing costs nothing here and each frame reports the time the test gives it, so only the clock is slow.
         page.evaluate("""() => {
           const gl = document.querySelector('.walk-view').getContext('webgl2');
@@ -5935,7 +5938,7 @@ def test_walk_short_steps_and_independent_controls(site, touch):
     try:
         dialog = _open_museum(page, base)
         dialog.locator(".walk").click()
-        expect(dialog.locator(".walk-view")).to_be_visible(timeout=20000)
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
         page.evaluate("""() => {
           const gl=document.querySelector('.walk-view').getContext('webgl2');
           // Each room draws with programs of its own, so ask for the one in use every time.
@@ -5945,7 +5948,7 @@ def test_walk_short_steps_and_independent_controls(site, touch):
             for room in ("hall", "aquarium", "garden"):
                 if room != "hall":
                     dialog.locator("." + room).tap()
-                    expect(dialog).to_have_attribute("data-space", "6" if room == "aquarium" else "7", timeout=20000)
+                    expect(dialog).to_have_attribute("data-space", "6" if room == "aquarium" else "7", timeout=ROOM_OPENS)
                     expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
                     expect(dialog.locator('[data-walk="up"]')).to_have_css("pointer-events", "auto")
                     switch = ".garden" if room == "aquarium" else ".aquarium"
@@ -6048,7 +6051,7 @@ def test_an_abandoned_or_failed_3d_start_gives_back_its_gpu_context(site, failur
                     route.abort()
             page.locator(".museum-entry").click()
             page.locator(".walk").click()
-            expect(page.locator(".walk-view")).to_be_visible(timeout=20000)
+            expect(page.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
             assert page.evaluate("[window.__gl.made, window.__gl.lost]") == [2, 1]
     finally:
         page.close()
@@ -6113,7 +6116,7 @@ def test_museum_modules_load_by_their_versioned_addresses(site):
         page.locator(".login").click()
         page.locator(".museum-entry").click()
         page.locator(".walk").click()
-        expect(page.locator(".walk-view")).to_be_visible(timeout=20000)
+        expect(page.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
         museum = [url for url in requests if "/assets/emergence/" in url and url.split("?")[0].endswith((".js", ".bin"))]
         names = {url.split("?")[0].rsplit("/", 1)[1] for url in museum}
         assert {"scope.js", "rotunda.js", "rooms.js", "walk.js", "reef.js", "render-passes.js", "rotunda.bin"} <= names
@@ -6166,8 +6169,8 @@ del sys.argv[0]
 runpy.run_path(sys.argv[0], run_name="__main__")"""
     run = subprocess.run([sys.executable, "-c", blind, str(ROOT / ".10x/reviews/museum/chaos.py"), "--swiftshader", "--seeds", "1", "--steps", "8"],
                          capture_output=True, text=True, timeout=180)
+    assert run.returncode == 1 and run.stdout, run.stderr
     result = json.loads(run.stdout.splitlines()[0])
-    assert run.returncode == 1, run.stderr
     assert result["ok"] is False and result["frames_checked"] == 0 and result["why"] == "no 3D frame was drawn"
 
 
@@ -6184,7 +6187,7 @@ def test_a_key_let_go_elsewhere_does_not_keep_walking(site, away):
         page.locator(".login").click()
         page.locator(".museum-entry").click()
         page.locator(".walk").click()
-        expect(page.locator(".walk-view")).to_be_visible(timeout=20000)
+        expect(page.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
         page.keyboard.down("w")
         page.wait_for_function("window.__chaos.eyes.length > 3 && window.__chaos.eyes.at(-1)[3] > .3")
         leave = "window.dispatchEvent(new Event('blur'))" if away == "blur" else "window.__chaos.hide(true)"
@@ -6249,14 +6252,14 @@ def test_a_visitor_back_before_the_close_event_starts_in_the_hall(site):
         dialog = _open_museum(page, base)
         for _ in range(2):
             dialog.locator(".walk").press("Enter")
-            expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=20000)
+            expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=ROOM_OPENS)
             page.evaluate("""() => { document.querySelector('.rotunda').close();
                                      document.querySelector('.museum-entry').click(); }""")
             page.wait_for_timeout(500)
             expect(dialog).to_be_visible()
             expect(dialog).not_to_have_class(re.compile("walking"))
             expect(dialog.locator(".walk-view")).to_be_hidden()
-            page.wait_for_function("document.querySelector('.rotunda canvas:not(.walk-view)').width > 1", timeout=20000)
+            page.wait_for_function("document.querySelector('.rotunda canvas:not(.walk-view)').width > 1", timeout=ROOM_OPENS)
             assert page.evaluate("document.querySelector('.rotunda').contains(document.activeElement)")
     finally:
         page.close()
@@ -6275,7 +6278,7 @@ def test_a_late_close_event_leaves_the_next_visit_alone(site):
         page.evaluate(late)
         assert page.evaluate(size) > 1, "the view was wiped"
         dialog.locator(".walk").click()
-        expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=20000)
+        expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=ROOM_OPENS)
         page.evaluate(late)
         expect(dialog).to_have_class(re.compile("walking"))
         # A real close still ends the walk and gives the picture's memory back.
@@ -6380,15 +6383,15 @@ def test_museum_controls_fit_every_screen(site, width, height):
         expect(dialog.locator("a")).to_be_visible()
         assert dialog.evaluate(CONTROL_FAULTS) == []
         for room, space in ((".garden", "7"), (".aquarium", "6")):
-            expect(dialog.locator(room)).to_be_enabled(timeout=20000)
+            expect(dialog.locator(room)).to_be_enabled(timeout=ROOM_OPENS)
             dialog.locator(room).click()
-            expect(dialog).to_have_attribute("data-space", space, timeout=30000)
+            expect(dialog).to_have_attribute("data-space", space, timeout=ROOM_OPENS)
             page.mouse.move(width / 2, height / 2)
             assert dialog.evaluate(CONTROL_FAULTS) == [], room
         # A study room, with its exhibit's button.
         dialog.locator(".walk").click()
         dialog.locator(".enter-room").click()
-        expect(dialog).to_have_attribute("data-space", "1", timeout=30000)
+        expect(dialog).to_have_attribute("data-space", "1", timeout=ROOM_OPENS)
         dialog.locator(".pause-reef").click()
         expect(dialog.locator(".begin")).to_be_visible()
         assert dialog.evaluate(CONTROL_FAULTS) == [], "study room"
@@ -6408,9 +6411,9 @@ def test_museum_gives_everything_back(site):
         page.clock.install()
         dialog = _open_museum(page, base)
         for loss in range(3):
-            expect(dialog.locator(".aquarium")).to_be_enabled(timeout=20000)
+            expect(dialog.locator(".aquarium")).to_be_enabled(timeout=ROOM_OPENS)
             dialog.locator(".aquarium").click()
-            expect(dialog).to_have_attribute("data-space", "6", timeout=30000)
+            expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
             assert page.evaluate("[document.querySelectorAll('.compass').length, document.querySelectorAll('.walk-view').length]") == [1, 1]
             if loss < 2:
                 page.evaluate("document.querySelector('.walk-view').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
@@ -6428,9 +6431,9 @@ def test_museum_gives_everything_back(site):
         page.wait_for_function("__gl.made === 3 && __gl.lost === 3", timeout=5000)
         # And it all comes back.
         page.locator(".museum-entry").click()
-        expect(dialog.locator(".aquarium")).to_be_enabled(timeout=20000)
+        expect(dialog.locator(".aquarium")).to_be_enabled(timeout=ROOM_OPENS)
         dialog.locator(".aquarium").click()
-        expect(dialog).to_have_attribute("data-space", "6", timeout=30000)
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
     finally:
         page.close()
 
@@ -6768,7 +6771,7 @@ def test_an_exhibit_is_set_going_by_button_or_touch_and_says_what_it_shows(site)
     try:
         dialog = _open_museum(page, base)
         dialog.locator(".enter-room").click()
-        expect(dialog).to_have_attribute("data-space", "0", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "0", timeout=ROOM_OPENS)
         begin = dialog.locator(".begin")
         expect(begin).to_be_hidden()
         dialog.locator(".pause-reef").click()
@@ -6801,7 +6804,7 @@ def test_a_tap_on_the_floor_walks_there(site, motion):
         dialog = _open_museum(page, base)
         page.emulate_media(reduced_motion=motion)
         dialog.locator(".walk").click()
-        expect(dialog.locator(".walk-view")).to_be_visible(timeout=20000)
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
         _walk_pose(page)
         assert page.evaluate("pose()[1]") == 0
         ring = dialog.locator(".footing")
@@ -6833,7 +6836,7 @@ def test_the_last_step_of_a_move_is_told_to_the_sound(site):
     try:
         dialog = _open_museum(page, base)
         dialog.locator(".walk").click()
-        expect(dialog.locator(".walk-view")).to_be_visible(timeout=20000)
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
         _walk_pose(page)
         page.evaluate("""() => {
           window.stood = [];
@@ -6909,7 +6912,7 @@ def test_one_brass_button_leads_every_museum_view(site):
         page.wait_for_timeout(250)
         assert dialog.evaluate(filled) == ["Enter room"]
         dialog.locator(".enter-room").click()
-        expect(dialog).to_have_attribute("data-space", "0", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "0", timeout=ROOM_OPENS)
         dialog.locator(".pause-reef").click()
         page.mouse.move(640, 300)
         page.wait_for_timeout(250)
@@ -6928,7 +6931,7 @@ def test_the_map_opens_the_garden_from_its_glasshouse(site, width, height):
         # On a wide screen the garden reaches far beyond the wings; its pavilion end opens it too.
         size = min(width * .88, height * .57)
         page.mouse.click(width / 2 + size * (.47 if width < 600 else .95), height * .43)
-        expect(dialog).to_have_attribute("data-space", "7", timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "7", timeout=ROOM_OPENS)
     finally:
         page.close()
 
@@ -6941,9 +6944,9 @@ def test_garden_guide_names_its_life_and_feeds_the_koi(site):
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
         dialog = _open_museum(page, base)
-        expect(dialog.locator(".garden")).to_be_enabled(timeout=20000)
+        expect(dialog.locator(".garden")).to_be_enabled(timeout=ROOM_OPENS)
         dialog.locator(".garden").click()
-        expect(dialog).to_have_attribute("data-space", "7", timeout=30000)
+        expect(dialog).to_have_attribute("data-space", "7", timeout=ROOM_OPENS)
         # A garden that stands still has no koi to call.
         expect(dialog.locator(".feed")).to_be_hidden()
         names = set()
@@ -7151,9 +7154,9 @@ def test_a_phone_sees_one_moon(site):
     try:
         dialog = _open_museum(page, base)
         page.keyboard.press("ArrowRight")
-        expect(dialog.locator(".enter-room")).to_be_enabled(timeout=20000)
+        expect(dialog.locator(".enter-room")).to_be_enabled(timeout=ROOM_OPENS)
         dialog.locator(".enter-room").click()
-        expect(dialog).to_have_attribute("data-space", "1", timeout=30000)
+        expect(dialog).to_have_attribute("data-space", "1", timeout=ROOM_OPENS)
         bright = page.evaluate("""() => new Promise(done => requestAnimationFrame(() => {
           const c = document.querySelector('.walk-view'), k = document.createElement('canvas');
           dispatchEvent(new Event('resize'));  // draw in this task, so the buffer can be read
