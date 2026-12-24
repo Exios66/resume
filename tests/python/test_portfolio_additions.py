@@ -207,6 +207,11 @@ class PortfolioAdditionTests(unittest.TestCase):
         self.assertIn("all 1,074 tests passed in 90 files", parser.text(body))
         self.assertIn("In active development", parser.text(body))
         self.assertNotIn("None of these is built yet", parser.text(body))
+        # The appendix names the same revision and counts, and says which descents are assumed.
+        _, appendix = self.read_page("projects/aeroglobe/appendix.html")
+        details = appendix.text(self.one(appendix, "div", **{"class": "page"}))
+        for fact in ("0f62972", "1,074, in all 90 files", "20,922", "an assumed standard 3° slope"):
+            self.assertIn(fact, details)
         # Three screenshots of the deployed version, with their provenance recorded. The first caption must
         # say the traffic is recorded and when.
         images = [(attrs, ancestors) for tag, attrs, ancestors in parser.elements if tag == "img"]

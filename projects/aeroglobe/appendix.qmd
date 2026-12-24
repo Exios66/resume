@@ -32,11 +32,11 @@ These notes support the [AeroGlobe case study](../aeroglobe.qmd). They describe 
 
 | Part | Rule |
 | --- | --- |
-| Between reports | Smooth (cubic Hermite) curves through the reported positions, with the reported speed and heading |
+| Between reports | Smooth (cubic Hermite) curves through the reported positions, each curve's direction set by the positions around it. Reported speed and heading are blended separately |
 | Bank angle | Worked out from how hard the curve turns, up to 30° |
 | After the last report | A great circle; the turn rate fades over 45 seconds and the climb rate over 4 minutes |
 | Limits | One hour of projection and a ceiling of 13,100 m. A descent from higher up ends at 450 m |
-| Landing | Aircraft already low and not climbing carry on along their approach, level or descending as their reports show, for at most 90 seconds after their last report |
+| Landing | Aircraft already low and not climbing carry on along their approach for at most 90 seconds after their last report: level or descending where their reports show which, and otherwise on an assumed standard 3° slope |
 | Not projected | Aircraft too slow to be flying, or silent for more than 90 seconds when the recording ends |
 | Sun and air | Sun position from *Astronomical Almanac* formulas; Mach number and temperature from the International Standard Atmosphere |
 

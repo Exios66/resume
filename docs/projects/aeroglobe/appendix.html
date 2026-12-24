@@ -224,7 +224,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd" role="row">
 <td role="cell" data-label="Part">Between reports</td>
-<td role="cell" data-label="Rule">Smooth (cubic Hermite) curves through the reported positions, with the reported speed and heading</td>
+<td role="cell" data-label="Rule">Smooth (cubic Hermite) curves through the reported positions, each curve’s direction set by the positions around it. Reported speed and heading are blended separately</td>
 </tr>
 <tr class="even" role="row">
 <td role="cell" data-label="Part">Bank angle</td>
@@ -240,7 +240,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 <tr class="odd" role="row">
 <td role="cell" data-label="Part">Landing</td>
-<td role="cell" data-label="Rule">Aircraft already low and not climbing carry on along their approach, level or descending as their reports show, for at most 90 seconds after their last report</td>
+<td role="cell" data-label="Rule">Aircraft already low and not climbing carry on along their approach for at most 90 seconds after their last report: level or descending where their reports show which, and otherwise on an assumed standard 3° slope</td>
 </tr>
 <tr class="even" role="row">
 <td role="cell" data-label="Part">Not projected</td>
