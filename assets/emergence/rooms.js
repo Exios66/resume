@@ -28,7 +28,9 @@ export const limits = [[3.34,1],[4,1],[2.76,.99],[1.46,4.12],[3,.95],[2.13,4]];
 export const columns = Array.from({length:20},(_,i) => [5*Math.cos(i*Math.PI/10),5*Math.sin(i*Math.PI/10)]).filter((_,i) => i !== 15);
 // Whether a visitor can stand here in one of the six project rooms.
 export const roomPath = (room,x,y) => Math.abs(x)<limits[room][0] && y>-5.86 && y<limits[room][1] &&
-  (room !== 4 || columns.every(([a,b]) => Math.hypot(a-x,b-y)>.62));
+  (room !== 4 || columns.every(([a,b]) => Math.hypot(a-x,b-y)>.62)) &&
+  // The brass ant's step juts into the lattice.
+  (room !== 5 || x<1.65 || y<1.55 || y>3.15);
 
 // Kelp in the aquarium is animated with the animals, so the room lists each
 // plant in kelp (holdfast x, y, height, index) instead of meshing it.

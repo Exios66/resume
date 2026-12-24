@@ -434,6 +434,9 @@ export function createGallery(dialog, models, portrait, observe) {
     parting = true;
     glide(cover,[{ opacity:1 },{ opacity:0 }],240,{ delay:wait, fill:"both", easing:"ease-out" }).finished.then(lift,() => {});
   }
+  // On a device without 3D the rooms stay shut, so the map does not offer them.
+  const guided = "3D unavailable. Explore with the map or arrows.";
+  let flat = false;
   function setLoading(value) {
     for (const button of [enter,walkButton,find(".aquarium"),find(".garden")]) button.disabled = value;
   }
@@ -493,8 +496,8 @@ export function createGallery(dialog, models, portrait, observe) {
     const again = reason === "download";
     setLoading(!again);
     walkButton.textContent = again ? "Free walk" : "Walk offline";
-    find(".caption").textContent = again ? "The 3D rooms did not load. Check the connection, then choose a room to try again."
-      : "3D unavailable. Explore with the map or arrows.";
+    flat = !again;
+    find(".caption").textContent = again ? "The 3D rooms did not load. Check the connection, then choose a room to try again." : guided;
   }
   // What a visitor opens to read while a room is on its way comes first. The room waits until it is put away.
   async function read() {
@@ -716,7 +719,7 @@ export function createGallery(dialog, models, portrait, observe) {
     describe(exhibits[index]);
     if (walking) return;
     if (map) {
-      if (!near) find(".caption").textContent = "Choose a room, the aquarium or the garden.";
+      if (!near) find(".caption").textContent = flat ? guided : "Choose a room, the aquarium or the garden.";
       paint();
       reveal();
     } else if (!rooms[view()]) light();

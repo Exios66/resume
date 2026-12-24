@@ -25,9 +25,10 @@ const ways = [...kinds.map((_,k) => {
 }),[[.1,cy-.2,4.0],[.9,cy-.4,5.3],[2.75,.35,3.9],[desk[0],desk[1]+.12,.93]]];
 const bezier = (p,t) => { const s = 1-t; return [0,1,2].map(c => s*s*s*p[0][c]+3*s*s*t*p[1][c]+3*s*t*t*p[2][c]+t*t*t*p[3][c]); };
 
-// Where a visitor may walk: the hall and the round of the wall, but not through the desk or the tree.
+// Where a visitor may walk: the hall and the round of the wall, but not through the desk, its chair or the tree.
 export function mailroomPath(x,y) {
-  if (y <= -5.86 || hypot(x,y-cy) < 1.45 || abs(x-desk[0]) < 1.15 && abs(y-desk[1]) < .9) return false;
+  if (y <= -5.86 || hypot(x,y-cy) < 1.45 || abs(x-desk[0]) < 1.15 && abs(y-desk[1]) < .9 ||
+    hypot(x-desk[0]-.05,y-desk[1]+.78) < .45) return false;
   return y < cy ? abs(x) < 6.2 : hypot(x,y-cy) < 6.2;
 }
 

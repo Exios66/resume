@@ -1,10 +1,10 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces } from "./rooms.js?v=e253ed3fab";
-import { floorPlan } from "./floor-plan.js?v=50bbee924b";
-import { bays, tour, isGallery, swing } from "./bays.js?v=8116b65b75";
-import { kinds } from "./mailroom.js?v=de23ad8ad9";
-import { createReader } from "./reader.js?v=a05e9d283a";
+import { spaces } from "./rooms.js?v=bbad6198cf";
+import { floorPlan } from "./floor-plan.js?v=49d49eb376";
+import { bays, tour, isGallery, swing } from "./bays.js?v=9167dbad63";
+import { kinds } from "./mailroom.js?v=66c9420546";
+import { createReader } from "./reader.js?v=b40b8819a9";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
 const turn = Math.PI / 3;
 
@@ -434,6 +434,9 @@ export function createGallery(dialog, models, portrait, observe) {
     parting = true;
     glide(cover,[{ opacity:1 },{ opacity:0 }],240,{ delay:wait, fill:"both", easing:"ease-out" }).finished.then(lift,() => {});
   }
+  // On a device without 3D the rooms stay shut, so the map does not offer them.
+  const guided = "3D unavailable. Explore with the map or arrows.";
+  let flat = false;
   function setLoading(value) {
     for (const button of [enter,walkButton,find(".aquarium"),find(".garden")]) button.disabled = value;
   }
@@ -493,8 +496,8 @@ export function createGallery(dialog, models, portrait, observe) {
     const again = reason === "download";
     setLoading(!again);
     walkButton.textContent = again ? "Free walk" : "Walk offline";
-    find(".caption").textContent = again ? "The 3D rooms did not load. Check the connection, then choose a room to try again."
-      : "3D unavailable. Explore with the map or arrows.";
+    flat = !again;
+    find(".caption").textContent = again ? "The 3D rooms did not load. Check the connection, then choose a room to try again." : guided;
   }
   // What a visitor opens to read while a room is on its way comes first. The room waits until it is put away.
   async function read() {
@@ -550,7 +553,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=fce7dceff7").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=c49f433ede").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
@@ -716,7 +719,7 @@ export function createGallery(dialog, models, portrait, observe) {
     describe(exhibits[index]);
     if (walking) return;
     if (map) {
-      if (!near) find(".caption").textContent = "Choose a room, the aquarium or the garden.";
+      if (!near) find(".caption").textContent = flat ? guided : "Choose a room, the aquarium or the garden.";
       paint();
       reveal();
     } else if (!rooms[view()]) light();
@@ -883,7 +886,7 @@ export function createGallery(dialog, models, portrait, observe) {
     context ??= new Context();
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=458b15ba59").then(({createAmbience, spaceOf}) => {
+    ambienceReady ??= import("./ambience.js?v=ffbf20d915").then(({createAmbience, spaceOf}) => {
       ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());

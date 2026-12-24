@@ -1265,6 +1265,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       method.open = true;
       method.querySelector("summary").focus();
       method.scrollIntoView({ block: "center" });
+      output.textContent = "The equations are open below.";
     } else if (/^rotate +-?\d+$/.test(name) && Math.abs(Number(name.split(/ +/)[1])) <= 180) {
       angle.value = Number(name.split(/ +/)[1]);
       orient();

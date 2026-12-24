@@ -73,7 +73,7 @@ or login or logout"`). A bug counts as caught when a test that passes on the cle
 | A hidden tab keeps held keys | `test_a_key_let_go_elsewhere_does_not_keep_walking[hidden]` (the stuck key shows on the next input) |
 | Entering a room keeps the old position | all four chaos seeds; four aquarium tests; `test_museum_rooms_and_living_collections` |
 | Closing the museum leaves the walk running | all four chaos seeds ("still walking"); `test_rotunda_walk`; `test_museum_rooms_and_living_collections` |
-| Closing the museum leaves its sound playing | chaos `chromium-1`, `chromium-3-faults` and `webkit-4` ("audio still running"); `test_museum_rooms_and_living_collections` |
+| Closing the museum leaves its sound playing | chaos `chromium-1`, `chromium-3-faults` and `webkit-4` ("audio still running"); `test_museum_ambient_sound_is_opt_in_and_follows_the_space`, since it leaves with the sound on |
 | A lost GPU context stays on screen | all four chaos seeds ("frozen 3D view"); `test_museum_rooms_and_living_collections` |
 | A pending Back closes a reopened museum | `test_leaving_and_reopening_at_once_keeps_the_museum_open` (both orders) |
 | Focus stays in the closed museum (Safari) | `test_closing_the_museum_hands_focus_back[Leave-webkit]` and `[Escape-webkit]` |

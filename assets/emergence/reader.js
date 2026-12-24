@@ -34,9 +34,10 @@ function fit(figure) {
   const label = (body.getAttribute("aria-label") || "").replace(/, scrollable$/, "");
   body.setAttribute("aria-label", label+(phone.matches ? "" : ", scrollable"));
 }
-// A copy of the page's article, with its addresses made whole and what only works on the page itself left out.
+// A copy of the page's article, with its addresses made whole and what only works on the page itself left out. It is
+// put right before it joins this page: Safari starts fetching pictures at once, from wherever they then point.
 function article(source, url) {
-  const copy = document.importNode(source, true), whole = value => new URL(value, url).href;
+  const copy = source.cloneNode(true), whole = value => new URL(value, url).href;
   copy.querySelectorAll("script,.back,.project-pager,.page-toc,.chart-tools,.chart-return").forEach(node => node.remove());
   copy.querySelectorAll("figure.chart").forEach(fit);
   copy.querySelectorAll("svg.icon").forEach(icon => {
@@ -63,7 +64,7 @@ function article(source, url) {
     link.target = "_blank";
     link.rel = "noopener";
   });
-  return copy;
+  return document.importNode(copy, true);
 }
 const site = new URL("../../projects/", import.meta.url);
 const inside = href => href.startsWith(site.href) && /\.html(#.*)?$/.test(href);

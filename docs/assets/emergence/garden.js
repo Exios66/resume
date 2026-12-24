@@ -23,8 +23,8 @@ const areas = (() => {
   ];
 })();
 export function gardenChart() { return areas; }
-// The tea pavilion's two front posts stand on the terrace.
-const posts = [-1.95,1.95].map(x => [x,20.7]);
+// The tea pavilion's two front posts stand on the terrace, and one stone of the cascade juts over the path.
+const posts = [[-1.95,20.7],[1.95,20.7],[4.9,19.1]];
 export function gardenPath(x,y) {
   return areas.some(([u,v,w,d]) => abs(x-u)<w/2 && abs(y-v)<d/2) && posts.every(([u,v]) => hypot(x-u,y-v)>.4);
 }
@@ -61,7 +61,7 @@ export const residents = [
   [8.15,12.1,1,1,"Swiss cheese plant","Monstera deliciosa","Its holes and splits let wind and light through to the leaves below."],
   [-8.25,17.6,2.1,1.2,"Tree fern","Cyathea","Ferns stood this tall long before the first flowers."],
   [8.2,16.4,1.3,1,"Lobster claw","Heliconia rostrata","The bright parts are bracts; the true flowers hide inside them for hummingbirds."],
-  [-4.3,18.9,3.4,1.3,"Japanese maple","Acer palmatum","Autumn takes away the green and leaves the red that shades the leaf."],
+  [-4.3,18.9,3.4,1.3,"Japanese maple","Acer palmatum","Its leaves make most of their red in autumn, as the green fades."],
   [6,15,2.7,2,"Wisteria tunnel","Wisteria floribunda","The vines climb clockwise; those of its Chinese cousin climb the other way."],
   [-3.75,16.9,.9,.7,"Red-crowned crane","Grus japonensis","Pairs dance together for years. The Tancho koi wears its red cap."],
   [3.55,18.5,.8,1,"Rock cascade","","It stirs air into the water, which the koi need."],

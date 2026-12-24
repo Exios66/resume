@@ -711,8 +711,9 @@ test("the garden crossings join all three paths without letting visitors enter t
   const rects = gardenChart();
   const charted = (x,y) => rects.some(([u,v,w,h]) => Math.abs(x-u)<w/2 && Math.abs(y-v)<h/2);
   // Sample the whole garden and beyond on a grid offset from every edge, including the shore walk at y=8.3.
-  // The pavilion's two front posts stand on the terrace: a visitor goes round them, and nowhere else is barred.
-  const post = (x,y) => Math.hypot(Math.abs(x)-1.95,y-20.7)<=.4;
+  // The pavilion's two front posts stand on the terrace and a stone of the cascade juts over the shore path: a visitor
+  // goes round them, and nowhere else is barred.
+  const post = (x,y) => Math.hypot(Math.abs(x)-1.95,y-20.7)<=.4 || Math.hypot(x-4.9,y-19.1)<=.4;
   for (let x=-7.53; x<7.6; x+=.05) for (let y=-6.53; y<23.6; y+=.05)
     assert.equal(charted(x,y) && !post(x,y), gardenPath(x,y), `x=${x.toFixed(2)} y=${y.toFixed(2)}`);
   assert.ok(!gardenPath(1.95,20.7) && !gardenPath(-1.95,20.7));
@@ -1154,6 +1155,23 @@ test('programs needed together are begun without waiting for one another, and a 
   assert.equal(made.length, 3, 'a begun program is taken up, not made again');
   assert.throws(() => compile(gl, 'vertex', 'broken'), /line 3 is wrong/);
   assert.notEqual(compile(gl, 'vertex', 'two'), made[1], 'a program belongs to whoever took it');
+});
+
+test("nobody walks through the desk chair, the ant's step or the cascade's stone, and no floor is cut off", async () => {
+  const { roomPath } = await import("../../assets/emergence/rooms.js"), { gardenPath } = await import("../../assets/emergence/garden.js");
+  const { mailroomPath } = await import("../../assets/emergence/mailroom.js");
+  for (const [x,y] of [[2.8,-.93],[2.8,-1.2],[2.5,-.95],[3.1,-1]]) assert.equal(mailroomPath(x,y),false);
+  for (const [x,y] of [[1.8,2.4],[2.1,1.7],[2.1,3]]) assert.equal(roomPath(5,x,y),false);
+  for (const [x,y] of [[5.05,19.1],[5.15,19.2]]) assert.equal(gardenPath(x,y),false);
+  // The way past each, and one floor in all: every place a visitor may stand can be walked to from the door.
+  for (const [path,start] of [[(x,y) => mailroomPath(x,y),[0,-5.5]],[(x,y) => roomPath(5,x,y),[0,-5.5]],[gardenPath,[0,-5.5]]]) {
+    const key=(i,j) => i+","+j, first=start.map(v => Math.round(v*10)), seen=new Set([key(...first)]), queue=[first];
+    for (const [i,j] of queue) for (const [a,b] of [[i+1,j],[i-1,j],[i,j+1],[i,j-1]])
+      if (!seen.has(key(a,b)) && path(a/10,b/10)) { seen.add(key(a,b)); queue.push([a,b]); }
+    let floor=0;
+    for (let i=-80;i<=80;i++) for (let j=-60;j<=260;j++) if (path(i/10,j/10)) floor++;
+    assert.equal(seen.size,floor);
+  }
 });
 
 test("nobody can stand inside the pavilion's columns, and the way in and round stays open", async () => {

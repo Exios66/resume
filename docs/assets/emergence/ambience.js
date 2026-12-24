@@ -14,11 +14,11 @@
 // Over each bed lie sources with a place of their own: the falls, a stream of
 // bubbles, the wind chime. stand() tells them where the visitor is and which way
 // they face, so each grows as they walk up to it and moves across as they turn.
-import { airStones, falls, skeleton, jellies, outlets, pools, chimes, frogs, shore, spout, fountain, immersed } from "./places.js?v=eaf8ce131c";
-import { sorting } from "./mailroom.js?v=de23ad8ad9";
+import { airStones, falls, skeleton, jellies, outlets, pools, chimes, frogs, shore, spout, fountain, immersed } from "./places.js?v=d6f7fae2ae";
+import { sorting } from "./mailroom.js?v=66c9420546";
 import { instruments } from "./instruments.js?v=d9851f27cd";
-import { scores } from "./scores.js?v=cf8c39121c";
-export { spaceOf } from "./scores.js?v=cf8c39121c";
+import { scores } from "./scores.js?v=aa1f746127";
+export { spaceOf } from "./scores.js?v=aa1f746127";
 const { random, sin, cos, PI, hypot, min, max } = Math;
 const pick = list => list[random()*list.length|0];
 

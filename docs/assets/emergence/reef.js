@@ -3,10 +3,10 @@
 // walk shader can light skins with caustics, wet highlights and countershading.
 // Markings live in the shader, keyed to these rest coordinates, so they travel
 // with each body as it bends.
-import { compile, waterLight, castShadow, casterCount } from "./render-passes.js?v=9bb41a9187";
+import { compile, waterLight, castShadow, casterCount } from "./render-passes.js?v=ef2dda2a50";
 import { tank, tunnel, dome, columns } from "./aquarium.js?v=9a35d9b558";
 import { sea } from "./water.js?v=95d37744c9";
-import { moonJelly, seaNettle, jellyPass } from "./jellies.js?v=42d1bdfd43";
+import { moonJelly, seaNettle, jellyPass } from "./jellies.js?v=50b61e365d";
 import { add, sub, mul, unit, builder, stations, spine, weld, flat, sheet } from "./mesh.js?v=e566d5f341";
 const { sin, cos, PI, hypot, atan2, sqrt, min, max, abs } = Math;
 const tau = 2*PI;
@@ -402,7 +402,7 @@ export const species = [
   ["Japanese sardine", "Sardinops melanostictus", 180, "The shoal mills round the dome in one direction and opens for anything larger. No fish leads it.", .55],
   ["Yellowtail fusilier", "Caesio cuning", 44, "A plankton-feeding stream that rides the upper current of the tank.", .55],
   ["Scalloped hammerhead", "Sphyrna lewini", 5, "The wide head spreads its senses: it reads the faint electric fields of prey hidden in sand.", 1.2],
-  ["Spotted eagle ray", "Aetobatus narinari", 3, "It digs for shellfish with its bill and crushes them between plates of teeth.", 1.1],
+  ["Spotted eagle ray", "Aetobatus ocellatus", 3, "It digs for shellfish with its bill and crushes them between plates of teeth.", 1.1],
   ["Emperor angelfish", "Pomacanthus imperator", 6, "Its stripes move and split as it grows, as Alan Turing’s model predicts. These were grown by a rule of the same kind when you came in.", .5],
   ["Blue tang", "Paracanthurus hepatus", 14, "A blade as sharp as a scalpel folds into each side of its tail.", .4],
   ["Sea goldie", "Pseudanthias squamipinnis", 36, "Every one is born female. When the male of a harem dies, the largest female takes his place.", .4],

@@ -2537,8 +2537,12 @@ def test_emergence_gateway(site, width):
         command.fill("open neuron")
         command.press("Enter")
         expect(page.locator(".emergence-title")).to_have_text("Between bursts")
+        command.fill("nonsense")
+        command.press("Enter")
+        expect(page.locator(".scope output")).to_contain_text("Unknown command")
         page.locator('[data-run="math"]').click()
         expect(page.locator(".emergence-method math")).to_be_visible()
+        expect(page.locator(".scope output")).to_have_text("The equations are open below.")
         # Logging out returns to the Owlcot prompt in place, without a reload.
         page.evaluate("window.stayed = true")
         rotation.press("Escape")
@@ -2929,6 +2933,8 @@ def test_rotunda_walk_fallback(site):
         expect(page.locator(".walk")).to_have_text("Walk offline")
         expect(page.locator(".plan")).to_be_focused()
         page.locator(".plan").click()
+        # The rooms are shut on such a device, so the map does not offer them.
+        expect(page.locator(".rotunda .caption")).to_have_text("3D unavailable. Explore with the map or arrows.")
         page.keyboard.press("ArrowRight")
         page.keyboard.press("ArrowUp")
         expect(page.locator(".rotunda a")).to_have_attribute("href", "projects/aeroglobe.html")
@@ -3645,6 +3651,12 @@ def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
         expect(sound).to_have_attribute("aria-pressed", "false")
         page.wait_for_function("() => listen().state === 'suspended'", timeout=5000)
         assert page.evaluate("listen().rms") < .001
+        # Leaving the museum with the sound on stops it as well.
+        sound.press("Enter")
+        page.wait_for_function("() => listen().state === 'running' && listen().rms > .003", timeout=10000)
+        page.keyboard.press("Escape")
+        expect(dialog).to_be_hidden()
+        page.wait_for_function("() => listen().state === 'suspended'", timeout=5000)
         assert page.evaluate("window.contexts.length") == 1
         assert not errors
     finally:
@@ -5119,6 +5131,33 @@ def test_a_visitor_reads_and_signs_the_guest_book(site, width):
         page.close()
 
 
+@pytest.mark.parametrize("engine", ["chromium", "webkit"])
+def test_a_case_study_in_the_museum_asks_only_for_pictures_that_exist(site, engines, engine):
+    """A case study opened beside its exhibit comes from another folder. Safari fetches a picture as soon as it joins
+    the page, so every address must already be whole by then."""
+    _, base = site
+    page = engines(engine).new_context(viewport={"width": 1280, "height": 800}, reduced_motion="reduce").new_page()
+    missing = []
+    page.on("response", lambda answer: answer.status >= 400 and missing.append(answer.url))
+    try:
+        dialog, seen = _open_museum(page, base), 0
+        reader, link = page.locator(".reader"), dialog.locator(".gallery-nav a")
+        for _ in range(7):
+            # The three studies have notes of their own instead.
+            if link.is_visible():
+                link.click()
+                expect(reader.locator("h1")).to_be_visible()
+                seen += reader.locator("img, video").count() > 0
+                page.wait_for_timeout(250)
+                page.keyboard.press("Escape")
+                expect(reader).to_be_hidden()
+            dialog.locator(".gallery-nav > button").last.press("Enter")
+        assert seen >= 3
+        assert not missing, missing
+    finally:
+        page.context.close()
+
+
 def test_an_open_guest_book_drops_a_signature_that_was_taken_out(site):
     """The owner can untick a signature while someone has the book open. The open book looks again every minute, keeps
     its place when nothing has changed or the line fails, and stops looking once it is closed."""
@@ -6225,6 +6264,7 @@ def test_museum_gives_everything_back(site):
     page = browser.new_page(viewport={"width": 800, "height": 600}, reduced_motion="reduce")
     page.add_init_script("""window.workers = 0; const W = Worker;
       window.Worker = class extends W { constructor(...a) { super(...a); workers++; } terminate() { workers--; super.terminate(); } };""")
+    page.add_init_script(GL_CONTEXTS)
     try:
         page.clock.install()
         dialog = _open_museum(page, base)
@@ -6245,6 +6285,8 @@ def test_museum_gives_everything_back(site):
         assert page.evaluate("(c => [c.width, c.height])(document.querySelector('.walk-view'))") == [1, 1]
         page.clock.run_for(61000)
         assert page.evaluate("[document.querySelectorAll('.walk-view').length, document.querySelectorAll('.compass').length, workers]") == [0, 0, 0]
+        # Two contexts were taken away above. The last one is handed back, not left for the browser to find.
+        page.wait_for_function("__gl.made === 3 && __gl.lost === 3", timeout=5000)
         # And it all comes back.
         page.locator(".museum-entry").click()
         expect(dialog.locator(".aquarium")).to_be_enabled(timeout=20000)

@@ -1,12 +1,12 @@
 // Procedural gallery interiors. Z is up, with one unit per metre.
 // Each surface is a non-indexed triangle list in the Blender mesh's input format.
 import { airfield, airliner, tags } from "./airport.js?v=1b8f11c4ed";
-import { garden, pondSurface } from "./garden.js?v=c920e6a48c";
+import { garden, pondSurface } from "./garden.js?v=6d206b4a4c";
 import { aquarium } from "./aquarium.js?v=9a35d9b558";
-import { mailroom, letterChute, chute } from "./mailroom.js?v=de23ad8ad9";
+import { mailroom, letterChute, chute } from "./mailroom.js?v=66c9420546";
 import { lectern, lecternModel } from "./lectern.js?v=c7a4c69dfb";
 import { doorway, landmark } from "./landmarks.js?v=32de4662d6";
-import { parting, runsOf, tracePoint } from "./exhibits.js?v=dc401e5a39";
+import { parting, runsOf, tracePoint } from "./exhibits.js?v=be79143087";
 const { cos, sin, PI } = Math;
 const tau = PI*2;
 
@@ -28,11 +28,13 @@ export const limits = [[3.34,1],[4,1],[2.76,.99],[1.46,4.12],[3,.95],[2.13,4]];
 export const columns = Array.from({length:20},(_,i) => [5*Math.cos(i*Math.PI/10),5*Math.sin(i*Math.PI/10)]).filter((_,i) => i !== 15);
 // Whether a visitor can stand here in one of the six project rooms.
 export const roomPath = (room,x,y) => Math.abs(x)<limits[room][0] && y>-5.86 && y<limits[room][1] &&
-  (room !== 4 || columns.every(([a,b]) => Math.hypot(a-x,b-y)>.62));
+  (room !== 4 || columns.every(([a,b]) => Math.hypot(a-x,b-y)>.62)) &&
+  // The brass ant's step juts into the lattice.
+  (room !== 5 || x<1.65 || y<1.55 || y>3.15);
 
 // Kelp in the aquarium is animated with the animals, so the room lists each
 // plant in kelp (holdfast x, y, height, index) instead of meshing it.
-export { gardenCrossings, gardenBounds, gardenPath, gardenChart } from "./garden.js?v=c920e6a48c";
+export { gardenCrossings, gardenBounds, gardenPath, gardenChart } from "./garden.js?v=6d206b4a4c";
 
 // --- Voxels ---
 // The cells of a volume, each holding its material plus one, or 0 where it is empty.

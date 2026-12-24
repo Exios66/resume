@@ -288,7 +288,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     if (!entry && !returning) remember();
     cancelAnimationFrame(frame);
     try {
-      const { createGallery } = await import("./rotunda.js?v=0c78d37b9a");
+      const { createGallery } = await import("./rotunda.js?v=dcd11dfd14");
       if (field.hidden || !gallery.open) return;
       museum ??= createGallery(gallery, models, portrait, i => {
         gallery.close();
@@ -623,7 +623,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   function warmMuseum() {
     if (warmed || navigator.connection?.saveData) return;
     warmed = true;
-    import("./rotunda.js?v=0c78d37b9a").catch(() => {});
+    import("./rotunda.js?v=dcd11dfd14").catch(() => {});
     fetch("assets/emergence/atrium.webp", { priority: "low" }).then(response => response.blob()).catch(() => {});
   }
   let g;
@@ -1099,6 +1099,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       method.open = true;
       method.querySelector("summary").focus();
       method.scrollIntoView({ block: "center" });
+      output.textContent = "The equations are open below.";
     } else if (/^rotate +-?\d+$/.test(name) && Math.abs(Number(name.split(/ +/)[1])) <= 180) {
       angle.value = Number(name.split(/ +/)[1]);
       orient();
