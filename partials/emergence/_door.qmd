@@ -1,0 +1,20 @@
+<!-- The way into the Museum of Emergence, at the end of About and Research. The address ends in #museum, so the
+     terminal logs in by itself and opens the museum (assets/emergence/scope.js). -->
+
+::: {.museum-door}
+::: {.museum-door-text}
+## Museum of Emergence {.unnumbered}
+
+Seven of my studies and projects are on show in a museum you can walk through in your browser. Past the exhibits are an aquarium and a garden with a koi pond.
+
+[Enter the museum](emergence.qmd#museum){.btn .primary}
+:::
+
+```{=html}
+<div class="arcade">
+  <img src="assets/emergence/door-aquarium.webp" width="330" height="470" loading="lazy" decoding="async" alt="Inside a glass dome on the sea floor, with jellyfish beyond it">
+  <img src="assets/emergence/door-flight.webp" width="330" height="470" loading="lazy" decoding="async" alt="A wire globe on an airport terrace at night, with an airliner crossing the moon">
+  <img src="assets/emergence/door-garden.webp" width="330" height="470" loading="lazy" decoding="async" alt="A red-railed bridge to a pavilion among maples, under the moon">
+</div>
+```
+:::

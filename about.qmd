@@ -89,4 +89,6 @@ I completed 300 lab hours for my Psychological Research Certification and receiv
 
 [View the full résumé](resume.qmd){.btn .primary}
 
+{{< include partials/emergence/_door.qmd >}}
+
 :::

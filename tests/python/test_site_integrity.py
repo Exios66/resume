@@ -111,6 +111,14 @@ class SearchTests(unittest.TestCase):
         self.assertTrue([a for tag, a, _ in elements if checks.attr(a, "id") == "search-results"])
         self.assertTrue([a for tag, a, _ in elements if tag == "noscript"])
 
+    def test_the_museum_is_found_by_its_name_and_not_by_its_buttons(self):
+        """Its rooms are behind a login the index cannot see, so the page's description names them."""
+        entry = next(e for e in json.loads((checks.DOCS / "search-index.json").read_text(encoding="utf-8")) if e["u"] == "emergence.html")
+        for name in ("Museum of Emergence", "aquarium", "garden", "Owlcot"):
+            self.assertIn(name, entry["d"])
+        for control in ("█", "Step closer", "Enter room", "Pause motion"):
+            self.assertNotIn(control, entry["b"])
+
     def test_search_index_covers_every_public_page_once(self):
         entries = json.loads((checks.DOCS / "search-index.json").read_text(encoding="utf-8"))
         listed = [entry["u"] for entry in entries]
@@ -154,6 +162,10 @@ class SearchBodyTests(unittest.TestCase):
 
     def test_valueless_class_attribute_does_not_crash(self):
         self.assertEqual(self.search_body("<div class>Text</div>"), "Text")
+
+    def test_controls_dialogs_and_hidden_drawings_are_not_content(self):
+        hidden = '<pre aria-hidden="true">███ █<br>▀▀</pre><button>Step closer</button><dialog><p>Enter room</p></dialog>'
+        self.assertEqual(self.search_body(f'<p>Three studies</p>{hidden}<img alt="" aria-hidden="true"><p>of chaos</p>'), "Three studies of chaos")
 
     def test_label_separators_become_semicolons_in_flat_text(self):
         self.assertEqual(self.search_body("<p>ModernBERT · training, calibration</p>"), "ModernBERT; training, calibration")

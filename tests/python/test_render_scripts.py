@@ -454,6 +454,72 @@ class CacheBustTests(unittest.TestCase):
                              f'<link rel="stylesheet" href="../styles.css?v={version}">')
 
 
+class MuseumModuleStampTests(unittest.TestCase):
+    """The museum's modules and data files are stamped with content hashes inside each other."""
+
+    def build(self, files):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        docs = Path(tmp.name)
+        folder = docs / "assets/emergence"
+        folder.mkdir(parents=True)
+        for name, text in files.items():
+            (folder / name).write_text(text, encoding="utf-8")
+        return docs, folder
+
+    def stamp(self, docs):
+        with patch.dict(GLOBALS, {"DOCS": docs}):
+            return POST["stamp_museum_modules"]()
+
+    def test_stamps_imports_and_data_files_with_hashes_that_cover_their_imports(self):
+        docs, folder = self.build({
+            "rooms.js": "export const spaces = [];\n",
+            "walk.js": 'import { spaces } from "./rooms.js";\nfetch(new URL("rotunda.bin", import.meta.url));\n',
+            "rotunda.js": 'import { spaces } from "./rooms.js";\nconst { createWalk } = await import("./walk.js");\n',
+            "scope.js": 'import("./rotunda.js");\nconst sky = "assets/emergence/sky-" + aspect + ".webp";\n',
+            "rotunda.bin": "mesh",
+        })
+        hashes = self.stamp(docs)
+        walk = (folder / "walk.js").read_text(encoding="utf-8")
+        self.assertIn(f'"./rooms.js?v={hashes["rooms.js"]}"', walk)
+        self.assertIn(f'"rotunda.bin?v={hashes["rotunda.bin"]}"', walk)
+        rotunda = (folder / "rotunda.js").read_text(encoding="utf-8")
+        self.assertIn(f'"./walk.js?v={hashes["walk.js"]}"', rotunda)
+        # Both importers name rooms.js by the same address, so the page loads one copy of it.
+        self.assertIn(f'"./rooms.js?v={hashes["rooms.js"]}"', rotunda)
+        scope = (folder / "scope.js").read_text(encoding="utf-8")
+        self.assertIn(f'"./rotunda.js?v={hashes["rotunda.js"]}"', scope)
+        self.assertIn('"assets/emergence/sky-" + aspect + ".webp"', scope)   # built at run time: left alone
+
+    def test_a_change_deep_in_the_tree_changes_every_address_above_it(self):
+        files = {"rooms.js": "export const a = 1;\n", "walk.js": 'import { a } from "./rooms.js";\n',
+                 "scope.js": 'import("./walk.js");\n'}
+        before = self.stamp(self.build(files)[0])
+        after = self.stamp(self.build({**files, "rooms.js": "export const a = 2;\n"})[0])
+        for name in files:
+            self.assertNotEqual(before[name], after[name], name)
+
+    def test_is_idempotent_and_replaces_an_old_stamp(self):
+        docs, folder = self.build({"rooms.js": "export const a = 1;\n",
+                                   "walk.js": 'import { a } from "./rooms.js?v=0123456789";\n'})
+        first = self.stamp(docs)
+        text = (folder / "walk.js").read_text(encoding="utf-8")
+        self.assertEqual(self.stamp(docs), first)
+        self.assertEqual((folder / "walk.js").read_text(encoding="utf-8"), text)
+        self.assertNotIn("0123456789", text)
+
+    def test_names_of_missing_files_are_left_alone(self):
+        docs, folder = self.build({"walk.js": 'const label = "notes.js"; import("./gone.js");\n'})
+        self.stamp(docs)
+        self.assertEqual((folder / "walk.js").read_text(encoding="utf-8"),
+                         'const label = "notes.js"; import("./gone.js");\n')
+
+    def test_an_import_cycle_is_refused(self):
+        docs, _ = self.build({"a.js": 'import "./b.js";\n', "b.js": 'import "./a.js";\n'})
+        with self.assertRaises(ValueError):
+            self.stamp(docs)
+
+
 class StripCommentsTests(unittest.TestCase):
     strip = staticmethod(POST["strip_comments"])
 

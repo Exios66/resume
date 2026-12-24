@@ -2,7 +2,7 @@
 title: Owner
 summary: Facts the owner confirmed, standing preferences, and decisions that only the owner can make.
 tags: [owner, content]
-updated: 2026-12-19
+updated: 2026-12-22
 ---
 
 # Owner
@@ -18,6 +18,8 @@ titles and anything published as his result.
 - GPA 3.85, pending final grades. Capstone results may be published as they are developed.
 - Current jobs include Recreation & Wellbeing and the Avis Budget Group driver and logistics role
   (on the résumé since 15 December). The résumé mirrors the owner's PDF; keep its wording.
+  The owner asked for Claims Desk MCP and Loss Ledger on it on 22 December. Page 2 has about one spare line,
+  so any further entry needs a cut, and the PDF built here is newer than the owner's own copy.
 - Identity: data science, neuroscience, computer science and machine learning are the primary
   toolkit, aimed at AI research, engineering and safety.
 - The RVL-CDIP hosted study prompted the Digital-Mailroom capstone.
@@ -27,7 +29,7 @@ titles and anything published as his result.
 - A Microsoft Clarity project ID for `partials/layout/head.html` (analytics stay off until then).
 - #71: the Wisconsin Union role and the Meijer date split. Tests forbid `Jan 2026 – Present`.
 - #118 motif confirmation, #120 social card contact sheet, #122 hero drift (Home no longer has it).
-- Production for Studies in Emergence (#206, #207).
+- A store for the museum's guest book ([steps](../../scripts/guestbook/README.md)); its button stays hidden until then.
 - Four page titles over 60 characters and one 40-word résumé bullet that mirrors the PDF.
 
 ## Standing preferences
