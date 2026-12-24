@@ -1,0 +1,29 @@
+The split (4ad21d6d) against e9b90753
+
+62 views as each space opens and after a walk, clocks not lined up:
+room-aquarium-grand-aquarium-within-1280-dark.png: 393486 px (38.426%), most 254, over 8: 42475, box 0,0-1279,799
+room-fifth-sorting-hall-within-1280-dark.png: 317103 px (30.967%), most 235, over 8: 50366, box 0,0-1279,799
+room-fourth-spiral-pavilion-within-1280-dark.png: 249477 px (24.363%), most 194, over 8: 41946, box 0,0-1279,799
+room-garden-glass-garden-within-1280-dark.png: 425776 px (41.580%), most 218, over 8: 63996, box 0,0-1279,799
+room-lorenz-axon-grove-within-1280-dark.png: 236952 px (23.140%), most 212, over 8: 20362, box 0,0-1279,799
+room-mailroom-twin-orbits-within-1280-dark.png: 185571 px (18.122%), most 155, over 8: 14799, box 0,0-1279,799
+room-neurons-flight-deck-within-1280-dark.png: 230393 px (22.499%), most 163, over 8: 24996, box 0,0-1279,799
+room-rotunda-free-walk-within-1280-dark.png: 339696 px (33.173%), most 200, over 8: 37506, box 0,0-1279,799
+room-sixth-the-lattice-within-1280-dark.png: 282752 px (27.613%), most 190, over 8: 19871, box 0,0-1279,799
+room-third-tide-hall-within-1280-dark.png: 175061 px (17.096%), most 192, over 8: 20911, box 0,0-1279,799
+52 of 62 identical to the pixel; only in one: [] 0
+
+24 views after a walk, both clocks lined up:
+24 of 24 identical to the pixel; only in one: [] 0
+
+With the shader fix (c34fcbfe) against e9b90753
+
+42 views as each space opens:
+room-fifth-sorting-hall-1280-dark.png: 2 px (0.000%), most 4, over 8: 0, box 223,110-1174,329
+41 of 42 identical to the pixel; only in one: [] 0
+
+24 views after a walk, both clocks lined up:
+room-fifth-sorting-hall-within-1280-dark.png: 12 px (0.001%), most 5, over 8: 0, box 785,17-789,62
+room-neurons-flight-deck-within-1280-dark.png: 12 px (0.001%), most 6, over 8: 0, box 785,17-789,62
+room-rotunda-free-walk-within-1280-dark.png: 12 px (0.001%), most 4, over 8: 0, box 828,17-832,62
+21 of 24 identical to the pixel; only in one: [] 0
