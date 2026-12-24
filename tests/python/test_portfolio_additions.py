@@ -190,7 +190,7 @@ class PortfolioAdditionTests(unittest.TestCase):
                     if element == "span" and {"tag", "status"} <= set(checks.classes(attrs))]
         self.assertEqual([parser.text(s) for s in statuses], ["In active development"])
         caveat = self.one(parser, "div", **{"class": "caveat"})
-        # The page describes the code at 6a1088a. The page must say which part of the
+        # The page describes the code at 0b6318d. The page must say which part of the
         # demo is recorded, which is projected and which is simulated.
         self.assertIn("replays a full day of real traffic, 22 December 2026, recorded by the volunteers of adsb.lol", parser.text(caveat))
         self.assertIn("not a live feed", parser.text(caveat))
@@ -199,18 +199,18 @@ class PortfolioAdditionTests(unittest.TestCase):
         caveat_links = [checks.attr(attrs, "href") for tag, attrs in parser.children(caveat) if tag == "a"]
         self.assertEqual(caveat_links, [
             "https://exios66.github.io/aeroglobe/",
-            "https://github.com/Exios66/aeroglobe/blob/6a1088aa9162/README.md"])
+            "https://github.com/Exios66/aeroglobe/blob/0b6318db1df4/README.md"])
         planned = self.one(parser, "h2", id="what-is-planned")
         self.assertEqual(parser.text(planned), "What is planned")
         body = self.one(parser, "div", **{"class": "page"})
         self.assertIn("personal logbook", parser.text(body))
-        self.assertIn("all 1,125 tests passed in 91 files", parser.text(body))
+        self.assertIn("all 1,132 tests passed in 91 files", parser.text(body))
         self.assertIn("In active development", parser.text(body))
         self.assertNotIn("None of these is built yet", parser.text(body))
         # The appendix names the same revision and counts, and says which descents are assumed.
         _, appendix = self.read_page("projects/aeroglobe/appendix.html")
         details = appendix.text(self.one(appendix, "div", **{"class": "page"}))
-        for fact in ("6a1088a", "1,125, in all 91 files", "21,907", "an assumed standard 3° slope"):
+        for fact in ("0b6318d", "1,132, in all 91 files", "21,939", "an assumed standard 3° slope"):
             self.assertIn(fact, details)
         # Three screenshots of the deployed version, with their provenance recorded. The first caption must
         # say the traffic is recorded and when.

@@ -16,7 +16,7 @@ image-alt: "AeroGlobe project motif"
 
 [Data pipeline · motion model · scope]{.kicker}
 
-These notes support the [AeroGlobe case study](../aeroglobe.qmd). They describe the code at [6a1088a](https://github.com/Exios66/aeroglobe/blob/6a1088aa9162/README.md), checked on 24 December 2026. They are a scope record, not a live status page.
+These notes support the [AeroGlobe case study](../aeroglobe.qmd). They describe the code at [0b6318d](https://github.com/Exios66/aeroglobe/blob/0b6318db1df4/README.md), checked on 24 December 2026. They are a scope record, not a live status page.
 
 ## Pipeline stages
 
@@ -48,7 +48,7 @@ A projection is an estimate from the last reported speed, heading and climb. It 
 | Measure | Count | Note |
 | --- | --- | --- |
 | Aircraft | 54,860 | Each flew at least once within range on 22 December 2026 |
-| Flights, whole or in part | 168,067 | 53,068 have a known airport at both ends, 56,013 at one end and 58,986 at neither |
+| Flights, whole or in part | 168,068 | 53,067 have a known airport at both ends, 56,015 at one end and 58,986 at neither |
 | Aircraft heard or flying in one hour | 11,890 to 21,745 | Fewest from 07:00 UTC, most from 16:00 |
 | Size of an hourly file | 2.0 to 3.0 MB, compressed | The browser loads one at a time |
 | In the air at 16:00 UTC | 12,760 | 2,332 of them were out of range, between two reports |
@@ -67,13 +67,13 @@ An airport is named only if the aircraft was low and close to it when it was fir
 | Natural Earth | Coastlines and borders | Public domain |
 | OpenStreetMap | Time zones and optional street tiles | ODbL; © OpenStreetMap contributors |
 
-The repository records where each [imagery file](https://github.com/Exios66/aeroglobe/blob/6a1088aa9162/public/textures/SOURCES.md) and each [airport and airline table](https://github.com/Exios66/aeroglobe/blob/6a1088aa9162/pipeline/inputs/SOURCES.md) came from.
+The repository records where each [imagery file](https://github.com/Exios66/aeroglobe/blob/0b6318db1df4/public/textures/SOURCES.md) and each [airport and airline table](https://github.com/Exios66/aeroglobe/blob/0b6318db1df4/pipeline/inputs/SOURCES.md) came from.
 
 A full global day needs about 10 GB of disk and roughly 6 GB of memory at build time.
 
 ## Built versus planned
 
-| Built (at 6a1088a) | Planned, not built |
+| Built (at 0b6318d) | Planned, not built |
 | --- | --- |
 | Globe with day, night and city lights for the time on the clock | More than one real day |
 | Motion between reports, and an hour of labeled projection | Decoding data off the main thread |
@@ -96,7 +96,7 @@ Each count was taken by running the test suite, or counting source lines, at the
 | 26 November 2026 | `a011ff7` | 451, in 54 of 56 files | 8,091 |
 | 23 December 2026 | `aaa74f0` | 1,003, in all 84 files | 19,983 |
 | 24 December 2026 | `0f62972` | 1,074, in all 90 files | 20,922 |
-| 24 December 2026 | `6a1088a` | 1,125, in all 91 files | 21,907 |
+| 24 December 2026 | `0b6318d` | 1,132, in all 91 files | 21,939 |
 
 The two files that did not run in November needed a time-zone download that the run could not fetch. Those boundaries now ship with the project.
 

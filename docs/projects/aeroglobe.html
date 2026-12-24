@@ -149,7 +149,7 @@ ul.task-list li input[type="checkbox"] {
 <p><a href="https://exios66.github.io/aeroglobe/" class="btn primary">Open the live demo</a> <a href="https://github.com/Exios66/aeroglobe" class="btn">View the code</a></p>
 </div>
 <div class="caveat">
-<p><strong>What is real.</strong> The <a href="https://exios66.github.io/aeroglobe/">live demo⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> replays a full day of real traffic, 22 December 2026, recorded by the volunteers of adsb.lol, a public flight-tracking network. It is not a live feed. Where the recording ends, a motion model carries the traffic forward for up to an hour, and a second day is simulated; the app labels both. Aircraft crossing an ocean out of range are drawn fainter, on the way between two reports. Source: the <a href="https://github.com/Exios66/aeroglobe/blob/6a1088aa9162/README.md">README at 6a1088a⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>.</p>
+<p><strong>What is real.</strong> The <a href="https://exios66.github.io/aeroglobe/">live demo⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> replays a full day of real traffic, 22 December 2026, recorded by the volunteers of adsb.lol, a public flight-tracking network. It is not a live feed. Where the recording ends, a motion model carries the traffic forward for up to an hour, and a second day is simulated; the app labels both. Aircraft crossing an ocean out of range are drawn fainter, on the way between two reports. Source: the <a href="https://github.com/Exios66/aeroglobe/blob/0b6318db1df4/README.md">README at 0b6318d⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>.</p>
 </div>
 <h2 id="at-a-glance">At a glance</h2>
 <div class="stats">
@@ -160,7 +160,7 @@ ul.task-list li input[type="checkbox"] {
 <p><span class="stat-value">143 m</span> <span class="stat-label">median error of a position projected one minute ahead, over 3,414 aircraft. Flying straight on does as well</span></p>
 </div>
 <div class="stat">
-<p><span class="stat-value">1,125</span> <span class="stat-label">automated tests passing in 91 files, run on 24 December 2026</span></p>
+<p><span class="stat-value">1,132</span> <span class="stat-label">automated tests passing in 91 files, run on 24 December 2026</span></p>
 </div>
 </div>
 <h2 id="the-problem">The problem</h2>
@@ -197,7 +197,7 @@ ul.task-list li input[type="checkbox"] {
 </div>
 <p>It has layouts for phones, full keyboard control and a reduced-motion mode. Imagery, coastlines and fonts ship with the site, so the globe needs no map server or key; NASA and USGS satellite tiles sharpen the view when they are available, down to 30 m per pixel near the ground.</p>
 <h2 id="how-accurate-is-it">How accurate is it?</h2>
-<p>The app moves aircraft past the end of the recording, so I measured how far off that puts them. The test uses the raw reports of the whole day. It cuts the recording at 16:00 UTC as if it had stopped there, asks the motion model where each aircraft will be, and measures the distance to where it really was. The same is done with two simpler guesses.</p>
+<p>The app moves aircraft past the end of the recording, so I measured how far off that puts them. The test uses the raw reports of the whole day. It cuts the recording at 16:00 UTC as if it had stopped there, asks the motion model where each aircraft will be, and measures the distance to where it really was. Times ahead count from each aircraft’s last report. The same is done with two simpler guesses.</p>
 <table class="caption-top stack" role="table">
 <thead>
 <tr class="header" role="row">
@@ -242,9 +242,9 @@ ul.task-list li input[type="checkbox"] {
 <p><em>Median distance from the real position. Aircraft that had landed or gone out of range by then are not counted.</em></p>
 <p>So the projection is good for a few minutes. After that it shows roughly where traffic is heading, not where an aircraft is. The model does no better than flying straight on: its turns and landings make the picture more believable, not more accurate. Ten other cuts through the day gave similar results.</p>
 <p>The tests also found two mistakes. The model as first built stopped aircraft in the air when they were close to landing, and it held a turn for too long. The second I corrected on one group of aircraft and measured on others, so the figures above are an independent check of it.</p>
-<p>It is one day, mostly over North America and Europe, where adsb.lol has the most receivers. The <a href="https://github.com/Exios66/aeroglobe/blob/6a1088aa9162/docs/evaluation.md">full evaluation⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> has the intervals, the other cuts and the limits.</p>
+<p>It is one day, mostly over North America and Europe, where adsb.lol has the most receivers. The <a href="https://github.com/Exios66/aeroglobe/blob/0b6318db1df4/docs/evaluation.md">full evaluation⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a> has the intervals, the other cuts and the limits.</p>
 <h2 id="how-it-was-checked">How it was checked</h2>
-<p>On 24 December 2026, at commit <a href="https://github.com/Exios66/aeroglobe/commit/6a1088aa9162">6a1088a⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, all 1,125 tests passed in 91 files, along with the linter, the type-checker and the production build. That build was then opened in Chromium at desktop and phone sizes. The tour, searches, a flight’s card and playing from one hour into the next worked, and no script failed.</p>
+<p>On 24 December 2026, at commit <a href="https://github.com/Exios66/aeroglobe/commit/0b6318db1df4">0b6318d⁠<svg class="icon icon-ext" width="1em" height="1em" aria-hidden="true" focusable="false"><use href="#i-arrow-up-right"></use></svg></a>, all 1,132 tests passed in 91 files, along with the linter, the type-checker and the production build. That build was then opened in Chromium at desktop and phone sizes. The tour, searches, a flight’s card and playing from one hour into the next worked, and no script failed.</p>
 <p>Those checks used a software renderer. I have not yet measured it on a range of graphics cards and phones, or tested it in Safari, Firefox or a screen reader.</p>
 <h2 id="what-is-planned">What is planned</h2>
 <p>Not built yet:</p>
