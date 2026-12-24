@@ -140,7 +140,7 @@ Can the last few seconds of trading predict the next five? Yes, but not for a pr
 ### [AI Build-out Ledger](ai-build-out-ledger.qmd)
 [AI stocks · bubble tests]{.kicker}
 
-How far has the AI trade run? I record the daily share prices of 20 AI companies, picked with hindsight, in a ledger that is never edited. From ChatGPT's launch to 21 December 2026 the group returned 776%, against 90% for the S&P 500. A statistical test found three stretches of bubble-like growth, all before July 2024.
+How far has the AI trade run? I record the daily share prices of 20 AI companies, picked with hindsight, in a ledger that is never edited. From ChatGPT's launch to 23 December 2026 the group returned 770%, against 90% for the S&P 500. A statistical test for bubbles does not clearly show one: 20% of comparable random paths score as high.
 
 [Python]{.tag} [DuckDB]{.tag} [Monte Carlo]{.tag} [Data visualization]{.tag}
 :::

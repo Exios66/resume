@@ -4,7 +4,7 @@ Usage, from the repository root:
     python3 -I scripts/content/ai_build_out_ledger_numbers.py FACTS_JSON projects/ai-build-out-ledger.qmd
     python3 -I scripts/content/ai_build_out_ledger_numbers.py --extract CHECKOUT > FACTS_JSON
 
---extract reads an Exios66/bubble-tracker checkout at the commit the page links (4ed8a44) and prints
+--extract reads an Exios66/bubble-tracker checkout at the commit the page links (cb79884) and prints
 the facts the page uses. The projects index and the README are read from the same checkout as the
 page. Each number is looked for inside the phrase that states it, so a stale figure cannot pass
 because the same number survives elsewhere. Exit status 1 if any check fails.
@@ -43,9 +43,13 @@ def extract(root):
     ten_year = sorted((row["session"], float(row["value"])) for row in rows("data/ledger/yields.csv")
                       if row["series"] == "DGS10" and index[0][0] <= row["session"] <= index[-1][0])
     revisions = rows("data/ledger/revisions.csv")
+    dividends = {(row["symbol"], row["session"], row["snapshot_id"]) for row in rows("data/ledger/dividends.csv")}
     summary = (root / "results/summary.md").read_text(encoding="utf-8")
     explosive = (root / "results/explosive.md").read_text(encoding="utf-8")
     table = explosive.split("## Every series")[1].split("## Episodes")[0]
+    # the whole-history test: "| name | from | sessions | GSADF | 95% value | verdict | ..."
+    whole = explosive.split("**The index's whole history.** Its largest reading (GSADF) is ")[1]
+    walks = explosive.split("random walks as long as the index, ")[1]
     series = [line for line in table.splitlines() if line.startswith("| ") and not line.startswith("| Series")]
     return {
         "first": index[0][0], "last": index[-1][0], "index_return": index[-1][1] / index[0][1] - 1,
@@ -59,6 +63,12 @@ def extract(root):
         "breadth": explosive.split("Breadth on ")[1].split(". Its low")[0],
         "tested": sum("too short to test" not in line for line in series),
         "critical_walks": int(explosive.split("come from ")[1].split()[0].replace(",", "")),
+        "bubble": {"reading": float(whole.split(",")[0]), "line": float(whole.split("against ")[1].split()[0]),
+                   "same_spells": whole.split("calm and stormy spells, ")[1].split()[0],
+                   "any_stretch": walks.split()[0], "as_many": walks.split("episode and ")[1].split()[0]},
+        "passing": [line.split("|")[1].strip() for line in series if line.split("|")[6].strip().startswith("above")],
+        "peaks_in_a_fall": [line.split("|")[1].strip() for line in series if line.split("|")[6].strip() == "above, in a fall"],
+        "late_dividends": sum(row["kind"] == "return" and (row["key"], row["session"], row["snapshot_id"]) in dividends for row in revisions),
         "episodes": [{key: row[key] for key in ("series", "start", "end", "sessions", "ongoing", "direction", "return")}
                      for row in rows("results/explosive_episodes.csv")],
         "bars": len(rows("data/ledger/bars.csv")), "intraday": len(rows("data/ledger/intraday.csv")),
@@ -95,13 +105,19 @@ def check(facts, page, index, readme):
     expect("index tile", f"[{total}%]{{.stat-value}} [return of the {facts['n_names']}-company index from ChatGPT's launch on {day(facts['first'])} to {last}")
     expect("S&P 500 tile", f"[{spy}%]{{.stat-value}} [return of the S&P 500")
     expect("worst fall tile", f"[{pct(worst['fall'])}%]{{.stat-value}} [the index's worst fall from a peak, between {day(worst['peak'], False)} and {day(worst['trough'])}]")
-    expect("bubble tile", f"[{len(mine)}]{{.stat-value}} [stretches when the index grew at a bubble pace")
-    holds("every index stretch ends before July 2024", all(e["end"] < "2024-07-01" and e["direction"] == "rising" for e in mine), mine)
+    bubble = facts["bubble"]
+    expect("bubble tile", f"[{bubble['same_spells']}]{{.stat-value}} [of simulated random paths")
+    # the page, the card and the README say the test does not clearly show a bubble: false once under 5% of like walks match it.
+    # The tracker prints a whole percent, so a printed 5% may be 4.6%: too close to claim either way.
+    holds("no clear bubble", int(bubble["same_spells"].rstrip("%")) > 5, bubble)
+    holds("every index stretch is a rise", all(e["direction"] == "rising" for e in mine), mine)
     expect("prices through", f"with prices through {last}")
     volumes = sum(n for kind, n in facts["revised"].items() if kind.endswith(" volume"))
-    readings = sum(facts["revised"].get(kind, 0) for kind in ("fear score", "component value"))
-    expect("revisions", f"That has happened {facts['revisions']} times so far: {volumes} times to a trading volume, {readings} times to a CNN Fear & Greed reading, and never to a price")
-    holds("no price was revised", volumes + readings == facts["revisions"], facts["revised"])
+    readings = sum(facts["revised"].get(kind, 0) for kind in ("fear score", "fear rating", "component value"))
+    ranges = sum(facts["revised"].get(f"bar {field}", 0) for field in ("open", "high", "low"))
+    late = facts["late_dividends"]
+    expect("revisions", f"That has happened {facts['revisions']} times so far. Of these, {volumes} were to a trading volume, {ranges} to a day's opening, high or low price and {readings} to a CNN Fear & Greed reading. The other {late} were to a daily return, when a dividend")
+    holds("no closing price was revised", volumes + ranges + readings + late == facts["revisions"], facts["revised"])
     expect("ledger rows", f"holds {facts['bars']:,} daily price rows for the companies and {facts['n_funds']} benchmark funds, plus {facts['intraday']:,} fifteen-minute bars")
 
     names = {"SMH": "Semiconductors", "QQQ": "Nasdaq-100", "SPY": "S&P 500", "IWM": "Small companies",
@@ -134,6 +150,15 @@ def check(facts, page, index, readme):
     expect("yield correlation", f"almost no correlation with the index ({facts['yield_correlation']:.2f})")
 
     expect("simulated walks", f"with {facts['critical_walks']:,} simulated random walks")
+    expect("whole-history reading", f"highest reading is {bubble['reading']:.2f}, just above the {bubble['line']:.2f} that 95% of plain random walks stay under")
+    holds("the reading is above the line", bubble["reading"] > bubble["line"], bubble)
+    expect("walks with the same spells", f"walks given the same spells, {bubble['same_spells']} score at least as high")
+    times_above = words[len(mine)] if len(mine) < len(words) else str(len(mine))
+    expect("number of stretches", f"above the threshold for that day {times_above} times, for at least seven trading days each")
+    expect("stretches by chance", f"{bubble['any_stretch']} of random walks this long have at least one, and {bubble['as_many']} have at least {times_above}")
+    companies = [name for name in facts["passing"] if name in facts["names"]]
+    expect("series that pass", f"{len(facts['passing'])} of the {facts['tested']} series tested beat 95% of plain random walks: the index and {words[len(companies)]} companies")
+    holds("the index passes and IREN does not", len(companies) == len(facts["passing"]) - 1 and "IREN" not in companies, facts["passing"])
     for e in mine:
         same_year = e["start"][:4] == e["end"][:4]
         expect(f"index stretch from {e['start']}", f"| {day(e['start'], not same_year)} to {day(e['end'])} | {e['sessions']} | {pct(float(e['return']))}% |")
@@ -144,16 +169,17 @@ def check(facts, page, index, readme):
     expect("longest single company", f"was {longest['series']}'s: {longest['sessions']} trading days in autumn 2025, for a gain of {100 * float(longest['return']):.1f}%")
     holds("longest stretch dates", ("2025-08-15", "2025-11-30") < (longest["start"], longest["end"]) and longest["end"] < "2025-11-30", longest)
     nvidia = max((e for e in episodes if e["series"] == "NVDA"), key=lambda e: e["start"])
-    expect("NVIDIA's fall", f"is a drop of {-100 * float(nvidia['return']):.1f}% in {'seven' if nvidia['sessions'] == '7' else nvidia['sessions']} trading days in {date.fromisoformat(nvidia['end']):%B %Y}")
+    expect("NVIDIA's fall", f"is a drop of {-100 * float(nvidia['return']):.1f}% in {'seven' if nvidia['sessions'] == '7' else nvidia['sessions']} trading days in {date.fromisoformat(nvidia['end']):%B %Y}, and its highest reading of all came during that drop")
+    falls = [e for e in episodes if e["series"] == "NVDA" and e["direction"] == "falling"]
+    holds("NVIDIA's highest reading is in its only fall", "NVDA" in facts["peaks_in_a_fall"] and falls == [nvidia], falls)
     expect("views and queries", f"with seven views and {facts['queries']} example queries")
     holds("seven views", facts["views"] == 7, facts["views"])
-    expect("series tested", f"With {facts['tested']} series tested")
 
     expect("card company count", f"daily share prices of {facts['n_names']} AI companies", index)
     expect("README company count", f"record of {facts['n_names']} AI companies' share prices", readme)
     expect("card returns", f"to {last} the group returned {100 * facts['index_return']:.0f}%, against {100 * funds['SPY']:.0f}% for the S&P 500", index)
-    found = words[len(mine)] if len(mine) < len(words) else str(len(mine))
-    expect("card stretches", f"found {found} stretches of bubble-like growth, all before July 2024", index)
+    expect("card bubble test", f"does not clearly show one: {bubble['same_spells']} of comparable random paths score as high", index)
+    expect("README bubble test", "The bubble test does not clearly show one.", readme)
     expect("README returns", f"{total}% from ChatGPT's launch to {last} against {spy}% for the S&P 500", readme)
     return checks
 
