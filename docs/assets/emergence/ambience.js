@@ -15,10 +15,10 @@
 // bubbles, the wind chime. stand() tells them where the visitor is and which way
 // they face, so each grows as they walk up to it and moves across as they turn.
 import { airStones, falls, skeleton, jellies, outlets, pools, chimes, frogs, shore, spout, fountain, immersed } from "./places.js?v=d6f7fae2ae";
-import { sorting } from "./mailroom.js?v=66c9420546";
+import { sorting } from "./mailroom.js?v=9912c6b08e";
 import { instruments } from "./instruments.js?v=d9851f27cd";
-import { scores } from "./scores.js?v=aa1f746127";
-export { spaceOf } from "./scores.js?v=aa1f746127";
+import { scores } from "./scores.js?v=21e5fc0f8e";
+export { spaceOf } from "./scores.js?v=21e5fc0f8e";
 const { random, sin, cos, PI, hypot, min, max } = Math;
 const pick = list => list[random()*list.length|0];
 

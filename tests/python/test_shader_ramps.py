@@ -58,7 +58,42 @@ def test_every_ramp_in_a_shader_runs_from_its_smaller_edge(path):
     assert not backwards(path.read_text(encoding="utf-8"))
 
 
+# What cannot be below zero, as written at the start of the number that is raised.
+NEVER_NEGATIVE = re.compile(r"max\(0\.,|max\(.*,0\.\)$|abs\(|clamp\(|smoothstep\(|noise\(|\.5\+\.5\*sin\(")
+AT_MOST_ONE = re.compile(r"clamp\(|min\(1\.,|abs\(2\.\*cloud\(|pow\(")
+
+
+def below_zero(source):
+    """The numbers a shader raises to a power that could be below zero, where GLSL leaves pow undefined."""
+    found = []
+    for call in re.finditer(r"(?<![.\w])pow\(", source):
+        depth, end = 1, call.end()
+        while depth and not (depth == 1 and source[end] == ","):
+            depth += {"(": 1, ")": -1}.get(source[end], 0)
+            end += 1
+        raised = source[call.end():end]
+        values = [raised]
+        if name := re.fullmatch(r"(1\.-)?(\w+)", raised):  # a plain name is judged by what it was given
+            values = [(name[1] or "") + given for given in re.findall(rf"(?<![.\w]){name[2]}=([^;]*)", source)
+                      if given.startswith(("1.-", "dot(", "sqrt(", "sin(", "cos(", "max(", "clamp("))]
+        for value in values:
+            if name and name[1] and value.startswith("1.-max("):
+                found.append(value)  # a dot product of two unit vectors can come out just above one
+            elif value.startswith("1.-"):
+                if not AT_MOST_ONE.match(value[3:]):
+                    found.append(value)
+            elif re.search(r"-|\bdot\(|\bsin\(|\bcos\(", value) and not NEVER_NEGATIVE.match(value):
+                found.append(value)
+    return found
+
+
+@pytest.mark.parametrize("line", ["pow(1.-max(0.,dot(n,V)),2.)", "pow(1.-abs(toward),3.)", "pow(world.z-flame.z,2.)", "pow((v-1.05)*7.,2.)",
+                                  "pow(sin(x),.55)", "graze=1.-abs(dot(n,V)), r=1.; a=pow(graze,2.)", "face=max(0.,dot(n,V)), graze=pow(1.-face,4.);",
+                                  "cosT=sqrt(k); b=pow(1.-cosT,5.);"])
+def test_the_check_finds_a_number_that_could_be_below_zero(line):
+    assert below_zero(line)
+
+
 @pytest.mark.parametrize("path", SOURCES, ids=lambda path: path.name)
-def test_no_shader_raises_a_number_that_rounding_can_push_below_zero(path):
-    """pow is undefined below zero, and a dot product of two unit vectors can come out just above one."""
-    assert not re.findall(r"pow\(1\.-max\(|\w+=max\(0\.,dot\([^)]*\)\)[^;]*pow\(1\.-", path.read_text(encoding="utf-8"))
+def test_no_shader_raises_a_number_that_could_be_below_zero(path):
+    assert not below_zero(path.read_text(encoding="utf-8"))

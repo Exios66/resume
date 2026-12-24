@@ -24,8 +24,8 @@ function postmark(date, day) {
     svg("text",{ x:90, y:86, "text-anchor":"middle", class:"book-day" },date.toLocaleDateString(day.resolvedOptions().locale,{ day:"numeric", month:"short" })),
     svg("text",{ x:90, y:113, "text-anchor":"middle", class:"book-day" },String(date.getFullYear())));
 }
-// What this visitor signed, until the book shows it to everyone. If it never does, their own copy goes after a month:
-// others may use the same browser.
+// What this visitor signed, until the book shows it to everyone. If it never does, the first
+// opening of the book after a month drops their own copy: others may use the same browser.
 const kept = "museum-guest-book", month = 30*864e5;
 const mine = {
   read() {

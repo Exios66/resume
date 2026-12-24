@@ -1,9 +1,9 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces } from "./rooms.js?v=bbad6198cf";
-import { floorPlan } from "./floor-plan.js?v=49d49eb376";
-import { bays, tour, isGallery, swing } from "./bays.js?v=9167dbad63";
-import { kinds } from "./mailroom.js?v=66c9420546";
+import { spaces } from "./rooms.js?v=0c69582833";
+import { floorPlan } from "./floor-plan.js?v=834d91b392";
+import { bays, tour, isGallery, swing } from "./bays.js?v=af84f5a46c";
+import { kinds } from "./mailroom.js?v=9912c6b08e";
 import { createReader } from "./reader.js?v=b40b8819a9";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
 const turn = Math.PI / 3;
@@ -553,7 +553,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=752cfece0e").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=5e2cacf099").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
@@ -783,7 +783,7 @@ export function createGallery(dialog, models, portrait, observe) {
   book.onclick = async () => {
     try {
       // Kept from the first press, so a second one while the code is on its way does not make a second book.
-      openBook ??= import("./guestbook.js?v=1af563c2cd").then(({createBook}) => createBook(dialog,store,on => walk?.hold(on)));
+      openBook ??= import("./guestbook.js?v=eed752822d").then(({createBook}) => createBook(dialog,store,on => walk?.hold(on)));
       (await openBook)();
     } catch {
       openBook = undefined;
@@ -886,7 +886,7 @@ export function createGallery(dialog, models, portrait, observe) {
     context ??= new Context();
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=ffbf20d915").then(({createAmbience, spaceOf}) => {
+    ambienceReady ??= import("./ambience.js?v=b9a323640f").then(({createAmbience, spaceOf}) => {
       ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());

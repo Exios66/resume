@@ -668,7 +668,7 @@ void main() {
     }
   } else if (material == 66) {
     // The hem of a cuttlefish ripples from head to tail, more toward its edge.
-    float edge = smoothstep(.0,.05,abs(p.y)-.175*pow(sin(3.14159*min(1.,(p.x+.56)/.98)),.55)+.04);
+    float edge = smoothstep(.0,.05,abs(p.y)-.175*pow(max(0.,sin(3.14159*min(1.,(p.x+.56)/.98))),.55)+.04);
     p.z += .034*edge*sin(beat*2.4+p.x*17.);
     n.x -= .5*edge*cos(beat*2.4+p.x*17.)*n.z;
   } else if (material == 65) {

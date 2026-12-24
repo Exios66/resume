@@ -248,7 +248,7 @@ vec4 openSky(vec3 d) {
     float tilt=dot(d,normalize(vec3(.42,-.2,.88)));
     vec3 q=d*2.6+vec3(t,0.,-t);
     float dust=cloud(q+1.7*cloud(q*1.3));
-    float river=exp(-7.*pow(tilt-.34+.24*(dust-.5),2.));
+    float river=exp(-7.*pow(abs(tilt-.34+.24*(dust-.5)),2.));
     float lane=smoothstep(.35,.7,cloud(d*5.2+9.));
     vec3 rgb=mix(vec3(.010,.014,.045),vec3(.022,.040,.115),.5+.5*d.z);
     rgb+=river*dust*mix(vec3(.10,.17,.46),vec3(.52,.30,.48),smoothstep(.42,.72,dust))*(1.-.62*lane);
@@ -937,7 +937,7 @@ void main() {
     vec3 flame=vec3(0.);
     const vec3 lamps[LAMPS]=vec3[LAMPS](${lamps.map(l => "vec3("+l.map(v => v.toFixed(2)).join()+")").join()});
     for (int i=0;i<LAMPS;i++) if (distance(lamps[i],world)<near) { near=distance(lamps[i],world); flame=lamps[i]; }
-    rgb=mix(vec3(.62,.35,.16),vec3(1.,.86,.62),exp(-7.*pow(world.z-flame.z,2.)))*(.80+.24*noise(vec2(dot(world.xy,vec2(1.))*60.,world.z*9.)));
+    rgb=mix(vec3(.62,.35,.16),vec3(1.,.86,.62),exp(-7.*pow(abs(world.z-flame.z),2.)))*(.80+.24*noise(vec2(dot(world.xy,vec2(1.))*60.,world.z*9.)));
   }
   if (material==34) {
     // Screens of paper on a hemp-leaf lattice, lit from behind.
@@ -1052,7 +1052,7 @@ void main() {
     bool hall1=world.y>${(terminal.y-terminal.deep-.1).toFixed(2)} && world.y<${terminal.y.toFixed(1)} && !side1;
     rgb=vec3(1.,.66,.33)*(.52+.22*noise(vec2(u*3.1,4.)));
     if (hall1) {
-      rgb*=.74+.42*smoothstep(0.,1.9,v)+.25*exp(-pow((v-1.05)*7.,2.));
+      rgb*=.74+.42*smoothstep(0.,1.9,v)+.25*exp(-pow(abs(v-1.05)*7.,2.));
       vec2 cell=vec2(floor(u/.31),0.), at=vec2((fract(u/.31)-.5)*.31+.07*(hash(cell+3.)-.5),v);
       float who=step(.52,hash(cell)), body=length((at-vec2(0.,.12))/vec2(.034,.125)), head=length((at-vec2(0.,.262))/.026);
       rgb=mix(rgb,vec3(.10,.055,.05),who*max((1.-smoothstep(.85,1.15,body)),(1.-smoothstep(.8,1.2,head)))*.85);

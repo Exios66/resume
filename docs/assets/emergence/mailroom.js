@@ -149,7 +149,7 @@ vec4 pigeonhole(vec3 at, vec3 ray, vec3 light) {
   for (int i=0;i<6;i++) {
     if (posted[i].w < .5 || int(posted[i].w)-1 != kind) continue;
     float far = distance(cell,posted[i].xy), age = posted[i].z;
-    lit += exp(-pow((far-age*13.)*.33,2.))*exp(-age*1.1)*.8+step(far,.5)*exp(-age*.9)*1.4;
+    lit += exp(-pow(abs(far-age*13.)*.33,2.))*exp(-age*1.1)*.8+step(far,.5)*exp(-age*.9)*1.4;
   }
   // A few holes glimmer on their own, as if someone had just looked in.
   lit += .30*smoothstep(.985,1.,sin(clockTime*(.12+.2*own)+own*61.));

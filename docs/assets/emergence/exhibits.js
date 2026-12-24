@@ -1,4 +1,4 @@
-import { sorting, wall } from "./mailroom.js?v=66c9420546";
+import { sorting, wall } from "./mailroom.js?v=9912c6b08e";
 
 // What each study room's exhibit does when a visitor sets it going, and what its caption says meanwhile.
 // "since" is the seconds since then on the room's own clock, or below zero at rest. The camera, the depth

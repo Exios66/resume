@@ -43,7 +43,7 @@ vec4 nightVault(vec3 at, vec3 ray) {
   float out_=length(h.xy), low=atan(out_,max(1e-3,h.z)), az=atan(h.x,h.y), round_=out_*7.62;
   // From deep blue at the crown to violet, and warm where the cove lamps shine up from the cornice.
   vec3 rgb=mix(vec3(.030,.050,.150),vec3(.115,.085,.255),smoothstep(.2,1.35,low));
-  float haze=noise(h.xy*3.1+4.)*.6+noise(h.xy*8.3)*.4, river=exp(-pow((h.x*.62+h.y*.78+.10*sin(h.y*5.)-.05)*3.2,2.));
+  float haze=noise(h.xy*3.1+4.)*.6+noise(h.xy*8.3)*.4, river=exp(-pow(abs(h.x*.62+h.y*.78+.10*sin(h.y*5.)-.05)*3.2,2.));
   rgb+=vec3(.10,.12,.24)*river*smoothstep(.25,.85,haze)*1.15;
   vec2 sky=vec2(az*6.2,low*7.4);
   float blur=max(fwidth(low)*7.4,.012);
@@ -86,7 +86,7 @@ vec4 nightVault(vec3 at, vec3 ray) {
   // An eclipse at the crown, over the pool.
   float crown=low*4.3;
   rgb=mix(rgb,vec3(.018,.022,.07),(1.-smoothstep(.58,.62,crown)));
-  rgb+=vec3(1.,.80,.50)*(exp(-pow((crown-.66)*9.,2.))+.35*(1.-smoothstep(.66,1.25,crown))*step(.62,crown)*(.6+.4*pow(abs(cos(az*12.)),3.)));
+  rgb+=vec3(1.,.80,.50)*(exp(-pow(abs(crown-.66)*9.,2.))+.35*(1.-smoothstep(.66,1.25,crown))*step(.62,crown)*(.6+.4*pow(abs(cos(az*12.)),3.)));
   rgb+=vec3(1.,.55,.24)*(exp(-(1.56-low)*5.5)*.42);
   rgb=mix(rgb,vec3(1.,.90,.66),bulb);
   return vec4(rgb,clamp(.06+.55*bulb+.30*(1.-smoothstep(.02,.05,star))+.35*(1.-smoothstep(.62,1.,crown))*step(.60,crown),0.,.8));

@@ -1,29 +1,29 @@
 import { portraitCard } from "./field-guide.js?v=afa37efbba";
-import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=e358b9dd5a";
-import { compass } from "./compass.js?v=db2c636caa";
-import { interior, hallAdditions, gardenPath, roomPath } from "./rooms.js?v=bbad6198cf";
-import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=bde8b49596";
+import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=5997ebce73";
+import { compass } from "./compass.js?v=c2a5881b47";
+import { interior, hallAdditions, gardenPath, roomPath } from "./rooms.js?v=0c69582833";
+import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=2838b20e4c";
 import { pond, pondField, overWater, residents } from "./garden.js?v=6d206b4a4c";
 import { bathysphere, lamps, signs, signSize, screenHigh, curtainHigh, arrival, aquariumPath, clearSight } from "./aquarium.js?v=9a35d9b558";
 import { hung } from "./bones.js?v=12e9a3914f";
-import { jellySources } from "./jellies.js?v=3088a3d9e9";
+import { jellySources } from "./jellies.js?v=3086b29f22";
 import { skins, skinSize } from "./skins.js?v=7769bb7424";
-import { glassPass, glassSources } from "./glass.js?v=9a109d5f83";
+import { glassPass, glassSources } from "./glass.js?v=5c7f7b9c21";
 import { creased, surfaces } from "./surfaces.js?v=32916c87bc";
 import { sea, caustics, net } from "./water.js?v=6921476906";
-import { motesPass, motesSources } from "./motes.js?v=ad373b30a4";
+import { motesPass, motesSources } from "./motes.js?v=f6a89fc176";
 import { paving, spoutBeat } from "./places.js?v=d6f7fae2ae";
-import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=be79143087";
+import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=2a0920c326";
 import { crowns } from "./flora.js?v=59ffdfcf72";
-import { carried, pigeonholes, letters, posted, post, mailroomPath, gate, wall } from "./mailroom.js?v=66c9420546";
-import { bays, isGallery, hallPath } from "./bays.js?v=9167dbad63";
+import { carried, pigeonholes, letters, posted, post, mailroomPath, gate, wall } from "./mailroom.js?v=9912c6b08e";
+import { bays, isGallery, hallPath } from "./bays.js?v=af84f5a46c";
 import { lectern, lecternLamp } from "./lectern.js?v=c7a4c69dfb";
-import { vault } from "./ceiling.js?v=f93fd826e1";
+import { vault } from "./ceiling.js?v=9520cfbe39";
 import { door, pivots, throughDoor } from "./landmarks.js?v=32de4662d6";
 import { fleet, heard as timetable, tags, masts, mastHigh, runways, taxiway, gates, terminal, level, movers } from "./airport.js?v=1b8f11c4ed";
-import { lightsPass, lightsSources } from "./lights.js?v=ade2806384";
+import { lightsPass, lightsSources } from "./lights.js?v=2b29a2546c";
 import { croaks, caller } from "./fauna.js?v=bca1ca8f94";
-import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=31b7bdb7fb";
+import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=550cdc760c";
 
 const vertex = `#version 300 es
 layout(location=0) in vec4 point;
@@ -248,7 +248,7 @@ vec4 openSky(vec3 d) {
     float tilt=dot(d,normalize(vec3(.42,-.2,.88)));
     vec3 q=d*2.6+vec3(t,0.,-t);
     float dust=cloud(q+1.7*cloud(q*1.3));
-    float river=exp(-7.*pow(tilt-.34+.24*(dust-.5),2.));
+    float river=exp(-7.*pow(abs(tilt-.34+.24*(dust-.5)),2.));
     float lane=smoothstep(.35,.7,cloud(d*5.2+9.));
     vec3 rgb=mix(vec3(.010,.014,.045),vec3(.022,.040,.115),.5+.5*d.z);
     rgb+=river*dust*mix(vec3(.10,.17,.46),vec3(.52,.30,.48),smoothstep(.42,.72,dust))*(1.-.62*lane);
@@ -937,7 +937,7 @@ void main() {
     vec3 flame=vec3(0.);
     const vec3 lamps[LAMPS]=vec3[LAMPS](${lamps.map(l => "vec3("+l.map(v => v.toFixed(2)).join()+")").join()});
     for (int i=0;i<LAMPS;i++) if (distance(lamps[i],world)<near) { near=distance(lamps[i],world); flame=lamps[i]; }
-    rgb=mix(vec3(.62,.35,.16),vec3(1.,.86,.62),exp(-7.*pow(world.z-flame.z,2.)))*(.80+.24*noise(vec2(dot(world.xy,vec2(1.))*60.,world.z*9.)));
+    rgb=mix(vec3(.62,.35,.16),vec3(1.,.86,.62),exp(-7.*pow(abs(world.z-flame.z),2.)))*(.80+.24*noise(vec2(dot(world.xy,vec2(1.))*60.,world.z*9.)));
   }
   if (material==34) {
     // Screens of paper on a hemp-leaf lattice, lit from behind.
@@ -1052,7 +1052,7 @@ void main() {
     bool hall1=world.y>${(terminal.y-terminal.deep-.1).toFixed(2)} && world.y<${terminal.y.toFixed(1)} && !side1;
     rgb=vec3(1.,.66,.33)*(.52+.22*noise(vec2(u*3.1,4.)));
     if (hall1) {
-      rgb*=.74+.42*smoothstep(0.,1.9,v)+.25*exp(-pow((v-1.05)*7.,2.));
+      rgb*=.74+.42*smoothstep(0.,1.9,v)+.25*exp(-pow(abs(v-1.05)*7.,2.));
       vec2 cell=vec2(floor(u/.31),0.), at=vec2((fract(u/.31)-.5)*.31+.07*(hash(cell+3.)-.5),v);
       float who=step(.52,hash(cell)), body=length((at-vec2(0.,.12))/vec2(.034,.125)), head=length((at-vec2(0.,.262))/.026);
       rgb=mix(rgb,vec3(.10,.055,.05),who*max((1.-smoothstep(.85,1.15,body)),(1.-smoothstep(.8,1.2,head)))*.85);

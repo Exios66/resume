@@ -3,10 +3,10 @@
 // walk shader can light skins with caustics, wet highlights and countershading.
 // Markings live in the shader, keyed to these rest coordinates, so they travel
 // with each body as it bends.
-import { compile, waterLight, castShadow, casterCount } from "./render-passes.js?v=e358b9dd5a";
+import { compile, waterLight, castShadow, casterCount } from "./render-passes.js?v=5997ebce73";
 import { tank, tunnel, dome, columns } from "./aquarium.js?v=9a35d9b558";
 import { sea } from "./water.js?v=6921476906";
-import { moonJelly, seaNettle, jellyPass } from "./jellies.js?v=3088a3d9e9";
+import { moonJelly, seaNettle, jellyPass } from "./jellies.js?v=3086b29f22";
 import { add, sub, mul, unit, builder, stations, spine, weld, flat, sheet } from "./mesh.js?v=e566d5f341";
 const { sin, cos, PI, hypot, atan2, sqrt, min, max, abs } = Math;
 const tau = 2*PI;
@@ -668,7 +668,7 @@ void main() {
     }
   } else if (material == 66) {
     // The hem of a cuttlefish ripples from head to tail, more toward its edge.
-    float edge = smoothstep(.0,.05,abs(p.y)-.175*pow(sin(3.14159*min(1.,(p.x+.56)/.98)),.55)+.04);
+    float edge = smoothstep(.0,.05,abs(p.y)-.175*pow(max(0.,sin(3.14159*min(1.,(p.x+.56)/.98))),.55)+.04);
     p.z += .034*edge*sin(beat*2.4+p.x*17.);
     n.x -= .5*edge*cos(beat*2.4+p.x*17.)*n.z;
   } else if (material == 65) {
