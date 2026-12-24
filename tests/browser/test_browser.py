@@ -12,6 +12,8 @@ import math
 import os
 from pathlib import Path
 import re
+import subprocess
+import sys
 import time
 from threading import Thread
 
@@ -6147,6 +6149,26 @@ def test_museum_survives_a_seeded_chaos_run(site, engines, engine, seed, options
         assert result["frames_checked"] > 20, "the run must spend time walking, or it proves little"
     finally:
         context.close()
+
+
+def test_the_soak_does_not_pass_where_nothing_was_drawn_in_3d(site):
+    """The soak tool (.10x/reviews/museum/chaos.py), run as its own command in a browser without WebGL 2, sees only the
+    guide. That is reported as a failure, not as a clean run."""
+    blind = """import runpy, sys
+from playwright.sync_api import Browser
+opened = Browser.new_context
+def new_context(self, **options):
+    context = opened(self, **options)
+    context.add_init_script("const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function(kind, ...rest) { return kind === 'webgl2' ? null : get.call(this, kind, ...rest); };")
+    return context
+Browser.new_context = new_context
+del sys.argv[0]
+runpy.run_path(sys.argv[0], run_name="__main__")"""
+    run = subprocess.run([sys.executable, "-c", blind, str(ROOT / ".10x/reviews/museum/chaos.py"), "--swiftshader", "--seeds", "1", "--steps", "8"],
+                         capture_output=True, text=True, timeout=180)
+    result = json.loads(run.stdout.splitlines()[0])
+    assert run.returncode == 1, run.stderr
+    assert result["ok"] is False and result["frames_checked"] == 0 and result["why"] == "no 3D frame was drawn"
 
 
 @pytest.mark.parametrize("away", ["blur", "hidden"])
