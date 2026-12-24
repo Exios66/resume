@@ -19,7 +19,7 @@ titles and anything published as his result.
 - Current jobs include Recreation & Wellbeing and the Avis Budget Group driver and logistics role
   (on the résumé since 15 December). The résumé mirrors the owner's PDF; keep its wording.
   The owner asked for Claims Desk MCP and Loss Ledger on it on 22 December. Page 2 has about one spare line,
-  so any further entry needs a cut, and the site's PDF is now newer than the owner's own copy.
+  so any further entry needs a cut, and the PDF built here is newer than the owner's own copy.
 - Identity: data science, neuroscience, computer science and machine learning are the primary
   toolkit, aimed at AI research, engineering and safety.
 - The RVL-CDIP hosted study prompted the Digital-Mailroom capstone.
