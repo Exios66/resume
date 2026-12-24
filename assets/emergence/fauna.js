@@ -156,35 +156,35 @@ vec4 ocellus(vec3 q, float aslant) {
   float row=floor(q.x*.1), t=q.x-10.*row, across=q.z;
   float wide=row<.5 ? .074 : row<1.5 ? .066 : .058, reach=row<.5 ? 1.34 : row<1.5 ? .98 : .66;
   vec2 e=vec2((t-.875)*reach,across)/wide;
-  float r=length(e*vec2(.78,1.)), quill=smoothstep(.0045,.002,abs(across));
+  float r=length(e*vec2(.78,1.)), quill=1.-smoothstep(.002,.0045,abs(across));
   // Loose barbs below the eye, close-set around it.
-  float barb=fract((t*reach-abs(across)*1.35)*46.), closeSet=smoothstep(1.35,1.02,r);
+  float barb=fract((t*reach-abs(across)*1.35)*46.), closeSet=1.-smoothstep(1.02,1.35,r);
   float solid=max(closeSet,max(quill,step(barb,.62)*step(abs(across),.012+.055*t)));
   float slide=.30*aslant;
   vec3 c=mix(vec3(.20,.42,.10),vec3(.58,.46,.13),.5+.5*sin(t*reach*26.+abs(across)*30.));
   c=mix(c,vec3(.10,.52,.34),slide*1.6);
   vec3 bronze=mix(vec3(.62,.30,.09),vec3(.34,.46,.12),slide*2.), teal=mix(vec3(.02,.60,.62),vec3(.05,.34,.86),slide*2.2), dark=mix(vec3(.05,.03,.36),vec3(.16,.02,.34),slide*2.);
-  c=mix(c,vec3(.50,.62,.16),smoothstep(1.12,1.04,r)); c=mix(c,bronze,smoothstep(.93,.86,r)); c=mix(c,teal,smoothstep(.60,.53,r));
+  c=mix(c,vec3(.50,.62,.16),1.-smoothstep(1.04,1.12,r)); c=mix(c,bronze,1.-smoothstep(.86,.93,r)); c=mix(c,teal,1.-smoothstep(.53,.60,r));
   // The dark heart has a notch at its foot.
-  c=mix(c,dark,smoothstep(.36,.30,length((e-vec2(.06,0.))*vec2(.9,1.))+.22*smoothstep(.0,-.35,e.x)*smoothstep(.22,.0,abs(e.y))));
-  c=mix(c,vec3(.72,.62,.42),quill*step(r,3.)*(1.-smoothstep(.8,.5,r)));
+  c=mix(c,dark,1.-smoothstep(.30,.36,length((e-vec2(.06,0.))*vec2(.9,1.))+.22*(1.-smoothstep(-.35,.0,e.x))*(1.-smoothstep(.0,.22,abs(e.y)))));
+  c=mix(c,vec3(.72,.62,.42),quill*step(r,3.)*(smoothstep(.5,.8,r)));
   return vec4(c,solid);
 }
 // A blue neck, a scaled bronze-green back and barred wings.
 vec3 peacockSkin(vec3 p, float aslant) {
   vec2 g=vec2(p.x*24.,p.y*26.);
   g.x+=.5*mod(floor(g.y),2.);
-  float scale1=smoothstep(.52,.30,length(fract(g)-.5));
+  float scale1=1.-smoothstep(.30,.52,length(fract(g)-.5));
   vec3 neck=mix(vec3(.01,.20,.78),vec3(.02,.62,.74),smoothstep(.15,.75,aslant)), back=mix(vec3(.06,.34,.16),vec3(.52,.50,.12),scale1);
   vec3 c=mix(back,neck,smoothstep(.10,.22,p.x+.35*max(0.,p.z-.6)));
   float wing=smoothstep(.115,.13,abs(p.y))*step(p.z,.63)*step(p.x,.13);
   c=mix(c,mix(vec3(.10,.08,.07),vec3(.72,.62,.46),step(.5,fract((p.x*.8+p.z)*17.+.25*sin(p.x*60.)))),wing);
   // Bare white skin above and below the eye.
-  float cheek=max(smoothstep(.020,.012,length((p.xz-vec2(.292,1.108))*vec2(.6,1.6))),smoothstep(.022,.014,length((p.xz-vec2(.300,1.060))*vec2(.7,1.3))));
+  float cheek=max(1.-smoothstep(.012,.020,length((p.xz-vec2(.292,1.108))*vec2(.6,1.6))),1.-smoothstep(.014,.022,length((p.xz-vec2(.300,1.060))*vec2(.7,1.3))));
   return mix(c,vec3(.93,.93,.88),cheek*step(.012,abs(p.y)));
 }
 vec3 frogSkin(vec3 p, int who) {
-  float under=smoothstep(.20,.08,p.z+.12*abs(p.y)), mask=smoothstep(.035,.015,abs(p.z-.36+.25*(.30-p.x)))*step(.12,abs(p.y))*step(p.x,.44);
+  float under=1.-smoothstep(.08,.20,p.z+.12*abs(p.y)), mask=(1.-smoothstep(.015,.035,abs(p.z-.36+.25*(.30-p.x))))*step(.12,abs(p.y))*step(p.x,.44);
   vec3 c=mix(who==1 ? vec3(.46,.54,.20) : vec3(.26,.66,.16),vec3(.93,.90,.72),under);
   c*=.80+.34*noise(p.xy*17.+float(who)*9.);
   return mix(c,vec3(.16,.09,.05),mask*.9);
@@ -192,14 +192,14 @@ vec3 frogSkin(vec3 p, int who) {
 // Pale green, a maroon edge to the fore wing, a soft eye on each wing, and scales that fade to the tails.
 vec3 moonWing(vec2 p, out float thin1) {
   vec3 c=mix(vec3(.62,.92,.66),vec3(.86,.98,.80),smoothstep(.1,.9,length(p)));
-  float vein=smoothstep(.10,.03,abs(fract(atan(p.x+.05,p.y+.02)*3.4)-.5));
+  float vein=1.-smoothstep(.03,.10,abs(fract(atan(p.x+.05,p.y+.02)*3.4)-.5));
   c*=1.-.13*vein;
-  c=mix(c,vec3(.95,.85,.60),.6*smoothstep(-.7,-1.2,p.x));
+  c=mix(c,vec3(.95,.85,.60),.6*(1.-smoothstep(-1.2,-.7,p.x)));
   // The leading edge runs from the shoulder to the wing tip.
-  c=mix(c,vec3(.42,.10,.22),smoothstep(.055,.03,abs(p.x-(.20+.42*p.y-.10*p.y*p.y)))*step(.0,p.x)*step(p.y,.95));
+  c=mix(c,vec3(.42,.10,.22),(1.-smoothstep(.03,.055,abs(p.x-(.20+.42*p.y-.10*p.y*p.y))))*step(.0,p.x)*step(p.y,.95));
   for (int k=0;k<2;k++) {
     float d=length(p-(k==0 ? vec2(.22,.52) : vec2(-.24,.34)));
-    c=mix(c,vec3(.30,.08,.16),smoothstep(.075,.06,d)); c=mix(c,vec3(.98,.86,.40),smoothstep(.055,.042,d)); c=mix(c,vec3(.75,.95,.95),smoothstep(.024,.014,d));
+    c=mix(c,vec3(.30,.08,.16),1.-smoothstep(.06,.075,d)); c=mix(c,vec3(.98,.86,.40),1.-smoothstep(.042,.055,d)); c=mix(c,vec3(.75,.95,.95),1.-smoothstep(.014,.024,d));
   }
   thin1=.55;
   return c;

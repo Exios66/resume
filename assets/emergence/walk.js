@@ -115,7 +115,7 @@ ${pigeonholes}
 vec3 lamplight(vec3 p, vec3 n) {
   vec3 sum=vec3(.40,.31,.28)+vec3(.16,.15,.20)*max(0.,n.z);
   // What the round wall throws back into the room.
-  sum+=vec3(.62,.36,.18)*smoothstep(9.,2.,abs(length(p.xy-vec2(0.,${wall.y.toFixed(2)}))-6.))*smoothstep(5.,0.,p.z)*.55;
+  sum+=vec3(.62,.36,.18)*(1.-smoothstep(2.,9.,abs(length(p.xy-vec2(0.,${wall.y.toFixed(2)}))-6.)))*(1.-smoothstep(0.,5.,p.z))*.55;
   vec3 to=vec3(${gate.map(v => v.toFixed(2)).join(",")})-p;
   float far=dot(to,to);
   sum+=vec3(1.,.70,.56)*(.35+.65*max(0.,dot(n,to*inversesqrt(far))))*8.5/(5.+far);
@@ -235,7 +235,7 @@ float stars(vec3 d, float scale, float share) {
   vec3 at=cell+.5+.5*(vec3(hash(cell.xz+3.),hash(cell.yz+5.),hash(cell.xy+9.))-.5);
   float size=.12+.2*fract(pick*7919.);
   float twinkle=.8+.2*sin(clockTime*1.7+pick*6000.);
-  return smoothstep(size,size*.3,length(q-at))*(.45+.55*fract(pick*3571.))*twinkle;
+  return (1.-smoothstep(size*.3,size,length(q-at)))*(.45+.55*fract(pick*3571.))*twinkle;
 }
 #if hall==0 || hall==2 || hall==5
 // The three rooms built from equations stand inside skies built from equations too. They
@@ -247,7 +247,7 @@ vec4 openSky(vec3 d) {
     float tilt=dot(d,normalize(vec3(.42,-.2,.88)));
     vec3 q=d*2.6+vec3(t,0.,-t);
     float dust=cloud(q+1.7*cloud(q*1.3));
-    float river=exp(-7.*pow(tilt-.34+.24*(dust-.5),2.));
+    float bank=tilt-.34+.24*(dust-.5), river=exp(-7.*bank*bank);
     float lane=smoothstep(.35,.7,cloud(d*5.2+9.));
     vec3 rgb=mix(vec3(.010,.014,.045),vec3(.022,.040,.115),.5+.5*d.z);
     rgb+=river*dust*mix(vec3(.10,.17,.46),vec3(.52,.30,.48),smoothstep(.42,.72,dust))*(1.-.62*lane);
@@ -260,9 +260,9 @@ vec4 openSky(vec3 d) {
     vec3 q=d*1.9+vec3(0.,t*1.6,0.);
     float warp=cloud(q);
     float haze=cloud(q*1.5+2.2*warp);
-    float thread=pow(1.-abs(2.*cloud(d*2.4+1.6*warp+vec3(t*2.,0.,0.))-1.),14.);
+    float thread=pow(max(0.,1.-abs(2.*cloud(d*2.4+1.6*warp+vec3(t*2.,0.,0.))-1.)),14.);
     vec3 rgb=mix(vec3(.040,.014,.070),vec3(.24,.050,.24),smoothstep(.3,.72,haze));
-    rgb+=vec3(.18,.05,.03)*smoothstep(.35,-.12,d.z)*haze;
+    rgb+=vec3(.18,.05,.03)*(1.-smoothstep(-.12,.35,d.z))*haze;
     rgb+=vec3(.62,.13,.42)*thread*.34*smoothstep(-.1,.3,d.z);
     float s=stars(d,96.,.010);
     return vec4(rgb+s*vec3(1.,.74,.88),.6*s);
@@ -276,7 +276,7 @@ vec4 openSky(vec3 d) {
   float line=smoothstep(.5-.018-max(w.x,w.y),.5,max(edge.x,edge.y));
   float pick=hash(cell+face*31.);
   float beat=floor(clockTime*.35+pick*9.);
-  float on=step(.90,hash(cell+face*31.+beat*vec2(13.,29.)))*smoothstep(.46,.40,max(edge.x,edge.y));
+  float on=step(.90,hash(cell+face*31.+beat*vec2(13.,29.)))*(1.-smoothstep(.40,.46,max(edge.x,edge.y)));
   float fade=.35+.65*smoothstep(-.35,.5,d.z);
   vec3 rgb=mix(vec3(.010,.030,.048),vec3(.016,.105,.112),cloud(d*2.1));
   rgb+=(vec3(.03,.15,.14)*line+vec3(.03,.36,.35)*on*(.5+.5*pick))*fade;
@@ -380,7 +380,7 @@ void main() {
     vec3 n=normalize(vec3(-slope+.32*ripple,1.));
     vec3 ray=normalize(vec3(eye.xy,1.8)-world);
     // A slope that faces away is seen through the water, not off its skin.
-    float toward=dot(n,ray), grazing=pow(1.-abs(toward),3.)*smoothstep(-.5,.1,toward);
+    float toward=dot(n,ray), grazing=pow(max(0.,1.-abs(toward)),3.)*smoothstep(-.5,.1,toward);
     float crest=smoothstep(.62,1.05,world.z+.34*ripple.x);
     float foam=crest*(.55+.45*smoothstep(.42,.62,noise(uv*13.)));
     float sun=pow(max(0.,dot(reflect(-ray,n),normalize(vec3(0.,1.,.34)))),72.);
@@ -408,7 +408,7 @@ void main() {
     vec3 ray=normalize(world-vec3(eye.xy,1.8));
     vec2 slope=stir(world.xy,length(world.xy-eye.xy),clockTime)+ripples(world.xy,clockTime)*.17;
     vec3 wave=normalize(vec3(-slope,1.));
-    float facing=.02+.98*pow(1.-max(0.,-dot(ray,wave)),4.);
+    float facing=.02+.98*pow(max(0.,1.-max(0.,-dot(ray,wave))),4.);
     vec3 mirror=paintedSky(reflect(ray,wave)).rgb;
     float moon=pow(max(0.,dot(reflect(ray,wave),normalize(vec3(-.58,.37,1.)))),140.)*lit(vec3(0,0,1));
     // The falls whiten the water where they land, in cells that open and drift away.
@@ -515,8 +515,8 @@ void main() {
           c*=.86+.14*smoothstep(.02,.05,abs(sin((atan(f.y,f.x)+f.w)*2.5))*f.z);
         } else {
           c=mix(vec3(.97,.55,.68),vec3(1.,.90,.92),smoothstep(.10,.50,f.z)*.75+.5*(f.w-.45));
-          c=mix(c,vec3(.80,.13,.34),smoothstep(.20,.05,f.z));
-          c=mix(c,vec3(1.,.84,.42),step(.72,fract(atan(f.y,f.x)*1.432+f.w))*smoothstep(.05,.0,abs(f.z-.17)));
+          c=mix(c,vec3(.80,.13,.34),1.-smoothstep(.05,.20,f.z));
+          c=mix(c,vec3(1.,.84,.42),step(.72,fract(atan(f.y,f.x)*1.432+f.w))*(1.-smoothstep(.0,.05,abs(f.z-.17))));
         }
         c*=(1.-.40*under)*(.86+.28*f.w);
         n=normalize(n+((a*f.x+b*f.y)*(maple ? .5 : 1.1)+(vec3(fract(f.w*7.13),fract(f.w*31.7),fract(f.w*91.3))-.5)*.75)*clear);
@@ -573,7 +573,7 @@ void main() {
     vec3 c=cups(p*(material==20 || material==27 ? 34. : 46.));
     float wide=max(fwidth(p.x),fwidth(p.y))*46., clear=1.-smoothstep(.35,1.1,wide);
     // A pale rim round each cup, a dark mouth, and the living tissue between.
-    float mouth=smoothstep(.20,.08,c.x), rim=smoothstep(.16,.26,c.x)*smoothstep(.42,.30,c.x);
+    float mouth=1.-smoothstep(.08,.20,c.x), rim=smoothstep(.16,.26,c.x)*(1.-smoothstep(.30,.42,c.x));
     base*=mix(1.,.72+.35*c.z,clear);
     base=mix(base,base*.28,mouth*clear*.85);
     base+=(base*.55+vec3(.10,.09,.07))*rim*clear;
@@ -625,8 +625,8 @@ void main() {
     vec2 q=world.xy, e=fwidth(q)+.004;
     float ax=abs(q.x), aw=fwidth(ax)+.004;
     // Concrete round the gates, asphalt where aircraft roll, and dark grass between.
-    float apron=step(ax,${(taxiway.x-taxiway.half-.25).toFixed(2)})*step(q.y,${(terminal.y).toFixed(2)}), way=smoothstep(${taxiway.half.toFixed(2)}+.25+aw,${taxiway.half.toFixed(2)}+.25,abs(ax-(${taxiway.x.toFixed(2)})));
-    float strip=smoothstep(${(runways.east.half+.3).toFixed(2)}+aw,${(runways.east.half+.3).toFixed(2)},abs(ax-(${runways.east.x.toFixed(2)})));
+    float apron=step(ax,${(taxiway.x-taxiway.half-.25).toFixed(2)})*step(q.y,${(terminal.y).toFixed(2)}), way=1.-smoothstep(${taxiway.half.toFixed(2)}+.25,${taxiway.half.toFixed(2)}+.25+aw,abs(ax-(${taxiway.x.toFixed(2)})));
+    float strip=1.-smoothstep(${(runways.east.half+.3).toFixed(2)},${(runways.east.half+.3).toFixed(2)}+aw,abs(ax-(${runways.east.x.toFixed(2)})));
     float yard=step(q.y,-10.2)*step(${taxiway.x.toFixed(2)},ax);
     vec2 slab=paving(q,vec2(1.9,1.9));
     float worn=cloud(vec3(q*.55,1.)), wetness=smoothstep(.42,.66,cloud(vec3(q*vec2(.8,.35),7.)));
@@ -634,18 +634,18 @@ void main() {
     base=mix(grass,asphalt,max(way,max(strip,yard)));
     base=mix(base,concrete,apron);
     // Rubber, where the wheels come down.
-    if (q.x>0.) base*=1.-.45*strip*smoothstep(${(runways.east.to-14).toFixed(1)},${(runways.east.to-7).toFixed(1)},q.y)*smoothstep(${(runways.east.to-1).toFixed(1)},${(runways.east.to-5).toFixed(1)},q.y)*smoothstep(.75,.35,abs(abs(ax-(${runways.east.x.toFixed(2)}))-.45));
+    if (q.x>0.) base*=1.-.45*strip*smoothstep(${(runways.east.to-14).toFixed(1)},${(runways.east.to-7).toFixed(1)},q.y)*(1.-smoothstep(${(runways.east.to-5).toFixed(1)},${(runways.east.to-1).toFixed(1)},q.y))*(1.-smoothstep(.35,.75,abs(abs(ax-(${runways.east.x.toFixed(2)}))-.45)));
     // Paint: white on the runways, yellow for the way to a gate.
     float r=abs(ax-(${runways.east.x.toFixed(2)})), white=0., yellow=0., top=q.x>0. ? ${runways.east.to.toFixed(2)} : ${runways.west.to.toFixed(2)};
     float within=step(${runways.east.from.toFixed(2)},q.y)*step(q.y,top);
-    white=within*smoothstep(.045+aw,.045,abs(r-2.12));
-    white=max(white,within*smoothstep(.055+aw,.055,r)*smoothstep(.30+e.y,.30,abs(fract(q.y/2.4)-.5)*1.));
-    float keys=smoothstep(.27+aw/.52,.27,abs(fract(r/.52)-.5))*step(r,1.95)*step(.16,r);
+    white=within*(1.-smoothstep(.045,.045+aw,abs(r-2.12)));
+    white=max(white,within*(1.-smoothstep(.055,.055+aw,r))*(1.-smoothstep(.30,.30+e.y,abs(fract(q.y/2.4)-.5)*1.)));
+    float keys=(1.-smoothstep(.27,.27+aw/.52,abs(fract(r/.52)-.5)))*step(r,1.95)*step(.16,r);
     white=max(white,keys*max(step(top-2.1,q.y)*step(q.y,top-.35),step(${runways.east.from.toFixed(2)}+.35,q.y)*step(q.y,${runways.east.from.toFixed(2)}+2.1)));
-    white=max(white,within*smoothstep(.30+aw,.30,abs(r-1.0))*smoothstep(.75+e.y,.75,abs(q.y-top+6.)));
-    yellow=smoothstep(.035+aw,.035,abs(ax-(${taxiway.x.toFixed(2)})))*step(${taxiway.from.toFixed(2)},q.y)*step(q.y,${taxiway.to.toFixed(2)});
-    ${gates.slice(0,4).map(g => `if (q.x*${Math.sign(g.x)}.>4.6) yellow=max(yellow,smoothstep(.035+e.y,.035,abs(q.y-(${g.y.toFixed(2)})))*step(ax,${taxiway.x.toFixed(2)}));`).join(" ")}
-    ${gates.slice(4).map(g => `yellow=max(yellow,smoothstep(.035+e.x,.035,abs(q.x-(${g.x.toFixed(2)})))*step(6.4,q.y)*step(q.y,${(g.y+2.6).toFixed(2)}));`).join(" ")}
+    white=max(white,within*(1.-smoothstep(.30,.30+aw,abs(r-1.0)))*(1.-smoothstep(.75,.75+e.y,abs(q.y-top+6.))));
+    yellow=(1.-smoothstep(.035,.035+aw,abs(ax-(${taxiway.x.toFixed(2)}))))*step(${taxiway.from.toFixed(2)},q.y)*step(q.y,${taxiway.to.toFixed(2)});
+    ${gates.slice(0,4).map(g => `if (q.x*${Math.sign(g.x)}.>4.6) yellow=max(yellow,(1.-smoothstep(.035,.035+e.y,abs(q.y-(${g.y.toFixed(2)}))))*step(ax,${taxiway.x.toFixed(2)}));`).join(" ")}
+    ${gates.slice(4).map(g => `yellow=max(yellow,(1.-smoothstep(.035,.035+e.x,abs(q.x-(${g.x.toFixed(2)}))))*step(6.4,q.y)*step(q.y,${(g.y+2.6).toFixed(2)}));`).join(" ")}
     float scuff=.55+.45*smoothstep(.30,.55,noise(q*7.));
     base=mix(base,vec3(.62,.64,.66),white*scuff);
     base=mix(base,vec3(.72,.50,.10),yellow*scuff*.85*(1.-white));
@@ -656,7 +656,7 @@ void main() {
   float shadow=lit(n);
   float sky=.5+.5*n.z;
   vec3 ambient=mix(vec3(.29,.21,.24),vec3(.56,.67,.86),sky);
-  float fresnel=pow(1.-clamp(dot(n,view),0.,1.),3.);
+  float fresnel=pow(max(0.,1.-max(0.,dot(n,view))),3.);
   float spec=max(0.,dot(n,normalize(view+light)));
   vec3 key=vec3(1.,.81,.54);
   if(hall==2) key=vec3(1.,.47,.68);
@@ -699,7 +699,7 @@ void main() {
     const float front=hall==6 ? ${door.at(6).toFixed(2)} : ${door.at(0).toFixed(2)};
     vec3 to=vec3(0.,front-.6,1.5)-world;
     float far=dot(to,to), spread=abs(world.x)/max(.4,world.y-front+2.);
-    rgb+=base*vec3(1.,.62,.30)*(.25+.75*max(0.,dot(n,to*inversesqrt(far))))*(world.y>front ? 2.6*smoothstep(.75,.25,spread) : 3.2)/(1.6+far);
+    rgb+=base*vec3(1.,.62,.30)*(.25+.75*max(0.,dot(n,to*inversesqrt(far))))*(world.y>front ? 2.6*(1.-smoothstep(.25,.75,spread)) : 3.2)/(1.6+far);
   }
 #endif
 #if hall==8
@@ -823,9 +823,9 @@ void main() {
     // The floors are dark terrazzo, flecked with shell, in slabs edged with brass.
     if (side.z>.9 && world.z<.02 && material==2) {
       vec2 slab=paving(world.xy,vec2(1.6,1.6)), g=world.xy*27.+1.3*noise(world.xy*9.), cell=floor(g);
-      float chip=hash(cell), fine=smoothstep(1.2,.3,max(fwidth(g.x),fwidth(g.y)));
+      float chip=hash(cell), fine=1.-smoothstep(.3,1.2,max(fwidth(g.x),fwidth(g.y)));
       base=vec3(.055,.085,.13)*(.86+.28*slab.y);
-      base=mix(base,mix(vec3(.72,.74,.70),vec3(.20,.62,.62),step(.5,fract(chip*17.))),step(.90,chip)*smoothstep(.46,.2,length(fract(g)-.5))*fine*.26);
+      base=mix(base,mix(vec3(.72,.74,.70),vec3(.20,.62,.62),step(.5,fract(chip*17.))),step(.90,chip)*(1.-smoothstep(.2,.46,length(fract(g)-.5)))*fine*.26);
       base=mix(base,vec3(.62,.40,.17),slab.x*.55);
     }
     float shine=material==10 ? .34 : material==19 ? .22 : side.z>.9 ? .05 : .09;
@@ -871,8 +871,8 @@ void main() {
       vec2 q=vec2(world.y-(world.y<8. ? ${((-6.14-3.06)/2).toFixed(2)} : ${((19.06+21.94)/2).toFixed(2)}),world.z-${((curtainHigh[0]+curtainHigh[1])/2-.02).toFixed(3)});
       float d=length(q), e=fwidth(d)+.002, weave=.86+.14*sin(world.y*900.)*sin(world.z*900.);
       vec2 cell=vec2(fract(q.x/.17+.5*mod(floor(q.y/.055),2.))-.5,fract(q.y/.055)*.32);
-      float ring=abs(fract(length(cell)*4.6)-.5), mark=smoothstep(.235+e,.235,d)*smoothstep(.16,.26,ring)*(1.-smoothstep(.02,.05,e));
-      mark=max(mark,smoothstep(.012+e,.012,abs(d-.262)));
+      float ring=abs(fract(length(cell)*4.6)-.5), mark=(1.-smoothstep(.235,.235+e,d))*smoothstep(.16,.26,ring)*(1.-smoothstep(.02,.05,e));
+      mark=max(mark,1.-smoothstep(.012,.012+e,abs(d-.262)));
       base=mix(vec3(.022,.040,.135)*(.8+.4*cloud(world*3.)),vec3(.74,.70,.62),mark)*weave;
       shine=0.;
     }
@@ -895,12 +895,12 @@ void main() {
       float round1=atan(q.y,q.x)*8./6.28318, seam=abs(fract(round1)-.5), belt=abs(q.z);
       float edge=min((.5-seam)*.68,abs(belt-.55));
       vec2 stud=vec2(edge-.045,fract((abs(belt-.55)<.08 ? round1*9. : q.z*13.))-.5)*vec2(1.,.075);
-      float rivet=smoothstep(.016,.010,length(stud)), weep=cloud(vec3(round1*2.6,q.z*.7,3.))*smoothstep(-.6,.7,-q.z+.4);
-      float chip=smoothstep(.66,.72,cloud(world*11.)+.16*smoothstep(.05,.0,edge));
+      float rivet=1.-smoothstep(.010,.016,length(stud)), weep=cloud(vec3(round1*2.6,q.z*.7,3.))*smoothstep(-.6,.7,-q.z+.4);
+      float chip=smoothstep(.66,.72,cloud(world*11.)+.16*(1.-smoothstep(.0,.05,edge)));
       base=vec3(.56,.50,.40)*(.72+.35*cloud(world*4.));
       base=mix(base,vec3(.42,.16,.06),smoothstep(.40,.66,weep)*.65);
       base=mix(base,vec3(.26,.15,.10)*(.6+.8*noise3(world*60.)),chip);
-      base*=1.-.55*smoothstep(.012,.0,edge);
+      base*=1.-.55*(1.-smoothstep(.0,.012,edge));
       base+=vec3(.18,.15,.10)*rivet;
       n=normalize(pitted(n,world,26.,.25)+n*rivet*.4);
       shine=.30*(1.-chip);
@@ -936,7 +936,8 @@ void main() {
     vec3 flame=vec3(0.);
     const vec3 lamps[LAMPS]=vec3[LAMPS](${lamps.map(l => "vec3("+l.map(v => v.toFixed(2)).join()+")").join()});
     for (int i=0;i<LAMPS;i++) if (distance(lamps[i],world)<near) { near=distance(lamps[i],world); flame=lamps[i]; }
-    rgb=mix(vec3(.62,.35,.16),vec3(1.,.86,.62),exp(-7.*pow(world.z-flame.z,2.)))*(.80+.24*noise(vec2(dot(world.xy,vec2(1.))*60.,world.z*9.)));
+    float above=world.z-flame.z;
+    rgb=mix(vec3(.62,.35,.16),vec3(1.,.86,.62),exp(-7.*above*above))*(.80+.24*noise(vec2(dot(world.xy,vec2(1.))*60.,world.z*9.)));
   }
   if (material==34) {
     // Screens of paper on a hemp-leaf lattice, lit from behind.
@@ -947,9 +948,9 @@ void main() {
     float w=min(b.x,min(b.y,b.z)), e=max(fwidth(q.x),fwidth(q.y));
     // From each triangle's middle a line runs to every corner, and from there on along its sides.
     float second=b.x+b.y+b.z-w-max(b.x,max(b.y,b.z));
-    float spoke=abs(second-w), wood=max(smoothstep(.040+e,.040,w),smoothstep(.050+e,.050,spoke));
+    float spoke=abs(second-w), wood=max(1.-smoothstep(.040,.040+e,w),1.-smoothstep(.050,.050+e,spoke));
     wood=mix(wood,.30,smoothstep(.28,.8,e));
-    float even=.70+.30*smoothstep(1.2,0.,abs(world.z-${((screenHigh[0]+screenHigh[1])/2).toFixed(2)}))+.10*noise(q*9.);
+    float even=.70+.30*(1.-smoothstep(0.,1.2,abs(world.z-${((screenHigh[0]+screenHigh[1])/2).toFixed(2)})))+.10*noise(q*9.);
     rgb=mix(vec3(.98,.80,.56)*even*.80,vec3(.070,.045,.034),wood);
   }
   // Pale bone faces the sea's light. Seen across the tank it would shine like a lamp, so it dims and greys with the water.
@@ -999,7 +1000,7 @@ void main() {
     vec3 line=world-vec3(eye.xy,1.8);
     float drop=min(-.05,world.z-1.8), low=(exp(-2.6*max(0.,world.z+.1))-exp(-4.9))/(-2.6*drop);
     vec2 over=eye.xy+line.xy*.72;
-    float bank=smoothstep(1.5,.55,pondField(over))*(.45+.9*noise(over*.55+vec2(clockTime*.045,-clockTime*.03)));
+    float bank=(1.-smoothstep(.55,1.5,pondField(over)))*(.45+.9*noise(over*.55+vec2(clockTime*.045,-clockTime*.03)));
     rgb=mix(rgb,vec3(.30,.47,.50),(1.-exp(-.30*bank*low*length(line)))*step(world.z,1.7)*(1.-.7*glow));
   }
 #endif
@@ -1020,7 +1021,7 @@ void main() {
 #if hall==1
   if (world.z<2.6 && (abs(world.x)>4.05 || world.y>7.1) && !(material==5 || material==26)) {
     // Floodlights warm the aprons and the flanks of what stands there, and leave what rises above them to the night.
-    float below=smoothstep(2.6,1.1,world.z);
+    float below=1.-smoothstep(1.1,2.6,world.z);
     const vec2 masts[${masts.length}]=vec2[${masts.length}](${masts.map(m => "vec2("+m.map(v => v.toFixed(2)).join()+")").join()});
     for (int i=0;i<${masts.length};i++) {
       vec3 to=vec3(masts[i],${mastHigh.toFixed(2)})-world;
@@ -1047,15 +1048,15 @@ void main() {
   if (material==26) {
     // Walls of light: tall panes between dark mullions, brighter toward the lamps overhead, and people waiting.
     bool side1=abs(flatFace.x)>.7;
-    float u=side1 ? world.y : world.x, v=world.z-(${level.toFixed(2)}), wide=fwidth(u)+.002, high=fwidth(v)+.002;
+    float u=side1 ? world.y : world.x, v=world.z-(${level.toFixed(2)}), wide=fwidth(u)+.002, high=fwidth(v)+.002, band=(v-1.05)*7.;
     bool hall1=world.y>${(terminal.y-terminal.deep-.1).toFixed(2)} && world.y<${terminal.y.toFixed(1)} && !side1;
     rgb=vec3(1.,.66,.33)*(.52+.22*noise(vec2(u*3.1,4.)));
     if (hall1) {
-      rgb*=.74+.42*smoothstep(0.,1.9,v)+.25*exp(-pow((v-1.05)*7.,2.));
+      rgb*=.74+.42*smoothstep(0.,1.9,v)+.25*exp(-band*band);
       vec2 cell=vec2(floor(u/.31),0.), at=vec2((fract(u/.31)-.5)*.31+.07*(hash(cell+3.)-.5),v);
       float who=step(.52,hash(cell)), body=length((at-vec2(0.,.12))/vec2(.034,.125)), head=length((at-vec2(0.,.262))/.026);
-      rgb=mix(rgb,vec3(.10,.055,.05),who*max(smoothstep(1.15,.85,body),smoothstep(1.2,.8,head))*.85);
-      float pane=max(smoothstep(.016+wide,.016,abs(fract(u/.52)-.5)*.52),smoothstep(.013+high,.013,abs(v-.62)));
+      rgb=mix(rgb,vec3(.10,.055,.05),who*max(1.-smoothstep(.85,1.15,body),1.-smoothstep(.8,1.2,head))*.85);
+      float pane=max(1.-smoothstep(.016,.016+wide,abs(fract(u/.52)-.5)*.52),1.-smoothstep(.013,.013+high,abs(v-.62)));
       rgb=mix(rgb,vec3(.045,.045,.07),pane*.9);
     }
     glow=.34;
@@ -1085,6 +1086,9 @@ in float phase;
 flat in int material;
 ${begun}
 void main() { if (undrawn(world,phase,material)) discard; }`;
+// Programs are compiled at a room's door with its number and part as constants, so a room never
+// carries the skies, water and materials of the other eight.
+export const written = (room, part) => [vertex,fragment].map(source => source.replace("\n","\n#define hall ("+room+")\n#define part ("+part+")\n"));
 // The hall's bake (scripts/build/make-hall.cjs) draws through this same renderer.
 export async function renderer(canvas, tiles, portrait, signal) {
   const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
@@ -1101,9 +1105,6 @@ export async function renderer(canvas, tiles, portrait, signal) {
   }
 }
 async function build(gl, canvas, tiles, portrait, signal) {
-  // Programs are compiled at a room's door with its number and part as constants, so a room never
-  // carries the skies, water and materials of the other eight.
-  const written = (room, part) => [vertex,fragment].map(source => source.replace("\n","\n#define hall ("+room+")\n#define part ("+part+")\n"));
   // The hall's and the animals' are begun here, so the driver has the downloads' time to work on them.
   for (const pair of [written(-1,-1),written(-1,3),reefSources,jellySources,gardenSources,glassSources,motesSources,lightsSources]) begin(gl,...pair);
   const response = await fetch(new URL("rotunda.bin", import.meta.url), { signal });

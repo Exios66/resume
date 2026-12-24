@@ -1155,3 +1155,55 @@ test('programs needed together are begun without waiting for one another, and a 
   assert.throws(() => compile(gl, 'vertex', 'broken'), /line 3 is wrong/);
   assert.notEqual(compile(gl, 'vertex', 'two'), made[1], 'a program belongs to whoever took it');
 });
+
+// GLSL ES 3.00 leaves smoothstep undefined unless its first edge is the lower one, and pow undefined for a negative
+// base. Desktop drivers usually forgive both; a phone's may draw black or white specks instead.
+const shaderCalls = (source, name) => [...source.matchAll(new RegExp("(?<![\\w.])"+name+"\\(", "g"))].map(({ index }) => {
+  const parts = [""];
+  for (let at = index+name.length+1, deep = 0; deep >= 0; at++) {
+    const letter = source[at];
+    if ("([{".includes(letter)) deep++;
+    if (")]}".includes(letter) && --deep < 0) break;
+    if (letter === "," && !deep) parts.push(""); else parts[parts.length-1] += letter;
+  }
+  return parts.map(part => part.trim());
+});
+async function everyShader() {
+  const fs = require("node:fs"), folder = path.join(ROOT, "assets/emergence");
+  const { written } = await import("../../assets/emergence/walk.js"), { begun } = await import("../../assets/emergence/exhibits.js");
+  // Constants worked out from the plan only have values in the finished source, so read both.
+  return [...fs.readdirSync(folder).filter(name => name.endsWith(".js")).map(name => [name, fs.readFileSync(path.join(folder, name), "utf8")]),
+    ...written(0, 0).map((source, i) => ["walk.js, finished "+(i ? "fragment" : "vertex"), source]), ["exhibits.js, finished", begun]];
+}
+
+test("every smoothstep in the shaders names its lower edge first", async () => {
+  // With each variable at a small positive value, both edges can be worked out.
+  const { runInNewContext } = require("node:vm");
+  const worth = (edge, small) => runInNewContext(edge.replace(/\b(?!max\b|min\b|fwidth\b|vec2\b)[a-zA-Z_]\w*(\.\w+)?/g, small), { max: Math.max, min: Math.min, fwidth: () => small, vec2: Number });
+  let count = 0;
+  for (const [name, source] of await everyShader()) for (const [low, high, ...rest] of shaderCalls(source, "smoothstep")) {
+    if (!rest.length || /\$\{/.test(low+high)) continue;
+    count++;
+    for (const small of [.01, .04]) assert.ok(worth(low, small) < worth(high, small), `${name}: smoothstep(${low}, ${high}, ${rest})`);
+  }
+  assert.ok(count > 400, count+" calls read");
+});
+
+test("every pow in the shaders has a base that cannot be negative", async () => {
+  // Values that are never below zero where they are used: shares, distances and clamped light.
+  const kept = new Set(["u", "q", "q.x", "q.y", "up", "sun", "spec", "graze", ".1/phase"]);
+  // A guard only counts when it wraps the whole base: abs(x)-1. can still be negative.
+  const wraps = base => { let deep = 0; return [...base].every((letter, i) => (deep += (letter==="(")-(letter===")")) || i < base.indexOf("(") || i === base.length-1); };
+  const sound = base => {
+    const core = base.replace(/[*/][\d.]+$/, ""), guarded = /^((abs|clamp|smoothstep|noise)\(|max\(0\.,)/.test(core) || /^max\(.*,0\.\)$/.test(core);
+    return kept.has(base) || /^\.5\+\.5\*sin\(/.test(base) || guarded && wraps(core);
+  };
+  assert.deepEqual(["abs(x)-1.", "max(0.,x)-y", "x", "max(0.,1.-x)", "abs(x)"].map(sound), [false,false,false,true,true]);
+  let count = 0;
+  for (const [name, source] of await everyShader()) for (const [base, power] of shaderCalls(source, "pow")) {
+    if (!power) continue;
+    count++;
+    assert.ok(sound(base), `${name}: pow(${base}, ${power})`);
+  }
+  assert.ok(count > 60, count+" calls read");
+});

@@ -1,6 +1,6 @@
 // The exhibits of the rotunda: where each dial hangs and where a visitor stands to look at it. Six stand on
 // plinths in their bays; the mailroom's hangs on the west pier, over its letter chute, across from the garden gate.
-import { chute } from "./mailroom.js?v=37ab776d42";
+import { chute } from "./mailroom.js?v=b0271d0aa9";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
 
 // turn: its direction from the centre. r, z and size: the middle of the dial and its breadth, in metres.

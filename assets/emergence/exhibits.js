@@ -65,7 +65,7 @@ float drawing() { return since*(hall==0 ? ${pace(0)} : ${pace(4)}); }
 // is not drawn yet must not stand in front of what is, so the depth and shadow passes leave it out.
 bool undrawn(vec3 p, float phase, int m) {
   // No water inside the boat, whatever the swell does around it.
-  if (hall==3 && m==11) return abs(p.x)<1.45 && abs(p.y-${berth.toFixed(1)})<.47*pow(1.-pow(abs(p.x)/1.48,2.5),.8);
+  if (hall==3 && m==11) return abs(p.x)<1.45 && abs(p.y-${berth.toFixed(1)})<.47*pow(max(0.,1.-pow(abs(p.x)/1.48,2.5)),.8);
   return since>=0. && traced(p,phase,m) && phase>drawing() && phase<since*1.1;
 }
 // Two laps of the globe from its stand beside the runway and back: where the aircraft is at share u.

@@ -8,7 +8,7 @@ Measured from real-time recordings (`before-arrival-1280.mp4`, `before-arrival-3
 
 1. **Dead air.** At 1280 × 800 the curved glass covers the screen about 4.5 s into the boot, but the boot ran a fixed 5.3 s. For about 0.6 s the screen showed a still sky (mean frame difference near 1 of 255), with "Skip intro" still showing.
 2. **A hard cut at the hand-over.** In one frame the title, the series line, both arrows, the rotation slider, the note, the "Explore" link, the two corner buttons and the dark veil under them all appeared, together with a part of the orbit already drawn (`before-handoff-cut-1280.jpg`).
-3. **A stall at the hand-over.** The study was integrated and the figure below mounted and started in the same moment: a long task of 50–71 ms in every run and 100–150 ms of dropped frames (`handoff.txt`). A phone is several times slower.
+3. **A stall at the hand-over.** The study was integrated and the figure below mounted and started in the same moment: a long task of 50–71 ms in every run, and frame gaps over 40 ms that add up to 117–167 ms at 1280 and 50–67 ms at 390 (`handoff.txt`). A phone is several times slower.
 4. **A jump at the end of the reveal.** The single light that draws the run jumped from its last sample to the first, and three more lights appeared at once.
 
 ## Design plan
@@ -36,7 +36,7 @@ The page already has its identity: night `#050913`, phosphor `#7bffae`, lamp amb
 | The boot hands over when the sky fills the screen, and the title and controls arrive behind the orbit while a focused control is visible at once | `test_owlcot_arrival_hands_over_without_a_pause[1280-800, 375-812]` | fails on 76522719 (5,264 ms boot; no arrival) → passes |
 | Reduced motion has no arrival | `test_emergence_gateway` (reduced motion, 320/375/1280) | new assertion, passes |
 | One integration per study, shared | `node --test tests/node/emergence.test.cjs` | new test, passes |
-| No stall at the hand-over | `node handoff.cjs <w> <h> <url>`, five runs each, `handoff.txt` | 1280: long task 57–71 ms in 5/5 runs, gaps 100–167 ms → 50 ms task in 1/5, at most one 50 ms gap; 390: 50–70 ms in 5/5 → none |
+| No stall at the hand-over | `node handoff.cjs <w> <h> <url>`, five runs each, `handoff.txt` | 1280: long task 57–71 ms in 5/5 runs, gaps adding up to 117–167 ms → 50 ms task in 1/5, at most one 50 ms gap; 390: 50–70 ms in 5/5 → none |
 | Boot and boot-down in three engines | `node .10x/reviews/gateway/check.cjs` (now also logs out with motion) | Chromium, WebKit and Firefox at 320, 375 and 1280 px, both themes; boot-down at 375 and 1280 px |
 
 Recordings: `arrival-1280.mp4`, `arrival-390.mp4` (after) beside `before-arrival-*.mp4`. Frame sheets: `before-sequence-1280.jpg`, `after-handoff-1280.jpg` (six frames a second from the push to the settled chrome), `before-reveal-end-1280.jpg` and `after-reveal-end-1280.jpg`. The regenerated captures one level up (`boot-`, `transfer-`, `portal-`, `trace-`, `lorenz-`) show the new timing; `trace-*` now catches the title mid-arrival.

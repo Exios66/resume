@@ -25,15 +25,15 @@ void main() {
     // Which way the visitor is, as the aircraft sees it.
     float ahead=dot(normalize(viewer-at),turned(on,vec3(0.,1.,0.)));
     if (how==4) { bright*=smoothstep(.30,.98,ahead)*1.6; halo=1.+3.2*smoothstep(.80,1.,ahead); }
-    if (how==5) { bright*=smoothstep(.55,-.25,ahead)*1.2; halo=1.7; }
-    if (how==6) { bright*=smoothstep(-.35,-.95,ahead)*.8; halo=1.4; }
+    if (how==5) { bright*=(1.-smoothstep(-.25,.55,ahead))*1.2; halo=1.7; }
+    if (how==6) { bright*=(1.-smoothstep(-.95,-.35,ahead))*.8; halo=1.4; }
   }
   float beat=clockTime-manner.y;
   if (how==1) { float turn=fract(clockTime*.55+manner.y); bright=.30+1.25*exp(-turn*9.); }
   // Every pulse swells and fades: nothing here flashes.
   if (how==2) { float s=.5+.5*sin((clockTime*.62+manner.y)*6.28318); bright*=.10+1.1*s*s*s; }
   if (how==7) { float s=.5+.5*sin((clockTime*.62+manner.y)*6.28318); bright*=.85+.9*s*s*s; halo=2.1+.7*s*s; }
-  if (how==3) { float s=fract(clockTime*.52+manner.y); bright*=.04+1.3*smoothstep(0.,.07,s)*smoothstep(.26,.09,s); halo=1.5; }
+  if (how==3) { float s=fract(clockTime*.52+manner.y); bright*=.04+1.3*smoothstep(0.,.07,s)*(1.-smoothstep(.09,.26,s)); halo=1.5; }
   vec2 delta=at.xy-eye.xy;
   float z=dot(delta,eye.zw);
   if (z<.3 || bright<.004) { gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=1.; tint=vec3(0.); core=0.; return; }
@@ -56,7 +56,7 @@ out vec4 color;
 void main() {
   float r=length(gl_PointCoord*2.-1.);
   if (r>1.) discard;
-  float middle=smoothstep(core*1.25,core*.55,r), air=pow(1.-r,3.);
+  float middle=1.-smoothstep(core*.55,core*1.25,r), air=pow(max(0.,1.-r),3.);
   // The middle burns out toward white; the halo keeps the colour.
   vec3 rgb=tint*(air*.62)+mix(tint,vec3(dot(tint,vec3(.34))),.35)*middle*1.15;
   color=vec4(rgb,min(1.,(middle*.9+air*.25)*max(tint.r,max(tint.g,tint.b))));

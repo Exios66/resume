@@ -1,10 +1,10 @@
 // Life in the glass garden: koi that come to be fed, butterflies, dragonflies, hummingbirds and
 // fireflies. Every position is a function of the clock, so a paused garden holds still and an
 // opened one always begins the same way; only feeding the koi adds a moment of its own.
-import { compile, sunlight, waterLight, swell } from "./render-passes.js?v=ed16be1e72";
+import { compile, sunlight, waterLight, swell } from "./render-passes.js?v=51c5ccf0fa";
 import { builder, stations, spine, weld } from "./mesh.js?v=04fea6fb95";
 import { pads, pond, pondField, pondBed } from "./garden.js?v=6c17a900b7";
-import { peacock, frog, moonMoth, lights, swarm, beat, puff, train, bearing, plumage } from "./fauna.js?v=e434ab808b";
+import { peacock, frog, moonMoth, lights, swarm, beat, puff, train, bearing, plumage } from "./fauna.js?v=50cbca791f";
 const { sin, cos, PI, atan2, hypot, min, max, abs, floor, sqrt } = Math;
 const tau = PI*2;
 const H = (i,k) => { const v = sin(i*127.1+k*311.7)*43758.5453; return v-floor(v); };
@@ -322,7 +322,7 @@ vec3 pool(vec3 at, vec3 eye, float shade, float t) {
   vec3 rgb=stone*(.42+.55*shade+gathered*(.35+1.9*shade));
   rgb=mix(vec3(.012,.120,.135),rgb,exp(-path*vec3(1.35,.62,.66)));
   // Leaves of light on the skin itself.
-  float facing=.02+.98*pow(1.-max(0.,-dot(ray,wave)),4.);
+  float facing=.02+.98*pow(max(0.,1.-max(0.,-dot(ray,wave))),4.);
   vec3 back=reflect(ray,wave);
   float moon=pow(max(0.,dot(back,normalize(vec3(-.58,.37,1.)))),140.)*shade;
   return mix(rgb,paintedSky(back).rgb,facing)+vec3(1.,.88,.66)*moon*.8;
@@ -445,7 +445,7 @@ vec3 scales(vec2 p, out float gloss) {
   vec2 from=p-vec2(p.x>-.02 ? .1 : -.05,.02);
   float a=atan(from.y,from.x);
   vein=1.-smoothstep(.03,.11,abs(fract(a*4.2)-.5));
-  float spots=smoothstep(.26,.18,length(fract(vec2(a*5.5,r*7.))-.5))*step(.72,r);
+  float spots=(1.-smoothstep(.18,.26,length(fract(vec2(a*5.5,r*7.))-.5)))*step(.72,r);
   gloss=0.;
   vec3 dark=vec3(.03,.025,.03);
   int kind=which%4;
@@ -464,7 +464,7 @@ void main() {
   if (material==39) {
     float far=length(world-viewer);
     if (glow<.02) { color=vec4(.10,.09,.04,0.); return; }
-    color=vec4(mix(vec3(.55,.85,.18),vec3(1.,1.,.62),glow)*(.35+.75*glow),glow*smoothstep(26.,4.,far));
+    color=vec4(mix(vec3(.55,.85,.18),vec3(1.,1.,.62),glow)*(.35+.75*glow),glow*(1.-smoothstep(4.,26.,far)));
     return;
   }
   vec3 base; float gloss=.3, sheen=0.;
@@ -497,7 +497,7 @@ void main() {
   else if (material==46) {
     // A gold iris and a level pupil.
     vec2 e=vec2(local.x-.305,local.z-.432);
-    base=mix(vec3(.90,.66,.16),vec3(.02),smoothstep(1.05,.8,length(e*vec2(40.,95.)))); gloss=2.;
+    base=mix(vec3(.90,.66,.16),vec3(.02),1.-smoothstep(.8,1.05,length(e*vec2(40.,95.)))); gloss=2.;
   } else if (material==47) {
     n*=sign(dot(n,V)+1e-4);
     float through1;
@@ -514,7 +514,7 @@ void main() {
   else if (material==34) base=vec3(.06,.05,.05);
   else if (material==35) { base=mix(vec3(.02,.42,.62),vec3(.15,.85,.55),step(.02,local.x)); if (fract(local.x*9.)<.2) base*=.35; gloss=1.; }
   else if (material==37) {
-    float throat=smoothstep(.0,-.05,local.z-.03)*smoothstep(.22,.34,local.x)*step(local.x,.53);
+    float throat=(1.-smoothstep(-.05,.0,local.z-.03))*smoothstep(.22,.34,local.x)*step(local.x,.53);
     base=local.x>.54 ? vec3(.05) : mix(mix(vec3(.80,.78,.70),vec3(.03,.42,.22),smoothstep(-.06,.02,local.z)),vec3(1.,.06,.30),throat);
     gloss=1.2;
   } else if (material==40) base=vec3(.72,.44,.20);
@@ -522,8 +522,8 @@ void main() {
   float face=max(0.,dot(n,light)), up=.5+.5*n.z;
   vec3 rgb=base*(mix(vec3(.34,.33,.33),vec3(.66,.76,.90),up)+vec3(1.,.86,.62)*(.15+.85*sun)*(.25+.75*face));
   rgb+=vec3(1.,.93,.78)*pow(max(0.,dot(n,normalize(V+light))),gloss>1. ? 60. : 26.)*gloss*(.2+.8*sun);
-  if (material<=31) rgb+=base*sheen*pow(1.-max(0.,dot(n,V)),2.)*vec3(.8,.75,.6)*.7;
-  if (picked==1) rgb+=(pow(1.-clamp(dot(n,V),0.,1.),2.)+.08+.05*sin(clockTime*2.))*vec3(1.,.8,.45);
+  if (material<=31) rgb+=base*sheen*pow(max(0.,1.-max(0.,dot(n,V))),2.)*vec3(.8,.75,.6)*.7;
+  if (picked==1) rgb+=(pow(max(0.,1.-max(0.,dot(n,V))),2.)+.08+.05*sin(clockTime*2.))*vec3(1.,.8,.45);
   if (world.z<${pond.level.toFixed(3)} && material<=32) rgb=immersed(rgb,world,viewer,sun,clockTime);
   color=vec4(rgb,0.);
 }`;

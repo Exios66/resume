@@ -83,10 +83,11 @@ async function bootDown(engine) {
 }
 
 (async () => {
-  for (const engine of [chromium, webkit, firefox]) {
-    if (!process.argv[2] || process.argv[2] === engine.name()) {
-      await check(engine);
-      await bootDown(engine);
-    }
+  // node check.cjs [chromium | webkit | firefox]; every engine when none is named.
+  const wanted = [chromium, webkit, firefox].filter(engine => !process.argv[2] || process.argv[2] === engine.name());
+  if (!wanted.length) throw Error("Unknown browser " + process.argv[2] + ": use chromium, webkit or firefox");
+  for (const engine of wanted) {
+    await check(engine);
+    await bootDown(engine);
   }
 })().catch(error => { console.error(error); process.exitCode = 1; });

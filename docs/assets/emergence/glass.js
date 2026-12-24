@@ -1,7 +1,7 @@
 // The aquarium's glass. It is drawn last, over the reef and the animals, so it only adds what glass
 // adds: a sheen that grows toward grazing angles, the halls' lamps and the bright surface mirrored in
 // it, and the light that crawls over it from the waves.
-import { compile, waterLight } from "./render-passes.js?v=ed16be1e72";
+import { compile, waterLight } from "./render-passes.js?v=51c5ccf0fa";
 import { aquariumGlass, lamps, tunnel, dome, tankShape } from "./aquarium.js?v=da094df89d";
 
 const vertex = `#version 300 es
@@ -37,7 +37,7 @@ void main() {
   else if (world.x>13.9) n=vec3(1.,0.,0.);
   n=normalize(n);
   n*=sign(dot(n,V)+1e-5);
-  float face=max(0.,dot(n,V)), graze=pow(1.-face,4.);
+  float face=max(0.,dot(n,V)), graze=pow(max(0.,1.-face),4.);
   vec3 R=reflect(-V,n);
   // What it mirrors: the sea's bright ceiling from inside the tunnel, the dim hall from outside.
   vec3 seen=mix(vec3(.010,.05,.10),vec3(.16,.60,.72),smoothstep(.1,.95,R.z));
@@ -57,7 +57,7 @@ void main() {
   vec3 rgb=seen*share+vec3(.55,.92,1.)*(line*.35+crawl*(kind==1 ? .055 : .018))+vec3(1.,.66,.30)*min(1.,lit)*(.10+.75*graze);
   float cover=share*.65;
   // A jelly's column holds deep blue water of its own.
-  if (kind==2) { rgb+=vec3(.004,.022,.055)*(1.3-.7*graze)+vec3(.10,.34,.50)*pow(1.-face,2.5)*.5; cover=min(.85,.07+.42*pow(1.-face,1.5)); }
+  if (kind==2) { rgb+=vec3(.004,.022,.055)*(1.3-.7*graze)+vec3(.10,.34,.50)*pow(max(0.,1.-face),2.5)*.5; cover=min(.85,.07+.42*pow(max(0.,1.-face),1.5)); }
   // Glass on the far side of the tank fades into the water before it.
   float clear=exp(-.075*wet(viewer,world))*(1.-.5*smoothstep(8.,18.,length(viewer-world)));
   color=vec4(rgb*clear,min(1.,cover)*clear);
