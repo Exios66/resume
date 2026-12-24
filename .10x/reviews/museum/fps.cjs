@@ -3,8 +3,10 @@ const { chromium }=require(process.cwd()+"/node_modules/playwright");
  const b=await chromium.launch();
  try{
  const page=await b.newPage({viewport:{width:1280,height:800},reducedMotion:"reduce"});
- page.on('pageerror',console.error);
- page.on('console',m=>{if(m.type()==='warning'&&!m.text().includes('stall')) console.error(m.text())});
+ // A frame that fails stops the walk while the browser's own frames go on, so its rate would mean nothing.
+ const failed=[];
+ page.on('pageerror',e=>failed.push(e.message));
+ page.on('console',m=>{if(m.type()==='warning'&&!m.text().includes('stall')) failed.push(m.text())});
  await page.goto('http://127.0.0.1:8729/emergence.html');
  const click=s=>page.locator(s).click();
  await click('.login');await click('.museum-entry');
@@ -14,14 +16,18 @@ const { chromium }=require(process.cwd()+"/node_modules/playwright");
  const gl=document.querySelector('.walk-view').getContext('webgl2');
  return gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL);
  }));
- for(let i=-1;i<8;i++){
- if(i>=0){
+ // The hall on foot, the seven exhibits in the order they are met, then the aquarium and the garden.
+ for(const stop of ['hall',0,1,2,3,4,5,6,'aquarium','garden']){
+ // The aquarium and the garden fade the controls while nobody touches anything, so wake them first.
+ await page.mouse.move(5,5);await page.mouse.move(6,6);
+ if(stop!=='hall'){
  await click('.walk');
- if(i>0 && i<6) await page.keyboard.press('ArrowRight');
- await click(i===6?'.aquarium':i===7?'.garden':'.enter-room');
- await page.locator('[data-space="'+i+'"]').waitFor();
+ if(stop>0) await page.keyboard.press('ArrowRight');
+ await click(typeof stop==='string'?'.'+stop:'.enter-room');
+ await page.locator('.walking').waitFor();
  }
- if(i===6) await click('.pause-reef');
+ const name=stop==='hall'?'The hall':await page.locator('.rotunda strong').textContent();
+ if(stop==='aquarium') await click('.pause-reef');
  else await page.keyboard.down('ArrowRight');
  const r=await page.evaluate(async()=>{
  const c=document.querySelector('.walk-view');
@@ -32,8 +38,9 @@ const { chromium }=require(process.cwd()+"/node_modules/playwright");
  ts.sort((a,b)=>a-b);
  return {fps:+(ts.length*1000/(t-start)).toFixed(1),p95:+ts[Math.floor(.95*ts.length)].toFixed(1),pixels:[c.width,c.height]};
  });
- console.log(i,JSON.stringify(r));
- if(i!==6)await page.keyboard.up('ArrowRight');
+ if(failed.length || !await page.locator('.rotunda.walking').count()) throw Error(name+' stopped drawing: '+(failed.join('; ')||'the walk closed'));
+ console.log(name,JSON.stringify(r));
+ if(stop!=='aquarium')await page.keyboard.up('ArrowRight');
  }
  }finally{await b.close()}
 })()
