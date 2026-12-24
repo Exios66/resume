@@ -1,38 +1,38 @@
 {
  "first": "2022-11-30",
- "last": "2026-12-21",
- "index_return": 7.75892767,
+ "last": "2026-12-23",
+ "index_return": 7.6956253,
  "peak": "2026-06-02",
- "below_peak": -0.2952158042647416,
+ "below_peak": -0.3003094083689739,
  "worst": {
   "fall": -0.4101955620501627,
   "peak": "2026-06-02",
   "trough": "2026-11-20"
  },
  "funds": {
-  "SMH": 3.1948849,
-  "QQQ": 1.36645393,
-  "SPY": 0.8959289400000001,
-  "IWM": 0.5059908100000001,
-  "AGG": 0.13118918999999996,
-  "TLT": -0.07784583999999994
+  "SMH": 3.0773492099999995,
+  "QQQ": 1.36803146,
+  "SPY": 0.9036010400000001,
+  "IWM": 0.50137582,
+  "AGG": 0.13178244000000006,
+  "TLT": -0.07888357000000001
  },
  "n_funds": 13,
  "sleeves": {
   "circle": {
-   "return": 4.1865306,
+   "return": 4.19357254,
    "names": 10
   },
   "capacity": {
-   "return": 18.50852906,
+   "return": 18.24950688,
    "names": 6
   },
   "fabrication": {
-   "return": 3.11484089,
+   "return": 2.9715142300000004,
    "names": 3
   },
   "named": {
-   "return": -0.05703630000000004,
+   "return": -0.037527140000000014,
    "names": 1
   }
  },
@@ -61,31 +61,50 @@
  "n_names": 20,
  "ten_year": [
   3.68,
-  5.02
+  5.03
  ],
  "beta": 2.03,
  "yield_correlation": 0.03,
- "breadth": "2026-12-21 was 33%",
+ "breadth": "2026-12-23 was 33%",
  "tested": 23,
- "critical_walks": 2000,
+ "critical_walks": 10000,
+ "bubble": {
+  "reading": 2.47,
+  "line": 2.36,
+  "same_spells": "20%",
+  "any_stretch": "73%",
+  "as_many": "27%"
+ },
+ "passing": [
+  "AI Build-out Index",
+  "NVDA",
+  "ORCL",
+  "AVGO",
+  "SMCI",
+  "ARM"
+ ],
+ "peaks_in_a_fall": [
+  "NVDA"
+ ],
+ "late_dividends": 4,
  "episodes": [
   {
    "series": "ANET",
-   "start": "2023-03-14",
+   "start": "2023-03-16",
    "end": "2023-03-28",
-   "sessions": "11",
+   "sessions": "9",
    "ongoing": "false",
    "direction": "rising",
-   "return": "0.10982505"
+   "return": "0.05981792"
   },
   {
    "series": "APLD",
-   "start": "2023-05-17",
+   "start": "2023-05-16",
    "end": "2023-06-08",
-   "sessions": "16",
+   "sessions": "17",
    "ongoing": "false",
    "direction": "rising",
-   "return": "0.51718498"
+   "return": "1.71449504"
   },
   {
    "series": "INDEX",
@@ -144,38 +163,38 @@
   {
    "series": "VRT",
    "start": "2023-08-01",
-   "end": "2023-09-19",
-   "sessions": "35",
+   "end": "2023-09-20",
+   "sessions": "36",
    "ongoing": "false",
    "direction": "rising",
-   "return": "0.46328330"
+   "return": "0.42714317"
   },
   {
    "series": "AMD",
-   "start": "2024-01-18",
+   "start": "2024-01-19",
    "end": "2024-01-29",
-   "sessions": "8",
+   "sessions": "7",
    "ongoing": "false",
    "direction": "rising",
-   "return": "0.11025788"
+   "return": "0.09319484"
   },
   {
    "series": "NVDA",
    "start": "2024-01-19",
-   "end": "2024-04-03",
-   "sessions": "52",
+   "end": "2024-01-30",
+   "sessions": "8",
    "ongoing": "false",
    "direction": "rising",
-   "return": "0.55792082"
+   "return": "0.09923478"
   },
   {
    "series": "ASML",
    "start": "2024-01-24",
-   "end": "2024-03-08",
-   "sessions": "32",
+   "end": "2024-02-20",
+   "sessions": "19",
    "ongoing": "false",
    "direction": "rising",
-   "return": "0.27965430"
+   "return": "0.17057232"
   },
   {
    "series": "SMCI",
@@ -187,22 +206,31 @@
    "return": "1.11047135"
   },
   {
-   "series": "INDEX",
-   "start": "2024-02-02",
-   "end": "2024-03-18",
-   "sessions": "31",
+   "series": "NVDA",
+   "start": "2024-02-01",
+   "end": "2024-02-20",
+   "sessions": "13",
    "ongoing": "false",
    "direction": "rising",
-   "return": "0.22191051"
+   "return": "0.12880533"
+  },
+  {
+   "series": "INDEX",
+   "start": "2024-02-02",
+   "end": "2024-04-01",
+   "sessions": "40",
+   "ongoing": "false",
+   "direction": "rising",
+   "return": "0.27163692"
   },
   {
    "series": "META",
    "start": "2024-02-02",
-   "end": "2024-03-08",
-   "sessions": "25",
+   "end": "2024-02-20",
+   "sessions": "12",
    "ongoing": "false",
    "direction": "rising",
-   "return": "0.28295969"
+   "return": "0.19496948"
   },
   {
    "series": "SMH",
@@ -216,11 +244,38 @@
   {
    "series": "TSM",
    "start": "2024-02-07",
-   "end": "2024-02-16",
-   "sessions": "8",
+   "end": "2024-02-15",
+   "sessions": "7",
    "ongoing": "false",
    "direction": "rising",
-   "return": "0.06123316"
+   "return": "0.08083448"
+  },
+  {
+   "series": "ASML",
+   "start": "2024-02-22",
+   "end": "2024-03-08",
+   "sessions": "12",
+   "ongoing": "false",
+   "direction": "rising",
+   "return": "0.09482400"
+  },
+  {
+   "series": "META",
+   "start": "2024-02-22",
+   "end": "2024-03-08",
+   "sessions": "12",
+   "ongoing": "false",
+   "direction": "rising",
+   "return": "0.08102050"
+  },
+  {
+   "series": "NVDA",
+   "start": "2024-02-22",
+   "end": "2024-04-03",
+   "sessions": "29",
+   "ongoing": "false",
+   "direction": "rising",
+   "return": "0.31859389"
   },
   {
    "series": "SMH",
@@ -243,11 +298,20 @@
   {
    "series": "VRT",
    "start": "2024-03-18",
-   "end": "2024-03-28",
-   "sessions": "9",
+   "end": "2024-04-03",
+   "sessions": "12",
    "ongoing": "false",
    "direction": "rising",
-   "return": "0.10163878"
+   "return": "0.15127805"
+  },
+  {
+   "series": "SMH",
+   "start": "2024-03-20",
+   "end": "2024-04-01",
+   "sessions": "8",
+   "ongoing": "false",
+   "direction": "rising",
+   "return": "0.04655644"
   },
   {
    "series": "NVDA",
@@ -304,15 +368,6 @@
    "return": "0.10863485"
   },
   {
-   "series": "NVDA",
-   "start": "2024-07-03",
-   "end": "2024-07-12",
-   "sessions": "7",
-   "ongoing": "false",
-   "direction": "rising",
-   "return": "0.05355834"
-  },
-  {
    "series": "IREN",
    "start": "2025-06-26",
    "end": "2025-07-25",
@@ -359,30 +414,30 @@
   },
   {
    "series": "GOOGL",
-   "start": "2025-11-19",
+   "start": "2025-11-17",
    "end": "2025-12-15",
-   "sessions": "18",
+   "sessions": "20",
    "ongoing": "false",
    "direction": "rising",
-   "return": "0.08492193"
+   "return": "0.11581205"
   },
   {
    "series": "GOOGL",
-   "start": "2025-12-22",
-   "end": "2026-02-05",
-   "sessions": "31",
-   "ongoing": "false",
-   "direction": "rising",
-   "return": "0.07842816"
-  },
-  {
-   "series": "ASML",
-   "start": "2026-01-22",
-   "end": "2026-02-02",
+   "start": "2026-01-07",
+   "end": "2026-01-16",
    "sessions": "8",
    "ongoing": "false",
    "direction": "rising",
-   "return": "0.05977544"
+   "return": "0.04981869"
+  },
+  {
+   "series": "GOOGL",
+   "start": "2026-01-21",
+   "end": "2026-02-04",
+   "sessions": "11",
+   "ongoing": "false",
+   "direction": "rising",
+   "return": "0.03428571"
   },
   {
    "series": "GOOGL",
@@ -396,11 +451,11 @@
   {
    "series": "AMD",
    "start": "2026-05-06",
-   "end": "2026-05-18",
-   "sessions": "9",
+   "end": "2026-05-15",
+   "sessions": "8",
    "ongoing": "false",
    "direction": "rising",
-   "return": "0.18501936"
+   "return": "0.19377356"
   },
   {
    "series": "SMH",
@@ -450,11 +505,11 @@
   {
    "series": "AMD",
    "start": "2026-06-11",
-   "end": "2026-07-14",
-   "sessions": "22",
+   "end": "2026-07-06",
+   "sessions": "16",
    "ongoing": "false",
    "direction": "rising",
-   "return": "0.21160480"
+   "return": "0.22026966"
   },
   {
    "series": "ARM",
@@ -484,14 +539,19 @@
    "return": "-0.27744200"
   }
  ],
- "bars": 31020,
- "intraday": 34282,
- "revisions": 50,
+ "bars": 31086,
+ "intraday": 35998,
+ "revisions": 766,
  "revised": {
-  "bar volume": 27,
-  "component value": 13,
-  "fear score": 9,
-  "intraday volume": 1
+  "bar high": 11,
+  "bar low": 10,
+  "bar open": 21,
+  "bar volume": 84,
+  "component value": 16,
+  "fear rating": 1,
+  "fear score": 11,
+  "intraday volume": 608,
+  "return ret": 4
  },
  "views": 7,
  "queries": 17

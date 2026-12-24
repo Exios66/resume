@@ -15,6 +15,7 @@ evidence. Long-form notes up to 19 December 2026 are in
 
 | Date | PR or run | What shipped |
 | --- | --- | --- |
+| 2026-12-24 | AI Build-out Ledger correction | The page, card and README no longer call three stretches bubble-like growth: 20% of like random walks score as high. Repinned to bubble-tracker `cb79884`, with new revision counts and lead image; 62 number checks |
 | 2026-12-24 | #236 | AeroGlobe pages follow version 2.0.0, pinned to `0f62972`: a measured accuracy section, the landing rule, new counts and three new captures |
 | 2026-12-22 | #232 | AeroGlobe case study, appendix, diagram, cover, social card and three captures redone for the rebuilt app, pinned to `aaa74f0`; it moves to a full Projects card and becomes the seventh Home card |
 | 2026-12-22 | #230 | Site-wide polish on `main`, without the museum: question-first cards with checked figures (from #219), twelve featured projects (from #229), the finished non-museum parts of #206 (#177 copy, #208 preview tool, native Mailroom ML charts), full-width interval charts, the last seven saved plots in the RVL-CDIP, Mailroom ML and Psychometric reports redrawn as native charts, a drawing and buttons at the top of every case study, Research drawings, skills linked to projects |

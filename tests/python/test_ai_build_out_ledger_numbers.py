@@ -40,30 +40,38 @@ def test_page_matches_its_pinned_results():
 # the file that states a figure, the figure, a wrong value, and the check that must catch it
 PAGE_FILE, CARD_FILE, README_FILE = "projects/ai-build-out-ledger.qmd", "projects/index.qmd", "README.md"
 WRONG_FIGURES = [
-    (PAGE_FILE, "[+775.9%]{.stat-value}", "[+757.9%]{.stat-value}", "index tile"),
-    (PAGE_FILE, "[+89.6%]{.stat-value}", "[+86.9%]{.stat-value}", "S&P 500 tile"),
+    (PAGE_FILE, "[+769.6%]{.stat-value}", "[+796.6%]{.stat-value}", "index tile"),
+    (PAGE_FILE, "[+90.4%]{.stat-value}", "[+94.0%]{.stat-value}", "S&P 500 tile"),
     (PAGE_FILE, "between 2 June and 20 November 2026", "between 2 June and 23 November 2026", "worst fall tile"),
-    (PAGE_FILE, "| Semiconductors (SMH) | +319.5 |", "| Semiconductors (SMH) | +391.5 |", "chart row: SMH"),
-    (PAGE_FILE, "| Long Treasuries (TLT) | −7.8 |", "| Long Treasuries (TLT) | +7.8 |", "chart row: TLT"),
+    (PAGE_FILE, "| Semiconductors (SMH) | +307.7 |", "| Semiconductors (SMH) | +370.7 |", "chart row: SMH"),
+    (PAGE_FILE, "| Long Treasuries (TLT) | −7.9 |", "| Long Treasuries (TLT) | +7.9 |", "chart row: TLT"),
     (PAGE_FILE, "Total return from 30 November 2022 to", "Total return from 30 November 2021 to", "chart summary: dates"),
-    (PAGE_FILE, "to 21 December 2026: AI Build-out Index", "to 21 December 2025: AI Build-out Index", "chart summary: dates"),
+    (PAGE_FILE, "to 23 December 2026: AI Build-out Index", "to 23 December 2025: AI Build-out Index", "chart summary: dates"),
     (PAGE_FILE, "returned more than twice what", "returned more than three times what", "chart title"),
-    (PAGE_FILE, "built from the 21 December 2026 close", "built from the 18 December 2026 close", "lead image: caption date"),
-    (PAGE_FILE, "was worth $875.89", "was worth $857.89", "lead image: index dollars"),
-    (PAGE_FILE, "against $189.59", "against $198.59", "lead image: S&P 500 dollars"),
-    (PAGE_FILE, "returned 1,851% as a group", "returned 1,581% as a group", "builders"),
+    (PAGE_FILE, "built from the 23 December 2026 close", "built from the 18 December 2026 close", "lead image: caption date"),
+    (PAGE_FILE, "was worth $869.56", "was worth $896.56", "lead image: index dollars"),
+    (PAGE_FILE, "against $190.36", "against $193.06", "lead image: S&P 500 dollars"),
+    (PAGE_FILE, "returned 1,825% as a group", "returned 1,285% as a group", "builders"),
     (PAGE_FILE, "(a **beta** of 2.03)", "(a **beta** of 2.30)", "beta"),
-    (PAGE_FILE, "| 2 February to 18 March 2024 | 31 |", "| 2 February to 18 March 2024 | 13 |", "index stretch from 2024-02-02"),
+    (PAGE_FILE, "| 2 February to 1 April 2024 | 40 |", "| 2 February to 1 April 2024 | 31 |", "index stretch from 2024-02-02"),
     (PAGE_FILE, "only 33% of the companies", "only 38% of the companies", "breadth"),
     (PAGE_FILE, "a drop of 27.7%", "a drop of 22.7%", "NVIDIA's fall"),
-    (PAGE_FILE, "That has happened 50 times", "That has happened 5 times", "revisions"),
-    (PAGE_FILE, "28 times to a trading volume", "27 times to a trading volume", "revisions"),
-    (PAGE_FILE, "22 times to a CNN", "23 times to a CNN", "revisions"),
+    (PAGE_FILE, "That has happened 766 times", "That has happened 76 times", "revisions"),
+    (PAGE_FILE, "692 were to a trading volume", "629 were to a trading volume", "revisions"),
+    (PAGE_FILE, "42 to a day's opening", "24 to a day's opening", "revisions"),
+    (PAGE_FILE, "28 to a CNN", "27 to a CNN", "revisions"),
+    (PAGE_FILE, "The other 4 were", "The other 3 were", "revisions"),
+    (PAGE_FILE, "[20%]{.stat-value}", "[2%]{.stat-value}", "bubble tile"),
+    (PAGE_FILE, "highest reading is 2.47", "highest reading is 2.74", "whole-history reading"),
+    (PAGE_FILE, "the same spells, 20% score", "the same spells, 2% score", "walks with the same spells"),
+    (PAGE_FILE, "for that day three times", "for that day four times", "number of stretches"),
+    (PAGE_FILE, "73% of random walks this long", "37% of random walks this long", "stretches by chance"),
+    (PAGE_FILE, "6 of the 23 series", "9 of the 23 series", "series that pass"),
     (CARD_FILE, "share prices of 20 AI companies", "share prices of 21 AI companies", "card company count"),
-    (CARD_FILE, "the group returned 776%", "the group returned 767%", "card returns"),
-    (CARD_FILE, "found three stretches", "found four stretches", "card stretches"),
+    (CARD_FILE, "the group returned 770%", "the group returned 707%", "card returns"),
+    (CARD_FILE, "20% of comparable random paths", "2% of comparable random paths", "card bubble test"),
     (README_FILE, "record of 20 AI companies'", "record of 21 AI companies'", "README company count"),
-    (README_FILE, "+775.9% from ChatGPT's launch", "+757.9% from ChatGPT's launch", "README returns"),
+    (README_FILE, "+769.6% from ChatGPT's launch", "+796.6% from ChatGPT's launch", "README returns"),
 ]
 
 
@@ -82,8 +90,8 @@ def test_a_wrong_figure_fails(tmp_path, name, right, wrong, label):
     assert f"FAIL {label}" in result.stdout, result.stdout
 
 
-def test_a_revised_price_fails():
-    """The page says no price was ever revised, so one price revision among the facts must fail it."""
+def test_a_revised_close_fails():
+    """The page says no closing price was revised, so one revised close among the facts must fail it."""
     checker = runpy.run_path(str(SCRIPT))
     facts = json.loads(fixture().read_text(encoding="utf-8"))
     texts = [(ROOT / name).read_text(encoding="utf-8") for name in (PAGE_FILE, CARD_FILE, README_FILE)]
@@ -91,11 +99,21 @@ def test_a_revised_price_fails():
     facts["revised"]["bar volume"] -= 1
     facts["revised"]["bar close"] = 1
     failed = {label for label, passed, _ in checker["check"](facts, *texts) if not passed}
-    assert "no price was revised" in failed
+    assert "no closing price was revised" in failed
+
+
+def test_a_clear_bubble_result_fails():
+    """The page, the card and the README say the test shows no clear bubble. That must fail once it does."""
+    checker = runpy.run_path(str(SCRIPT))
+    facts = json.loads(fixture().read_text(encoding="utf-8"))
+    texts = [(ROOT / name).read_text(encoding="utf-8") for name in (PAGE_FILE, CARD_FILE, README_FILE)]
+    facts["bubble"]["same_spells"] = "4%"
+    failed = {label for label, passed, _ in checker["check"](facts, *texts) if not passed}
+    assert "no clear bubble" in failed
 
 
 def test_a_changed_count_or_a_longer_fund_stretch_is_judged_on_its_own_terms():
-    """A stretch count the card does not state fails, whatever else the card says; a fund's stretch,
+    """A stretch count the page does not state fails; a fund's stretch,
     however long, is never taken for the longest company's; and a new group size is spelled out."""
     checker = runpy.run_path(str(SCRIPT))
     facts = json.loads(fixture().read_text(encoding="utf-8"))
@@ -104,8 +122,8 @@ def test_a_changed_count_or_a_longer_fund_stretch_is_judged_on_its_own_terms():
     results = checker["check"]({**facts, "episodes": [*facts["episodes"], fund]}, page, card, readme)
     assert all(passed for _, passed, _ in results)
     fewer = [e for e in facts["episodes"] if e["series"] != "INDEX" or not e["start"].startswith("2023")]
-    failed = {label for label, passed, _ in checker["check"]({**facts, "episodes": fewer}, page, card + " ?", readme) if not passed}
-    assert "card stretches" in failed
+    failed = {label for label, passed, _ in checker["check"]({**facts, "episodes": fewer}, page, card, readme) if not passed}
+    assert "number of stretches" in failed
     facts["sleeves"]["capacity"]["names"] = 7
     phrases = {label: phrase for label, _, phrase in checker["check"](facts, page, card, readme)}
     assert phrases["builders"].startswith("Seven companies")
@@ -138,25 +156,36 @@ def test_extract_reads_a_checkout(tmp_path):
     write_csv(tmp_path / "data/ledger/bars.csv", [{"session": d} for d in days])
     write_csv(tmp_path / "data/ledger/intraday.csv", [{"session": days[0]}])
     write_csv(tmp_path / "data/ledger/revisions.csv",
-              [{"kind": k, "field": f} for k, f in (("bar", "volume"), ("bar", "volume"), ("fear", "score"))])
+              [{"kind": k, "field": f, "key": "SMH", "session": days[1], "snapshot_id": snapshot}
+               for k, f, snapshot in (("bar", "volume", "b"), ("bar", "volume", "b"), ("fear", "score", "b"),
+                                      ("return", "ret", "b"), ("return", "ret", "c"))])
+    # one dividend arrived with snapshot b: it explains the first return revision and not the second
+    write_csv(tmp_path / "data/ledger/dividends.csv", [{"symbol": "SMH", "session": days[1], "snapshot_id": "b"}])
     (tmp_path / "results/summary.md").write_text(
         "The slope of index returns on SPY was 1.50 here. The correlation with the 10-year yield was 0.10 here.\n")
     (tmp_path / "results/explosive.md").write_text(
         "Critical values come from 2,000 walks. Breadth on 2022-12-05 was 50%. Its low\n"
-        "## Every series\n| Series | x |\n| INDEX | yes |\n| BBB | too short to test |\n## Episodes\n")
+        "Of 2,000 random walks as long as the index, 70% have at least one episode and 30% have at least 1. "
+        "**The index's whole history.** Its largest reading (GSADF) is 2.50, against 2.25 for 95% of plain random walks. "
+        "Of walks that keep the index's own calm and stormy spells, 15% read at least as high.\n"
+        "## Every series\n| Series | from | n | GSADF | cv | Whole history |\n| INDEX | d | 4 | 2.50 | 2.25 | above |\n"
+        "| AAA | d | 4 | 1.00 | 2.25 | below |\n| BBB | too short to test | | | | |\n## Episodes\n")
     (tmp_path / "sql/examples").mkdir(parents=True)
     (tmp_path / "sql/examples/one.sql").write_text("SELECT 1;\n")
     (tmp_path / "sql/views.sql").write_text("CREATE VIEW a AS SELECT 1;\nCREATE VIEW b AS SELECT 2;\n")
     result = subprocess.run([sys.executable, "-I", str(SCRIPT), "--extract", str(tmp_path)],
                             capture_output=True, text=True, check=True)
     facts = json.loads(result.stdout)
-    assert facts["revisions"] == 3
-    assert facts["revised"] == {"bar volume": 2, "fear score": 1}
+    assert facts["revisions"] == 5
+    assert facts["revised"] == {"bar volume": 2, "fear score": 1, "return ret": 2}
+    assert facts["late_dividends"] == 1
+    assert facts["bubble"] == {"reading": 2.5, "line": 2.25, "same_spells": "15%", "any_stretch": "70%", "as_many": "30%"}
+    assert facts["passing"] == ["INDEX"] and facts["peaks_in_a_fall"] == []
     assert facts["index_return"] == pytest.approx(0.8)
     assert facts["below_peak"] == pytest.approx(-0.1)
     assert facts["worst"] == {"fall": pytest.approx(-0.25), "peak": days[1], "trough": days[2]}
     assert facts["names"] == ["AAA", "BBB"]
-    assert (facts["n_names"], facts["n_funds"], facts["bars"], facts["tested"]) == (2, 6, 4, 1)
+    assert (facts["n_names"], facts["n_funds"], facts["bars"], facts["tested"]) == (2, 6, 4, 2)
     assert (facts["views"], facts["queries"], facts["beta"], facts["critical_walks"]) == (2, 1, 1.5, 2000)
 
 
