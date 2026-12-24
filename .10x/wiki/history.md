@@ -16,6 +16,7 @@ evidence. Long-form notes up to 19 December 2026 are in
 | Date | PR or run | What shipped |
 | --- | --- | --- |
 | 2026-12-24 | #206 | The Owlcot terminal and the Museum of Emergence ship to `main`: seven exhibits, an aquarium and a garden on foot or through a guide, case studies beside their exhibits, and a card to it on About and Research. Claims Desk MCP and Loss Ledger join the résumé (#233). An independent final sweep found a 3D lock-out and seven smaller faults, fixed first |
+| 2026-12-24 | #236 | AeroGlobe pages follow version 2.0.0, pinned to `0f62972`: a measured accuracy section, the landing rule, new counts and three new captures |
 | 2026-12-23 | #231 (staging) | The aquarium's halls and skeletons are rebuilt in the spirit of Japan's great aquariums, the Flight deck is an airport at night, every space has music of its own, and About and Research end with a way into the museum |
 | 2026-12-22 | #231 (staging) | The aquarium becomes a loop through the tank, the garden is replanted, sounds have places, the Digital Mailroom is the seventh exhibit, case studies open beside their exhibits, and a guest book lies on a lectern (closed until its store is set up) |
 | 2026-12-22 | #231 (staging) | Six museum exhibits perform when touched, movement replaces cuts, tap to walk, map redrawn as the building, one brass button per view |

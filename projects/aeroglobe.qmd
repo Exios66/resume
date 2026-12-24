@@ -23,27 +23,27 @@ resources:
 
 ![The opening view of the live demo: recorded traffic at 18:58 UTC on 8 November 2026, colored by altitude, with night falling where it fell at that minute.](aeroglobe/figures/globe-traffic.jpg){.fig fig-alt="AeroGlobe in its night theme. A globe turned to the Atlantic floats in a star field, sunlit over the Americas and dark over Europe and Africa. Thousands of small points of light, amber near the ground and pale blue at cruise, crowd the United States and western Europe. The title reads: 10,573 aircraft were in the sky at 18:58 UTC. Below it are two buttons, Take the tour and Explore on your own, and a time bar split into recorded and projected." width="100%" srcset="aeroglobe/figures/globe-traffic-720w.webp 720w, aeroglobe/figures/globe-traffic-1080w.webp 1080w, aeroglobe/figures/globe-traffic-1440w.webp 1440w, aeroglobe/figures/globe-traffic.jpg 2880w" sizes="(max-width: 720px) calc(100vw - 40px), 720px"}
 
-Open the globe and nearly ten thousand aircraft are already moving, on an Earth lit by the Sun as it was at that minute. Pick one to fly behind it. The flight data is processed ahead of time into plain files, so the site needs no server or database.
+Open the globe and more than ten thousand aircraft are already moving, on an Earth lit by the Sun as it was at that minute. Pick one to fly behind it. The flight data is processed ahead of time into plain files, so the site needs no server or database.
 
 ::: {.actions}
 [Open the live demo](https://exios66.github.io/aeroglobe/){.btn .primary} [View the code](https://github.com/Exios66/aeroglobe){.btn}
 :::
 
 ::: {.caveat}
-**What is real.** The [live demo](https://exios66.github.io/aeroglobe/) replays about half a minute of real traffic recorded on 8 November 2026 by OpenSky, a public flight-tracking network. It is not a live feed. A motion model then carries the traffic forward for up to an hour, and a second day is simulated; the app labels both. No full real day is published yet. Source: the [README at aaa74f0](https://github.com/Exios66/aeroglobe/blob/aaa74f0e0c7a/README.md).
+**What is real.** The [live demo](https://exios66.github.io/aeroglobe/) replays about half a minute of real traffic recorded on 8 November 2026 by OpenSky, a public flight-tracking network. It is not a live feed. A motion model then carries the traffic forward for up to an hour, and a second day is simulated; the app labels both. No full real day is published yet. Source: the [README at 0f62972](https://github.com/Exios66/aeroglobe/blob/0f629723751a/README.md).
 :::
 
 ## At a glance
 
 ::: {.stats}
 ::: {.stat}
-[12,476]{.stat-value} [aircraft in the recording. The opening view draws the 11,483 that had reported their position in the last 90 seconds]{.stat-label}
+[12,476]{.stat-value} [aircraft in the recording. The opening view draws 11,483 of them; nearly all the others had been silent for more than 90 seconds]{.stat-label}
 :::
 ::: {.stat}
-[60 min]{.stat-value} [of projected flight from about half a minute of recording, labeled as projected and fading as it becomes less certain]{.stat-label}
+[78 m]{.stat-value} [median error of a position projected about 31 seconds ahead, over 9,824 aircraft. Flying straight on does as well]{.stat-label}
 :::
 ::: {.stat}
-[1,003]{.stat-value} [automated tests passing in 84 files, run on 23 December 2026]{.stat-label}
+[1,074]{.stat-value} [automated tests passing in 90 files, run on 24 December 2026]{.stat-label}
 :::
 :::
 
@@ -57,9 +57,9 @@ The first public version solved the data half and left the picture flat. The rec
 
 {{< include ../partials/diagrams/_aeroglobe.qmd >}}
 
-**The data comes first.** A Node and TypeScript pipeline takes state vectors (timed reports of one aircraft's position, altitude and speed), joins them into tracks, splits each track into flights and writes hourly files plus an index. A static host can serve the result. The pipeline puts a size limit on each hourly file. It simplifies tracks further to fit, and stops with an error if that is not enough.
+**The data comes first.** A Node and TypeScript pipeline takes state vectors (timed reports of one aircraft's position, altitude and speed), joins them into tracks and splits each track into flights. It then writes hourly files plus an index. A static host can serve the result. The pipeline puts a size limit on each hourly file. It simplifies tracks further to fit, and stops with an error if that is not enough.
 
-**Then the motion.** Smooth curves join the reported positions, so aircraft turn and bank instead of snapping between points. After the last report, each one continues along a great circle, the shortest path over the Earth, while its turn and climb ease off. An aircraft that was already landing, or had stopped reporting, is not projected.
+**Then the motion.** Smooth curves join the reported positions, so aircraft turn and bank instead of snapping between points. After the last report, each one continues along a great circle, the shortest path over the Earth, while its turn and climb ease off. An aircraft close to landing carries on along its approach for at most 90 seconds. One that had been silent for more than 90 seconds when the recording ended is not projected.
 
 **Then the drawing.** One object per aircraft was too slow to animate, so the whole fleet is drawn in a few batched WebGL calls inside CesiumJS. The app works out sizes and overlaps before drawing, so what you see is what you can click. A paused globe draws nothing.
 
@@ -70,7 +70,7 @@ The first public version solved the data half and left the picture flat. The rec
 - **An Earth with the right light.** Day, night, twilight and city lights follow the Sun's position at the time on the clock.
 - **Flight following.** Orbit an aircraft or fly behind it. Its card shows heading, bank, altitude, speed, Mach number, outside temperature and the height of the Sun.
 - **Search and filters.** Find a callsign, airline, airport or route, such as `ORD-DEN` on the simulated day. Filter by altitude, phase of flight, region and airline.
-- **A guided tour** of views worked out from the loaded data, such as the busiest region and the fastest aircraft.
+- **A guided tour** of views worked out from the loaded data, such as the busiest region and the fastest aircraft in daylight.
 - **An aircraft history** that jumps the clock to any flight that aircraft made that day. This and route search need a full day of data, so they come alive on the simulated day; the real recording is too short to show where flights began or ended.
 - **A time-zone overlay** with real boundaries and the local time under the pointer.
 - **A personal logbook** kept in the browser, with arcs on the globe and JSON and CSV import and export. Nothing in it leaves the browser.
@@ -80,9 +80,26 @@ The first public version solved the data half and left the picture flat. The rec
 
 It has layouts for phones, full keyboard control and a reduced-motion mode. Imagery, coastlines and fonts ship with the site, so the globe needs no map server or key; NASA satellite tiles sharpen the view when they are available.
 
+## How accurate is it?
+
+The app moves aircraft past the end of the recording, so I measured how far off that puts them. The test takes aircraft that were in the air and reported at least twice. It hides the last report, asks the motion model for that moment, and measures the distance to the real position.
+
+| Test | Aircraft | Motion model | Flying straight on | Left standing still |
+| --- | ---: | ---: | ---: | ---: |
+| One report known, about 31 seconds ahead | 9,824 | 78 m | 78 m | 6,064 m |
+| Two reports that show a turn, about 7 seconds ahead | 510 | 63 m | 104 m | 776 m |
+
+*Median distance from the real position.*
+
+From a single report the model has no turn to follow, so it does no better than flying straight on. It gains once a turn is visible. The second test favors it, though: the pipeline had already dropped many of the reports that lay on a straight line.
+
+The test also found a mistake. The motion model as first built stopped aircraft in the air when they were close to landing, which put one in ten more than 1,197 m out. Letting them carry on along their approach cut that to 540 m. I made that change after seeing these aircraft, so the new figure is not an independent check.
+
+Nothing beyond about half a minute has been measured, although the app can project for an hour. The [full evaluation](https://github.com/Exios66/aeroglobe/blob/0f629723751a/docs/evaluation.md) has the intervals, the breakdown by altitude and the limits.
+
 ## How it was checked
 
-On 23 December 2026, at commit [aaa74f0](https://github.com/Exios66/aeroglobe/commit/aaa74f0e0c7a), all 1,003 tests passed in 84 files, along with the linter, the type-checker and the production build. The public demo was then opened in Chromium: aircraft moved, a link to a single flight opened its card, and no request or script failed.
+On 24 December 2026, at commit [0f62972](https://github.com/Exios66/aeroglobe/commit/0f629723751a), all 1,074 tests passed in 90 files, along with the linter, the type-checker and the production build. That build was then opened in Chromium at desktop and phone sizes. Searches, the simulated day and a single flight's card worked, and no script failed.
 
 Those checks used a software renderer. I have not yet measured it on a range of graphics cards and phones, or tested it in Safari, Firefox or a screen reader.
 
@@ -99,6 +116,7 @@ Not built yet:
 - Choose where the work happens before choosing the framework. Moving the heavy work into a build step is what makes a historical view possible without running a server.
 - Fixtures are worth building early. Because the pipeline can run on generated flights, every stage has a test that needs no network.
 - An audit of my own first version was more useful than adding features to it.
+- Measure a model against the dullest alternative. Flying straight on turned out to be hard to beat, and the comparison exposed a rule that made things worse.
 
 ## Stack
 

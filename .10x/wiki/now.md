@@ -12,7 +12,7 @@ when the state changes; move anything that shipped to one line in [History](hist
 
 ## Main
 
-`main` carries the portfolio sweep (#230) and the rebuilt AeroGlobe pages (#232): see their lines in [History](history.md).
+`main` carries the portfolio sweep (#230) and the AeroGlobe pages at version 2.0.0 (#232, #236): see their lines in [History](history.md).
 GitHub Pages deploys `main:/docs` to https://exios66.github.io/resume/. #206 brings the Owlcot terminal and the Museum of
 Emergence. If this page is on `main`, it has merged; the check of its live build is the first of the next steps until that
 line goes. The museum is reached from the card at the end of About and Research, or from Home →
