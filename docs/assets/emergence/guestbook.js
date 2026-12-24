@@ -24,10 +24,18 @@ function postmark(date, day) {
     svg("text",{ x:90, y:86, "text-anchor":"middle", class:"book-day" },date.toLocaleDateString(day.resolvedOptions().locale,{ day:"numeric", month:"short" })),
     svg("text",{ x:90, y:113, "text-anchor":"middle", class:"book-day" },String(date.getFullYear())));
 }
-// What this visitor signed, until the book shows it to everyone.
-const kept = "museum-guest-book";
+// What this visitor signed, until the book shows it to everyone. If it never does, their own copy goes after a month:
+// others may use the same browser.
+const kept = "museum-guest-book", month = 30*864e5;
 const mine = {
-  read() { try { return JSON.parse(localStorage.getItem(kept)); } catch { return null; } },
+  read() {
+    try {
+      const own = JSON.parse(localStorage.getItem(kept));
+      if (!own || Date.now()-new Date(own.signed) < month) return own;
+      localStorage.removeItem(kept);
+    } catch { /* private window */ }
+    return null;
+  },
   write(entry) { try { entry ? localStorage.setItem(kept,JSON.stringify(entry)) : localStorage.removeItem(kept); } catch { /* private window */ } }
 };
 async function ask(store, options) {

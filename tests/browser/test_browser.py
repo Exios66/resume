@@ -5127,6 +5127,16 @@ def test_a_visitor_reads_and_signs_the_guest_book(site, width):
         expect(book.locator("li").first).to_contain_text("December 22, 2026")
         expect(book.locator("li", has_text="Wren")).to_have_count(1)
         assert page.evaluate("localStorage.getItem('museum-guest-book')") is None
+        # One that is never shown to everyone does not stay in a browser that others may use.
+        for days, shown in ((29, 1), (31, 0)):
+            page.evaluate("""days => localStorage.setItem('museum-guest-book',
+                JSON.stringify({ name: 'Marlow Finch', message: '', signed: new Date(Date.now() - days*864e5).toISOString() }))""", days)
+            page.keyboard.press("Escape")
+            expect(book).to_be_hidden()
+            dialog.locator(".guest-book").click()
+            expect(book.locator("li", has_text="Wren")).to_have_count(1)
+            expect(book.locator("li", has_text="Marlow")).to_have_count(shown)
+        assert page.evaluate("localStorage.getItem('museum-guest-book')") is None
         page.keyboard.press("Escape")
         expect(book).to_be_hidden()
         expect(dialog).to_be_visible()
@@ -5138,16 +5148,17 @@ def test_a_visitor_reads_and_signs_the_guest_book(site, width):
 
 def test_the_aquarium_s_screen_sized_pictures_are_freed_when_the_3d_view_is_put_away(site):
     """A driver keeps a deleted texture for as long as a framebuffer that is not bound still holds it, so each one is
-    deleted with its own framebuffer bound. Counted from the page's own calls."""
+    deleted with its own framebuffer bound, or that framebuffer goes too. Counted from the page's own calls."""
     browser, base = site
     page = browser.new_page(viewport={"width": 640, "height": 420}, reduced_motion="reduce")
     page.add_init_script("""(() => {
-      const P = WebGL2RenderingContext.prototype, held = new Map(), freed = window.freed = { all: 0, stranded: 0 };
+      const P = WebGL2RenderingContext.prototype, held = new Map(), kept = new Map(), freed = window.freed = { all: 0, get stranded() { return kept.size; } };
       let bound = null;
       const wrap = (name, before) => { const real = P[name]; P[name] = function(...a) { before(...a); return real.apply(this, a); }; };
       wrap("bindFramebuffer", (target, buffer) => { if (target !== P.READ_FRAMEBUFFER) bound = buffer; });
       wrap("framebufferTexture2D", (target, point, kind, texture) => { if (texture) held.set(texture, bound); });
-      wrap("deleteTexture", texture => { freed.all++; if (held.has(texture) && held.get(texture) !== bound) freed.stranded++; });
+      wrap("deleteTexture", texture => { freed.all++; if (held.has(texture) && held.get(texture) !== bound) kept.set(texture, held.get(texture)); });
+      wrap("deleteFramebuffer", buffer => { for (const all of [held, kept]) for (const [texture, by] of all) if (by === buffer) all.delete(texture); });
     })()""")
     try:
         dialog = _open_museum(page, base)

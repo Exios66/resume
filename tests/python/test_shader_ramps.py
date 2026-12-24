@@ -24,10 +24,11 @@ def ramps(source):
         yield source.count("\n", 0, call.start()) + 1, parts
 
 
-def value(edge, size):
-    """The edge with every name and inserted number taken as one small size: enough to tell which edge is larger."""
+def value(edge, size, branch=2):
+    """The edge with every name and inserted number taken as one small size: enough to tell which edge is larger.
+    branch is 2 where a condition in it holds and 3 where it does not."""
     edge = re.sub(r"\$\{.*?\}", "size", edge)
-    edge = re.sub(r"(\S+) \? (\S+) : (\S+)", r"\2", edge)
+    edge = re.sub(r"(\S+) \? (\S+) : (\S+)", rf"\{branch}", edge)
     edge = re.sub(r"(?<![\w.])(\d+)\.(?!\d)", r"\1.0", edge)
     names = {name: size for name in re.findall(r"(?<![\d.])[A-Za-z_]\w*", edge)}
     edge = re.sub(r"(\w)\.[a-z]+\b", r"\1", edge)
@@ -35,12 +36,20 @@ def value(edge, size):
 
 
 def backwards(source):
+    def wrong(low, high, branch):
+        pairs = [(value(low, size, branch), value(high, size, branch)) for size in (.001, .05, .3, .9)]
+        # Two edges can meet at one made-up size. Edges that meet at every size are one edge, unless each takes in a
+        # number of its own, which looks the same from here.
+        same = low == high or "${" not in low + high and all(a == b for a, b in pairs)
+        return any(a > b for a, b in pairs) or same
     return [(line, edges) for line, edges in ramps(source)
-            if len(edges) == 3 and any(value(edges[0], size) > value(edges[1], size) for size in (.001, .05, .3, .9))]
+            if len(edges) == 3 and any(wrong(*edges[:2], branch) for branch in (2, 3))]
 
 
 def test_the_check_tells_a_falling_ramp_from_a_rising_one():
     assert backwards("a=smoothstep(.55,-.25,x); b=smoothstep(core*1.25,core*.55,r); c=smoothstep(.2+e.y,.2,abs(max(a,b)));")
+    assert backwards("a=smoothstep(.2,.2,x);") and backwards("a=smoothstep(core,core,x);")
+    assert backwards("a=smoothstep(moon ? .455 : .42,moon ? .5 : .375,r);") and backwards("a=smoothstep(moon ? .5 : .3,moon ? .4 : .4,r);")
     assert not backwards("a=1.-smoothstep(-.25,.55,x); b=smoothstep(core*.55,core*1.25,r); c=smoothstep(moon ? .4 : .3,moon ? .5 : .4,r);")
 
 
