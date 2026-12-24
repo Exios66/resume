@@ -22,6 +22,15 @@ function page(url) {
 function article(source, url) {
   const copy = document.importNode(source, true), whole = value => new URL(value, url).href;
   copy.querySelectorAll("script,.back,.project-pager,.page-toc,.chart-tools,.chart-return").forEach(node => node.remove());
+  // As the site does on a phone (assets/js/site.js): a wide chart gives way to the narrow drawing it carries.
+  if (matchMedia("(max-width: 600px)").matches) copy.querySelectorAll("figure.chart").forEach(figure => {
+    const narrow = figure.querySelector("template.chart-narrow")?.content.querySelector("svg"), wide = figure.querySelector(".chart-body svg");
+    if (!narrow || !wide) return;
+    wide.replaceWith(document.importNode(narrow, true));
+    figure.classList.add("is-narrow");
+    const body = figure.querySelector(".chart-body");
+    body.setAttribute("aria-label", (body.getAttribute("aria-label") || "").replace(/, scrollable$/, ""));
+  });
   copy.querySelectorAll("svg.icon").forEach(icon => {
     const id = icon.querySelector("use")?.getAttribute("href");
     if (!id || !document.querySelector(id)) icon.remove();
@@ -96,7 +105,10 @@ export function createReader(gallery, models, { enterSky, hold }) {
   function draw(canvas, study, i) {
     const css = getComputedStyle(document.documentElement), pen = canvas.getContext("2d");
     const plain = matchMedia("(forced-colors: active)").matches;
-    const paths = models.runs(i), bounds = models.boundsOf(study, paths), unit = 640/(canvas.clientWidth || 640);
+    // The notes have no tilt to turn, so they draw their own copy at a set one and leave the page's figure as it was.
+    const paths = study.notes ? models.runs(i).map(path => path.map(sample => [...sample])) : models.runs(i);
+    if (study.notes) models.tiltPaths(paths, study.notes.tilt);
+    const bounds = models.boundsOf(study, paths), unit = 640/(canvas.clientWidth || 640);
     canvas.width = 1280; canvas.height = 810;
     pen.setTransform(2, 0, 0, 2, 0, 0);
     for (const strip of [false, true]) paths.forEach((path, k) => {
@@ -134,8 +146,8 @@ export function createReader(gallery, models, { enterSky, hold }) {
     sky.onclick = () => { panel.close(); enterSky(i); };
     show(make("div", { className:"page" },
       make("h1", { className:"page-title", textContent:study.title }),
-      make("p", { textContent:study.intro }),
-      make("figure", {}, canvas, make("figcaption", { textContent:study.caption })),
+      make("p", { textContent:(study.notes || study).intro }),
+      make("figure", {}, canvas, make("figcaption", { textContent:(study.notes || study).caption })),
       make("h2", { textContent:"Equations" }), sums,
       make("h2", { textContent:"Method" }),
       make("p", { textContent:study.method+" Fourth-order Runge–Kutta, step "+study.dt+"; time is in model units." }),

@@ -487,7 +487,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
 
   get(".scope-exit").onclick = exit;
   root.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !field.hidden && !get("dialog")) exit();
+    // Held down to leave the museum, Escape repeats; only a fresh press logs out.
+    if (event.key === "Escape" && !event.repeat && !field.hidden && !get("dialog")) exit();
   });
   get(".field-nav button").onclick = () => select((index + 2) % 3);
   get(".field-nav button:last-child").onclick = () => select((index + 1) % 3);

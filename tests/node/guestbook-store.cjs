@@ -35,7 +35,8 @@ function openStore({ now = () => new Date(), rows = [], locked = () => false } =
     SpreadsheetApp: { getActiveSpreadsheet: () => file },
     CacheService: { getScriptCache: () => ({
       get: key => cache.has(key) && cache.get(key).until > now() ? cache.get(key).value : null,
-      put: (key,value,seconds) => { cache.set(key,{ value, until:new Date(+now()+seconds*1000) }); }
+      // Google refuses an entry over 100 KB.
+      put: (key,value,seconds) => { if (Buffer.byteLength(value) > 100*1024) throw new Error("Argument too large: value"); cache.set(key,{ value, until:new Date(+now()+seconds*1000) }); }
     }) },
     LockService: { getScriptLock: () => ({ tryLock: () => !locked(), releaseLock() {} }) },
     ContentService: { MimeType:{ JSON:"json" }, createTextOutput: text => ({ setMimeType: () => ({ text }) }) },

@@ -63,6 +63,14 @@ test("a signature waits in the sheet until its box is ticked, then every visitor
   assert.deepEqual(store.read().entries.map(e => e.name),["Grace Hopper"],"unticking takes a signature out again");
 });
 
+test("a book too long for the cache is still read",() => {
+  const rows = [["Signed","Name","Message","Show"],...Array.from({ length:200 },(_,i) => [new Date(1.76e12+i*1e6),"小林",("水族館がとてもきれいでした。").repeat(14).slice(0,180),true])];
+  const store = openStore({ rows });
+  // The rows' dates belong to the script's own realm in a real sheet.
+  for (const row of store.cells.slice(1)) row[0] = new store.world.Date(+row[0]);
+  assert.equal(store.read().entries.length,200);
+});
+
 test("the store checks what it is sent, whatever the page did",() => {
   const store = openStore();
   for (const bad of ["not json","null","[]","5",{ name:"" },{ name:"<b>", message:"" },{ name:"Bob", message:"https://example.org" },{ name:{ toString:1 } }]) {

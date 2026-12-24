@@ -4,7 +4,7 @@ import { spaces } from "./rooms.js?v=5f6ad2067b";
 import { floorPlan } from "./floor-plan.js?v=bd6b962353";
 import { bays, tour, isGallery, swing } from "./bays.js?v=95533d474d";
 import { kinds } from "./mailroom.js?v=25aaa74d73";
-import { createReader } from "./reader.js?v=f63b6811c2";
+import { createReader } from "./reader.js?v=b23a200c48";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
 const turn = Math.PI / 3;
 
@@ -486,12 +486,15 @@ export function createGallery(dialog, models, portrait, observe) {
         quality.value = "auto";
         quality.dispatchEvent(new Event("change"));
         find(".caption").textContent = "UHD is too large for this device. Quality is back on Auto; choose a room to reopen it.";
-      } else if (was) find(".caption").textContent = "The 3D view was interrupted. Choose a room to reopen it.";
+      } else if (was || loading) find(".caption").textContent = "The 3D view was interrupted. Choose a room to reopen it.";
       return;
     }
-    setLoading(true);
-    walkButton.textContent = "Walk offline";
-    find(".caption").textContent = "3D unavailable. Explore with the map or arrows.";
+    // A download that failed may work the next time. A device without 3D will not grow it.
+    const again = reason === "download";
+    setLoading(!again);
+    walkButton.textContent = again ? "Free walk" : "Walk offline";
+    find(".caption").textContent = again ? "The 3D rooms did not load. Check the connection, then choose a room to try again."
+      : "3D unavailable. Explore with the map or arrows.";
   }
   // What a visitor opens to read while a room is on its way comes first. The room waits until it is put away.
   async function read() {
@@ -529,18 +532,27 @@ export function createGallery(dialog, models, portrait, observe) {
   }
   async function visit(destination) {
     if (loading || walkButton.disabled) return;
-    const request = new AbortController();
+    const request = new AbortController(), pressed = document.activeElement;
     loading = request;
     setLoading(true);
     const selected = index;
     walkButton.textContent = "Loading…";
+    // The museum closed, or the view was lost, while something was being read: the buttons work again.
+    const stay = () => {
+      drop();
+      if (loading !== request) return;
+      setLoading(false);
+      walkButton.textContent = "Free walk";
+    };
     try {
-      const { createWalk } = await import("./walk.js?v=24100e77ba");
+      const { createWalk } = await import("./walk.js?v=1d8cc4588b").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
-      await read();
-      if (request.signal.aborted || !dialog.open) return;
+      // Kept from here on, so closing the museum lets go of it like any other.
       walk = ready;
+      const gone = () => request.signal.aborted || !dialog.open || walk !== ready;
+      await read();
+      if (gone()) return stay();
       const choose = () => {
         if (destination < 0 || isGallery(destination)) return;
         index = selected;
@@ -552,7 +564,7 @@ export function createGallery(dialog, models, portrait, observe) {
       if (!walking && !reduced.matches) {
         await through(destination);
         await read();
-        if (request.signal.aborted || !dialog.open || walk !== ready) return drop();
+        if (gone()) return stay();
         choose();
       }
       arrive(destination);
@@ -562,7 +574,9 @@ export function createGallery(dialog, models, portrait, observe) {
     } catch (error) {
       if (!request.signal.aborted) {
         console.warn("Unable to open the 3D galleries",error);
-        unavailable();
+        unavailable(error.again && "download");
+        // The button that was pressed was switched off meanwhile, which leaves the keyboard nowhere.
+        if (dialog.open && document.activeElement === document.body) (pressed.disabled ? find(".plan") : pressed).focus();
       }
     } finally {
       if (loading === request) loading = null;

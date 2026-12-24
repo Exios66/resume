@@ -1,6 +1,6 @@
 ---
 pagetitle: "Owlcot Terminal — Jack J. Burleson"
-description: "Log in to Jack J. Burleson’s interactive terminal, a tribute to Hermes and the Owlcot journal."
+description: "Log in to the Owlcot terminal, a tribute to Hermes, and walk the Museum of Emergence: Jack J. Burleson’s projects as exhibits, an aquarium and a garden."
 css: assets/emergence/scope.css
 ---
 

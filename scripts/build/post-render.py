@@ -244,8 +244,10 @@ class SearchBodyParser(HTMLParser):
         self.parts = []
 
     def handle_starttag(self, tag, attrs):
-        classes = (dict(attrs).get("class") or "").split()
-        skip = bool(self.stack and self.stack[-1][1]) or tag in {"nav", "script", "style", "svg"} or bool(self.EXCLUDED.intersection(classes))
+        given = dict(attrs)
+        classes = (given.get("class") or "").split()
+        skip = (bool(self.stack and self.stack[-1][1]) or tag in {"nav", "script", "style", "svg", "button", "dialog"}
+                or given.get("aria-hidden") == "true" or bool(self.EXCLUDED.intersection(classes)))
         if not skip and tag in self.BLOCKS:
             self.parts.append(" ")
         if tag not in self.VOID:

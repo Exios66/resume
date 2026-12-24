@@ -2913,20 +2913,47 @@ def test_a_press_before_the_museum_is_ready_is_not_lost(site):
 
 
 def test_rotunda_walk_fallback(site):
+    """A device without WebGL 2 keeps the guide, and the keyboard is left on the map the caption points to."""
     browser, base = site
     page = browser.new_page(reduced_motion="reduce")
     try:
-        page.route("**/rotunda.bin*", lambda route: route.abort())
+        page.add_init_script("""(() => {
+          const get = HTMLCanvasElement.prototype.getContext;
+          HTMLCanvasElement.prototype.getContext = function(kind, ...rest) { return kind === "webgl2" ? null : get.call(this, kind, ...rest); };
+        })()""")
         page.goto(base + "emergence.html")
         page.locator(".login").click()
         page.locator(".museum-entry").click()
         page.locator(".walk").click()
         expect(page.locator(".walk")).to_be_disabled()
         expect(page.locator(".walk")).to_have_text("Walk offline")
+        expect(page.locator(".plan")).to_be_focused()
         page.locator(".plan").click()
         page.keyboard.press("ArrowRight")
         page.keyboard.press("ArrowUp")
         expect(page.locator(".rotunda a")).to_have_attribute("href", "projects/aeroglobe.html")
+    finally:
+        page.close()
+
+
+def test_a_room_that_did_not_download_can_be_tried_again(site):
+    """One dropped download does not turn 3D off for the rest of the visit."""
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    try:
+        page.route("**/rotunda.bin*", lambda route: route.abort(), times=1)
+        dialog = _open_museum(page, base)
+        dialog.locator(".garden").focus()
+        page.keyboard.press("Enter")
+        expect(dialog.locator(".caption")).to_contain_text("did not load")
+        for name in (".walk", ".enter-room", ".aquarium", ".garden"):
+            expect(dialog.locator(name)).to_be_enabled()
+        expect(dialog.locator(".walk")).to_have_text("Free walk")
+        expect(dialog.locator(".garden")).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=20000)
+        assert dialog.get_attribute("data-space") == "7"
+        expect(page.locator(".walk-view")).to_have_role("img")
     finally:
         page.close()
 
@@ -5129,6 +5156,151 @@ def test_a_room_on_its_way_waits_for_what_is_being_read(site, panel):
         page.close()
 
 
+@pytest.mark.parametrize("ending", ["left for the sky", "lost its view"])
+def test_a_room_overtaken_while_its_notes_are_read_can_be_opened_again(site, ending):
+    """Study notes are read while a room loads. Leaving from them for the sky once left every 3D button off until a
+    reload, and losing the graphics context behind them once opened a room with nothing in it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    held = []
+    try:
+        page.add_init_script(GL_CONTEXTS + """;(() => {
+          const ask = HTMLCanvasElement.prototype.getContext;
+          HTMLCanvasElement.prototype.getContext = function(kind, ...rest) {
+            const ctx = ask.call(this, kind, ...rest);
+            if (kind === "webgl2") window.lastGl = ctx;
+            return ctx;
+          };
+        })()""")
+        page.route("**/rotunda.bin*", lambda route: held.append(route), times=1)
+        dialog = _open_museum(page, base)
+        expect(dialog.locator("strong")).to_have_text("The Eternal Return")
+        with page.expect_request("**/rotunda.bin*"):
+            dialog.locator(".enter-room").click()
+        dialog.locator(".observe").click()
+        reader = page.locator(".reader")
+        expect(reader).to_be_visible()
+        for route in held:
+            route.continue_()
+        page.wait_for_selector(".rotunda > .walk-view", state="attached", timeout=20000)
+        if ending == "left for the sky":
+            reader.get_by_role("button", name="See it in the sky").click()
+            expect(dialog).to_be_hidden()
+            page.locator(".museum-entry").click()
+        else:
+            page.evaluate("lastGl.getExtension('WEBGL_lose_context').loseContext()")
+            expect(page.locator(".rotunda > .walk-view")).to_have_count(0)
+            page.keyboard.press("Escape")
+            expect(reader).to_be_hidden()
+            expect(dialog.locator(".caption")).to_contain_text("interrupted")
+        expect(dialog.locator(".walk")).to_have_text("Free walk")
+        for name in (".walk", ".enter-room", ".aquarium", ".garden"):
+            expect(dialog.locator(name)).to_be_enabled()
+        dialog.locator(".enter-room").click()
+        expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=20000)
+        assert dialog.get_attribute("data-space") == "0"
+        # One view is alive, and nothing was left behind.
+        assert page.evaluate("window.__gl.made - window.__gl.lost") == 1
+    finally:
+        page.close()
+
+
+def test_escape_held_down_leaves_the_museum_but_not_the_terminal(site):
+    """The key repeats once the museum has closed, and only a fresh press logs out."""
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        for _ in range(4):      # a second keyboard.down without an up is a repeat
+            page.keyboard.down("Escape")
+            page.wait_for_timeout(60)
+        page.keyboard.up("Escape")
+        expect(dialog).to_be_hidden()
+        expect(page.locator(".museum-entry")).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(page.locator(".login")).to_be_visible()
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_a_chart_in_the_reading_panel_fits_the_screen(site, width):
+    """The panel shows a phone the narrow drawing the page itself would, so no bar is cut off."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".gallery-nav > button").last.click()
+        dialog.locator(".gallery-nav > button").last.click()
+        for _ in range(7):
+            if dialog.locator("strong").text_content() == "Digital Mailroom":
+                break
+            dialog.locator(".gallery-nav > button").last.click()
+        expect(dialog.locator("strong")).to_have_text("Digital Mailroom")
+        dialog.locator(".gallery-nav a").click()
+        charts = page.locator(".reader figure.chart .chart-body")
+        expect(charts.first).to_be_visible()
+        fits = charts.evaluate_all("all => all.map(c => [c.scrollWidth - c.clientWidth, c.querySelectorAll('svg').length, c.getAttribute('aria-label')])")
+        assert fits
+        for over, drawings, label in fits:
+            assert over <= 1 and drawings == 1, fits
+            assert width > 600 or not label.endswith("scrollable")
+    finally:
+        page.close()
+
+
+def test_the_fold_s_notes_describe_the_view_they_show(site):
+    """The panel has no tilt to turn: it draws one tilted view, says so, and leaves the page's own figure alone."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        for _ in range(7):
+            if dialog.locator("strong").text_content() == "A fold in time":
+                break
+            dialog.locator(".gallery-nav > button").last.click()
+        dialog.locator(".observe").click()
+        reader = page.locator(".reader")
+        expect(reader.locator("figcaption")).to_contain_text("tilted by 60°")
+        expect(reader).not_to_contain_text("Tilt changes the view")
+        def drawn():
+            return reader.locator("canvas").evaluate("c => c.toDataURL()")
+        first = drawn()
+        reader.get_by_role("button", name="See it in the sky").click()
+        expect(page.locator(".emergence-title")).to_have_text("A fold in time")
+        page.locator(".emergence canvas").scroll_into_view_if_needed()
+        expect(page.locator(".emergence canvas")).to_be_visible()
+        page.locator("#emergence-tilt").fill("10")
+        page.wait_for_timeout(200)
+        figure = page.locator(".emergence canvas").evaluate("c => c.toDataURL()")
+        page.locator(".museum-entry").scroll_into_view_if_needed()
+        page.locator(".museum-entry").click()
+        dialog.locator(".observe").click()
+        expect(reader.locator("figcaption")).to_contain_text("tilted by 60°")
+        assert drawn() == first, "the page's tilt changed the notes' picture"
+        page.keyboard.press("Escape")
+        dialog.locator(".leave").click()
+        page.locator(".emergence canvas").scroll_into_view_if_needed()
+        page.wait_for_timeout(200)
+        assert page.locator(".emergence canvas").evaluate("c => c.toDataURL()") == figure, "the notes changed the page's picture"
+    finally:
+        page.close()
+
+
+def test_the_terminal_prints_dark_on_paper_when_logged_in(site):
+    """With background graphics on, the logged-in theme once printed a black heading on its own night sky."""
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        expect(page.locator(".museum-entry")).to_be_visible()
+        page.emulate_media(media="print")
+        assert page.locator(".scope-screen").evaluate("n => { const s = getComputedStyle(n); return [s.backgroundImage, s.backgroundColor]; }") == ["none", "rgba(0, 0, 0, 0)"]
+    finally:
+        page.close()
+
+
 def test_the_guest_book_lies_open_on_its_lectern(site):
     """A tap on the lectern opens the book, from the guided hall and on foot, where it is walked up to first. The room
     waits meanwhile. With nowhere to keep signatures the lectern is only furniture."""
@@ -5299,6 +5471,8 @@ def test_controls_fade_after_a_walk_on_the_keys_but_stay_for_the_tab_key(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
     try:
+        # Not drawn: software takes seconds over each resting picture, and none of this is about the picture.
+        page.add_init_script(_UNDRAWN)
         dialog = _open_museum(page, base)
         dialog.locator(".aquarium").click()
         expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
@@ -5325,23 +5499,25 @@ def test_controls_fade_after_a_walk_on_the_keys_but_stay_for_the_tab_key(site):
         page.close()
 
 
-def test_controls_fade_on_a_device_too_slow_to_draw_the_last_step_in_time(site):
-    """A tapped key counts as held until a frame has moved the visitor. When that frame came later than the fade was
-    due, the fade was skipped and never tried again."""
+def test_controls_fade_on_time_however_slowly_the_device_draws(site):
+    """A tapped key counted as held until a frame had moved the visitor. When that frame came later than the fade was
+    due, the fade was skipped and never tried again. A key that is really held down still keeps the controls."""
     browser, base = site
     page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
     try:
+        page.add_init_script(_UNDRAWN)
         dialog = _open_museum(page, base)
         dialog.locator(".aquarium").click()
         expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
-        # Hold back every frame until well after the five seconds are up.
-        page.evaluate("""() => { const draw = window.requestAnimationFrame, held = [];
-          window.requestAnimationFrame = f => held.push(f);
-          setTimeout(() => { window.requestAnimationFrame = draw; held.forEach(f => draw(f)); }, 6500); }""")
-        page.keyboard.press("w")
-        page.wait_for_timeout(5500)
+        # No frame is drawn from here on.
+        page.evaluate("window.requestAnimationFrame = () => 0")
+        page.keyboard.down("w")
+        page.wait_for_timeout(6500)
         expect(dialog).not_to_have_class(re.compile(r"\bobserving\b"))
-        expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
+        page.keyboard.up("w")
+        page.wait_for_timeout(3000)
+        expect(dialog).not_to_have_class(re.compile(r"\bobserving\b"))
+        expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=5000)
     finally:
         page.close()
 
@@ -5644,7 +5820,7 @@ def test_an_abandoned_or_failed_3d_start_gives_back_its_gpu_context(site, failur
             page.keyboard.press("Escape")
             expect(page.locator(".rotunda")).to_be_hidden()
         else:
-            expect(page.locator(".walk")).to_have_text("Walk offline")
+            expect(page.locator(".caption")).to_contain_text("did not load")
         page.wait_for_function("window.__gl.lost === 1")
         if failure == "closed mid-download":
             page.unroute("**/rotunda.bin*")

@@ -1107,9 +1107,11 @@ async function build(gl, canvas, tiles, portrait, signal) {
   const written = (room, part) => [vertex,fragment].map(source => source.replace("\n","\n#define hall ("+room+")\n#define part ("+part+")\n"));
   // The hall's and the animals' are begun here, so the driver has the downloads' time to work on them.
   for (const pair of [written(-1,-1),written(-1,3),reefSources,jellySources,gardenSources,glassSources,motesSources,lightsSources]) begin(gl,...pair);
-  const response = await fetch(new URL("rotunda.bin?v=55d413daa3", import.meta.url), { signal });
-  if (!response.ok) throw Error("Missing room geometry");
-  const bytes = await response.arrayBuffer();
+  const bytes = await fetch(new URL("rotunda.bin?v=55d413daa3", import.meta.url), { signal }).then(response => {
+    if (!response.ok) throw Error("Missing room geometry");
+    return response.arrayBuffer();
+    // again: worth another try, unlike a device that cannot draw it.
+  }).catch(error => { throw Object.assign(Error("The rooms did not download",{ cause:error }),{ again:true }); });
   const offset = 4 + 8*new DataView(bytes).getUint32(0,true);
   if (offset >= bytes.byteLength || (bytes.byteLength-offset)%6) throw Error("Invalid mesh");
   const programs = new Map(), scene = { program: null };
@@ -1711,6 +1713,7 @@ const polish=[.62,.55,.5,.6,.16,.5,.62,.6,.10,.58];
 
 export async function createWalk(dialog, tiles, update, unavailable, portrait, signal) {
   const canvas = document.createElement("canvas");
+  canvas.setAttribute("role","img");
   canvas.setAttribute("aria-label","Walk through the rotunda. Drag to look around.");
   canvas.className = "walk-view";
   const draw = await renderer(canvas,tiles,portrait,signal);
@@ -2029,8 +2032,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (e?.type==="keydown") dialog.classList.toggle("by-foot",active && e.target.tagName!=="SELECT" && Object.hasOwn(controls,e.code));
     clearTimeout(idle);
     if (active && isGallery(room)) idle = setTimeout(function rest() {
-      // A slow device may not have drawn the last step yet. Look again shortly, or the controls would stay for good.
-      if (inputs.size || drag) idle = setTimeout(rest, 1000);
+      // Only a key or a finger still down keeps them. A step a slow device has yet to draw does not.
+      if (drag || [...inputs.values()].some(input => input.down)) idle = setTimeout(rest, 1000);
       else dialog.classList.add("observing");
     }, 5000);
   }

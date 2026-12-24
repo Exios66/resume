@@ -25,6 +25,8 @@
       key: "rossler", series: "Fig. III · Rössler", title: "A fold in time",
       intro: "Look straight down at the spiral, then tilt the plane. What looks like a flat ring lifts into a fold.",
       caption: "Tilt changes the view, while the trace below keeps the same rhythm.",
+      notes: { tilt: 60, intro: "Straight down, the spiral looks like a flat ring. Tilt the plane and part of it lifts into a fold.",
+        caption: "The plane tilted by 60°, so the fold stands above the ring. The trace below shows x." },
       method: "Start at (1, 0, 0) and discard 150 time units. The portrait plots x against y cos(α) + z sin(α), where α is the tilt; the strip shows x.",
       equations: ["−y − z", "x + 0.2y", "0.2 + z(x − 5.7)"],
       field: function (p) { var x = p[0], y = p[1], z = p[2]; return [-y - z, x + 0.2 * y, 0.2 + z * (x - 5.7)]; },

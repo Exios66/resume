@@ -37,7 +37,8 @@ function doGet() {
   const entries = rows(book()).filter(row => row[3] === true && row[0] instanceof Date).reverse().slice(0,SHOWN)
     .map(([signed,name,message]) => ({ name:String(name), message:String(message), signed:signed.toISOString() }));
   const pages = JSON.stringify({ entries });
-  cache.put("pages",pages,60);
+  // A cache entry has a size limit. A book too long for it is read from the sheet each time instead.
+  try { cache.put("pages",pages,60); } catch (error) { console.warn(error); }
   return reply(pages);
 }
 

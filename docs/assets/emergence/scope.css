@@ -322,7 +322,7 @@ html:not(.measuring) body:has(.departure[open]) { overflow: hidden; }
 .scope .flight .museum-entry { color: var(--accent); border-color: var(--accent); text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 40%, transparent); }
 @media print {
   .observatory .scope, .scope .scope-screen, .scope .scope-copy {
-    display: block !important; background: none; border: 0; box-shadow: none;
+    display: block !important; background: none !important; border: 0; box-shadow: none;
     min-height: 0; width: auto; padding: 0; text-shadow: none;
   }
   .scope .scope-copy h1 { color: black; font: 600 24pt/1.2 var(--serif); margin: 0 0 12pt; }

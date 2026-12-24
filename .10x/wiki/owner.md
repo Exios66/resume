@@ -29,7 +29,7 @@ titles and anything published as his result.
 - A Microsoft Clarity project ID for `partials/layout/head.html` (analytics stay off until then).
 - #71: the Wisconsin Union role and the Meijer date split. Tests forbid `Jan 2026 – Present`.
 - #118 motif confirmation, #120 social card contact sheet, #122 hero drift (Home no longer has it).
-- Production for Studies in Emergence (#206, #207).
+- A store for the museum's guest book ([steps](../../scripts/guestbook/README.md)); its button stays hidden until then.
 - Four page titles over 60 characters and one 40-word résumé bullet that mirrors the PDF.
 
 ## Standing preferences

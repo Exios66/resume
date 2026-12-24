@@ -10,7 +10,7 @@ updated: 2026-12-23
 A mathematical artwork: three dynamical systems integrated live and drawn on a canvas. Spec:
 [.10x/specs/emergence/](../../specs/emergence/README.md) (merged in #199, nothing published).
 
-## Staging (#206, `staging/studies-in-emergence` → `main`)
+## The studies (#206)
 
 - `assets/js/emergence.js`: RK4 integration of Hindmarsh–Rose (neuron), Lorenz (two seeds 1e-6
   apart, "The Eternal Return") and Rössler (with tilt), drawn in a 640×405 space. Exports its maths
