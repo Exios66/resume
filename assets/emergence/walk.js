@@ -381,7 +381,7 @@ void main() {
     vec3 n=normalize(vec3(-slope+.32*ripple,1.));
     vec3 ray=normalize(vec3(eye.xy,1.8)-world);
     // A slope that faces away is seen through the water, not off its skin.
-    float toward=dot(n,ray), grazing=pow(1.-abs(toward),3.)*smoothstep(-.5,.1,toward);
+    float toward=dot(n,ray), grazing=pow(1.-min(1.,abs(toward)),3.)*smoothstep(-.5,.1,toward);
     float crest=smoothstep(.62,1.05,world.z+.34*ripple.x);
     float foam=crest*(.55+.45*smoothstep(.42,.62,noise(uv*13.)));
     float sun=pow(max(0.,dot(reflect(-ray,n),normalize(vec3(0.,1.,.34)))),72.);
@@ -409,7 +409,7 @@ void main() {
     vec3 ray=normalize(world-vec3(eye.xy,1.8));
     vec2 slope=stir(world.xy,length(world.xy-eye.xy),clockTime)+ripples(world.xy,clockTime)*.17;
     vec3 wave=normalize(vec3(-slope,1.));
-    float facing=.02+.98*pow(1.-max(0.,-dot(ray,wave)),4.);
+    float facing=.02+.98*pow(1.-clamp(-dot(ray,wave),0.,1.),4.);
     vec3 mirror=paintedSky(reflect(ray,wave)).rgb;
     float moon=pow(max(0.,dot(reflect(ray,wave),normalize(vec3(-.58,.37,1.)))),140.)*lit(vec3(0,0,1));
     // The falls whiten the water where they land, in cells that open and drift away.

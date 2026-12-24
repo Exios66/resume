@@ -3,8 +3,8 @@ import { spaces, limits } from "./rooms.js?v=bbad6198cf";
 import { bays, tour } from "./bays.js?v=9167dbad63";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
 import { gardenChart, pond } from "./garden.js?v=6d206b4a4c";
-import { visitors } from "./pond.js?v=f79aee8fe8";
-import { firsts, swimmers } from "./reef.js?v=9b0a9c3a5a";
+import { visitors } from "./pond.js?v=31b7bdb7fb";
+import { firsts, swimmers } from "./reef.js?v=bde8b49596";
 import { tank, dome, decks, alcoves, columns, columnRadius, bathysphere } from "./aquarium.js?v=9a35d9b558";
 import { wall, desk } from "./mailroom.js?v=66c9420546";
 

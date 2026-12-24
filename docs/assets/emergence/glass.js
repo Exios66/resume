@@ -1,7 +1,7 @@
 // The aquarium's glass. It is drawn last, over the reef and the animals, so it only adds what glass
 // adds: a sheen that grows toward grazing angles, the halls' lamps and the bright surface mirrored in
 // it, and the light that crawls over it from the waves.
-import { compile, waterLight } from "./render-passes.js?v=ef2dda2a50";
+import { compile, waterLight } from "./render-passes.js?v=e358b9dd5a";
 import { aquariumGlass, lamps, tunnel, dome, tankShape } from "./aquarium.js?v=9a35d9b558";
 
 const vertex = `#version 300 es
@@ -37,7 +37,7 @@ void main() {
   else if (world.x>13.9) n=vec3(1.,0.,0.);
   n=normalize(n);
   n*=sign(dot(n,V)+1e-5);
-  float face=max(0.,dot(n,V)), graze=pow(1.-face,4.);
+  float face=clamp(dot(n,V),0.,1.), graze=pow(1.-face,4.);
   vec3 R=reflect(-V,n);
   // What it mirrors: the sea's bright ceiling from inside the tunnel, the dim hall from outside.
   vec3 seen=mix(vec3(.010,.05,.10),vec3(.16,.60,.72),smoothstep(.1,.95,R.z));

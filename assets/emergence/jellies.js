@@ -97,7 +97,7 @@ ${waterLight}
 ${tankShape}
 void main() {
   vec3 viewer=vec3(eye.xy,1.8), V=normalize(viewer-world), n=normalize(turn);
-  float graze=1.-abs(dot(n,V)), r=length(local.xy), a=atan(local.y,local.x);
+  float graze=1.-min(1.,abs(dot(n,V))), r=length(local.xy), a=atan(local.y,local.x);
   // Lit from the column's floor, and faintly from its hood.
   vec3 light=mix(vec3(.50,.86,1.25),vec3(.62,.62,1.15),smoothstep(.6,4.2,world.z))*(1.25-.35*smoothstep(.5,3.4,world.z));
   vec3 rgb=vec3(0.);

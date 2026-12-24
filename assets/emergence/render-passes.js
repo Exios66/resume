@@ -393,7 +393,13 @@ export function reefPass(gl,scene) {
   };
   // Give the full-size cache back while nobody is looking at the tank.
   pass.release = () => {
-    if (color) { gl.deleteTexture(color); gl.deleteTexture(depth); }
+    if (color) {
+      // Deleted while their own framebuffer is bound, or the driver keeps the memory for as long as they are attached.
+      gl.bindFramebuffer(gl.FRAMEBUFFER,buffer);
+      gl.deleteTexture(color);
+      gl.deleteTexture(depth);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    }
     color=depth=width=height=previous=undefined;
   };
   return pass;

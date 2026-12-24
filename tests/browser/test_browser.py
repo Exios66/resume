@@ -5136,6 +5136,33 @@ def test_a_visitor_reads_and_signs_the_guest_book(site, width):
         page.close()
 
 
+def test_the_aquarium_s_screen_sized_pictures_are_freed_when_the_3d_view_is_put_away(site):
+    """A driver keeps a deleted texture for as long as a framebuffer that is not bound still holds it, so each one is
+    deleted with its own framebuffer bound. Counted from the page's own calls."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 640, "height": 420}, reduced_motion="reduce")
+    page.add_init_script("""(() => {
+      const P = WebGL2RenderingContext.prototype, held = new Map(), freed = window.freed = { all: 0, stranded: 0 };
+      let bound = null;
+      const wrap = (name, before) => { const real = P[name]; P[name] = function(...a) { before(...a); return real.apply(this, a); }; };
+      wrap("bindFramebuffer", (target, buffer) => { if (target !== P.READ_FRAMEBUFFER) bound = buffer; });
+      wrap("framebufferTexture2D", (target, point, kind, texture) => { if (texture) held.set(texture, bound); });
+      wrap("deleteTexture", texture => { freed.all++; if (held.has(texture) && held.get(texture) !== bound) freed.stranded++; });
+    })()""")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".aquarium").press("Enter")
+        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        page.wait_for_timeout(500)
+        before = page.evaluate("freed.all")
+        dialog.locator(".walk").press("Enter")
+        expect(dialog).not_to_have_class(re.compile("walking"))
+        assert page.evaluate("freed.all") - before >= 2
+        assert page.evaluate("freed.stranded") == 0
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize("engine", ["chromium", "webkit"])
 def test_a_case_study_in_the_museum_asks_only_for_pictures_that_exist(site, engines, engine):
     """A case study opened beside its exhibit comes from another folder. Safari fetches a picture as soon as it joins

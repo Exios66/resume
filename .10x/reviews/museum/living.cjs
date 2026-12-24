@@ -24,7 +24,7 @@ const out=process.env.SHOTS;
       await p.locator(".rotunda canvas").click({position:{x:width/2+Math.min(width*.88,456)*.38*.65,y:344}});
       await p.locator('[data-space="7"]').waitFor();
       const description=()=>p.locator(".compass").getAttribute("aria-description");
-      assert.match(await description(),/facing north.*cherry trees/);
+      assert.match(await description(),/facing north.*lily pools/);
       await shot("garden");
       await click(".compass");await shot("paths");await click(".compass");
       await p.evaluate(()=>{
@@ -45,7 +45,7 @@ const out=process.env.SHOTS;
       await move("w","camera()[1]>6.8");
       await shot("grove");
       await click(".aquarium");await p.locator('[data-space="6"]').waitFor();await shot("reef");
-      assert.match(await description(),/viewing deck/);
+      assert.match(await description(),/glass tunnel/);
       await click(".compass");await shot("tank-chart");await click(".compass");
       const seen=new Set();
       for(let i=0;i<6;i++) {

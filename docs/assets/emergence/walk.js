@@ -1,17 +1,17 @@
 import { portraitCard } from "./field-guide.js?v=afa37efbba";
-import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=ef2dda2a50";
-import { compass } from "./compass.js?v=821110b399";
+import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=e358b9dd5a";
+import { compass } from "./compass.js?v=db2c636caa";
 import { interior, hallAdditions, gardenPath, roomPath } from "./rooms.js?v=bbad6198cf";
-import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=9b0a9c3a5a";
+import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=bde8b49596";
 import { pond, pondField, overWater, residents } from "./garden.js?v=6d206b4a4c";
 import { bathysphere, lamps, signs, signSize, screenHigh, curtainHigh, arrival, aquariumPath, clearSight } from "./aquarium.js?v=9a35d9b558";
 import { hung } from "./bones.js?v=12e9a3914f";
-import { jellySources } from "./jellies.js?v=50b61e365d";
+import { jellySources } from "./jellies.js?v=3088a3d9e9";
 import { skins, skinSize } from "./skins.js?v=7769bb7424";
-import { glassPass, glassSources } from "./glass.js?v=5541ecafc0";
+import { glassPass, glassSources } from "./glass.js?v=9a109d5f83";
 import { creased, surfaces } from "./surfaces.js?v=32916c87bc";
-import { sea, caustics, net } from "./water.js?v=95d37744c9";
-import { motesPass, motesSources } from "./motes.js?v=654bb4899f";
+import { sea, caustics, net } from "./water.js?v=6921476906";
+import { motesPass, motesSources } from "./motes.js?v=ad373b30a4";
 import { paving, spoutBeat } from "./places.js?v=d6f7fae2ae";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=be79143087";
 import { crowns } from "./flora.js?v=59ffdfcf72";
@@ -21,9 +21,9 @@ import { lectern, lecternLamp } from "./lectern.js?v=c7a4c69dfb";
 import { vault } from "./ceiling.js?v=f93fd826e1";
 import { door, pivots, throughDoor } from "./landmarks.js?v=32de4662d6";
 import { fleet, heard as timetable, tags, masts, mastHigh, runways, taxiway, gates, terminal, level, movers } from "./airport.js?v=1b8f11c4ed";
-import { lightsPass, lightsSources } from "./lights.js?v=189e98cdad";
+import { lightsPass, lightsSources } from "./lights.js?v=ade2806384";
 import { croaks, caller } from "./fauna.js?v=bca1ca8f94";
-import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=f79aee8fe8";
+import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=31b7bdb7fb";
 
 const vertex = `#version 300 es
 layout(location=0) in vec4 point;
@@ -381,7 +381,7 @@ void main() {
     vec3 n=normalize(vec3(-slope+.32*ripple,1.));
     vec3 ray=normalize(vec3(eye.xy,1.8)-world);
     // A slope that faces away is seen through the water, not off its skin.
-    float toward=dot(n,ray), grazing=pow(1.-abs(toward),3.)*smoothstep(-.5,.1,toward);
+    float toward=dot(n,ray), grazing=pow(1.-min(1.,abs(toward)),3.)*smoothstep(-.5,.1,toward);
     float crest=smoothstep(.62,1.05,world.z+.34*ripple.x);
     float foam=crest*(.55+.45*smoothstep(.42,.62,noise(uv*13.)));
     float sun=pow(max(0.,dot(reflect(-ray,n),normalize(vec3(0.,1.,.34)))),72.);
@@ -409,7 +409,7 @@ void main() {
     vec3 ray=normalize(world-vec3(eye.xy,1.8));
     vec2 slope=stir(world.xy,length(world.xy-eye.xy),clockTime)+ripples(world.xy,clockTime)*.17;
     vec3 wave=normalize(vec3(-slope,1.));
-    float facing=.02+.98*pow(1.-max(0.,-dot(ray,wave)),4.);
+    float facing=.02+.98*pow(1.-clamp(-dot(ray,wave),0.,1.),4.);
     vec3 mirror=paintedSky(reflect(ray,wave)).rgb;
     float moon=pow(max(0.,dot(reflect(ray,wave),normalize(vec3(-.58,.37,1.)))),140.)*lit(vec3(0,0,1));
     // The falls whiten the water where they land, in cells that open and drift away.

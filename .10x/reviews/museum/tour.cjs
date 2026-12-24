@@ -95,7 +95,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   chapter("Ambient sound, generated in the browser");
   await click(".sound");
   await wait(3000);
-  chapter("The rotunda: six exhibits");
+  chapter("The rotunda: seven exhibits");
   for (let i = 0; i < 2; i++) { await click('[aria-label="Next exhibit"]'); await wait(3000); }
   await click(".approach");
   await wait(3200);
@@ -122,7 +122,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   // One project room per study family: the Lorenz orbits, the neuron's grove,
   // the wave tank's pier and the ant's lattice.
   const at = () => page.evaluate(() => parseInt(document.querySelector(".rotunda .ordinal").textContent, 10)-1);
-  for (const [exhibit, title] of [[0,"Twin orbits"],[2,"Axon grove"],[3,"Tide hall"],[5,"The lattice"]]) {
+  for (const [exhibit, title] of [[0,"Twin orbits"],[2,"Axon grove"],[3,"Tide hall"],[6,"The lattice"]]) {
     while (await at() !== exhibit) { await click('[aria-label="Next exhibit"]'); await wait(1300); }
     chapter("Project room: "+title);
     await click(".enter-room");

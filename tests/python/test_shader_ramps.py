@@ -47,3 +47,9 @@ def test_the_check_tells_a_falling_ramp_from_a_rising_one():
 @pytest.mark.parametrize("path", SOURCES, ids=lambda path: path.name)
 def test_every_ramp_in_a_shader_runs_from_its_smaller_edge(path):
     assert not backwards(path.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("path", SOURCES, ids=lambda path: path.name)
+def test_no_shader_raises_a_number_that_rounding_can_push_below_zero(path):
+    """pow is undefined below zero, and a dot product of two unit vectors can come out just above one."""
+    assert not re.findall(r"pow\(1\.-max\(|\w+=max\(0\.,dot\([^)]*\)\)[^;]*pow\(1\.-", path.read_text(encoding="utf-8"))

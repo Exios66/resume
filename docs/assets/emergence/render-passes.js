@@ -3,7 +3,7 @@
 import { acts, begun, berth } from "./exhibits.js?v=be79143087";
 import { carry, tags } from "./airport.js?v=1b8f11c4ed";
 import { tank } from "./aquarium.js?v=9a35d9b558";
-import { sea } from "./water.js?v=95d37744c9";
+import { sea } from "./water.js?v=6921476906";
 import { spout, spoutBeat } from "./places.js?v=d6f7fae2ae";
 import { pivots } from "./landmarks.js?v=32de4662d6";
 export const netUnit = 13;
@@ -393,7 +393,13 @@ export function reefPass(gl,scene) {
   };
   // Give the full-size cache back while nobody is looking at the tank.
   pass.release = () => {
-    if (color) { gl.deleteTexture(color); gl.deleteTexture(depth); }
+    if (color) {
+      // Deleted while their own framebuffer is bound, or the driver keeps the memory for as long as they are attached.
+      gl.bindFramebuffer(gl.FRAMEBUFFER,buffer);
+      gl.deleteTexture(color);
+      gl.deleteTexture(depth);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+    }
     color=depth=width=height=previous=undefined;
   };
   return pass;

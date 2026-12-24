@@ -321,7 +321,7 @@ vec3 pool(vec3 at, vec3 eye, float shade, float t) {
   vec3 rgb=stone*(.42+.55*shade+gathered*(.35+1.9*shade));
   rgb=mix(vec3(.012,.120,.135),rgb,exp(-path*vec3(1.35,.62,.66)));
   // Leaves of light on the skin itself.
-  float facing=.02+.98*pow(1.-max(0.,-dot(ray,wave)),4.);
+  float facing=.02+.98*pow(1.-clamp(-dot(ray,wave),0.,1.),4.);
   vec3 back=reflect(ray,wave);
   float moon=pow(max(0.,dot(back,normalize(vec3(-.58,.37,1.)))),140.)*shade;
   return mix(rgb,paintedSky(back).rgb,facing)+vec3(1.,.88,.66)*moon*.8;
@@ -521,7 +521,7 @@ void main() {
   float face=max(0.,dot(n,light)), up=.5+.5*n.z;
   vec3 rgb=base*(mix(vec3(.34,.33,.33),vec3(.66,.76,.90),up)+vec3(1.,.86,.62)*(.15+.85*sun)*(.25+.75*face));
   rgb+=vec3(1.,.93,.78)*pow(max(0.,dot(n,normalize(V+light))),gloss>1. ? 60. : 26.)*gloss*(.2+.8*sun);
-  if (material<=31) rgb+=base*sheen*pow(1.-max(0.,dot(n,V)),2.)*vec3(.8,.75,.6)*.7;
+  if (material<=31) rgb+=base*sheen*pow(1.-clamp(dot(n,V),0.,1.),2.)*vec3(.8,.75,.6)*.7;
   if (picked==1) rgb+=(pow(1.-clamp(dot(n,V),0.,1.),2.)+.08+.05*sin(clockTime*2.))*vec3(1.,.8,.45);
   if (world.z<${pond.level.toFixed(3)} && material<=32) rgb=immersed(rgb,world,viewer,sun,clockTime);
   color=vec4(rgb,0.);
@@ -556,7 +556,7 @@ export function gardenLife(gl, scene) {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
     gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
     gl.bindVertexArray(null);
-    return {vao,count:index.length};
+    return {vao, count:index.length, type:index instanceof Uint16Array ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT};
   });
   gl.bindBuffer(gl.ARRAY_BUFFER,null);
   let moment, meal;
@@ -593,7 +593,7 @@ export function gardenLife(gl, scene) {
       for (const k of [2,3]) {
         gl.uniform1i(chosen,pick>=starts[k] && pick<starts[k]+counts[k] ? pick-starts[k] : -1);
         gl.bindVertexArray(models[k].vao);
-        gl.drawElementsInstanced(gl.TRIANGLES,models[k].count,gl.UNSIGNED_SHORT,0,counts[k]);
+        gl.drawElementsInstanced(gl.TRIANGLES,models[k].count,models[k].type,0,counts[k]);
       }
       gl.uniform1i(clear,0);
       gl.bindVertexArray(null);
@@ -607,10 +607,10 @@ export function gardenLife(gl, scene) {
       gl.uniform1f(clock,t);
       gl.uniform1f(lift,raise);
       gl.uniform4f(fed,feed ? feed.x : 0,feed ? feed.y : 0,feed ? t-feed.at : 0,feed && t-feed.at<feedingLasts ? 1 : 0);
-      models.forEach(({vao,count},k) => {
+      models.forEach(({vao,count,type},k) => {
         gl.uniform1i(chosen,pick>=starts[k] && pick<starts[k]+counts[k] ? pick-starts[k] : -1);
         gl.bindVertexArray(vao);
-        gl.drawElementsInstanced(gl.TRIANGLES,count,gl.UNSIGNED_SHORT,0,counts[k]);
+        gl.drawElementsInstanced(gl.TRIANGLES,count,type,0,counts[k]);
       });
       gl.bindVertexArray(null);
       gl.useProgram(scene.program);

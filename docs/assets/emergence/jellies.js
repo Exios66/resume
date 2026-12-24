@@ -1,7 +1,7 @@
 // Jellies are mostly water, so they are drawn after everything solid, with blending on: what shows is
 // their edges, their stomachs and the light that runs through them. Space here is upright, bell on top,
 // with the rim of the bell at z = 0 and its radius at half a unit.
-import { compile, waterLight } from "./render-passes.js?v=ef2dda2a50";
+import { compile, waterLight } from "./render-passes.js?v=e358b9dd5a";
 import { tankShape } from "./aquarium.js?v=9a35d9b558";
 import { builder } from "./mesh.js?v=e566d5f341";
 const { sin, cos, PI, sqrt } = Math;
@@ -97,7 +97,7 @@ ${waterLight}
 ${tankShape}
 void main() {
   vec3 viewer=vec3(eye.xy,1.8), V=normalize(viewer-world), n=normalize(turn);
-  float graze=1.-abs(dot(n,V)), r=length(local.xy), a=atan(local.y,local.x);
+  float graze=1.-min(1.,abs(dot(n,V))), r=length(local.xy), a=atan(local.y,local.x);
   // Lit from the column's floor, and faintly from its hood.
   vec3 light=mix(vec3(.50,.86,1.25),vec3(.62,.62,1.15),smoothstep(.6,4.2,world.z))*(1.25-.35*smoothstep(.5,3.4,world.z));
   vec3 rgb=vec3(0.);

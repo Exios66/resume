@@ -37,7 +37,7 @@ void main() {
   else if (world.x>13.9) n=vec3(1.,0.,0.);
   n=normalize(n);
   n*=sign(dot(n,V)+1e-5);
-  float face=max(0.,dot(n,V)), graze=pow(1.-face,4.);
+  float face=clamp(dot(n,V),0.,1.), graze=pow(1.-face,4.);
   vec3 R=reflect(-V,n);
   // What it mirrors: the sea's bright ceiling from inside the tunnel, the dim hall from outside.
   vec3 seen=mix(vec3(.010,.05,.10),vec3(.16,.60,.72),smoothstep(.1,.95,R.z));

@@ -3,10 +3,10 @@
 // walk shader can light skins with caustics, wet highlights and countershading.
 // Markings live in the shader, keyed to these rest coordinates, so they travel
 // with each body as it bends.
-import { compile, waterLight, castShadow, casterCount } from "./render-passes.js?v=ef2dda2a50";
+import { compile, waterLight, castShadow, casterCount } from "./render-passes.js?v=e358b9dd5a";
 import { tank, tunnel, dome, columns } from "./aquarium.js?v=9a35d9b558";
-import { sea } from "./water.js?v=95d37744c9";
-import { moonJelly, seaNettle, jellyPass } from "./jellies.js?v=50b61e365d";
+import { sea } from "./water.js?v=6921476906";
+import { moonJelly, seaNettle, jellyPass } from "./jellies.js?v=3088a3d9e9";
 import { add, sub, mul, unit, builder, stations, spine, weld, flat, sheet } from "./mesh.js?v=e566d5f341";
 const { sin, cos, PI, hypot, atan2, sqrt, min, max, abs } = Math;
 const tau = 2*PI;
@@ -397,7 +397,7 @@ const paths = {
 export const species = [
   ["Whale shark", "Rhincodon typus", 2, "The largest fish alive. It filters plankton through gill pads and cruises at walking pace.", 2.6],
   ["Shark sucker", "Echeneis naucrates", 4, "Remoras ride under the sharks on a suction disc that evolved from a dorsal fin.", .55],
-  ["Reef manta", "Mobula alfredi", 2, "Mantas fly with a wave that runs out along each wing. The shoulder marks are unique to each animal.", 1.7],
+  ["Reef manta", "Mobula alfredi", 2, "Mantas fly with a wave that runs out along each wing. The spots on the belly are unique to each animal.", 1.7],
   ["Hawksbill turtle", "Eretmochelys imbricata", 2, "Overlapping amber scutes and a narrow beak for reaching into the reef.", .9],
   ["Japanese sardine", "Sardinops melanostictus", 180, "The shoal mills round the dome in one direction and opens for anything larger. No fish leads it.", .55],
   ["Yellowtail fusilier", "Caesio cuning", 44, "A plankton-feeding stream that rides the upper current of the tank.", .55],
@@ -979,7 +979,7 @@ vec3 creature() {
     vec3 R = reflect(-V,N);
     vec3 sky = mix(vec3(.02,.1,.18), vec3(.45,.88,1.), smoothstep(-.25,.85,R.z));
     // Mirror-like scales flash as a fish turns its flank toward the light.
-    rgb = mix(rgb, sky*(.75+.35*sun+ca), silver*(.5+.5*pow(1.-max(dot(N,V),0.),2.)));
+    rgb = mix(rgb, sky*(.75+.35*sun+ca), silver*(.5+.5*pow(1.-clamp(dot(N,V),0.,1.),2.)));
   }
   // Leaves, hems and arms let light through.
   if (material == 66 || material == 69) rgb += albedo*tint*.35;
