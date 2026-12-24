@@ -25,8 +25,11 @@ function fit(figure) {
   const body = figure.querySelector(".chart-body"), shown = body?.querySelector("svg");
   const holder = figure.querySelector("template.chart-narrow")?.content, other = holder?.querySelector("svg");
   if (!shown || !other || figure.classList.contains("is-narrow") === phone.matches) return;
+  // A reader on one of the bars stays on that bar in the other drawing.
+  const row = shown.contains(document.activeElement) && document.activeElement.closest(".mark")?.dataset.sourceRow;
   shown.replaceWith(other);
   holder.append(shown);
+  if (row) other.querySelector(`.mark[data-source-row="${row}"]`)?.focus();
   figure.classList.toggle("is-narrow", phone.matches);
   const label = (body.getAttribute("aria-label") || "").replace(/, scrollable$/, "");
   body.setAttribute("aria-label", label+(phone.matches ? "" : ", scrollable"));

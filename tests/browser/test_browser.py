@@ -5272,13 +5272,17 @@ def test_a_chart_in_the_reading_panel_fits_the_screen(site, width):
         for over, drawings, label in fits:
             assert over <= 1 and drawings == 1, fits
             assert width > 600 or not label.endswith("scrollable")
-        # Turning the phone, or narrowing the window, changes the drawings with it, and back.
+        # Turning the phone, or narrowing the window, changes the drawings with it, and back. A reader on a bar stays on it.
         first = charts.first
+        first.locator(".mark").nth(2).focus()
+        bar = page.evaluate("document.activeElement.getAttribute('aria-label')")
         drawn = first.locator("svg").get_attribute("viewBox")
         page.set_viewport_size({"width": 1280 if width == 375 else 375, "height": 800})
         expect(first.locator("svg")).not_to_have_attribute("viewBox", drawn)
+        assert page.evaluate("document.activeElement.getAttribute('aria-label')") == bar
         page.set_viewport_size({"width": width, "height": 800})
         expect(first.locator("svg")).to_have_attribute("viewBox", drawn)
+        assert page.evaluate("document.activeElement.getAttribute('aria-label')") == bar
     finally:
         page.close()
 

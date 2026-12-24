@@ -4,7 +4,7 @@ import { spaces } from "./rooms.js?v=5f6ad2067b";
 import { floorPlan } from "./floor-plan.js?v=bd6b962353";
 import { bays, tour, isGallery, swing } from "./bays.js?v=95533d474d";
 import { kinds } from "./mailroom.js?v=25aaa74d73";
-import { createReader } from "./reader.js?v=fcdf4335d1";
+import { createReader } from "./reader.js?v=a05e9d283a";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
 const turn = Math.PI / 3;
 
