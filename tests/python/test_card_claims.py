@@ -82,7 +82,7 @@ FIGURES = {
     "langtons-ant": [("gallery of 20 published rule sets", "20 ready-made rule sets (machines) in the gallery")],
     "aeroglobe": [("air traffic look like at 18:58 UTC on 8 November 2026",
                    "recorded traffic at 18:58 UTC on 8 November 2026"),
-                  ("draws 11,483 recorded aircraft", "draws the 11,483 that had reported their position"),
+                  ("draws 11,483 recorded aircraft", "The opening view draws 11,483 of them"),
                   ("forward for up to an hour, labeled as projected", "carries the traffic forward for up to an hour"),
                   ("It is not a live feed", "It is not a live feed")],
     "mapreduce-reloaded": [("3.7× faster than one", "3.7× faster with four workers than with one"),

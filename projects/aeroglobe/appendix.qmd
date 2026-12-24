@@ -16,7 +16,7 @@ image-alt: "AeroGlobe project motif"
 
 [Data pipeline · motion model · scope]{.kicker}
 
-These notes support the [AeroGlobe case study](../aeroglobe.qmd). They describe the code at [aaa74f0](https://github.com/Exios66/aeroglobe/blob/aaa74f0e0c7a/README.md), checked on 23 December 2026. They are a scope record, not a live status page.
+These notes support the [AeroGlobe case study](../aeroglobe.qmd). They describe the code at [0f62972](https://github.com/Exios66/aeroglobe/blob/0f629723751a/README.md), checked on 24 December 2026. They are a scope record, not a live status page.
 
 ## Pipeline stages
 
@@ -32,14 +32,24 @@ These notes support the [AeroGlobe case study](../aeroglobe.qmd). They describe 
 
 | Part | Rule |
 | --- | --- |
-| Between reports | Smooth (cubic Hermite) curves through the reported positions, with the reported speed and heading |
+| Between reports | Smooth (cubic Hermite) curves through the reported positions, each curve's direction set by the positions around it. Reported speed and heading are blended separately |
 | Bank angle | Worked out from how hard the curve turns, up to 30° |
 | After the last report | A great circle; the turn rate fades over 45 seconds and the climb rate over 4 minutes |
-| Limits | One hour of projection, a ceiling of 13,100 m, and descents that end at 450 m |
-| Not projected | Aircraft already on an approach, or silent for more than 90 seconds |
+| Limits | One hour of projection and a ceiling of 13,100 m. A descent from higher up ends at 450 m |
+| Landing | Aircraft already low and not climbing carry on along their approach for at most 90 seconds after their last report: level or descending where their reports show which, and otherwise on an assumed standard 3° slope |
+| Not projected | Aircraft too slow to be flying, or silent for more than 90 seconds when the recording ends |
 | Sun and air | Sun position from *Astronomical Almanac* formulas; Mach number and temperature from the International Standard Atmosphere |
 
 A projection is an estimate from the last reported speed, heading and climb. It does not know the flight plan, so it cannot know about later turns.
+
+## Quality of the recording
+
+| Check | Count | What the app does |
+| --- | --- | --- |
+| Aircraft with a single report | 1,506 of 12,476 | Leaves them out of the accuracy test. 989 had gone silent; 328 were still flying and are projected |
+| Silent for more than 90 seconds at the end | 989 | Does not show or project them |
+| Reported speed above 350 m/s | 29 of 24,692 reports | Treats the speed as missing |
+| Steps that imply more than 350 m/s | 58 of 12,216 | Draws them as reported; the cause is not established |
 
 ## Data sources
 
@@ -53,18 +63,19 @@ A projection is an estimate from the last reported speed, heading and climb. It 
 | Natural Earth | Coastlines and borders | Public domain |
 | OpenStreetMap | Time zones and optional street tiles | ODbL; © OpenStreetMap contributors |
 
-The repository records where each [imagery file](https://github.com/Exios66/aeroglobe/blob/aaa74f0e0c7a/public/textures/SOURCES.md) and each [airport and airline table](https://github.com/Exios66/aeroglobe/blob/aaa74f0e0c7a/pipeline/inputs/SOURCES.md) came from.
+The repository records where each [imagery file](https://github.com/Exios66/aeroglobe/blob/0f629723751a/public/textures/SOURCES.md) and each [airport and airline table](https://github.com/Exios66/aeroglobe/blob/0f629723751a/pipeline/inputs/SOURCES.md) came from.
 
 A full global day needs about 10 GB of disk and roughly 6 GB of memory at build time.
 
 ## Built versus planned
 
-| Built (at aaa74f0) | Planned, not built |
+| Built (at 0f62972) | Planned, not built |
 | --- | --- |
 | Globe with day, night and city lights for the time on the clock | A published real historical day |
 | Motion between reports, and an hour of labeled projection | Decoding data off the main thread |
 | Orbit and chase cameras with flight instruments | Inferred routes between airports |
-| Search, filters and a guided tour | — |
+| Search, filters and a guided tour | Accuracy at 1 to 60 minutes, which needs a full day |
+| An accuracy test against two baselines | — |
 | Route-pair search over the loaded day's index (the short real recording has no known routes) | — |
 | Aircraft history panel | — |
 | Time-zone overlay | — |
@@ -79,6 +90,7 @@ Each count was taken by running the test suite, or counting source lines, at the
 | --- | --- | --- | --- |
 | 26 November 2026 | `a011ff7` | 451, in 54 of 56 files | 8,091 |
 | 23 December 2026 | `aaa74f0` | 1,003, in all 84 files | 19,983 |
+| 24 December 2026 | `0f62972` | 1,074, in all 90 files | 20,922 |
 
 The two files that did not run in November needed a time-zone download that the run could not fetch. Those boundaries now ship with the project.
 
@@ -87,6 +99,7 @@ The two files that did not run in November needed a time-zone download that the 
 ```sh
 npm install
 npm test
+npm run evaluate -- --data https://exios66.github.io/aeroglobe/data/
 DATA_SOURCE=sample npm run build       # offline, the simulated day
 npm run build:check
 ```
