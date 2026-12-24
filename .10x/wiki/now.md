@@ -16,6 +16,8 @@ when the state changes; move anything that shipped to one line in [History](hist
 #232 follows it: the AeroGlobe pages match the rebuilt app (Exios66/aeroglobe#83), and AeroGlobe is a full Projects card and the seventh
 Home card. GitHub Pages deploys `main:/docs` to https://exios66.github.io/resume/. The Owlcot terminal and the Museum of Emergence are not on `main`.
 
+#236 follows with AeroGlobe 2.0.0 (Exios66/aeroglobe#85): a measured accuracy section, new counts and captures, pinned to `0f62972`.
+
 ## Numbers on main
 
 | Metric | Value | Bar |
@@ -45,8 +47,6 @@ or unpublished.
 
 ## Next steps
 
-- AeroGlobe 2.0.0: branch `claude/great-keller-idop8c` here and in Exios66/aeroglobe. Deploy the app and merge its branch first, then this one,
-  because the pages describe `0f62972`. If that merge is a squash, keep the link to `0f62972` working or re-pin it.
 - Owner decisions: [Owner](owner.md) lists what is waiting (Clarity ID, #71 employment, cover signoff).
 - Studies in Emergence continues on #206 ([area page](areas/emergence.md)).
 - Next hill-climb segment: fix the measure bar for nested lists (MapReduce artefact) at a segment
