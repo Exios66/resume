@@ -108,7 +108,7 @@ def check(facts, page, index, readme):
     bubble = facts["bubble"]
     expect("bubble tile", f"[{bubble['same_spells']}]{{.stat-value}} [of simulated random paths")
     # the page, the card and the README say the test does not clearly show a bubble: false once under 5% of like walks match it
-    holds("no clear bubble", int(bubble["same_spells"].rstrip("%")) > 5, bubble)
+    holds("no clear bubble", int(bubble["same_spells"].rstrip("%")) >= 5, bubble)
     holds("every index stretch is a rise", all(e["direction"] == "rising" for e in mine), mine)
     expect("prices through", f"with prices through {last}")
     volumes = sum(n for kind, n in facts["revised"].items() if kind.endswith(" volume"))

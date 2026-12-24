@@ -102,14 +102,54 @@ def test_a_revised_close_fails():
     assert "no closing price was revised" in failed
 
 
-def test_a_clear_bubble_result_fails():
-    """The page, the card and the README say the test shows no clear bubble. That must fail once it does."""
+def bubble_turns_clear(facts):
+    facts["bubble"]["same_spells"] = "4%"
+
+
+def an_index_stretch_falls(facts):
+    next(e for e in facts["episodes"] if e["series"] == "INDEX")["direction"] = "falling"
+
+
+def nvidia_peaks_in_a_rise(facts):
+    facts["peaks_in_a_fall"].remove("NVDA")
+
+
+def nvidia_falls_twice(facts):
+    fall = next(e for e in facts["episodes"] if e["series"] == "NVDA" and e["direction"] == "falling")
+    facts["episodes"].append({**fall, "start": "2025-04-01", "end": "2025-04-10"})
+
+
+def iren_passes(facts):
+    facts["passing"][facts["passing"].index("ARM")] = "IREN"
+
+
+def reading_drops_below_the_line(facts):
+    facts["bubble"]["reading"] = facts["bubble"]["line"] - 0.01
+
+
+@pytest.mark.parametrize(("change", "label"), [
+    (bubble_turns_clear, "no clear bubble"),
+    (an_index_stretch_falls, "every index stretch is a rise"),
+    (nvidia_peaks_in_a_rise, "NVIDIA's highest reading is in its only fall"),
+    (nvidia_falls_twice, "NVIDIA's highest reading is in its only fall"),
+    (iren_passes, "the index passes and IREN does not"),
+    (reading_drops_below_the_line, "the reading is above the line"),
+])
+def test_a_statement_the_facts_no_longer_support_fails(change, label):
+    """The page states these in words, so a change in the facts must fail them even with every figure in place."""
     checker = runpy.run_path(str(SCRIPT))
     facts = json.loads(fixture().read_text(encoding="utf-8"))
     texts = [(ROOT / name).read_text(encoding="utf-8") for name in (PAGE_FILE, CARD_FILE, README_FILE)]
-    facts["bubble"]["same_spells"] = "4%"
-    failed = {label for label, passed, _ in checker["check"](facts, *texts) if not passed}
-    assert "no clear bubble" in failed
+    change(facts)
+    assert label in {name for name, passed, _ in checker["check"](facts, *texts) if not passed}
+
+
+def test_five_percent_is_still_not_a_clear_bubble():
+    """The line is under 5%, as the wiki says; exactly 5% does not cross it."""
+    checker = runpy.run_path(str(SCRIPT))
+    facts = json.loads(fixture().read_text(encoding="utf-8"))
+    facts["bubble"]["same_spells"] = "5%"
+    assert next(passed for name, passed, _ in checker["check"](facts, "", "", "") if name == "no clear bubble")
 
 
 def test_a_changed_count_or_a_longer_fund_stretch_is_judged_on_its_own_terms():
@@ -165,7 +205,7 @@ def test_extract_reads_a_checkout(tmp_path):
         "The slope of index returns on SPY was 1.50 here. The correlation with the 10-year yield was 0.10 here.\n")
     (tmp_path / "results/explosive.md").write_text(
         "Critical values come from 2,000 walks. Breadth on 2022-12-05 was 50%. Its low\n"
-        "Of 2,000 random walks as long as the index, 70% have at least one episode and 30% have at least 1. "
+        "Of 2,000 random walks as long as the index, 70% have at least one episode and 30% have at least 3. "
         "**The index's whole history.** Its largest reading (GSADF) is 2.50, against 2.25 for 95% of plain random walks. "
         "Of walks that keep the index's own calm and stormy spells, 15% read at least as high.\n"
         "## Every series\n| Series | from | n | GSADF | cv | Whole history |\n| INDEX | d | 4 | 2.50 | 2.25 | above |\n"
