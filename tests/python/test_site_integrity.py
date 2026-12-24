@@ -116,7 +116,8 @@ class SearchTests(unittest.TestCase):
         entry = next(e for e in json.loads((checks.DOCS / "search-index.json").read_text(encoding="utf-8")) if e["u"] == "emergence.html")
         for name in ("Museum of Emergence", "aquarium", "garden", "Owlcot"):
             self.assertIn(name, entry["d"])
-        for control in ("█", "Step closer", "Enter room", "Pause motion"):
+        self.assertTrue(entry["b"].startswith("Owlcot a tribute to Hermes"), entry["b"][:80])
+        for control in ("█", "Step closer", "Enter room", "Pause motion", "session locked", "theme:", "Enable JavaScript"):
             self.assertNotIn(control, entry["b"])
 
     def test_search_index_covers_every_public_page_once(self):

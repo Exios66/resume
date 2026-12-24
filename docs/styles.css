@@ -244,6 +244,7 @@ p { margin: 0 0 12px; }
 .site-header + main .page { margin-top: 16px; }
 .page :is(h2, h3, h4, [id]) { scroll-margin-top: 16px; }
 @media (min-width: 721px) {
+  html { scroll-padding-top: 80px; }
   .site-header {
     position: sticky; top: 0; z-index: 20; max-width: none; margin: 0;
     padding: 14px max(24px, calc((100% - var(--frame)) / 2));
@@ -253,8 +254,8 @@ p { margin: 0 0 12px; }
   .site-header.is-scrolled { border-bottom-color: var(--rule); }
   .site-nav { max-width: var(--frame); margin: 0 auto; }
   .site-header + main .page { margin-top: 8px; }
-  .page :is(h2, h3, h4, [id]) { scroll-margin-top: 84px; }
-  .page[id] { scroll-margin-top: 84px; }
+  .page :is(h2, h3, h4, [id]) { scroll-margin-top: 4px; }
+  .page[id] { scroll-margin-top: 4px; }
   body { font-size: 17px; line-height: 1.65; }
 }
 @media (min-width: 721px) {
@@ -303,6 +304,7 @@ h1.page-title { margin: 0 0 12px; font: 450 clamp(1.7rem, .68rem + 3.4vw, 3.4rem
     display: flex; align-items: center;
   }
   .cards-side > .card > .card-cover svg { height: auto; aspect-ratio: 8 / 3; }
+  .cards-side > .card > .card-cover svg:has(.cv-grid) { mask-image: linear-gradient(transparent, #000 18% 82%, transparent); }
 }
 .writing-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
 @media (min-width: 560px) {
@@ -1087,7 +1089,7 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
 .footnotes { max-width: calc(var(--measure) + 48px); margin: 24px auto 40px; padding: 24px 24px 0; border-top: 1px solid var(--rule); font-size: .9rem; line-height: 1.65; }
 .footnotes > hr { display: none; }
 .footnotes > ol { max-width: 40em; }
-.footnotes li { margin-block: 1em; scroll-margin-top: 84px; }
+.footnotes li { margin-block: 1em; scroll-margin-top: 4px; }
 .footnotes a { overflow-wrap: anywhere; text-decoration: underline; }
 .footnotes .pages { white-space: nowrap; }
 .footnotes .footnote-back { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; margin-inline-start: .25em; vertical-align: middle; }
@@ -1104,6 +1106,7 @@ a.footnote-ref + a.footnote-ref { margin-inline-start: .3em; }
 .page .chart-return { margin-bottom: 18px; }
 .chart-tools a, .chart-return a { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 10px; border: 1px solid var(--rule); border-radius: 6px; }
 .chart-title[tabindex], table.chart-source { scroll-margin-top: 110px; }
+@media (min-width: 721px) { .chart-title[tabindex], table.chart-source { scroll-margin-top: 30px; } }
 .chart-title[tabindex]:focus, table.chart-source:focus { outline: 2px solid var(--accent); outline-offset: 4px; }
 @media print {
   .chart-tools, .chart-return { display: none; }

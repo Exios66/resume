@@ -88,7 +88,8 @@ class SmallCssFixTests(unittest.TestCase):
 
     def test_page_with_its_own_id_clears_the_sticky_header(self):
         wide = block(CSS, "@media (min-width: 721px)")
-        self.assertRegex(wide, r"\.page\[id\] \{ scroll-margin-top: 84px; \}")
+        padding, margin = (re.search(rule, wide) for rule in (r"html \{ scroll-padding-top: (\d+)px; \}", r"\.page\[id\] \{ scroll-margin-top: (\d+)px; \}"))
+        self.assertEqual(int(padding[1]) + int(margin[1]), 84)
 
     def test_color_scheme_is_declared_for_light_and_both_dark_blocks(self):
         self.assertRegex(block(CSS, ":root {"), r"color-scheme: light;")

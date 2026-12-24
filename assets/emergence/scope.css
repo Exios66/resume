@@ -11,8 +11,8 @@
   border-radius: 6px;
   overflow: hidden;
   box-shadow: 0 20px 60px #0004, 0 0 0 1px color-mix(in srgb, var(--accent) 5%, transparent);
-  /* The unlock scrolls the shell into view below the sticky site header. */
-  scroll-margin-top: 88px;
+  /* The unlock scrolls the shell into view below the sticky site header, which html's scroll-padding-top clears. */
+  scroll-margin-top: 8px;
 }
 /* Morningstar Unlimited, the session Owlcot unlocks: the same TUI at dawn. Violet night, a gold
    morning star, rose glow. Every colour below comes from these tokens, so the whole shell changes at once. */
@@ -229,6 +229,12 @@
 .scope .boot a { color: var(--accent); text-decoration: underline dotted color-mix(in srgb, var(--accent) 53%, transparent); text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; margin-block: -11px; }
 .scope .field-controls small { display: block; font-size: .875rem; color: #c3c8cf; }
 .scope:not(:has(.console:not([hidden]))) .boot { display: none; }
+/* Until the script starts them, the boot lines and the prompt hold their places unseen, so nothing below them
+   jumps on a slow connection. The lines type in once they show. */
+@media screen and (scripting: enabled) {
+  .scope .console[hidden], .scope:has(.console[hidden]) .boot { display: block !important; visibility: hidden; } /* over the site's [hidden] rule */
+  .scope:has(.console[hidden]) .boot * { animation: none; }
+}
 @media (max-width: 360px) {
   .scope-bar { padding-inline: 2%; }
   .scope .boot { flex-wrap: wrap; }
@@ -254,6 +260,7 @@
 .scope .commands button:focus-visible { outline-offset: 1px; }
 @media screen {
   body:has(.scope[data-study]) .site-header, .scope[data-study] .scope-bar { display: none; }
+  html:has(.scope[data-study]) { scroll-padding-top: 0; }
   body:has(.scope[data-study]) .page.observatory { margin-top: 0; padding-top: 0; }
   .observatory .scope[data-study] {
     margin-inline: calc(50% - 50vw);

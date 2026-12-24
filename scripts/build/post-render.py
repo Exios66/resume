@@ -235,7 +235,9 @@ class SearchBodyParser(HTMLParser):
 
     VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
     # Interface hints and button labels (prepare_translation) are not page content.
-    EXCLUDED = {"back", "project-nav", "project-pager", "page-toc", "scroll-hint", "zoom-hint", "code-copy-button", "role-print"}
+    EXCLUDED = {"back", "project-nav", "project-pager", "page-toc", "scroll-hint", "zoom-hint", "code-copy-button", "role-print",
+                # The Owlcot terminal's status bar, boot messages and prompt.
+                "scope-bar", "boot", "hints"}
     BLOCKS = {"p", "div", "section", "article", "h1", "h2", "h3", "h4", "h5", "h6", "li", "tr", "td", "th", "br", "pre"}
 
     def __init__(self):
@@ -246,7 +248,7 @@ class SearchBodyParser(HTMLParser):
     def handle_starttag(self, tag, attrs):
         given = dict(attrs)
         classes = (given.get("class") or "").split()
-        skip = (bool(self.stack and self.stack[-1][1]) or tag in {"nav", "script", "style", "svg", "button", "dialog"}
+        skip = (bool(self.stack and self.stack[-1][1]) or tag in {"nav", "script", "style", "svg", "button", "label", "dialog", "noscript"}
                 or given.get("aria-hidden") == "true" or bool(self.EXCLUDED.intersection(classes)))
         if not skip and tag in self.BLOCKS:
             self.parts.append(" ")
