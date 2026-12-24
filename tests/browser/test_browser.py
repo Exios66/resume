@@ -3146,7 +3146,8 @@ def test_museum_rooms_and_living_collections(site):
         stopped = page.evaluate("uniform('clockTime')")
         page.wait_for_timeout(150)
         assert page.evaluate("uniform('clockTime')") == stopped
-        dialog.locator(".garden").click()
+        # From the keyboard: a loaded machine can take the five still seconds after which the controls fade.
+        dialog.locator(".garden").press("Enter")
         expect(dialog.locator("strong")).to_have_text("Glass garden")
         assert page.evaluate("hall()") == 7
         # Every room moves now, so every room has the switch. The garden opens still here too.

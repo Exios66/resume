@@ -117,6 +117,8 @@ class SearchTests(unittest.TestCase):
         for name in ("Museum of Emergence", "aquarium", "garden", "Owlcot"):
             self.assertIn(name, entry["d"])
         self.assertTrue(entry["b"].startswith("Owlcot a tribute to Hermes"), entry["b"][:80])
+        # The one study drawn without scripts keeps its caption, so a search for it still finds the page.
+        self.assertIn("Lorenz, The Eternal Return", entry["b"])
         for control in ("█", "Step closer", "Enter room", "Pause motion", "session locked", "theme:", "Enable JavaScript"):
             self.assertNotIn(control, entry["b"])
 
