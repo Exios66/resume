@@ -3,7 +3,9 @@ const { chromium }=require(process.cwd()+"/node_modules/playwright");
  const b=await chromium.launch();
  try{
  const page=await b.newPage({viewport:{width:1280,height:800},reducedMotion:"reduce"});
- page.on('pageerror',console.error);
+ // A frame that throws ends the walk's drawing, but not the counting below: no number is given for such a room.
+ const broken=[];
+ page.on('pageerror',e=>broken.push(e));
  page.on('console',m=>{if(m.type()==='warning'&&!m.text().includes('stall')) console.error(m.text())});
  await page.goto('http://127.0.0.1:8729/emergence.html');
  const click=s=>page.locator(s).click();
@@ -14,14 +16,15 @@ const { chromium }=require(process.cwd()+"/node_modules/playwright");
  const gl=document.querySelector('.walk-view').getContext('webgl2');
  return gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL);
  }));
- for(let i=-1;i<8;i++){
+ // The hall, the seven exhibits in the order their dials stand, the aquarium and the garden.
+ for(const i of [-1,0,1,2,3,4,8,5,6,7]){
  if(i>=0){
  await click('.walk');
- if(i>0 && i<6) await page.keyboard.press('ArrowRight');
+ if(i>0 && i!==6 && i!==7) await page.keyboard.press('ArrowRight');
  await click(i===6?'.aquarium':i===7?'.garden':'.enter-room');
  await page.locator('[data-space="'+i+'"]').waitFor();
  }
- if(i===6) await click('.pause-reef');
+ if(i===6) await page.locator('.pause-reef').press('Enter'); // The controls may have faded; the keyboard still reaches them.
  else await page.keyboard.down('ArrowRight');
  const r=await page.evaluate(async()=>{
  const c=document.querySelector('.walk-view');
@@ -32,8 +35,9 @@ const { chromium }=require(process.cwd()+"/node_modules/playwright");
  ts.sort((a,b)=>a-b);
  return {fps:+(ts.length*1000/(t-start)).toFixed(1),p95:+ts[Math.floor(.95*ts.length)].toFixed(1),pixels:[c.width,c.height]};
  });
+ if(broken.length) throw Error('space '+i+' failed while it was measured: '+broken[0]);
  console.log(i,JSON.stringify(r));
  if(i!==6)await page.keyboard.up('ArrowRight');
  }
  }finally{await b.close()}
-})()
+})().catch(e=>{console.error(e);process.exitCode=1})

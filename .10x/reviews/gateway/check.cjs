@@ -83,8 +83,10 @@ async function bootDown(engine) {
 }
 
 (async () => {
-  for (const engine of [chromium, webkit, firefox]) {
-    if (!process.argv[2] || process.argv[2] === engine.name()) {
+  const engines = [chromium, webkit, firefox], names = engines.map(engine => engine.name()), only = process.argv[2];
+  if (only && !names.includes(only)) throw Error("Unknown browser " + only + ": use " + names.join(", "));
+  for (const engine of engines) {
+    if (!only || only === engine.name()) {
       await check(engine);
       await bootDown(engine);
     }

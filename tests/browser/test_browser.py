@@ -3148,8 +3148,7 @@ def test_aquarium_species_guide_and_observing(site, width):
         # Observing: no input for six seconds fades the controls; a key brings them back.
         page.mouse.move(2, 2)
         page.wait_for_function("document.querySelector('.rotunda').classList.contains('observing')", timeout=9000)
-        page.wait_for_timeout(1000)
-        assert float(dialog.locator(".gallery-top").evaluate("e => getComputedStyle(e).opacity")) < .05
+        page.wait_for_function("getComputedStyle(document.querySelector('.gallery-top')).opacity < .05", timeout=5000)
         page.keyboard.press("Shift")
         expect(dialog).not_to_have_class(re.compile("observing"))
         # Facing back into the lobby, Identify says so instead of doing nothing.
