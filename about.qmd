@@ -56,7 +56,7 @@ I also enjoy building things you can experiment with in a browser. In [Neuron At
 :::
 
 ::: {.degree}
-*M.S., Psychology: Data Science in Human Behavior*. **GPA: 3.85**
+*M.S., Psychology: Data Science in Human Behavior*. **GPA: 3.56**
 :::
 
 Roughly 95% of my coursework was in data science and data engineering. I studied statistical modeling, trained and evaluated machine learning models, and built distributed systems with Spark, HDFS and gRPC.
@@ -72,7 +72,7 @@ My [graduate research](research.qmd) included work on language models and survey
 ::: {.degree}
 *B.S., Psychology*
 
-Concentration: Neuroscience. **GPA: 3.93**
+Concentration: Neuroscience. **GPA: 3.79**
 :::
 
 I minored in sociology and studied cognitive and computational neuroscience, clinical psychology, psychopharmacology, psychometrics and statistics. I also took courses in philosophy, neuroethics and pre-law.
