@@ -14,7 +14,8 @@ const out=process.env.SHOTS;
         await p.waitForTimeout(160);
         await p.screenshot({path:out+"/"+width+"-"+colorScheme+"-"+label+".png"});
       };
-      const click=s=>p.locator(s).click();
+      // A move of the pointer brings back controls that faded while a slow device drew.
+      const click=async s=>{await p.mouse.move(2,300);await p.mouse.move(4,302);await p.locator(s).click();};
       await p.goto("http://127.0.0.1:8729/emergence.html");
       await click(".login");await click(".museum-entry");
       await p.waitForFunction(()=>document.querySelector(".caption").textContent.startsWith("Drag"));
