@@ -2,10 +2,10 @@
 title: Now
 summary: The current state of main, open pull requests, live numbers and the next steps. Rewritten, never appended.
 tags: [state]
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
-# Now (23 December 2026)
+# Now (24 December 2026)
 
 Trust GitHub over this page for merge state: `gh pr list`, `git log origin/main`. Rewrite this page
 when the state changes; move anything that shipped to one line in [History](history.md).
@@ -45,6 +45,8 @@ or unpublished.
 
 ## Next steps
 
+- AeroGlobe 2.0.0: branch `claude/great-keller-idop8c` here and in Exios66/aeroglobe. Deploy the app and merge its branch first, then this one,
+  because the pages describe `0f62972`. If that merge is a squash, keep the link to `0f62972` working or re-pin it.
 - Owner decisions: [Owner](owner.md) lists what is waiting (Clarity ID, #71 employment, cover signoff).
 - Studies in Emergence continues on #206 ([area page](areas/emergence.md)).
 - Next hill-climb segment: fix the measure bar for nested lists (MapReduce artefact) at a segment
