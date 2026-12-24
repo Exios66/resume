@@ -18,19 +18,24 @@ function page(url) {
   }
   return pages.get(url);
 }
+// As the site does (assets/js/site.js): on a phone a wide chart gives way to the narrow drawing it carries. The one
+// not in use waits in the template, so turning the phone swaps them back.
+const phone = matchMedia("(max-width: 600px)");
+function fit(figure) {
+  const body = figure.querySelector(".chart-body"), shown = body?.querySelector("svg");
+  const holder = figure.querySelector("template.chart-narrow")?.content, other = holder?.querySelector("svg");
+  if (!shown || !other || figure.classList.contains("is-narrow") === phone.matches) return;
+  shown.replaceWith(other);
+  holder.append(shown);
+  figure.classList.toggle("is-narrow", phone.matches);
+  const label = (body.getAttribute("aria-label") || "").replace(/, scrollable$/, "");
+  body.setAttribute("aria-label", label+(phone.matches ? "" : ", scrollable"));
+}
 // A copy of the page's article, with its addresses made whole and what only works on the page itself left out.
 function article(source, url) {
   const copy = document.importNode(source, true), whole = value => new URL(value, url).href;
   copy.querySelectorAll("script,.back,.project-pager,.page-toc,.chart-tools,.chart-return").forEach(node => node.remove());
-  // As the site does on a phone (assets/js/site.js): a wide chart gives way to the narrow drawing it carries.
-  if (matchMedia("(max-width: 600px)").matches) copy.querySelectorAll("figure.chart").forEach(figure => {
-    const narrow = figure.querySelector("template.chart-narrow")?.content.querySelector("svg"), wide = figure.querySelector(".chart-body svg");
-    if (!narrow || !wide) return;
-    wide.replaceWith(document.importNode(narrow, true));
-    figure.classList.add("is-narrow");
-    const body = figure.querySelector(".chart-body");
-    body.setAttribute("aria-label", (body.getAttribute("aria-label") || "").replace(/, scrollable$/, ""));
-  });
+  copy.querySelectorAll("figure.chart").forEach(fit);
   copy.querySelectorAll("svg.icon").forEach(icon => {
     const id = icon.querySelector("use")?.getAttribute("href");
     if (!id || !document.querySelector(id)) icon.remove();
@@ -188,6 +193,7 @@ export function createReader(gallery, models, { enterSky, hold }) {
     if (gallery.open && !gallery.contains(document.activeElement)) opener?.focus({ preventScroll:true });
   });
   gallery.addEventListener("close", () => panel.close());
+  phone.addEventListener("change", () => body.querySelectorAll("figure.chart").forEach(fit));
   let opener;
   const open = () => { opener = document.activeElement; hold(true); if (!panel.open) panel.showModal(); };
   return {

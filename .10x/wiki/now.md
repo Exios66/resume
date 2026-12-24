@@ -12,9 +12,10 @@ when the state changes; move anything that shipped to one line in [History](hist
 
 ## Main
 
-`main` carries the portfolio sweep (#230), the rebuilt AeroGlobe pages (#232) and, with #206, the Owlcot terminal and the
-Museum of Emergence: see their lines in [History](history.md). GitHub Pages deploys `main:/docs` to
-https://exios66.github.io/resume/. The museum is reached from the card at the end of About and Research, or from Home →
+`main` carries the portfolio sweep (#230) and the rebuilt AeroGlobe pages (#232): see their lines in [History](history.md).
+GitHub Pages deploys `main:/docs` to https://exios66.github.io/resume/. #206 brings the Owlcot terminal and the Museum of
+Emergence. If this page is on `main`, it has merged; the check of its live build is the first of the next steps until that
+line goes. The museum is reached from the card at the end of About and Research, or from Home →
 Explore → **Open the Owlcot terminal** → log in → **Museum** (or type `museum`).
 
 ## Numbers on main
@@ -34,7 +35,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 | --- | --- | --- |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | another session's, base `main`; leave `projects/degen-llms*` to it |
 
-#206 landed with #226, #231 and #233 inside it, after CodeFactor's 40 source findings and an independent sweep were dealt with.
+#206 holds #226, #231, #233 and #235. #235 deals with CodeFactor's 40 source findings and an independent sweep.
 The guest book stays closed until the owner sets up its store ([steps](../../scripts/guestbook/README.md)). Nothing merges
 without the owner's word: [Workflow](workflow.md).
 
@@ -44,13 +45,13 @@ or unpublished.
 
 ## Next steps
 
-- `scripts/evidence/publish.py` and `scripts/wiki/kg.py`: split their long `main` functions, in a pull request of their own to
-  `main` (owner's review of #206).
-- Owner decisions: [Owner](owner.md) lists what is waiting (Clarity ID, #71 employment, cover signoff).
 - Studies in Emergence: confirm the live Pages build (including a chaos soak against it:
   `.10x/reviews/museum/chaos.py --base https://exios66.github.io/resume/`), then the physical iPhone and
   Android checks in the [development plan](../specs/emergence/museum.md). New rooms and controls extend the chaos
   harness. See [Studies in Emergence](areas/emergence.md).
+- `scripts/evidence/publish.py` and `scripts/wiki/kg.py`: split their long `main` functions, in a pull request of their own to
+  `main` (owner's review of #206).
+- Owner decisions: [Owner](owner.md) lists what is waiting (Clarity ID, #71 employment, cover signoff).
 - A pull request of its own makes the test suite faster and the same on every platform (owner's
   request, 22 December 2026). Baseline that day with four workers and software-drawn 3D: 839 passed, 2 skipped in
   17:07, then the four chaos runs. Every test stays; time per test is measured first, then waits, worker balance

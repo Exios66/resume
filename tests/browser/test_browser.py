@@ -2936,12 +2936,13 @@ def test_rotunda_walk_fallback(site):
         page.close()
 
 
-def test_a_room_that_did_not_download_can_be_tried_again(site):
-    """One dropped download does not turn 3D off for the rest of the visit."""
+@pytest.mark.parametrize("dropped", ["rotunda.bin", "walk.js"])
+def test_a_room_that_did_not_download_can_be_tried_again(site, dropped):
+    """One dropped download, of the rooms or of the code that draws them, does not turn 3D off for the rest of the visit."""
     browser, base = site
     page = browser.new_page(reduced_motion="reduce")
     try:
-        page.route("**/rotunda.bin*", lambda route: route.abort(), times=1)
+        page.route(f"**/{dropped}*", lambda route: route.abort(), times=1)
         dialog = _open_museum(page, base)
         dialog.locator(".garden").focus()
         page.keyboard.press("Enter")
@@ -2954,6 +2955,32 @@ def test_a_room_that_did_not_download_can_be_tried_again(site):
         expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=20000)
         assert dialog.get_attribute("data-space") == "7"
         expect(page.locator(".walk-view")).to_have_role("img")
+    finally:
+        page.close()
+
+
+def test_a_failed_download_is_still_explained_once_the_hall_is_painted(site):
+    """The hall's picture arriving after the rooms had failed to load used to wipe the message that said so."""
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    held = []
+    try:
+        page.route("**/rotunda.bin*", lambda route: route.abort())
+        page.route("**/atrium.webp*", lambda route: held.append(route))
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        caption = page.locator(".rotunda .caption")
+        expect(caption).to_have_text("Lighting the gallery…")
+        page.locator(".walk").click()
+        expect(caption).to_contain_text("did not load")
+        dark = page.locator(".rotunda canvas").evaluate("c => c.toDataURL()")
+        for route in held:
+            route.continue_()
+        page.wait_for_function("dark => document.querySelector('.rotunda canvas').toDataURL() !== dark", arg=dark, timeout=20000)
+        expect(caption).to_contain_text("did not load")
+        page.locator(".gallery-nav > button").last.click()
+        expect(caption).to_contain_text("Drag to turn")
     finally:
         page.close()
 
@@ -5245,6 +5272,13 @@ def test_a_chart_in_the_reading_panel_fits_the_screen(site, width):
         for over, drawings, label in fits:
             assert over <= 1 and drawings == 1, fits
             assert width > 600 or not label.endswith("scrollable")
+        # Turning the phone, or narrowing the window, changes the drawings with it, and back.
+        first = charts.first
+        drawn = first.locator("svg").get_attribute("viewBox")
+        page.set_viewport_size({"width": 1280 if width == 375 else 375, "height": 800})
+        expect(first.locator("svg")).not_to_have_attribute("viewBox", drawn)
+        page.set_viewport_size({"width": width, "height": 800})
+        expect(first.locator("svg")).to_have_attribute("viewBox", drawn)
     finally:
         page.close()
 
@@ -6327,8 +6361,8 @@ def test_garden_crowns_carry_clusters_and_their_shadows_sway(site):
                 def still(route):
                     body = route.fetch().text()
                     # Checked below: a failure in here would leave the request, and the test, waiting for good.
-                    stopped.append(body.count("!budget.deep ? 0 : time,"))
-                    route.fulfill(body=body.replace("!budget.deep ? 0 : time,", "!budget.deep ? 0 : 0,"), content_type="text/javascript")
+                    stopped.append(body.count("!deep ? 0 : time,"))
+                    route.fulfill(body=body.replace("!deep ? 0 : time,", "!deep ? 0 : 0,"), content_type="text/javascript")
                 page.route("**/assets/emergence/walk.js*", still)
             page.goto(base + "404.html")
             seen[sway] = page.evaluate("""async () => {""" + LIVE_ROOM + """

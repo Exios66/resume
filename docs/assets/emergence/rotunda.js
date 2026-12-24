@@ -4,7 +4,7 @@ import { spaces } from "./rooms.js?v=5f6ad2067b";
 import { floorPlan } from "./floor-plan.js?v=bd6b962353";
 import { bays, tour, isGallery, swing } from "./bays.js?v=95533d474d";
 import { kinds } from "./mailroom.js?v=25aaa74d73";
-import { createReader } from "./reader.js?v=b23a200c48";
+import { createReader } from "./reader.js?v=fcdf4335d1";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
 const turn = Math.PI / 3;
 
@@ -537,12 +537,17 @@ export function createGallery(dialog, models, portrait, observe) {
     setLoading(true);
     const selected = index;
     walkButton.textContent = "Loading…";
+    // The pressed button was switched off meanwhile, which leaves the keyboard nowhere.
+    const refocus = () => {
+      if (dialog.open && document.activeElement === document.body) (pressed.disabled ? find(".plan") : pressed).focus();
+    };
     // The museum closed, or the view was lost, while something was being read: the buttons work again.
     const stay = () => {
       drop();
       if (loading !== request) return;
       setLoading(false);
       walkButton.textContent = "Free walk";
+      refocus();
     };
     try {
       const { createWalk } = await import("./walk.js?v=1d8cc4588b").catch(error => { throw Object.assign(error,{ again:true }); });
@@ -575,8 +580,7 @@ export function createGallery(dialog, models, portrait, observe) {
       if (!request.signal.aborted) {
         console.warn("Unable to open the 3D galleries",error);
         unavailable(error.again && "download");
-        // The button that was pressed was switched off meanwhile, which leaves the keyboard nowhere.
-        if (dialog.open && document.activeElement === document.body) (pressed.disabled ? find(".plan") : pressed).focus();
+        refocus();
       }
     } finally {
       if (loading === request) loading = null;
@@ -672,11 +676,12 @@ export function createGallery(dialog, models, portrait, observe) {
   // Fetches the picture for the view a visitor asked for, and shows it if they are still there when it comes.
   function light() {
     const requested = view(), waiting = () => !walking && !map && requested === view();
+    const caption = find(".caption"), lighting = "Lighting the gallery…";
     // Clear the previous exhibit and its hit targets so nothing stale can be tapped.
     targets.length = 0;
     ctx.fillStyle = "#090e21";
     ctx.fillRect(0,0,canvas.width,canvas.height);
-    find(".caption").textContent = "Lighting the gallery…";
+    caption.textContent = lighting;
     if (pending[requested]) return;
     const job = pending[requested] = panorama(near ? "plinth"+(index || "") : "atrium").then(source => {
       // The museum may have closed meanwhile. Then only the hall is kept, and only until the minute is up.
@@ -685,10 +690,14 @@ export function createGallery(dialog, models, portrait, observe) {
       if (requested && requested!==view()) return;
       if (requested) rooms.length=1;
       rooms[requested] = source;
-      if (waiting()) show();
+      if (!waiting()) return;
+      // What was said meanwhile, that the 3D rooms did not load for one, still holds.
+      const said = caption.textContent;
+      show();
+      if (said !== lighting) caption.textContent = said;
     }).catch(() => {
       if (waiting()) {
-        find(".caption").textContent = "This view did not load. Step back, or enter the room.";
+        caption.textContent = "This view did not load. Step back, or enter the room.";
         reveal();
       }
     }).finally(() => { if (pending[requested]===job) pending[requested] = null; });
