@@ -53,10 +53,10 @@ The first version did that, but it did not look or feel like a place. It was a t
 
 ```{=html}
 <figure class="clip">
-<video controls loop muted playsinline preload="none" data-autoplay width="1280" height="668" data-poster="../assets/media/mandalay-bay-tour.jpg" aria-label="A short silent tour: the Strip at dusk, the casino floor, a slot machine and a roulette spin, a horse race, a football replay and the beach as day turns to night.">
+<video controls loop muted playsinline preload="none" data-autoplay width="1280" height="668" data-poster="../assets/media/mandalay-bay-tour.jpg" aria-label="A short silent tour: the Strip at dusk, the casino floor, a slot machine and a roulette spin, a horse race, a football replay, the beach as day turns to night, and the same rooms drawn as pixel art.">
 <source src="../assets/media/mandalay-bay-tour.mp4" type="video/mp4">
 </video>
-<figcaption>A short tour, no sound. It was recorded one frame at a time in a browser without a graphics card, so it shows how the game looks, not how fast it runs.</figcaption>
+<figcaption>A short tour, no sound. The last few seconds switch the pixel art style on, then off. It was recorded one frame at a time in a browser without a graphics card, so it shows how the game looks, not how fast it runs.</figcaption>
 </figure>
 ```
 
