@@ -1,28 +1,28 @@
-import { portraitCard } from "./field-guide.js?v=40571ba16e";
-import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=9f4153050e";
-import { interior, hallAdditions, gardenPath, gardenChart, spaces } from "./rooms.js?v=9421202369";
-import { shoal, reefSources, species, counts, reach, casters, firsts, swimmers } from "./reef.js?v=131c590a26";
-import { pond, pondField, overWater, residents } from "./garden.js?v=fe879dacdb";
-import { tank, tunnel, dome, decks, alcoves, columns, columnRadius, bathysphere, lamps, signs, signSize, screens, screenHigh, curtains, curtainHigh, arrival, aquariumPath, clearSight } from "./aquarium.js?v=97e4b00dbf";
-import { hung } from "./bones.js?v=7de35f37af";
-import { jellySources } from "./jellies.js?v=32d932acc3";
+import { portraitCard } from "./field-guide.js?v=fa644ef590";
+import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=ed16be1e72";
+import { interior, hallAdditions, gardenPath, gardenChart, spaces } from "./rooms.js?v=43ef66119e";
+import { shoal, reefSources, species, counts, reach, casters, firsts, swimmers } from "./reef.js?v=8bb01d9013";
+import { pond, pondField, overWater, residents } from "./garden.js?v=6c17a900b7";
+import { tank, tunnel, dome, decks, alcoves, columns, columnRadius, bathysphere, lamps, signs, signSize, screens, screenHigh, curtains, curtainHigh, arrival, aquariumPath, clearSight } from "./aquarium.js?v=da094df89d";
+import { hung } from "./bones.js?v=cd8e35e916";
+import { jellySources } from "./jellies.js?v=589a911523";
 import { skins, skinSize } from "./skins.js?v=7769bb7424";
-import { glassPass, glassSources } from "./glass.js?v=340716800a";
+import { glassPass, glassSources } from "./glass.js?v=1f1180ce9f";
 import { creased, surfaces } from "./surfaces.js?v=baa0adce12";
-import { sea, caustics, net } from "./water.js?v=0bdb76a42a";
-import { motesPass, motesSources } from "./motes.js?v=150261dae6";
-import { paving, spoutBeat } from "./places.js?v=9fd5907df7";
-import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=c47e9d049b";
+import { sea, caustics, net } from "./water.js?v=32510a72d8";
+import { motesPass, motesSources } from "./motes.js?v=89ed5146fd";
+import { paving, spoutBeat } from "./places.js?v=88abb7e0ba";
+import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=a1e3d39fc8";
 import { crowns } from "./flora.js?v=59ffdfcf72";
-import { carried, pigeonholes, letters, posted, post, mailroomPath, desk, gate, wall } from "./mailroom.js?v=fc7f9c51ac";
-import { bays, tour, isGallery, hallPath } from "./bays.js?v=cefd867dac";
+import { carried, pigeonholes, letters, posted, post, mailroomPath, desk, gate, wall } from "./mailroom.js?v=37ab776d42";
+import { bays, tour, isGallery, hallPath } from "./bays.js?v=dd12287d0c";
 import { lectern, lecternLamp } from "./lectern.js?v=c7a4c69dfb";
 import { vault } from "./ceiling.js?v=afbdda2fc2";
-import { door, pivots, throughDoor } from "./landmarks.js?v=552a04073f";
-import { fleet, heard as timetable, tags, masts, mastHigh, runways, taxiway, gates, terminal, level, movers } from "./airport.js?v=0d730503a6";
-import { lightsPass, lightsSources } from "./lights.js?v=d1fecb34e2";
-import { croaks, caller } from "./fauna.js?v=004a8a9b6e";
-import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=f91e33f25f";
+import { door, pivots, throughDoor } from "./landmarks.js?v=fbd9e8f60c";
+import { fleet, heard as timetable, tags, masts, mastHigh, runways, taxiway, gates, terminal, level, movers } from "./airport.js?v=50426a604d";
+import { lightsPass, lightsSources } from "./lights.js?v=388c3d3007";
+import { croaks, caller } from "./fauna.js?v=e434ab808b";
+import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=d6b5578628";
 
 const vertex = `#version 300 es
 layout(location=0) in vec4 point;
@@ -1159,9 +1159,9 @@ async function build(gl, canvas, tiles, portrait, signal) {
     const face=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
     return Math.abs(face[2])/(Math.hypot(...face) || 1);
   };
-  const [below,over]=[[],[]];
-  for (let i=0;i<hallIndex.length;i+=3) (lid(i) ? over : below).push(...hallIndex.subarray(i,i+3));
-  hallIndex.set(below); hallIndex.set(over,below.length);
+  const [below,ceiling]=[[],[]];
+  for (let i=0;i<hallIndex.length;i+=3) (lid(i) ? ceiling : below).push(...hallIndex.subarray(i,i+3));
+  hallIndex.set(below); hallIndex.set(ceiling,below.length);
   indices.set(hallIndex); indices.set(extra.index.map(i => i+hallMesh.length/4),hallIndex.length);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
   // Blender exports adjacent prisms together. Bound each run once, then
@@ -1262,12 +1262,8 @@ async function build(gl, canvas, tiles, portrait, signal) {
   const quality = document.querySelector(".rotunda .quality");
   const budget = frameBudget();
   const maxSide = Math.min(4096,gl.getParameter(gl.MAX_TEXTURE_SIZE),gl.getParameter(gl.MAX_RENDERBUFFER_SIZE));
-  // look shifts the lens: below 0 the view rises, above it sinks. Upright lines stay upright either way.
-  const draw = (x,y,angle,room,time,moving,elapsed,swimming,look=0) => {
-    const cw=canvas.clientWidth, ch=canvas.clientHeight;
-    if (!cw || !ch) return;
-    const auto=quality.value==="auto";
-    const continuous = moving || swimming;
+  // The drawing buffer follows the window and the budget. Returns its size.
+  function resized(cw,ch,room,auto,continuous,elapsed) {
     const densityLimit = Math.min(2,devicePixelRatio);
     const cap = budget.sample(room,cw,ch,densityLimit,auto,continuous,elapsed);
     const density=auto ? densityLimit : 3840/Math.max(cw,ch);
@@ -1278,183 +1274,211 @@ async function build(gl, canvas, tiles, portrait, signal) {
       canvas.height=h;
       budget.resetSamples();
     }
+    return [w,h];
+  }
+  // One moment of a space: where the camera stands, and where everything that moves by the clock is.
+  // look shifts the lens: below 0 the view rises, above it sinks. Upright lines stay upright either way.
+  function moment(x,y,angle,room,time,look,w,h) {
     const f=room<0 ? Math.min(w*1.65,h*1.22) : Math.min(w*(room===6?1.64:1.24),h*1.16);
     const frame=room===6 ? frames.tank : room===7 ? frames.garden : frames.gallery;
     const lift=Math.max(-.9,Math.min(1.05,.07+(room===7 ? .27*overWater(x,y) : 0)+look));
     // How long the exhibit has been going, or -1 at rest.
     const since=started!==null && time-started<acts[room]?.lasts ? time-started : -1;
-    if (room!==loaded && (room===0 || room===4)) traced=runsOf(room,portrait);
-    const lead=since>=0 && (room===0 || room===4) && heads(room,traced,since);
-    const mail=room===8 && letters(time,since), filled=mail && posted(time,since);
-    const planes=room===1 && fleet(time);
-    // Take up a part's program with everything this frame needs.
-    const eaten=meal && time-meal.at<feedingLasts, fish=room===7 && life.at(time,meal,frame);
-    const ready = part => {
-      const at=stage(room,part,frame);
-      gl.uniform2f(at.scale,f/w,f/h);
-      gl.uniform1f(at.lift,lift);
-      gl.uniform4f(at.eye,x,y,Math.sin(angle),Math.cos(angle));
-      gl.uniform4f(at.dial,0,0,0,0);
-      gl.uniform1f(at.clockTime,time);
-      gl.uniform1f(at.since,since);
-      if (lead) gl.uniform3fv(at.heads,lead);
-      if (mail) { gl.uniform4fv(at.mail,mail); gl.uniform4fv(at.posted,filled); }
-      if (planes) gl.uniform4fv(at.fleet,planes);
-      if (fish) {
-        gl.uniform4fv(at.koi,fish);
-        gl.uniform4f(at.fed,eaten ? meal.x : 0,eaten ? meal.y : 0,eaten ? time-meal.at : 0,eaten ? 1 : 0);
-      }
-      return at;
-    };
-    if (room>=0) {
+    return { x, y, angle, room, time, camera:[x,y,Math.sin(angle),Math.cos(angle)], zoom:[f/w,f/h], lift, frame, since, ...motions(room,time,since,frame) };
+  }
+  function motions(room,time,since,frame) {
+    const drawn=room===0 || room===4;
+    if (drawn && room!==loaded) traced=runsOf(room,portrait);
+    if (drawn) return { lead:since>=0 && heads(room,traced,since) };
+    if (room===1) return { planes:fleet(time) };
+    if (room===7) return { fish:life.at(time,meal,frame), eaten:meal && time-meal.at<feedingLasts };
+    if (room!==8) return {};
+    const mail=letters(time,since);
+    return { mail, filled:mail && posted(time,since) };
+  }
+  // Take up a part's program with everything this moment needs.
+  function ready(now,part) {
+    const { room, time, lead, mail, planes, fish, eaten }=now, at=stage(room,part,now.frame);
+    gl.uniform2f(at.scale,...now.zoom);
+    gl.uniform1f(at.lift,now.lift);
+    gl.uniform4f(at.eye,...now.camera);
+    gl.uniform4f(at.dial,0,0,0,0);
+    gl.uniform1f(at.clockTime,time);
+    gl.uniform1f(at.since,now.since);
+    if (lead) gl.uniform3fv(at.heads,lead);
+    if (mail) { gl.uniform4fv(at.mail,mail); gl.uniform4fv(at.posted,now.filled); }
+    if (planes) gl.uniform4fv(at.fleet,planes);
+    if (fish) {
+      gl.uniform4fv(at.koi,fish);
+      gl.uniform4f(at.fed,...eaten ? [meal.x,meal.y,time-meal.at,1] : [0,0,0,0]);
+    }
+    return at;
+  }
+  // A room's mesh, sorted into its parts and welded, goes to the device once, on the way in.
+  function load(room) {
+    const kelp=[];
+    let mesh=interior(room,portrait,kelp);
+    surface=mesh.length/4-mesh.solid;
+    if (kelp.length) {
+      mesh=joined(mesh,swim.plant(kelp));
       gl.bindBuffer(gl.ARRAY_BUFFER,wing);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,wingIndex);
-      if (room!==loaded) {
-        const kelp=[];
-        let mesh=interior(room,portrait,kelp);
-        surface=mesh.length/4-mesh.solid;
-        if (kelp.length) {
-          mesh=joined(mesh,swim.plant(kelp));
-          gl.bindBuffer(gl.ARRAY_BUFFER,wing);
-        }
-        // Corners that several faces share are shaded once.
-        const sorted=inParts(mesh.subarray(0,mesh.length-4*surface),room);
-        const whole=surface ? joined(sorted.mesh,mesh.subarray(-4*surface)) : sorted.mesh;
-        const {vertices,normals,index}=welded(whole,creased(whole));
-        gl.bindBuffer(gl.ARRAY_BUFFER,wingNormals);
-        gl.bufferData(gl.ARRAY_BUFFER,normals,gl.STATIC_DRAW);
-        gl.bindBuffer(gl.ARRAY_BUFFER,wing);
-        gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
-        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
-        // The koi pond's surface comes last and is drawn apart, over the fish.
-        count=mesh.length/4-surface;
-        parts=sorted.ends.map((end,k) => {
-          const start=k ? sorted.ends[k-1] : 0;
-          return { start, count:end-start, chunks:isGallery(room) ? roomChunks(sorted.mesh.subarray(4*start,4*end)) : null };
-        });
-        if (!programs.has(room+"/0")) {
-          begin(gl,written(room,0)[0],outlined);
-          if (room===0 || room===4) begin(gl,written(room,0)[0],drawingOut(room));
-          parts.forEach((part,k) => { if (part.count || !k) begin(gl,...written(room,k)); });
-        }
-        loaded=room;
-      }
-      gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
-      gl.bindBuffer(gl.ARRAY_BUFFER,wingNormals);
-      gl.enableVertexAttribArray(1);
-      gl.vertexAttribPointer(1,4,gl.BYTE,true,0,0);
-    } else {
-      gl.disableVertexAttribArray(1);
-      gl.vertexAttrib4f(1,0,0,0,0);
-      gl.bindBuffer(gl.ARRAY_BUFFER,gallery);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,galleryIndex);
-      gl.vertexAttribPointer(0,4,gl.SHORT,false,0,0);
     }
-    function render() {
-      if (room>=0) gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
-      else gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+    // Corners that several faces share are shaded once.
+    const sorted=inParts(mesh.subarray(0,mesh.length-4*surface),room);
+    const whole=surface ? joined(sorted.mesh,mesh.subarray(-4*surface)) : sorted.mesh;
+    const {vertices,normals,index}=welded(whole,creased(whole));
+    gl.bindBuffer(gl.ARRAY_BUFFER,wingNormals);
+    gl.bufferData(gl.ARRAY_BUFFER,normals,gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ARRAY_BUFFER,wing);
+    gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,index,gl.STATIC_DRAW);
+    // The koi pond's surface comes last and is drawn apart, over the fish.
+    count=mesh.length/4-surface;
+    parts=sorted.ends.map((end,k) => {
+      const start=k ? sorted.ends[k-1] : 0;
+      return { start, count:end-start, chunks:isGallery(room) ? roomChunks(sorted.mesh.subarray(4*start,4*end)) : null };
+    });
+    if (!programs.has(room+"/0")) {
+      begin(gl,written(room,0)[0],outlined);
+      if (room===0 || room===4) begin(gl,written(room,0)[0],drawingOut(room));
+      parts.forEach((part,k) => { if (part.count || !k) begin(gl,...written(room,k)); });
     }
-    const main=room<0 ? -1 : 0;
-    ready(main);
-    shadows(room,render,frame,room===7 && auto && !budget.deep ? 0 : time,since);
+    loaded=room;
+  }
+  function bindRoom(room) {
+    gl.bindBuffer(gl.ARRAY_BUFFER,wing);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,wingIndex);
+    if (room!==loaded) load(room);
+    gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,wingNormals);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1,4,gl.BYTE,true,0,0);
+  }
+  // Every triangle of the space, whatever the camera sees of it.
+  function whole(room) {
+    if (room<0) gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+    else gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
+  }
+  function bindHall() {
+    gl.disableVertexAttribArray(1);
+    gl.vertexAttrib4f(1,0,0,0,0);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gallery);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,galleryIndex);
+    gl.vertexAttribPointer(0,4,gl.SHORT,false,0,0);
+  }
+  // Depth first, then colour only where a surface is the nearest: leaves and columns stand many deep.
+  function visibleRoom(now) {
+    const { x, y, angle, room, time, camera, zoom, lead, mail, planes }=now;
     // Cull only the camera pass. Trees and reef outside the view still cast shadows.
-    function submit({start,count,chunks}) {
+    const submit=({start,count,chunks}) => {
       if (!chunks) gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,4*start);
-      else visibleRanges(chunks,x,y,angle,f/w,(first,n)=>gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,4*(start+first)));
-    }
-    // Depth first, then colour only where a surface is the nearest: leaves and columns stand many deep.
-    function visibleRoom() {
-      const set=stage(room,0,frame), outline=lead ? set.drawing : set.outline;
-      gl.useProgram(outline.program);
-      gl.uniform4f(outline.eye,x,y,Math.sin(angle),Math.cos(angle));
-      gl.uniform2f(outline.scale,f/w,f/h);
-      gl.uniform1f(outline.clockTime,time);
-      gl.uniform1f(outline.lift,lift);
-      gl.uniform1f(outline.since,since);
-      if (lead) gl.uniform3fv(outline.heads,lead);
-      if (mail) gl.uniform4fv(outline.mail,mail);
-      if (planes) gl.uniform4fv(outline.fleet,planes);
-      gl.colorMask(false,false,false,false);
-      parts.forEach(submit);
-      gl.colorMask(true,true,true,true);
-      gl.depthMask(false);
-      gl.depthFunc(gl.LEQUAL);
-      parts.forEach((part,k) => {
-        if (!part.count) return;
-        ready(k);
-        submit(part);
-      });
-      gl.depthFunc(gl.LESS);
-      gl.depthMask(true);
-    }
-    draw.view={x,y,angle,sx:f/w,sy:f/h,time,lift};
-    const camera=[x,y,Math.sin(angle),Math.cos(angle)], zoom=[f/w,f/h];
-    // Glow and smooth edges are the first things a slow device gives up.
-    const target=finish.begin(w,h,!auto || budget.effects);
-    gl.bindFramebuffer(gl.FRAMEBUFFER,target);
-    gl.viewport(0,0,w,h);
-    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    if (room===6) {
-      const shade=casters(swim.at(time));
-      reef(w,h,[x,y,angle,lift].join(","),visibleRoom,camera,zoom,lift,time,shade,target);
-      swim(time,camera,zoom,lift,picked,shade,auto && budget.light);
-      gl.enable(gl.BLEND);
+      else visibleRanges(chunks,x,y,angle,zoom[0],(first,n)=>gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,4*(start+first)));
+    };
+    const set=stage(room,0,now.frame), outline=lead ? set.drawing : set.outline;
+    gl.useProgram(outline.program);
+    gl.uniform4f(outline.eye,...camera);
+    gl.uniform2f(outline.scale,...zoom);
+    gl.uniform1f(outline.clockTime,time);
+    gl.uniform1f(outline.lift,now.lift);
+    gl.uniform1f(outline.since,now.since);
+    if (lead) gl.uniform3fv(outline.heads,lead);
+    if (mail) gl.uniform4fv(outline.mail,mail);
+    if (planes) gl.uniform4fv(outline.fleet,planes);
+    gl.colorMask(false,false,false,false);
+    parts.forEach(submit);
+    gl.colorMask(true,true,true,true);
+    gl.depthMask(false);
+    gl.depthFunc(gl.LEQUAL);
+    parts.forEach((part,k) => {
+      if (!part.count) return;
+      ready(now,k);
+      submit(part);
+    });
+    gl.depthFunc(gl.LESS);
+    gl.depthMask(true);
+  }
+  // Glass, water, motes and lights go over what is already drawn and hide nothing.
+  function over(paint) {
+    gl.enable(gl.BLEND);
+    paint();
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+  }
+  function drawTank(now,w,h,target,light) {
+    const { x, y, angle, time, camera, zoom, lift }=now;
+    const shade=casters(swim.at(time));
+    reef(w,h,[x,y,angle,lift].join(","),() => visibleRoom(now),camera,zoom,lift,time,shade,target);
+    swim(time,camera,zoom,lift,picked,shade,light);
+    over(() => {
       gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
       gl.depthMask(false);
-      drift(time,camera,zoom,lift,h,auto && budget.light);
+      drift(time,camera,zoom,lift,h,light);
       swim.film(time,camera,zoom,lift,picked);
       glaze(time,camera,zoom,lift);
-      gl.depthMask(true);
-      gl.disable(gl.BLEND);
-    } else if (room===7) {
-      visibleRoom();
-      life.draw(time,camera,zoom,frame,picked,meal,lift);
-      ready(2);
-      gl.enable(gl.BLEND);
+    });
+  }
+  function drawGarden(now) {
+    visibleRoom(now);
+    life.draw(now.time,now.camera,now.zoom,now.frame,picked,meal,now.lift);
+    ready(now,2);
+    over(() => {
       // Blend the colour; keep the glow of what lies below.
       gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
       gl.depthMask(false);
       gl.drawElements(gl.TRIANGLES,surface,gl.UNSIGNED_INT,4*count);
       life.film(picked);
-      gl.depthMask(true);
-      gl.disable(gl.BLEND);
-    } else if (room>=0) {
-      visibleRoom();
-      if (planes) {
-        // Light adds to light, and to the glow the finishing pass spreads.
-        gl.enable(gl.BLEND);
-        gl.blendFunc(gl.ONE,gl.ONE);
-        gl.depthMask(false);
-        glows(time,camera,zoom,lift,h,planes);
-        gl.depthMask(true);
-        gl.disable(gl.BLEND);
-      }
-    } else {
-      ready(3);
-      gl.enable(gl.CULL_FACE);
-      gl.drawElements(gl.TRIANGLES,over.length,gl.UNSIGNED_SHORT,2*below.length);
-      gl.disable(gl.CULL_FACE);
-      drawRotunda(x,y,angle,f/w,ready(-1).dial);
-    }
-    if (target) finish.end({scale:zoom,lift,eye:camera,time,pools:room===7,polish:polish[room+1],floor:room===5 ? .02 : 0,deep:!auto || budget.deep,sea:room===6 && (!auto || budget.deep)});
+    });
+  }
+  function drawRoom(now,w,h) {
+    visibleRoom(now);
+    if (now.planes) over(() => {
+      // Light adds to light, and to the glow the finishing pass spreads.
+      gl.blendFunc(gl.ONE,gl.ONE);
+      gl.depthMask(false);
+      glows(now.time,now.camera,now.zoom,now.lift,h,now.planes);
+    });
+  }
+  function drawRotunda(now) {
+    ready(now,3);
+    gl.enable(gl.CULL_FACE);
+    gl.drawElements(gl.TRIANGLES,ceiling.length,gl.UNSIGNED_SHORT,2*below.length);
+    gl.disable(gl.CULL_FACE);
+    const { dial }=ready(now,-1);
+    drawHall(now.x,now.y,now.angle,now.zoom[0]);
+    over(() => {
+      // Colour is premultiplied; alpha keeps the glow of what stands behind.
+      gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
+      gl.depthMask(false);
+      medals.forEach((texture,i) => {
+        gl.uniform4f(dial,bays[i].x,bays[i].y,bays[i].z,bays[i].size);
+        gl.bindTexture(gl.TEXTURE_2D,texture);
+        gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+      });
+    });
+    gl.uniform4f(dial,0,0,0,0);
+  }
+  const scenes={ "-1":drawRotunda, 6:drawTank, 7:drawGarden };
+  const draw = (x,y,angle,room,time,moving,elapsed,swimming,look=0) => {
+    const cw=canvas.clientWidth, ch=canvas.clientHeight;
+    if (!cw || !ch) return;
+    const auto=quality.value==="auto", main=Math.min(room,0);
+    const [w,h]=resized(cw,ch,room,auto,moving || swimming,elapsed);
+    const now=moment(x,y,angle,room,time,look,w,h), { camera, zoom, lift, frame }=now;
+    if (room<0) bindHall();
+    else bindRoom(room);
+    ready(now,main);
+    shadows(room,() => whole(room),frame,room===7 && auto && !budget.deep ? 0 : time,now.since);
+    draw.view={x,y,angle,sx:zoom[0],sy:zoom[1],time,lift};
+    // Glow and smooth edges are the first things a slow device gives up.
+    const target=finish.begin(w,h,!auto || budget.effects), deep=!auto || budget.deep;
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+    gl.viewport(0,0,w,h);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    (scenes[room] ?? drawRoom)(now,w,h,target,auto && budget.light);
+    if (target) finish.end({scale:zoom,lift,eye:camera,time,pools:room===7,polish:polish[room+1],floor:room===5 ? .02 : 0,deep,sea:room===6 && deep});
     // Every frame ends in the room's main program.
     stage(room,main,frame);
   };
-  function drawRotunda(x,y,angle,scaleX,dial) {
-    drawHall(x,y,angle,scaleX);
-    gl.enable(gl.BLEND);
-    // Colour is premultiplied; alpha keeps the glow of what stands behind.
-    gl.blendFuncSeparate(gl.ONE,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
-    gl.depthMask(false);
-    medals.forEach((texture,i) => {
-      gl.uniform4f(dial,bays[i].x,bays[i].y,bays[i].z,bays[i].size);
-      gl.bindTexture(gl.TEXTURE_2D,texture);
-      gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-    });
-    gl.depthMask(true);
-    gl.disable(gl.BLEND);
-    gl.uniform4f(dial,0,0,0,0);
-  }
   // Out of sight, hold only the meshes, shaders and small textures that make coming back
   // instant; every buffer the size of the screen goes back to the device.
   draw.rest = () => {
@@ -1503,6 +1527,112 @@ function stone() {
 }
 
 // The compass is a local plan. Expand it in place without leaving the walk.
+const gold="#ffdb94", jade="#207067", path="#bbd0ce", wood="#6b3b1e";
+// How many of the chart's pixels a metre takes in each space, and the point of it that lies in the middle.
+const charted=room => room===7 ? { zoom:9.6, middle:8.4, shift:0 } : room===6 ? { zoom:9.4, middle:7.8, shift:2.1 } : { zoom:18, middle:room===8 ? .8 : 0, shift:0 };
+// What the chart is drawn with, in metres of the space it shows.
+function pens(g,{ zoom, middle, shift }) {
+  const X=v=>160+zoom*(v-shift), Y=v=>160-zoom*(v-middle);
+  function disc(u,v,r,c) {
+    g.fillStyle=c;g.beginPath();g.arc(X(u),Y(v),r,0,Math.PI*2);g.fill();
+  }
+  // Small, the chart is drawn at about a third of its size, so only its north mark is lettered.
+  function label(text,u,v,size=15) {
+    g.font="600 "+size+"px Inter, system-ui, sans-serif";g.textAlign="center";g.textBaseline="middle";g.lineJoin="round";
+    g.strokeStyle="#061928";g.lineWidth=size/3;g.strokeText(text,X(u),Y(v));
+    g.fillStyle=gold;g.fillText(text,X(u),Y(v));
+  }
+  function rect(u,v,w,h,c) {
+    g.fillStyle=c;
+    g.fillRect(X(u-w/2),Y(v+h/2),w*zoom,h*zoom);
+  }
+  return { g, zoom, X, Y, disc, label, rect };
+}
+const bearings=["north","northeast","east","southeast","south","southwest","west","northwest"];
+const routes={
+  "-1":"Clockwise from north: "+tour.map(i=>spaces[bays[i].room][0]).join(", ")+".",
+  6:"A glass tunnel leads north through the tank, under a dome half way, to the gallery of jellies. A second gallery returns along the east side. Identify names what is in view.",
+  7:"Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.",
+  8:"The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right."
+};
+// Where the visitor stands and what lies around, in words.
+function whereabouts(room,x,y,angle) {
+  const hall=room<0, offset=Math.round(Math.abs(x));
+  const position=offset ? offset+" m "+(x<0?"west":"east")+" of centre" : "centred";
+  const where=position+", "+Math.round(hall?Math.abs(y):y+5.86)+" m "+
+    (hall && y<0?"south":"north")+" of "+(hall?"the centre":"the entrance");
+  return where+", facing "+bearings[(Math.round(angle*4/Math.PI)%8+8)%8]+". "+(routes[room] ?? "The exhibit is at the north end.");
+}
+// The chart of each space. large is the chart unfolded; poses gives its animals, and book says if the guest book is out.
+function chartGarden({ g, X, Y, disc, label, rect },large,{ poses }) {
+  rect(0,8.9,18,30,jade);
+  // The pond first; the bridge crosses over it with the other paths.
+  g.beginPath();
+  for(let i=0;i<=60;i++) {
+    const c=Math.cos(i*Math.PI/30), s=Math.sin(i*Math.PI/30), r=(Math.abs(c)/pond.a)**2.6+(Math.abs(s)/pond.b)**2.6;
+    g.lineTo(X(c*r**(-1/2.6)),Y(pond.y+s*r**(-1/2.6)));
+  }
+  g.fillStyle="#17607a";g.fill();
+  for(const u of [-3.4,3.4]) for(const v of [-1.5,4.5]) disc(u,v,17,"#154458");
+  // Paths drawn from the same bounds the walk collides with.
+  for(const [u,v,w,h] of gardenChart()) rect(u,v,w,h,path);
+  for(const u of [-3.4,3.4]) for(const v of [-1.5,4.5]) {
+    const palm=u>0 && v>0;
+    for(let i=0;i<5;i++) disc(u+.58*Math.sin(i*1.257),v+.58*Math.cos(i*1.257),6,palm?"#80ce89":"#ff9fbc");
+    disc(u,v,4,gold);
+  }
+  chartKoi(disc,poses(),large);
+  rect(0,22.9,4.6,3,"#c4543a"); rect(0,22.9,2.6,1.5,gold);
+  if(large) { label("Koi pond",0,10.1,14); label("Lily pools",0,1.5,14); label("Tea pavilion",0,20.7,14); }
+}
+function chartKoi(disc,fish,large) {
+  for(let i=0;i<visitors[0][2];i++) if(Math.abs(fish[i*8])>1 || !large) disc(fish[i*8],fish[i*8+1],large?2:3,i%3?"#ffb27a":"#fff3e0");
+}
+function chartAquarium(pen,large,{ poses }) {
+  const { zoom, disc, label, rect }=pen;
+  // The tank, the way through it and the galleries round it, from the plan the walk collides with.
+  rect(0,tank.north/2,2*tank.x,tank.north,"#10496a");
+  const floor=(l,r,b,t,grow,ink)=>rect((l+r)/2,(b+t)/2,r-l+2*grow,t-b+2*grow,ink);
+  for(const [l,r,b,t] of decks) floor(l,r,b,t,.42,path);
+  disc(0,dome.y,dome.r*zoom,"#80f2ee"); disc(0,dome.y,(dome.r-.4)*zoom,path);
+  for(const { x:[l,r], y } of alcoves) floor(l,r,Math.min(...y),Math.max(...y),0,"#17607a");
+  for(const [u,v] of columns) disc(u,v,columnRadius*zoom,"#6fb4ff");
+  disc(bathysphere[0],bathysphere[1],bathysphere[2]*zoom,gold);
+  chartAnimals(pen,poses());
+  if(large) { label("South hall",0,-4.1,14); label("Jellies",0,21.4,14); }
+}
+// The animals as they are now, from above, eight times a second. No extra simulation.
+function chartAnimals({ g, X, Y, disc },positions) {
+  const dots=firsts[4];
+  for(let i=swimmers-1;i>=0;i--) {
+    const k=i*8, u=positions[k],v=positions[k+1];
+    if(i>=dots && (i<firsts[6] || i>=firsts[8])) {disc(u,v,1.3,i<firsts[5]?"#98d4e6":"#ffd675");continue;}
+    if(i>=firsts[1] && i<firsts[2]) continue;
+    const kind=i<firsts[1]?0:i>=firsts[2]&&i<firsts[3] || i>=firsts[7]?1:i<dots?2:3;
+    g.save();g.translate(X(u),Y(v));g.rotate(-positions[k+4]);
+    g.fillStyle=["#c4f2ff","#071a32",gold,"#c4f2ff"][kind];
+    g.beginPath();g.ellipse(0,0,[22,7,7,9][kind],[6,13,5,2.6][kind],0,0,Math.PI*2);g.fill();
+    g.fillRect(kind?-10:-26,-2,10,4);g.restore();
+  }
+}
+function chartHall({ disc, label },large,{ book }) {
+  disc(0,0,122,"#174359");disc(0,0,99,path);disc(0,0,29,"#158ba1");if(book) disc(lectern.x,lectern.y,large?7:5,"#ff6cae");
+  bays.forEach(({x:u,y:v,room:to},i)=>{const own=i<6;disc(u,v,own?(large?23:25):14,"#0b2334");disc(u,v,large?5:own?9:7,gold);if(large) label(spaces[to][0],u,v-(own?1.75:1.05));});
+}
+function chartMailroom({ zoom, disc, label, rect },large) {
+  // The round wall in its five blocks, the tree, the desk and the floor between.
+  disc(0,wall.y,wall.r*zoom,wood); rect(0,(wall.y-7.05)/2,2*wall.r,wall.y+7.05,wood);
+  disc(0,wall.y,6.6*zoom,path); rect(0,(wall.y-7.05)/2,13.2,wall.y+7.05,path);
+  disc(0,wall.y,1.2*zoom,gold); disc(0,wall.y,.4*zoom,"#ff6cae"); rect(desk[0],desk[1],1.4,.8,wood); disc(desk[0]+.42,desk[1]+.16,3,"#7fe0a4");
+  if(large) { label("Pigeonholes",0,wall.y+5.4,14); label("Desk",desk[0],desk[1]-1.1,14); }
+}
+function chartRoom({ label, rect },large,{ room }) {
+  const w=limits[room][0]*2, end=limits[room][1];
+  rect(0,(end-5.86)/2,w,end+5.86,path);
+  rect(0,end+1.35,w,2.6,jade);
+  if(large) label(spaces[room][0],0,end+1);
+}
+const charts={ "-1":chartHall, 6:chartAquarium, 7:chartGarden, 8:chartMailroom };
 function compass(dialog,poses) {
   const button=document.createElement("button"), chart=document.createElement("canvas");
   button.className="compass";
@@ -1512,7 +1642,6 @@ function compass(dialog,poses) {
   button.append(chart);
   dialog.append(button);
   let large=false,last,description;
-  const bearings=["north","northeast","east","southeast","south","southwest","west","northwest"];
   const g=chart.getContext("2d");
   button.onclick=()=>{
     large=!large;
@@ -1520,106 +1649,25 @@ function compass(dialog,poses) {
     if(last) draw(...last);
   };
   function draw(room,x,y,angle,stamp) {
-    if(last && last[0]===room && last[1]===x && last[2]===y && last[3]===angle && last[4]===stamp && last[5]===large) return;
+    const now=[room,x,y,angle,stamp,large];
+    if(last && now.every((v,i)=>v===last[i])) return;
     if(!last || room!==last[0] || large!==last[5]) button.setAttribute("aria-label",(large?"Shrink":"Expand")+" map of "+(spaces[room]?.[0]||"the rotunda"));
-    last=[room,x,y,angle,stamp,large];
-    const garden=room===7, hall=room<0, sea=room===6, zoom=garden?9.6:sea?9.4:18, middle=garden?8.4:sea?7.8:room===8?.8:0, shift=sea?2.1:0;
-    const bearing=bearings[(Math.round(angle*4/Math.PI)%8+8)%8];
-    const offset=Math.round(Math.abs(x));
-    const position=offset ? offset+" m "+(x<0?"west":"east")+" of centre" : "centred";
-    const route=garden ? "Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides."
-      : hall ? "Clockwise from north: "+tour.map(i=>spaces[bays[i].room][0]).join(", ")+"."
-      : sea ? "A glass tunnel leads north through the tank, under a dome half way, to the gallery of jellies. A second gallery returns along the east side. Identify names what is in view."
-      : room===8 ? "The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right."
-      : "The exhibit is at the north end.";
-    const where=position+", "+Math.round(hall?Math.abs(y):y+5.86)+" m "+
-      (hall && y<0?"south":"north")+" of "+(hall?"the centre":"the entrance");
-    const text=where+", facing "+bearing+". "+route;
+    last=now;
+    const text=whereabouts(room,x,y,angle);
     // Update at metre and compass-sector boundaries without a live region.
     if(description!==text) {
       button.setAttribute("aria-description",text);
       description=text;
     }
-    const X=v=>160+zoom*(v-shift), Y=v=>160-zoom*(v-middle);
-    function disc(u,v,r,c) {
-      g.fillStyle=c;g.beginPath();g.arc(X(u),Y(v),r,0,Math.PI*2);g.fill();
-    }
-    const gold="#ffdb94",jade="#207067",path="#bbd0ce";
-    // Small, the chart is drawn at about a third of its size, so only its north mark is lettered.
-    function label(text,u,v,size=15) {
-      g.font="600 "+size+"px Inter, system-ui, sans-serif";g.textAlign="center";g.textBaseline="middle";g.lineJoin="round";
-      g.strokeStyle="#061928";g.lineWidth=size/3;g.strokeText(text,X(u),Y(v));
-      g.fillStyle=gold;g.fillText(text,X(u),Y(v));
-    }
-    function rect(u,v,w,h,c) {
-      g.fillStyle=c;
-      g.fillRect(X(u-w/2),Y(v+h/2),w*zoom,h*zoom);
-    }
+    const plan=charted(room), pen=pens(g,plan), { X, Y, label }=pen;
     g.fillStyle="#081526";g.fillRect(0,0,320,320);
-    if(garden) {
-      rect(0,8.9,18,30,jade);
-      // The pond first; the bridge crosses over it with the other paths.
-      g.beginPath();
-      for(let i=0;i<=60;i++) {
-        const c=Math.cos(i*Math.PI/30), s=Math.sin(i*Math.PI/30), r=(Math.abs(c)/pond.a)**2.6+(Math.abs(s)/pond.b)**2.6;
-        g.lineTo(X(c*r**(-1/2.6)),Y(pond.y+s*r**(-1/2.6)));
-      }
-      g.fillStyle="#17607a";g.fill();
-      for(const u of [-3.4,3.4]) for(const v of [-1.5,4.5]) disc(u,v,17,"#154458");
-      // Paths drawn from the same bounds the walk collides with.
-      for(const [u,v,w,h] of gardenChart()) rect(u,v,w,h,path);
-      for(const u of [-3.4,3.4]) for(const v of [-1.5,4.5]) {
-        const palm=u>0 && v>0;
-        for(let i=0;i<5;i++) disc(u+.58*Math.sin(i*1.257),v+.58*Math.cos(i*1.257),6,palm?"#80ce89":"#ff9fbc");
-        disc(u,v,4,gold);
-      }
-      const fish=poses();
-      for(let i=0;i<visitors[0][2];i++) if(Math.abs(fish[i*8])>1 || !large) disc(fish[i*8],fish[i*8+1],large?2:3,i%3?"#ffb27a":"#fff3e0");
-      rect(0,22.9,4.6,3,"#c4543a"); rect(0,22.9,2.6,1.5,gold);
-      if(large) { label("Koi pond",0,10.1,14); label("Lily pools",0,1.5,14); label("Tea pavilion",0,20.7,14); }
-    } else if(sea) {
-      // The tank, the way through it and the galleries round it, from the plan the walk collides with.
-      rect(0,tank.north/2,2*tank.x,tank.north,"#10496a");
-      const floor=(l,r,b,t,grow,ink)=>rect((l+r)/2,(b+t)/2,r-l+2*grow,t-b+2*grow,ink);
-      for(const [l,r,b,t] of decks) floor(l,r,b,t,.42,path);
-      disc(0,dome.y,dome.r*zoom,"#80f2ee"); disc(0,dome.y,(dome.r-.4)*zoom,path);
-      for(const { x:[l,r], y } of alcoves) floor(l,r,Math.min(...y),Math.max(...y),0,"#17607a");
-      for(const [u,v] of columns) disc(u,v,columnRadius*zoom,"#6fb4ff");
-      disc(bathysphere[0],bathysphere[1],bathysphere[2]*zoom,gold);
-      // The animals as they are now, from above, eight times a second. No extra simulation.
-      const positions=poses(), dots=firsts[4];
-      for(let i=swimmers-1;i>=0;i--) {
-        const k=i*8, u=positions[k],v=positions[k+1];
-        if(i>=dots && (i<firsts[6] || i>=firsts[8])) {disc(u,v,1.3,i<firsts[5]?"#98d4e6":"#ffd675");continue;}
-        if(i>=firsts[1] && i<firsts[2]) continue;
-        const kind=i<firsts[1]?0:i>=firsts[2]&&i<firsts[3] || i>=firsts[7]?1:i<dots?2:3;
-        g.save();g.translate(X(u),Y(v));g.rotate(-positions[k+4]);
-        g.fillStyle=["#c4f2ff","#071a32",gold,"#c4f2ff"][kind];
-        g.beginPath();g.ellipse(0,0,[22,7,7,9][kind],[6,13,5,2.6][kind],0,0,Math.PI*2);g.fill();
-        g.fillRect(kind?-10:-26,-2,10,4);g.restore();
-      }
-      if(large) { label("South hall",0,-4.1,14); label("Jellies",0,21.4,14); }
-    } else if(hall) {
-      disc(0,0,122,"#174359");disc(0,0,99,path);disc(0,0,29,"#158ba1");if(!dialog.querySelector(".guest-book").hidden) disc(lectern.x,lectern.y,large?7:5,"#ff6cae");
-      bays.forEach(({x:u,y:v,room:to},i)=>{const own=i<6;disc(u,v,own?(large?23:25):14,"#0b2334");disc(u,v,large?5:own?9:7,gold);if(large) label(spaces[to][0],u,v-(own?1.75:1.05));});
-    } else if(room===8) {
-      // The round wall in its five blocks, the tree, the desk and the floor between.
-      disc(0,wall.y,wall.r*zoom,"#6b3b1e"); rect(0,(wall.y-7.05)/2,2*wall.r,wall.y+7.05,"#6b3b1e");
-      disc(0,wall.y,6.6*zoom,path); rect(0,(wall.y-7.05)/2,13.2,wall.y+7.05,path);
-      disc(0,wall.y,1.2*zoom,gold); disc(0,wall.y,.4*zoom,"#ff6cae"); rect(desk[0],desk[1],1.4,.8,"#6b3b1e"); disc(desk[0]+.42,desk[1]+.16,3,"#7fe0a4");
-      if(large) { label("Pigeonholes",0,wall.y+5.4,14); label("Desk",desk[0],desk[1]-1.1,14); }
-    } else {
-      const w=limits[room][0]*2, end=limits[room][1];
-      rect(0,(end-5.86)/2,w,end+5.86,path);
-      rect(0,end+1.35,w,2.6,jade);
-      if(large) label(spaces[room][0],0,end+1);
-    }
+    (charts[room] ?? chartRoom)(pen,large,{ room, poses, book:!dialog.querySelector(".guest-book").hidden });
     g.save();g.translate(X(x),Y(y));g.rotate(angle);
     g.fillStyle="#abfff838";g.beginPath();g.moveTo(0,0);g.arc(0,0,69,-2.33,-.81);g.fill();
     if(!large) g.scale(1.6,1.6);
     g.beginPath();g.moveTo(0,-19);g.lineTo(13,14);g.lineTo(0,8);g.lineTo(-13,14);g.closePath();
     g.lineWidth=4;g.strokeStyle="#071624";g.stroke();g.fillStyle="#fff1bd";g.fill();g.restore();
-    label("N",shift,middle+(large?142:128)/zoom,large?18:44);
+    label("N",plan.shift,plan.middle+(large?142:128)/plan.zoom,large?18:44);
   }
   return { draw, remove() { button.remove(); }, reset() { large=false;last=null;button.setAttribute("aria-expanded","false"); } };
 }
@@ -1723,7 +1771,54 @@ export function frameBudget() {
   let lastRoom, width, height, density, automatic, limit, native, stalls = 0;
   let proven = 0, ceiling = 3840, steady = 0, trial = 0;
   const times = [];
-  return {
+  // Start at 1920 pixels and sharpen from there. More than five million would cost the smooth edges.
+  function startAgain(room,w,h,dpr,auto) {
+    lastRoom=room; width=w; height=h; density=dpr; automatic=auto;
+    native=Math.min(Math.max(w,h)*dpr,3840,Math.max(w,h)*Math.sqrt(5e6/(w*h)));
+    limit=Math.min(Math.max(1920,proven),native);
+    steady=0;
+    trial=0;
+    budget.light=false;
+    budget.resetSamples();
+  }
+  // React quickly to sustained stalls. Ignore isolated hitches, including
+  // the first frame after a shader compile or a resolution change.
+  const settled = () => times.length===12 || (times.length===4 && Math.min(...times)>.05) || (times.length===2 && Math.min(...times)>=.15);
+  function giveUp(median,room) {
+    const mild = median<=.05;
+    if (trial) {
+      // The last step up was one too many. Go back, and do not ask again.
+      limit=ceiling=trial;
+      trial=0;
+    }
+    else if (mild && limit>1920) {
+      limit=ceiling=1920;
+      proven=0;
+    }
+    else if (mild && budget.deep) budget.deep=false;
+    else if (mild && budget.effects) budget.effects=false;
+    else {
+      budget.effects=budget.deep=false;
+      if (room===6 && (limit<=480 || !mild)) budget.light=true;
+      const ratio=Math.max(.5,Math.min(.84,Math.sqrt(.018/median)));
+      limit=Math.max(Math.min(limit,352),Math.round(limit*ratio));
+      ceiling=Math.min(ceiling,limit);
+      proven=0;
+    }
+  }
+  // About a second and a half without a slow window earns a sharper picture, up to the screen's own.
+  function sharpen() {
+    if (++steady<8) return;
+    steady=0;
+    if (trial) {
+      proven=limit;
+      trial=0;
+      return;
+    }
+    const next=Math.min(limit*1.25,native,ceiling);
+    if (next>limit*1.02) { trial=limit; limit=Math.round(next); }
+  }
+  const budget = {
     light: false,
     // Glow and multisampling. A device that could not keep up with them once keeps them off,
     // rather than stalling again at the door of every room.
@@ -1732,62 +1827,28 @@ export function frameBudget() {
     deep: true,
     resetSamples() { times.length = 0; },
     sample(room,w,h,dpr,auto,continuous,dt) {
-      if (room!==lastRoom || width!==w || height!==h || density!==dpr || automatic!==auto) {
-        lastRoom=room; width=w; height=h; density=dpr; automatic=auto;
-        // Start at 1920 pixels and sharpen from there. More than five million would cost the smooth edges.
-        native=Math.min(Math.max(w,h)*dpr,3840,Math.max(w,h)*Math.sqrt(5e6/(w*h)));
-        limit=Math.min(Math.max(1920,proven),native);
-        steady=0;
-        trial=0;
-        this.light=false;
-        this.resetSamples();
-      }
+      if (room!==lastRoom || width!==w || height!==h || density!==dpr || automatic!==auto) startAgain(room,w,h,dpr,auto);
       if (!auto || !continuous) {
-        this.resetSamples();
+        budget.resetSamples();
         return 3840;
       }
-      if (dt>0) times.push(dt);
-      // Short taps never gather a run of samples, so three stalled frames in a row count across them.
-      if (dt>0) stalls = dt>=.15 ? stalls+1 : 0;
-      if (stalls>=3) this.effects=this.deep=false;
-      // React quickly to sustained stalls. Ignore isolated hitches, including
-      // the first frame after a shader compile or a resolution change.
-      if (times.length===12 || (times.length===4 && Math.min(...times)>.05) || (times.length===2 && Math.min(...times)>=.15)) {
+      if (dt>0) {
+        times.push(dt);
+        // Short taps never gather a run of samples, so three stalled frames in a row count across them.
+        stalls = dt>=.15 ? stalls+1 : 0;
+      }
+      if (stalls>=3) budget.effects=budget.deep=false;
+      if (settled()) {
         times.sort((a,b)=>a-b);
         const median=times[times.length>>1];
-        if (median>.021 && trial) {
-          // The last step up was one too many. Go back, and do not ask again.
-          limit=ceiling=trial;
-          trial=0;
-        }
-        else if (median>.021 && median<=.05 && limit>1920) {
-          limit=ceiling=1920;
-          proven=0;
-        }
-        else if (median>.021 && median<=.05 && this.deep) this.deep=false;
-        else if (median>.021 && median<=.05 && this.effects) this.effects=false;
-        else if (median>.021) {
-          this.effects=this.deep=false;
-          if (room===6 && (limit<=480 || median>.05)) this.light=true;
-          const ratio=Math.max(.5,Math.min(.84,Math.sqrt(.018/median)));
-          limit=Math.max(Math.min(limit,352),Math.round(limit*ratio));
-          ceiling=Math.min(ceiling,limit);
-          proven=0;
-        }
-        else if (this.deep) {
-          // About a second and a half without a slow window earns a sharper picture, up to the screen's own.
-          if (trial && ++steady>=8) { proven=limit; trial=0; steady=0; }
-          else if (!trial && ++steady>=8) {
-            const next=Math.min(limit*1.25,native,ceiling);
-            if (next>limit*1.02) { trial=limit; limit=Math.round(next); }
-            steady=0;
-          }
-        }
-        this.resetSamples();
+        if (median>.021) giveUp(median,room);
+        else if (budget.deep) sharpen();
+        budget.resetSamples();
       }
       return limit;
     }
   };
+  return budget;
 }
 
 // Drawing-buffer size for a CSS size and scale factor, never above the UHD
@@ -2041,7 +2102,24 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function depart() {
     const leave = () => dialog.dispatchEvent(new CustomEvent("leave")), v = draw.view;
     if (calm.matches) return leave();
-    walkTo({ x:0, y:-5.8, face:v.angle+Math.atan2(Math.sin(Math.PI-v.angle),Math.cos(Math.PI-v.angle)), then:leave });
+    walkTo({ x:0, y:-5.8, face:v.angle+Math.atan2(Math.sin(Math.PI-v.angle),Math.cos(Math.PI-v.angle)), after:leave });
+  }
+  // Whether a tap in the rotunda meant an exhibit or the guest book. If so, walk up to it and face it.
+  function walkUp(px,py,rect) {
+    const v = draw.view;
+    let best = null;
+    bays.forEach(({x:bx,y:by,z,size},i) => {
+      const seen = sight([bx,by,z],size*.51,rect);
+      if (seen && Math.hypot(seen.x-px,seen.y-py) < seen.r && (!best || seen.z < best.z)) best = { z:seen.z, ...bays[i] };
+    });
+    // The guest book: walk up to the lectern and open it.
+    const open = sight([lectern.x,lectern.y,lectern.z],lectern.reach,rect), onBook = !guests.hidden && open && Math.hypot(open.x-px,open.y-py) < open.r;
+    if (onBook && (!best || open.z < best.z)) best = { ...lectern, after:() => guests.click() };
+    if (!best) return false;
+    const { turn:face, stand, after } = best, near = v.angle+Math.atan2(Math.sin(face-v.angle),Math.cos(face-v.angle));
+    walkTo({ x:stand*Math.sin(face), y:stand*Math.cos(face), face:near, after });
+    if (after && calm.matches) after();
+    return true;
   }
   function tapped(e) {
     const rect = canvas.getBoundingClientRect(), px = e.clientX-rect.left, py = e.clientY-rect.top;
@@ -2051,24 +2129,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       const { at, reach:wide } = acts[room], seen = sight(at,wide,rect);
       if (seen && Math.hypot(seen.x-px,seen.y-py) < seen.r) return perform();
     }
-    if (room < 0) {
-      // An exhibit in the rotunda: walk up to it and face it.
-      const v = draw.view;
-      let best = null;
-      bays.forEach(({x:bx,y:by,z,size},i) => {
-        const seen = sight([bx,by,z],size*.51,rect);
-        if (seen && Math.hypot(seen.x-px,seen.y-py) < seen.r && (!best || seen.z < best.z)) best = { z:seen.z, ...bays[i] };
-      });
-      // The guest book: walk up to the lectern and open it.
-      const open = sight([lectern.x,lectern.y,lectern.z],lectern.reach,rect), onBook = !guests.hidden && open && Math.hypot(open.x-px,open.y-py) < open.r;
-      if (onBook && (!best || open.z < best.z)) best = { ...lectern, then:() => guests.click() };
-      if (best) {
-        const { turn:face, stand, then } = best, near = v.angle+Math.atan2(Math.sin(face-v.angle),Math.cos(face-v.angle));
-        walkTo({ x:stand*Math.sin(face), y:stand*Math.cos(face), face:near, then });
-        if (then && calm.matches) then();
-        return;
-      }
-    }
+    if (room < 0 && walkUp(px,py,rect)) return;
     const spot = level(px,py,rect,0);
     if (!spot || spot.z > 16) return;
     // Past the edge of the floor, go as far toward the spot as the floor does.
@@ -2193,23 +2254,19 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     }
     return hallPath(a,b);
   }
+  // UHD never adapts, so a device that needs seconds for a frame would leave the visitor stuck in it.
   let crawl = 0;
-  function tick(now) {
-    frame = 0;
-    if (!active || reading || !dialog.open || document.hidden) return;
-    // A room moving by itself needs no more than 60 frames a second; walking takes all the screen offers.
-    if (!inputs.size && !drag && now-last<12) { frame = requestAnimationFrame(tick); return; }
-    const dt = Math.max(0,Math.min(.15,(now-last)/1000));
-    // UHD never adapts, so a device that needs seconds for a frame would leave the visitor stuck in it.
+  function relent(ms) {
     const quality = dialog.querySelector(".quality");
-    crawl = quality.value==="uhd" && now-last>1000 ? crawl+1 : 0;
-    if (crawl>1) {
-      crawl = 0;
-      quality.value = "auto";
-      quality.dispatchEvent(new Event("change"));
-      dialog.querySelector(".caption").textContent = "UHD is too slow on this device. Quality is back on Auto.";
-    }
-    last = now;
+    crawl = quality.value==="uhd" && ms>1000 ? crawl+1 : 0;
+    if (crawl<2) return;
+    crawl = 0;
+    quality.value = "auto";
+    quality.dispatchEvent(new Event("change"));
+    dialog.querySelector(".caption").textContent = "UHD is too slow on this device. Quality is back on Auto.";
+  }
+  // How long each action was held during this frame, in seconds.
+  function heldFor(dt) {
     const held = new Map();
     for (const [id,input] of inputs) {
       // A delayed frame must not stretch a released tap into a long stride.
@@ -2218,39 +2275,52 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       input.remaining-=dt;
       if (!input.down && input.remaining<=0) inputs.delete(id);
     }
-    const axis = (a,b) => (held.get(a)||0)-(held.get(b)||0);
-    if (held.size) goal = null;
-    let forward = axis("up","down"), right = axis("d","a"), turn = axis("right","left"), nod = axis("sink","rise");
-    if (nod) aim = null;
-    if (!calm.matches && dt > 0) {
-      // A walker leans into a step and out of it. The easing spreads a tap's distance out, never adds to it.
-      const ease = 1-Math.exp(-dt/.075), rest = v => Math.abs(v) < .004 ? 0 : v;
-      ahead = rest(ahead+(forward/dt-ahead)*ease);
-      aside = rest(aside+(right/dt-aside)*ease);
-      turning = rest(turning+(turn/dt-turning)*ease);
-      nodding = rest(nodding+(nod/dt-nodding)*ease);
-      forward = ahead*dt; right = aside*dt; turn = turning*dt; nod = nodding*dt;
-      if (!drag && spin) {
-        angle += spin*dt;
-        spin *= Math.exp(-dt/.2);
-        if (Math.abs(spin) < .015) spin = 0;
-      }
+    return held;
+  }
+  // A walker leans into a step and out of it. The easing spreads a tap's distance out, never adds to it.
+  function eased([forward,right,turn,nod],dt) {
+    if (calm.matches || !dt) return [forward,right,turn,nod];
+    const ease = 1-Math.exp(-dt/.075), rest = v => Math.abs(v) < .004 ? 0 : v;
+    ahead = rest(ahead+(forward/dt-ahead)*ease);
+    aside = rest(aside+(right/dt-aside)*ease);
+    turning = rest(turning+(turn/dt-turning)*ease);
+    nodding = rest(nodding+(nod/dt-nodding)*ease);
+    if (!drag && spin) {
+      angle += spin*dt;
+      spin *= Math.exp(-dt/.2);
+      if (Math.abs(spin) < .015) spin = 0;
     }
-    angle += turn*1.85;
-    tilt(look+nod*1.3);
-    if (aim !== null) {
-      tilt(calm.matches ? aim : look+(aim-look)*(1-Math.exp(-dt/.24)));
-      if (Math.abs(aim-look) < .004) { tilt(aim); aim = null; }
-    }
-    if (goal) follow(dt);
+    return [ahead*dt,aside*dt,turning*dt,nodding*dt];
+  }
+  // One frame's walk, in steps short enough that nobody passes through a wall.
+  function stride(forward,right,dt) {
     const steps = Math.max(1,Math.ceil(dt/.04));
-    const stride = 2.7/steps * Math.min(1,dt/(Math.hypot(forward,right)||1));
-    const dx = stride*(forward*Math.sin(angle)+right*Math.cos(angle));
-    const dy = stride*(forward*Math.cos(angle)-right*Math.sin(angle));
+    const reach = 2.7/steps * Math.min(1,dt/(Math.hypot(forward,right)||1));
+    const dx = reach*(forward*Math.sin(angle)+right*Math.cos(angle));
+    const dy = reach*(forward*Math.cos(angle)-right*Math.sin(angle));
     for (let i=0; i<steps; i++) {
       if (inside(x+dx,y)) x += dx;
       if (inside(x,y+dy)) y += dy;
     }
+  }
+  function tick(now) {
+    frame = 0;
+    if (!active || reading || !dialog.open || document.hidden) return;
+    // A room moving by itself needs no more than 60 frames a second; walking takes all the screen offers.
+    if (!inputs.size && !drag && now-last<12) { frame = requestAnimationFrame(tick); return; }
+    const dt = Math.max(0,Math.min(.15,(now-last)/1000));
+    relent(now-last);
+    last = now;
+    const held = heldFor(dt);
+    if (held.size) goal = null;
+    const axis = (a,b) => (held.get(a)||0)-(held.get(b)||0), nodded = axis("sink","rise");
+    if (nodded) aim = null;
+    const [forward,right,turn,nod] = eased([axis("up","down"),axis("d","a"),axis("right","left"),nodded],dt);
+    angle += turn*1.85;
+    tilt(look+nod*1.3);
+    if (aim !== null) settle(dt);
+    if (goal) follow(dt);
+    stride(forward,right,dt);
     const moving = living();
     if (moving) time+=dt;
     narrate();
@@ -2265,6 +2335,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (away === (gaze.dataset.away === "true")) return;
     gaze.dataset.away = away;
     gaze.textContent = away ? "Look ahead" : "Look up";
+  }
+  // Ease the view toward where it is going.
+  function settle(dt) {
+    tilt(calm.matches ? aim : look+(aim-look)*(1-Math.exp(-dt/.24)));
+    if (Math.abs(aim-look) < .004) { tilt(aim); aim = null; }
   }
   gaze.onclick = () => {
     aim = gaze.dataset.away === "true" ? 0 : -.8;
@@ -2288,9 +2363,9 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     goal.stuck = Math.hypot(x-was[0],y-was[1]) < go*.3 ? goal.stuck+dt : 0;
     const faced = goal.face === undefined || Math.abs(goal.face-angle) < .004;
     if (left < .02 && faced || goal.stuck > .25 && faced) {
-      const { then } = goal;
+      const { after } = goal;
       goal = null;
-      then?.();
+      after?.();
     }
   }
   function start() {

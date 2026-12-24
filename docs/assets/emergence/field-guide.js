@@ -2,9 +2,57 @@ const ink="#081528", pearl="#e1ffed", gold="#ffbd59", teal="#447c99";
 // Black skin on a dark card: light enough to keep its outline.
 const sable="#1c3f66";
 const ivory="#ece0c4", horn="#b9a47f";
-// One drawing for each of the later species, in the order of the guide (reef.js) from the hammerhead on.
+// A fish seen from the side. crest is how high its tail and its back fin reach, deep half its height, swell how
+// its body thickens toward the head, skin the colour at x, y of a body h deep there, and extra what only it has.
+const swimmer=({fin,crest,deep,swell=()=>1,skin,extra})=>({dot,poly},stroke)=>{
+  const tip=9+5*stroke;
+  poly(fin,[29,24],[tip,crest[0]],[16,24],[tip+1,36],[29,26]);
+  poly(fin,[39,20],[38,crest[1]],[56,20]);
+  for(let x=20;x<91;x++) {
+    const u=(x-20)/71,h=deep*Math.pow(Math.sin(u*Math.PI),.5)*swell(u);
+    for(let y=-Math.floor(h);y<=h;y++) dot(x,24+y,skin(x,y,h));
+  }
+  extra?.(dot);
+  poly(fin,[64,26],[47,37+stroke*2],[55,26]);
+  dot(80,21,gold,4,4); dot(81,22,ink,2,2);
+};
+const spotted=(x,y)=>y<3 && (x%11===0 || (x+(y+12)%8)%6===0 && y%4===0);
+const whaleShark=swimmer({fin:teal,crest:[3,6],deep:10,swell:u=>.58+u,skin:(x,y,h)=>y>h*.43 || spotted(x,y) ? pearl : "#315573",
+  extra:dot=>{ for(let i=0;i<5;i++) dot(68+i*2,23,ink,1,5); }});
+const remora=swimmer({fin:"#9ab9bf",crest:[12,12],deep:4,skin:(x,y,h)=>y>h*.43 ? pearl : Math.abs(y)<2 ? ink : "#a0b9b5",extra:dot=>dot(67,19,pearl,16)});
+const sardine=swimmer({fin:teal,crest:[12,12],deep:9,skin:(x,y,h)=>y===-2 && x%5===0 && x<70 ? ink : y>h*.43 ? pearl : y<-3 ? teal : "#97d7e3"});
+const fusilier=swimmer({fin:gold,crest:[12,12],deep:9,skin:(x,y,h)=>y>h*.43 ? pearl : y<-3 ? gold : "#408ddd"});
+// Seen from above: a ray and a turtle, drawn half by half.
+function ray({dot,poly},stroke) {
+  for(const side of [-1,1]) {
+    const y=d=>24+side*d;
+    poly(sable,[8,24],[37,y(2)],[35,y(5)],[43+stroke*6,y(23)],[71,y(6)],[81,y(5)],[73,24]);
+    poly(teal,[39,y(4)],[43+stroke*6,y(21)],[69,y(5)],[55,y(9)]);
+    poly(pearl,[66,y(4)],[52,y(13)],[56,y(6)],[62,y(4)]);
+    dot(69,y(5),gold,2,2);
+  }
+  dot(7,24,ink,33);
+}
+function turtle({dot,poly},stroke) {
+  for(const side of [-1,1]) {
+    const y=d=>24+side*d;
+    poly("#709566",[55,24],[66,y(9)],[46+12*stroke,y(23)],[42+10*stroke,y(19)]);
+    poly(teal,[42,24],[26,y(16)],[34,y(4)]);
+    dot(64,y(4),ink,12,3);
+  }
+  dot(61,20,"#83a075",17,9);
+  dot(74,21,ink,2,2);
+  for(let x=-20;x<=20;x++) for(let y=-14;y<=14;y++) {
+    if(x*x/400+y*y/196>1) continue;
+    const a=Math.abs(y), u=(x+24+(a>5?4:0))%9;
+    dot(48+x,24+y,a===5 || u===0 ? "#492a21" : a>11 || u===1 ? gold : (x+y)%4 ? "#b96332" : "#eb9542");
+  }
+}
+
+// One drawing for each species, in the order of the guide (reef.js).
 // q holds the animal's stroke, -1 to 1; line draws a row of small dots along a function of 0 to 1.
 const drawings=[
+  whaleShark, remora, ray, turtle, sardine, fusilier,
   function hammerhead({dot,poly,line},q) {
     line(70,t=>[12+72*t,24+3*q*Math.sin(3-3*t)*(1-t)],t=>1+8*Math.sin(Math.PI*Math.min(1,t*.62+.2))**2*(t<.9?1:.6),"#6f95a6");
     poly("#557c90",[14,24+2*q],[4,14+3*q],[9,24+2*q],[4,34+3*q]);
@@ -144,52 +192,7 @@ export function portraitCard(dialog) {
     };
     // A soft line: at gives its points, wide its half-width there.
     const line=(n,at,wide,color)=>{ for(let i=0;i<=n;i++) { const [x,y]=at(i/n), r=wide(i/n); dot(x-r+.5,y-r+.5,color,Math.max(1,Math.round(2*r)),Math.max(1,Math.round(2*r))); } };
-    if(kind>5) drawings[kind-6]({dot,poly,line},stroke);
-    else if(kind===2 || kind===3) {
-      const ray=kind===2;
-      for(const side of [-1,1]) {
-        const y=d=>24+side*d;
-        if(ray) {
-          poly(sable,[8,24],[37,y(2)],[35,y(5)],[43+stroke*6,y(23)],[71,y(6)],[81,y(5)],[73,24]);
-          poly(teal,[39,y(4)],[43+stroke*6,y(21)],[69,y(5)],[55,y(9)]);
-          poly(pearl,[66,y(4)],[52,y(13)],[56,y(6)],[62,y(4)]);
-          dot(69,y(5),gold,2,2);
-        } else {
-          poly("#709566",[55,24],[66,y(9)],[46+12*stroke,y(23)],[42+10*stroke,y(19)]);
-          poly(teal,[42,24],[26,y(16)],[34,y(4)]);
-          dot(64,y(4),ink,12,3);
-        }
-      }
-      if(ray) dot(7,24,ink,33);
-      else {
-        dot(61,20,"#83a075",17,9);
-        dot(74,21,ink,2,2);
-        for(let x=-20;x<=20;x++) for(let y=-14;y<=14;y++) {
-          if(x*x/400+y*y/196>1) continue;
-          const a=Math.abs(y), u=(x+24+(a>5?4:0))%9;
-          dot(48+x,24+y,a===5 || u===0 ? "#492a21" : a>11 || u===1 ? gold : (x+y)%4 ? "#b96332" : "#eb9542");
-        }
-      }
-    } else {
-      const shark=kind===0, sucker=kind===1, yellow=kind===5;
-      const fin=yellow?gold:sucker?"#9ab9bf":teal;
-      const tip=9+5*stroke;
-      poly(fin,[29,24],[tip,shark?3:12],[16,24],[tip+1,36],[29,26]);
-      poly(fin,[39,20],[38,shark?6:12],[56,20]);
-      for(let x=20;x<91;x++) {
-        const u=(x-20)/71,h=(sucker?4:shark?10:9)*Math.pow(Math.sin(u*Math.PI),.5)*(shark?.58+u:1);
-        for(let y=-Math.floor(h);y<=h;y++) {
-          let c=y>h*.43?pearl:yellow?y< -3?gold:"#408ddd":sucker?Math.abs(y)<2?ink:"#a0b9b5":shark?"#315573":y< -3?teal:"#97d7e3";
-          if(shark && y<3 && (x%11===0 || (x+(y+12)%8)%6===0 && y%4===0)) c=pearl;
-          if(kind===4 && y===-2 && x%5===0 && x<70) c=ink;
-          dot(x,24+y,c);
-        }
-      }
-      if(sucker) dot(67,19,pearl,16);
-      if(shark) for(let i=0;i<5;i++) dot(68+i*2,23,ink,1,5);
-      poly(fin,[64,26],[47,37+stroke*2],[55,26]);
-      dot(80,21,gold,4,4); dot(81,22,ink,2,2);
-    }
+    drawings[kind]({dot,poly,line},stroke);
   };
   card.remove=() => canvas.remove();
   return card;
