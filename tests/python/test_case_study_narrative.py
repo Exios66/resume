@@ -100,6 +100,12 @@ class CaseStudyNarrativeTests(unittest.TestCase):
                 with self.subTest(page=name, phrase=phrase):
                     self.assertIn(phrase, source)
 
+    def test_house_edge_is_defined_before_it_is_used(self):
+        source = (PROJECTS / "degen-llms.qmd").read_text(encoding="utf-8")
+        definition = source.index("The house edge is the share of each bet the game keeps")
+        first_use = re.search(r"house edge", source, re.I).start()
+        self.assertEqual(first_use, source.index("house edge", definition), "the term appears before its definition")
+
 
 if __name__ == "__main__":
     unittest.main()

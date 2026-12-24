@@ -82,7 +82,7 @@ The first version did that, but it did not look or feel like a place. It was a t
 - **One save.** The casino and the walk share five save slots in the browser. Close the tab in the middle of a bet and the wager is settled, refunded or kept waiting for you.
 - **A command-line version.** Nearly all the same rules in Python, using only its standard library.
 
-![The odds room ranks the games by house edge. Picking one opens every bet it offers.](degen-llms/figures/odds-room.jpg){.fig fig-alt="The odds room, with a panel headed What each game costs. The games in view are hold'em 0.00%, blackjack 0.53%, craps 1.41%, markets 2.36%, roulette 2.70%, sports 4.79%, slots 5.61%, racing 15.77% and dressage 16.11%." width="100%" srcset="degen-llms/figures/odds-room-720w.webp 720w, degen-llms/figures/odds-room-1080w.webp 1080w, degen-llms/figures/odds-room-1440w.webp 1440w, degen-llms/figures/odds-room.jpg 2880w" sizes="(max-width: 720px) calc(100vw - 40px), 720px"}
+![The odds room ranks the games by what an average bet costs. Picking one opens every bet it offers.](degen-llms/figures/odds-room.jpg){.fig fig-alt="The odds room, with a panel headed What each game costs. The games in view are hold'em 0.00%, blackjack 0.53%, craps 1.41%, markets 2.36%, roulette 2.70%, sports 4.79%, slots 5.61%, racing 15.77% and dressage 16.11%." width="100%" srcset="degen-llms/figures/odds-room-720w.webp 720w, degen-llms/figures/odds-room-1080w.webp 1080w, degen-llms/figures/odds-room-1440w.webp 1440w, degen-llms/figures/odds-room.jpg 2880w" sizes="(max-width: 720px) calc(100vw - 40px), 720px"}
 
 It works on a phone and from the keyboard, with options for reduced motion, text size and graphics quality. Where 3D is not available, the walk becomes a flat map with every room and person still in it.
 
@@ -90,12 +90,12 @@ It works on a phone and from the keyboard, with options for reduced motion, text
 
 The house edge is the share of each bet the game keeps on average. These figures come from the odds code, at the standard stakes a new player meets.
 
-::: {.chart kind="bars" title="House edge: what each bet costs on average, percent of the stake" label="Bet" value="House edge" unit="%" min="0" summary="House edge by bet: blackjack with basic strategy 0.53%, craps pass line 1.41%, roulette 2.70%, sports point spread 4.48%, slot machine (Mandalay Fortune) 5.61%, horse racing win ticket 17.0%, lottery Pick 3 straight 30.00%. Full values in the table below."}
+::: {.chart kind="bars" title="House edge: what each bet costs on average, percent of the stake" label="Bet" value="House edge" unit="%" min="0" summary="House edge by bet: blackjack with basic strategy 0.53%, craps pass line 1.41%, roulette at a standard table 2.70%, sports point spread 4.48%, slot machine (Mandalay Fortune) 5.61%, horse racing win ticket 17.0%, lottery Pick 3 straight 30.00%. Full values in the table below."}
 | Bet | House edge |
 | --- | ---: |
 | Blackjack, basic strategy | 0.53% |
 | Craps, pass line | 1.41% |
-| Roulette, any bet | 2.70% |
+| Roulette, standard table | 2.70% |
 | Sports, point spread | 4.48% |
 | Slot machine, Mandalay Fortune | 5.61% |
 | Horse racing, win ticket | 17.0% |

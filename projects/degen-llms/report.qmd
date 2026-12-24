@@ -89,7 +89,7 @@ Each betting game has a module in `docs/js/odds/` that reads the game's own rule
 | Sports, racing, show jumping, dressage | The probability model that also decides the result and sets the price |
 | Trading | An option-pricing model over a fair random walk, plus the gap between buying and selling prices |
 
-For a slot machine the module walks every combination of the reel strips and the whole tree of the bonus feature. All 37 machines return between 94.3% and 94.7% at standard stakes. Penny machines return about 89% and the highest stakes about 97%, which copies the way real casinos favor larger bets. The first version of the game returned from 168% to 1,049%.
+For a slot machine the module walks every combination of the reel strips and the whole tree of the bonus feature. All 37 machines return between 94.3% and 94.7% at standard stakes. Penny machines return about 89% and the highest stakes about 97%, which copies the way real casinos favor larger bets. These figures assume a bet large enough to win the jackpot on the eight progressive machines. A smaller bet there returns less: about 86% to 90% at standard stakes and 80% to 82% at penny stakes. The first version of the game returned from 168% to 1,049%.
 
 ### How they were checked
 
@@ -161,6 +161,11 @@ All the pictures were captured from the finished version in Chromium with softwa
 ```sh
 git clone https://github.com/Exios66/degen-llms.git && cd degen-llms
 python3 -m http.server 8000 -d docs       # the casino, and the walk at /rpg/
+```
+
+The server keeps running until you stop it. Run the rest from the same folder in a second terminal:
+
+```sh
 python3 -m mandalay_bay                   # the command-line version
 python3 -m pytest                         # Python tests
 node scripts/smoke-test-odds.mjs          # published odds against the real games
