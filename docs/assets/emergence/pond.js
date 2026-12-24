@@ -1,10 +1,10 @@
 // Life in the glass garden: koi that come to be fed, butterflies, dragonflies, hummingbirds and
 // fireflies. Every position is a function of the clock, so a paused garden holds still and an
 // opened one always begins the same way; only feeding the koi adds a moment of its own.
-import { compile, sunlight, waterLight, swell } from "./render-passes.js?v=9f4153050e";
-import { builder, stations, spine, weld } from "./mesh.js?v=e566d5f341";
-import { pads, pond, pondField, pondBed } from "./garden.js?v=fe879dacdb";
-import { peacock, frog, moonMoth, lights, swarm, beat, puff, train, bearing, plumage } from "./fauna.js?v=004a8a9b6e";
+import { compile, sunlight, waterLight, swell } from "./render-passes.js?v=ed16be1e72";
+import { builder, stations, spine, weld } from "./mesh.js?v=04fea6fb95";
+import { pads, pond, pondField, pondBed } from "./garden.js?v=6c17a900b7";
+import { peacock, frog, moonMoth, lights, swarm, beat, puff, train, bearing, plumage } from "./fauna.js?v=e434ab808b";
 const { sin, cos, PI, atan2, hypot, min, max, abs, floor, sqrt } = Math;
 const tau = PI*2;
 const H = (i,k) => { const v = sin(i*127.1+k*311.7)*43758.5453; return v-floor(v); };
@@ -135,7 +135,16 @@ function flight(kind,i,t) {
 
 // Fill out with every pose at time t: position and size, then heading, beat, pitch and bank.
 export function life(t, feed, out = new Float32Array(crowd*8)) {
-  const h = .08;
+  fish(t,feed,out);
+  flyers(t,out);
+  peacockPose(t,out);
+  frogs(t,out);
+  crumbsAfloat(t,feed,out);
+  return out;
+}
+// A course is read this long before and after the moment, for the way it is going.
+const h = .08;
+function fish(t,feed,out) {
   for (let i=0;i<koi;i++) {
     swim(i,t-h,feed);
     const x = at[0], y = at[1], z = at[2];
@@ -151,7 +160,10 @@ export function life(t, feed, out = new Float32Array(crowd*8)) {
     out[o] = at[0]; out[o+1] = at[1]; out[o+2] = at[2]; out[o+3] = .52+.34*H(i,8);
     out[o+4] = atan2(dy,dx); out[o+5] = t*(2.1+1.3*H(i,10))+i*1.7+pull*7; out[o+6] = max(-.4,min(.4,atan2(dz,hypot(dx,dy)+.02)))+.24*pull**4; out[o+7] = 0;
   }
-  const size = [0,.13,.21,.115,.010,0,0,.17];
+}
+// How large each kind that flies is, and how fast its wings beat.
+const size = [0,.13,.21,.115,.010,0,0,.17], pace = [0,9,46,64,1,0,0,11];
+function flyers(t,out) {
   for (const kind of [1,2,3,4,7]) for (let i=0;i<visitors[kind][2];i++) {
     const o = (from[kind]+i)*8;
     flight(kind,i,t-h);
@@ -162,23 +174,26 @@ export function life(t, feed, out = new Float32Array(crowd*8)) {
     out[o] = path[0]; out[o+1] = path[1]; out[o+2] = path[2]; out[o+3] = size[kind]*(.85+.4*H(i,kind*20+7));
     // A hummingbird faces its flower; the rest face where they are going.
     out[o+4] = kind===3 ? .2*sin(t*.7) : atan2(dy,dx);
-    const pace = [0,9,46,64,1,0,0,11][kind];
     // Between beats a butterfly glides.
-    out[o+5] = t*pace+i*2.1+(kind===1 || kind===7 ? 2.6*sin(t*1.1+i) : 0);
+    out[o+5] = t*pace[kind]+i*2.1+(kind===1 || kind===7 ? 2.6*sin(t*1.1+i) : 0);
     out[o+6] = kind===3 ? .62 : kind===4 ? 0 : max(-.5,min(.5,atan2(dz,hypot(dx,dy)+.05)));
     out[o+7] = kind===4 ? beat(i,t) : .25*sin(t*.9+i*2);
   }
-  {
-    // The peacock keeps his lawn and turns to whoever may be watching; a raised train sways with him.
-    const o = from[5]*8, open = train(t);
-    out[o] = 6.05+.10*sin(t*.11); out[o+1] = 24.15; out[o+2] = -.02; out[o+3] = 1.18;
-    out[o+4] = -2.35+.42*sin(t*.13)*(1-.5*open)+.03*sin(t*1.7)*open; out[o+5] = t; out[o+6] = .02*sin(t*.9)*(1-open); out[o+7] = open;
-  }
+}
+// The peacock keeps his lawn and turns to whoever may be watching; a raised train sways with him.
+function peacockPose(t,out) {
+  const o = from[5]*8, open = train(t);
+  out[o] = 6.05+.10*sin(t*.11); out[o+1] = 24.15; out[o+2] = -.02; out[o+3] = 1.18;
+  out[o+4] = -2.35+.42*sin(t*.13)*(1-.5*open)+.03*sin(t*1.7)*open; out[o+5] = t; out[o+6] = .02*sin(t*.9)*(1-open); out[o+7] = open;
+}
+function frogs(t,out) {
   for (let i=0;i<3;i++) {
     const [x,y,r] = pads[i], o = (from[6]+i)*8, a = [-.5,.35,-1.2][i];
     out[o] = x+r*.42*cos(a); out[o+1] = y+r*.42*sin(a); out[o+2] = -.082; out[o+3] = .20-.015*i;
     out[o+4] = a+.12*sin(floor(t/7+i)*2.7); out[o+5] = puff(i,t); out[o+6] = 0; out[o+7] = 0;
   }
+}
+function crumbsAfloat(t,feed,out) {
   for (let k=0;k<pellets;k++) {
     const o = (crumbs+k)*8, age = feed ? t-feed.at : -1, a = k*2.4;
     const left = age<0 ? 0 : min(smooth(age/.25),1-smooth((age-2.6-k*.72)/.3));
@@ -187,7 +202,6 @@ export function life(t, feed, out = new Float32Array(crowd*8)) {
     out[o+2] = pond.level+.012+.9*max(0,1-age/.35)**2; out[o+3] = .019*left;
     out[o+4] = a; out[o+5] = out[o+6] = out[o+7] = 0;
   }
-  return out;
 }
 
 function carp() {
@@ -234,7 +248,7 @@ function hummingbird() {
   const b = builder();
   b.loft(spine(stations([[-.42,.03,.012,-.02],[-.3,.06,.05,-.01],[-.05,.13,.14,0],[.16,.13,.14,.02],[.3,.075,.08,.07],[.42,.095,.095,.10],[.52,.05,.05,.09],[.56,.013,.013,.085],[.98,.004,.004,.06]],20)),9,37);
   for (const s of [-1,1]) {
-    b.fin([[-.3,s*.03,-.02],[-.5,s*.1,-.05],[-.72,s*.17,-.07]],[[-.4,s*.0,-.02],[-.58,s*.02,-.05],[-.72,s*.17,-.07]],.012,37,4,6);
+    b.fin([[-.3,s*.03,-.02],[-.5,s*.1,-.05],[-.72,s*.17,-.07]],[[-.4,0,-.02],[-.58,s*.02,-.05],[-.72,s*.17,-.07]],.012,37,4,6);
     b.ellipsoid([.45,s*.085,.12],[.018,.01,.018],32,4,6);
   }
   return wings(b.mesh(), [[[.14,.1],[.24,.12],[.3,.5],[.22,.95],[.1,1.12],[-.04,.9],[-.08,.5],[.0,.12]]], 38);

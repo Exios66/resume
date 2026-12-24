@@ -2,10 +2,10 @@
 title: Now
 summary: The current state of main, open pull requests, live numbers and the next steps. Rewritten, never appended.
 tags: [state]
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
-# Now (23 December 2026)
+# Now (24 December 2026)
 
 Trust GitHub over this page for merge state: `gh pr list`, `git log origin/main`. Rewrite this page
 when the state changes; move anything that shipped to one line in [History](history.md).
@@ -33,7 +33,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #206 | Owlcot terminal and Museum of Emergence, staging → `main` | open; needs the owner's approval. `main` up to #232 is merged into it |
+| #206 | Owlcot terminal and Museum of Emergence, staging → `main` | open. The owner approved the merge on 23 December, once every requested review is answered and the branch holds all of the museum's work |
 
 #233, merged into staging on 23 December, puts Claims Desk MCP and Loss Ledger on the résumé page and its PDF. #219 and #229 are superseded by #230. #226 (koi garden, reflections, per-room shaders, clean release, joined boot and shutdown)
 landed on staging as `e8b2d708`. #231, merged into staging on 23 December, adds the aquarium as a loop through the tank, a replanted garden, sounds with places,
@@ -43,6 +43,11 @@ book ([spec](../specs/emergence/museum.md)). The guest book stays closed until t
 
 `main` was merged into staging with #231 on 23 December: `main`'s side for the site's prose, cards and charts, this side for the terminal and
 museum. Outside the museum's own files, its card on About and Research, and the résumé (#233), staging matches `main`. Nothing merges without the owner's word: [Workflow](workflow.md).
+
+The CodeFactor review of #206 is answered in source: the museum's long functions are split by what they build (`garden`, `interior`, the
+renderer's `draw`, the maps, the boot and shutdown), with the seeded `random` calls in their old order, so every mesh, map and dial hashes as
+before. A few functions sit just over the limit on purpose; the reasons are on #206. The two findings from #210 (`main` in
+`scripts/evidence/publish.py` and in `scripts/wiki/kg.py`) are fixed in the test-suite pull request below.
 
 `tests/python/test_card_claims.py` checks the figures in its `FIGURES` map, with their surrounding words, against the card and the
 case study. When writing a card, take numbers and model names from the case study, and say when a result is an upper bound, untested

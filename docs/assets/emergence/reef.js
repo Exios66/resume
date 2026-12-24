@@ -3,11 +3,11 @@
 // walk shader can light skins with caustics, wet highlights and countershading.
 // Markings live in the shader, keyed to these rest coordinates, so they travel
 // with each body as it bends.
-import { compile, waterLight, castShadow, casterCount } from "./render-passes.js?v=9f4153050e";
-import { tank, tunnel, dome, columns } from "./aquarium.js?v=97e4b00dbf";
-import { sea } from "./water.js?v=0bdb76a42a";
-import { moonJelly, seaNettle, jellyPass } from "./jellies.js?v=32d932acc3";
-import { add, sub, mul, unit, builder, stations, spine, weld, flat, sheet } from "./mesh.js?v=e566d5f341";
+import { compile, waterLight, castShadow, casterCount } from "./render-passes.js?v=ed16be1e72";
+import { tank, tunnel, dome, columns } from "./aquarium.js?v=da094df89d";
+import { sea } from "./water.js?v=32510a72d8";
+import { moonJelly, seaNettle, jellyPass } from "./jellies.js?v=589a911523";
+import { add, sub, mul, unit, builder, stations, spine, weld, flat, sheet } from "./mesh.js?v=04fea6fb95";
 const { sin, cos, PI, hypot, atan2, sqrt, min, max, abs } = Math;
 const tau = 2*PI;
 
@@ -213,7 +213,7 @@ function discFish(kind, far = false) {
   b.fin([[.2,0,h-.05],[-.1,0,h+.17],[-.5,0,h+(angel ? .1 : -.03)]],[[-.37,0,.07],[-.4,0,.12],[-.5,0,h+(angel ? .1 : -.03)]],.006,m,Math.ceil(n*9),k1,skin);
   b.fin([[.02,0,-h+.03],[-.16,0,-h-.13],[-.49,0,-h-(angel ? .05 : -.05)]],[[-.37,0,-.07],[-.4,0,-.12],[-.49,0,-h-(angel ? .05 : -.05)]],.006,m,Math.ceil(n*8),k1,skin);
   for (const e of [-1,1]) {
-    b.fin([[-.42,0,e*.0],[-.5,0,e*.09],[-.64,0,e*(angel ? .115 : .15)]],[[-.43,0,-e*.03],[-.55,0,e*.0],[-.64,0,e*(angel ? .115 : .15)]],.005,m,Math.ceil(n*5),k1,skin);
+    b.fin([[-.42,0,0],[-.5,0,e*.09],[-.64,0,e*(angel ? .115 : .15)]],[[-.43,0,-e*.03],[-.55,0,0],[-.64,0,e*(angel ? .115 : .15)]],.005,m,Math.ceil(n*5),k1,skin);
     b.fin([[.2,e*.07,-.03],[.12,e*.17,.0],[-.02,e*.2,-.02]],[[.16,e*.07,-.08],[.06,e*.13,-.09],[-.02,e*.2,-.02]],.004,m,Math.ceil(n*5),k1,skin);
     b.fin([[.12,e*.03,-h+.03],[.05,e*.05,-h-.08],[-.08,e*.05,-h-.13]],[[.04,e*.03,-h+.02],[.0,e*.04,-h-.05],[-.08,e*.05,-h-.13]],.004,m,Math.ceil(n*4),4);
   }

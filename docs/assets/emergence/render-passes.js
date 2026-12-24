@@ -1,11 +1,11 @@
 // Owned by the walk's WebGL context. Reuse the same shadow map as the camera
 // moves, and reuse the reef's color and depth while only the animals move.
-import { acts, begun, berth } from "./exhibits.js?v=c47e9d049b";
-import { carry, tags } from "./airport.js?v=0d730503a6";
-import { tank } from "./aquarium.js?v=97e4b00dbf";
-import { sea } from "./water.js?v=0bdb76a42a";
-import { spout, spoutBeat } from "./places.js?v=9fd5907df7";
-import { pivots } from "./landmarks.js?v=552a04073f";
+import { acts, begun, berth } from "./exhibits.js?v=a1e3d39fc8";
+import { carry, tags } from "./airport.js?v=50426a604d";
+import { tank } from "./aquarium.js?v=da094df89d";
+import { sea } from "./water.js?v=32510a72d8";
+import { spout, spoutBeat } from "./places.js?v=88abb7e0ba";
+import { pivots } from "./landmarks.js?v=fbd9e8f60c";
 export const netUnit = 13;
 // Starts a program without waiting for it. Asking how a shader fared makes the page wait for that shader, so
 // programs that are needed together are begun together and the graphics driver can work on them side by side.

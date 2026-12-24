@@ -91,7 +91,7 @@ Frame timing in headless Chromium on SwiftShader (software rendering, 1280×800,
 | Grand aquarium (playing) | 12.9 / 83.4 / 760×475 | 59.1 / 16.8 / 1280×800 |
 | Glass garden | 51.5 / 33.4 / 420×263 | 54.3 / 33.3 / 352×220 |
 
-Three project rooms trade some frame rate for up to 3× the pixels while turning. Real GPU timing on phones is still open below.
+Three project rooms trade some frame rate for as much as 3.1× the pixels while turning. Real GPU timing on phones is still open below.
 
 ## Living aquarium and shadow checkpoint
 

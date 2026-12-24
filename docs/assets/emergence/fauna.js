@@ -1,6 +1,6 @@
 // The garden's night life: a peacock, tree frogs, moon moths and the fireflies' common time. Models and
 // timing only; pond.js poses, lights and draws them with the rest.
-import { builder, stations, spine } from "./mesh.js?v=e566d5f341";
+import { builder, stations, spine } from "./mesh.js?v=04fea6fb95";
 const { sin, cos, PI, hypot, min, max, floor, abs } = Math;
 const tau = PI*2;
 const smooth = v => { const t = max(0,min(1,v)); return t*t*(3-2*t); };
