@@ -178,147 +178,178 @@ function enamel() {
   }
   return dial;
 }
+// The middle of a dial, and the inks its exhibit is engraved in.
+const c = tileSize/2, gold = "#ffc572", ice = "#abfffa", white = "#fffad9", night = "#0b1730";
+
+// The run as one engraved line: the far side recedes, crossings brighten, each path has its colour.
+function engraveRun(pen, paths) {
+  pen.globalCompositeOperation = "lighter";
+  paths.forEach((path, i) => {
+    const run = path.slice(-4700), at = ([x,y]) => [c+472*x,c-472*y];
+    for (let k=0;k<run.length-1;k+=6) {
+      const near = run[k][2]+.5;
+      pen.strokeStyle = i ? gold : near>.5 ? ice : "#4aa3f2";
+      for (const [width,alpha] of [[9,.05],[2.3,.34+.42*near]]) {
+        pen.lineWidth = width;
+        pen.globalAlpha = alpha;
+        pen.beginPath();
+        for (let j=k;j<=Math.min(k+6,run.length-1);j++) pen.lineTo(...at(run[j]));
+        pen.stroke();
+      }
+    }
+  });
+}
+
+// A globe of radius r, with its land, its lit side and a line every 30 degrees.
+function globeOf(pen, r) {
+  const plate=pen.createImageData(2*r,2*r), light=[-.52,-.56,.64];
+  for (let v=0;v<2*r;v++) for (let u=0;u<2*r;u++) {
+    const x=(u+.5-r)/r, y=(v+.5-r)/r, rr=x*x+y*y;
+    if (rr>1) continue;
+    const z=Math.sqrt(1-rr), X=x*30, Y=y*30, Z=z*30;
+    const height=Math.sin(X*.26+Y*.16)+Math.cos(Y*.34)+Math.sin(Z*.6+X*.21)+.22*Math.sin(X*.9+Z*.7)*Math.cos(Y*.8);
+    const land=height>.64, day=Math.max(0,x*light[0]+y*light[1]+z*light[2]), rim=(1-z)**3;
+    const [R,G,B]=land ? [86,186,134] : height>.44 ? [44,146,196] : [26,92,168];
+    // Meridians and parallels every 30 degrees.
+    const lon=Math.atan2(x,z)*6/Math.PI, lat=Math.asin(y)*6/Math.PI;
+    const line=Math.min(Math.abs(lon-Math.round(lon))*Math.sqrt(1-y*y),Math.abs(lat-Math.round(lat)))<.022 ? 26 : 0;
+    const shade=.16+1.02*day, i=4*(v*2*r+u);
+    plate.data[i]=R*shade+line+90*rim; plate.data[i+1]=G*shade+line+170*rim; plate.data[i+2]=B*shade+line+200*rim;
+    plate.data[i+3]=255*Math.min(1,(1-Math.sqrt(rr))*r);
+  }
+  const globe=document.createElement("canvas");
+  globe.width=globe.height=2*r;
+  globe.getContext("2d").putImageData(plate,0,0);
+  return globe;
+}
+
+function engraveGlobe(pen) {
+  const r=232, globe=globeOf(pen,r);
+  const route=a => [c+304*Math.cos(a),c+104*Math.sin(a)-120*Math.cos(a)];
+  const arc=(from,to,width,style) => {
+    pen.beginPath();
+    for (let a=from;a<=to;a+=.02) pen.lineTo(...route(a));
+    pen.lineWidth=width; pen.strokeStyle=style; pen.stroke();
+  };
+  // The route passes behind the globe, then across its face to the aircraft.
+  arc(3.3,5.6,5,"#ffc57270");
+  pen.drawImage(globe,c-r,c-r);
+  arc(-.62,3.3,9,gold);
+  const [px,py]=route(-.62);
+  pen.save();
+  pen.translate(px,py);
+  pen.rotate(-1.05);
+  pen.fillStyle=white; pen.strokeStyle=night; pen.lineWidth=5;
+  pen.beginPath();
+  for (const [x,y] of [[46,0],[38,-6],[14,-7],[-10,-44],[-22,-44],[-10,-7],[-30,-6],[-40,-20],[-48,-20],[-42,0],[-48,20],[-40,20],[-30,6],[-10,7],[-22,44],[-10,44],[14,7],[38,6]]) pen.lineTo(x,y);
+  pen.closePath(); pen.stroke(); pen.fill();
+  pen.restore();
+}
+
+function engraveAnt(pen) {
+  let x=0, y=0, direction=0;
+  const cells = new Set();
+  for (let i=0; i<11000; i++) {
+    const key = x+","+y;
+    const dark = cells.delete(key);
+    if (!dark) cells.add(key);
+    direction = (direction + (dark ? 3 : 1)) % 4;
+    x += [1,0,-1,0][direction];
+    y += [0,1,0,-1][direction];
+  }
+  // Later cells are warmer: chaos first, then the highway.
+  let order = 0;
+  for (const key of cells) {
+    const [a,b] = key.split(",").map(Number), late = ++order/cells.size;
+    if (Math.hypot(a,b)>=39) continue;
+    pen.fillStyle = late>.93 ? gold : late>.5 ? ice : "#6fd3e6";
+    pen.fillRect(c+a*8+.5,c+b*8+.5,7,7);
+  }
+  pen.fillStyle = white;
+  pen.beginPath(); pen.arc(c+x*8+4,c+y*8+4,10,0,2*Math.PI); pen.fill();
+}
+
+// Where the mailroom's pigeonholes stand, u of the way round their wall and v rows up from its foot.
+const cols = 33, rows = 8, foot = (u,v) => { const a = (u-.5)*2.05; return [c+(306-v*21)*Math.sin(a),c+(306-v*21)*Math.cos(a)-8]; };
+
+// Each kind takes its share of the holes, in its own colour. Returns where along the wall each kind's holes are.
+function pigeonholes(pen) {
+  const inks = ["#8fefff","#ffbd61","#ff6bad","#4fd3a0","#b79bff"], shares = kinds.map(([,n]) => n), all = shares.reduce((a,b) => a+b);
+  let k = 0, sum = shares[0];
+  const middles = shares.map(() => []);
+  for (let i=0;i<cols;i++) {
+    while ((i+.5)/cols*all > sum) sum += shares[++k];
+    middles[k].push((i+.5)/cols);
+    for (let j=0;j<rows;j++) {
+      const [x,y] = foot((i+.5)/cols,j), seed = Math.sin(i*12.9+j*78.2)*43758.5, own = seed-Math.floor(seed);
+      pen.save();
+      pen.translate(x,y);
+      pen.rotate(-((i+.5)/cols-.5)*2.05);
+      pen.globalAlpha = .34+.6*own*own; pen.fillStyle = inks[k];
+      pen.fillRect(-7.2,-7.2,14.4,14.4);
+      pen.restore();
+    }
+  }
+  pen.globalAlpha = 1;
+  return middles;
+}
+
+const line = (pen,draw,width,style) => { pen.beginPath(); draw(); pen.lineWidth = width; pen.strokeStyle = style; pen.stroke(); };
+
+function envelope(pen, x, y, tilt) {
+  pen.save();
+  pen.translate(x,y); pen.rotate(tilt);
+  pen.fillStyle = white; pen.strokeStyle = night; pen.lineWidth = 5;
+  pen.beginPath(); pen.rect(-34,-22,68,44); pen.stroke(); pen.fill();
+  pen.lineWidth = 3.5; pen.beginPath(); pen.moveTo(-32,-20); pen.lineTo(0,4); pen.lineTo(32,-20); pen.stroke();
+  pen.restore();
+}
+
+// The sorting tree over its pigeonholes: one letter's path in white, the gate in rose, each kind in its colour.
+function engraveMailroom(pen) {
+  const middles = pigeonholes(pen), gx = c, gy = c-128;
+  line(pen,() => { pen.moveTo(c,c-318); pen.lineTo(gx,gy-46); },5,gold);
+  const branch = m => { const u = m[(m.length-1)>>1] ?? .5, [x,y] = foot(u,rows+.6); pen.moveTo(gx,gy+30); pen.bezierCurveTo(gx+(x-gx)*.35,gy-(Math.abs(x-gx)>60 ? 34 : -40),x,y-150,x,y); };
+  middles.forEach((m,i) => { line(pen,() => branch(m),13,night); line(pen,() => branch(m),5.5,i===3 ? white : gold); });
+  line(pen,() => pen.ellipse(gx,gy,84,20,0,0,2*Math.PI),4,gold);
+  const gem = (r,style) => { pen.beginPath(); pen.moveTo(gx,gy-r*1.35); pen.lineTo(gx+r,gy); pen.lineTo(gx,gy+r*1.35); pen.lineTo(gx-r,gy); pen.closePath(); pen.fillStyle = style; pen.fill(); };
+  gem(43,night); gem(36,"#ff6bad"); gem(17,"#ffd0e4");
+  for (const [x,y,tilt] of [[c,c-248,.12],[c+118,c-92,.5]]) envelope(pen,x,y,tilt);
+}
+
+// Wave trains seen from above the pier, each crest hiding the one behind it.
+function engraveWaves(pen) {
+  const span=y => Math.sqrt(Math.max(0,300*300-(y-c)**2));
+  pen.save();
+  pen.beginPath(); pen.arc(c,c,306,0,2*Math.PI); pen.clip();
+  for (let row=0; row<15; row++) {
+    const base=c+(row-7)*36+14, w=span(base)+60, swell=.5+row/14*.7;
+    const height=x => swell*(38*Math.sin(x*.0205+row*.42)+19*Math.cos(row-x*.0125)+7*Math.sin(x*.05+row*2.1));
+    pen.beginPath();
+    for (let x=-w;x<=w;x+=5) pen.lineTo(c+x,base-height(x));
+    pen.strokeStyle=row%4 ? "#abfffa" : gold;
+    pen.globalAlpha=.4+.6*row/14;
+    pen.lineWidth=2.4+row*.16;
+    pen.save();
+    pen.lineTo(c+w,base+90); pen.lineTo(c-w,base+90); pen.closePath();
+    pen.globalAlpha=1; pen.fillStyle="hsl("+(214-row*1.6)+" 62% "+(11+row*1.1)+"%)"; pen.fill();
+    pen.restore();
+    pen.beginPath();
+    for (let x=-w;x<=w;x+=5) pen.lineTo(c+x,base-height(x));
+    pen.stroke();
+  }
+  pen.restore();
+}
+
+const engravers = { aeroglobe:engraveGlobe, "langtons-ant":engraveAnt, "digital-mailroom":engraveMailroom, "wave-laboratory":engraveWaves };
 function tile(item, portrait) {
   const art = document.createElement("canvas");
   art.width = art.height = tileSize;
   const pen = art.getContext("2d");
   pen.drawImage(enamel(),0,0);
-  const c = tileSize/2, gold = "#ffc572", ice = "#abfffa", white = "#fffad9";
   pen.lineCap = pen.lineJoin = "round";
-  if (item.study != null) {
-    // The run as one engraved line: the far side recedes, crossings brighten, each path has its colour.
-    pen.globalCompositeOperation = "lighter";
-    portrait(item.study).forEach((path, i) => {
-      const run = path.slice(-4700), at = ([x,y]) => [c+472*x,c-472*y];
-      for (let k=0;k<run.length-1;k+=6) {
-        const near = run[k][2]+.5;
-        pen.strokeStyle = i ? gold : near>.5 ? ice : "#4aa3f2";
-        for (const [width,alpha] of [[9,.05],[2.3,.34+.42*near]]) {
-          pen.lineWidth = width;
-          pen.globalAlpha = alpha;
-          pen.beginPath();
-          for (let j=k;j<=Math.min(k+6,run.length-1);j++) pen.lineTo(...at(run[j]));
-          pen.stroke();
-        }
-      }
-    });
-  } else if (item.slug === "aeroglobe") {
-    const r=232, plate=pen.createImageData(2*r,2*r), light=[-.52,-.56,.64];
-    for (let v=0;v<2*r;v++) for (let u=0;u<2*r;u++) {
-      const x=(u+.5-r)/r, y=(v+.5-r)/r, rr=x*x+y*y;
-      if (rr>1) continue;
-      const z=Math.sqrt(1-rr), X=x*30, Y=y*30, Z=z*30;
-      const height=Math.sin(X*.26+Y*.16)+Math.cos(Y*.34)+Math.sin(Z*.6+X*.21)+.22*Math.sin(X*.9+Z*.7)*Math.cos(Y*.8);
-      const land=height>.64, day=Math.max(0,x*light[0]+y*light[1]+z*light[2]), rim=(1-z)**3;
-      const [R,G,B]=land ? [86,186,134] : height>.44 ? [44,146,196] : [26,92,168];
-      // Meridians and parallels every 30 degrees.
-      const lon=Math.atan2(x,z)*6/Math.PI, lat=Math.asin(y)*6/Math.PI;
-      const line=Math.min(Math.abs(lon-Math.round(lon))*Math.sqrt(1-y*y),Math.abs(lat-Math.round(lat)))<.022 ? 26 : 0;
-      const shade=.16+1.02*day, i=4*(v*2*r+u);
-      plate.data[i]=R*shade+line+90*rim; plate.data[i+1]=G*shade+line+170*rim; plate.data[i+2]=B*shade+line+200*rim;
-      plate.data[i+3]=255*Math.min(1,(1-Math.sqrt(rr))*r);
-    }
-    const globe=document.createElement("canvas");
-    globe.width=globe.height=2*r;
-    globe.getContext("2d").putImageData(plate,0,0);
-    const route=a => [c+304*Math.cos(a),c+104*Math.sin(a)-120*Math.cos(a)];
-    const arc=(from,to,width,style) => {
-      pen.beginPath();
-      for (let a=from;a<=to;a+=.02) pen.lineTo(...route(a));
-      pen.lineWidth=width; pen.strokeStyle=style; pen.stroke();
-    };
-    // The route passes behind the globe, then across its face to the aircraft.
-    arc(3.3,5.6,5,"#ffc57270");
-    pen.drawImage(globe,c-r,c-r);
-    arc(-.62,3.3,9,gold);
-    const [px,py]=route(-.62);
-    pen.save();
-    pen.translate(px,py);
-    pen.rotate(-1.05);
-    pen.fillStyle=white; pen.strokeStyle="#0b1730"; pen.lineWidth=5;
-    pen.beginPath();
-    for (const [x,y] of [[46,0],[38,-6],[14,-7],[-10,-44],[-22,-44],[-10,-7],[-30,-6],[-40,-20],[-48,-20],[-42,0],[-48,20],[-40,20],[-30,6],[-10,7],[-22,44],[-10,44],[14,7],[38,6]]) pen.lineTo(x,y);
-    pen.closePath(); pen.stroke(); pen.fill();
-    pen.restore();
-  } else if (item.slug === "langtons-ant") {
-    let x=0, y=0, direction=0;
-    const cells = new Set();
-    for (let i=0; i<11000; i++) {
-      const key = x+","+y;
-      const dark = cells.delete(key);
-      if (!dark) cells.add(key);
-      direction = (direction + (dark ? 3 : 1)) % 4;
-      x += [1,0,-1,0][direction];
-      y += [0,1,0,-1][direction];
-    }
-    // Later cells are warmer: chaos first, then the highway.
-    let order = 0;
-    for (const key of cells) {
-      const [a,b] = key.split(",").map(Number), late = ++order/cells.size;
-      if (Math.hypot(a,b)>=39) continue;
-      pen.fillStyle = late>.93 ? gold : late>.5 ? ice : "#6fd3e6";
-      pen.fillRect(c+a*8+.5,c+b*8+.5,7,7);
-    }
-    pen.fillStyle = white;
-    pen.beginPath(); pen.arc(c+x*8+4,c+y*8+4,10,0,2*Math.PI); pen.fill();
-  } else if (item.slug === "digital-mailroom") {
-    // The sorting tree over its pigeonholes: one letter's path in white, the gate in rose, each kind in its colour.
-    const inks = ["#8fefff","#ffbd61","#ff6bad","#4fd3a0","#b79bff"], shares = kinds.map(([,n]) => n), all = shares.reduce((a,b) => a+b);
-    const cols = 33, rows = 8, foot = (u,v) => { const a = (u-.5)*2.05; return [c+(306-v*21)*Math.sin(a),c+(306-v*21)*Math.cos(a)-8]; };
-    let k = 0, sum = shares[0];
-    const middles = shares.map(() => []);
-    for (let i=0;i<cols;i++) {
-      while ((i+.5)/cols*all > sum) sum += shares[++k];
-      middles[k].push((i+.5)/cols);
-      for (let j=0;j<rows;j++) {
-        const [x,y] = foot((i+.5)/cols,j), seed = Math.sin(i*12.9+j*78.2)*43758.5, own = seed-Math.floor(seed);
-        pen.save();
-        pen.translate(x,y);
-        pen.rotate(-((i+.5)/cols-.5)*2.05);
-        pen.globalAlpha = .34+.6*own*own; pen.fillStyle = inks[k];
-        pen.fillRect(-7.2,-7.2,14.4,14.4);
-        pen.restore();
-      }
-    }
-    pen.globalAlpha = 1;
-    const gx = c, gy = c-128, line = (draw,width,style) => { pen.beginPath(); draw(); pen.lineWidth = width; pen.strokeStyle = style; pen.stroke(); };
-    line(() => { pen.moveTo(c,c-318); pen.lineTo(gx,gy-46); },5,gold);
-    const branch = m => { const u = m[(m.length-1)>>1] ?? .5, [x,y] = foot(u,rows+.6); pen.moveTo(gx,gy+30); pen.bezierCurveTo(gx+(x-gx)*.35,gy-(Math.abs(x-gx)>60 ? 34 : -40),x,y-150,x,y); };
-    middles.forEach((m,i) => { line(() => branch(m),13,"#0b1730"); line(() => branch(m),5.5,i===3 ? white : gold); });
-    line(() => pen.ellipse(gx,gy,84,20,0,0,2*Math.PI),4,gold);
-    const gem = (r,style) => { pen.beginPath(); pen.moveTo(gx,gy-r*1.35); pen.lineTo(gx+r,gy); pen.lineTo(gx,gy+r*1.35); pen.lineTo(gx-r,gy); pen.closePath(); pen.fillStyle = style; pen.fill(); };
-    gem(43,"#0b1730"); gem(36,"#ff6bad"); gem(17,"#ffd0e4");
-    for (const [x,y,tilt] of [[c,c-248,.12],[c+118,c-92,.5]]) {
-      pen.save();
-      pen.translate(x,y); pen.rotate(tilt);
-      pen.fillStyle = white; pen.strokeStyle = "#0b1730"; pen.lineWidth = 5;
-      pen.beginPath(); pen.rect(-34,-22,68,44); pen.stroke(); pen.fill();
-      pen.lineWidth = 3.5; pen.beginPath(); pen.moveTo(-32,-20); pen.lineTo(0,4); pen.lineTo(32,-20); pen.stroke();
-      pen.restore();
-    }
-  } else {
-    // Wave trains seen from above the pier, each crest hiding the one behind it.
-    const span=y => Math.sqrt(Math.max(0,300*300-(y-c)**2));
-    pen.save();
-    pen.beginPath(); pen.arc(c,c,306,0,2*Math.PI); pen.clip();
-    for (let row=0; row<15; row++) {
-      const base=c+(row-7)*36+14, w=span(base)+60, swell=.5+row/14*.7;
-      const height=x => swell*(38*Math.sin(x*.0205+row*.42)+19*Math.cos(row-x*.0125)+7*Math.sin(x*.05+row*2.1));
-      pen.beginPath();
-      for (let x=-w;x<=w;x+=5) pen.lineTo(c+x,base-height(x));
-      pen.strokeStyle=row%4 ? "#abfffa" : gold;
-      pen.globalAlpha=.4+.6*row/14;
-      pen.lineWidth=2.4+row*.16;
-      pen.save();
-      pen.lineTo(c+w,base+90); pen.lineTo(c-w,base+90); pen.closePath();
-      pen.globalAlpha=1; pen.fillStyle="hsl("+(214-row*1.6)+" 62% "+(11+row*1.1)+"%)"; pen.fill();
-      pen.restore();
-      pen.beginPath();
-      for (let x=-w;x<=w;x+=5) pen.lineTo(c+x,base-height(x));
-      pen.stroke();
-    }
-    pen.restore();
-  }
+  if (item.study != null) engraveRun(pen,portrait(item.study));
+  else engravers[item.slug](pen);
   return art;
 }
 
@@ -468,6 +499,34 @@ export function createGallery(dialog, models, portrait, observe) {
       await new Promise(resolve => panel.addEventListener("close",resolve,{ once:true }));
     }
   }
+  // Through the dial into its room, or into the dark for the galleries further off.
+  function through(destination) {
+    const dial = destination>=0 && !isGallery(destination) && !map && targets.find(t => t.i === index);
+    const door = dial && { ...closeUp(), radius:closeUp().radius*1.7, y:canvas.height*.46 };
+    return glide(canvas,[{ opacity:1, transform:"none" },{ opacity:0, transform:door ? onto(dial,door) : "translate(-6%,-6%) scale(1.12)" }],380,
+      { fill:"forwards", easing:"cubic-bezier(.5,0,.9,.6)" }).finished.catch(() => {});
+  }
+  // The dialog as it is on foot: in a room (0 and up), or free in the hall (-1).
+  function arrive(destination) {
+    walking = true;
+    target = undefined;
+    canvas.hidden = true;
+    drop();
+    dialog.classList.add("walking");
+    dialog.classList.toggle("in-room",destination>=0);
+    dialog.dataset.space = String(destination);
+    walkButton.setAttribute("aria-pressed","true");
+    walkButton.textContent = destination>=0 ? "← Hall" : "End walk";
+    if (destination<0) return;
+    const gallery = isGallery(destination);
+    enter.hidden = true;
+    open.hidden = gallery || !!exhibits[index].slug;
+    link.hidden = gallery || !exhibits[index].slug;
+    find(".ordinal").textContent = "";
+    find(".collection").textContent = gallery ? "Living collections" : exhibits[index].title;
+    find("strong").textContent = spaces[destination][0];
+    find(".caption").textContent = spaces[destination][1];
+  }
   async function visit(destination) {
     if (loading || walkButton.disabled) return;
     const request = new AbortController();
@@ -491,33 +550,12 @@ export function createGallery(dialog, models, portrait, observe) {
       cancelAnimationFrame(animation);
       drop();
       if (!walking && !reduced.matches) {
-        // Through the dial into its room, or into the dark for the galleries further off.
-        const dial = destination>=0 && !isGallery(destination) && !map && targets.find(t => t.i === index);
-        const door = dial && { ...closeUp(), radius:closeUp().radius*1.7, y:canvas.height*.46 };
-        await glide(canvas,[{ opacity:1, transform:"none" },{ opacity:0, transform:door ? onto(dial,door) : "translate(-6%,-6%) scale(1.12)" }],380,
-          { fill:"forwards", easing:"cubic-bezier(.5,0,.9,.6)" }).finished.catch(() => {});
+        await through(destination);
         await read();
         if (request.signal.aborted || !dialog.open || walk !== ready) return drop();
         choose();
       }
-      walking = true;
-      target = undefined;
-      canvas.hidden = true;
-      drop();
-      dialog.classList.add("walking");
-      dialog.classList.toggle("in-room",destination>=0);
-      dialog.dataset.space = String(destination);
-      walkButton.setAttribute("aria-pressed","true");
-      walkButton.textContent = destination>=0 ? "← Hall" : "End walk";
-      if (destination>=0) {
-        enter.hidden = true;
-        open.hidden = isGallery(destination) || !!exhibits[index].slug;
-        link.hidden = isGallery(destination) || !exhibits[index].slug;
-        find(".ordinal").textContent = "";
-        find(".collection").textContent = isGallery(destination) ? "Living collections" : exhibits[index].title;
-        find("strong").textContent = spaces[destination][0];
-        find(".caption").textContent = spaces[destination][1];
-      }
+      arrive(destination);
       setLoading(false);
       walkButton.focus();
       walk.enter(index,near,destination);
@@ -599,11 +637,8 @@ export function createGallery(dialog, models, portrait, observe) {
       targets.push({ i:"book", center:w/2+f*Math.tan(a), y:horizon-(lectern.z-1.8)*f/depth, radius:lectern.reach*f/depth });
     }
   }
-  function show() {
-    cancelAnimationFrame(animation);
-    turning = false;
-    yaw = 0;
-    const item = exhibits[index];
+  // What the placard says of the exhibit a visitor is at, and what it offers.
+  function describe(item) {
     enter.hidden = false;
     enter.textContent = "Enter room";
     find(".ordinal").textContent = (tour.indexOf(index)+1)+" of "+exhibits.length;
@@ -619,34 +654,43 @@ export function createGallery(dialog, models, portrait, observe) {
     open.hidden = away || !!item.slug;
     if (item.slug) link.href = "projects/"+item.slug+".html";
     else link.removeAttribute("href");
+  }
+  // Fetches the picture for the view a visitor asked for, and shows it if they are still there when it comes.
+  function light() {
+    const requested = view(), waiting = () => !walking && !map && requested === view();
+    // Clear the previous exhibit and its hit targets so nothing stale can be tapped.
+    targets.length = 0;
+    ctx.fillStyle = "#090e21";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    find(".caption").textContent = "Lighting the gallery…";
+    if (pending[requested]) return;
+    const job = pending[requested] = panorama(near ? "plinth"+(index || "") : "atrium").then(source => {
+      // The museum may have closed meanwhile. Then only the hall is kept, and only until the minute is up.
+      if (rested || requested && !dialog.open) return;
+      // Release other close-ups, especially their UHD projection buffers.
+      if (requested && requested!==view()) return;
+      if (requested) rooms.length=1;
+      rooms[requested] = source;
+      if (waiting()) show();
+    }).catch(() => {
+      if (waiting()) {
+        find(".caption").textContent = "This view did not load. Step back, or enter the room.";
+        reveal();
+      }
+    }).finally(() => { if (pending[requested]===job) pending[requested] = null; });
+  }
+  function show() {
+    cancelAnimationFrame(animation);
+    turning = false;
+    yaw = 0;
+    describe(exhibits[index]);
     if (walking) return;
     if (map) {
       if (!near) find(".caption").textContent = "Choose a room, the aquarium or the garden.";
       paint();
       reveal();
-    } else if (!rooms[view()]) {
-      const requested = view();
-      // Clear the previous exhibit and its hit targets so nothing stale can be tapped.
-      targets.length = 0;
-      ctx.fillStyle = "#090e21";
-      ctx.fillRect(0,0,canvas.width,canvas.height);
-      find(".caption").textContent = "Lighting the gallery…";
-      if (pending[view()]) return;
-      const job = pending[requested] = panorama(near ? "plinth"+(index || "") : "atrium").then(source => {
-        // The museum may have closed meanwhile. Then only the hall is kept, and only until the minute is up.
-        if (rested || requested && !dialog.open) return;
-        // Release other close-ups, especially their UHD projection buffers.
-        if (requested && requested!==view()) return;
-        if (requested) rooms.length=1;
-        rooms[requested] = source;
-        if (!walking && !map && requested === view()) show();
-      }).catch(() => {
-        if (!walking && !map && requested === view()) {
-          find(".caption").textContent = "This view did not load. Step back, or enter the room.";
-          reveal();
-        }
-      }).finally(() => { if (pending[requested]===job) pending[requested] = null; });
-    } else {
+    } else if (!rooms[view()]) light();
+    else {
       paint();
       const away = leaving;
       leaving = null;
@@ -745,38 +789,45 @@ export function createGallery(dialog, models, portrait, observe) {
       : targets.some(t => Math.hypot(t.center-px,t.y-py) <= t.radius && (!near || t.i === index));
     canvas.classList.toggle("can-open",!!hit);
   }
+  // Labels sit on top and open their space: the Aquarium label works like its pool.
+  // The visitor stands above the gate panel and the inner ring, so a tap on it
+  // selects the room it stands in rather than the garden, the pool or the centre.
+  // Six wings share the ring; the sorting hall has the narrow way between the last two of them.
+  function tapPlan(px, py) {
+    const x = px-layout.cx, y = py-layout.cy, d = Math.hypot(x,y)/layout.r;
+    const within = box => Math.abs(px-box.x)<box.w/2 && Math.abs(py-box.y)<box.h/2;
+    const room = () => {
+      const west = Math.abs(Math.atan2(-y,-x)) < .13;
+      visitBay(west ? 6 : (Math.round(Math.atan2(x,-y)/turn)+6)%6,true);
+    };
+    // While the 3D view cannot be opened, the two galleries that need it are not on offer.
+    const offered = !walkButton.disabled;
+    const stops = [
+      [offered && within(layout.pool), () => visit(6)],
+      [within(layout.figure), () => near ? visitBay(index,true) : room()],
+      [within(layout.post), () => visitBay(6,true)],
+      [offered && within(layout.gate), () => visit(7)],
+      [offered && d < .27, () => visit(6)],
+      [d < .45, () => move(0)],
+      [d < 1.4, room]
+    ];
+    stops.find(([hit]) => hit)?.[1]();
+  }
+  function tapHall(px, py) {
+    const hit = targets.find(t => Math.hypot(t.center-px,t.y-py) <= t.radius);
+    if (hit?.i === "book") book.click();
+    else if (!near) visitBay(hit ? hit.i : index, true);
+    else if (hit && hit.i === index) (link.hidden ? open : link).click();
+  }
   canvas.onpointerup = event => {
     if (drag == null || !event.isPrimary) return;
     const dx = drag-event.clientX;
     drag = null;
     const px = event.offsetX*canvas.width/canvas.clientWidth;
     const py = event.offsetY*canvas.height/canvas.clientHeight;
-    if (map) {
-      const x = px-layout.cx, y = py-layout.cy;
-      const d = Math.hypot(x,y)/layout.r;
-      const within = box => Math.abs(px-box.x)<box.w/2 && Math.abs(py-box.y)<box.h/2;
-      // Labels sit on top and open their space: the Aquarium label works like its pool.
-      // The visitor stands above the gate panel and the inner ring, so a tap on it
-      // selects the room it stands in rather than the garden, the pool or the centre.
-      // Six wings share the ring; the sorting hall has the narrow way between the last two of them.
-      const west = Math.abs(Math.atan2(-y,-x)) < .13;
-      const room = () => visitBay(west ? 6 : (Math.round(Math.atan2(x,-y)/turn)+6)%6,true);
-      if (within(layout.pool) && !walkButton.disabled) visit(6);
-      else if (within(layout.figure)) near ? visitBay(index,true) : room();
-      else if (within(layout.post)) visitBay(6,true);
-      else if (within(layout.gate) && !walkButton.disabled) visit(7);
-      else if (d < .27 && !walkButton.disabled) visit(6);
-      else if (d < .45) move(0);
-      else if (d < 1.4) room();
-      return;
-    }
-    if (Math.abs(dx)>25) move(Math.sign(dx), near);
-    else {
-      const hit = targets.find(t => Math.hypot(t.center-px,t.y-py) <= t.radius);
-      if (hit?.i === "book") book.click();
-      else if (!near) visitBay(hit ? hit.i : index, true);
-      else if (hit && hit.i === index) (link.hidden ? open : link).click();
-    }
+    if (map) tapPlan(px,py);
+    else if (Math.abs(dx)>25) move(Math.sign(dx), near);
+    else tapHall(px,py);
   };
   canvas.onpointercancel = () => { drag = null; yaw = 0; paint(); };
   new ResizeObserver(paint).observe(canvas);

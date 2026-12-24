@@ -3,7 +3,7 @@
 // the loop past the tank's long side. The plan below is the single source for where a visitor can
 // stand and what they can see from there (walk.js), what the chart draws, how much water a sight line
 // crosses (tankShape, in every shader that draws the tank) and where the animals may swim (reef.js).
-import { skeletons } from "./bones.js?v=7de35f37af";
+import { skeletons } from "./bones.js?v=12e9a3914f";
 const { cos, sin, PI, abs, min, max, hypot, sqrt, asin } = Math;
 const tau = PI*2;
 
@@ -106,13 +106,20 @@ export const screens = [[7.5,9.75,-6.17,1],[10.75,13.0,-6.17,1],[7.5,9.75,21.97,
 // Split curtains over the ways into the passages: x, y from and to. They end well above a visitor's head.
 export const curtains = [[6.40,-6.14,-3.06],[6.40,19.06,21.94]], curtainHigh = [2.36,3.08];
 
-export function aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random }, kelp) {
-  const sides = [-1,1];
-  // --- materials: 0 brass, 1 marble, 2 slate, 3 teal, 4 blue light, 5 pale light, 10 painted steel, 12 cedar,
-  // 18 bone, 19 red leather, 21 indigo cloth, 26 lantern paper, 28 signs, 29 steel wire, 34 screens, 35 baleen, 36 charred
-  // timber. The dry walls are 2, and walk.js lays scales, slats and battens on them. In the water: 8, 13–15, 17, 20 and 27 corals and sponges,
-  // 22 brain coral (walk.js, palette). 9 marks open water, which the reef composite draws.
+// --- materials: 0 brass, 1 marble, 2 slate, 3 teal, 4 blue light, 5 pale light, 10 painted steel, 12 cedar,
+// 18 bone, 19 red leather, 21 indigo cloth, 26 lantern paper, 28 signs, 29 steel wire, 34 screens, 35 baleen, 36 charred
+// timber. The dry walls are 2, and walk.js lays scales, slats and battens on them. In the water: 8, 13–15, 17, 20 and 27 corals and sponges,
+// 22 brain coral (walk.js, palette). 9 marks open water, which the reef composite draws.
 
+const { x:X, north:N, floor:F, top:T } = tank, sides = [-1,1];
+// How high each hall's ceiling is, and where the tunnel meets the dome.
+const ceilings = { south:7.4, north:5.2, east:5 };
+const joint = dome.y-sqrt(dome.r**2-tunnel.half**2);
+// The posts along the east gallery's outer wall.
+const posts = [-4.6,.4,5.5,10.5,15.5,20.2];
+
+// What the halls are built from, over the workshop's own tools (rooms.js).
+function fittings({ box, limb, tri }) {
   // A turned shape: rings of radius and height about an upright axis.
   function turned(x,y,profile,m,around=14,from=0,to=tau) {
     const at = ([r,z],j) => { const a = from+(to-from)*j/around; return [x+r*cos(a),y+r*sin(a),z]; };
@@ -122,32 +129,10 @@ export function aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random 
       if (profile[i+1][0]) tri(a,c,d,m);
     }
   }
-  const ball = (r,rows=8) => Array.from({length:rows+1},(_,i) => [r*sin(PI*i/rows),-r*cos(PI*i/rows)]);
   // Round metal and bone: a tube through a path, with as many sides as its size deserves.
   const pipe = (n,fn,r,m,around=8) => limb(Array.from({length:n+1},(_,i) => fn(i/n)),Array.from({length:n+1},(_,i) => typeof r==="function" ? r(i/n) : r),m,around);
   const bar = (a,b,r,m,around=6) => limb([a,b],[r,r],m,around);
   const wall = (x0,x1,y0,y1,z0,z1,m) => box((x0+x1)/2,(y0+y1)/2,(z0+z1)/2,x1-x0,y1-y0,z1-z0,m);
-
-  // --- Open water, seen from inside the tank. Dry walls stand behind it wherever there is no window ---
-  const { x:X, north:N, floor:F, top:T } = tank, skin = .03;
-  wall(-X,X,0,N,F-.06,F+.06,9);
-  wall(-X,X,0,N,T-.05,T+.05,9);
-  wall(-X-.05,-X+.05,0,N,F,T,9);
-  for (const [y,[,,low,high]] of [[skin,windows.south],[N-skin,windows.north]]) {
-    for (const s of sides) wall(min(s*6.55,s*X),max(s*6.55,s*X),y-.01,y+.01,F,T,9);
-    wall(-6.55,6.55,y-.01,y+.01,F,-.02,9);
-    wall(-6.55,6.55,y-.01,y+.01,high+.1,T,9);
-    for (const s of sides) wall(min(s*1.5,s*6.55),max(s*1.5,s*6.55),y-.01,y+.01,-.02,low-.02,9);
-  }
-  {
-    const x = X-skin, [first] = windows.east, sill = first[2]-.02, head = first[3]+.08;
-    wall(x-.01,x+.01,0,N,F,sill,9);
-    wall(x-.01,x+.01,0,N,head,T,9);
-    const edges = [0,...windows.east.flatMap(([a,b]) => [a-.05,b+.05]),N];
-    for (let i=0;i<edges.length;i+=2) wall(x-.01,x+.01,edges[i],edges[i+1],sill,head,9);
-  }
-
-  // --- The south hall ---
   // A paper lantern the height of a forearm twice over: a box of paper in a frame of charred timber.
   const lamp = (x,y,z,dx,dy) => {
     const w = dx ? .055 : .095, d = dx ? .095 : .055, h = .46, cx = x+dx*.06, cy = y+dy*.06;
@@ -163,7 +148,30 @@ export function aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random 
     box(x,y,.14,w*.62+.05,d*.9+.05,.28,2);
     box(x,y,.29,w*.62+.03,d*.9+.03,.018,0);
   };
-  const height = 7.4;
+  return { turned, pipe, bar, wall, lamp, pilaster };
+}
+
+// Open water, seen from inside the tank. Dry walls stand behind it wherever there is no window.
+function openWater({ wall }) {
+  const skin = .03;
+  wall(-X,X,0,N,F-.06,F+.06,9);
+  wall(-X,X,0,N,T-.05,T+.05,9);
+  wall(-X-.05,-X+.05,0,N,F,T,9);
+  for (const [y,[,,low,high]] of [[skin,windows.south],[N-skin,windows.north]]) {
+    for (const s of sides) wall(min(s*6.55,s*X),max(s*6.55,s*X),y-.01,y+.01,F,T,9);
+    wall(-6.55,6.55,y-.01,y+.01,F,-.02,9);
+    wall(-6.55,6.55,y-.01,y+.01,high+.1,T,9);
+    for (const s of sides) wall(min(s*1.5,s*6.55),max(s*1.5,s*6.55),y-.01,y+.01,-.02,low-.02,9);
+  }
+  const x = X-skin, [first] = windows.east, sill = first[2]-.02, head = first[3]+.08;
+  wall(x-.01,x+.01,0,N,F,sill,9);
+  wall(x-.01,x+.01,0,N,head,T,9);
+  const edges = [0,...windows.east.flatMap(([a,b]) => [a-.05,b+.05]),N];
+  for (let i=0;i<edges.length;i+=2) wall(x-.01,x+.01,edges[i],edges[i+1],sill,head,9);
+}
+
+function southHall({ box, wall, lamp, pilaster }) {
+  const height = ceilings.south;
   // The south wall stands open round the door to the rotunda (landmarks.js).
   wall(-6.8,-1.3,-6.75,-6.45,0,height,2); wall(1.3,6.8,-6.75,-6.45,0,height,2); wall(-1.3,1.3,-6.75,-6.45,3.4,height,2);
   wall(-6.8,-6.5,-6.75,0,0,height,2);
@@ -185,8 +193,10 @@ export function aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random 
   pilaster(-6.45,-3.1,.30,.30,height-.3);
   for (const [x,y,z] of lamps.slice(0,2)) lamp(x,y-.25,z,0,-1);
   for (const [x,y,z] of lamps.slice(2,4)) lamp(x+.12*Math.sign(x),y,z,Math.sign(x),0);
+}
 
-  // Two flights of cedar seats before the glass, a line of light under each nosing.
+// Two flights of cedar seats before the glass, a line of light under each nosing.
+function seating({ box, curve, wall }) {
   for (const [l,r,b,t] of seats) {
     const [x0,x1] = l<0 ? [l,r-.26] : [l+.26,r], mid = (b+t)/2;
     for (const [y0,y1,z] of [[mid,t,.42],[b,mid,.84]]) {
@@ -201,34 +211,41 @@ export function aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random 
   }
   // Floor inlay: the rings a drop leaves on still water, each a little farther out than the last.
   for (const [k,r] of [.10,.26,.48,.77,1.14,1.60].entries()) curve(20+10*k,t => [r*cos(t*tau),-3.95+r*sin(t*tau),.002],.007+.0012*k,0);
-  // The bathysphere that took the first keepers down, retired to the corner by the window.
-  {
-    const [x,y,r] = bathysphere, z = 1.12;
-    turned(x,y,ball(r,12).map(([a,b]) => [a,z+b]),10,24);
-    for (const e of [-.36,.36]) turned(x,y,[[r*.94,z+e-.035],[r*.985,z+e-.035],[r*.985,z+e+.035],[r*.94,z+e+.035]],0,24);
-    for (let j=0;j<24;j++) { const a = j*tau/24; bead(x+cos(a)*r*1.0,y+sin(a)*r*1.0,z,.025,0); }
-    for (const a of [-.35,.62,1.59]) {
-      const c = cos(a), s = sin(a), at = (k,out,b) => [x+c*out-s*k*cos(b),y+s*out+c*k*cos(b),z+.16+k*sin(b)];
-      for (let j=0;j<14;j++) {
-        const b = j*tau/14, d = b+tau/14;
-        quad(at(.2,r*1.02,b),at(.2,r*1.02,d),at(.28,r*1.0,d),at(.28,r*1.0,b),0);
-        quad(at(.2,r*1.02,b),at(.2,r*1.02,d),at(.2,r*.8,d),at(.2,r*.8,b),0);
-        tri(at(0,r*.93,0),at(.2,r*.93,b),at(.2,r*.93,d),26);
-      }
-    }
-    for (let j=0;j<4;j++) { const a = PI/4+j*PI/2; limb([[x+cos(a)*.52,y+sin(a)*.52,.42],[x+cos(a)*.72,y+sin(a)*.72,.2],[x+cos(a)*.78,y+sin(a)*.78,0]],[.05,.05,.07],2,6); }
-    turned(x,y,[[.2,z+r-.06],[.2,z+r+.1],[.1,z+r+.2],[.035,z+r+.34]],0,10);
-    curve(10,t => [x+.35*sin(t*PI)*.4,y,z+r+.3+(height-z-r-.5)*t],.018,2);
-  }
+}
 
-  // --- The tunnel and the dome: a floor on a plinth, ribs, and the glass between them (aquariumGlass) ---
-  const archAt = (y,k=1) => t => {
-    const { half, spring } = tunnel, side = spring-.1, all = 2*side+PI*half, s = t*all;
-    if (s<side) return [-half*k,y,.1+s];
-    if (s>all-side) return [half*k,y,.1+all-s];
-    const a = PI-(s-side)/half; return [half*k*cos(a),y,spring+half*k*sin(a)];
-  };
-  const joint = dome.y-sqrt(dome.r**2-tunnel.half**2);
+const ball = (r,rows=8) => Array.from({length:rows+1},(_,i) => [r*sin(PI*i/rows),-r*cos(PI*i/rows)]);
+
+// The bathysphere that took the first keepers down, retired to the corner by the window.
+function divingBell({ limb, curve, quad, tri, bead, turned }) {
+  const height = ceilings.south;
+  const [x,y,r] = bathysphere, z = 1.12;
+  turned(x,y,ball(r,12).map(([a,b]) => [a,z+b]),10,24);
+  for (const e of [-.36,.36]) turned(x,y,[[r*.94,z+e-.035],[r*.985,z+e-.035],[r*.985,z+e+.035],[r*.94,z+e+.035]],0,24);
+  for (let j=0;j<24;j++) { const a = j*tau/24; bead(x+cos(a)*r*1.0,y+sin(a)*r*1.0,z,.025,0); }
+  for (const a of [-.35,.62,1.59]) {
+    const c = cos(a), s = sin(a), at = (k,out,b) => [x+c*out-s*k*cos(b),y+s*out+c*k*cos(b),z+.16+k*sin(b)];
+    for (let j=0;j<14;j++) {
+      const b = j*tau/14, d = b+tau/14;
+      quad(at(.2,r*1.02,b),at(.2,r*1.02,d),at(.28,r*1.0,d),at(.28,r*1.0,b),0);
+      quad(at(.2,r*1.02,b),at(.2,r*1.02,d),at(.2,r*.8,d),at(.2,r*.8,b),0);
+      tri(at(0,r*.93,0),at(.2,r*.93,b),at(.2,r*.93,d),26);
+    }
+  }
+  for (let j=0;j<4;j++) { const a = PI/4+j*PI/2; limb([[x+cos(a)*.52,y+sin(a)*.52,.42],[x+cos(a)*.72,y+sin(a)*.72,.2],[x+cos(a)*.78,y+sin(a)*.78,0]],[.05,.05,.07],2,6); }
+  turned(x,y,[[.2,z+r-.06],[.2,z+r+.1],[.1,z+r+.2],[.035,z+r+.34]],0,10);
+  curve(10,t => [x+.35*sin(t*PI)*.4,y,z+r+.3+(height-z-r-.5)*t],.018,2);
+}
+
+// The arch of the tunnel at y, from its left foot to its right one.
+const archAt = (y,k=1) => t => {
+  const { half, spring } = tunnel, side = spring-.1, all = 2*side+PI*half, s = t*all;
+  if (s<side) return [-half*k,y,.1+s];
+  if (s>all-side) return [half*k,y,.1+all-s];
+  const a = PI-(s-side)/half; return [half*k*cos(a),y,spring+half*k*sin(a)];
+};
+
+// The tunnel: a floor on a plinth, ribs, and the glass between them (aquariumGlass).
+function tunnelFrame({ box, pipe, bar, wall }) {
   for (const [y0,y1] of [[0,joint+.05],[2*dome.y-joint-.05,N]]) {
     wall(-tunnel.half-.12,tunnel.half+.12,y0,y1,F,-.17,2);
     wall(-tunnel.half-.12,tunnel.half+.12,y0,y1,-.17,-.005,2);
@@ -245,6 +262,9 @@ export function aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random 
   }
   // Slim rails tie the ribs together along the crown and the shoulders.
   for (const t of [.27,.5,.73]) for (const [y0,y1] of [[0,joint],[2*dome.y-joint,N]]) bar(archAt(y0)(t),archAt(y1)(t),.014,0);
+}
+
+function domeFrame({ quad, tri, turned, pipe, bar }) {
   const around = 40, ring = (r,z) => j => [r*sin(j*tau/around),dome.y+r*cos(j*tau/around),z];
   for (let j=0;j<around;j++) {
     const a = ring(dome.r+.12,-.005), b = ring(dome.r+.12,F);
@@ -272,15 +292,17 @@ export function aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random 
   for (const e of [.62,1.42]) pipe(48,t => shell(t*tau,e),e>1 ? .034 : .014,0,8);
   turned(0,dome.y,[[.45,dome.crown-.06],[.2,dome.crown+.02],[0,dome.crown+.05]],0,20);
   turned(0,dome.y,[[.13,dome.crown-.1],[.1,dome.crown-.22],[0,dome.crown-.27]],26,12);
-  // The dome's floor: a nautilus drawn by its own rule, each chamber the last one scaled by the same step.
-  {
-    const grow = a => .085*Math.exp(.182*a), at = (a,k=1) => [grow(a)*k*cos(a)+.25,dome.y+grow(a)*k*sin(a)-.1,.002];
-    curve(110,t => at(t*17.2),.012,0);
-    for (let k=6;k<34;k++) { const a = k*.506, b = a-tau; if (b<0) continue; curve(6,t => { const p = at(a-.42*t*(1-t)), q = at(b); return p.map((c,i) => c+(q[i]-c)*t); },.007,k%2 ? 0 : 4); }
-  }
+}
 
-  // --- The north gallery ---
-  const low = 5.2;
+// The dome's floor: a nautilus drawn by its own rule, each chamber the last one scaled by the same step.
+function nautilus({ curve }) {
+  const grow = a => .085*Math.exp(.182*a), at = (a,k=1) => [grow(a)*k*cos(a)+.25,dome.y+grow(a)*k*sin(a)-.1,.002];
+  curve(110,t => at(t*17.2),.012,0);
+  for (let k=6;k<34;k++) { const a = k*.506, b = a-tau; if (b<0) continue; curve(6,t => { const p = at(a-.42*t*(1-t)), q = at(b); return p.map((c,i) => c+(q[i]-c)*t); },.007,k%2 ? 0 : 4); }
+}
+
+function northGallery({ box, bead, random, wall, lamp, pilaster }) {
+  const low = ceilings.north;
   wall(-6.8,17.95,22,22.3,0,low,2);
   wall(-6.8,-6.5,16,22,0,low,2);
   wall(6.5,6.8,16,19,0,low,2); wall(6.5,6.8,19,22,doorway,low,2);
@@ -298,15 +320,20 @@ export function aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random 
   for (const [x,y,z] of lamps.slice(11)) lamp(x+.12*Math.sign(x),y,z,Math.sign(x),0);
   // Lights like drifting plankton in the ceiling.
   for (let i=0;i<150;i++) bead(-6.2+12.4*random(),16.6+5.2*random(),low-.03,.012+.014*random(),i%5 ? 4 : 5);
-  // An ammonite in relief on the far wall: whorls whose ribs swell as they turn.
-  {
-    const c = [0,21.93,2.55], grow = a => .06*Math.exp(.155*a), at = a => [c[0]-grow(a)*cos(a),c[1],c[2]+grow(a)*sin(a)];
-    pipe(120,t => at(3+t*16.6),.03,0,7);
-    for (let k=0;k<62;k++) {
-      const a = 6.6+k*.21, p = at(a), q = at(a-tau), m = [0,1,2].map(i => (p[i]+q[i])/2);
-      limb([p,[m[0],c[1]-.03-.05*grow(a),m[2]],q],[.012+.008*grow(a),.016+.022*grow(a),.01],k%2 ? 3 : 0,5);
-    }
+}
+
+// An ammonite in relief on the far wall: whorls whose ribs swell as they turn.
+function ammonite({ limb, pipe }) {
+  const c = [0,21.93,2.55], grow = a => .06*Math.exp(.155*a), at = a => [c[0]-grow(a)*cos(a),c[1],c[2]+grow(a)*sin(a)];
+  pipe(120,t => at(3+t*16.6),.03,0,7);
+  for (let k=0;k<62;k++) {
+    const a = 6.6+k*.21, p = at(a), q = at(a-tau), m = [0,1,2].map(i => (p[i]+q[i])/2);
+    limb([p,[m[0],c[1]-.03-.05*grow(a),m[2]],q],[.012+.008*grow(a),.016+.022*grow(a),.01],k%2 ? 3 : 0,5);
   }
+}
+
+function jellyColumns({ turned }) {
+  const low = ceilings.north;
   for (const [x,y] of columns) {
     const r = columnRadius;
     turned(x,y,[[r+.16,0],[r+.16,.2],[r+.05,.26],[r+.05,.42],[r-.03,.46],[0,.46]],2,28);
@@ -315,9 +342,10 @@ export function aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random 
     turned(x,y,[[0,.47],[r-.2,.49]],2,28); turned(x,y,[[r-.17,.47],[r-.17,.53],[r-.09,.53],[r-.09,.47]],4,32);
     turned(x,y,[[r-.03,4.3],[r+.05,4.34],[r+.05,low],[r-.03,low]],2,28);
   }
+}
 
-  // --- What hangs, what is read, and what is lit from behind ---
-  skeletons({ limb, rod, quad, tri, curve });
+// What is read, and what is lit from behind.
+function signage({ box, quad, wall }) {
   signs.forEach(([c,u,v],i) => {
     const [w,h] = signSize.map(k => k/2), n = [u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
     const at = (a,b,out) => c.map((k,j) => k+a*u[j]+b*v[j]+out*n[j]), plate = (a,b,out,m) => quad(at(-a,-b,out),at(a,-b,out),at(a,b,out),at(-a,b,out),m);
@@ -331,6 +359,9 @@ export function aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random 
     quad([l,y,b],[r,y,b],[r,y,t],[l,y,t],34);
     for (const [x0,x1,z0,z1] of [[l-.05,r+.05,b-.05,b],[l-.05,r+.05,t,t+.05],[l-.05,l,b,t],[r,r+.05,b,t]]) wall(x0,x1,min(y-face*.01,f),max(y-face*.01,f),z0,z1,36);
   }
+}
+
+function curtainsAndRails({ box, quad, bar }) {
   for (const [x,y0,y1] of curtains) {
     const [b,t] = curtainHigh, leaf = (y1-y0)/3;
     bar([x,y0-.02,t+.02],[x,y1+.02,t+.02],.018,12);
@@ -344,61 +375,76 @@ export function aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random 
     bar([14.47,a-.1,1.02],[14.47,b+.1,1.02],.026,12,8);
     for (let y=a+.3;y<b;y+=1.25) { bar([14.47,y,0],[14.47,y,1.0],.013,36); box(14.47,y,.006,.09,.09,.012,0); }
   }
+}
 
-  // --- The passages and the east gallery ---
-  const hall = 5, posts = [-4.6,.4,5.5,10.5,15.5,20.2];
-  wall(6.5,17.95,-6.75,-6.2,0,hall,2);
-  for (const [y0,y1,front] of [[-6.4,-3,-3],[19,22,19]]) {
-    wall(6.4,14.3,y0-.1,y1+.1,-.35,-.005,2);
-    wall(6.5,14.3,y0,y1,doorway,doorway+.2,2);
-    // The wall around the small tank.
-    const back = front<0 ? 1 : -1, y = [min(front,front+back*.12),max(front,front+back*.12)];
-    const { x:[l,r], z:[b,t] } = alcoves[front<0 ? 0 : 1];
-    wall(6.5,l,...y,0,doorway,2); wall(r,14,...y,0,doorway,2); wall(l,r,...y,0,b,2); wall(l,r,...y,t,doorway,2);
-    const out = front-back*.03;
-    wall(l-.08,r+.08,min(out,front),max(out,front),t,t+.08,0); wall(l-.08,r+.08,min(out,front),max(out,front),b-.08,b,0);
-    for (const x of [l-.04,r+.04]) wall(x-.04,x+.04,min(out,front),max(out,front),b,t,0);
-    // Its water, its sand and a lamp over it.
-    const deep = front+back*1.25, mid = (front+back*.1+deep)/2, d = abs(deep-front-back*.1);
-    wall(l,r,deep-.01,deep+.01,b,t,9);
-    for (const x of [l,r]) wall(x-.01,x+.01,min(front+back*.12,deep),max(front+back*.12,deep),b,t,9);
-    box((l+r)/2,mid,b,r-l,d,.1,18); box((l+r)/2,mid,t,r-l,d,.02,2);
-    // Two slim lamps hide under the lid.
-    for (const e of [.22,.5]) box((l+r)/2,mid+back*(e-.5)*d,t-.03,r-l-.3,.045,.03,4);
-    for (let i=0;i<16;i++) rock(l+.3+(r-l-.6)*random(),mid+(random()-.5)*d*.7,b+.05,.12+.14*random(),.12+.1*random(),.08+.16*random(),2);
-    // Sea grass for the sea dragons; bare rock and pale sponges in the dark for the nautiluses.
-    if (front<0) for (let i=0;i<110;i++) {
-      const x = l+.2+(r-l-.4)*random(), v = mid+back*d*(.1+.32*random()), h = .35+.8*random(), a = random()*tau, w = .016;
-      const at = t => [x+.12*sin(a)*t*t,v,b+.04+h*t];
-      for (let k=0;k<3;k++) { const p = at(k/3), q = at((k+1)/3), e = w*(1-k/3), f = w*(1-(k+1)/3); quad([p[0]-e,p[1],p[2]],[p[0]+e,p[1],p[2]],[q[0]+f,q[1],q[2]],[q[0]-f,q[1],q[2]],i%3 ? 14 : 15); }
-    } else for (let i=0;i<9;i++) sponge(l+.4+(r-l-.8)*random(),mid+back*d*.2,b+.04,.05+.03*random(),.25+.3*random(),i%2 ? 18 : 17);
-    lamp(10.25,front<0 ? -6.1 : 21.9,2.5,0,front<0 ? -1 : 1);
-    for (const x of [7.05,13.45]) pilaster(x,front<0 ? -6.16 : 21.96,.34,.12,doorway-.05);
-    wall(6.5,14.3,front<0 ? -6.18 : 21.93,front<0 ? -6.13 : 21.98,2.98,3.04,0);
+// A small tank in a passage's wall, its water, its sand and the lamps under its lid.
+function smallTank(kit, front) {
+  const { box, rock, random, wall, sponge } = kit;
+  // The wall around it.
+  const back = front<0 ? 1 : -1, y = [min(front,front+back*.12),max(front,front+back*.12)];
+  const { x:[l,r], z:[b,t] } = alcoves[front<0 ? 0 : 1];
+  wall(6.5,l,...y,0,doorway,2); wall(r,14,...y,0,doorway,2); wall(l,r,...y,0,b,2); wall(l,r,...y,t,doorway,2);
+  const out = front-back*.03;
+  wall(l-.08,r+.08,min(out,front),max(out,front),t,t+.08,0); wall(l-.08,r+.08,min(out,front),max(out,front),b-.08,b,0);
+  for (const x of [l-.04,r+.04]) wall(x-.04,x+.04,min(out,front),max(out,front),b,t,0);
+  // Its water, its sand and a lamp over it.
+  const deep = front+back*1.25, mid = (front+back*.1+deep)/2, d = abs(deep-front-back*.1);
+  wall(l,r,deep-.01,deep+.01,b,t,9);
+  for (const x of [l,r]) wall(x-.01,x+.01,min(front+back*.12,deep),max(front+back*.12,deep),b,t,9);
+  box((l+r)/2,mid,b,r-l,d,.1,18); box((l+r)/2,mid,t,r-l,d,.02,2);
+  // Two slim lamps hide under the lid.
+  for (const e of [.22,.5]) box((l+r)/2,mid+back*(e-.5)*d,t-.03,r-l-.3,.045,.03,4);
+  for (let i=0;i<16;i++) rock(l+.3+(r-l-.6)*random(),mid+(random()-.5)*d*.7,b+.05,.12+.14*random(),.12+.1*random(),.08+.16*random(),2);
+  if (front<0) seaGrass(kit,l,r,mid,back*d,b);
+  else for (let i=0;i<9;i++) sponge(l+.4+(r-l-.8)*random(),mid+back*d*.2,b+.04,.05+.03*random(),.25+.3*random(),i%2 ? 18 : 17);
+}
+
+// Sea grass for the sea dragons. The nautiluses have bare rock and pale sponges in the dark.
+function seaGrass({ quad, random }, l, r, mid, deep, b) {
+  for (let i=0;i<110;i++) {
+    const x = l+.2+(r-l-.4)*random(), v = mid+deep*(.1+.32*random()), h = .35+.8*random(), a = random()*tau, w = .016;
+    const at = t => [x+.12*sin(a)*t*t,v,b+.04+h*t];
+    for (let k=0;k<3;k++) { const p = at(k/3), q = at((k+1)/3), e = w*(1-k/3), f = w*(1-(k+1)/3); quad([p[0]-e,p[1],p[2]],[p[0]+e,p[1],p[2]],[q[0]+f,q[1],q[2]],[q[0]-f,q[1],q[2]],i%3 ? 14 : 15); }
   }
+}
+
+function passage(kit, y0, y1, front) {
+  const { wall, lamp, pilaster } = kit;
+  const south = front<0;
+  wall(6.4,14.3,y0-.1,y1+.1,-.35,-.005,2);
+  wall(6.5,14.3,y0,y1,doorway,doorway+.2,2);
+  smallTank(kit,front);
+  lamp(10.25,south ? -6.1 : 21.9,2.5,0,south ? -1 : 1);
+  for (const x of [7.05,13.45]) pilaster(x,south ? -6.16 : 21.96,.34,.12,doorway-.05);
+  wall(6.5,14.3,south ? -6.18 : 21.93,south ? -6.13 : 21.98,2.98,3.04,0);
+}
+
+function eastGallery({ box, wall, lamp, pilaster }) {
+  const hall = ceilings.east;
   wall(14.2,17.75,-6.5,22.1,-.35,-.005,2);
   wall(17.65,17.95,-6.75,22.3,0,hall,2);
   wall(14,17.95,-6.75,22.3,hall,hall+.2,2);
-  {
-    // The long wall between the gallery and the water, open at its three windows and two doorways.
-    const x0 = X, x1 = X+.3, [,,sill,head] = windows.east[0];
-    const piers = [[-6.75,-6.2,hall],[-3,.8,hall],[5.2,5.8,hall],[10.2,10.8,hall],[15.2,19,hall]];
-    for (const [a,b] of piers) wall(x0,x1,a,b,0,hall,2);
-    wall(x0,x1,-6.2,-3,doorway,hall,2); wall(x0,x1,19,22,doorway,hall,2);
-    for (const [a,b] of windows.east) {
-      wall(x0,x1,a,b,-.3,sill,2); wall(x0,x1,a,b,head,hall,2);
-      wall(x1,x1+.03,a-.1,b+.1,head,head+.08,0); wall(x1,x1+.03,a-.1,b+.1,sill-.09,sill-.01,0);
-      wall(x1-.1,x1-.04,a+.05,b-.05,sill,sill+.03,4);
-      for (const y of [a,b]) wall(x1,x1+.03,y-.05,y+.05,sill,head,0);
-    }
+  // The long wall between the gallery and the water, open at its three windows and two doorways.
+  const x0 = X, x1 = X+.3, [,,sill,head] = windows.east[0];
+  const piers = [[-6.75,-6.2,hall],[-3,.8,hall],[5.2,5.8,hall],[10.2,10.8,hall],[15.2,19,hall]];
+  for (const [a,b] of piers) wall(x0,x1,a,b,0,hall,2);
+  wall(x0,x1,-6.2,-3,doorway,hall,2); wall(x0,x1,19,22,doorway,hall,2);
+  for (const [a,b] of windows.east) {
+    wall(x0,x1,a,b,-.3,sill,2); wall(x0,x1,a,b,head,hall,2);
+    wall(x1,x1+.03,a-.1,b+.1,head,head+.08,0); wall(x1,x1+.03,a-.1,b+.1,sill-.09,sill-.01,0);
+    wall(x1-.1,x1-.04,a+.05,b-.05,sill,sill+.03,4);
+    for (const y of [a,b]) wall(x1,x1+.03,y-.05,y+.05,sill,head,0);
   }
   for (const y of posts) {
     pilaster(17.6,y,.12,.42,hall-.2);
     box(16,y,hall-.12,3.6,.20,.24,36);
   }
   for (const [x,y,z] of lamps.slice(5,10)) lamp(x+.2,y,z,1,0);
-  // Sardines run the length of the wall in beaten brass. The stream swells, dips and rises like the school in
-  // the tank, and parts round the lanterns, the posts and the sign.
+}
+
+// Sardines run the length of the wall in beaten brass. The stream swells, dips and rises like the school in
+// the tank, and parts round the lanterns, the posts and the sign.
+function sardines({ quad, tri }) {
   const shy = [...lamps.filter(([x]) => x===17.35).map(([,y,z]) => [y,z,.34,.68]),[signs[4][0][1],signs[4][0][2],.36,.28],...posts.map(y => [y,2,.34,9])];
   // They are scattered by a rule of their own, so the reef that is planted after them stays where it was.
   const stray = (i,k) => { const v = sin(i*127.1+k*311.7)*43758.5453; return v-Math.floor(v); };
@@ -416,9 +462,13 @@ export function aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random 
       tri(at(-.80,0,.008),at(-1.16,e*.24,.012),at(-.98,0,.010),0);
     }
   }
+}
 
-  // --- The reef ---
-  const clear = (x,y,r=0) => abs(x)>1.9+r && hypot(x,y-dome.y)>3.5+r && abs(x)<13.6-r && y>.5+r && y<15.5-r;
+// Whether something of radius r stands clear of the tunnel, the dome and the walls.
+const clear = (x,y,r=0) => abs(x)>1.9+r && hypot(x,y-dome.y)>3.5+r && abs(x)<13.6-r && y>.5+r && y<15.5-r;
+
+// Everything that grows on the reef.
+function growths({ rod, limb, quad, tri, bead, random, turned }) {
   function coral(x,y,z,h,a,level,m) {
     const p=[x+h*sin(a),y+random()*.12,z+h*cos(a)];
     rod([x,y,z],p,.012*level,m);
@@ -454,6 +504,10 @@ export function aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random 
       quad(inner(j,0),inner(j+1,0),inner(j+1,.8),inner(j,.8),20);
     }
   }
+  return { coral, fan, brain, table, sponge, clam };
+}
+
+function reefFloor({ rod, rock, random, coral }) {
   // The floor of the reef: living rock, higher toward the west wall, low before the windows.
   for(let i=0;i<150;i++) {
     const x=random()*27-13.5, y=.9+random()*14.4;
@@ -470,6 +524,9 @@ export function aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random 
     if (!clear(x,y,.1)) { random(); continue; }
     coral(x,y,z-.3,h,0,4,[13,8,0,14][i%4]);
   }
+}
+
+function reefGardens({ random, fan, brain, table, sponge, clam }) {
   const plant = (list,fn) => { for (const [x,y,...rest] of list) if (clear(x,y)) fn(x,y,-1.2+abs(x)*.06,...rest); };
   plant([[-2.6,2.1,.5],[3.4,1.5,.42],[-4.6,3.5,.75],[5.2,2.7,.62],[2.5,13.6,.6],[-3.6,12.7,.8],[-6.8,1.8,.5],[8.9,3.4,.8],[11.6,7.4,.7],[11.1,12.4,.85],[-9.6,6.6,.9],[4.6,12,.5],[12.6,2.4,.55],[-8.2,14.2,.7]],brain);
   plant([[-3.2,1.4,.62,.5,27],[2.8,3.4,.7,.55,17],[4.7,4.3,.9,.75,27],[-5.6,2.2,.8,.6,17],[-2.7,14.3,.7,.55,27],[5.8,13.6,.95,.7,17],[12.2,5.1,.8,.6,27],[11.9,10.4,.75,.62,17],[-7.7,12.2,1.0,.8,27],[-11,4.4,1.1,.9,17],[8.2,1.7,.7,.5,17],[12.6,14.2,.7,.5,27]],table);
@@ -477,28 +534,32 @@ export function aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random 
   for (const [x,y,m] of [[-3.7,2.9,20],[3.1,4.4,27],[5.9,1.6,20],[-6.1,3.3,27],[3.2,12.3,20],[-4.6,13.8,20],[12.4,6.6,20],[12.3,11.6,27],[-9.4,9.2,20],[9.6,13.7,27]])
     for (let j=0;j<6;j++) sponge(x+.24*cos(j*2.4)*sqrt(j),y+.24*sin(j*2.4)*sqrt(j),-1.2+abs(x)*.05,.075+.03*random(),.5+.45*random(),m);
   plant([[-2.2,1.35,.36,.3],[3.9,2.9,.4,-.5],[12.8,8.2,.42,1.4],[-3.1,13.6,.38,2.8],[12.9,1.5,.34,1.7],[2.2,12.7,.34,.6]],clam);
+}
 
-  // The west wall is a cliff, with ledges where fans and tables hold on.
+// The west wall is a cliff, with ledges where fans and tables hold on.
+function cliff({ rock, random, fan, table }) {
   for (let i=0;i<64;i++) {
     const y=.8+14.4*((i*.618)%1), z=-1+5.2*random()**1.25, x=-13.75+.9*random()*(1-z/7);
     rock(x,y,z,.7+.7*random()*(1-z/8),.8+.5*random(),.5+.35*random(),i%3 ? 3 : 2);
     if (i%6===0) fan(x+.95,y,z+.1,.9+.4*random(),1.5,i%4 ? 8 : 17);
     if (i%7===3) table(x+1.0,y+.2,z,.42+.2*random(),.22,i%2 ? 27 : 17);
   }
+}
 
-  // An older wing of the museum went under when the tank was filled: two of its columns still stand, one
-  // lies broken, and a length of its arch rests on them.
-  {
-    const shaft = (x,y,z,h,lean=0) => { for (let j=0;j<10;j++) { const a=j*tau/10; limb([[x+.3*cos(a),y+.3*sin(a),z],[x+.27*cos(a)+lean*h,y+.27*sin(a),z+h]],[.1,.09],1,8); } turned(x,y,[[.42,z-.1],[.42,z+.08],[.36,z+.14]],1,12); };
-    shaft(-11.7,14.2,-.7,3.6); shaft(-9.2,14.7,-.7,3.1,.02);
-    for (const [x,y,z] of [[-11.7,14.2,2.95],[-9.15,14.7,2.45]]) { box(x,y,z,.86,.86,.16,1); box(x,y,z+.12,.96,.96,.09,0); }
-    pipe(14,t => [-11.7+2.55*t*.62,14.2+.31*t,3.1+1.05*sin(t*PI*.62)],.17,1,8);
-    pipe(14,t => [-11.7+2.55*t*.62,14.2+.31*t,2.86+1.05*sin(t*PI*.62)],.05,0,6);
-    limb([[-7.9,13.9,-.62],[-6.7,14.6,-.55],[-5.8,15,-.5]],[.33,.31,.3],1,12);
-    box(-8.4,13.5,-.5,.8,.7,.5,1);
-  }
+// An older wing of the museum went under when the tank was filled: two of its columns still stand, one
+// lies broken, and a length of its arch rests on them.
+function ruin({ box, limb, turned, pipe }) {
+  const shaft = (x,y,z,h,lean=0) => { for (let j=0;j<10;j++) { const a=j*tau/10; limb([[x+.3*cos(a),y+.3*sin(a),z],[x+.27*cos(a)+lean*h,y+.27*sin(a),z+h]],[.1,.09],1,8); } turned(x,y,[[.42,z-.1],[.42,z+.08],[.36,z+.14]],1,12); };
+  shaft(-11.7,14.2,-.7,3.6); shaft(-9.2,14.7,-.7,3.1,.02);
+  for (const [x,y,z] of [[-11.7,14.2,2.95],[-9.15,14.7,2.45]]) { box(x,y,z,.86,.86,.16,1); box(x,y,z+.12,.96,.96,.09,0); }
+  pipe(14,t => [-11.7+2.55*t*.62,14.2+.31*t,3.1+1.05*sin(t*PI*.62)],.17,1,8);
+  pipe(14,t => [-11.7+2.55*t*.62,14.2+.31*t,2.86+1.05*sin(t*PI*.62)],.05,0,6);
+  limb([[-7.9,13.9,-.62],[-6.7,14.6,-.55],[-5.8,15,-.5]],[.33,.31,.3],1,12);
+  box(-8.4,13.5,-.5,.8,.7,.5,1);
+}
 
-  // Kelp: thickets either side of the hall's window, and a tall curtain at the south end of the east gallery.
+// Kelp: thickets either side of the hall's window, and a tall curtain at the south end of the east gallery.
+function plantKelp(kelp, random) {
   for (let i=0;i<150 && kelp.length<150;i++) {
     const s = i%2 ? 1 : -1, x = s*(3.3+random()*7.4), y = 1.3+random()*5.2, k = i%4, height = .9+random()*2.1;
     if (hypot(x,y-dome.y)<3.95 || x>10.2) continue;
@@ -506,6 +567,19 @@ export function aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random 
     if (kelp.length<150) kelp.push([x+.18+random()*.2,y+.1,height*(.6+.5*random()),k]);
   }
   for (let i=0;i<26;i++) kelp.push([(i%2 ? 11.9 : -12)+(random()-.5)*1.9,.75+random()*1.25,6.2+random()*3.2,i%4]);
+}
+
+export function aquarium(tools, kelp) {
+  let kit = { ...tools, ...fittings(tools) };
+  kit = { ...kit, ...growths(kit) };
+  // The order matters: what is planted shares one run of random numbers.
+  for (const part of [openWater,southHall,seating,divingBell,tunnelFrame,domeFrame,nautilus,northGallery,ammonite,jellyColumns]) part(kit);
+  skeletons(kit);
+  signage(kit); curtainsAndRails(kit);
+  kit.wall(6.5,17.95,-6.75,-6.2,0,ceilings.east,2);
+  passage(kit,-6.4,-3,-3); passage(kit,19,22,19);
+  for (const part of [eastGallery,sardines,reefFloor,reefGardens,cliff,ruin]) part(kit);
+  plantKelp(kelp,tools.random);
 }
 
 // The glass, drawn after everything it is seen against: triangles of x, y, z and a kind. 0 is a flat pane,

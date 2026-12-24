@@ -163,9 +163,9 @@ export function airliner({ limb, quad, tri, box }, fin = 0, tag = 0, wheels = tr
 }
 
 // --- What stands still ----------------------------------------------------------------------------------------
-// kit is the workshop's; placed(build, x, y, z, turn) builds something about its own middle and sets it down there.
-export function airfield({ box, rod, limb, quad, tri, bead, voxels, placed }) {
-  const sides = [-1,1];
+const sides = [-1,1];
+
+function ground({ box, quad }) {
   // The ground: one slab, its surface drawn by the shader (walk.js), with a kerb round it.
   quad([-28,-19.6,level],[28,-19.6,level],[28,37.4,level],[-28,37.4,level],2);
   quad([-28,37.4,level],[28,37.4,level],[28,37.4,level-.5],[-28,37.4,level-.5],29);
@@ -173,9 +173,10 @@ export function airfield({ box, rod, limb, quad, tri, bead, voxels, placed }) {
   // Under the terrace runs the pier the gates open from.
   box(0,-.1,level+.27,8.3,13.4,.54,2);
   for (const s of sides) for (let i=0;i<20;i++) quad([s*4.155,-6.4+i*.65,level+.16],[s*4.155,-5.95+i*.65,level+.16],[s*4.155,-5.95+i*.65,level+.42],[s*4.155,-6.4+i*.65,level+.42],26);
+}
 
-  for (const { x,y,turn,fin } of gates) placed(kit => airliner(kit,fin),x,y,level,turn);
-  // Jet bridges: out from the pier, then along to the door behind the nose.
+// Jet bridges: out from the pier, then along to the door behind the nose.
+function bridges({ box, rod }) {
   for (const { x,y } of gates.slice(0,4)) {
     const s = Math.sign(x), door = x-s*1.95, z = level+.62;
     // The way out of the pier, on the side of the aircraft's left.
@@ -188,6 +189,9 @@ export function airfield({ box, rod, limb, quad, tri, bead, voxels, placed }) {
     for (const e of sides) for (let i=0;i<6;i++) box(s*(4.35+i*.30),q+e*.203,z+.02,.17,.008,.17,26);
     rod([out,q,z-.2],[out,q,level],.05,29); box(out,q,level+.06,.34,.22,.12,29);
   }
+}
+
+function terminalHall({ rod, quad }) {
   // The terminal: a long wave of a roof over a wall of light, on slanted struts.
   const { y:ty, half, deep } = terminal, n = 44, at = i => -half+2*half*i/n;
   for (let i=0;i<n;i++) {
@@ -200,12 +204,19 @@ export function airfield({ box, rod, limb, quad, tri, bead, voxels, placed }) {
     if (i%4===2) { rod([a,front-.03,level],[a-.34,lip+.1,p+.15],.034,1); rod([a,front-.03,level],[a+.34,lip+.1,p+.15],.034,1); }
   }
   for (const s of sides) quad([s*half,ty-deep,level],[s*half,ty+deep,level],[s*half,ty+deep,roofAt(half)-.35],[s*half,ty-deep,roofAt(half)],2);
+}
+
+function terminalBridges({ box }) {
+  const front = terminal.y-terminal.deep;
   for (const { x,y } of gates.slice(4)) {
-    const front = ty-deep, from = y+1.72, z = level+.62;
+    const from = y+1.72, z = level+.62;
     box(x-.68,(front+from)/2,z,.40,front-from,.40,1); box(x-.47,from+.2,z,.50,.40,.40,1);
     box(x-.68,(front+from)/2,z+.215,.46,front-from+.06,.03,2);
     for (let i=0;i<3;i++) box(x-.883,from+.28+i*.30,z+.02,.008,.17,.17,26);
   }
+}
+
+function hangarsAndMasts({ box, rod, quad }) {
   // The hangars at the south ends of the runways, lit inside.
   for (const { x,y,open } of hangars) {
     const w = 3.5, d = 3.35, high = 2.3, m = 14, arch = j => [y+d*cos(j*PI/m),level+1.05+(high-1.05)*sin(j*PI/m)**.8];
@@ -222,11 +233,18 @@ export function airfield({ box, rod, limb, quad, tri, bead, voxels, placed }) {
     rod([x,y,level],[x,y,mastHigh],.045,29); box(x,y,mastHigh,.62,.10,.07,29);
     for (let k=-1;k<=1;k++) box(x+k*.2,y,mastHigh-.055,.13,.13,.05,5);
   }
+}
+
+function vehicles(kit) {
+  const { placed } = kit;
   // On the ground between the gates: tugs with their trains of carts, and trucks with fuel and supper.
   const cart = (x,y,turn,rows) => placed(kit => rows.forEach(([dy,w,l,h,m],k) => { kit.box(0,dy,.07+h/2,w,l,h,m); for (const e of sides) kit.box(e*(w/2),dy,.05,.03,l*.7,.09,2); if (!k) kit.box(0,dy-l*.1,.07+h+.07,w*.8,l*.42,.13,2); }),x,y,level,turn);
   const train = [[0,.24,.42,.14,27],[-.55,.26,.44,.07,29],[-1.08,.26,.44,.20,3],[-1.61,.26,.44,.20,22]];
   cart(-10.6,-.8,.35,train); cart(10.4,-1.2,-2.5,train); cart(-4.4,9.4,1.2,train); cart(4.9,8.7,-1.0,train.slice(0,3));
   cart(-6.1,-1.6,0,[[0,.34,.40,.22,28],[-.62,.38,.86,.42,28]]); cart(10.9,3.6,PI,[[0,.34,.40,.22,19],[-.66,.36,.94,.36,29]]);
+}
+
+function town({ voxels }) {
   // A town beyond the field, small with distance.
   for (let i=0;i<12;i++) {
     const s = i%2 ? 1 : -1, x = s*(3.2+i*.92+.5*sin(i*2.3)), floors = 5+(i*7)%9;
@@ -237,6 +255,13 @@ export function airfield({ box, rod, limb, quad, tri, bead, voxels, placed }) {
   }
 }
 
+// kit is the workshop's; placed(build, x, y, z, turn) builds something about its own middle and sets it down there.
+export function airfield(kit) {
+  ground(kit);
+  for (const { x,y,turn,fin } of gates) kit.placed(own => airliner(own,fin),x,y,level,turn);
+  for (const part of [bridges,terminalHall,terminalBridges,hangarsAndMasts,vehicles,town]) part(kit);
+}
+
 // --- The lights -------------------------------------------------------------------------------------------------
 export const hues = { white:[1,.92,.76], amber:[1,.62,.20], blue:[.22,.42,1], green:[.18,1,.52], red:[1,.16,.10], ice:[.86,.94,1] };
 // How a light behaves. 0 burns steadily. 1 runs: each flashes in its turn down the line toward the runway's end.
@@ -244,38 +269,55 @@ export const hues = { white:[1,.92,.76], amber:[1,.62,.20], blue:[.22,.42,1], gr
 // 5 only behind. 6 is an engine's glow, seen from behind. 7 is the red light on a fin: it swells like a beacon but
 // never goes out, so a departing aircraft can be followed all the way into the stars.
 export const manner = { steady:0, runs:1, beacon:2, strobe:3, ahead:4, astern:5, engine:6, fin:7 };
-// Each lamp: x, y, z, how large it is; colour; its manner, when it takes its turn, and which mover carries it (-1: none).
-export function lamps() {
-  const all = [], lamp = (x,y,z,r,hue,how=0,turn=0,on=-1) => all.push([x,y,z,r,...hues[hue],how,turn,on]);
-  const low = level+.05;
+
+// Just over the ground, where the field's own lights stand.
+const low = level+.05;
+function runwayLights(lamp) {
   for (const [name,{ x,half,from,to }] of Object.entries(runways)) {
     for (let y=from;y<=to+.01;y+=2.3) for (const s of [-1,1]) lamp(x+s*half,y,low,.040,name==="west" && y>to-9 || name==="east" && y<from+7 ? "amber" : "white");
     for (let y=from+1;y<to;y+=1.53) lamp(x,y,low-.02,.022,"white");
     // The far end of a runway is red to whoever leaves by it; the near end is green to whoever arrives.
     for (let k=-4;k<=4;k++) lamp(x+k*half/4.4,to+.35,low,.040,name==="west" ? "red" : "green");
   }
+}
+
+function approachLights(lamp) {
   // Lights that lead an arrival in, over the last of the ground, and the four that say it is not too high.
   const { x:ex, to:ey, half:eh } = runways.east;
   for (let k=0;k<9;k++) for (const s of k%3 ? [0] : [-1,-.5,0,.5,1]) lamp(ex+s*1.5,ey+1.4+k*.98,low+.05+.02*k,.046,"white",1,k/9);
   for (let k=0;k<4;k++) lamp(ex-eh-.5-k*.34,down+1.5,low+.05,.050,k<2 ? "white" : "red");
+}
+
+function taxiwayLights(lamp) {
   for (const s of [-1,1]) for (let y=taxiway.from+.6;y<=taxiway.to;y+=2) {
     lamp(s*(taxiway.x-taxiway.half),y,low,.030,"blue"); lamp(s*(taxiway.x+taxiway.half),y,low,.030,"blue");
     lamp(s*taxiway.x,y+1,low-.02,.020,"green");
   }
+}
+
+function apronLights(lamp) {
   for (const [x,y] of masts) lamp(x,y,mastHigh-.09,.13,"white");
   for (const { x,y,open } of hangars) { lamp(x,y,level+2.42,.05,"red",2,x>0 ? .5 : 0); lamp(x+open*3.6,y,level+2.1,.07,"amber"); }
   // One aircraft at the terrace has its beacon on: it is next.
   lamp(gates[1].x,gates[1].y,level+middle+girth+.03,.05,"red",2,.3);
   for (const { x,y,turn } of gates) { const c = cos(turn), s = sin(turn); for (const e of [-1,1]) { const u = e*2.64, v = -.88; lamp(x+u*c+v*s,y-u*s+v*c,level+middle+.38,.030,e<0 ? "red" : "green"); } }
   lamp(-10.6,-.8,level+.42,.035,"amber",2,.1); lamp(4.9,8.7,level+.42,.035,"amber",2,.7);
-  for (let i=0;i<movers;i++) {
-    lamp(-2.64,-.80,middle+.37,.050,"red",0,0,i); lamp(2.64,-.80,middle+.37,.050,"green",0,0,i);
-    // The tail: a steady white light at the end of it, and red ones over and under that swell and fade.
-    lamp(0,-2.84,middle+.21,.060,"white",5,0,i);
-    lamp(0,-2.60,middle+1.09,.105,"red",7,.15*i,i); lamp(0,.1,middle-.42,.055,"red",2,.15*i+.5,i);
-    for (const s of [-1,1]) lamp(s*2.66,-.95,middle+.36,.050,"ice",3,.21*i,i);
-    if (i<2) for (const s of [-1,1]) { lamp(s*.24,.92,middle-.16,.115,"ice",4,0,i); lamp(s*.92,.12,middle-.26,.085,"amber",6,0,i); }
-    if (i<2) lamp(0,2.05,.30,.080,"ice",4,0,i);
-  }
+}
+
+function aircraftLights(lamp, i) {
+  lamp(-2.64,-.80,middle+.37,.050,"red",0,0,i); lamp(2.64,-.80,middle+.37,.050,"green",0,0,i);
+  // The tail: a steady white light at the end of it, and red ones over and under that swell and fade.
+  lamp(0,-2.84,middle+.21,.060,"white",5,0,i);
+  lamp(0,-2.60,middle+1.09,.105,"red",7,.15*i,i); lamp(0,.1,middle-.42,.055,"red",2,.15*i+.5,i);
+  for (const s of [-1,1]) lamp(s*2.66,-.95,middle+.36,.050,"ice",3,.21*i,i);
+  if (i<2) for (const s of [-1,1]) { lamp(s*.24,.92,middle-.16,.115,"ice",4,0,i); lamp(s*.92,.12,middle-.26,.085,"amber",6,0,i); }
+  if (i<2) lamp(0,2.05,.30,.080,"ice",4,0,i);
+}
+
+// Each lamp: x, y, z, how large it is; colour; its manner, when it takes its turn, and which mover carries it (-1: none).
+export function lamps() {
+  const all = [], lamp = (x,y,z,r,hue,how=0,turn=0,on=-1) => all.push([x,y,z,r,...hues[hue],how,turn,on]);
+  for (const part of [runwayLights,approachLights,taxiwayLights,apronLights]) part(lamp);
+  for (let i=0;i<movers;i++) aircraftLights(lamp,i);
   return all;
 }

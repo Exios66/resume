@@ -80,7 +80,7 @@
     var(--bg-deep);
 }
 .scope canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
-.scope-copy { padding: 5% 0 7% 5%; width: 50%; }
+.scope-copy { padding: 5% 0 7% 5%; width: 50%; text-shadow: 0 1px 5px #050709; }
 .scope-still { margin: 14px 0 0; max-width: 36rem; color: var(--fg-dim); font-size: .9em; }
 .scope-still img { display: block; width: 100%; height: auto; }
 .scope .scope-still figcaption { margin-top: 6px; color: var(--fg-dim); }
@@ -132,8 +132,8 @@
 .scope .dawn-sync .meter i { font-style: normal; color: var(--fg-faint); }
 .scope .dawn-sync .pct { color: var(--ok); }
 .scope .dawn-sync .dim b { font-weight: inherit; color: var(--path); }
-.scope .commands { flex-wrap: wrap; }
-.scope .field-controls { text-align: center; padding: 22px 5%; }
+.scope .commands { flex-wrap: wrap; gap: 8px; }
+.scope .field-controls { text-align: center; padding: 22px 5%; pointer-events: none; }
 .scope-exit { display: block; }
 .field-nav { justify-content: space-between; margin: clamp(260px,45vh,510px) auto 12px; max-width: 540px; }
 .field-nav span { color: var(--accent-bright); }
@@ -205,7 +205,6 @@
   .scope .field-controls { padding-inline: 4%; }
   .field-nav { gap: 4px; }
 }
-.scope .field-controls { pointer-events: none; }
 .scope .field-controls :is(button, a, label) { pointer-events: auto; }
 @media (max-width: 480px), (min-width: 801px) and (max-width: 1000px) {
   .scope form { flex-wrap: wrap; }
@@ -220,7 +219,6 @@
   .scope-bar { padding-inline: 2%; }
   .scope .boot { flex-wrap: wrap; }
 }
-.scope-copy { text-shadow: 0 1px 5px #050709; }
 .scope .commands button.login { flex: none; padding-inline: 25px; }
 .scope-screen::after {
   content: "";
@@ -233,7 +231,6 @@
   opacity: .55;
 }
 .scope > .console { padding: 10px 5% 24px; border-top: 1px solid var(--border); background: var(--bg); }
-.scope .commands { gap: 8px; }
 .scope .commands button { flex: none; padding: 0 12px; }
 .scope .hints { min-height: 2.1em; color: var(--accent); padding-top: 8px; }
 .hints [role=tooltip] { display: none; }
@@ -344,7 +341,7 @@ html:has(.rotunda[open]) { overflow: hidden; }
 html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: paused !important; }
 .rotunda canvas { width: 100%; height: 100%; touch-action: none; cursor: grab; }
 .rotunda .carried { position: absolute; inset: 0; pointer-events: none; transform-origin: 0 0; }
-.rotunda > canvas { transform-origin: 0 0; }
+.rotunda > canvas { transform-origin: 0 0; transition: translate .36s cubic-bezier(.2,.8,.2,1); }
 .rotunda canvas.can-open { cursor: pointer; }
 .rotunda canvas:active { cursor: grabbing; }
 .rotunda [hidden] { display: none !important; }
@@ -444,7 +441,6 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .reader-body canvas { display: block; width: 100%; aspect-ratio: 640/405; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); }
 .reader-body math { font-size: 1.15rem; margin: 8px 0 20px; }
 .reader-note { padding: 40px clamp(18px,3vw,40px); color: var(--muted); }
-.rotunda > canvas { transition: translate .36s cubic-bezier(.2,.8,.2,1); }
 @media (min-width: 761px) { .rotunda:has(+ .reader[open]) > canvas { translate: calc(min(780px,62vw) / -2); } }
 @media (max-width: 760px) {
   .reader { --away: 0 100%; inset: auto 0 0; width: 100%; height: calc(100dvh - 56px); border-left: 0; border-top: 3px solid #d7a968; border-radius: 16px 16px 0 0; box-shadow: 0 -20px 60px #02060fa6; }

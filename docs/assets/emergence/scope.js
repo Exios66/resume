@@ -46,127 +46,119 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   let phase = 0, paused = false, visible = true, dawnRise = 1;
   const motion = get(".motion");
   const night = { key: "", sky: document.createElement("canvas"), trees: document.createElement("canvas") };
-  function draw(progress = 1, moving = false) {
-    const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h) return;
-    const ratio = Math.min(devicePixelRatio, 2);
-    if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
-      canvas.width = Math.round(w * ratio);
-      canvas.height = Math.round(h * ratio);
+  function paintNight(w, h, ratio, dawn, small) {
+    const key = [canvas.width, canvas.height, ratio, dawn, small].join("/");
+    if (night.key === key) return;
+    night.key = key;
+    for (const layer of [night.sky, night.trees]) {
+      layer.width = canvas.width;
+      layer.height = canvas.height;
     }
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    const x = w / 2;
-    const y = (get(".field-nav").offsetTop + 64) / 2;
-    const size = Math.min(w * .78, get(".field-nav").offsetTop - 68);
     let seed = 743;
     const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-    const dawn = root.dataset.tui === "morningstar";
-    if (field.hidden) {
-      const small = matchMedia("(max-width: 800px)").matches;
-      const key = [canvas.width, canvas.height, ratio, dawn, small].join("/");
-      if (night.key !== key) {
-        night.key = key;
-        for (const layer of [night.sky, night.trees]) {
-          layer.width = canvas.width;
-          layer.height = canvas.height;
-        }
-        const sky = night.sky.getContext("2d"), trees = night.trees.getContext("2d");
-        sky.setTransform(ratio, 0, 0, ratio, 0, 0);
-        trees.setTransform(ratio, 0, 0, ratio, 0, 0);
-        sky.fillStyle = dawn ? "#ece4ff" : "#d2f9ff";
-        for (let n = 0; n < w * h / 420; n++) {
-          const r = .35 + random() ** 5 * 1.6;
-          sky.globalAlpha = random() * .54;
-          sky.fillRect(random() * w, random() * h, r, r);
-        }
-        for (let layer = 0; layer < 4; layer++) {
-          trees.fillStyle = (dawn ? ["#2c2152", "#221943", "#181032", "#0b0719"] : ["#1a2b22", "#14221a", "#0e1712", "#070b09"])[layer];
-          for (let j = 0; j < w + 70; j += 5 + random() * 11) {
-            const rise = small ? .19 : .13 + .5 * Math.max(0, (j / w - .3) / .7);
-            const height = h * rise * (1 - layer * .19) * (.58 + random() * .42);
-            trees.beginPath();
-            trees.rect(j - 1, h - height, 2, height);
-            for (let k = 1; k <= 22; k++) {
-              const v = k / 22;
-              const breadth = height * (.01 + .135 * v) * (.55 + random() * .45);
-              const tip = h - height * (1 - v);
-              trees.moveTo(j, tip - height * .12);
-              trees.lineTo(j - breadth, tip);
-              trees.lineTo(j, tip - height * .035);
-              trees.lineTo(j + breadth, tip);
-            }
-            trees.fill();
-          }
-        }
-        trees.shadowBlur = 7;
-        for (let n = 0; n < Math.round(w / 70); n++) {
-          trees.fillStyle = trees.shadowColor = dawn ? (n % 2 ? "#fde68a" : "#f9a8d4") : "#ffb86c";
-          trees.globalAlpha = .35 + random() * .55;
-          trees.beginPath();
-          trees.arc(random() * w, h * (.62 + random() * .34), .9 + random() * .8, 0, 2 * Math.PI);
-          trees.fill();
-        }
-        trees.shadowBlur = 0;
-      }
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.drawImage(night.sky, 0, 0);
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const mx = w * (small ? .83 : .74);
-      const card = get(dawn ? ".star-card" : ".owl-card");
-      const my = small ? card.offsetTop + (dawn ? 30 : card.offsetHeight / 2) : h * .31;
-      const radius = Math.min(w * .078, 57), base = my, full = radius;
-      ctx.globalAlpha = 1;
-      if (dawn) {
-        const lift = 1 - (1 - dawnRise) ** 3;
-        const glow = ctx.createLinearGradient(0, h * .4, 0, h);
-        glow.addColorStop(0, "#f9a8d400");
-        glow.addColorStop(.62, "#f9a8d41f");
-        glow.addColorStop(1, "#fde68a38");
-        ctx.globalAlpha = lift;
-        ctx.fillStyle = glow;
-        ctx.fillRect(0, h * .4, w, h * .6);
-        ctx.globalAlpha = .35 + .65 * lift;
-        const my = base + (1 - lift) * Math.min(h * .34, 240), radius = full * (.6 + .4 * lift);
-        const halo = ctx.createRadialGradient(mx, my, 0, mx, my, radius * 2.2);
-        halo.addColorStop(0, "#fff6d6");
-        halo.addColorStop(.08, "#fde68acc");
-        halo.addColorStop(.3, "#f9a8d433");
-        halo.addColorStop(1, "#f9a8d400");
-        ctx.fillStyle = halo;
-        ctx.fillRect(mx - radius * 2.2, my - radius * 2.2, radius * 4.4, radius * 4.4);
-        for (const [dx, dy, reach] of [[1, 0, 2], [0, 1, 1.35]]) {
-          const ray = ctx.createLinearGradient(mx - dx * radius * reach, my - dy * radius * reach, mx + dx * radius * reach, my + dy * radius * reach);
-          ray.addColorStop(0, "#fde68a00");
-          ray.addColorStop(.5, "#fff8e1");
-          ray.addColorStop(1, "#fde68a00");
-          ctx.fillStyle = ray;
-          ctx.fillRect(mx - (dx ? radius * reach : 1), my - (dy ? radius * reach : 1), dx ? radius * reach * 2 : 2, dy ? radius * reach * 2 : 2);
-        }
-        ctx.fillStyle = "#fffbeb";
-        ctx.beginPath();
-        ctx.arc(mx, my, Math.max(2.5, radius * .07), 0, 2 * Math.PI);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      } else {
-      ctx.fillStyle = "#ffd596";
-      ctx.shadowColor = "#ffb867";
-      ctx.shadowBlur = 22;
-      ctx.beginPath();
-      const cut = Math.acos(.32), diagonal = -Math.PI / 4;
-      ctx.arc(mx, my, radius, diagonal + cut, diagonal - cut + 2 * Math.PI);
-      const shift = radius * .64 / Math.SQRT2;
-      ctx.arc(mx + shift, my - shift, radius, diagonal - Math.PI + cut, diagonal - Math.PI - cut, true);
-      ctx.fill();
-      }
-      ctx.shadowBlur = 0;
-      ctx.globalAlpha = 1;
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.drawImage(night.trees, 0, 0);
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      return;
+    const sky = night.sky.getContext("2d"), trees = night.trees.getContext("2d");
+    sky.setTransform(ratio, 0, 0, ratio, 0, 0);
+    trees.setTransform(ratio, 0, 0, ratio, 0, 0);
+    sky.fillStyle = dawn ? "#ece4ff" : "#d2f9ff";
+    for (let n = 0; n < w * h / 420; n++) {
+      const r = .35 + random() ** 5 * 1.6;
+      sky.globalAlpha = random() * .54;
+      sky.fillRect(random() * w, random() * h, r, r);
     }
+    for (let layer = 0; layer < 4; layer++) paintPines(trees, layer, random, w, h, dawn, small);
+    trees.shadowBlur = 7;
+    for (let n = 0; n < Math.round(w / 70); n++) {
+      trees.fillStyle = trees.shadowColor = dawn ? (n % 2 ? "#fde68a" : "#f9a8d4") : "#ffb86c";
+      trees.globalAlpha = .35 + random() * .55;
+      trees.beginPath();
+      trees.arc(random() * w, h * (.62 + random() * .34), .9 + random() * .8, 0, 2 * Math.PI);
+      trees.fill();
+    }
+    trees.shadowBlur = 0;
+  }
+  function paintPines(trees, layer, random, w, h, dawn, small) {
+    trees.fillStyle = (dawn ? ["#2c2152", "#221943", "#181032", "#0b0719"] : ["#1a2b22", "#14221a", "#0e1712", "#070b09"])[layer];
+    for (let j = 0; j < w + 70; j += 5 + random() * 11) {
+      const rise = small ? .19 : .13 + .5 * Math.max(0, (j / w - .3) / .7);
+      const height = h * rise * (1 - layer * .19) * (.58 + random() * .42);
+      trees.beginPath();
+      trees.rect(j - 1, h - height, 2, height);
+      for (let k = 1; k <= 22; k++) {
+        const v = k / 22;
+        const breadth = height * (.01 + .135 * v) * (.55 + random() * .45);
+        const tip = h - height * (1 - v);
+        trees.moveTo(j, tip - height * .12);
+        trees.lineTo(j - breadth, tip);
+        trees.lineTo(j, tip - height * .035);
+        trees.lineTo(j + breadth, tip);
+      }
+      trees.fill();
+    }
+  }
+  function drawStar(w, h, mx, base, full) {
+    const lift = 1 - (1 - dawnRise) ** 3;
+    const glow = ctx.createLinearGradient(0, h * .4, 0, h);
+    glow.addColorStop(0, "#f9a8d400");
+    glow.addColorStop(.62, "#f9a8d41f");
+    glow.addColorStop(1, "#fde68a38");
+    ctx.globalAlpha = lift;
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, h * .4, w, h * .6);
+    ctx.globalAlpha = .35 + .65 * lift;
+    const my = base + (1 - lift) * Math.min(h * .34, 240), radius = full * (.6 + .4 * lift);
+    const halo = ctx.createRadialGradient(mx, my, 0, mx, my, radius * 2.2);
+    halo.addColorStop(0, "#fff6d6");
+    halo.addColorStop(.08, "#fde68acc");
+    halo.addColorStop(.3, "#f9a8d433");
+    halo.addColorStop(1, "#f9a8d400");
+    ctx.fillStyle = halo;
+    ctx.fillRect(mx - radius * 2.2, my - radius * 2.2, radius * 4.4, radius * 4.4);
+    for (const [dx, dy, reach] of [[1, 0, 2], [0, 1, 1.35]]) {
+      const ray = ctx.createLinearGradient(mx - dx * radius * reach, my - dy * radius * reach, mx + dx * radius * reach, my + dy * radius * reach);
+      ray.addColorStop(0, "#fde68a00");
+      ray.addColorStop(.5, "#fff8e1");
+      ray.addColorStop(1, "#fde68a00");
+      ctx.fillStyle = ray;
+      ctx.fillRect(mx - (dx ? radius * reach : 1), my - (dy ? radius * reach : 1), dx ? radius * reach * 2 : 2, dy ? radius * reach * 2 : 2);
+    }
+    ctx.fillStyle = "#fffbeb";
+    ctx.beginPath();
+    ctx.arc(mx, my, Math.max(2.5, radius * .07), 0, 2 * Math.PI);
+    ctx.fill();
     ctx.globalAlpha = 1;
+  }
+  function drawMoon(mx, my, radius) {
+    ctx.fillStyle = "#ffd596";
+    ctx.shadowColor = "#ffb867";
+    ctx.shadowBlur = 22;
+    ctx.beginPath();
+    const cut = Math.acos(.32), diagonal = -Math.PI / 4;
+    ctx.arc(mx, my, radius, diagonal + cut, diagonal - cut + 2 * Math.PI);
+    const shift = radius * .64 / Math.SQRT2;
+    ctx.arc(mx + shift, my - shift, radius, diagonal - Math.PI + cut, diagonal - Math.PI - cut, true);
+    ctx.fill();
+  }
+  function drawNight(w, h, ratio) {
+    const dawn = root.dataset.tui === "morningstar", small = matchMedia("(max-width: 800px)").matches;
+    paintNight(w, h, ratio, dawn, small);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(night.sky, 0, 0);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const mx = w * (small ? .83 : .74);
+    const card = get(dawn ? ".star-card" : ".owl-card");
+    const my = small ? card.offsetTop + (dawn ? 30 : card.offsetHeight / 2) : h * .31;
+    const radius = Math.min(w * .078, 57);
+    ctx.globalAlpha = 1;
+    if (dawn) drawStar(w, h, mx, my, radius);
+    else drawMoon(mx, my, radius);
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(night.trees, 0, 0);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+  const colours = ["#66edff","#ffae70"];
+  function drawOrbit(progress, w, h, ratio, x, y, size) {
     const projection = [w,h,ratio,index,angle.value,size].join("/");
     if (projection !== layer.key || progress < layer.progress) {
       layer.key = projection;
@@ -184,7 +176,6 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       }));
       layer.progress = 0;
     }
-    const colours = ["#66edff","#ffae70"];
     layer.paths.forEach((path,k) => {
       const from = Math.floor(layer.progress * (path.length-1));
       const end = Math.floor(progress * (path.length-1));
@@ -202,44 +193,68 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     });
     layer.progress = progress;
     ctx.drawImage(layer,0,0,w,h);
+  }
+  function drawLight(path, colour, at, fade) {
+    const count = path.length-1;
+    const pos = at * count;
+    const end = Math.floor(pos);
+    const a = path[end], b = path[Math.min(end+1,count)];
+    const px = a[0]+(b[0]-a[0])*(pos-end);
+    const py = a[1]+(b[1]-a[1])*(pos-end);
+    for (let n=0;n<12;n++) {
+      const hi = end-n*5;
+      if (hi<=0) break;
+      ctx.globalAlpha = (1-n/12)**2 * .8 * fade;
+      ctx.beginPath();
+      if (!n) ctx.moveTo(px,py);
+      for (let z=hi;z>=Math.max(0,hi-5);z--) ctx.lineTo(...path[z]);
+      ctx.stroke();
+    }
+    const glow = ctx.createRadialGradient(px,py,0,px,py,13);
+    glow.addColorStop(0,"#fff");
+    glow.addColorStop(.16,colour);
+    glow.addColorStop(.4,colour+"50");
+    glow.addColorStop(1,colour+"00");
+    ctx.globalAlpha = .9 * fade;
+    ctx.fillStyle = glow;
+    ctx.fillRect(px-13,py-13,26,26);
+  }
+  function drawLights(progress, moving) {
+    const lights = progress < 1 ? 1 : 4;
+    const fadeOf = (at, j) => {
+      if (!moving) return 1;
+      return progress < 1 ? smooth((1-at)/.012) : smooth(Math.min(at, 1-at)/.012) * (j ? smooth(phase/.9) : 1);
+    };
     ctx.globalCompositeOperation = "lighter";
     layer.paths.forEach((path,k) => {
-      const colour = colours[k];
-      const count = path.length-1;
-      ctx.strokeStyle = colour;
+      ctx.strokeStyle = colours[k];
       ctx.lineWidth = 1.65;
       ctx.lineCap = "round";
-      const lights = progress < 1 ? 1 : 4;
       for (let j=0;j<lights;j++) {
-        const at = progress < 1 ? progress : (phase/48+j/lights)%1;
-        const fade = !moving ? 1 : progress < 1 ? smooth((1-at)/.012) : smooth(Math.min(at, 1-at)/.012) * (j ? smooth(phase/.9) : 1);
-        if (!fade) continue;
-        const pos = at * count;
-        const end = Math.floor(pos);
-        const a = path[end], b = path[Math.min(end+1,count)];
-        const px = a[0]+(b[0]-a[0])*(pos-end);
-        const py = a[1]+(b[1]-a[1])*(pos-end);
-        for (let n=0;n<12;n++) {
-          const hi = end-n*5;
-          if (hi<=0) break;
-          ctx.globalAlpha = (1-n/12)**2 * .8 * fade;
-          ctx.beginPath();
-          if (!n) ctx.moveTo(px,py);
-          for (let z=hi;z>=Math.max(0,hi-5);z--) ctx.lineTo(...path[z]);
-          ctx.stroke();
-        }
-        const glow = ctx.createRadialGradient(px,py,0,px,py,13);
-        glow.addColorStop(0,"#fff");
-        glow.addColorStop(.16,colour);
-        glow.addColorStop(.4,colour+"50");
-        glow.addColorStop(1,colour+"00");
-        ctx.globalAlpha = .9 * fade;
-        ctx.fillStyle = glow;
-        ctx.fillRect(px-13,py-13,26,26);
+        const at = progress < 1 ? progress : (phase/48+j/lights)%1, fade = fadeOf(at, j);
+        if (fade) drawLight(path, colours[k], at, fade);
       }
     });
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = "source-over";
+  }
+  function draw(progress = 1, moving = false) {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    const ratio = Math.min(devicePixelRatio, 2);
+    if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
+      canvas.width = Math.round(w * ratio);
+      canvas.height = Math.round(h * ratio);
+    }
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const x = w / 2;
+    const y = (get(".field-nav").offsetTop + 64) / 2;
+    const size = Math.min(w * .78, get(".field-nav").offsetTop - 68);
+    if (field.hidden) return drawNight(w, h, ratio);
+    ctx.globalAlpha = 1;
+    drawOrbit(progress, w, h, ratio, x, y, size);
+    drawLights(progress, moving);
   }
   const gallery = document.querySelector(".rotunda");
   let museum;
@@ -272,7 +287,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     if (!entry && !returning) remember();
     cancelAnimationFrame(frame);
     try {
-      const { createGallery } = await import("./rotunda.js?v=f73d258a65");
+      const { createGallery } = await import("./rotunda.js?v=0b700da625");
       if (field.hidden || !gallery.open) return;
       museum ??= createGallery(gallery, models, portrait, i => {
         gallery.close();
@@ -604,7 +619,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   function warmMuseum() {
     if (warmed || navigator.connection?.saveData) return;
     warmed = true;
-    import("./rotunda.js?v=f73d258a65").catch(() => {});
+    import("./rotunda.js?v=0b700da625").catch(() => {});
     fetch("assets/emergence/atrium.webp", { priority: "low" }).then(response => response.blob()).catch(() => {});
   }
   let g;
@@ -862,14 +877,46 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     rect(-reach-1,-.8,reach*2+2,1.6,"#fffdf6");
     g.shadowBlur = 0;
   }
+  function bootLog(t) {
+    const lines = bootLines, prompt = user.length + 2;
+    for (let n=0;n<lines.length;n++) {
+      const shown = n ? Math.floor((t-1.02-.1*n)*190) : prompt+1+Math.floor((t-.5)*22);
+      const at = logLine(lines[n],shown,-111,-62+n*15);
+      if (!n && shown < lines[0].length) cursor(at,-62,t < .5 ? t : 0);
+    }
+  }
+  function fill(t, plate, push, across, down) {
+    const count = Math.min(24, Math.floor(26*smooth((t-1.3)/.66)));
+    progress(0, -111, -6, count);
+    g.shadowBlur = 0;
+    if (t > 1.95 && plate) picture(t, plate, push, across, down);
+    scatter(t, count);
+  }
+  function picture(t, plate, push, across, down) {
+    g.globalAlpha = smooth((t-2.26)/1.48);
+    g.imageSmoothingEnabled = false;
+    const sw = Math.max(260*(1-push),across), sh = Math.max(184*(1-push),down);
+    g.drawImage(plate,-sw/2,-sh/2,sw,sh);
+  }
+  function scatter(t, count) {
+    let bits = 183;
+    const next = () => (bits = bits*16807 % 2147483647) / 2147483647;
+    for (let n=0;n<count;n++) {
+      for (let j=0;j<16;j++) {
+        const u = smooth((t-1.98-n*.014-next()*.19)/1.13);
+        const bx = -111+n*8+(j%4)*1.75, by = -6+Math.floor(j/4)*2;
+        const dx = next()*256-128, dy = next()*178-89;
+        g.globalAlpha = 1 - smooth((u-.64)/.36);
+        const lift = Math.sin(u*Math.PI) * (n%2 ? 13 : -13);
+        rect(bx+(dx-bx)*u,by+(dy-by)*u+lift,2,2,u<.22 ? tui.accent : j%2 ? tui.bright : tui.spark);
+      }
+    }
+  }
   const landed = 1.1;
   let handover;
-  function boot(t, width, height, ratio, plate = sky) {
-    const reversing = typeof plate === "object" && plate !== sky;
-    if (!reversing) plate = sky;
-    const push = smooth((t-2.85)/2.44);
-    const inside = reversing ? 0 : 1-smooth(t/landed);
-    const open = reversing ? 0 : 1-smooth((t-.62)/(landed-.62));
+  function boot(t, width, height, ratio, view) {
+    const reversing = view instanceof HTMLCanvasElement, push = smooth((t-2.85)/2.44);
+    const [inside, open] = reversing ? [0,0] : [1-smooth(t/landed), 1-smooth((t-.62)/(landed-.62))];
     const lit = smooth((t-2.3)/1.2);
     const zoom = camera(width, height, ratio, push, smooth(t/3.1), {
       spill: [lit>.5 ? "#7d74ff" : "#a884ff", .5+.35*lit+.05*Math.sin(t*19)], inside, open, t,
@@ -881,48 +928,61 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     }
     g.shadowColor = tui.glow;
     g.shadowBlur = 4;
-    const ink = (1 - smooth((t-1.95)/.83)) * (1-open);
-    g.globalAlpha = ink;
-    const lines = bootLines, prompt = user.length + 2;
-    if (!reversing && t < 3.15) for (let n=0;n<lines.length;n++) {
-      const shown = n ? Math.floor((t-1.02-.1*n)*190) : prompt+1+Math.floor((t-.5)*22);
-      const at = logLine(lines[n],shown,-111,-62+n*15);
-      if (!n && shown < lines[0].length) cursor(at,-62,t < .5 ? t : 0);
-    }
-    if (t > 1.3) {
-      const count = Math.min(24, Math.floor(26*smooth((t-1.3)/.66)));
-      progress(0, -111, -6, count);
-      g.shadowBlur = 0;
-      if (t > 1.95 && (reversing || sky.naturalWidth)) {
-        g.globalAlpha = smooth((t-2.26)/1.48);
-        g.imageSmoothingEnabled = false;
-        const sw = Math.max(260*(1-push),width/(zoom*sx));
-        const sh = Math.max(184*(1-push),height/(zoom*sy));
-        g.drawImage(plate,-sw/2,-sh/2,sw,sh);
-      }
-      let bits = 183;
-      const next = () => (bits = bits*16807 % 2147483647) / 2147483647;
-      for (let n=0;n<count;n++) {
-        for (let j=0;j<16;j++) {
-          const u = smooth((t-1.98-n*.014-next()*.19)/1.13);
-          const bx = -111+n*8+(j%4)*1.75, by = -6+Math.floor(j/4)*2;
-          const dx = next()*256-128, dy = next()*178-89;
-          g.globalAlpha = 1 - smooth((u-.64)/.36);
-          const lift = Math.sin(u*Math.PI) * (n%2 ? 13 : -13);
-          rect(bx+(dx-bx)*u,by+(dy-by)*u+lift,2,2,u<.22 ? tui.accent : j%2 ? tui.bright : tui.spark);
-        }
-      }
-    }
+    g.globalAlpha = (1 - smooth((t-1.95)/.83)) * (1-open);
+    if (!reversing && t < 3.15) bootLog(t);
+    if (t > 1.3) fill(t, reversing ? view : sky.naturalWidth && sky, push, width/(zoom*sx), height/(zoom*sy));
     raster(t, (1-smooth((t-3.2)/1.1)) * (1-inside));
     g.restore();
     g.globalAlpha = 1;
-    if (!reversing) handover = t >= 4.3 && filled ? {t,width,height} : null;
-    return t >= 4.3 && filled;
+    const done = t >= 4.3 && filled;
+    if (!reversing) handover = done ? {t,width,height} : null;
+    return done;
   }
   const off = 3.62, dark = 4.3, wake = 4.42, dive = 4.72;
+  const black = "#04050b";
+  function logoutLog(t, lines) {
+    g.shadowColor = tui.glow;
+    g.shadowBlur = 4;
+    for (let n=0;n<lines.length;n++) {
+      const shown = n ? Math.floor((t-2.42-.17*n)*150) : user.length+3+Math.floor((t-2.08)*18);
+      const at = logLine(lines[n],shown,-111,-62+n*15);
+      if (!n && shown < lines[0].length) cursor(at,-62,0);
+    }
+    progress(Math.max(0, 24 - Math.floor(26*smooth((t-2.5)/.8))), -111, -6);
+    logLine("[ OK ] returning to Owlcot",Math.floor((t-3.18)*150),-111,30);
+    if (t > 2.3) {
+      const eyes = t > 3.4 ? "(-,-)" : "(O,O)";
+      [" ,_,", eyes, "(   )", '-"---"-'].forEach((row,n) => label(row,66 + (n === 3 ? -5 : 0),44+n*10,9,n === 1 ? owlTui.accent : owlTui.text));
+    }
+    g.shadowBlur = 0;
+    raster(t, smooth((t-.9)/1.2));
+  }
+  function powerOff(t, squeeze) {
+    g.globalAlpha = 1;
+    const half = Math.max(.8, 92*(1-squeeze));
+    rect(-130,-half,260,half*2,"rgba(236,228,255," + .8*squeeze**3 + ")");
+    rect(-130,-92,260,92-half,black);
+    rect(-130,half,260,92-half,black);
+    if (squeeze >= 1) {
+      rect(-130,-92,260,184,black);
+      const line = smooth((t-off-.3)/.22);
+      beam(128*(1-line), 1-smooth((t-off-.46)/.2), "#c4b5fd");
+      bloom(0,0,20*(1-line)+7,"#d9ccff",.5*(1-smooth((t-off-.4)/.3)));
+    }
+  }
+  function powerOn(t, waking) {
+    const line = smooth((t-wake)/.16), half = 1+91*waking;
+    g.globalAlpha = 1;
+    rect(-130,-92,260,92-half,black);
+    rect(-130,half,260,92-half,black);
+    g.globalAlpha = (1-waking)**2;
+    rect(-128*line,-half,256*line,half*2,"#ffe3b8");
+    beam(128*line, (1-waking)**2, "#ffb86c");
+  }
   function shutdown(key) {
     const shot = document.createElement("canvas");
     let end;
+    const start = (width, height) => handover?.width === width && handover.height === height ? handover.t : 5.29;
     if (canvas.width && canvas.height) {
       shot.width = canvas.width;
       shot.height = canvas.height;
@@ -932,7 +992,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     }
     const lines = ["morningstar@unlimited:~$ logout","[ OK ] saved place: " + key,"[ OK ] unmounting /studies","[ OK ] Morningstar Unlimited locked"];
     return (t, width, height, ratio, commit) => {
-      end ??= handover?.width === width && handover.height === height ? handover.t : 5.29;
+      end ??= start(width, height);
       if (t < 2) return void boot(end+(1.96-end)*t/2,width,height,ratio,shot);
       if (t >= dark && commit) {
         commit();
@@ -945,45 +1005,9 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
         spill: tubeLight, t, busy: t<3, typing: { text: "logout", since: 2.08, speed: 18 },
         inside, open: awake ? waking*(.93+.07*inside) : 0, band: 1+91*waking
       });
-      if (t < off+.32) {
-        g.shadowColor = tui.glow;
-        g.shadowBlur = 4;
-        for (let n=0;n<lines.length;n++) {
-          const shown = n ? Math.floor((t-2.42-.17*n)*150) : user.length+3+Math.floor((t-2.08)*18);
-          const at = logLine(lines[n],shown,-111,-62+n*15);
-          if (!n && shown < lines[0].length) cursor(at,-62,0);
-        }
-        progress(Math.max(0, 24 - Math.floor(26*smooth((t-2.5)/.8))), -111, -6);
-        logLine("[ OK ] returning to Owlcot",Math.floor((t-3.18)*150),-111,30);
-        if (t > 2.3) {
-          const eyes = t > 3.4 ? "(-,-)" : "(O,O)";
-          [" ,_,", eyes, "(   )", '-"---"-'].forEach((row,n) => label(row,66 + (n === 3 ? -5 : 0),44+n*10,9,n === 1 ? owlTui.accent : owlTui.text));
-        }
-        g.shadowBlur = 0;
-        raster(t, smooth((t-.9)/1.2));
-      }
-      if (squeeze > 0 && !awake) {
-        g.globalAlpha = 1;
-        const half = Math.max(.8, 92*(1-squeeze));
-        rect(-130,-half,260,half*2,"rgba(236,228,255," + .8*squeeze**3 + ")");
-        rect(-130,-92,260,92-half,"#04050b");
-        rect(-130,half,260,92-half,"#04050b");
-        if (squeeze >= 1) {
-          rect(-130,-92,260,184,"#04050b");
-          const line = smooth((t-off-.3)/.22);
-          beam(128*(1-line), 1-smooth((t-off-.46)/.2), "#c4b5fd");
-          bloom(0,0,20*(1-line)+7,"#d9ccff",.5*(1-smooth((t-off-.4)/.3)));
-        }
-      }
-      if (awake && waking < 1) {
-        const line = smooth((t-wake)/.16), half = 1+91*waking;
-        g.globalAlpha = 1;
-        rect(-130,-92,260,92-half,"#04050b");
-        rect(-130,half,260,92-half,"#04050b");
-        g.globalAlpha = (1-waking)**2;
-        rect(-128*line,-half,256*line,half*2,"#ffe3b8");
-        beam(128*line, (1-waking)**2, "#ffb86c");
-      }
+      if (t < off+.32) logoutLog(t, lines);
+      if (squeeze > 0 && !awake) powerOff(t, squeeze);
+      if (awake && waking < 1) powerOn(t, waking);
       if (awake) raster(t, .8*(1-inside)*waking);
       g.restore();
       g.globalAlpha = 1;

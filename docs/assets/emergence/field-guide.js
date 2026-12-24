@@ -2,9 +2,60 @@ const ink="#081528", pearl="#e1ffed", gold="#ffbd59", teal="#447c99";
 // Black skin on a dark card: light enough to keep its outline.
 const sable="#1c3f66";
 const ivory="#ece0c4", horn="#b9a47f";
-// One drawing for each of the later species, in the order of the guide (reef.js) from the hammerhead on.
+// The fish that share an outline: how far the tail and the back fin reach, how deep the body is and how that changes
+// u of the way along it, and its coat at x along the card and y from the middle line, over the colour of its belly.
+const shared={
+  whaleShark:{ fin:teal, tail:3, back:6, deep:10, fill:u=>.58+u,
+    coat:(x,y,belly)=>y<3 && (x%11===0 || (x+(y+12)%8)%6===0 && y%4===0) ? pearl : belly ?? "#315573" },
+  sucker:{ fin:"#9ab9bf", tail:12, back:12, deep:4, fill:()=>1, coat:(x,y,belly)=>belly ?? (Math.abs(y)<2 ? ink : "#a0b9b5") },
+  sardine:{ fin:teal, tail:12, back:12, deep:9, fill:()=>1,
+    coat:(x,y,belly)=>y===-2 && x%5===0 && x<70 ? ink : belly ?? (y<-3 ? teal : "#97d7e3") },
+  fusilier:{ fin:gold, tail:12, back:12, deep:9, fill:()=>1, coat:(x,y,belly)=>belly ?? (y<-3 ? gold : "#408ddd") }
+};
+function fish({dot,poly},q,{fin,tail,back,deep,fill,coat},marks=()=>{}) {
+  const tip=9+5*q;
+  poly(fin,[29,24],[tip,tail],[16,24],[tip+1,36],[29,26]);
+  poly(fin,[39,20],[38,back],[56,20]);
+  for(let x=20;x<91;x++) {
+    const u=(x-20)/71, h=deep*Math.pow(Math.sin(u*Math.PI),.5)*fill(u);
+    for(let y=-Math.floor(h);y<=h;y++) dot(x,24+y,coat(x,y,y>h*.43 ? pearl : null));
+  }
+  marks();
+  poly(fin,[64,26],[47,37+q*2],[55,26]);
+  dot(80,21,gold,4,4); dot(81,22,ink,2,2);
+}
+// One drawing for each species, in the order of the guide (reef.js).
 // q holds the animal's stroke, -1 to 1; line draws a row of small dots along a function of 0 to 1.
 const drawings=[
+  function whaleShark(tools,q) { fish(tools,q,shared.whaleShark,()=>{ for(let i=0;i<5;i++) tools.dot(68+i*2,23,ink,1,5); }); },
+  function sucker(tools,q) { fish(tools,q,shared.sucker,()=>tools.dot(67,19,pearl,16)); },
+  function manta({dot,poly},q) {
+    for(const side of [-1,1]) {
+      const y=d=>24+side*d;
+      poly(sable,[8,24],[37,y(2)],[35,y(5)],[43+q*6,y(23)],[71,y(6)],[81,y(5)],[73,24]);
+      poly(teal,[39,y(4)],[43+q*6,y(21)],[69,y(5)],[55,y(9)]);
+      poly(pearl,[66,y(4)],[52,y(13)],[56,y(6)],[62,y(4)]);
+      dot(69,y(5),gold,2,2);
+    }
+    dot(7,24,ink,33);
+  },
+  function hawksbill({dot,poly},q) {
+    for(const side of [-1,1]) {
+      const y=d=>24+side*d;
+      poly("#709566",[55,24],[66,y(9)],[46+12*q,y(23)],[42+10*q,y(19)]);
+      poly(teal,[42,24],[26,y(16)],[34,y(4)]);
+      dot(64,y(4),ink,12,3);
+    }
+    dot(61,20,"#83a075",17,9);
+    dot(74,21,ink,2,2);
+    for(let x=-20;x<=20;x++) for(let y=-14;y<=14;y++) {
+      if(x*x/400+y*y/196>1) continue;
+      const a=Math.abs(y), u=(x+24+(a>5?4:0))%9;
+      dot(48+x,24+y,a===5 || u===0 ? "#492a21" : a>11 || u===1 ? gold : (x+y)%4 ? "#b96332" : "#eb9542");
+    }
+  },
+  function sardine(tools,q) { fish(tools,q,shared.sardine); },
+  function fusilier(tools,q) { fish(tools,q,shared.fusilier); },
   function hammerhead({dot,poly,line},q) {
     line(70,t=>[12+72*t,24+3*q*Math.sin(3-3*t)*(1-t)],t=>1+8*Math.sin(Math.PI*Math.min(1,t*.62+.2))**2*(t<.9?1:.6),"#6f95a6");
     poly("#557c90",[14,24+2*q],[4,14+3*q],[9,24+2*q],[4,34+3*q]);
@@ -144,52 +195,7 @@ export function portraitCard(dialog) {
     };
     // A soft line: at gives its points, wide its half-width there.
     const line=(n,at,wide,color)=>{ for(let i=0;i<=n;i++) { const [x,y]=at(i/n), r=wide(i/n); dot(x-r+.5,y-r+.5,color,Math.max(1,Math.round(2*r)),Math.max(1,Math.round(2*r))); } };
-    if(kind>5) drawings[kind-6]({dot,poly,line},stroke);
-    else if(kind===2 || kind===3) {
-      const ray=kind===2;
-      for(const side of [-1,1]) {
-        const y=d=>24+side*d;
-        if(ray) {
-          poly(sable,[8,24],[37,y(2)],[35,y(5)],[43+stroke*6,y(23)],[71,y(6)],[81,y(5)],[73,24]);
-          poly(teal,[39,y(4)],[43+stroke*6,y(21)],[69,y(5)],[55,y(9)]);
-          poly(pearl,[66,y(4)],[52,y(13)],[56,y(6)],[62,y(4)]);
-          dot(69,y(5),gold,2,2);
-        } else {
-          poly("#709566",[55,24],[66,y(9)],[46+12*stroke,y(23)],[42+10*stroke,y(19)]);
-          poly(teal,[42,24],[26,y(16)],[34,y(4)]);
-          dot(64,y(4),ink,12,3);
-        }
-      }
-      if(ray) dot(7,24,ink,33);
-      else {
-        dot(61,20,"#83a075",17,9);
-        dot(74,21,ink,2,2);
-        for(let x=-20;x<=20;x++) for(let y=-14;y<=14;y++) {
-          if(x*x/400+y*y/196>1) continue;
-          const a=Math.abs(y), u=(x+24+(a>5?4:0))%9;
-          dot(48+x,24+y,a===5 || u===0 ? "#492a21" : a>11 || u===1 ? gold : (x+y)%4 ? "#b96332" : "#eb9542");
-        }
-      }
-    } else {
-      const shark=kind===0, sucker=kind===1, yellow=kind===5;
-      const fin=yellow?gold:sucker?"#9ab9bf":teal;
-      const tip=9+5*stroke;
-      poly(fin,[29,24],[tip,shark?3:12],[16,24],[tip+1,36],[29,26]);
-      poly(fin,[39,20],[38,shark?6:12],[56,20]);
-      for(let x=20;x<91;x++) {
-        const u=(x-20)/71,h=(sucker?4:shark?10:9)*Math.pow(Math.sin(u*Math.PI),.5)*(shark?.58+u:1);
-        for(let y=-Math.floor(h);y<=h;y++) {
-          let c=y>h*.43?pearl:yellow?y< -3?gold:"#408ddd":sucker?Math.abs(y)<2?ink:"#a0b9b5":shark?"#315573":y< -3?teal:"#97d7e3";
-          if(shark && y<3 && (x%11===0 || (x+(y+12)%8)%6===0 && y%4===0)) c=pearl;
-          if(kind===4 && y===-2 && x%5===0 && x<70) c=ink;
-          dot(x,24+y,c);
-        }
-      }
-      if(sucker) dot(67,19,pearl,16);
-      if(shark) for(let i=0;i<5;i++) dot(68+i*2,23,ink,1,5);
-      poly(fin,[64,26],[47,37+stroke*2],[55,26]);
-      dot(80,21,gold,4,4); dot(81,22,ink,2,2);
-    }
+    drawings[kind]({dot,poly,line},stroke);
   };
   card.remove=() => canvas.remove();
   return card;

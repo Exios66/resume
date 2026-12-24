@@ -112,6 +112,7 @@ Only a change to the architecture needs Blender. The normal site build uses the 
 | `airport.js`, `lights.js` | the Flight deck's airfield, its airliners and their timetable; the soft points of light over it |
 | `ambience.js`, `scores.js`, `instruments.js` | the sound: every space's bed and its places; the music of the study rooms; the instruments it is played on |
 | `aquarium.js`, `bones.js`, `glass.js`, `places.js` | the aquarium's plan, walls, seats and signs; the skeletons that hang in it; its glass; where its sounds come from |
+| `compass.js`, `floor-plan.js` | the small map of the space a visitor is in, and the plan of the whole museum |
 | `reef.js`, `jellies.js`, `skins.js`, `field-guide.js` | the animals, their skins and their cards |
 | `garden.js`, `flora.js`, `pond.js`, `fauna.js` | the garden's plan, planting, koi and other animals |
 | `water.js`, `surfaces.js`, `motes.js`, `ceiling.js` | light in water, reflections, drifting motes and the hall's painted vault |

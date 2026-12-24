@@ -22,9 +22,47 @@ export const spaces = [
   ["Sorting hall", "A pigeonhole for each of the 3,302 documents in the Mailroom Dataset."]
 ];
 
+// How far a visitor may walk in each of the first six: either side of the middle, and north of it.
+export const limits = [[3.34,1],[4,1],[2.76,.99],[1.46,4.12],[3,.95],[2.13,4]];
+
 // Kelp in the aquarium is animated with the animals, so the room lists each
 // plant in kelp (holdfast x, y, height, index) instead of meshing it.
 export { gardenCrossings, gardenBounds, gardenPath, gardenChart } from "./garden.js";
+
+// --- Voxels ---
+// The cells of a volume, each holding its material plus one, or 0 where it is empty.
+function filled([w,d,h], sample) {
+  const cells=new Uint8Array(w*d*h);
+  for(let z=0;z<h;z++) for(let y=0;y<d;y++) for(let x=0;x<w;x++) {
+    const m=sample(x-(w-1)/2,y-(d-1)/2,z-(h-1)/2);
+    if(m!=null) cells[x+w*(y+d*z)]=m+1;
+  }
+  return cells;
+}
+// The faces across one axis at its kth plane: the material of whichever side is filled, where only one is.
+function faces(cells, dims, axis, k) {
+  const u=(axis+1)%3,v=(axis+2)%3, cols=dims[u], rows=dims[v], stride=[1,dims[0],dims[0]*dims[1]];
+  const mask=new Uint8Array(cols*rows);
+  for(let j=0;j<rows;j++) for(let i=0;i<cols;i++) {
+    const q=i*stride[u]+j*stride[v]+k*stride[axis];
+    const a=k?cells[q-stride[axis]]:0,b=k<dims[axis]?cells[q]:0;
+    mask[j*cols+i]=a&&b?0:a||b;
+  }
+  return mask;
+}
+// Covers a mask with the largest rectangles of one material it can grow, left to right and then down.
+function merged(mask, cols, rows, draw) {
+  const same=(row,from,to,m)=>{ for(let col=from;col<to;col++) if(mask[row*cols+col]!==m) return false; return true; };
+  for(let j=0;j<rows;j++) for(let i=0;i<cols;i++) {
+    const m=mask[j*cols+i];
+    if(!m) continue;
+    let end=i+1, bottom=j+1;
+    while(end<cols && mask[j*cols+end]===m) end++;
+    while(bottom<rows && same(bottom,i,end,m)) bottom++;
+    for(let row=j;row<bottom;row++) mask.fill(0,row*cols+i,row*cols+end);
+    draw(i,j,end,bottom,m);
+  }
+}
 
 // Everything rooms are made from. Each piece adds its triangles to data.
 function workshop() {
@@ -98,39 +136,17 @@ function workshop() {
   // Mesh only the exposed faces of each voxel volume. Merge adjacent cells
   // with the same material into rectangles before sending them to WebGL.
   function voxels(center, step, dims, sample, phase=0) {
-    const [w,d,h]=dims;
-    const cells=new Uint8Array(w*d*h);
-    const stride=[1,w,w*d];
-    for(let z=0;z<h;z++) for(let y=0;y<d;y++) for(let x=0;x<w;x++) {
-      const m=sample(x-(w-1)/2,y-(d-1)/2,z-(h-1)/2);
-      if(m!=null) cells[x+w*(y+d*z)]=m+1;
-    }
+    const cells=filled(dims,sample);
     for(let axis=0;axis<3;axis++) {
-      const u=(axis+1)%3,v=(axis+2)%3, cols=dims[u], rows=dims[v];
-      const mask=new Uint8Array(cols*rows);
+      const u=(axis+1)%3,v=(axis+2)%3;
       for(let k=0;k<=dims[axis];k++) {
-        for(let j=0;j<rows;j++) for(let i=0;i<cols;i++) {
-          const q=i*stride[u]+j*stride[v]+k*stride[axis];
-          const a=k?cells[q-stride[axis]]:0,b=k<dims[axis]?cells[q]:0;
-          mask[j*cols+i]=a&&b?0:a||b;
-        }
-        function corner(i,j) {
+        const corner=(i,j)=>{
           const xyz=[];
           xyz[axis]=k; xyz[u]=i; xyz[v]=j;
           return xyz.map((c,a)=>center[a]+step*(c-dims[a]/2));
-        }
-        for(let j=0;j<rows;j++) for(let i=0;i<cols;i++) {
-          const m=mask[j*cols+i];
-          if(!m) continue;
-          let end=i+1, bottom=j+1;
-          while(end<cols && mask[j*cols+end]===m) end++;
-          outer: while(bottom<rows) {
-            for(let col=i;col<end;col++) if(mask[bottom*cols+col]!==m) break outer;
-            bottom++;
-          }
-          for(let row=j;row<bottom;row++) mask.fill(0,row*cols+i,row*cols+end);
-          quad(corner(i,j),corner(end,j),corner(end,bottom),corner(i,bottom),m-1+phase);
-        }
+        };
+        merged(faces(cells,dims,axis,k),dims[u],dims[v],(i,j,end,bottom,m) =>
+          quad(corner(i,j),corner(end,j),corner(end,bottom),corner(i,bottom),m-1+phase));
       }
     }
   }
@@ -164,272 +180,334 @@ export function hallAdditions() {
   }));
 }
 
-export function interior(id, portrait, kelp = []) {
-  const { data, random, box, rod, limb, curve, quad, tri, bud, bead, rock, voxels } = workshop();
-  const sides = [-1,1];
-  // Something built about its own middle, turned to face its way and set down at x, y, z.
-  function placed(build,x,y,z,turn) {
-    const { data:own, ...kit }=workshop(), s=sin(turn), c=cos(turn);
-    build(kit);
-    for (let i=0;i<own.length;i+=4) data.push(own[i]*c+own[i+1]*s+x*1000,own[i+1]*c-own[i]*s+y*1000,own[i+2]+z*1000,own[i+3]);
+// --- The nine rooms ---
+// Each part takes the workshop as its first argument and adds to its data.
+const sides = [-1,1];
+
+function traces({ curve, bud }, id, portrait) {
+  // Trace a section of each actual trajectory in three dimensions.
+  // The observatory's two Lorenz runs share one line until they part, so the second stands
+  // for both until just before then, and is a hair thicker so the first comes out of it.
+  const runs = runsOf(id,portrait), apart = runs.length>1 ? Math.max(0,parting(runs,.004)-.01) : 0;
+  runs.forEach((run,k) => {
+    const lo = k ? 0 : apart, n = Math.min(id===0 ? 1900 : 1700,run.length-1), phase = share => .001+.997*share;
+    curve(Math.max(1,Math.round(n*(1-lo))),t => tracePoint(id,run,lo+t*(1-lo)),k ? .021 : .019,id===2 || k ? 5 : 4,phase(lo),.998);
+    // The bead that leads the drawing once the trace is set going (exhibits.js).
+    if (id!==2) bud(0,0,0,k ? .088 : .08,k ? 8.75 : 8.25);
+  });
+}
+
+// One of the paired stepped observatories, with its illuminated clock and the columns along the deck.
+function clockTower({ box, rod, curve, voxels }, s) {
+  voxels([s*3.12,3.32,.46],.15,[19,12,8],(x,y,z)=>{
+    if(Math.abs(x)+z*.8>7 || Math.abs(y)+z*.34>4) return;
+    return z===1.5 ? 0 : 2;
+  });
+  for(let i=0;i<48;i++) {
+    const a=i*tau/48;
+    const y=5.23+s*sin(a)*.58;
+    // The hour marks turn (phase .5) inside the fixed rings.
+    box(s*(4.94+cos(a)*2.81),y,2.96+sin(a)*2.81,.09,.14,.09,(i%4?0:5)+.5);
   }
+  for (let i=0;i<4;i++) curve(80,t => {
+    const a=t*tau, r=2.52+i*.14;
+    return [s*(4.94+cos(a)*r),5.94+s*sin(a)*.58-i*.2,2.96+sin(a)*r];
+  },i===1?.105:.032,[0,2,5,0][i]);
+  for (let j=0;j<10;j++) {
+    const y=-6+j*1.15;
+    box(s*3.94,y,1.05,.38,.36,2.1,2);
+    box(s*3.94,y,2.15,.43,.43,.085,5);
+    rod([s*3.94,y,2.2],[s*5.5,y,5.6],.08,0);
+  }
+}
+
+function observatory(kit) {
+  const { rod } = kit;
+  for (const s of sides) clockTower(kit,s);
+  for(let i=0;i<48;i++) {
+    const a=i*tau/48;
+    rod([5.5*cos(a),5.5*sin(a),5.5],[2*cos(a),2*sin(a),7.8],.055,0);
+  }
+}
+
+// The terrace's canopy, its posts and its rail.
+function terraceEdge({ box, rod }) {
+  for(const s of sides) {
+    // A few slender posts hold the terrace's canopy; between them runs a rail on wires.
+    for(let i=-2;i<=2;i++) {
+      box(s*4.5,i*3,2.35,.09,.14,4.7,2);
+      rod([s*4.5,i*3,3.5],[s*5.6,i*3,4.95],.055,1);
+      rod([s*4.5,i*3,4.6],[s*3.3,i*3,5.05],.045,1);
+    }
+    rod([s*5.6,-6.6,4.95],[s*5.6,6.6,4.95],.05,1); rod([s*3.3,-6.6,5.05],[s*3.3,6.6,5.05],.05,1);
+    rod([s*4.36,-6.9,1.02],[s*4.36,6.9,1.02],.028,0);
+    for(let i=0;i<4;i++) rod([s*4.36,-6.9,.22+i*.2],[s*4.36,6.9,.22+i*.2],.007,29);
+    for(let i=0;i<=8;i++) rod([s*4.36,-6.9+i*1.725,0],[s*4.36,-6.9+i*1.725,1.02],.018,29);
+  }
+}
+
+// The route globe.
+function globe({ curve }) {
+  for (let j=-5;j<=5;j++) {
+    const h=j*PI/12;
+    curve(64,t=>[1.68*cos(h)*cos(t*tau),3+1.68*cos(h)*sin(t*tau),2.42+1.68*sin(h)],.018,4);
+    curve(48,t=>[1.68*cos(h)*sin(t*tau),3+1.68*sin(h)*sin(t*tau),2.42+1.68*cos(t*tau)],.014,.25);
+  }
+  for(let i=0;i<3;i++) curve(64,t=>[2.43*cos(t*tau),3+2.3*sin(t*tau),2.42+sin(t*tau+i)*1.18],.026,5,.501,.998);
+}
+
+function exhibitAircraft({ box, limb, quad, bead }) {
+  // The aircraft, built about its own middle with its nose along y; the shader flies it (phase .75).
+  const hull=1.75, mark=.75;
+  limb([[0,-.52,.05],[0,-.40,.02],[0,-.12,0],[0,.24,0],[0,.40,-.005],[0,.50,-.015]],[.014,.045,.074,.074,.056,.012],hull,10);
+  for(const s of sides) {
+    const wing=[[s*.05,.13,-.025],[s*.62,-.13,.03],[s*.62,-.21,.03],[s*.05,-.10,-.025]];
+    quad(...wing,hull);
+    quad(...wing.map(([x,y,z])=>[x,y,z-.014]),2+mark);
+    quad([s*.62,-.13,.03],[s*.655,-.20,.10],[s*.655,-.235,.10],[s*.62,-.21,.03],mark);
+    quad([s*.02,-.38,.035],[s*.21,-.48,.05],[s*.21,-.53,.05],[s*.02,-.48,.035],hull);
+    limb([[s*.25,.13,-.065],[s*.25,.09,-.065],[s*.25,-.04,-.065]],[.028,.036,.022],mark,8);
+    bead(s*.64,-.17,.05,.016,(s<0?5:4)+mark);
+    box(s*.08,-.04,-.115,.02,.05,.07,2+mark);
+  }
+  quad([0,-.33,.06],[0,-.50,.25],[0,-.56,.25],[0,-.50,.05],mark);
+  box(0,.32,-.115,.018,.045,.07,2+mark);
+  // The cockpit glass and a brass line of windows.
+  box(0,.41,.036,.06,.05,.018,2+mark);
+  for(const s of sides) for(let i=0;i<9;i++) box(s*.073,.24-i*.055,.018,.004,.022,.016,5+mark);
+  for(let i=0;i<9;i++) {
+    box(i*.35-1.4,5.9,.52,.22,1,.98,2);
+    box(i*.35-1.4,5.9,1.05,.21,.9,.07,4);
+  }
+}
+
+function flightDeck(kit) {
+  const { box } = kit;
+  // An airport at night all round (airport.js). The terrace keeps a runway of its own for the exhibit's aircraft.
+  airfield(kit);
+  for(let i=-6;i<7;i++) {
+    box(0,i,.015,.09,.59,.016,1);
+    for(const s of sides) box(s*3.8,i,.05,.12,.12,.1,(i%2?4:5)+(i+7)/14);
+  }
+  terraceEdge(kit);
+  globe(kit);
+  exhibitAircraft(kit);
+  // The airliners that come and go, built once each where the shader takes them up.
+  tags.forEach((tag,k) => airliner(kit,[19,0,20][k],tag,k<2));
+}
+
+function grove({ random, box, limb, bud, bead }) {
+  function branch(p,a,n) {
+    const q=[p[0]+sin(a)*n*.30,p[1]+random()-.5,p[2]+cos(a)*n*.42];
+    // Grow away from the aisle until the branches clear the trace.
+    q[0]=Math.sign(p[0])*Math.max(3.16,Math.abs(q[0]));
+    // Fibres bow as they climb and thin toward the tip.
+    const bow=[.10*n*cos(a*3+n),.07*n*sin(a*5+n),.05*n];
+    const at=t=>p.map((c,k)=>c+(q[k]-c)*t+bow[k]*sin(t*PI)*Math.min(1,p[2]+.2));
+    const r=t=>.0085*(n+1-t)**1.95+(n===5 ? .10*(1-t)**5 : 0);
+    limb([0,.2,.4,.6,.8,1].map(at),[0,.2,.4,.6,.8,1].map(r),n===1?8:3,n>2?7:5);
+    if(n>1) for(const sign of sides) branch(q,a+sign*(.25+random()*.7),n-1);
+    else {
+      bud(...q,.072,5,1.15);
+      for (let k=0;k<3;k++) bead(q[0]+.085*cos(a+k*2.1),q[1]+.085*sin(a+k*2.1),q[2]+.075,.028,8);
+    }
+  }
+  for(const s of sides) for(let i=0;i<6;i++) {
+    branch([s*3.6,-5+i*2,0],-s*.23,5);
+    for(let j=0;j<12;j++) box(s*3.17,i*2-5+j/6,.25,.09,.04,.25+random()*.72,8);
+  }
+}
+
+// The pier ends short of the boat, and the sea closes in behind it, sheltered there (render-passes.js).
+const ease=(a,b,v)=>{ const t=Math.min(1,Math.max(0,(v-a)/(b-a))); return t*t*(3-2*t); };
+const wave=(x,y)=>{
+  const s=Math.exp(-x*x/4.8)*ease(3.6,5.4,y)*(1-ease(7,11.5,y));
+  return [x,y,.1-.36*s+(1-.8*s)*(.54*sin(2*x+.7*y)+.24*cos(3*y+x)+.38*sin(x-y))];
+};
+
+// The open sea to one side of the pier.
+function swell({ quad }, s) {
+  for(let j=0;j<98;j++) {
+    const x=s*(1.84+j*.13);
+
+    for(let i=-32;i<58;i++) {
+      const y=i*.25;
+      quad(wave(x,y),wave(x+s*.13,y),wave(x+s*.13,y+.25),wave(x,y+.25),11);
+    }
+  }
+}
+
+// The pier's posts, and the arcs that leap beside it.
+function pierSide({ box, curve }, s) {
+  for(let j=-6;j<=5;j++) {
+    box(s*1.74,j,.23,.12,.12,1.16,12);
+    box(s*1.74,j,.85,.15,.15,.1,5);
+  }
+  for(let i=0;i<4;i++) curve(40,t=>[s*(2.1+4.6*t),4+i*.75,1.4+4*sin(t*PI)-t],.12,1);
+}
+
+function pier(kit) {
+  const { box, limb, quad } = kit;
+  for(let j=0;j<28;j++) for(let i=21;i<58;i++) {
+    const x=-1.84+j*3.68/28, u=-1.84+(j+1)*3.68/28, y=i*.25;
+    quad(wave(x,y),wave(u,y),wave(u,y+.25),wave(x,y+.25),11);
+  }
+  for (const s of sides) { swell(kit,s); pierSide(kit,s); }
+  for(let i=-26;i<=20;i++) box(0,i*.25,.008,3.55,.018,.01,2);
+  // A beam closes the end, on two piles.
+  box(0,5.15,-.04,3.58,.12,.14,12);
+  for(const s of sides) limb([[s*1.55,5.12,-2],[s*1.55,5.12,-.02]],[.12,.12],12,8);
+  for(const s of sides) {
+    for(let j=-6;j<5;j++) {
+      box(s*1.74,j+.5,.58,.055,1,.055,12);
+      box(s*1.74,j+.5,.31,.028,1,.028,0);
+    }
+  }
+}
+
+// The boat rides the swell as one piece (phase .5): a double-ended skiff, five lapped planks to a side.
+const half=u=>.52*(1-Math.abs(u)**2.5)**.8, rail=u=>1.28+.26*u*u+.10*Math.max(0,u)**3, keel=u=>.74+.36*Math.abs(u)**6;
+const skin=(u,g,s,out=0)=>[u*(1.16+.20*g),5+s*(half(u)*sin(g*PI/2)**.72+out),keel(u)+(rail(u)-keel(u))*g**1.4];
+const stations=22, along=i=>-1+2*i/stations;
+
+// One side of the hull: its planks, ribs, oar and post.
+function hull({ box, rod, limb, quad, bead }, s) {
+  for(let i=0;i<stations;i++) {
+    const u=along(i), v=along(i+1);
+    for(let k=0;k<5;k++) {
+      const lap=k ? .022 : 0, m=[18,18,12,12,19][k]+.5;
+      quad(skin(u,k/5,s,lap),skin(v,k/5,s,lap),skin(v,(k+1)/5,s),skin(u,(k+1)/5,s),m);
+      if(k) quad(skin(u,k/5,s),skin(v,k/5,s),skin(v,k/5,s,lap),skin(u,k/5,s,lap),m);
+      quad(skin(u,k/5,s,-.03),skin(v,k/5,s,-.03),skin(v,(k+1)/5,s,-.03),skin(u,(k+1)/5,s,-.03),12.5);
+    }
+    rod(skin(u,1,s,.004),skin(v,1,s,.004),.026,12.5);
+  }
+  // Ribs, and an oar laid along each side.
+  for(let i=2;i<=stations-2;i+=3) for(let k=1;k<5;k++) rod(skin(along(i),k/5,s,-.04),skin(along(i),(k+1)/5,s,-.04),.013,12.5);
+  rod([-.72,5+s*.27,1.20],[.66,5+s*.22,1.22],.017,12.5); box(.80,5+s*.215,1.222,.28,.085,.014,19.5);
+  // Stem and stern posts carry the sheer up into a curl.
+  limb([[s*1.02,5,.80],[s*1.20,5,.96],[s*1.37,5,1.34],[s*1.42,5,1.62],[s*1.36,5,1.74]],[.030,.036,.036,.030,.020],12.5,6);
+  bead(s*1.345,5,1.765,.038,.5);
+}
+
+function boards({ box, quad }) {
+  // Boards over the bilge, cut to the hull at their height.
+  const sole=u=>{ const g=Math.max(0,(1-keel(u))/(rail(u)-keel(u)))**(1/1.4), p=skin(u,g,1,-.02); return [p[0],Math.max(0,p[1]-5)]; };
+  for(let i=1;i<stations-1;i++) { const [a,b]=sole(along(i)), [c,d]=sole(along(i+1)); quad([a,5-b,1],[c,5-d,1],[c,5+d,1],[a,5+b,1],12.5); }
+  for(const u of [-.52,.04,.56]) box(u*1.3,5,1.175,.15,2*half(u)-.06,.028,12.5);
+}
+
+// Mast, boom and shrouds in rope; the sails belly to leeward and are sewn from cloths.
+function rig({ rod, limb, quad, tri, bead }) {
+  limb([[.10,5,.86],[.10,5,2.2],[.10,5,3.42]],[.044,.038,.020],12.5,8);
+  bead(.10,5,3.46,.040,.5);
+  const spread=(foot,head,tack,belly,m,seam)=>{
+    const n=9, at=(i,j)=>{ const a=i/n, b=j/n*(1-a); return tack.map((c,k)=>c+(head[k]-c)*a+(foot[k]-c)*b+(k===1 ? belly*4*sin(a*PI*.86+.2)*b*(1.12-a-b) : 0)); };
+    for(let i=0;i<n;i++) for(let j=0;j<n;j++) quad(at(i,j),at(i,j+1),at(i+1,j+1),at(i+1,j),m);
+    for(const i of [2,4,6]) for(let j=0;j<n;j++) rod(at(i,j),at(i,j+1),.0065,seam);
+    return at;
+  };
+  const boom=[-1.12,5.10,1.56];
+  spread(boom,[.055,5,3.30],[.055,5,1.54],.20,19.5,.5);
+  spread([1.30,5.03,1.66],[.15,5,3.02],[.24,5,1.60],-.17,5.5,.5);
+  rod([.08,5,1.52],[boom[0]-.06,boom[1],1.535],.022,12.5);
+  for(const s of sides) rod([.10,5,3.05],skin(.02,1,s),.008,2.5);
+  rod([.10,5,3.40],[1.38,5,1.70],.008,2.5); rod([.10,5,3.40],[-1.38,5,1.70],.007,2.5);
+  // A pennant at the masthead and a lantern on the stern post.
+  tri([.10,5,3.42],[.10,5,3.29],[-.42,5.07,3.34],18.5);
+  rod([-1.36,5,1.74],[-1.30,5,1.98],.012,.5); limb([[-1.30,5,1.79],[-1.30,5,1.82],[-1.30,5,1.93],[-1.30,5,1.97]],[.024,.052,.048,.016],5.5,8);
+}
+
+function tideHall(kit) {
+  const { data } = kit;
+  pier(kit);
+  const first=data.length;
+  for(const s of sides) hull(kit,s);
+  boards(kit);
+  rig(kit);
+  // Drawn at a dinghy's size and floated at a visitor's: a third longer, about its waterline.
+  for(let i=first;i<data.length;i+=4) { data[i]*=1.32; data[i+1]=5000+(data[i+1]-5000)*1.32; data[i+2]=950+(data[i+2]-950)*1.32; }
+}
+
+// The rising helix, inside a ring of columns.
+function pavilion({ box, rod, curve }) {
+  for (let i=0;i<154;i++) {
+    const a=i*.088, z=i*.049;
+    const x=4.44*cos(a),y=4.44*sin(a);
+    box(x,y,z,.81,.81,.16,i%7?1:0);
+    if(i%3===0) rod([x,y,z],[x,y,z+.65],.024,0);
+  }
+  curve(220,t=>[4.44*cos(13.46*t),4.44*sin(13.46*t),.65+7.5*t],.048,5,.001,.998);
+  for(let i=0;i<20;i++) {
+    // The bay in front of the door stands open.
+    if (i===15) continue;
+    const a=i*tau/20;
+    const x=5*cos(a),y=5*sin(a);
+    rod([x,y,0],[x,y,7.8],.14,12);
+    for(let k=0;k<4;k++) {
+      const size=.78-k*.12;
+      box(x,y,.12+k*.24,size,size,.24,k===2?0:2);
+      box(x,y,7.7-k*.24,size,size,.24,k===2?5:2);
+    }
+  }
+}
+
+function mosaic({ box }) {
+  // The automaton writes its own illuminated mosaic.
+  const cells = new Set();
+  let x=0,y=0,d=0;
+  for(let i=0;i<11000;i++) {
+    const key=x+","+y, wasBlack=cells.delete(key);
+    if(!wasBlack) cells.add(key);
+    d=(d+(wasBlack?3:1))%4;
+    x+=[1,0,-1,0][d]; y+=[0,1,0,-1][d];
+  }
+  // A set keeps the order the ant last turned each cell; the phase carries it to the shader.
+  let order=0;
+  for(const cell of cells) {
+    const [a,b]=cell.split(",").map(Number);
+    // As on the hall's dial, the highway climbs. The lowest tile stands just clear of the floor.
+    box(a*.1,4.8,3.02-b*.1,.089,.14,.089,4+(++order)/(cells.size+1));
+  }
+}
+
+function lattice(kit) {
+  const { random, box } = kit;
+  mosaic(kit);
+  for(const s of sides) for(let i=0;i<24;i++) for(let j=0;j<5;j++) {
+    const height=.3+.31*Math.round((j*.94+random()*1.25)/.31);
+    box(s*(2.85+j*.62),i*.6-7,height/2,.59,.59,height,(j+i)%2?3:2);
+    box(s*(2.85+j*.62),i*.6-7,height,.54,.54,.024,random()<.25?5:0);
+    if((j+i)%3===0) box(s*(2.55+j*.62),i*.6-7,height-.16,.025,.28,.096,4);
+  }
+  for(let i=-6;i<=6;i++) for(let j=-15;j<15;j++)
+    box(i*.38,j*.38,.01,.364,.364,.02,(i+j)%2?2:1);
+}
+
+// Each room's deck: its middle along the room, its length, its width and its material.
+const decks = [[0,14,7.5,2],[0,14,9,2],[0,14,6.8,3],[-.9,12.2,3.6,12],[0,14,7,1],[0,14,5,2],[-3.5,7,13,2],[0,14,4.2,1],[.8,15.8,14.5,2]];
+const builders = [observatory,flightDeck,grove,tideHall,pavilion,lattice,aquarium,garden,mailroom];
+
+export function interior(id, portrait, kelp = []) {
+  const kit = workshop(), { data, box } = kit;
+  // Something built about its own middle, turned to face its way and set down at x, y, z.
+  kit.placed = (build,x,y,z,turn) => {
+    const { data:own, ...tools }=workshop(), s=sin(turn), c=cos(turn);
+    build(tools);
+    for (let i=0;i<own.length;i+=4) data.push(own[i]*c+own[i+1]*s+x*1000,own[i+1]*c-own[i]*s+y*1000,own[i+2]+z*1000,own[i+3]);
+  };
   // The horizon is outside the walkable deck. Each wing has its own envelope.
   // Draw the surrounding sky last so opaque geometry rejects hidden pixels.
-  const pathWidth = [7.5,9,6.8,3.6,7,5,13,4.2,14.5][id];
-  const deckY=id===3?-.9:id===6?-3.5:id===8?.8:0, deckLength=id===3?12.2:id===6?7:id===8?15.8:14;
-  box(0,deckY,-.18,pathWidth,deckLength,.35,[2,2,3,12,1,2,2,1,2][id]);
-  for (const s of sides) box(s*(pathWidth/2-.1),deckY,.006,.044,deckLength,.012,id===1?4:0);
-
-  if ([0,2,4].includes(id)) {
-    // Trace a section of each actual trajectory in three dimensions.
-    // The observatory's two Lorenz runs share one line until they part, so the second stands
-    // for both until just before then, and is a hair thicker so the first comes out of it.
-    const runs = runsOf(id,portrait), apart = runs.length>1 ? Math.max(0,parting(runs,.004)-.01) : 0;
-    runs.forEach((run,k) => {
-      const lo = k ? 0 : apart, n = Math.min(id===0 ? 1900 : 1700,run.length-1), phase = share => .001+.997*share;
-      curve(Math.max(1,Math.round(n*(1-lo))),t => tracePoint(id,run,lo+t*(1-lo)),k ? .021 : .019,id===2 || k ? 5 : 4,phase(lo),.998);
-      // The bead that leads the drawing once the trace is set going (exhibits.js).
-      if (id!==2) bud(0,0,0,k ? .088 : .08,k ? 8.75 : 8.25);
-    });
-  }
-
-  if (id===0) {
-    for (const s of sides) {
-      // Paired stepped observatories with illuminated clock indices.
-      voxels([s*3.12,3.32,.46],.15,[19,12,8],(x,y,z)=>{
-        if(Math.abs(x)+z*.8>7 || Math.abs(y)+z*.34>4) return;
-        return z===1.5 ? 0 : 2;
-      });
-      for(let i=0;i<48;i++) {
-        const a=i*tau/48;
-        const y=5.23+s*sin(a)*.58;
-        // The hour marks turn (phase .5) inside the fixed rings.
-        box(s*(4.94+cos(a)*2.81),y,2.96+sin(a)*2.81,.09,.14,.09,(i%4?0:5)+.5);
-      }
-      for (let i=0;i<4;i++) curve(80,t => {
-        const a=t*tau, r=2.52+i*.14;
-        return [s*(4.94+cos(a)*r),5.94+s*sin(a)*.58-i*.2,2.96+sin(a)*r];
-      },i===1?.105:.032,[0,2,5,0][i]);
-      for (let j=0;j<10;j++) {
-        const y=-6+j*1.15;
-        box(s*3.94,y,1.05,.38,.36,2.1,2);
-        box(s*3.94,y,2.15,.43,.43,.085,5);
-        rod([s*3.94,y,2.2],[s*5.5,y,5.6],.08,0);
-      }
-    }
-    for(let i=0;i<48;i++) {
-      const a=i*tau/48;
-      rod([5.5*cos(a),5.5*sin(a),5.5],[2*cos(a),2*sin(a),7.8],.055,0);
-    }
-  } else if (id===1) {
-    // An airport at night all round (airport.js). The terrace keeps a runway of its own for the exhibit's aircraft.
-    airfield({ box, rod, limb, quad, tri, bead, voxels, placed });
-    for(let i=-6;i<7;i++) {
-      box(0,i,.015,.09,.59,.016,1);
-      for(const s of sides) box(s*3.8,i,.05,.12,.12,.1,(i%2?4:5)+(i+7)/14);
-    }
-    for(const s of sides) {
-      // A few slender posts hold the terrace's canopy; between them runs a rail on wires.
-      for(let i=-2;i<=2;i++) {
-        box(s*4.5,i*3,2.35,.09,.14,4.7,2);
-        rod([s*4.5,i*3,3.5],[s*5.6,i*3,4.95],.055,1);
-        rod([s*4.5,i*3,4.6],[s*3.3,i*3,5.05],.045,1);
-      }
-      rod([s*5.6,-6.6,4.95],[s*5.6,6.6,4.95],.05,1); rod([s*3.3,-6.6,5.05],[s*3.3,6.6,5.05],.05,1);
-      rod([s*4.36,-6.9,1.02],[s*4.36,6.9,1.02],.028,0);
-      for(let i=0;i<4;i++) rod([s*4.36,-6.9,.22+i*.2],[s*4.36,6.9,.22+i*.2],.007,29);
-      for(let i=0;i<=8;i++) rod([s*4.36,-6.9+i*1.725,0],[s*4.36,-6.9+i*1.725,1.02],.018,29);
-    }
-    for (let j=-5;j<=5;j++) {
-      const h=j*PI/12;
-      curve(64,t=>[1.68*cos(h)*cos(t*tau),3+1.68*cos(h)*sin(t*tau),2.42+1.68*sin(h)],.018,4);
-      curve(48,t=>[1.68*cos(h)*sin(t*tau),3+1.68*sin(h)*sin(t*tau),2.42+1.68*cos(t*tau)],.014,.25);
-    }
-    for(let i=0;i<3;i++) curve(64,t=>[2.43*cos(t*tau),3+2.3*sin(t*tau),2.42+sin(t*tau+i)*1.18],.026,5,.501,.998);
-    // The aircraft, built about its own middle with its nose along y; the shader flies it (phase .75).
-    const hull=1.75, mark=.75;
-    limb([[0,-.52,.05],[0,-.40,.02],[0,-.12,0],[0,.24,0],[0,.40,-.005],[0,.50,-.015]],[.014,.045,.074,.074,.056,.012],hull,10);
-    for(const s of sides) {
-      const wing=[[s*.05,.13,-.025],[s*.62,-.13,.03],[s*.62,-.21,.03],[s*.05,-.10,-.025]];
-      quad(...wing,hull);
-      quad(...wing.map(([x,y,z])=>[x,y,z-.014]),2+mark);
-      quad([s*.62,-.13,.03],[s*.655,-.20,.10],[s*.655,-.235,.10],[s*.62,-.21,.03],mark);
-      quad([s*.02,-.38,.035],[s*.21,-.48,.05],[s*.21,-.53,.05],[s*.02,-.48,.035],hull);
-      limb([[s*.25,.13,-.065],[s*.25,.09,-.065],[s*.25,-.04,-.065]],[.028,.036,.022],mark,8);
-      bead(s*.64,-.17,.05,.016,(s<0?5:4)+mark);
-      box(s*.08,-.04,-.115,.02,.05,.07,2+mark);
-    }
-    quad([0,-.33,.06],[0,-.50,.25],[0,-.56,.25],[0,-.50,.05],mark);
-    box(0,.32,-.115,.018,.045,.07,2+mark);
-    // The cockpit glass and a brass line of windows.
-    box(0,.41,.036,.06,.05,.018,2+mark);
-    for(const s of sides) for(let i=0;i<9;i++) box(s*.073,.24-i*.055,.018,.004,.022,.016,5+mark);
-    for(let i=0;i<9;i++) {
-      box(i*.35-1.4,5.9,.52,.22,1,.98,2);
-      box(i*.35-1.4,5.9,1.05,.21,.9,.07,4);
-    }
-    // The airliners that come and go, built once each where the shader takes them up.
-    tags.forEach((tag,k) => airliner({ limb, quad, tri, box },[19,0,20][k],tag,k<2));
-  } else if (id===2) {
-    function branch(p,a,n) {
-      const q=[p[0]+sin(a)*n*.30,p[1]+random()-.5,p[2]+cos(a)*n*.42];
-      // Grow away from the aisle until the branches clear the trace.
-      q[0]=Math.sign(p[0])*Math.max(3.16,Math.abs(q[0]));
-      // Fibres bow as they climb and thin toward the tip.
-      const bow=[.10*n*cos(a*3+n),.07*n*sin(a*5+n),.05*n];
-      const at=t=>p.map((c,k)=>c+(q[k]-c)*t+bow[k]*sin(t*PI)*Math.min(1,p[2]+.2));
-      const r=t=>.0085*(n+1-t)**1.95+(n===5 ? .10*(1-t)**5 : 0);
-      limb([0,.2,.4,.6,.8,1].map(at),[0,.2,.4,.6,.8,1].map(r),n===1?8:3,n>2?7:5);
-      if(n>1) for(const sign of sides) branch(q,a+sign*(.25+random()*.7),n-1);
-      else {
-        bud(...q,.072,5,1.15);
-        for (let k=0;k<3;k++) bead(q[0]+.085*cos(a+k*2.1),q[1]+.085*sin(a+k*2.1),q[2]+.075,.028,8);
-      }
-    }
-    for(const s of sides) for(let i=0;i<6;i++) {
-      branch([s*3.6,-5+i*2,0],-s*.23,5);
-      for(let j=0;j<12;j++) box(s*3.17,i*2-5+j/6,.25,.09,.04,.25+random()*.72,8);
-    }
-  } else if (id===3) {
-    // The pier ends short of the boat, and the sea closes in behind it, sheltered there (render-passes.js).
-    const ease=(a,b,v)=>{ const t=Math.min(1,Math.max(0,(v-a)/(b-a))); return t*t*(3-2*t); };
-    const wave=(x,y)=>{
-      const s=Math.exp(-x*x/4.8)*ease(3.6,5.4,y)*(1-ease(7,11.5,y));
-      return [x,y,.1-.36*s+(1-.8*s)*(.54*sin(2*x+.7*y)+.24*cos(3*y+x)+.38*sin(x-y))];
-    };
-    for(let j=0;j<28;j++) for(let i=21;i<58;i++) {
-      const x=-1.84+j*3.68/28, u=-1.84+(j+1)*3.68/28, y=i*.25;
-      quad(wave(x,y),wave(u,y),wave(u,y+.25),wave(x,y+.25),11);
-    }
-    for (const s of sides) {
-      for(let j=0;j<98;j++) {
-        const x=s*(1.84+j*.13);
-
-        for(let i=-32;i<58;i++) {
-          const y=i*.25;
-          quad(wave(x,y),wave(x+s*.13,y),wave(x+s*.13,y+.25),wave(x,y+.25),11);
-        }
-      }
-      for(let j=-6;j<=5;j++) {
-        box(s*1.74,j,.23,.12,.12,1.16,12);
-        box(s*1.74,j,.85,.15,.15,.1,5);
-      }
-      for(let i=0;i<4;i++) curve(40,t=>[s*(2.1+4.6*t),4+i*.75,1.4+4*sin(t*PI)-t],.12,1);
-    }
-    for(let i=-26;i<=20;i++) box(0,i*.25,.008,3.55,.018,.01,2);
-    // A beam closes the end, on two piles.
-    box(0,5.15,-.04,3.58,.12,.14,12);
-    for(const s of sides) limb([[s*1.55,5.12,-2],[s*1.55,5.12,-.02]],[.12,.12],12,8);
-    for(const s of sides) {
-      for(let j=-6;j<5;j++) {
-        box(s*1.74,j+.5,.58,.055,1,.055,12);
-        box(s*1.74,j+.5,.31,.028,1,.028,0);
-      }
-    }
-    // The boat rides the swell as one piece (phase .5): a double-ended skiff, five lapped planks to a side.
-    const half=u=>.52*(1-Math.abs(u)**2.5)**.8, rail=u=>1.28+.26*u*u+.10*Math.max(0,u)**3, keel=u=>.74+.36*Math.abs(u)**6;
-    const skin=(u,g,s,out=0)=>[u*(1.16+.20*g),5+s*(half(u)*sin(g*PI/2)**.72+out),keel(u)+(rail(u)-keel(u))*g**1.4];
-    const stations=22, along=i=>-1+2*i/stations, first=data.length;
-    for(const s of sides) {
-      for(let i=0;i<stations;i++) {
-        const u=along(i), v=along(i+1);
-        for(let k=0;k<5;k++) {
-          const lap=k ? .022 : 0, m=[18,18,12,12,19][k]+.5;
-          quad(skin(u,k/5,s,lap),skin(v,k/5,s,lap),skin(v,(k+1)/5,s),skin(u,(k+1)/5,s),m);
-          if(k) quad(skin(u,k/5,s),skin(v,k/5,s),skin(v,k/5,s,lap),skin(u,k/5,s,lap),m);
-          quad(skin(u,k/5,s,-.03),skin(v,k/5,s,-.03),skin(v,(k+1)/5,s,-.03),skin(u,(k+1)/5,s,-.03),12.5);
-        }
-        rod(skin(u,1,s,.004),skin(v,1,s,.004),.026,12.5);
-      }
-      // Ribs, and an oar laid along each side.
-      for(let i=2;i<=stations-2;i+=3) for(let k=1;k<5;k++) rod(skin(along(i),k/5,s,-.04),skin(along(i),(k+1)/5,s,-.04),.013,12.5);
-      rod([-.72,5+s*.27,1.20],[.66,5+s*.22,1.22],.017,12.5); box(.80,5+s*.215,1.222,.28,.085,.014,19.5);
-      // Stem and stern posts carry the sheer up into a curl.
-      limb([[s*1.02,5,.80],[s*1.20,5,.96],[s*1.37,5,1.34],[s*1.42,5,1.62],[s*1.36,5,1.74]],[.030,.036,.036,.030,.020],12.5,6);
-      bead(s*1.345,5,1.765,.038,.5);
-    }
-    // Boards over the bilge, cut to the hull at their height.
-    const sole=u=>{ const g=Math.max(0,(1-keel(u))/(rail(u)-keel(u)))**(1/1.4), p=skin(u,g,1,-.02); return [p[0],Math.max(0,p[1]-5)]; };
-    for(let i=1;i<stations-1;i++) { const [a,b]=sole(along(i)), [c,d]=sole(along(i+1)); quad([a,5-b,1],[c,5-d,1],[c,5+d,1],[a,5+b,1],12.5); }
-    for(const u of [-.52,.04,.56]) box(u*1.3,5,1.175,.15,2*half(u)-.06,.028,12.5);
-    // Mast, boom and shrouds in rope; the sails belly to leeward and are sewn from cloths.
-    limb([[.10,5,.86],[.10,5,2.2],[.10,5,3.42]],[.044,.038,.020],12.5,8);
-    bead(.10,5,3.46,.040,.5);
-    const spread=(foot,head,tack,belly,m,seam)=>{
-      const n=9, at=(i,j)=>{ const a=i/n, b=j/n*(1-a); return tack.map((c,k)=>c+(head[k]-c)*a+(foot[k]-c)*b+(k===1 ? belly*4*sin(a*PI*.86+.2)*b*(1.12-a-b) : 0)); };
-      for(let i=0;i<n;i++) for(let j=0;j<n;j++) quad(at(i,j),at(i,j+1),at(i+1,j+1),at(i+1,j),m);
-      for(const i of [2,4,6]) for(let j=0;j<n;j++) rod(at(i,j),at(i,j+1),.0065,seam);
-      return at;
-    };
-    const boom=[-1.12,5.10,1.56];
-    spread(boom,[.055,5,3.30],[.055,5,1.54],.20,19.5,.5);
-    spread([1.30,5.03,1.66],[.15,5,3.02],[.24,5,1.60],-.17,5.5,.5);
-    rod([.08,5,1.52],[boom[0]-.06,boom[1],1.535],.022,12.5);
-    for(const s of sides) rod([.10,5,3.05],skin(.02,1,s),.008,2.5);
-    rod([.10,5,3.40],[1.38,5,1.70],.008,2.5); rod([.10,5,3.40],[-1.38,5,1.70],.007,2.5);
-    // A pennant at the masthead and a lantern on the stern post.
-    tri([.10,5,3.42],[.10,5,3.29],[-.42,5.07,3.34],18.5);
-    rod([-1.36,5,1.74],[-1.30,5,1.98],.012,.5); limb([[-1.30,5,1.79],[-1.30,5,1.82],[-1.30,5,1.93],[-1.30,5,1.97]],[.024,.052,.048,.016],5.5,8);
-    // Drawn at a dinghy's size and floated at a visitor's: a third longer, about its waterline.
-    for(let i=first;i<data.length;i+=4) { data[i]*=1.32; data[i+1]=5000+(data[i+1]-5000)*1.32; data[i+2]=950+(data[i+2]-950)*1.32; }
-  } else if (id===4) {
-    for (let i=0;i<154;i++) {
-      const a=i*.088, z=i*.049;
-      const x=4.44*cos(a),y=4.44*sin(a);
-      box(x,y,z,.81,.81,.16,i%7?1:0);
-      if(i%3===0) rod([x,y,z],[x,y,z+.65],.024,0);
-    }
-    curve(220,t=>[4.44*cos(13.46*t),4.44*sin(13.46*t),.65+7.5*t],.048,5,.001,.998);
-    for(let i=0;i<20;i++) {
-      // The bay in front of the door stands open.
-      if (i===15) continue;
-      const a=i*tau/20;
-      const x=5*cos(a),y=5*sin(a);
-      rod([x,y,0],[x,y,7.8],.14,12);
-      for(let k=0;k<4;k++) {
-        const size=.78-k*.12;
-        box(x,y,.12+k*.24,size,size,.24,k===2?0:2);
-        box(x,y,7.7-k*.24,size,size,.24,k===2?5:2);
-      }
-    }
-  } else if (id===5) {
-    // The automaton writes its own illuminated mosaic.
-    const cells = new Set();
-    let x=0,y=0,d=0;
-    for(let i=0;i<11000;i++) {
-      const key=x+","+y, wasBlack=cells.delete(key);
-      if(!wasBlack) cells.add(key);
-      d=(d+(wasBlack?3:1))%4;
-      x+=[1,0,-1,0][d]; y+=[0,1,0,-1][d];
-    }
-    // A set keeps the order the ant last turned each cell; the phase carries it to the shader.
-    let order=0;
-    for(const cell of cells) {
-      const [a,b]=cell.split(",").map(Number);
-      // As on the hall's dial, the highway climbs. The lowest tile stands just clear of the floor.
-      box(a*.1,4.8,3.02-b*.1,.089,.14,.089,4+(++order)/(cells.size+1));
-    }
-    for(const s of sides) for(let i=0;i<24;i++) for(let j=0;j<5;j++) {
-      const height=.3+.31*Math.round((j*.94+random()*1.25)/.31);
-      box(s*(2.85+j*.62),i*.6-7,height/2,.59,.59,height,(j+i)%2?3:2);
-      box(s*(2.85+j*.62),i*.6-7,height,.54,.54,.024,random()<.25?5:0);
-      if((j+i)%3===0) box(s*(2.55+j*.62),i*.6-7,height-.16,.025,.28,.096,4);
-    }
-    for(let i=-6;i<=6;i++) for(let j=-15;j<15;j++)
-      box(i*.38,j*.38,.01,.364,.364,.02,(i+j)%2?2:1);
-  } else if (id===6) {
-    aquarium({ box, rod, limb, curve, quad, tri, bead, rock, random },kelp);
-  } else if (id===8) {
-    mailroom({ box, rod, curve, quad, tri, bud });
-  } else {
-    garden({ box, rod, limb, curve, quad, tri, bud, bead, rock, random });
-  }
-  doorway(id,{ box, rod, quad, tri, bud });
-  landmark(id,{ box, rod, limb, curve, quad, tri, bud, bead, rock });
+  const [middle,length,width,m] = decks[id];
+  box(0,middle,-.18,width,length,.35,m);
+  for (const s of sides) box(s*(width/2-.1),middle,.006,.044,length,.012,id===1?4:0);
+  if ([0,2,4].includes(id)) traces(kit,id,portrait);
+  builders[id](kit,kelp);
+  doorway(id,kit);
+  landmark(id,kit);
   // The sky encloses everything a visitor can see; the garden and the airfield are longer than the other wings, and the
   // aquarium's halls have walls and ceilings of their own.
-  if (id===7) box(0,9,8,58,58,44,6);
-  else if (id===1) box(0,9,8,58,58,44,6);
+  if (id===1 || id===7) box(0,9,8,58,58,44,6);
   else if (id!==6) box(0,0,4,38,38,24,6);
   const mesh = new Float32Array(id===7 ? data.concat(pondSurface()) : data);
   // The last triangles are the pond's surface, drawn after the koi below it (walk.js).

@@ -1,7 +1,7 @@
 // The airfield's lights (airport.js), each a point that glows: a hard bright middle and a soft halo in the damp air.
 // They are added over the finished room, so a thousand of them cost one draw and no light in any other shader.
-import { compile } from "./render-passes.js?v=9f4153050e";
-import { lamps, carry } from "./airport.js?v=0d730503a6";
+import { compile } from "./render-passes.js?v=5deea23fe7";
+import { lamps, carry } from "./airport.js?v=1b8f11c4ed";
 
 const vertex = `#version 300 es
 precision highp float;

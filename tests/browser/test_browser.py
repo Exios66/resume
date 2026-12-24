@@ -4,6 +4,7 @@ pip install playwright pytest pypdf && playwright install chromium firefox webki
 RUN_BROWSER_TESTS=1 python -m pytest -q tests/browser/test_browser.py
 """
 
+from contextlib import suppress
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -19,7 +20,7 @@ import pytest
 if os.environ.get("RUN_BROWSER_TESTS") != "1":
     pytest.skip("Set RUN_BROWSER_TESTS=1 to run Chromium checks", allow_module_level=True)
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Error as PlaywrightError, expect, sync_playwright
 import museum_chaos
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -4713,92 +4714,108 @@ def _enter(page, dialog, space):
     expect(dialog.locator(".walk-view")).to_be_visible(timeout=20000)
 
 
-@pytest.mark.parametrize("width", [375, 1280])
-@pytest.mark.parametrize("space", list(_SPACES), ids=lambda s: _SPACES[s].replace(" ", "-").lower())
-def test_every_control_answers_in_every_space(site, space, width):
-    """Every button a space shows is one listed here, and every one of them, every key and every drag does its work.
-    Then the way out: the map, the hall and Escape."""
-    browser, base = site
-    page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="no-preference")
-    errors = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.add_init_script(_UNDRAWN)
-    pose = lambda: page.evaluate("pose()")
-    wait = lambda test, arg=None: page.wait_for_function(test, arg=arg, timeout=15000)
-    rest = lambda: page.evaluate("""() => new Promise(done => { let was = '', same = 0; const look = () => {
-      const now = pose().map(v => v.toFixed(5)).join(); same = now === was ? same + 1 : 0; was = now;
-      same > 6 ? done() : requestAnimationFrame(look); }; look(); })""")
+class _Hands:
+    """A visitor in one space, trying everything in it."""
     # A quarter-turn each way never crosses the seam behind the visitor.
-    swing = "(was) => Math.abs(Math.atan2(Math.sin(pose()[2] - was[2]), Math.cos(pose()[2] - was[2]))) > .12"
-    stride = "(was) => Math.hypot(pose()[0] - was[0], pose()[1] - was[1]) > .12"
-    nod = "(was) => Math.abs(pose()[3] - was[3]) > .12"
-    try:
-        dialog = _open_museum(page, base)
-        _enter(page, dialog, space)
-        page.mouse.move(width * .5, 330)
-        rest()
-        gallery, room = space in (6, 7), space >= 0
+    SWING = "(was) => Math.abs(Math.atan2(Math.sin(pose()[2] - was[2]), Math.cos(pose()[2] - was[2]))) > .12"
+    STRIDE = "(was) => Math.hypot(pose()[0] - was[0], pose()[1] - was[1]) > .12"
+    NOD = "(was) => Math.abs(pose()[3] - was[3]) > .12"
+
+    def __init__(self, page, dialog, space, width):
+        self.page, self.dialog, self.space, self.width = page, dialog, space, width
+        self.gallery, self.room = space in (6, 7), space >= 0
+
+    def pose(self):
+        return self.page.evaluate("pose()")
+
+    def wait(self, test, arg=None):
+        self.page.wait_for_function(test, arg=arg, timeout=15000)
+
+    def rest(self):
+        self.page.evaluate("""() => new Promise(done => { let was = '', same = 0; const look = () => {
+          const now = pose().map(v => v.toFixed(5)).join(); same = now === was ? same + 1 : 0; was = now;
+          same > 6 ? done() : requestAnimationFrame(look); }; look(); })""")
+
+    def names(self):
+        """The name of every control this space should show."""
         # On foot the compass is the map.
-        plan = "Expand map of " + (_SPACES[space] if room else "the rotunda")
-        shown = {"← Sky", "Sound", "Aquarium", "Garden", plan, "← Hall" if room else "End walk", "Turn left", "Turn right",
-                 "Walk forward", "Walk backward", "Look up", "Render quality"} - {{6: "Aquarium", 7: "Garden"}.get(space)}
-        if room:
+        plan = "Expand map of " + (_SPACES[self.space] if self.room else "the rotunda")
+        shown = {"← Sky", "Sound", "Aquarium", "Garden", plan, "← Hall" if self.room else "End walk", "Turn left", "Turn right",
+                 "Walk forward", "Walk backward", "Look up", "Render quality"} - {{6: "Aquarium", 7: "Garden"}.get(self.space)}
+        if self.room:
             shown.add("pause")
-        if gallery:
+        if self.gallery:
             shown.add("identify")
-        if space == 7:
+        elif self.room:
+            shown |= {"Case study" if self.space in (1, 3, 5, 8) else "Study notes", "begin"}
+        if self.space == 7:
             shown.add("Feed the koi")
-        if room and not gallery:
-            shown |= {"Case study" if space in (1, 3, 5, 8) else "Study notes", "begin"}
+        return shown
+
+    def find_every_button(self):
+        """Every button a space shows is one listed here, large enough to press and wholly on the screen."""
+        dialog, width = self.dialog, self.width
         named = dialog.evaluate("""d => [...d.querySelectorAll('button, a, select')].filter(e => e.checkVisibility()).map(e =>
           e.matches('.begin') ? 'begin' : e.matches('.species') ? 'identify' : e.matches('.pause-reef') ? 'pause' :
           e.getAttribute('aria-label') || e.textContent.trim())""")
-        assert sorted(named) == sorted(shown)
+        assert sorted(named) == sorted(self.names())
         # Each is large enough to press and wholly on the screen.
         for box in dialog.evaluate("""d => [...d.querySelectorAll('button, a, select')].filter(e => e.checkVisibility()).map(e => {
               const r = e.getBoundingClientRect(); return [e.textContent.trim(), r.left, r.top, r.right, r.bottom]; })"""):
             assert box[1] >= 0 and box[2] >= 0 and box[3] <= width and box[4] <= 800 and box[4] - box[2] >= (44 if width == 375 else 36), box
-        # The four steering buttons, held and let go; then every key that does the same.
-        for hold, test, away in [("Walk forward", stride, "Walk backward"), ("Walk backward", stride, "Walk forward"),
-                                 ("Turn left", swing, None), ("Turn right", swing, None)]:
-            was = pose()
+
+    def steer(self):
+        """The four steering buttons, held and let go; then every key that does the same."""
+        page, dialog = self.page, self.dialog
+        for hold, test in [("Walk forward", self.STRIDE), ("Walk backward", self.STRIDE),
+                           ("Turn left", self.SWING), ("Turn right", self.SWING)]:
+            was = self.pose()
             dialog.get_by_role("button", name=hold).hover()
             page.mouse.down()
-            wait(test, was)
+            self.wait(test, was)
             page.mouse.up()
-            rest()
-        for key, test in [("ArrowUp", stride), ("ArrowDown", stride), ("w", stride), ("s", stride), ("ArrowLeft", swing), ("ArrowRight", swing),
-                          ("a", stride), ("d", stride), ("PageUp", nod), ("PageDown", nod)]:
-            was = pose()
+            self.rest()
+        for key, test in [("ArrowUp", self.STRIDE), ("ArrowDown", self.STRIDE), ("w", self.STRIDE), ("s", self.STRIDE),
+                          ("ArrowLeft", self.SWING), ("ArrowRight", self.SWING), ("a", self.STRIDE), ("d", self.STRIDE),
+                          ("PageUp", self.NOD), ("PageDown", self.NOD)]:
+            was = self.pose()
             page.keyboard.down(key)
-            wait(test, was)
+            self.wait(test, was)
             page.keyboard.up(key)
-            rest()
-        # Look up, and level again.
-        gaze = dialog.locator(".gaze")
+            self.rest()
+
+    def look_up(self):
+        """Look up, and level again."""
+        gaze = self.dialog.locator(".gaze")
         if gaze.inner_text() == "Look ahead":
             gaze.click()
-            wait("Math.abs(pose()[3]) < .01")
+            self.wait("Math.abs(pose()[3]) < .01")
         gaze.click()
-        wait("pose()[3] < -.7")
+        self.wait("pose()[3] < -.7")
         expect(gaze).to_have_text("Look ahead")
         gaze.click()
-        wait("Math.abs(pose()[3]) < .01")
+        self.wait("Math.abs(pose()[3]) < .01")
         expect(gaze).to_have_text("Look up")
-        rest()
-        # Drag to turn, and up and down to look.
-        for to, test in [((width * .8, 330), swing), ((width * .5, 480), nod)]:
-            was = pose()
+        self.rest()
+
+    def drag(self):
+        """Drag to turn, and up and down to look."""
+        page, width, gaze = self.page, self.width, self.dialog.locator(".gaze")
+        for to, test in [((width * .8, 330), self.SWING), ((width * .5, 480), self.NOD)]:
+            was = self.pose()
             page.mouse.move(width * .5, 330)
             page.mouse.down()
             page.mouse.move(*to, steps=6)
             page.mouse.up()
-            wait(test, was)
-            rest()
+            self.wait(test, was)
+            self.rest()
         if gaze.inner_text() == "Look ahead":
             gaze.click()
-            wait("Math.abs(pose()[3]) < .01")
-        # The compass opens into the space's map and folds up again.
+            self.wait("Math.abs(pose()[3]) < .01")
+
+    def unfold_the_compass(self):
+        """The compass opens into the space's map and folds up again."""
+        dialog = self.dialog
         compass = dialog.locator(".compass")
         small = compass.bounding_box()["width"]
         compass.click()
@@ -4806,34 +4823,43 @@ def test_every_control_answers_in_every_space(site, space, width):
         assert compass.bounding_box()["width"] > small * 1.4
         compass.click()
         expect(compass).to_have_attribute("aria-expanded", "false")
-        # Sound and render quality.
+
+    def change_sound_and_quality(self):
+        """Sound on and off; UHD and back to Auto."""
+        dialog = self.dialog
         sound = dialog.locator(".sound")
         for pressed in ("true", "false"):
             sound.click()
             expect(sound).to_have_attribute("aria-pressed", pressed)
         dialog.locator(".quality").select_option("uhd")
-        wait("document.querySelector('.walk-view').width >= 3840 || document.querySelector('.walk-view').height >= 2160")
+        self.wait("document.querySelector('.walk-view').width >= 3840 || document.querySelector('.walk-view').height >= 2160")
         dialog.locator(".quality").select_option("auto")
-        wait("document.querySelector('.walk-view').width < 3840 && document.querySelector('.walk-view').height < 2160")
-        if room:
-            # Time stops and starts.
-            toggle = dialog.locator(".pause-reef")
-            toggle.click()
-            expect(toggle).to_have_text("Play")
-            rest()
-            stopped = page.evaluate("clock")
-            page.wait_for_timeout(300)
-            assert page.evaluate("clock") == stopped
-            toggle.click()
-            wait("was => clock > was + .1", stopped)
-        if gallery:
+        self.wait("document.querySelector('.walk-view').width < 3840 && document.querySelector('.walk-view').height < 2160")
+
+    def stop_time(self):
+        """Time stops and starts."""
+        page, dialog = self.page, self.dialog
+        toggle = dialog.locator(".pause-reef")
+        toggle.click()
+        expect(toggle).to_have_text("Play")
+        self.rest()
+        stopped = page.evaluate("clock")
+        page.wait_for_timeout(300)
+        assert page.evaluate("clock") == stopped
+        toggle.click()
+        self.wait("was => clock > was + .1", stopped)
+
+    def try_what_only_this_space_has(self):
+        """The guides, the koi and the exhibit's own act and case study."""
+        page, dialog = self.page, self.dialog
+        if self.gallery:
             dialog.locator(".species").click()
             expect(dialog.locator(".collection")).to_contain_text("guide", ignore_case=True)
-        if space == 7:
+        if self.space == 7:
             before = dialog.locator(".caption").inner_text()
             dialog.locator(".feed").click()
             expect(dialog.locator(".caption")).not_to_have_text(before)
-        if room and not gallery:
+        if self.room and not self.gallery:
             before = dialog.locator(".caption").inner_text()
             dialog.locator(".begin").click()
             expect(dialog.locator(".caption")).not_to_have_text(before)
@@ -4841,7 +4867,10 @@ def test_every_control_answers_in_every_space(site, space, width):
             expect(page.locator(".reader h1")).to_be_visible()
             page.keyboard.press("Escape")
             expect(page.locator(".reader")).to_be_hidden()
-        # The other two living collections open from here, and the way back leads to the hall.
+
+    def go_the_rounds(self):
+        """The other two living collections open from here, and the way back leads to the hall. Then Escape."""
+        page, dialog, space = self.page, self.dialog, self.space
         dialog.locator(".garden" if space != 7 else ".aquarium").click()
         expect(dialog).to_have_attribute("data-space", "7" if space != 7 else "6", timeout=20000)
         dialog.locator(".walk").click()
@@ -4853,6 +4882,34 @@ def test_every_control_answers_in_every_space(site, space, width):
         page.keyboard.press("Escape")
         expect(dialog).to_be_hidden()
         expect(page.locator(".museum-entry")).to_be_focused()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+@pytest.mark.parametrize("space", list(_SPACES), ids=lambda s: _SPACES[s].replace(" ", "-").lower())
+def test_every_control_answers_in_every_space(site, space, width):
+    """Every button a space shows is one listed here, and every one of them, every key and every drag does its work.
+    Then the way out: the map, the hall and Escape."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_UNDRAWN)
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, space)
+        page.mouse.move(width * .5, 330)
+        hands = _Hands(page, dialog, space, width)
+        hands.rest()
+        hands.find_every_button()
+        hands.steer()
+        hands.look_up()
+        hands.drag()
+        hands.unfold_the_compass()
+        hands.change_sound_and_quality()
+        if hands.room:
+            hands.stop_time()
+        hands.try_what_only_this_space_has()
+        hands.go_the_rounds()
         assert not errors, errors
     finally:
         page.close()
@@ -5268,6 +5325,27 @@ def test_controls_fade_after_a_walk_on_the_keys_but_stay_for_the_tab_key(site):
         page.close()
 
 
+def test_controls_fade_on_a_device_too_slow_to_draw_the_last_step_in_time(site):
+    """A tapped key counts as held until a frame has moved the visitor. When that frame came later than the fade was
+    due, the fade was skipped and never tried again."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6", timeout=20000)
+        # Hold back every frame until well after the five seconds are up.
+        page.evaluate("""() => { const draw = window.requestAnimationFrame, held = [];
+          window.requestAnimationFrame = f => held.push(f);
+          setTimeout(() => { window.requestAnimationFrame = draw; held.forEach(f => draw(f)); }, 6500); }""")
+        page.keyboard.press("w")
+        page.wait_for_timeout(5500)
+        expect(dialog).not_to_have_class(re.compile(r"\bobserving\b"))
+        expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
+    finally:
+        page.close()
+
+
 def test_aquarium_drag_release_keys_and_failed_target(site):
     """A drag out and back is not a tap; a key released on Render quality stops the walk; a render
     target that fails after entry returns the visitor to the guide."""
@@ -5571,10 +5649,8 @@ def test_an_abandoned_or_failed_3d_start_gives_back_its_gpu_context(site, failur
         if failure == "closed mid-download":
             page.unroute("**/rotunda.bin*")
             for route in held:
-                try:
+                with suppress(PlaywrightError):     # the page already cancelled it
                     route.abort()
-                except Exception:
-                    pass   # the page already cancelled it
             page.locator(".museum-entry").click()
             page.locator(".walk").click()
             expect(page.locator(".walk-view")).to_be_visible(timeout=20000)

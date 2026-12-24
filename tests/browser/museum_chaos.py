@@ -225,6 +225,13 @@ class MuseumChaos:
             state = self.state(self.checked)
         if self.errors:
             self.fail("; ".join(self.errors[:3]))
+        self._check_page(state)
+        self._check_behind_panel(state)
+        self._check_eyes(state)
+        return state
+
+    def _check_page(self, state):
+        """One view, one GPU context at a time, and nothing left over once the museum is closed."""
         if state["views"] > 1:
             self.fail(f"{state['views']} walk canvases in the page")
         if not state["open"] and (state["walking"] or state["shown"]):
@@ -233,17 +240,21 @@ class MuseumChaos:
             self.fail("a lost GPU context is still on screen as a frozen 3D view")
         if state["reading"] and not state["open"]:
             self.fail("a case study or the guest book is still open over the closed museum")
-        if state["reading"] and self.reading and state["page"] == self.page_id:
-            for _, _, x, y, *_ in state["eyes"]:
-                if self.recent and math.hypot(x - self.recent[-1][1], y - self.recent[-1][2]) > 1e-6:
-                    self.fail(f"the visitor walked to ({x:.3f}, {y:.3f}) behind an open panel")
-        self.reading = state["reading"]
         if state["focusInClosed"]:
             self.fail("focus stayed inside the closed museum")
         # GPU contexts: a new one only replaces a lost one (the first entry makes the first).
         if state["contexts"] > state["lost"] + 1:
             self.fail(f"{state['contexts']} WebGL contexts made with only {state['lost']} lost")
-        # Every camera drawn since the last check is finite, walkable, and continuous or an entry.
+
+    def _check_behind_panel(self, state):
+        if state["reading"] and self.reading and state["page"] == self.page_id:
+            for _, _, x, y, *_ in state["eyes"]:
+                if self.recent and math.hypot(x - self.recent[-1][1], y - self.recent[-1][2]) > 1e-6:
+                    self.fail(f"the visitor walked to ({x:.3f}, {y:.3f}) behind an open panel")
+        self.reading = state["reading"]
+
+    def _check_eyes(self, state):
+        """Every camera drawn since the last check is finite, walkable, and continuous or an entry."""
         new = state["eyes"]
         if state["page"] != self.page_id:      # a navigation replaced the page and its log
             self.page_id, self.recent = state["page"], []
@@ -251,30 +262,32 @@ class MuseumChaos:
         self.checked = new[-1][0] if new else state["seq"]
         self.frames += len(new)
         self.gpu[state["page"]] = (state["contexts"], state["lost"])
-        for _, t, x, y, s, c, space in new:
+        for _, t, x, y, sine, cosine, space in new:
             if space is None:
                 self.fail(f"the 3D view drew at ({x:.3f}, {y:.3f}) outside a walk")
-            if not all(map(math.isfinite, (x, y, s, c))):
-                self.fail(f"camera is not finite: {(x, y, s, c)}")
-            if abs(math.hypot(s, c) - 1) > 1e-3:
-                self.fail(f"camera heading is not a unit vector: {(s, c)}")
+            if not all(map(math.isfinite, (x, y, sine, cosine))):
+                self.fail(f"camera is not finite: {(x, y, sine, cosine)}")
+            if abs(math.hypot(sine, cosine) - 1) > 1e-3:
+                self.fail(f"camera heading is not a unit vector: {(sine, cosine)}")
             if not walkable(space, x, y):
                 self.fail(f"camera at ({x:.3f}, {y:.3f}) is outside the walkable area of space {space}")
             if any(math.hypot(x - ex, y - ey) < 1e-3 for ex, ey in entry_points(space)):
                 self.recent = []                 # an entry point: a fresh start, not a jump
-            # Against the last frame, and against the oldest frame within the window.
-            for t0, x0, y0 in self.recent[-1:] + [r for r in self.recent if t - r[0] <= WINDOW][:1]:
-                moved = math.hypot(x - x0, y - y0)
-                allowed = SPEED * (max(0, t - t0) / 1000 + CATCH_UP) * 1.05 + 1e-3
-                if moved > allowed and self.arriving:
-                    # Asked for less motion, a visitor stands at the tapped spot at once: one step per tap.
-                    self.arriving, self.recent = False, []
-                    break
-                if moved > allowed:
-                    self.fail(f"camera moved {moved:.3f} m in {t - t0:.0f} ms to ({x:.3f}, {y:.3f})")
-            self.recent = [r for r in self.recent if t - r[0] <= WINDOW] + [(t, x, y)]
+            self._check_step(t, x, y)
         self.arriving = False
-        return state
+
+    def _check_step(self, t, x, y):
+        """Against the last frame, and against the oldest frame within the window."""
+        for t0, x0, y0 in self.recent[-1:] + [r for r in self.recent if t - r[0] <= WINDOW][:1]:
+            moved = math.hypot(x - x0, y - y0)
+            allowed = SPEED * (max(0, t - t0) / 1000 + CATCH_UP) * 1.05 + 1e-3
+            if moved > allowed and self.arriving:
+                # Asked for less motion, a visitor stands at the tapped spot at once: one step per tap.
+                self.arriving, self.recent = False, []
+                break
+            if moved > allowed:
+                self.fail(f"camera moved {moved:.3f} m in {t - t0:.0f} ms to ({x:.3f}, {y:.3f})")
+        self.recent = [r for r in self.recent if t - r[0] <= WINDOW] + [(t, x, y)]
 
     def calm(self):
         return self.page.evaluate("() => matchMedia('(prefers-reduced-motion: reduce)').matches")
@@ -288,16 +301,7 @@ class MuseumChaos:
         self.page.wait_for_timeout(350)
         state = self.check()
         if self.eased or not self.calm():
-            # With motion on, a tap or a doorway sets off a walk that ends by itself. It must end.
-            for _ in range(16):
-                at = self.state()["last"]
-                self.page.wait_for_timeout(1200)      # longer than a frame takes on a busy CPU-drawn run
-                now = self.state()["last"]
-                if not at or not now or at[0] == now[0] or math.hypot(now[2] - at[2], now[3] - at[3]) < 1e-6:
-                    break
-            else:
-                self.fail("the visitor never came to rest")
-            self.eased = False
+            self._come_to_rest()
             state = self.check()
         before, page, last = self.checked, state["page"], state["last"]
         self.page.wait_for_timeout(450)
@@ -306,17 +310,27 @@ class MuseumChaos:
         state = self.check()
         if not state["open"] and after:
             self.fail(f"the closed museum drew the 3D view {len(after)} times")
-        if last and after:
-            x0, y0 = last[2:4]
-            for _, _, x, y, *_ in after:
-                if math.hypot(x - x0, y - y0) > 1e-6:
-                    self.fail(f"camera drifted to ({x:.3f}, {y:.3f}) with no input held")
+        for _, _, x, y, *_ in after if last else []:
+            if math.hypot(x - last[2], y - last[3]) > 1e-6:
+                self.fail(f"camera drifted to ({x:.3f}, {y:.3f}) with no input held")
         if not state["open"]:
             self.page.wait_for_timeout(800)   # the ambience fades for 700 ms before it suspends
             playing = [s for s in self.state()["audio"] if s == "running"]
             if playing:
                 self.fail("audio still running after the museum closed")
         return state
+
+    def _come_to_rest(self):
+        """With motion on, a tap or a doorway sets off a walk that ends by itself. It must end."""
+        for _ in range(16):
+            at = self.state()["last"]
+            self.page.wait_for_timeout(1200)      # longer than a frame takes on a busy CPU-drawn run
+            now = self.state()["last"]
+            if not at or not now or at[0] == now[0] or math.hypot(now[2] - at[2], now[3] - at[3]) < 1e-6:
+                break
+        else:
+            self.fail("the visitor never came to rest")
+        self.eased = False
 
     # ---- actions -----------------------------------------------------------------------------
     @staticmethod
@@ -336,218 +350,239 @@ class MuseumChaos:
     def click(self, selector):
         self.page.locator(selector).first.click(timeout=2000, no_wait_after=True)
 
-    def act(self, state):
-        rng, page, v = self.rng, self.page, state["visible"]
-        self.eased = self.eased or not self.calm()
-        size = page.viewport_size
-        w, h = size["width"], size["height"]
-        options = []
+    @staticmethod
+    def _offered(state):
+        """What a visitor can do now, each with how likely it is."""
+        v, walking = state["visible"], state["walking"]
+        seen = lambda *controls: [(weight, name) for weight, name, control in controls if v[control]]
         if not state["open"]:
-            options += [(4, "command"), (1, "scroll"), (1, "theme")]
-            if v[".museum-entry"]:
-                options.append((8, "entry"))
-            if v[".login"]:
-                options.append((30, "login"))
-        elif state["reading"]:
+            return [(4, "command"), (1, "scroll"), (1, "theme")] + seen((8, "entry", ".museum-entry"), (30, "login", ".login"))
+        if state["reading"]:
             # The panel is over the museum: these are what a visitor can reach.
-            options += [(6, "sign"), (3, "leaf"), (3, ".book-close")] if state["signing"] else [(3, ".reader-close"), (3, "follow")]
-            options += [(3, "escape"), (2, "back"), (2, "beside"), (4, "wheel"), (3, "keydown"), (3, "keyup"), (2, "resize"), (1, "motion"), (1, "blur"), (1, "hide"), (2, "wait")]
-            if state["walking"]:
-                options.append((1, "lose"))
-        else:
-            for name in (".observe", ".gallery-nav a", ".guest-book"):
-                if v[name]:
-                    options.append((2, name))
-            options += [(3, "escape"), (1, "leave"), (1, "quality"), (2, "wait"), (1, "resize"), (1, "sound"),
-                        (1, "back")]
-            if state["walking"]:
-                options += [(6, "stride"), (10, "keydown"), (8, "keyup"), (5, "drag3d"), (2, "tap3d"), (2, "wheel"), (2, "lose"),
-                            (2, "blur"), (2, "hide"), (1, "motion"), (3, "walkbutton"), (2, "settle")]
-                if v['[data-walk="up"]']:
-                    options.append((4, "touchpad"))
-                if v[".species"]:
-                    options.append((2, "species"))
-                if v[".feed"]:
-                    options.append((2, ".feed"))
-                if v[".gaze"]:
-                    options += [(2, ".gaze"), (2, "nod")]
-                if v[".begin"]:
-                    options.append((3, ".begin"))
-                if v[".pause-reef"]:
-                    options.append((1, "pause"))
-            else:
-                options += [(4, "hallkey"), (4, "halldrag"), (3, "hallclick"), (3, "plan")]
-                for name, weight in ((".walk", 5), (".enter-room", 4), (".aquarium", 3), (".garden", 3),
-                                     (".approach", 2)):
-                    if v[name]:
-                        options.append((weight, name))
-        choice = rng.choices([o[1] for o in options], [o[0] for o in options])[0]
-        detail = self._do(choice, state, w, h)
+            panel = [(6, "sign"), (3, "leaf"), (3, ".book-close")] if state["signing"] else [(3, ".reader-close"), (3, "follow")]
+            return panel + [(3, "escape"), (2, "back"), (2, "beside"), (4, "wheel"), (3, "keydown"), (3, "keyup"), (2, "resize"),
+                            (1, "motion"), (1, "blur"), (1, "hide"), (2, "wait")] + ([(1, "lose")] if walking else [])
+        options = seen(*((2, name, name) for name in (".observe", ".gallery-nav a", ".guest-book")))
+        options += [(3, "escape"), (1, "leave"), (1, "quality"), (2, "wait"), (1, "resize"), (1, "sound"), (1, "back")]
+        if walking:
+            return options + [(6, "stride"), (10, "keydown"), (8, "keyup"), (5, "drag3d"), (2, "tap3d"), (2, "wheel"), (2, "lose"),
+                              (2, "blur"), (2, "hide"), (1, "motion"), (3, "walkbutton"), (2, "settle")] + seen(
+                (4, "touchpad", '[data-walk="up"]'), (2, "species", ".species"), (2, ".feed", ".feed"), (2, ".gaze", ".gaze"),
+                (2, "nod", ".gaze"), (3, ".begin", ".begin"), (1, "pause", ".pause-reef"))
+        return options + [(4, "hallkey"), (4, "halldrag"), (3, "hallclick"), (3, "plan")] + seen(
+            *((weight, name, name) for name, weight in ((".walk", 5), (".enter-room", 4), (".aquarium", 3), (".garden", 3), (".approach", 2))))
+
+    def act(self, state):
+        self.eased = self.eased or not self.calm()
+        size, options = self.page.viewport_size, self._offered(state)
+        choice = self.rng.choices([o[1] for o in options], [o[0] for o in options])[0]
+        detail = self._do(choice, state, size["width"], size["height"])
         self.history.append(f"{choice}{' ' + detail if detail else ''}")
 
+    # A choice is a button to press, or the _do_ method that carries it out. Each says what it did, if there is
+    # more to say than its name.
+    BUTTONS = {"entry": ".museum-entry", "login": ".login", "leaf": ".book-leaves button:not(:disabled)", "walkbutton": ".walk",
+               "species": ".species", "pause": ".pause-reef", "plan": ".plan"}
+
     def _do(self, choice, state, w, h):
-        rng, page = self.rng, self.page
-        if choice == "command":
-            text = rng.choice(COMMANDS)
-            box = page.locator("#command")
-            if box.is_visible() and box.is_enabled():
-                box.fill(text)
-                box.press("Enter")
-            return repr(text)
-        if choice == "scroll":
-            page.mouse.wheel(0, rng.choice([-600, 600]))
-        elif choice == "theme":
-            if page.locator(".theme-toggle").first.is_visible():
-                self.click(".theme-toggle")
-        elif choice == "entry":
-            self.click(".museum-entry")
-        elif choice == "login":
-            self.click(".login")
-        elif choice == "escape":
-            page.keyboard.press("Escape")
-        elif choice == "leave":
-            if state["visible"][".leave"]:
-                self.click(".leave")
-        elif choice == "back":
-            page.go_back(wait_until="commit")
-            page.wait_for_timeout(200)
-            if not page.url.endswith("emergence.html"):
-                page.go_forward(wait_until="load")
-                return "and forward"
-        elif choice == "quality":
-            if state["visible"][".quality"]:
-                value = rng.choice(["auto", "uhd", "auto", "low", "high"])
-                try:
-                    page.locator(".quality").select_option(value, timeout=1000)
-                except Exception:
-                    return f"{value} (not offered)"
-                return value
-        elif choice == "wait":
-            page.wait_for_timeout(rng.randint(50, 700))
-        elif choice == "resize":
-            size = rng.choice([(375, 700), (1280, 800), (768, 1024), (900, 420), (1280, 720)])
-            page.set_viewport_size({"width": size[0], "height": size[1]})
-            return f"{size[0]}x{size[1]}"
-        elif choice == "sound":
-            if state["visible"][".sound"]:
-                self.click(".sound")
-        elif choice == "keydown":
-            code = rng.choice(KEYS)
-            page.keyboard.down(self._key(code))
-            self.held.add(code)
-            return code
-        elif choice == "keyup":
-            if self.held:
-                code = rng.choice(sorted(self.held))
-                page.keyboard.up(self._key(code))
-                self.held.discard(code)
-                return code
-            code = rng.choice(KEYS)       # a tap
-            page.keyboard.press(self._key(code), delay=rng.randint(0, 120))
-            return f"tap {code}"
-        elif choice == "stride":
-            # Walk or strafe for a while, often far enough to press against a wall or an exhibit.
-            codes = rng.sample(KEYS, rng.choice([1, 1, 2]))
-            for code in codes:
-                page.keyboard.down(self._key(code))
-            page.wait_for_timeout(rng.randint(600, 3000))
-            for code in codes:
-                if code not in self.held:
-                    page.keyboard.up(self._key(code))
-            return "+".join(codes)
-        elif choice == "drag3d":
-            y = rng.randint(int(h * .3), int(h * .6))
-            x0, x1 = rng.randint(20, w - 20), rng.randint(20, w - 20)
-            self.arriving = abs(x1 - x0) < 12 and self.calm()      # hardly moved: that is a tap
-            page.mouse.move(x0, y)
-            page.mouse.down()
-            page.mouse.move(x1, y + rng.randint(-40, 40), steps=rng.randint(1, 6))
-            if rng.random() < .8:
-                page.mouse.up()
-                return f"{x0}->{x1}"
-            return f"{x0}->{x1} (held)"
-        elif choice == "tap3d":
-            self.arriving = self.calm()
-            page.mouse.click(rng.randint(20, w - 20), rng.randint(int(h * .2), int(h * .7)))
-        elif choice == "beside":
-            page.mouse.click(12, h // 2 if w > 760 else 20)
-        elif choice == "follow":
-            self.click(rng.choice([".reader-back", ".reader .project-nav a:has-text('Appendix')", ".reader .project-nav a:has-text('Case study')"]))
-        elif choice == "leaf":
-            self.click(".book-leaves button:not(:disabled)")
-        elif choice == "sign":
-            words = rng.choice(["", "Hello", "<b>hello</b>", "https://example.org", "a" * 200])
-            page.evaluate("""([name, words]) => { document.querySelector('#book-name').value = name; document.querySelector('#book-message').value = words;
-              document.querySelector('.book form').requestSubmit(); }""", [rng.choice(["Wren", "", "=1"]), words])
-        elif choice == "wheel":
-            page.mouse.wheel(rng.randint(-300, 300), rng.randint(-300, 300))
-        elif choice == "lose":
-            lost = page.evaluate("""() => {
-              const c = document.querySelector('canvas.walk-view:not([hidden])');
-              const ext = c && c.getContext('webgl2')?.getExtension('WEBGL_lose_context');
-              if (ext) ext.loseContext();
-              return !!ext;
-            }""")
-            return "context lost" if lost else "no context"
-        elif choice == "blur":
-            page.evaluate("() => { window.dispatchEvent(new Event('blur')); }")
-            self._release_unheard()
-            page.wait_for_timeout(rng.randint(0, 200))
-            page.evaluate("() => { window.dispatchEvent(new Event('focus')); }")
-        elif choice == "hide":
-            page.evaluate("() => window.__chaos.hide(true)")
-            self._release_unheard()
-            page.wait_for_timeout(rng.randint(50, 400))
-            page.evaluate("() => window.__chaos.hide(false)")
-        elif choice == "motion":
-            value = rng.choice(["reduce", "no-preference"])
-            page.emulate_media(reduced_motion=value)
-            return value
-        elif choice == "walkbutton":
-            self.click(".walk")
-        elif choice == "settle":
-            self.settle()
-        elif choice == "touchpad":
-            name = rng.choice(["up", "down", "left", "right"])
-            button = page.locator(f'[data-walk="{name}"]')
-            box = button.bounding_box()
-            if box:
-                page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
-                page.mouse.down()
-                page.wait_for_timeout(rng.randint(0, 500))
-                page.mouse.up()
-            return name
-        elif choice == "nod":
-            key = rng.choice(["PageUp", "PageDown"])
-            page.keyboard.press(key, delay=rng.randint(0, 400))
-            return key
-        elif choice == "species":
-            self.click(".species")
-        elif choice == "pause":
-            self.click(".pause-reef")
-        elif choice == "hallkey":
-            key = rng.choice(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"])
-            page.keyboard.press(key)
-            return key
-        elif choice == "halldrag":
-            y = rng.randint(int(h * .3), int(h * .6))
-            page.mouse.move(rng.randint(20, w - 20), y)
-            page.mouse.down()
-            page.mouse.move(rng.randint(20, w - 20), y, steps=4)
-            page.mouse.up()
-        elif choice == "hallclick":
-            canvas = page.locator(".rotunda > canvas:not(.walk-view)").first
-            box = canvas.bounding_box() if canvas.is_visible() else None
-            if box:
-                x, y = box["x"] + rng.random() * box["width"], box["y"] + rng.random() * box["height"]
-                self.arriving = self.calm()     # a room still loading can open under the click, which then lands on its floor
-                page.mouse.click(x, y)
-                return f"({x:.0f}, {y:.0f})"
-        elif choice == "plan":
-            self.click(".plan")
-        else:   # one of the gallery's buttons
-            self.click(choice)
+        action = getattr(self, "_do_" + choice, None) if choice.isidentifier() else None
+        if action:
+            return action(state, w, h) or ""
+        self.click(self.BUTTONS.get(choice, choice))
         return ""
+
+    def _do_command(self, _state, _w, _h):
+        rng, page = self.rng, self.page
+        text = rng.choice(COMMANDS)
+        box = page.locator("#command")
+        if box.is_visible() and box.is_enabled():
+            box.fill(text)
+            box.press("Enter")
+        return repr(text)
+
+    def _do_scroll(self, _state, _w, _h):
+        rng, page = self.rng, self.page
+        page.mouse.wheel(0, rng.choice([-600, 600]))
+
+    def _do_theme(self, _state, _w, _h):
+        if self.page.locator(".theme-toggle").first.is_visible():
+            self.click(".theme-toggle")
+
+    def _do_escape(self, _state, _w, _h):
+        self.page.keyboard.press("Escape")
+
+    def _do_leave(self, state, _w, _h):
+        if state["visible"][".leave"]:
+            self.click(".leave")
+
+    def _do_back(self, _state, _w, _h):
+        self.page.go_back(wait_until="commit")
+        self.page.wait_for_timeout(200)
+        if not self.page.url.endswith("emergence.html"):
+            self.page.go_forward(wait_until="load")
+            return "and forward"
+
+    def _do_quality(self, state, _w, _h):
+        rng, page = self.rng, self.page
+        if state["visible"][".quality"]:
+            value = rng.choice(["auto", "uhd", "auto", "low", "high"])
+            try:
+                page.locator(".quality").select_option(value, timeout=1000)
+            except Exception:
+                return f"{value} (not offered)"
+            return value
+
+    def _do_wait(self, _state, _w, _h):
+        rng, page = self.rng, self.page
+        page.wait_for_timeout(rng.randint(50, 700))
+
+    def _do_resize(self, _state, _w, _h):
+        rng, page = self.rng, self.page
+        size = rng.choice([(375, 700), (1280, 800), (768, 1024), (900, 420), (1280, 720)])
+        page.set_viewport_size({"width": size[0], "height": size[1]})
+        return f"{size[0]}x{size[1]}"
+
+    def _do_sound(self, state, _w, _h):
+        if state["visible"][".sound"]:
+            self.click(".sound")
+
+    def _do_keydown(self, _state, _w, _h):
+        rng, page = self.rng, self.page
+        code = rng.choice(KEYS)
+        page.keyboard.down(self._key(code))
+        self.held.add(code)
+        return code
+
+    def _do_keyup(self, _state, _w, _h):
+        rng, page = self.rng, self.page
+        if self.held:
+            code = rng.choice(sorted(self.held))
+            page.keyboard.up(self._key(code))
+            self.held.discard(code)
+            return code
+        code = rng.choice(KEYS)       # a tap
+        page.keyboard.press(self._key(code), delay=rng.randint(0, 120))
+        return f"tap {code}"
+
+    def _do_stride(self, _state, _w, _h):
+        rng, page = self.rng, self.page
+        # Walk or strafe for a while, often far enough to press against a wall or an exhibit.
+        codes = rng.sample(KEYS, rng.choice([1, 1, 2]))
+        for code in codes:
+            page.keyboard.down(self._key(code))
+        page.wait_for_timeout(rng.randint(600, 3000))
+        for code in codes:
+            if code not in self.held:
+                page.keyboard.up(self._key(code))
+        return "+".join(codes)
+
+    def _do_drag3d(self, _state, w, h):
+        rng, page = self.rng, self.page
+        y = rng.randint(int(h * .3), int(h * .6))
+        x0, x1 = rng.randint(20, w - 20), rng.randint(20, w - 20)
+        self.arriving = abs(x1 - x0) < 12 and self.calm()      # hardly moved: that is a tap
+        page.mouse.move(x0, y)
+        page.mouse.down()
+        page.mouse.move(x1, y + rng.randint(-40, 40), steps=rng.randint(1, 6))
+        if rng.random() < .8:
+            page.mouse.up()
+            return f"{x0}->{x1}"
+        return f"{x0}->{x1} (held)"
+
+    def _do_tap3d(self, _state, w, h):
+        rng, page = self.rng, self.page
+        self.arriving = self.calm()
+        page.mouse.click(rng.randint(20, w - 20), rng.randint(int(h * .2), int(h * .7)))
+
+    def _do_beside(self, _state, w, h):
+        self.page.mouse.click(12, h // 2 if w > 760 else 20)
+
+    def _do_follow(self, _state, _w, _h):
+        self.click(self.rng.choice([".reader-back", ".reader .project-nav a:has-text('Appendix')", ".reader .project-nav a:has-text('Case study')"]))
+
+    def _do_sign(self, _state, _w, _h):
+        rng, page = self.rng, self.page
+        words = rng.choice(["", "Hello", "<b>hello</b>", "https://example.org", "a" * 200])
+        page.evaluate("""([name, words]) => { document.querySelector('#book-name').value = name; document.querySelector('#book-message').value = words;
+          document.querySelector('.book form').requestSubmit(); }""", [rng.choice(["Wren", "", "=1"]), words])
+
+    def _do_wheel(self, _state, _w, _h):
+        rng, page = self.rng, self.page
+        page.mouse.wheel(rng.randint(-300, 300), rng.randint(-300, 300))
+
+    def _do_lose(self, _state, _w, _h):
+        lost = self.page.evaluate("""() => {
+          const c = document.querySelector('canvas.walk-view:not([hidden])');
+          const ext = c && c.getContext('webgl2')?.getExtension('WEBGL_lose_context');
+          if (ext) ext.loseContext();
+          return !!ext;
+        }""")
+        return "context lost" if lost else "no context"
+
+    def _do_blur(self, _state, _w, _h):
+        rng, page = self.rng, self.page
+        page.evaluate("() => { window.dispatchEvent(new Event('blur')); }")
+        self._release_unheard()
+        page.wait_for_timeout(rng.randint(0, 200))
+        page.evaluate("() => { window.dispatchEvent(new Event('focus')); }")
+
+    def _do_hide(self, _state, _w, _h):
+        rng, page = self.rng, self.page
+        page.evaluate("() => window.__chaos.hide(true)")
+        self._release_unheard()
+        page.wait_for_timeout(rng.randint(50, 400))
+        page.evaluate("() => window.__chaos.hide(false)")
+
+    def _do_motion(self, _state, _w, _h):
+        rng, page = self.rng, self.page
+        value = rng.choice(["reduce", "no-preference"])
+        page.emulate_media(reduced_motion=value)
+        return value
+
+    def _do_settle(self, _state, _w, _h):
+        self.settle()
+
+    def _do_touchpad(self, _state, _w, _h):
+        rng, page = self.rng, self.page
+        name = rng.choice(["up", "down", "left", "right"])
+        button = page.locator(f'[data-walk="{name}"]')
+        box = button.bounding_box()
+        if box:
+            page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            page.mouse.down()
+            page.wait_for_timeout(rng.randint(0, 500))
+            page.mouse.up()
+        return name
+
+    def _do_nod(self, _state, _w, _h):
+        rng, page = self.rng, self.page
+        key = rng.choice(["PageUp", "PageDown"])
+        page.keyboard.press(key, delay=rng.randint(0, 400))
+        return key
+
+    def _do_hallkey(self, _state, _w, _h):
+        rng, page = self.rng, self.page
+        key = rng.choice(["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"])
+        page.keyboard.press(key)
+        return key
+
+    def _do_halldrag(self, _state, w, h):
+        rng, page = self.rng, self.page
+        y = rng.randint(int(h * .3), int(h * .6))
+        page.mouse.move(rng.randint(20, w - 20), y)
+        page.mouse.down()
+        page.mouse.move(rng.randint(20, w - 20), y, steps=4)
+        page.mouse.up()
+
+    def _do_hallclick(self, _state, _w, _h):
+        rng, page = self.rng, self.page
+        canvas = page.locator(".rotunda > canvas:not(.walk-view)").first
+        box = canvas.bounding_box() if canvas.is_visible() else None
+        if box:
+            x, y = box["x"] + rng.random() * box["width"], box["y"] + rng.random() * box["height"]
+            self.arriving = self.calm()     # a room still loading can open under the click, which then lands on its floor
+            page.mouse.click(x, y)
+            return f"({x:.0f}, {y:.0f})"
 
     def ensure_walk(self):
         """Go back to walking: log in if needed, open the museum and enter a random space. Random actions
