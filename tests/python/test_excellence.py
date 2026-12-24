@@ -1,6 +1,7 @@
 """The excellence KPI's scoring rules: contrast, measure, sentence length and search snippets."""
 import json
 import pathlib
+import re
 import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -25,6 +26,17 @@ def test_contrast_matches_wcag_reference_values():
     # The site's muted text passes AA (4.5) but not AAA (7) on white.
     ratio = call("x.contrast([83,101,105],[255,255,255])")
     assert 4.5 < ratio < 7
+
+
+def test_the_terminal_s_dim_text_is_readable_on_each_of_its_own_backgrounds():
+    """The KPI reads flat backgrounds only, so it never saw the lighter top of the status bar's gradient."""
+    css = (ROOT / "assets" / "emergence" / "scope.css").read_text()
+    themes = [dict(re.findall(r"--([\w-]+): (#[0-9a-f]{6});", block)) for block in re.findall(r"\{([^}]*--fg-dim:[^}]*)\}", css)]
+    assert len(themes) == 2
+    for theme in themes:
+        for name in ("bg-deep", "bg", "bg-soft", "bg-elev"):
+            dim, back = ([int(theme[key][i:i + 2], 16) for i in (1, 3, 5)] for key in ("fg-dim", name))
+            assert call(f"x.contrast({dim},{back})") >= 7, (name, theme)
 
 
 def test_large_text_threshold():

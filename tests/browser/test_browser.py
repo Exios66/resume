@@ -4,11 +4,16 @@ pip install playwright pytest pypdf && playwright install chromium firefox webki
 RUN_BROWSER_TESTS=1 python -m pytest -q tests/browser/test_browser.py
 """
 
+from contextlib import suppress
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+import math
 import os
 from pathlib import Path
 import re
+import subprocess
+import sys
 import time
 from threading import Thread
 
@@ -17,9 +22,13 @@ import pytest
 if os.environ.get("RUN_BROWSER_TESTS") != "1":
     pytest.skip("Set RUN_BROWSER_TESTS=1 to run Chromium checks", allow_module_level=True)
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Error as PlaywrightError, expect, sync_playwright
+import museum_chaos
 
 ROOT = Path(__file__).resolve().parents[2]
+# How long, in milliseconds, a room of the museum may take to open. Without a graphics card the aquarium needs about 9 s
+# alone and over 30 s when four tests draw at once, so this only bounds a hang; it is not a speed target.
+ROOM_OPENS = 60000
 PAGES = sorted(path.relative_to(ROOT / "docs").as_posix()
                for path in (ROOT / "docs").rglob("*.html") if "site_libs" not in path.parts)
 
@@ -110,10 +119,10 @@ def test_every_page_layout_and_resources(site, width, theme):
             page.evaluate("document.fonts.ready")
             expect(page.locator("main")).to_have_count(1)
             expect(page.get_by_role("heading", level=1)).to_have_count(1)
-            # The 404 page is not a section of the site, so no nav item is current there. Writing sits in the
+            # Standalone pages are outside the main navigation, so no nav item is current there. Writing sits in the
             # footer rather than the menu, so its pages mark the footer link instead.
             writing = path.startswith("writing/")
-            expect(page.locator('.site-nav [aria-current="page"]')).to_have_count(0 if path == "404.html" or writing else 1)
+            expect(page.locator('.site-nav [aria-current="page"]')).to_have_count(0 if path in ("404.html", "emergence.html") or writing else 1)
             expect(page.locator('.site-footer [aria-current="page"]')).to_have_count(1 if writing else 0)
             picker = page.get_by_role("button", name="Browse by category")
             if picker.is_visible():
@@ -2345,6 +2354,3552 @@ def test_document_intelligence_introduction_fills_both_columns(site):
         page.close()
 
 
+def _emergence_state(page):
+    return page.evaluate("""() => { const s = document.querySelector('.emergence'), q = x => s.querySelector(x);
+        return {live: !q('canvas').hidden, still: !q('.emergence-still').hidden, picker: !q('.emergence-studies').hidden,
+                time: +q('#emergence-time').value, title: q('.emergence-title').textContent,
+                credit: !q('.emergence-credit').hidden, tilt: !q('#emergence-tilt').closest('label').hidden,
+                follow: q('.emergence-follow').textContent, overflow: document.documentElement.scrollWidth > innerWidth}; }""")
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_terminal_studies_in_emergence_draws_on_scroll_and_by_hand(site, width):
+    """The closing figure swaps its still for a live drawing near the viewport, follows scroll from a quarter
+    of the run to the whole, hands time to the slider, and switches between its three studies."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 900})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        expect(page.locator(".emergence")).to_have_count(0)
+        page.get_by_role("button", name="Skip intro").click()
+        page.evaluate("window.scrollTo(0, 0)")
+        # The 600 px margin is measured from the figure: the section's text can be inside it while the figure is not.
+        figure_top = page.evaluate("document.querySelector('.emergence-figure').getBoundingClientRect().top + scrollY")
+        section_top = page.evaluate("document.querySelector('.emergence').getBoundingClientRect().top + scrollY")
+        figure_near = figure_top < page.evaluate("scrollY + innerHeight + 600")
+        if not figure_near:
+            assert not _emergence_state(page)["live"], "the figure must not start before it nears the viewport"
+        page.evaluate(f"window.scrollTo(0, {figure_top} - innerHeight - 700)")
+        text_in_margin = section_top < page.evaluate("scrollY + innerHeight + 600")
+        figure_near = page.evaluate("document.querySelector('.emergence-figure').getBoundingClientRect().top") < page.evaluate("innerHeight + 600")
+        assert text_in_margin or width > 375, "on a phone the text above the figure must reach the margin first"
+        if text_in_margin and not figure_near:
+            page.wait_for_timeout(300)
+            assert not _emergence_state(page)["live"], "the section's text must not start the figure"
+        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        page.wait_for_function("!document.querySelector('.emergence canvas').hidden")
+        # The controls appear with the canvas, so the page grows; scroll to its new end.
+        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        page.wait_for_function("+document.querySelector('#emergence-time').value === 100")
+        state = _emergence_state(page)
+        assert state["live"] and not state["still"] and state["picker"] and not state["overflow"]
+        assert state["title"] == "The Eternal Return" and state["credit"] and not state["tilt"]
+        top = page.evaluate("document.querySelector('.emergence canvas').getBoundingClientRect().top + scrollY")
+        page.evaluate(f"window.scrollTo(0, {top} - innerHeight + 10)")
+        page.wait_for_function("+document.querySelector('#emergence-time').value < 40")
+        assert _emergence_state(page)["time"] >= 25
+        drawn = page.evaluate("document.querySelector('.emergence canvas').toDataURL()")
+        slider = page.locator("#emergence-time")
+        slider.focus()
+        slider.press("End")
+        assert _emergence_state(page)["time"] == 100
+        assert _emergence_state(page)["follow"] == "Follow scroll"
+        # The label names the action, so the button carries no pressed state that could contradict it.
+        assert page.locator(".emergence-follow").get_attribute("aria-pressed") is None
+        assert page.evaluate("document.querySelector('.emergence canvas').toDataURL()") != drawn
+        page.mouse.wheel(0, -200)
+        page.wait_for_timeout(200)
+        assert _emergence_state(page)["time"] == 100, "manual time must ignore scrolling"
+        page.get_by_role("button", name="Follow scroll").click()
+        expect(page.locator(".emergence-follow")).to_have_text("Pause scroll drawing")
+        page.evaluate(f"window.scrollTo(0, {top} - innerHeight + 10)")
+        page.wait_for_function("+document.querySelector('#emergence-time').value < 40")
+        page.get_by_role("button", name="A fold in time").click()
+        state = _emergence_state(page)
+        assert state["title"] == "A fold in time" and state["tilt"] and not state["credit"]
+        expect(page.get_by_role("button", name="A fold in time")).to_have_attribute("aria-pressed", "true")
+        before = page.evaluate("document.querySelector('.emergence canvas').toDataURL()")
+        page.locator("#emergence-tilt").fill("0")
+        expect(page.locator("#emergence-tilt-value")).to_have_text("0°")
+        # Tilt input is coalesced into the next animation frame, like scroll and resize.
+        page.wait_for_function("b => document.querySelector('.emergence canvas').toDataURL() !== b", arg=before)
+        # On paper the still is The Eternal Return, so another study prints its text without that figure.
+        page.emulate_media(media="print")
+        expect(page.locator(".emergence-figure")).to_be_hidden()
+        page.emulate_media(media="screen")
+        page.get_by_role("button", name="Between bursts").click()
+        assert _emergence_state(page)["title"] == "Between bursts"
+        assert "Between bursts" in page.locator(".emergence canvas").get_attribute("aria-label")
+        page.emulate_media(media="print")
+        expect(page.locator(".emergence-figure")).to_be_hidden()
+        page.emulate_media(media="screen")
+        page.get_by_role("button", name="The Eternal Return").click()
+        page.emulate_media(media="print")
+        expect(page.locator(".emergence-still img")).to_be_visible()
+        page.emulate_media(media="screen")
+        assert errors == []
+    finally:
+        page.close()
+
+
+def test_terminal_studies_in_emergence_without_motion_script_or_screen(site):
+    """Reduced motion gives manual control. Print uses the still. No script leaves the terminal locked."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        page.wait_for_function("!document.querySelector('.emergence canvas').hidden")
+        page.evaluate("window.scrollTo(0, 0)")
+        page.wait_for_timeout(100)
+        assert _emergence_state(page)["time"] == 100
+        expect(page.locator(".emergence-follow")).to_be_disabled()
+        # Reduced motion already counts as calm, so turning forced colours on must still redraw in system colours.
+        before = page.evaluate("document.querySelector('.emergence canvas').toDataURL()")
+        page.emulate_media(forced_colors="active")
+        page.wait_for_function("b => document.querySelector('.emergence canvas').toDataURL() !== b", arg=before)
+        # Turning them off again, still with reduced motion and the same colour scheme, redraws in the site's colours.
+        forced = page.evaluate("document.querySelector('.emergence canvas').toDataURL()")
+        page.emulate_media(forced_colors="none")
+        page.wait_for_function("f => document.querySelector('.emergence canvas').toDataURL() !== f", arg=forced)
+        assert page.evaluate("document.querySelector('.emergence canvas').toDataURL()") == before
+        page.emulate_media(media="print")
+        expect(page.locator(".emergence-still img")).to_be_visible()
+        expect(page.locator(".emergence canvas")).to_be_hidden()
+        expect(page.locator(".emergence-controls")).to_be_hidden()
+    finally:
+        page.close()
+    for scheme, width in (("dark", 1280), ("light", 375)):
+        context = browser.new_context(viewport={"width": width, "height": 900}, java_script_enabled=False, color_scheme=scheme)
+        page = context.new_page()
+        try:
+            page.goto(base + "emergence.html#emergence-heading")
+            expect(page.locator(".emergence")).to_have_count(0)
+            expect(page.locator(".scope")).to_be_visible()
+            # The terminal cannot start, so the page shows the first study's finished still instead.
+            still = page.locator(".scope-still img")
+            expect(still).to_be_visible()
+            expect(still).to_have_attribute("alt", re.compile("The Eternal Return, complete"))
+            assert page.evaluate("document.querySelector('.scope-still img').naturalWidth") == 640
+            box = still.bounding_box()
+            assert box["width"] > 200 and box["x"] + box["width"] <= width
+            # The terminal is dark in either site theme, so its caption keeps the terminal's colours.
+            colours = "s => getComputedStyle(document.querySelector(s)).color"
+            assert page.evaluate(colours, ".scope-still figcaption") == page.evaluate(colours, ".scope .tagline")
+            page.emulate_media(media="print")
+            expect(page.locator(".emergence")).to_have_count(0)
+        finally:
+            context.close()
+
+
+@pytest.mark.parametrize("width", [320, 375, 1280])
+def test_emergence_gateway(site, width):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 850}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base)
+        expect(page.locator(".emergence")).to_have_count(0)
+        page.get_by_role("link", name="Open the Owlcot terminal").click()
+        expect(page.locator(".emergence")).to_have_count(0)
+        expect(page.locator(".scope form label")).to_have_text("guest@owlcot:~$")
+        command = page.locator("#command")
+        page.locator('[data-run="help"]').focus()
+        expect(page.locator("#tip-help")).to_be_visible()
+        command.fill("help")
+        command.press("Enter")
+        expect(page.locator(".scope output")).to_contain_text("Type login")
+        command.fill("lorenz")
+        command.press("Enter")
+        expect(page.locator(".scope output")).to_contain_text("Type login")
+        expect(page.locator(".emergence")).to_have_count(0)
+        command.fill("login")
+        command.press("Enter")
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        # Even without motion, logging in unlocks Morningstar Unlimited; logging out locks it again.
+        expect(page.locator(".scope")).to_have_attribute("data-tui", "morningstar")
+        expect(page.locator(".scope form label")).to_have_text("morningstar@unlimited:~$")
+        # Reduced motion has no arrival: the title and controls are there at once.
+        expect(page.locator(".scope")).not_to_have_class(re.compile(r"\barriving\b"))
+        assert page.locator(".field-nav strong").evaluate("e => getComputedStyle(e).opacity") == "1"
+        rotation = page.get_by_role("slider", name="Rotate trajectory")
+        canvas = page.locator(".scope canvas")
+        before = canvas.evaluate("c => c.toDataURL()")
+        rotation.press("ArrowRight")
+        expect(rotation).to_have_value("1")
+        assert canvas.evaluate("c => c.toDataURL()") != before
+        for name, reply in [("help", "open neuron"), ("ls", "Between bursts"),
+                            ("rotate 181", "Unknown"), ("rotate 45", "45°")]:
+            command.fill(name)
+            command.press("Enter")
+            expect(page.locator(".scope output")).to_contain_text(reply)
+        expect(rotation).to_have_value("45")
+        command.fill("open neuron")
+        command.press("Enter")
+        expect(page.locator(".emergence-title")).to_have_text("Between bursts")
+        command.fill("nonsense")
+        command.press("Enter")
+        expect(page.locator(".scope output")).to_contain_text("Unknown command")
+        page.locator('[data-run="math"]').click()
+        expect(page.locator(".emergence-method math")).to_be_visible()
+        expect(page.locator(".scope output")).to_have_text("The equations are open below.")
+        # Logging out returns to the Owlcot prompt in place, without a reload.
+        page.evaluate("window.stayed = true")
+        rotation.press("Escape")
+        expect(page.locator(".login")).to_be_focused()
+        expect(page.locator(".scope output")).to_contain_text("Connection to unlimited closed.")
+        expect(page.locator(".scope output")).to_contain_text("Last login:")
+        assert page.locator(".scope").get_attribute("data-tui") is None
+        expect(page.locator(".scope form label")).to_have_text("guest@owlcot:~$")
+        expect(page.locator(".field-controls")).to_be_hidden()
+        expect(page.locator(".emergence")).to_be_hidden()
+        expect(page.locator(".scope-copy .console")).to_be_visible()
+        expect(page.locator(".scope-bar")).to_be_visible()
+        expect(page.locator(".site-header")).to_be_visible()
+        assert page.evaluate("window.stayed") is True
+        command.fill("lorenz")
+        command.press("Enter")
+        expect(page.locator(".scope output")).to_contain_text("Locked.")
+        page.locator(".login").click()
+        expect(page.locator(".emergence")).to_be_visible()
+        # The next session resumes the study the last one left open.
+        expect(page.locator(".field-nav strong")).to_have_text("Between bursts")
+        expect(page.locator(".emergence-title")).to_have_text("Between bursts")
+        command.fill("logout")
+        command.press("Enter")
+        expect(page.locator(".login")).to_be_visible()
+        page.locator(".login").click()
+        page.get_by_role("button", name="Next system").click()
+        page.get_by_role("button", name="Next system").click()
+        page.get_by_role("link", name="Explore this study").click()
+        expect(page.locator(".emergence-title")).to_have_text("A fold in time")
+        expect(page.locator("#emergence-tilt")).to_be_visible()
+        assert not _emergence_state(page)["overflow"]
+        assert errors == []
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_terminal_logout_boots_down_to_the_owlcot_prompt(site, width):
+    """With motion, logging out plays the boot in reverse and lands on the login prompt, not a reload."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 850}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        page.evaluate("window.stayed = true")
+        page.locator(".login").click()
+        page.get_by_role("button", name="Skip intro").click()
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        page.get_by_role("button", name="Next system").click()
+        page.get_by_role("button", name="Log out").click()
+        shutdown = page.get_by_role("dialog", name="Shutting down Morningstar Unlimited")
+        expect(shutdown).to_be_visible()
+        expect(shutdown.get_by_role("button", name="Skip")).to_be_visible()
+        expect(page.locator(".field-controls")).to_be_visible()
+        # The whole scene plays through to the prompt without errors.
+        expect(shutdown).to_have_count(0, timeout=9000)
+        expect(page.locator(".login")).to_be_focused()
+        expect(page.locator(".scope output")).to_contain_text("Connection to unlimited closed.")
+        expect(page.locator(".emergence")).to_be_hidden()
+        assert page.evaluate("window.stayed") is True
+        assert page.locator(".scope canvas").evaluate("c => c.style.backgroundImage") == ""
+        # Skip cuts the shutdown short, and a new session can start at once.
+        page.locator(".login").click()
+        page.get_by_role("button", name="Skip intro").click()
+        expect(page.locator(".field-nav strong")).to_have_text("A fold in time")
+        assert "sky-" in page.locator(".scope canvas").evaluate("c => c.style.backgroundImage")
+        page.get_by_role("button", name="Log out").click()
+        page.get_by_role("dialog", name="Shutting down Morningstar Unlimited").get_by_role("button", name="Skip").click()
+        expect(page.locator(".scope output")).to_contain_text("Connection to unlimited closed.")
+        assert errors == []
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width,height", [(1280, 800), (375, 812)])
+def test_owlcot_arrival_hands_over_without_a_pause(site, width, height):
+    """The boot ends once the sky fills the screen, not after a fixed 5.3 s; then the orbit arrives first and
+    the title and controls settle in behind it, except a control that already shows keyboard focus."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        command = page.locator("#command")
+        command.fill("login")
+        command.press("Enter")
+        expect(page.get_by_role("dialog", name="Starting Morningstar Unlimited")).to_be_visible()
+        opened = page.evaluate("performance.now()")
+        page.wait_for_function("!document.querySelector('.departure')", polling="raf", timeout=9000)
+        lasted = page.evaluate("performance.now()") - opened
+        # A landscape screen is filled by the glass at about 4.5 s; a phone needs most of the push.
+        assert lasted < (5000 if width > height else 5600), lasted
+        state = page.evaluate("""() => ({
+            arriving: document.querySelector('.scope').classList.contains('arriving'),
+            title: +getComputedStyle(document.querySelector('.field-nav strong')).opacity,
+            exit: +getComputedStyle(document.querySelector('.scope-exit')).opacity,
+            focused: document.activeElement.matches('.scope-exit:focus-visible')})""")
+        assert state["arriving"] and state["title"] < 0.5, state
+        assert state["focused"] and state["exit"] == 1, state
+        expect(page.locator(".scope")).not_to_have_class(re.compile(r"\barriving\b"), timeout=3000)
+        assert page.locator(".field-nav strong").evaluate("e => getComputedStyle(e).opacity") == "1"
+        assert errors == []
+    finally:
+        page.close()
+
+
+def test_owlcot_obeys_reduced_motion_even_without_a_change_event(site):
+    # A frame that reads the media query before the browser's change check updates its copy of the value, and the
+    # change event is then never sent. Withhold the event outright: the animation loop must still notice.
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="no-preference")
+    try:
+        page.add_init_script("""(() => {
+            const add = MediaQueryList.prototype.addEventListener;
+            MediaQueryList.prototype.addEventListener = function (type, ...rest) {
+                if (type === "change" && this.media.includes("prefers-reduced-motion")) return;
+                return add.call(this, type, ...rest);
+            };
+        })()""")
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        expect(page.locator(".departure")).to_be_visible()
+        expect(page.locator(".departure")).to_have_count(0, timeout=10000)
+        canvas = page.locator(".scope canvas")
+        initial = canvas.evaluate("c => c.toDataURL()")
+        page.wait_for_function("initial => document.querySelector('.scope canvas').toDataURL() !== initial", arg=initial)
+        expect(page.get_by_role("button", name="Pause motion")).to_be_visible()
+        page.emulate_media(reduced_motion="reduce")
+        expect(page.locator(".motion")).to_be_hidden()
+        still = canvas.evaluate("c => c.toDataURL()")
+        page.wait_for_timeout(200)
+        assert canvas.evaluate("c => c.toDataURL()") == still
+    finally:
+        page.close()
+
+
+def test_observation_motion_and_pause(site):
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="no-preference")
+    try:
+        # The curved glass uses standard paths even when roundRect is unavailable.
+        page.add_init_script("delete CanvasRenderingContext2D.prototype.roundRect")
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        canvas = page.locator(".scope canvas")
+        expect(page.locator(".departure")).to_be_visible()
+        expect(page.locator(".emergence")).to_have_count(0)
+        expect(page.locator(".departure")).to_have_count(0, timeout=10000)
+        page.wait_for_timeout(3900)
+        assert canvas.bounding_box()["height"] >= 812
+        initial = canvas.evaluate("c => c.toDataURL()")
+        page.wait_for_function("initial => document.querySelector('.scope canvas').toDataURL() !== initial", arg=initial)
+        page.get_by_role("button", name="Pause motion").click()
+        stopped = canvas.evaluate("c => c.toDataURL()")
+        page.wait_for_timeout(180)
+        assert canvas.evaluate("c => c.toDataURL()") == stopped
+        page.get_by_role("button", name="Play motion").click()
+        page.wait_for_function("stopped => document.querySelector('.scope canvas').toDataURL() !== stopped", arg=stopped)
+        page.emulate_media(reduced_motion="reduce")
+        expect(page.locator(".motion")).to_be_hidden()
+    finally:
+        page.close()
+
+
+def test_terminal_forced_colors(site):
+    browser, base = site
+    page = browser.new_page(forced_colors="active", reduced_motion="no-preference")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        expect(page.locator(".departure")).to_have_count(0)
+        expect(page.locator(".field-nav")).to_be_visible()
+        expect(page.locator(".motion")).to_be_hidden()
+        assert page.locator(".field-nav").evaluate(
+            "el => getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)'")
+    finally:
+        page.close()
+
+
+def test_terminal_studies_in_emergence_still_and_picker_follow_theme_and_forced_colours(site):
+    """After login, the still follows the site's theme toggle, and the chosen study stays marked
+    when forced colours remove its shadow."""
+    browser, base = site
+    context = browser.new_context(viewport={"width": 1280, "height": 900}, color_scheme="light", reduced_motion="reduce")
+    context.add_init_script("localStorage.setItem('theme', 'dark')")
+    page = context.new_page()
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        expect(page.locator(".emergence")).to_have_count(1)
+        # Load the still now, before the live drawing would replace it.
+        page.evaluate("document.querySelector('.emergence-still img').loading = 'eager'")
+        src = "document.querySelector('.emergence-still img').currentSrc"
+        page.wait_for_function(f"{src}.endsWith('eternal-return-dark.svg')")
+        page.evaluate("document.documentElement.setAttribute('data-theme', 'light')")
+        page.wait_for_function(f"{src}.endsWith('eternal-return-light.svg')")
+        page.emulate_media(forced_colors="active")
+        page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+        page.wait_for_function("!document.querySelector('.emergence canvas').hidden")
+        pressed = page.get_by_role("button", name="The Eternal Return")
+        expect(pressed).to_have_attribute("aria-pressed", "true")
+        assert pressed.evaluate("b => getComputedStyle(b).textDecorationLine") == "underline"
+        assert page.get_by_role("button", name="A fold in time").evaluate("b => getComputedStyle(b).textDecorationLine") == "none"
+    finally:
+        context.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_rotunda(site, width):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        command = page.locator("#command")
+        gallery = page.locator(".rotunda")
+        command.fill("museum")
+        command.press("Enter")
+        expect(gallery).to_be_hidden()
+        expect(page.locator(".scope output")).to_contain_text("Locked")
+        page.locator(".login").click()
+        entry = page.locator(".museum-entry")
+        entry.click()
+        page.keyboard.press("Escape")
+        expect(gallery).to_be_hidden()
+        expect(entry).to_be_visible()
+        command.fill("museum")
+        command.press("Enter")
+        expect(gallery.locator(".caption")).to_contain_text("Drag")
+        canvas = gallery.locator("canvas")
+        floor = canvas.evaluate("c => c.toDataURL()")
+        page.mouse.move(width * .75, 350)
+        page.mouse.down()
+        page.mouse.move(width * .30, 350, steps=4)
+        page.mouse.up()
+        expect(gallery.locator("strong")).to_have_text("AeroGlobe")
+        page.keyboard.press("ArrowUp")
+        expect(gallery.locator(".caption")).to_contain_text("aircraft")
+        assert canvas.evaluate("c => c.toDataURL()") != floor
+        for slug in ("aeroglobe", "wave-laboratory", "digital-mailroom"):
+            expect(gallery.locator("a")).to_have_attribute("href", f"projects/{slug}.html")
+            if slug != "digital-mailroom":
+                page.keyboard.press("ArrowRight")
+                expect(gallery.locator(".observe")).to_be_visible()
+                page.keyboard.press("ArrowRight")
+        page.keyboard.press("ArrowRight")
+        expect(gallery.locator("a")).to_have_attribute("href", "projects/langtons-ant.html")
+        page.keyboard.press("ArrowRight")
+        page.keyboard.press("ArrowDown")
+        gallery.locator(".plan").click()
+        assert canvas.evaluate("c => c.toDataURL()") != floor
+        canvas.click(position={"x": width/2, "y": 344 - min(width*.91, 800*.62)*.38})
+        expect(gallery.locator(".observe")).to_be_visible()
+        page.keyboard.press("ArrowRight")
+        page.keyboard.press("ArrowRight")
+        gallery.locator(".observe").click()
+        page.locator(".reader").get_by_role("button", name="See it in the sky").click()
+        expect(gallery).to_be_hidden()
+        expect(page.locator(".field-nav strong")).to_have_text("Between bursts")
+        expect(page.locator(".emergence-title")).to_have_text("Between bursts")
+        entry.click()
+        page.keyboard.press("ArrowLeft")
+        gallery.locator("a").click()
+        expect(page.locator(".reader h1")).to_have_text("AeroGlobe")
+        with page.context.expect_page() as whole:
+            page.locator(".reader-full").click()
+        expect(whole.value).to_have_url(base + "projects/aeroglobe.html")
+        expect(gallery).to_be_visible()
+        assert not errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_rotunda_walk(site, width):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="reduce")
+    requests = []
+    page.on("request", lambda request: requests.append(request.url))
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        expect(page.locator(".caption").filter(has_text="Drag to turn")).to_be_visible()
+        # The projection must cover the wall outside the transparent exhibit tiles.
+        assert page.locator(".rotunda canvas").evaluate("""canvas => {
+          const ctx=canvas.getContext("2d");
+          const rgba=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+          const colors=new Set();
+          for(let i=0;i<rgba.length;i+=4*73) colors.add(rgba[i]);
+          return colors.size>12 && rgba[3]===255;
+        }""")
+        assert not any(url.split("?")[0].endswith(("walk.js", "rotunda.bin")) for url in requests)
+        page.locator(".walk").click()
+        # The 3D load compiles shaders in a software renderer; under a parallel suite it can pass 5 s.
+        expect(page.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
+        assert any(url.split("?")[0].endswith("rotunda.bin") for url in requests)
+        # Read the actual camera uniform used to draw the room.
+        page.evaluate("""() => {
+          const gl = document.querySelector('.walk-view').getContext('webgl2');
+          const program = gl.getParameter(gl.CURRENT_PROGRAM);
+          const eye = gl.getUniformLocation(program, 'eye');
+          window.camera = () => Array.from(gl.getUniform(program, eye));
+        }""")
+        assert page.evaluate("camera()") == [0, 0, 0, 1]
+        if width == 1280:
+            page.set_viewport_size({"width": 1280, "height": 720})
+            page.locator(".quality").select_option("uhd")
+            assert page.locator(".walk-view").evaluate("""c => {
+              const gl=c.getContext('webgl2');
+              return [gl.drawingBufferWidth,gl.drawingBufferHeight,gl.getError()];
+            }""") == [3840, 2160, 0]
+            page.locator(".quality").select_option("auto")
+            page.set_viewport_size({"width": width, "height": 800})
+        page.keyboard.down("w")
+        page.wait_for_function("camera()[1] > 0 && camera()[1] < 2")
+        # Walking pace follows the frame rate once frames take over 0.15 s, as on the suite's CPU-drawn 3D under load.
+        expect(page.locator(".observe")).to_be_visible(timeout=ROOM_OPENS)
+        page.wait_for_function("camera()[1] > 3.44")
+        page.wait_for_timeout(250)
+        page.keyboard.up("w")
+        assert 3.44 < page.evaluate("camera()[1]") <= 3.581
+        page.keyboard.down("a")
+        page.wait_for_function("camera()[0] < -.25")
+        page.keyboard.up("a")
+        page.locator('[data-walk="right"]').hover()
+        page.mouse.down()
+        page.wait_for_function("camera()[2] > .85")
+        page.mouse.up()
+        expect(page.locator(".observe")).to_be_hidden()
+        page.keyboard.press("Escape")
+        expect(page.locator(".museum-entry")).to_be_visible()
+        page.locator(".museum-entry").click()
+        expect(page.locator(".walk-view")).to_be_hidden()
+        page.locator(".observe").click()
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+    finally:
+        page.close()
+
+
+def test_a_press_before_the_museum_is_ready_is_not_lost(site):
+    """The dialog opens before the code behind its controls has arrived. A press made meanwhile is carried out once it
+    has, and the way out works at once. Presses there used to vanish: now and then on a quick line, always on a slow one."""
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    held, waiting = [], True
+    try:
+        page.route("**/rotunda.js*", lambda route: held.append(route) if waiting else route.continue_())
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        dialog = page.locator(".rotunda")
+        expect(dialog.locator(".leave")).to_be_visible()
+        dialog.locator(".plan").click()
+        dialog.locator(".leave").click()
+        expect(dialog).not_to_be_visible()
+        # What was pressed on the visit that ended is forgotten; what is pressed on this one is kept.
+        page.locator(".museum-entry").click()
+        dialog.locator(".gallery-nav button").last.click()
+        waiting = False
+        assert held, "the code must still be on its way when the buttons are pressed"
+        for route in held:
+            route.continue_()
+        expect(dialog.locator("strong")).to_have_text("AeroGlobe")
+        expect(dialog.locator(".plan")).to_have_attribute("aria-pressed", "false")
+    finally:
+        page.close()
+
+
+def test_rotunda_walk_fallback(site):
+    """A device without WebGL 2 keeps the guide, and the keyboard is left on the map the caption points to."""
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    try:
+        page.add_init_script("""(() => {
+          const get = HTMLCanvasElement.prototype.getContext;
+          HTMLCanvasElement.prototype.getContext = function(kind, ...rest) { return kind === "webgl2" ? null : get.call(this, kind, ...rest); };
+        })()""")
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        page.locator(".walk").click()
+        expect(page.locator(".walk")).to_be_disabled()
+        expect(page.locator(".walk")).to_have_text("Walk offline")
+        expect(page.locator(".plan")).to_be_focused()
+        page.locator(".plan").click()
+        # The rooms are shut on such a device, so the map does not offer them.
+        expect(page.locator(".rotunda .caption")).to_have_text("3D unavailable. Explore with the map or arrows.")
+        page.keyboard.press("ArrowRight")
+        page.keyboard.press("ArrowUp")
+        expect(page.locator(".rotunda a")).to_have_attribute("href", "projects/aeroglobe.html")
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("dropped", ["rotunda.bin", "walk.js"])
+def test_a_room_that_did_not_download_can_be_tried_again(site, dropped):
+    """One dropped download, of the rooms or of the code that draws them, does not turn 3D off for the rest of the visit."""
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    try:
+        page.route(f"**/{dropped}*", lambda route: route.abort(), times=1)
+        dialog = _open_museum(page, base)
+        dialog.locator(".garden").focus()
+        page.keyboard.press("Enter")
+        expect(dialog.locator(".caption")).to_contain_text("did not load")
+        for name in (".walk", ".enter-room", ".aquarium", ".garden"):
+            expect(dialog.locator(name)).to_be_enabled()
+        expect(dialog.locator(".walk")).to_have_text("Free walk")
+        expect(dialog.locator(".garden")).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=ROOM_OPENS)
+        assert dialog.get_attribute("data-space") == "7"
+        expect(page.locator(".walk-view")).to_have_role("img")
+    finally:
+        page.close()
+
+
+def test_a_failed_download_is_still_explained_once_the_hall_is_painted(site):
+    """The hall's picture arriving after the rooms had failed to load used to wipe the message that said so."""
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    held = []
+    try:
+        page.route("**/rotunda.bin*", lambda route: route.abort())
+        page.route("**/atrium.webp*", lambda route: held.append(route))
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        caption = page.locator(".rotunda .caption")
+        expect(caption).to_have_text("Lighting the gallery…")
+        page.locator(".walk").click()
+        expect(caption).to_contain_text("did not load")
+        dark = page.locator(".rotunda canvas").evaluate("c => c.toDataURL()")
+        for route in held:
+            route.continue_()
+        page.wait_for_function("dark => document.querySelector('.rotunda canvas').toDataURL() !== dark", arg=dark, timeout=20000)
+        expect(caption).to_contain_text("did not load")
+        page.locator(".gallery-nav > button").last.click()
+        expect(caption).to_contain_text("Drag to turn")
+    finally:
+        page.close()
+
+
+def test_museum_rooms_and_living_collections(site):
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        assert page.locator(".boot a").bounding_box()["height"] >= 44
+        page.emulate_media(media="print")
+        expect(page.locator(".scope h1")).to_be_visible()
+        page.emulate_media(media="screen")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        dialog = page.locator(".rotunda")
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+        dialog.locator(".plan").click()
+        # A pool tap is ignored while the rooms load (the buttons are disabled then too), so wait for them.
+        expect(dialog.locator(".walk")).to_be_enabled(timeout=ROOM_OPENS)
+        dialog.locator("canvas").click(position={"x": 187, "y": 344})
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
+        page.evaluate("""() => {
+          const gl=document.querySelector('.walk-view').getContext('webgl2');
+          window.uniform=name=>{ const p=gl.getParameter(gl.CURRENT_PROGRAM); return gl.getUniform(p,gl.getUniformLocation(p,name)); };
+          // Each room has its own programs, so the one in use names the room being drawn.
+          window.hall=()=>Number(gl.getShaderSource(gl.getAttachedShaders(gl.getParameter(gl.CURRENT_PROGRAM))[0]).match(/#define hall \\((-?\\d+)\\)/)[1]);
+        }""")
+        assert page.evaluate("hall()") == 6
+        assert page.evaluate("uniform('clockTime')") == 0
+        paused = dialog.locator(".walk-view").screenshot()
+        # The controls fade after 6 s still (by design); moving the pointer brings them back,
+        # as it would for a visitor, so a slow run cannot click into the faded bar.
+        dialog.locator(".walk-view").hover(position={"x": 180, "y": 300})
+        page.get_by_role("button", name="Play aquarium").click()
+        page.wait_for_function("uniform('clockTime') > .2")
+        dialog.locator(".walk-view").hover(position={"x": 200, "y": 320})
+        page.get_by_role("button", name="Pause aquarium").click()
+        assert dialog.locator(".walk-view").screenshot() != paused
+        stopped = page.evaluate("uniform('clockTime')")
+        page.wait_for_timeout(150)
+        assert page.evaluate("uniform('clockTime')") == stopped
+        dialog.locator(".garden").click()
+        expect(dialog.locator("strong")).to_have_text("Glass garden")
+        assert page.evaluate("hall()") == 7
+        # Every room moves now, so every room has the switch. The garden opens still here too.
+        expect(dialog.locator(".pause-reef")).to_have_text("Play")
+        dialog.locator(".walk").click()
+        dialog.locator(".plan").click()
+        for room, title, slug in [(0, "Twin orbits", None), (1, "Flight deck", "aeroglobe"), (2, "Axon grove", None),
+                                  (3, "Tide hall", "wave-laboratory"), (4, "Spiral pavilion", None),
+                                  (8, "Sorting hall", "digital-mailroom"), (5, "The lattice", "langtons-ant")]:
+            dialog.locator(".enter-room").click()
+            expect(dialog.locator("strong")).to_have_text(title)
+            assert page.evaluate("hall()") == room
+            if slug:
+                expect(dialog.locator("a")).to_have_attribute("href", f"projects/{slug}.html")
+            else:
+                expect(dialog.locator(".observe")).to_be_visible()
+            dialog.locator(".walk").click()
+            page.keyboard.press("ArrowRight")
+        assert not errors
+    finally:
+        page.close()
+
+
+# Every animal and every hanging skeleton that the aquarium's opening view shows at a moment of its clock: projected here from the
+# pose data and the walk's camera, and only those no wall hides.
+_SEEN_IN_TANK = """async clock => {
+  const { aquarium, counts, species } = await import('./assets/emergence/reef.js');
+  const { throughGlass } = await import('./assets/emergence/walk.js');
+  const { arrival } = await import('./assets/emergence/aquarium.js');
+  const { hung } = await import('./assets/emergence/bones.js');
+  const p = aquarium(clock), c = document.querySelector('.walk-view').getBoundingClientRect();
+  const f = Math.min(c.width*1.64, c.height*1.16), eye = { x: 0, y: arrival }, seen = [];
+  let i = 0;
+  counts.forEach((n, k) => {
+    for (const end = i+n; i < end; i++) {
+      const [x, y, z, size] = p.subarray(i*8, i*8+4), far = y-eye.y;
+      const nx = (x-eye.x)*f/c.width/far, ny = (z-1.8)*f/c.height/far+.07;
+      if (far < .6 || Math.abs(nx) > 1 || Math.abs(ny) > 1 || !throughGlass(eye, x, y, z)) continue;
+      seen.push({ i, name: species[k][0], latin: species[k][1], z: far, nx, ny, x: c.left+(1+nx)/2*c.width, y: c.top+(1-ny)/2*c.height,
+        r: Math.max(16, species[k][4]*size*f/c.width/far*c.width/2) });
+    }
+  });
+  // The skeletons over the halls, by the points of them that are in view and not behind the museum's own controls.
+  const controls = [...document.querySelectorAll('.rotunda button, .rotunda select')].map(b => b.getBoundingClientRect()).filter(r => r.width);
+  hung.forEach(([name, latin, points, size], k) => points.forEach(([x, y, z]) => {
+    const far = y-eye.y, nx = (x-eye.x)*f/c.width/far, ny = (z-1.8)*f/c.height/far+.07;
+    if (far < .7 || far > 13 || Math.abs(nx) > .96 || Math.abs(ny) > .92 || !throughGlass(eye, x, y, z)) return;
+    const px = c.left+(1+nx)/2*c.width, py = c.top+(1-ny)/2*c.height;
+    if (controls.some(r => px > r.left-9 && px < r.right+9 && py > r.top-24 && py < r.bottom+9)) return;
+    seen.push({ i: -1-k, name, latin, z: far, nx, ny, x: px, y: py, r: Math.max(18, size*f/far/2) });
+  }));
+  return seen;
+}"""
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_aquarium_species_guide_and_observing(site, width):
+    """Tapping an animal names its species and lights its rim; Identify steps through every species;
+    the open water keeps moving while the camera holds still; idling fades the controls, input returns them."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        dialog = page.locator(".rotunda")
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+        expect(dialog.locator(".species")).to_be_hidden()
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
+        expect(dialog.locator(".species")).to_be_visible()
+        # Press Pause from the keyboard. Focus wakes controls that faded while slow software
+        # frames drew, and needs no hit test, which a fade can race under parallel load.
+        dialog.locator(".pause-reef").press("Enter")
+        expect(dialog.locator(".pause-reef")).to_have_text("Play")
+        page.evaluate("""() => {
+          const gl=document.querySelector('.walk-view').getContext('webgl2');
+          const program=gl.getParameter(gl.CURRENT_PROGRAM);
+          window.uniform=name=>gl.getUniform(program,gl.getUniformLocation(program,name));
+        }""")
+        clock = page.evaluate("uniform('clockTime')")
+        # Tap the largest animal well inside the view that nothing nearer covers. The tap below drifts
+        # 12 px down before release, and the release point picks.
+        seen = page.evaluate(_SEEN_IN_TANK, clock)
+        clear = [a for a in seen if abs(a["nx"]) < .8 and abs(a["ny"]) < .8 and not any(
+            o["z"] < a["z"] and math.hypot(o["x"] - a["x"], o["y"] - a["y"] - 12) < o["r"] for o in seen)]
+        assert clear, "an animal stands clear in the opening view"
+        at = max(clear, key=lambda a: a["r"])
+        # A tap that drifts vertically still counts: only sideways movement turns the view.
+        page.mouse.move(at["x"], at["y"])
+        page.mouse.down()
+        page.mouse.move(at["x"], at["y"]+12)
+        page.mouse.up()
+        expect(dialog.locator("strong")).to_have_text(at["name"])
+        expect(dialog.locator(".collection")).to_have_text("Species guide")
+        expect(dialog.locator(".caption")).to_contain_text(at["latin"])
+        # Identify visits every species with an animal in view, each exactly once per cycle.
+        visible = {a["name"] for a in seen}
+        assert len(visible) >= 4
+        names = []
+        for _ in range(len(visible)):
+            # From the keyboard: a frame drawn in software can outlast the wait that fades the controls.
+            dialog.locator(".species").press("Enter")
+            names.append(dialog.locator("strong").text_content())
+        assert sorted(names) == sorted(visible), names
+        # The guide ends with the skeletons, whose drawings keep still. Round again to an animal, whose drawing swims.
+        dialog.locator(".species").press("Enter")
+        assert dialog.locator("strong").text_content() == names[0]
+        portrait = dialog.locator(".field-art")
+        expect(portrait).to_be_visible()
+        first_frame = portrait.evaluate("c => c.toDataURL()")
+        # Light shafts, caustics and marine snow move with the clock even though the reef is cached.
+        dialog.locator(".pause-reef").click()
+        still = dialog.locator(".walk-view").screenshot()
+        page.wait_for_function("uniform('clockTime') > %f" % (clock + .5))
+        assert dialog.locator(".walk-view").screenshot() != still
+        page.wait_for_function("first => document.querySelector('.field-art').toDataURL() !== first", arg=first_frame)
+        # Observing: no input for six seconds fades the controls; a key brings them back.
+        page.mouse.move(2, 2)
+        page.wait_for_function("document.querySelector('.rotunda').classList.contains('observing')", timeout=9000)
+        page.wait_for_function("getComputedStyle(document.querySelector('.gallery-top')).opacity < .05", timeout=5000)
+        page.keyboard.press("Shift")
+        expect(dialog).not_to_have_class(re.compile("observing"))
+        # Facing back into the lobby, Identify says so instead of doing nothing.
+        page.keyboard.down("ArrowLeft")
+        page.wait_for_function("uniform('eye')[3] < -.95")
+        page.keyboard.up("ArrowLeft")
+        dialog.locator(".species").click()
+        expect(dialog.locator("strong")).to_have_text("No animals in view")
+        expect(portrait).to_be_hidden()
+        dialog.locator(".walk").click()
+        expect(dialog.locator(".species")).to_be_hidden()
+        assert not errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("motion", ["no-preference", "reduce"])
+def test_museum_room_door_leads_back_to_the_hall(site, motion):
+    """Behind the visitor every room has a door with the hall's light in it. A tap on it leaves the room; a tap
+    on the wall beside it does not."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 700, "height": 500}, reduced_motion=motion)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".enter-room").press("Enter")
+        expect(dialog).to_have_attribute("data-space", "0", timeout=ROOM_OPENS)
+        canvas = dialog.locator(".walk-view")
+        page.evaluate("""() => {
+          const gl = document.querySelector('.walk-view').getContext('webgl2');
+          const program = gl.getParameter(gl.CURRENT_PROGRAM);
+          window.camera = () => Array.from(gl.getUniform(program, gl.getUniformLocation(program, 'eye')));
+        }""")
+        # Turn about with the keys until the door is ahead.
+        page.keyboard.down("ArrowLeft")
+        page.wait_for_function("camera()[3] < -.97", timeout=20000)
+        page.keyboard.up("ArrowLeft")
+        page.wait_for_timeout(400)
+        # Where a point beside or in the doorway is on the picture, from the walk's own camera.
+        spot = lambda x, z: page.evaluate("""async ([u, w]) => {
+          const { door } = await import('./assets/emergence/landmarks.js');
+          const c = document.querySelector('.walk-view').getBoundingClientRect(), [x, y, sin, cos] = camera();
+          const f = Math.min(c.width*1.24, c.height*1.16), dx = u-x, dy = door.at(0)-y, far = dx*sin+dy*cos;
+          return [c.left+(1+(dx*cos-dy*sin)*f/c.width/far)/2*c.width, c.top+(1-((w-1.8)*f/c.height/far+.07))/2*c.height];
+        }""", [x, z])
+        page.mouse.move(*spot(0, 1.4))
+        expect(canvas).to_have_css("cursor", "pointer")
+        page.mouse.click(*spot(1.6, 3.6))
+        page.wait_for_timeout(300)
+        expect(dialog).to_have_attribute("data-space", "0")
+        page.mouse.click(*spot(0, 1.4))
+        expect(dialog).not_to_have_attribute("data-space", "0", timeout=ROOM_OPENS)
+        expect(dialog.locator(".walk")).to_have_text("Free walk")
+        expect(dialog.locator("strong")).to_have_text("The Eternal Return")
+        assert not errors
+    finally:
+        page.close()
+
+
+def test_aquarium_skeletons_answer_a_tap_and_identify(site):
+    """The skeletons in the halls are in the guide with the animals: a tap on the whale's bones names it, pins the spot
+    and draws its card; its card gives way to the next animal; and once it is out of sight the room's own title returns."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
+        expect(dialog.locator(".pause-reef")).to_have_text("Play")
+        name, pin = dialog.locator(".placard strong"), dialog.locator(".pin")
+        # From where a visitor stops inside the door, the whale is overhead and part of it is in the picture.
+        seen = page.evaluate(_SEEN_IN_TANK, 0)
+        bones = [a for a in seen if a["name"] == "Bryde’s whale"]
+        # Not only its spine, which hangs above the picture: the ribs, jaw and flipper that show.
+        bones = [a for a in bones if abs(a["nx"]) < .7 and .2 < a["ny"] < .85]
+        assert len(bones) > 2, "the whale is in view from the entrance"
+        spot = min(bones, key=lambda a: abs(a["nx"]))
+        expect(pin).to_have_js_property("hidden", True)
+        page.mouse.click(spot["x"], spot["y"])
+        expect(name).to_have_text("Bryde’s whale")
+        expect(dialog.locator(".placard .collection")).to_have_text("Species guide")
+        expect(dialog.locator(".placard .caption")).to_contain_text("Balaenoptera edeni")
+        expect(pin).to_have_js_property("hidden", False)
+        box = pin.bounding_box()
+        assert math.hypot(box["x"] - spot["x"], box["y"] - spot["y"]) < 40, (box, spot)
+        art = dialog.locator(".field-art")
+        expect(art).to_be_visible()
+        # The card holds a drawing in the color of bone.
+        assert art.evaluate("""c => { const p = c.getContext('2d').getImageData(0,0,c.width,c.height).data; let n = 0;
+          for (let i = 0; i < p.length; i += 4) n += p[i] === 236 && p[i+1] === 224 && p[i+2] === 196; return n; }""") > 60
+        dialog.locator(".species").press("Enter")
+        expect(name).not_to_have_text("Bryde’s whale")
+        expect(pin).to_have_js_property("hidden", True)
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_a_skeleton_seen_across_the_tank_does_not_shine(site):
+    """Pale bone faces the sea's own light. From inside its hall the whale is ivory; from the dome, through the
+    tank, it is a pale shape in the blue and not a lamp."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 480, "height": 300})
+    try:
+        page.goto(base + "404.html")
+        seen = page.evaluate("""async () => {""" + LIVE_ROOM + """
+          // How much of the part of the picture the whale hangs in is lit, and how much is as bright as a lamp.
+          const shown = (x, y, angle, [x0, x1, y0, y1]) => { draw(x, y, angle, 6, 40, false, 0, false); const { w, h, data } = read(canvas); let lit = 0, hot = 0, n = 0;
+            for (let v = Math.round(y0*h); v < y1*h; v++) for (let u = Math.round(x0*w); u < x1*w; u++) { const g = Math.min(data[4*(v*w+u)+1], data[4*(v*w+u)+2]); n++; lit += g > 120; hot += g > 190; }
+            return { lit:lit/n, hot:hot/n }; };
+          return { across:shown(0, 8, Math.PI, [.31, .67, .18, .35]), under:shown(-1, -6, Math.PI/18, [.47, .85, .02, .28]) };
+        }""")
+        assert seen["across"]["lit"] > .05, seen
+        # What is left is the backs of the silver fish that pass in front, and a glint or two. It was .16 before.
+        assert seen["across"]["hot"] < .02, seen
+        assert seen["under"]["lit"] > .1, seen
+    finally:
+        page.close()
+
+
+def test_aquarium_tap_names_the_nearest_animal(site):
+    """Where two animals overlap on screen, a tap names the one in front."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        dialog = page.locator(".rotunda")
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
+        # Reduced motion opens the tank paused at clock 0, so the poses are fixed.
+        expect(dialog.locator(".pause-reef")).to_have_text("Play")
+        # A farther animal of another species whose centre lies inside a nearer one.
+        # Tapping that centre, the nearer animal covers the point and must win.
+        seen = page.evaluate(_SEEN_IN_TANK, 0)
+        spot = next(({"x": far["x"], "y": far["y"], "near": near["name"]} for far in seen for near in seen
+                     if near["z"] < far["z"] - .5 and near["name"] != far["name"] and max(abs(far["nx"]), abs(far["ny"])) < .8
+                     and math.hypot(far["x"] - near["x"], far["y"] - near["y"]) < near["r"] * .8
+                     and all(o["z"] >= near["z"] or math.hypot(far["x"] - o["x"], far["y"] - o["y"]) >= o["r"] for o in seen)), None)
+        assert spot, "the opening view has overlapping animals"
+        page.mouse.click(spot["x"], spot["y"])
+        expect(dialog.locator(".collection")).to_have_text("Species guide")
+        expect(dialog.locator("strong")).to_have_text(spot["near"])
+    finally:
+        page.close()
+
+
+def test_aquarium_kelp_sways_with_the_water(site):
+    """Every kelp plant is drawn as an animated instance each frame, on the same clock as the
+    animals: the clock runs while the tank plays and holds while it is paused."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800})
+    page.add_init_script("""(() => {
+      const draw = WebGL2RenderingContext.prototype.drawElementsInstanced;
+      window.instanced = [];
+      WebGL2RenderingContext.prototype.drawElementsInstanced = function(mode, count, type, offset, n) {
+        const program = this.getParameter(this.CURRENT_PROGRAM);
+        window.instanced.push({ count, n, clock: this.getUniform(program, this.getUniformLocation(program, 'clockTime')) });
+        if (window.instanced.length > 600) window.instanced.splice(0, 300);
+        return draw.call(this, mode, count, type, offset, n);
+      };
+    })()""")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        dialog = page.locator(".rotunda")
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
+        expect(dialog.locator(".pause-reef")).to_have_text("Pause")
+        kelp = page.evaluate("""async () => {
+          const { models } = await import('./assets/emergence/reef.js');
+          const { weld } = await import('./assets/emergence/mesh.js');
+          return [models.kelp(), models.kelp(false, true), models.kelp(true)].map(m => weld(m).index.length);
+        }""")
+        plants = lambda: page.evaluate(
+            "sizes => window.instanced.filter(d => sizes.includes(d.count)).slice(-4)", kelp)
+        page.wait_for_function("() => window.instanced.length > 40")
+        early = plants()
+        # A frame draws the plants in view, whole when near and simpler beyond, or the light bed of a slow device.
+        assert early and all(0 < d["n"] <= 176 for d in early), early
+        assert any(d["n"] > 20 for d in early), early
+        # Kelp sways on the running clock (slow software rendering advances it slowly).
+        page.wait_for_function("""([sizes, from]) => window.instanced.some(d => sizes.includes(d.count) && d.clock > from + .5)""",
+                               arg=[kelp, early[-1]["clock"]], timeout=30000)
+        # Pause from the keyboard: focus keeps the faded controls shown, where a click on a slow machine
+        # can find them faded again (5 s idle) before it lands and then never moves the pointer to wake them.
+        dialog.locator(".pause-reef").press("Enter")
+        expect(dialog.locator(".pause-reef")).to_have_text("Play")
+        page.evaluate("window.instanced.length = 0")
+        page.keyboard.down("ArrowLeft")
+        # At least three frames of the turn, however long the software renderer takes over each.
+        page.wait_for_function("sizes => window.instanced.filter(d => sizes.includes(d.count)).length > 2", arg=kelp, timeout=30000)
+        page.keyboard.up("ArrowLeft")
+        held = plants()
+        assert len(held) > 1 and len({d["clock"] for d in held}) == 1, "paused kelp holds still while the camera turns"
+        assert not errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [1000, 1600])
+def test_the_reading_panel_covers_the_edge_the_exhibit_leaves_bare(site, width):
+    """The exhibit steps aside for the panel. Opening and closing, each moment of both slides is checked: the panel
+    always reaches the exhibit's edge, and it leaves with its page still on it. Closing used to drop the panel at once
+    and show a blank strip while the exhibit came back."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 720}, reduced_motion="no-preference")
+    try:
+        dialog = _open_museum(page, base)
+        moments = """async press => {
+          document.querySelector(press).click();
+          const panel = document.querySelector(".reader"), canvas = document.querySelector(".rotunda > canvas:not([hidden])");
+          const sliding = () => [panel, canvas].flatMap(e => e.getAnimations()).filter(a => a.transitionProperty === "translate");
+          for (let k = 0; k < 8 && sliding().length < 2; k++) await new Promise(requestAnimationFrame);
+          const all = document.getAnimations().filter(a => a.transitionProperty), seen = [];
+          all.forEach(a => a.pause());
+          for (const at of [1, 60, 120, 200, 300, 355]) {
+            all.forEach(a => { a.currentTime = at; });
+            const p = panel.getBoundingClientRect(), c = canvas.getBoundingClientRect();
+            seen.push({ at, bare: Math.max(0, Math.min(innerWidth, p.left)-c.right), shown: getComputedStyle(panel).display,
+              page: panel.querySelector(".reader-body").childElementCount });
+          }
+          all.forEach(a => a.finish());
+          return { slides: sliding().length, all: all.length, seen };
+        }"""
+        opening = page.evaluate(moments, ".gallery-nav .observe")
+        assert opening["all"] and all(m["bare"] < 1.5 for m in opening["seen"]), opening
+        expect(page.locator(".reader h1, .reader h2").first).to_be_visible()
+        closing = page.evaluate(moments, ".reader-close")
+        assert all(m["bare"] < 1.5 and m["shown"] == "grid" and m["page"] for m in closing["seen"]), closing
+        expect(page.locator(".reader")).to_be_hidden()
+        page.wait_for_function("!document.querySelector('.reader-body').childElementCount")
+        dialog.locator(".gallery-nav > button").last.click()
+    finally:
+        page.close()
+
+
+def test_no_empty_animal_card_shows_on_the_way_into_a_room(site):
+    """The card that names an animal is made with the 3D view, before the first frame that could hide it, and
+    used to stand empty beside the title until then."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1000, "height": 700}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        page.evaluate("""() => {
+          window.cards = { made: 0, shown: 0 };
+          new MutationObserver(() => {
+            const card = document.querySelector(".rotunda .field-art");
+            if (card) { cards.made++; if (card.checkVisibility()) cards.shown++; }
+          }).observe(document.querySelector(".rotunda"), { subtree: true, childList: true, attributes: true, attributeFilter: ["hidden", "class"] });
+        }""")
+        dialog.locator(".enter-room").click()
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=60_000)
+        found = page.evaluate("cards")
+        assert found["made"] > 0 and found["shown"] == 0, found
+    finally:
+        page.close()
+
+
+def test_no_footstep_or_note_starts_with_a_click(site):
+    """A minute of walking on stone and wood, rendered offline: no lone sample jumps out. A note's gain used to pass
+    everything until its first event, so about one footstep in ten let a sample through at full level."""
+    browser, base = site
+    page = browser.new_page()
+    try:
+        page.goto(base + "emergence.html")
+        found = page.evaluate("""async () => {
+          const { createAmbience } = await import("./assets/emergence/ambience.js");
+          const ctx = new OfflineAudioContext(2, 44100*30, 44100), own = OfflineAudioContext.prototype;
+          const halt = own.suspend.bind(ctx), go = own.resume.bind(ctx);
+          ctx.resume = ctx.suspend = () => Promise.resolve();
+          const ambience = createAmbience(ctx);
+          ambience.stand(0, 0, 0, 7);
+          ambience.play("garden");
+          let steps = 0;
+          for (let t = .5; t < 29; t += .137) halt(t).then(() => {
+            ambience.stand(++steps%2*.75, 0, 0, 7, 0, steps%4 < 2 ? "stone" : "wood");
+            go();
+          });
+          const heard = (await own.startRendering.call(ctx)).getChannelData(0);
+          ambience.stop();
+          let clicks = 0, peak = 0;
+          for (let i = 1; i < heard.length-1; i++) {
+            peak = Math.max(peak, Math.abs(heard[i]));
+            if (Math.min(Math.abs(heard[i]-heard[i-1]), Math.abs(heard[i]-heard[i+1])) > .12) clicks++;
+          }
+          return { steps, clicks, peak };
+        }""")
+        assert found["steps"] > 200 and .02 < found["peak"] < .6 and found["clicks"] == 0, found
+    finally:
+        page.close()
+
+
+def test_museum_sound_stays_gentle(site):
+    """The sound lies under the pictures. Rendered offline, in loudness as the ear weighs it (BS.1770): every space
+    sits near the same quiet level, a whale passing or an exhibit setting off rises only a little out of it, peaks
+    stay far below full scale, and little energy lies between 2 and 5 kHz, where the ear tires first. The garden once
+    had a third of its energy there, its falls were 13 dB over its gate, and a whale raised the room by 8 dB.
+    And no two spaces share their music: the hall and the seven study rooms once had one bed between them."""
+    browser, base = site
+    page = browser.new_page()
+    try:
+        page.goto(base + "emergence.html")
+        heard = page.evaluate("""async () => {
+          // The same performance each time: the noise and the moments of the calls are drawn from one seed. The sound's
+          // code keeps its own Math.random from the moment it loads, so the seeded one must be there before it.
+          const chance = Math.random;
+          let k = 7;
+          Math.random = () => (k = (k*1664525+1013904223)>>>0)/2**32;
+          const { createAmbience, spaceOf } = await import("./assets/emergence/ambience.js");
+          const rate = 44100, own = OfflineAudioContext.prototype, every = window.setInterval;
+          const through = async (buffer, chain) => {
+            const ctx = new OfflineAudioContext(2, buffer.length, rate), source = ctx.createBufferSource();
+            source.buffer = buffer;
+            let last = source;
+            for (const [type, frequency, gain, q] of chain) {
+              const f = ctx.createBiquadFilter();
+              f.type = type; f.frequency.value = frequency; f.gain.value = gain; f.Q.value = q;
+              last = last.connect(f);
+            }
+            last.connect(ctx.destination);
+            source.start();
+            return own.startRendering.call(ctx);
+          };
+          // Mean square of both channels in blocks of a tenth of a second, from the fourth second on.
+          const blocks = buffer => {
+            const out = [], n = rate/10, L = buffer.getChannelData(0), R = buffer.getChannelData(1);
+            for (let i = rate*4; i+n <= L.length; i += n) { let e = 0; for (let j = i; j < i+n; j++) e += L[j]**2+R[j]**2; out.push(e/n); }
+            return out;
+          };
+          const mean = list => list.reduce((a, b) => a+b, 0)/list.length, dB = v => 10*Math.log10(v+1e-12);
+          // How much of each note from A2 to A5 there is, against its neighbours: what a room's music is made of.
+          const pitches = buffer => {
+            const step = 8, L = buffer.getChannelData(0), R = buffer.getChannelData(1), n = 2048, low = [];
+            for (let i = rate*4; i+step <= L.length; i += step) { let v = 0; for (let j = i; j < i+step; j++) v += L[j]+R[j]; low.push(v/step); }
+            const levels = Array.from({ length:37 }, (_, k) => {
+              const w = 2*Math.PI*110*2**(k/12)*step/rate, c = 2*Math.cos(w);
+              let sum = 0;
+              for (let at = 0; at+n <= low.length; at += n) { let a = 0, b = 0; for (let i = 0; i < n; i++) { const v = low[at+i]*(.5-.5*Math.cos(2*Math.PI*i/n))+c*a-b; b = a; a = v; } sum += a*a+b*b-c*a*b; }
+              return dB(sum);
+            });
+            return levels.map((v, k) => v-mean(levels.slice(Math.max(0, k-6), k+7)));
+          };
+          async function listen(space, room, [x, y], { mass = 0, mark, cue, once, seconds = 12, seed = 7 } = {}) {
+            k = seed;
+            const ctx = new OfflineAudioContext(2, rate*seconds, rate);
+            const halt = own.suspend.bind(ctx), go = own.resume.bind(ctx);
+            ctx.resume = ctx.suspend = () => Promise.resolve();
+            let beat;
+            window.setInterval = f => { beat = f; return 0; };
+            const ambience = createAmbience(ctx);
+            ambience.stand(x, y, 0, room, mass);
+            ambience.play(space);
+            window.setInterval = every;
+            for (let t = .25; t < seconds; t += .25) halt(t).then(() => {
+              if (mark !== undefined && t === 4) ambience.mark(mark);
+              if (cue && (once ? t === 4 : t%2 === 0 && t >= 4)) ambience.cue(cue);
+              beat();
+              go();
+            });
+            const buffer = await own.startRendering.call(ctx);
+            ambience.stop();
+            let peak = 0;
+            for (const c of [0, 1]) for (const v of buffer.getChannelData(c)) peak = Math.max(peak, Math.abs(v));
+            const weighed = blocks(await through(buffer, [["highshelf", 1500, 4, .7], ["highpass", 38, 0, -6]]));
+            const moments = weighed.slice(3).map((_, i) => mean(weighed.slice(i, i+4)));
+            const band = blocks(await through(buffer, [["highpass", 2000, 0, -3], ["highpass", 2000, 0, -3], ["lowpass", 5000, 0, -3], ["lowpass", 5000, 0, -3]]));
+            return { loud: dB(mean(weighed)), moment: dB(Math.max(...moments)), peak: 2*dB(peak), sharp: mean(band)/mean(blocks(buffer)), pitches: pitches(buffer) };
+          }
+          const places = { hall: [-1, [0, 0], [0, 5]], orbits: [0, [0, -1]], flight: [1, [0, -1]], grove: [2, [0, -1]], tide: [3, [0, -1], [0, 4]],
+            pavilion: [4, [0, -1]], lattice: [5, [0, -1]], sorting: [8, [0, -1]], aquarium: [6, [0, -4], [-.8, 4], [0, 9], [16.8, 4], [0, 18]],
+            garden: [7, [0, -5.5], [-2.6, 1], [3.5, 1], [0, 9.2], [3.5, 20.5], [-1, 21.6]] };
+          const out = { places: {}, marks: {} };
+          for (const [space, [room, ...spots]] of Object.entries(places)) for (const spot of spots) out.places[space+" "+spot] = await listen(space, room, spot, { seconds: room < 0 || room > 5 && room < 8 ? 12 : 16 });
+          out.whale = await listen("aquarium", 6, [-.8, 4], { mass: 1 });
+          for (const room of [0, 1, 2, 3, 4, 5, 8]) out.marks[room] = await listen(spaceOf(room), room, [0, -1], { mark: room, seconds: 16 });
+          out.spout = await listen("garden", 7, [-3.7, 10.3], { cue: "spout" });
+          out.frog = await listen("garden", 7, [-2.6, 9.6], { cue: "frog0" });
+          // An airliner leaving the Flight deck's west runway, and one landing on its east one.
+          for (const cue of ["roll", "land"]) out[cue] = await listen("flight", 1, [0, -1], { cue, once: true, seconds: 16 });
+          const again = await listen("hall", -1, [0, 0]);
+          out.same = Math.abs(again.loud-out.places["hall 0,0"].loud) < .001;
+          // Two rooms with one music would agree note for note. Two performances of each are compared both ways round:
+          // by chance alone, one of them can sit further from its neighbor than the rooms are.
+          const like = (a, b) => { const top = a.reduce((s, v, i) => s+v*b[i], 0); return top/Math.sqrt(a.reduce((s, v) => s+v*v, 0)*b.reduce((s, v) => s+v*v, 0)); };
+          const music = {};
+          for (const [name, room, spot] of [["hall", -1, [0, 3]], ["orbits", 0, [0, -1]], ["flight", 1, [0, -1]], ["grove", 2, [0, -1]], ["tide", 3, [0, -1]], ["pavilion", 4, [0, -1]],
+            ["lattice", 5, [0, -1]], ["sorting", 8, [0, -1]], ["aquarium", 6, [0, -4]], ["garden", 7, [0, 9]]]) {
+            music[name] = [];
+            for (const seed of [7, 11]) music[name].push((await listen(name, room, spot, { seconds: 26, seed })).pitches);
+          }
+          Math.random = chance;
+          out.alike = Object.keys(music).flatMap((a, i, all) => all.slice(i+1).map(b => [Math.max(...music[a].flatMap(x => music[b].map(y => like(x, y)))), a, b])).sort((a, b) => b[0]-a[0]);
+          for (const heard of [...Object.values(out.places), ...Object.values(out.marks), out.whale, out.spout, out.frog, out.roll, out.land]) delete heard.pitches;
+          return out;
+        }""")
+        rounded = json.dumps(heard, indent=1, default=str)
+        places = heard["places"]
+        everything = [*places.values(), heard["whale"], *heard["marks"].values(), heard["spout"], heard["frog"], heard["roll"], heard["land"]]
+        levels = [place["loud"] for place in places.values()]
+        assert heard["same"], "one seed must give one performance"
+        assert len(heard["alike"]) == 45 and heard["alike"][0][0] < .78, "every space has music of its own: " + str(heard["alike"][:3])
+        assert max(levels) - min(levels) < 10 and max(levels) < -20 and min(levels) > -36, rounded
+        assert max(sound["peak"] for sound in everything) < -7.5, rounded
+        assert max(sound["sharp"] for sound in everything) < .12, rounded
+        assert heard["whale"]["loud"] - places["aquarium -0.8,4"]["loud"] < 3, rounded
+        rooms = ["orbits", "flight", "grove", "tide", "pavilion", "lattice", None, None, "sorting"]
+        for room, mark in heard["marks"].items():
+            assert mark["moment"] - places[rooms[int(room)] + " 0,-1"]["moment"] < 3, (room, rounded)
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
+    """Sound stays silent until pressed. Then each space plays its own generated bed: the garden is
+    brighter than the aquarium's deep water. Pressing again fades out and suspends the audio."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800})
+    page.add_init_script("""(() => {
+      const connect = AudioNode.prototype.connect;
+      window.contexts = [];
+      const Context = window.AudioContext;
+      window.AudioContext = function(...args) { const c = new Context(...args); window.contexts.push(c); return c; };
+      AudioNode.prototype.connect = function(target, ...rest) {
+        if (target === this.context.destination && !window.tap) {
+          window.tap = this.context.createAnalyser();
+          window.tap.fftSize = 4096;
+          connect.call(this, window.tap);
+        }
+        return connect.call(this, target, ...rest);
+      };
+      window.listen = () => {
+        const wave = new Float32Array(tap.fftSize);
+        tap.getFloatTimeDomainData(wave);
+        return { rms: Math.sqrt(wave.reduce((s, x) => s + x*x, 0)/wave.length), state: tap.context.state };
+      };
+      // The notes fall at random, so one moment says little of how bright a space is. This hears three seconds of it.
+      window.brightness = async () => {
+        const sum = new Float64Array(tap.frequencyBinCount), bins = new Float32Array(sum.length);
+        for (const end = performance.now()+3000; performance.now() < end; await new Promise(r => setTimeout(r, 90))) {
+          tap.getFloatFrequencyData(bins);
+          bins.forEach((db, i) => { sum[i] += 10 ** (db/10); });
+        }
+        return sum.reduce((m, v, i) => m + v*i, 0)/sum.reduce((p, v) => p + v, 0)*tap.context.sampleRate/tap.fftSize;
+      };
+    })()""")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        dialog = page.locator(".rotunda")
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+        sound = dialog.locator(".sound")
+        expect(sound).to_be_visible()
+        expect(sound).to_have_attribute("aria-pressed", "false")
+        assert page.evaluate("window.contexts.length") == 0, "no audio until the visitor asks"
+        box = sound.bounding_box()
+        assert box["width"] >= 44 and box["height"] >= 44
+        assert box["x"] >= 0 and box["x"] + box["width"] <= width
+
+        def heard(space):
+            page.mouse.move(5, 5)
+            page.mouse.move(9, 9)
+            # From the keyboard: a frame drawn in software can outlast the wait that fades the controls.
+            dialog.locator("." + space).press("Enter")
+            expect(dialog).to_have_attribute("data-space", "6" if space == "aquarium" else "7", timeout=ROOM_OPENS)
+            page.wait_for_timeout(2500)
+            return page.evaluate("async () => ({ centroid: await brightness(), ...listen() })")
+
+        sound.click()
+        expect(sound).to_have_attribute("aria-pressed", "true")
+        page.wait_for_function("() => window.tap && listen().rms > .003", timeout=10000)
+        hall = page.evaluate("listen()")
+        water = heard("aquarium")
+        garden = heard("garden")
+        for bed in (hall, water, garden):
+            assert bed["state"] == "running" and .003 < bed["rms"] < .2, bed
+        assert garden["centroid"] > 2 * water["centroid"], (water, garden)
+        page.mouse.move(5, 5)
+        page.mouse.move(9, 9)
+        sound.click()
+        expect(sound).to_have_attribute("aria-pressed", "false")
+        page.wait_for_function("() => listen().state === 'suspended'", timeout=5000)
+        assert page.evaluate("listen().rms") < .001
+        # Leaving the museum with the sound on stops it as well.
+        sound.press("Enter")
+        page.wait_for_function("() => listen().state === 'running' && listen().rms > .003", timeout=10000)
+        page.keyboard.press("Escape")
+        expect(dialog).to_be_hidden()
+        page.wait_for_function("() => listen().state === 'suspended'", timeout=5000)
+        assert page.evaluate("window.contexts.length") == 1
+        assert not errors
+    finally:
+        page.close()
+
+
+def test_walk_reopen_and_second_pointer(site):
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        # Simulate a transport which delivers a stale response after cancellation.
+        page.evaluate("""() => {
+          const original = window.fetch;
+          window.fetch = async (input,init) => {
+            if (!String(input).split('?')[0].endsWith('rotunda.bin')) return original(input,init);
+            window.fetch = original;
+            await new Promise(resolve => {window.releaseMesh = resolve;});
+            const response = await original(input), read = response.arrayBuffer.bind(response);
+            // Mark the stale attempt as settled one task after it has read the mesh: everything it does next
+            // (the abort checks, the catch and the finally) runs before that task.
+            response.arrayBuffer = async () => {
+              const bytes = await read();
+              setTimeout(() => {window.staleSettled = true;});
+              return bytes;
+            };
+            return response;
+          };
+        }""")
+        page.locator(".walk").click()
+        page.wait_for_function("!!window.releaseMesh")
+        page.keyboard.press("Escape")
+        page.locator(".museum-entry").click()
+        with page.expect_response("**/rotunda.bin*"):
+            page.evaluate("releaseMesh()")
+        page.wait_for_function("window.staleSettled === true")
+        # The canceled attempt must not start a walk in the reopened museum.
+        expect(page.locator(".rotunda")).to_have_attribute("open", "")
+        expect(page.locator(".rotunda")).not_to_have_class(re.compile(r"\bwalking\b"))
+        expect(page.locator(".walk-view")).to_have_count(0)
+        expect(page.locator(".walk")).to_be_enabled()
+        expect(page.locator(".walk")).not_to_have_text("Loading…")
+        page.locator(".walk").click()
+        expect(page.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
+        page.evaluate("""() => {
+          const gl = document.querySelector('.walk-view').getContext('webgl2');
+          const program = gl.getParameter(gl.CURRENT_PROGRAM);
+          window.heading=()=>gl.getUniform(program,gl.getUniformLocation(program,'eye'))[2];
+        }""")
+        page.mouse.move(610, 310)
+        page.mouse.down()
+        page.locator(".walk-view").evaluate("""c => {
+          for (const type of ['pointerdown','pointermove','lostpointercapture'])
+            c.dispatchEvent(new PointerEvent(type, {pointerId: 99, clientX: 920, isPrimary: false}));
+        }""")
+        assert page.evaluate("heading()") == 0
+        page.mouse.move(470, 310)
+        page.mouse.up()
+        assert page.evaluate("heading()") > .2
+        assert not errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_owlcot_terminal_uses_the_owlcot_tui_design(site, width):
+    """The entry terminal wears Owlcot's own TUI: amber glowing OWLCOT banner under the owl, green OK
+    tags, an amber motd rule, a live clock on wide screens, and the heading stays in the terminal."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 812}, reduced_motion="reduce")
+    try:
+        page.goto(base + "emergence.html")
+        assert page.locator("#title-block-header h1").count() == 0
+        expect(page.locator(".scope-copy h1")).to_have_text("Owlcot")
+        banner = page.locator(".owl-card .banner")
+        expect(banner).to_be_visible()
+        style = banner.evaluate("e => { const c = getComputedStyle(e); return [c.color, c.textShadow, c.fontFamily]; }")
+        # The glow is the accent mixed toward transparent, which Chromium reports as color(srgb …).
+        assert style[0] == "rgb(255, 184, 108)" and "16px" in style[1] and "JetBrains" in style[2], style
+        card, copy = page.locator(".owl-card").bounding_box(), page.locator(".scope-copy").bounding_box()
+        assert card["x"] + card["width"] <= copy["x"] + copy["width"] + 1, (card, copy)
+        assert page.locator(".boot > div:nth-child(2) b").evaluate("e => getComputedStyle(e).color") == "rgb(74, 222, 128)"
+        assert page.locator(".motd").evaluate("e => getComputedStyle(e).borderLeftColor") == "rgb(255, 184, 108)"
+        assert page.locator("label[for=command]").evaluate("e => getComputedStyle(e).color") == "rgb(74, 222, 128)"
+        if width == 1280:
+            expect(page.locator(".scope-bar .clock")).to_have_text(re.compile(r"^\d\d:\d\d:\d\d$"))
+            bar = page.locator(".scope-bar").bounding_box()
+            exit_link = page.locator(".scope-bar a").bounding_box()
+            assert exit_link["x"] + exit_link["width"] > bar["x"] + bar["width"] - 40, "Exit sits at the right end"
+        assert page.locator(".scope-bar a").bounding_box()["height"] >= 44
+        # The status bar is visible text: at least the 13 px monospace floor on a phone (.10x/metrics.md).
+        if width < 800:
+            assert page.locator(".scope-bar .host").evaluate("e => parseFloat(getComputedStyle(e).fontSize)") >= 13
+        # The canvas forest is Owlcot's green-black treeline with amber fireflies.
+        page.wait_for_timeout(300)
+        forest = page.locator(".scope-screen > canvas").evaluate("""c => {
+          const d = c.getContext('2d').getImageData(0, Math.round(c.height*.6), c.width, Math.round(c.height*.4)).data;
+          let green = 0, blue = 0, amber = 0;
+          for (let i = 0; i < d.length; i += 4) {
+            const [r, g, b, a] = [d[i], d[i+1], d[i+2], d[i+3]];
+            if (a > 200 && r + g + b > 30 && r + g + b < 200) g > b && g > r ? green++ : b > g && blue++;
+            if (a > 60 && r > 150 && r > g && g > b + 30) amber++;
+          }
+          return { green, blue, amber };
+        }""")
+        assert forest["green"] > 10 * max(1, forest["blue"]) and forest["amber"] > 0, forest
+        page.emulate_media(forced_colors="active")
+        expect(page.locator(".scope-bar .crt")).to_be_hidden()
+    finally:
+        page.close()
+
+
+def test_morningstar_boot_continues_the_unlocked_lines_and_colours(site):
+    """After the unlock the CRT types the page's own Morningstar boot lines in the same palette: a violet
+    prompt with a gold path, gold OK tags and pale text, every line inside the glass."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800})
+    page.add_init_script("""(() => {
+      window.drawn = [];
+      const fillText = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (text, ...rest) {
+        if (this.canvas.closest && this.canvas.closest('.departure'))
+          window.drawn.push([String(text), this.fillStyle, rest[0] + this.measureText(String(text)).width]);
+        return fillText.call(this, text, ...rest);
+      };
+    })()""")
+    read = """els => els.map(e => e.textContent.replace(/\\s+/g, ' ').trim())"""
+    try:
+        page.goto(base + "emergence.html")
+        locked = page.locator(".scope .boot > div:not(.bar)").evaluate_all(read)
+        assert locked[0] == "[ OK ] Owlcot · Hermes — dark forest edition", locked
+        page.locator(".login").click()
+        expect(page.locator(".scope")).to_have_attribute("data-tui", "morningstar")
+        lines = page.locator(".scope .boot > div:not(.bar)").evaluate_all(read)
+        ok = [line[6:] for line in lines if line.startswith("[ OK ]")]
+        assert ok and ok[0] == " Morningstar Unlimited — museum of emergence", lines
+        expect(page.get_by_role("dialog", name="Starting Morningstar Unlimited")).to_be_visible(timeout=8000)
+        page.wait_for_function("last => drawn.some(([t]) => t === last)", arg=ok[-1], timeout=8000)
+        drawn = page.evaluate("drawn")
+        full = {text for text, _, _ in drawn}
+        colour = {text: fill for text, fill, _ in drawn}
+        # Every boot line ends inside the glass, which curves in at x ≈ 126 in the monitor's units.
+        right = max(end for _, _, end in drawn)
+        assert right <= 120, right
+        for rest in ok:
+            assert rest in full and colour[rest] == "#eee8f8", (rest, sorted(full)[:40])
+        assert colour.get("OK") == "#fcd34d"
+        assert colour.get("~") == "#fde68a" and colour.get("morningstar@unlimited:") == "#c4b5fd"
+        assert colour.get(" enter museum") == "#eee8f8"
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_login_unlocks_morningstar_unlimited_before_the_boot(site, width):
+    """Owlcot guards the session: logging in unlocks Morningstar Unlimited on the page (title card, palette,
+    host, boot log, horizon) before the monitor boots, and logging out locks it back to Owlcot."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 812})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    sample = """c => {
+      const d = c.getContext('2d').getImageData(0, Math.round(c.height*.6), c.width, Math.round(c.height*.4)).data;
+      let green = 0, violet = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const [r, g, b, a] = [d[i], d[i+1], d[i+2], d[i+3]];
+        if (a < 200 || r + g + b < 30 || r + g + b > 260) continue;
+        if (g > r && g > b) green++;
+        else if (b > g && r > g) violet++;
+      }
+      return { green, violet };
+    }"""
+    try:
+        page.goto(base + "emergence.html")
+        expect(page.locator(".scope-bar .host")).to_have_text("guest@owlcot")
+        expect(page.locator(".owl-card")).to_be_visible()
+        expect(page.locator(".star-card")).to_be_hidden()
+        page.locator(".login").click()
+        scope = page.locator(".scope")
+        expect(scope).to_have_attribute("data-tui", "morningstar")
+        # The unlock comes first: the monitor has not taken over yet.
+        assert page.locator(".departure").count() == 0
+        expect(page.locator(".scope output")).to_contain_text("unlocking Morningstar Unlimited")
+        expect(page.locator(".star-card")).to_be_visible()
+        expect(page.locator(".owl-card")).to_be_hidden()
+        expect(page.locator(".scope-copy h1")).to_have_text("Morningstar Unlimited")
+        expect(page.locator(".scope-bar .host")).to_have_text("morningstar@unlimited")
+        expect(page.locator(".scope-bar .theme b")).to_have_text("dawn")
+        expect(page.locator(".scope form label")).to_have_text("morningstar@unlimited:~$")
+        expect(page.locator(".scope .commands button")).to_have_count(0)
+        # Colours fade across to dawn over 0.7 s; wait for where they settle.
+        page.wait_for_function("""() => getComputedStyle(document.querySelector('.boot > div:nth-child(2) b')).color === 'rgb(252, 211, 77)'
+          && getComputedStyle(document.querySelector('.motd')).borderLeftColor === 'rgb(249, 168, 212)'""", timeout=3000)
+        assert page.locator(".departure").count() == 0, "the palette settles before the monitor takes over"
+        card, copy = page.locator(".star-card").bounding_box(), page.locator(".scope-copy").bounding_box()
+        assert card["x"] + card["width"] <= copy["x"] + copy["width"] + 1, (card, copy)
+        page.wait_for_timeout(250)
+        dawn = page.locator(".scope-screen > canvas").evaluate(sample)
+        assert dawn["violet"] > 10 * max(1, dawn["green"]), dawn
+        # Then the Morningstar boot plays on the monitor and lands in the sky.
+        page.get_by_role("button", name="Skip intro").click()
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        page.get_by_role("button", name="Log out").click()
+        page.get_by_role("dialog", name="Shutting down Morningstar Unlimited").get_by_role("button", name="Skip").click()
+        expect(page.locator(".login")).to_be_focused()
+        assert scope.get_attribute("data-tui") is None
+        expect(page.locator(".owl-card")).to_be_visible()
+        expect(page.locator(".scope-copy h1")).to_have_text("Owlcot")
+        expect(page.locator(".scope-bar .host")).to_have_text("guest@owlcot")
+        expect(page.locator(".scope form label")).to_have_text("guest@owlcot:~$")
+        page.wait_for_timeout(250)
+        forest = page.locator(".scope-screen > canvas").evaluate(sample)
+        assert forest["green"] > 10 * max(1, forest["violet"]), forest
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_morningstar_unlock_holds_a_dawn_beat_before_the_boot(site, width):
+    """After the unlock the page holds a short animated beat: the morning star rises out of the pines,
+    a light runs across the banner and an alignment meter fills before the monitor boots."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 812})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    # The brightest pixel in the right half of the sky is the star; its row falls as it rises.
+    star = """c => {
+      const x0 = Math.round(c.width*.5), d = c.getContext('2d').getImageData(x0, 0, c.width - x0, c.height).data;
+      let best = -1, row = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const v = d[i] + d[i+1] + d[i+2];
+        if (d[i+3] > 200 && v > best) { best = v; row = Math.floor(i / 4 / (c.width - x0)); }
+      }
+      return row;
+    }"""
+    try:
+        page.goto(base + "emergence.html")
+        sync = page.locator(".dawn-sync")
+        expect(sync).to_be_hidden()
+        page.locator(".login").click()
+        expect(sync).to_be_visible()
+        unlocked = time.monotonic()
+        expect(sync).to_contain_text("aligning to the morning star")
+        assert page.locator(".star-card .banner").evaluate(
+            "b => b.getAnimations().some(a => a.animationName === 'banner-shine')")
+        canvas = page.locator(".scope-screen > canvas")
+        page.wait_for_function("parseInt(document.querySelector('.dawn-sync .pct').textContent) >= 10")
+        low, first = canvas.evaluate(star), int(sync.locator(".pct").text_content().rstrip("%"))
+        page.wait_for_function("parseInt(document.querySelector('.dawn-sync .pct').textContent) >= 90")
+        high, later = canvas.evaluate(star), int(sync.locator(".pct").text_content().rstrip("%"))
+        assert later > first and high < low, (first, later, low, high)
+        assert page.locator(".departure").count() == 0, "the monitor waits for the beat"
+        sync_box, copy = sync.bounding_box(), page.locator(".scope-copy").bounding_box()
+        assert sync_box["x"] + sync_box["width"] <= copy["x"] + copy["width"] + 1, (sync_box, copy)
+        expect(sync.locator(".venus")).to_have_text("risen", timeout=3000)
+        page.wait_for_selector(".departure", timeout=5000)
+        assert time.monotonic() - unlocked >= 2, "the beat is held, not flashed"
+        expect(sync).to_be_hidden()
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_living_rooms_keep_the_view_open(site, width):
+    """In the aquarium and the garden the overlay stays light: no repeated museum title, a compact
+    placard, translucent buttons and a short shade, and both rooms fade the controls when still."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 812}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        if width > 1020:
+            expect(dialog.locator(".museum-name")).to_be_visible()
+        expect(dialog.locator(".aquarium")).to_be_enabled(timeout=ROOM_OPENS)
+        for room, space in ((".aquarium", "6"), (".garden", "7")):
+            dialog.locator(room).click()
+            expect(dialog).to_have_attribute("data-space", space, timeout=ROOM_OPENS)
+            page.mouse.move(width / 2, 400)
+            look = dialog.evaluate("""d => {
+              const box = s => d.querySelector(s).getBoundingClientRect(), css = s => getComputedStyle(d.querySelector(s));
+              const alpha = c => { const m = c.match(/rgba?\\(([^)]+)\\)/g) || []; return Math.max(0, ...m.map(x => { const v = x.slice(x.indexOf('(')+1, -1).split(','); return v.length > 3 ? +v[3] : 1; })); };
+              return { name: css('.museum-name').visibility, title: parseFloat(css('.placard strong').fontSize),
+                share: (box('.gallery-top').height + box('.gallery-base').height) / innerHeight,
+                shade: alpha(css('.gallery-base').backgroundImage), button: alpha(css('.gallery-nav [data-walk="up"]').backgroundColor) };
+            }""")
+            assert look["name"] == "hidden", look
+            assert dialog.locator(".collection").evaluate("e => parseFloat(getComputedStyle(e).fontSize)") >= 13
+            assert look["title"] <= 32, look
+            assert look["share"] <= (.43 if width < 600 else .34), look
+            assert look["shade"] <= .8 and look["button"] <= .6, look
+            page.wait_for_function("document.querySelector('.rotunda').classList.contains('observing')", timeout=9000)
+            page.mouse.move(width / 2 + 10, 420)
+            expect(dialog).not_to_have_class(re.compile(r"\bobserving\b"))
+    finally:
+        page.close()
+
+
+def test_a_stalled_workstation_plate_cannot_hold_login_or_logout(site):
+    """The boot and shutdown scenes need the workstation plate. A request that never answers, or
+    reduced motion switched on while waiting, takes the plain path; a failed request is retried."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812})
+    held, served = [], {"fail": True}
+    page.route("**/workstation-*.webp", lambda route: held.append(route))
+    try:
+        page.goto(base + "emergence.html")
+        expect(page.locator(".scope-bar .host")).to_have_text("guest@owlcot")
+        page.locator("#command").fill("login")
+        page.keyboard.press("Enter")
+        # Held open, not rejected: the dawn beat runs, then reduced motion releases the wait.
+        expect(page.locator(".dawn-sync")).to_be_visible(timeout=5000)
+        page.emulate_media(reduced_motion="reduce")
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return", timeout=4000)
+        assert page.locator(".departure").count() == 0
+        page.emulate_media(reduced_motion="no-preference")
+        start = page.evaluate("performance.now()")
+        page.locator(".scope-exit").click()
+        expect(page.locator(".scope-bar .host")).to_have_text("guest@owlcot", timeout=8000)
+        assert page.evaluate("performance.now()") - start < 6500
+    finally:
+        page.close()
+    # A failed plate is dropped, and the next attempt asks again and plays its scene.
+    page = browser.new_page(viewport={"width": 1280, "height": 812})
+    def answer(route):
+        if served["fail"]:
+            served["fail"] = False
+            return route.abort()
+        route.continue_()
+    page.route("**/workstation-*.webp", answer)
+    try:
+        page.goto(base + "emergence.html")
+        page.locator("#command").fill("login")
+        page.keyboard.press("Enter")
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return", timeout=15000)
+        assert not served["fail"]
+        page.locator(".scope-exit").click()
+        page.wait_for_selector(".departure", timeout=8000)
+    finally:
+        page.close()
+
+
+def test_a_right_click_on_the_map_garden_gate_keeps_the_map(site):
+    """On the floor plan, a right click on the garden gate leaves the map open; a left click at the same
+    point opens the garden."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".plan").click()
+        # The gate panel's centre, from rotunda.js floorPlan, in CSS pixels.
+        gate = dialog.locator("canvas").first.evaluate("""c => {
+          const w = c.width, h = c.height, size = Math.min(w*.88, h*.57), r = size*.38;
+          const k = c.clientWidth/w, b = c.getBoundingClientRect();
+          return { x: b.left + (w/2 + r*.65)*k, y: b.top + h*.43*k };
+        }""")
+        page.mouse.click(gate["x"], gate["y"], button="right")
+        page.wait_for_timeout(600)
+        expect(dialog).not_to_have_class(re.compile(r"\bwalking\b"))
+        expect(dialog.locator("canvas").first).to_have_attribute("aria-label", re.compile("^Floor plan"))
+        page.mouse.click(gate["x"], gate["y"])
+        expect(dialog).to_have_attribute("data-space", "7", timeout=ROOM_OPENS)
+        expect(dialog).to_have_class(re.compile(r"\bwalking\b"))
+    finally:
+        page.close()
+
+
+def test_museum_ignores_right_clicks_and_quiets_sound_while_it_loads(site):
+    """A right click is not a tap on the hall, and Sound turned off before its generator has loaded
+    leaves the audio context suspended rather than running."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="reduce")
+    page.add_init_script("""(() => {
+      const Real = window.AudioContext;
+      window.AudioContext = function (...args) { const c = new Real(...args); window.__audio = c; return c; };
+    })()""")
+    held = []
+    try:
+        dialog = _open_museum(page, base)
+        box = dialog.locator("canvas").first.bounding_box()
+        # A tap in the hall steps up to the exhibit; a right click must not.
+        spot = (box["x"] + box["width"] / 2, box["y"] + box["height"] * .45)
+        page.mouse.click(*spot, button="right")
+        page.wait_for_timeout(600)
+        expect(dialog.locator(".approach")).to_have_text("Step closer")
+        page.mouse.click(*spot)
+        expect(dialog.locator(".approach")).to_have_text("Step back", timeout=5000)
+        page.route("**/ambience.js*", lambda route: held.append(route))
+        dialog.locator(".sound").click()
+        page.wait_for_function("window.__audio && window.__audio.state === 'running'", timeout=5000)
+        dialog.locator(".sound").click()
+        page.wait_for_function("window.__audio.state === 'suspended'", timeout=3000)
+        for route in held:
+            route.continue_()
+        page.wait_for_timeout(500)
+        assert page.evaluate("window.__audio.state") == "suspended"
+        dialog.locator(".sound").click()
+        page.wait_for_function("window.__audio.state === 'running'", timeout=5000)
+    finally:
+        page.close()
+
+
+def test_late_museum_failure_and_other_studies_leave_the_page_alone(site):
+    """A museum load that fails after the visitor closed it does not report over the prompt, and the
+    Lorenz still never stands in for another study before the live figure starts."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="reduce")
+    held = []
+    page.route("**/rotunda.js*", lambda route: held.append(route))
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        still = page.evaluate("""() => {
+          const section = document.querySelector('section.emergence'), img = section.querySelector('.emergence-still img');
+          const seen = key => { section.setAttribute('data-study', key); return getComputedStyle(img).visibility; };
+          return [seen('rossler'), seen('lorenz')];
+        }""")
+        assert still == ["hidden", "visible"], still
+        page.locator(".museum-entry").click()
+        expect(page.locator(".rotunda")).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(page.locator(".rotunda")).to_be_hidden()
+        page.wait_for_timeout(200)
+        assert held, "the museum module was requested"
+        for route in held:
+            route.abort()
+        page.wait_for_timeout(800)
+        assert "Museum unavailable" not in page.locator(".scope output").first.inner_text()
+    finally:
+        page.close()
+
+
+def test_a_museum_reopened_while_loading_reports_once_and_logout_stays_quiet(site):
+    """Closing and reopening the museum while its module is pending leaves one visit on screen: a failure
+    closes that visit and says so once. After logout the same failure leaves the locked prompt alone."""
+    browser, base = site
+    for logout in (False, True):
+        page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="reduce")
+        errors, held = [], []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.route("**/rotunda.js*", lambda route: held.append(route))
+        try:
+            page.goto(base + "emergence.html")
+            page.locator(".login").click()
+            expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+            gallery, output = page.locator(".rotunda"), page.locator(".scope output").first
+            page.locator(".museum-entry").click()
+            expect(gallery).to_be_visible()
+            page.keyboard.press("Escape")
+            expect(gallery).to_be_hidden()
+            if logout:
+                page.get_by_role("button", name="Log out").click()
+                expect(page.locator(".scope-bar .host")).to_have_text("guest@owlcot")
+                said = output.inner_text()
+            else:
+                page.locator(".museum-entry").click()
+                expect(gallery).to_be_visible()
+            page.wait_for_function("() => true")
+            assert held, "the museum module was requested"
+            for route in held:
+                route.abort()
+            if logout:
+                page.wait_for_timeout(800)
+                assert output.inner_text() == said
+                expect(page.locator(".owl-card")).to_be_visible()
+            else:
+                expect(gallery).to_be_hidden()
+                expect(output).to_have_text("Museum unavailable. Reload to try again.")
+            assert not errors, errors
+        finally:
+            page.close()
+
+
+def test_a_workstation_failure_during_the_dawn_meter_lets_the_beat_end_once(site):
+    """If the workstation image fails while the dawn meter is on screen, login waits for the beat, which ends
+    once; then the attempt is retired and the session opens without the boot scene or a second beat."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="no-preference")
+    errors, held = [], []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.route("**/workstation-*.webp", lambda route: held.append(route))
+    try:
+        page.goto(base + "emergence.html")
+        page.evaluate("""() => {
+          window.doneMarks = 0;
+          new MutationObserver(() => {
+            const sync = document.querySelector('.dawn-sync');
+            if (sync && sync.classList.contains('done')) window.doneMarks++;
+          }).observe(document.querySelector('.scope'), {subtree: true, attributes: true, attributeFilter: ['class']});
+        }""")
+        page.locator(".login").click()
+        expect(page.locator(".dawn-sync .meter")).to_be_visible()
+        page.wait_for_function("document.querySelector('.dawn-sync .pct').textContent !== ''")
+        assert held, "the workstation image was requested"
+        for route in held:
+            route.abort()
+        expect(page.get_by_role("button", name="Log out")).to_be_visible(timeout=6000)
+        expect(page.locator(".dawn-sync")).to_be_hidden()
+        expect(page.locator(".departure")).to_have_count(0)
+        page.wait_for_timeout(3200)
+        assert page.evaluate("window.doneMarks") == 1
+        expect(page.locator(".dawn-sync")).to_be_hidden()
+        expect(page.locator(".departure")).to_have_count(0)
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_choosing_a_study_before_the_figure_starts_hides_the_lorenz_still(site):
+    """With the figure's idle start held, a study chosen from the terminal hides the Lorenz still at once;
+    the still returns for Lorenz, and the canvas takes over once the figure starts."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="reduce")
+    page.add_init_script("window.requestIdleCallback = fn => { (window.idle ||= []).push(fn); return 1; };")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        section = page.locator("section.emergence")
+        section.locator(".emergence-figure").scroll_into_view_if_needed()
+        page.wait_for_function("(window.idle || []).length > 0")
+        still = section.locator(".emergence-still img").first
+        expect(still).to_be_visible()
+        command = page.locator("#command")
+        for name, title, shown in [("rossler", "A fold in time", False), ("lorenz", "The Eternal Return", True),
+                                   ("neuron", "Between bursts", False)]:
+            command.fill("open " + name)
+            command.press("Enter")
+            expect(section.locator(".emergence-title")).to_have_text(title)
+            expect(still).to_be_visible() if shown else expect(still).to_be_hidden()
+        assert section.locator("canvas").first.is_hidden()
+        page.evaluate("window.idle.splice(0).forEach(fn => fn())")
+        expect(section.locator("canvas").first).to_be_visible()
+        expect(section.locator(".emergence-title")).to_have_text("Between bursts")
+    finally:
+        page.close()
+
+
+def test_back_closes_the_museum_and_keeps_the_session(site):
+    """Back, the usual way out of a full-screen view on a phone, returns from the museum to the sky
+    instead of leaving the page. Leaving by ← Sky leaves no extra history entry behind."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + "index.html")
+        page.goto(base + "emergence.html")
+        length = page.evaluate("history.length")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        dialog = page.locator(".rotunda")
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn", timeout=ROOM_OPENS)
+        page.go_back()
+        expect(dialog).not_to_be_visible()
+        assert page.url.endswith("emergence.html")
+        expect(page.locator(".scope-bar .host")).to_have_text("morningstar@unlimited")
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        page.locator(".museum-entry").click()
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn", timeout=ROOM_OPENS)
+        dialog.locator(".leave").click()
+        expect(dialog).not_to_be_visible()
+        page.wait_for_timeout(300)
+        assert page.evaluate("[history.length, history.state]") == [length + 1, None]
+        page.go_back()
+        page.wait_for_url("**/index.html")
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_living_rooms_recover_from_a_lost_gpu_context(site):
+    """Phones drop WebGL contexts when a tab is backgrounded. The museum returns to the hall, says so,
+    and the next room chosen opens in a fresh view instead of 3D staying off until a reload."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        dialog = _open_museum(page, base)
+        expect(dialog.locator(".aquarium")).to_be_enabled(timeout=ROOM_OPENS)
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
+        assert page.evaluate("document.querySelector('.walk-view').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext() ?? true")
+        expect(dialog).not_to_have_attribute("data-space", "6", timeout=5000)
+        expect(dialog.locator(".caption")).to_have_text("The 3D view was interrupted. Choose a room to reopen it.")
+        assert page.locator(".walk-view").count() == 0
+        for room in (".garden", ".aquarium"):
+            expect(dialog.locator(room)).to_be_enabled()
+        dialog.locator(".garden").click()
+        expect(dialog).to_have_attribute("data-space", "7", timeout=ROOM_OPENS)
+        fresh = page.evaluate("""() => { const c = document.querySelector('.walk-view'), gl = c.getContext('webgl2');
+          const p = new Uint8Array(4); gl.readPixels(c.width >> 1, c.height >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p);
+          return { lost: gl.isContextLost(), views: document.querySelectorAll('.walk-view').length, visible: !c.hidden }; }""")
+        assert fresh == {"lost": False, "views": 1, "visible": True}, fresh
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("save_data", [False, True])
+def test_login_warms_the_museum_hall(site, save_data):
+    """Logging in fetches the hall's panorama before the museum is opened, so the hall opens lit
+    instead of waiting on the network, unless the visitor has asked to save data."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="reduce")
+    if save_data:
+        page.add_init_script("Object.defineProperty(navigator, 'connection', { value: { saveData: true } })")
+    fetched = []
+    page.on("request", lambda request: fetched.append(request.url))
+    try:
+        page.goto(base + "emergence.html")
+        expect(page.locator(".scope-bar .host")).to_have_text("guest@owlcot")
+        page.wait_for_timeout(500)
+        assert not any(url.endswith("atrium.webp") for url in fetched)
+        page.locator("#command").fill("login")
+        page.keyboard.press("Enter")
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        page.wait_for_timeout(1500)
+        assert any(url.endswith("atrium.webp") for url in fetched) != save_data, fetched
+        assert not any(url.split("?")[0].endswith(("walk.js", "rotunda.bin")) for url in fetched)
+        page.locator(".museum-entry").click()
+        expect(page.locator(".rotunda .caption")).to_contain_text("Drag to turn", timeout=ROOM_OPENS)
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("worker", ["works", "fails"])
+def test_museum_paints_its_panorama_off_the_main_thread(site, worker):
+    """The hall's panorama is read back and remapped in a worker, and a worker that cannot start
+    (a policy blocking blob: scripts, say) falls back to the page instead of leaving the hall dark."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script("""(() => {
+      const Real = window.Worker, broken = %s;
+      window.__workers = 0;
+      window.Worker = function (url, options) {
+        window.__workers++;
+        if (!broken) return new Real(url, options);
+        const fake = new EventTarget();
+        fake.postMessage = () => setTimeout(() => fake.dispatchEvent(new ErrorEvent("error", { cancelable: true })));
+        fake.terminate = () => {};
+        return fake;
+      };
+    })()""" % ("true" if worker == "fails" else "false"))
+    try:
+        dialog = _open_museum(page, base)
+        expect(dialog.locator(".caption")).to_contain_text("Drag to turn", timeout=ROOM_OPENS)
+        expect(dialog.locator(".aquarium")).to_be_enabled(timeout=ROOM_OPENS)
+        assert page.evaluate("window.__workers") == 1
+        lit = page.evaluate("""() => {
+          const c = [...document.querySelectorAll('.rotunda canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0];
+          const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, seen = new Set();
+          for (let i = 0; i < d.length; i += 4 * 97) seen.add(d[i] << 16 | d[i + 1] << 8 | d[i + 2]);
+          return seen.size;
+        }""")
+        assert lit > 200, lit
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_terminal_captions_stay_short(site):
+    """The terminal's captions are short, plain and exact: tagline, motd, boot log, tips, replies,
+    the unlock lines and the dawn motd, with no reply line running past 48 characters."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812})
+    lines = "e => e.textContent.split('\\n').map(l => l.trim().length)"
+    try:
+        page.goto(base + "emergence.html")
+        expect(page.locator(".tagline")).to_have_text("a tribute to Hermes’s journal")
+        expect(page.locator(".motd")).to_have_text(
+            "owlcot — the way into Jack J. Burleson’s studies.type login to begin · help for commands")
+        expect(page.locator(".scope .boot > div").last).to_have_text("[ WARN ] session locked")
+        expect(page.locator("#tip-login")).to_have_text("Start a session. No password needed.")
+        expect(page.locator("#tip-help")).to_have_text("List the commands.")
+        output, command = page.locator(".scope output"), page.locator("#command")
+        for name, reply in [("help", "Type login to begin. No password needed."),
+                            ("lorenz", "Locked. Type login to begin. No password needed.")]:
+            command.fill(name)
+            command.press("Enter")
+            expect(output).to_have_text(reply)
+        command.fill("login")
+        command.press("Enter")
+        expect(output).to_have_text("[ OK ] welcome back, morningstar\n[ OK ] unlocking Morningstar Unlimited…")
+        expect(page.locator(".tagline")).to_have_text("dawn edition · studies in emergence")
+        expect(page.locator(".motd")).to_have_text("morningstar unlimited — unlocked.booting the museum…")
+        page.get_by_role("button", name="Skip intro").click()
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        for name, reply in [("help", "museum  enter the museum\nls  list the studies\nopen <name>  open a study, e.g. open neuron\n"
+                                     "rotate <degrees>  set the angle, −180 to 180\nmath  show the equations\nlogout  return to Owlcot"),
+                            ("xyzzy", "Unknown command. Type help for commands.")]:
+            command.fill(name)
+            command.press("Enter")
+            expect(output).to_have_text(reply)
+            assert max(output.evaluate(lines)) <= 48, output.text_content()
+    finally:
+        page.close()
+
+
+
+def test_dawn_beat_reuses_the_painted_night(site):
+    """The dawn beat redraws the terminal sky every frame. The stars and pines never move, so they are
+    painted once and reused: during the beat no pine path is traced on the visible canvas. Retracing
+    them held the beat near 35 frames a second at 1280 px."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="no-preference")
+    try:
+        page.add_init_script("""
+          window.__traced = 0;
+          const lineTo = CanvasRenderingContext2D.prototype.lineTo;
+          CanvasRenderingContext2D.prototype.lineTo = function (...args) {
+            if (this.canvas.isConnected && this.canvas.closest('.scope-screen')) window.__traced++;
+            return lineTo.apply(this, args);
+          };
+        """)
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.wait_for_function("parseInt(document.querySelector('.dawn-sync .pct')?.textContent) >= 10")
+        before = page.evaluate("window.__traced")
+        page.wait_for_function("parseInt(document.querySelector('.dawn-sync .pct').textContent) >= 90")
+        assert page.evaluate("window.__traced") == before, "the beat retraced the pines on the visible canvas"
+        # The night is still drawn: violet pines fill the lower canvas at dawn.
+        violet = page.locator(".scope-screen > canvas").evaluate("""c => {
+          const d = c.getContext('2d').getImageData(0, Math.round(c.height*.75), c.width, Math.round(c.height*.25)).data;
+          let n = 0;
+          for (let i = 0; i < d.length; i += 4) if (d[i+3] > 200 && d[i+2] > d[i+1] && d[i] > d[i+1]) n++;
+          return n;
+        }""")
+        assert violet > 1000, violet
+    finally:
+        page.close()
+
+@pytest.mark.parametrize("turned_on", ["reduced-motion", "forced-colours"])
+def test_dawn_beat_settles_when_motion_preferences_change(site, turned_on):
+    """Turning on reduced motion or forced colours during the dawn beat stops it at once: the star
+    stops moving, the meter goes and the session opens without the monitor."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="no-preference")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.wait_for_function("parseInt(document.querySelector('.dawn-sync .pct')?.textContent) >= 4")
+        page.emulate_media(reduced_motion="reduce" if turned_on == "reduced-motion" else "no-preference",
+                           forced_colors="active" if turned_on == "forced-colours" else "none")
+        expect(page.locator(".dawn-sync")).to_be_hidden(timeout=1000)
+        canvas = page.locator(".scope-screen > canvas")
+        still = canvas.evaluate("c => c.toDataURL()")
+        page.wait_for_timeout(300)
+        assert canvas.evaluate("c => c.toDataURL()") == still, "the star stops rising"
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        assert page.locator(".departure").count() == 0
+    finally:
+        page.close()
+
+
+def test_failed_room_image_cannot_unlock_after_logout(site):
+    """If the workstation image fails, login opens the session at once; logging out straight away must
+    leave Owlcot locked even after the retired unlock's delay would have ended."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 812}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        failed = []
+        page.route("**/workstation-*.webp", lambda route: (failed.append(route.request.url), route.abort()))
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        # The workstation image really failed, and the session opened without its boot scene.
+        logout = page.get_by_role("button", name="Log out")
+        expect(logout).to_be_visible()
+        assert failed, "the workstation image was never requested"
+        expect(page.locator(".departure")).to_have_count(0)
+        expect(page.locator(".field-nav strong")).to_have_text("The Eternal Return")
+        logout.click()
+        expect(page.locator(".scope-bar .host")).to_have_text("guest@owlcot")
+        page.wait_for_timeout(3500)
+        scope = page.locator(".scope")
+        assert scope.get_attribute("data-tui") is None
+        expect(scope).not_to_have_class(re.compile(r"\bunlocking\b"))
+        expect(page.locator(".scope-bar .host")).to_have_text("guest@owlcot")
+        expect(page.locator(".scope form label")).to_have_text("guest@owlcot:~$")
+        expect(page.locator(".owl-card")).to_be_visible()
+        expect(page.locator(".dawn-sync")).to_be_hidden()
+        assert not errors, errors
+    finally:
+        page.close()
+
+def _open_museum(page, base):
+    page.goto(base + "emergence.html")
+    page.locator(".login").click()
+    page.locator(".museum-entry").click()
+    dialog = page.locator(".rotunda")
+    expect(dialog.locator(".caption")).to_contain_text("Drag to turn")
+    return dialog
+
+
+def test_museum_map_names_and_aquarium_label(site):
+    """The map renames the canvas while it shows, and the Aquarium label opens the tank like its pool."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        canvas = dialog.locator("canvas").first
+        first_person = canvas.get_attribute("aria-label")
+        dialog.locator(".plan").click()
+        expect(canvas).to_have_attribute("aria-label", re.compile(r"^Floor plan of the rotunda"))
+        dialog.locator(".plan").click()
+        expect(canvas).to_have_attribute("aria-label", first_person)
+        dialog.locator(".plan").click()
+        # The label's centre, from the plan's own layout (rotunda.js floorPlan), in CSS pixels.
+        x, y = canvas.evaluate("""c => {
+          const w = c.width, h = c.height, size = Math.min(w*.88, h*.57), unit = Math.min(w/375, h/800);
+          const font = Math.round(Math.min(18*unit, size*.039)), k = c.clientWidth/w, r = c.getBoundingClientRect();
+          return [r.left + w/2*k, r.top + (h*.43 + size*.136 - font*.35)*k];
+        }""")
+        page.mouse.click(x, y)
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width, height", [(320, 640), (375, 667), (390, 844), (768, 1024)])
+def test_the_map_keeps_its_names_on_the_screen_and_off_the_text(site, width, height):
+    """On a phone the plan fits between the toolbar and the placard. "Tide hall" used to run into the placard, and
+    "Garden" into the edge of the screen."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    page.add_init_script("""window.names = {}; const write = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function(text, x, y) {
+        const m = this.measureText(text), c = this.canvas, k = c.clientWidth / c.width, from = this.textAlign === "right" ? x - m.width : x - m.width/2;
+        if (c.closest(".rotunda")) names[text] = [from*k, (from+m.width)*k, (y-m.actualBoundingBoxAscent)*k, (y+m.actualBoundingBoxDescent)*k];
+        return write.apply(this, arguments); };""")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".plan").click()
+        page.wait_for_function("'Tide hall' in names")
+        names, tools, placard = page.evaluate("""[names, document.querySelector('.rotunda .tools').getBoundingClientRect().bottom,
+          document.querySelector('.rotunda .placard').getBoundingClientRect().top]""")
+        assert {"Twin orbits", "Tide hall", "Garden", "Sorting hall", "Aquarium"} <= set(names), names
+        for name, (left, right, top, bottom) in names.items():
+            assert left >= 2 and right <= width - 2 and top >= tools and bottom <= placard, (name, left, right, top, bottom, tools, placard)
+    finally:
+        page.close()
+
+
+def test_a_tool_that_is_on_stays_readable_under_the_pointer(site):
+    """Pointing at a pressed tool fills it with cream, so its brass label has to turn dark."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".plan").click()
+        dialog.locator(".plan").hover()
+        page.wait_for_function("() => getComputedStyle(document.querySelector('.plan')).backgroundColor === 'rgb(255, 240, 199)'")
+        page.wait_for_function("() => getComputedStyle(document.querySelector('.plan')).color === 'rgb(8, 20, 38)'")
+    finally:
+        page.close()
+
+
+def test_the_mailroom_is_the_seventh_exhibit(site):
+    """The mailroom is met between the pavilion and the lattice. The map's west wing opens it, and its room has
+    a round of sorting to set going and the way to its case study."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        dialog = _open_museum(page, base)
+        ordinal, title = dialog.locator(".ordinal"), dialog.locator("strong")
+        dialog.get_by_role("button", name="Previous exhibit").click()
+        expect(ordinal).to_have_text("7 of 7")
+        expect(title).to_have_text("Langton’s Ant")
+        dialog.get_by_role("button", name="Previous exhibit").click()
+        expect(ordinal).to_have_text("6 of 7")
+        expect(title).to_have_text("Digital Mailroom")
+        dialog.get_by_role("button", name="Previous exhibit").click()
+        expect(dialog.locator(".collection")).to_have_text("Spiral pavilion")
+        dialog.locator(".plan").click()
+        # The middle of the round room west of the rotunda, from floor-plan.js.
+        x, y = dialog.locator("canvas").first.evaluate("""c => {
+          const w = c.width, h = c.height, size = Math.min(w*.88, h*.57), k = c.clientWidth/w, r = c.getBoundingClientRect();
+          return [r.left + (w/2 - size*.438)*k, r.top + h*.43*k];
+        }""")
+        page.mouse.click(x, y)
+        expect(ordinal).to_have_text("6 of 7")
+        expect(dialog.locator(".gallery-nav a")).to_have_attribute("href", "projects/digital-mailroom.html")
+        dialog.locator(".enter-room").click()
+        expect(dialog).to_have_attribute("data-space", "8", timeout=ROOM_OPENS)
+        expect(title).to_have_text("Sorting hall")
+        expect(dialog.locator(".species")).to_be_hidden()
+        expect(dialog.locator(".gallery-nav a")).to_be_visible()
+        dialog.locator(".pause-reef").click()
+        begin = dialog.locator(".begin")
+        expect(begin).to_have_text("Sort the mail")
+        begin.click()
+        expect(dialog.locator(".caption")).to_contain_text("read once")
+        dialog.locator(".walk").click()
+        expect(title).to_have_text("Digital Mailroom")
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_every_exhibit_is_read_without_leaving_the_museum(site, width):
+    """From the hall, each of the seven exhibits opens its case study or study notes beside it. A case study is
+    whole: the same headings, figures and tables as the project's own page. The museum stays as it was."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    parts = """root => ['h1,h2,h3', 'figure', 'table', 'video', '.stat'].map(s => s[0] === 'h'
+      ? [...root.querySelectorAll(s)].map(e => e.textContent.trim()) : root.querySelectorAll(s).length)"""
+    try:
+        dialog, reader = _open_museum(page, base), page.locator(".reader")
+        read = []
+        for step in range(7):
+            title = dialog.locator("strong").inner_text()
+            button = dialog.locator(".gallery-nav :is(a, .observe):visible")
+            expect(button).to_have_count(1)
+            slug = (button.get_attribute("href") or "").removeprefix("projects/")
+            button.click()
+            expect(reader.locator("h1")).to_have_text(title)
+            expect(reader).to_have_attribute("aria-label", title)
+            assert page.url == base + "emergence.html"
+            if slug:
+                source = page.evaluate("""async ([url, parts]) => eval(parts)(new DOMParser()
+                  .parseFromString(await (await fetch(url)).text(), 'text/html').querySelector('main .page'))""",
+                                       ["projects/" + slug, parts])
+                assert reader.locator(".page").evaluate(parts) == source
+                assert len(source[0]) > 5
+                expect(reader.locator(".reader-full")).to_have_attribute("href", base + "projects/" + slug)
+            else:
+                expect(reader.locator("math mtr")).to_have_count(3)
+                expect(reader.locator(".reader-full")).to_be_hidden()
+                assert reader.locator("canvas").evaluate("""c => { const d = c.getContext('2d')
+                  .getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i] > 60; return n; }""") > 5000
+            # Nothing runs off the side of the panel, and every address in it is whole.
+            assert reader.evaluate("""r => [...r.querySelectorAll('.reader-body *')].filter(e =>
+              !e.closest('svg, pre, table, .chart-body, .diagram') && e.getBoundingClientRect().right > r.getBoundingClientRect().right + 1).length""") == 0
+            assert reader.evaluate("""r => [...r.querySelectorAll('img,video,a[href]')].map(e => e.getAttribute('poster') || e.getAttribute('src') || e.getAttribute('href'))
+              .filter(u => u && !/^(#|https?:|mailto:)/.test(u))""") == []
+            read.append(title)
+            if step % 2:
+                page.keyboard.press("Escape")
+            else:
+                reader.get_by_role("button", name="Close").click()
+            expect(reader).to_be_hidden()
+            expect(dialog).to_be_visible()
+            expect(button).to_be_focused()
+            expect(dialog.locator("strong")).to_have_text(title)
+            dialog.get_by_role("button", name="Next exhibit").click()
+        assert len(set(read)) == 7
+        expect(dialog.locator("strong")).to_have_text(read[0])
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_the_reading_panel_finds_its_way_back(site):
+    """An appendix opens in the same panel and leads back to its case study, by its button or the browser's Back.
+    Back again closes the panel, then the museum. A press beside the panel closes it, and a page that does not
+    load says so and can be asked for again."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        broken = [True]
+        page.route("**/projects/langtons-ant.html", lambda route: route.abort() if broken[0] else route.continue_())
+        dialog, reader = _open_museum(page, base), page.locator(".reader")
+        back = reader.get_by_role("button", name="Back")
+        dialog.get_by_role("button", name="Previous exhibit").click()
+        dialog.locator(".gallery-nav a").click()
+        expect(reader.get_by_role("alert")).to_contain_text("did not load")
+        broken[0] = False
+        reader.get_by_role("button", name="Try again").click()
+        expect(reader.locator("h1")).to_have_text("Langton’s Ant")
+        expect(back).to_be_hidden()
+        # Outside addresses get a tab of their own; the project's own pages stay here.
+        assert reader.locator("a[href^='https://arxiv.org']").first.get_attribute("target") == "_blank"
+        reader.locator(".project-nav").get_by_role("link", name="Appendix").click()
+        expect(reader.locator("h1")).to_contain_text("ppendix")
+        back.click()
+        expect(reader.locator("h1")).to_have_text("Langton’s Ant")
+        reader.locator(".project-nav").get_by_role("link", name="Appendix").click()
+        expect(reader.locator("h1")).to_contain_text("ppendix")
+        page.go_back()
+        expect(reader.locator("h1")).to_have_text("Langton’s Ant")
+        expect(back).to_be_hidden()
+        page.go_back()
+        expect(reader).to_be_hidden()
+        expect(dialog).to_be_visible()
+        dialog.locator(".gallery-nav a").click()
+        expect(reader.locator("h1")).to_have_text("Langton’s Ant")
+        page.mouse.click(120, 400)
+        expect(reader).to_be_hidden()
+        expect(dialog).to_be_visible()
+        assert page.url == base + "emergence.html"
+        page.go_back()
+        expect(dialog).to_be_hidden()
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_links_to_a_place_on_the_page_being_read_go_there(site):
+    """In the panel, a link to a section goes there whether it is written "#place" or with the page's own address, a bare
+    "#" goes to the top, and a badly written one does nothing. None of them raises an error or loads the page again."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        dialog, reader = _open_museum(page, base), page.locator(".reader")
+        dialog.get_by_role("button", name="Previous exhibit").click()
+        dialog.locator(".gallery-nav a").click()
+        expect(reader.locator("h1")).to_have_text("Langton’s Ant")
+        address = base + "projects/langtons-ant.html"
+        place = reader.locator(".reader-body").evaluate("""(body, address) => {
+            const last = [...body.querySelectorAll('h2[id], section[id]')].at(-1);
+            const links = {own: address+'#'+last.id, bare: '#', bad: '#%zz', short: '#'+last.id};
+            const bar = document.createElement('p');
+            bar.style = 'position:sticky;top:0;z-index:9';
+            for (const [name, href] of Object.entries(links)) bar.append(Object.assign(document.createElement('a'), {href, textContent: 'to '+name, className: name}), ' ');
+            body.prepend(bar);
+            return last.id;
+        }""", address)
+        assert place
+        top = "document.querySelector('.reader-body').scrollTop === 0"
+        arrived = f"!({top}) && (box => box.top >= 0 && box.top < innerHeight)(document.getElementById('{place}').getBoundingClientRect())"
+        reader.locator("a.own").click()
+        page.wait_for_function(arrived, timeout=5000)
+        reader.locator("a.bare").click()
+        page.wait_for_function(top, timeout=5000)
+        reader.locator("a.short").click()
+        page.wait_for_function(arrived, timeout=5000)
+        reader.locator("a.bad").click()
+        page.wait_for_timeout(100)
+        assert page.evaluate(arrived)
+        # The same page is still here: the links added to it were not swept away by a second load.
+        expect(reader.locator("a.own")).to_be_visible()
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_a_room_waits_while_its_case_study_is_read(site):
+    """In a room the same button opens the case study. The room's clock and the visitor stand still meanwhile,
+    the arrow keys scroll the page, and walking goes on once the panel closes."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 900, "height": 600}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script("""(() => { const draw = WebGL2RenderingContext.prototype.drawElements;
+      WebGL2RenderingContext.prototype.drawElements = function(...a) { const p = this.getParameter(this.CURRENT_PROGRAM), u = n => this.getUniform(p, this.getUniformLocation(p, n));
+        try { const c = u('eye'); if (c) window.seen = [...c, u('clockTime')]; } catch {} return draw.apply(this, a); }; })()""")
+    try:
+        dialog, reader = _open_museum(page, base), page.locator(".reader")
+        dialog.get_by_role("button", name="Next exhibit").click()
+        dialog.locator(".enter-room").click()
+        expect(dialog).to_have_attribute("data-space", "1", timeout=ROOM_OPENS)
+        page.wait_for_function("window.seen && window.seen.at(-1) > .3", timeout=30000)
+        page.keyboard.down("ArrowUp")
+        dialog.locator(".gallery-nav a").click()
+        expect(reader.locator("h1")).to_have_text("AeroGlobe")
+        page.keyboard.up("ArrowUp")
+        page.wait_for_timeout(300)
+        held = page.evaluate("window.seen")
+        page.keyboard.press("PageDown")
+        page.wait_for_function("document.querySelector('.reader-body').scrollTop > 200")
+        page.wait_for_timeout(900)
+        assert page.evaluate("window.seen") == held
+        page.keyboard.press("Escape")
+        expect(reader).to_be_hidden()
+        page.wait_for_function("t => window.seen.at(-1) > t + .1", arg=held[-1], timeout=30000)
+        page.keyboard.down("ArrowLeft")
+        page.wait_for_function("a => Math.abs(window.seen[2] - a) > .1", arg=held[2], timeout=30000)
+        page.keyboard.up("ArrowLeft")
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+# The museum's real page with only the drawing of triangles left out, so that walking runs at full speed on a machine
+# without a GPU. Everything a control touches is the page's own: input, movement, rooms and labels. pose() is what
+# the last frame was drawn from: x, y, heading and how far the view is lowered.
+_UNDRAWN = """(() => {
+  const P = WebGL2RenderingContext.prototype, name = new WeakMap(), pose = [0, 0, 0, 0], ours = gl => gl.canvas.classList?.contains('walk-view');
+  const locate = P.getUniformLocation, vector = P.uniform4f, one = P.uniform1f;
+  P.getUniformLocation = function(program, n) { const at = locate.call(this, program, n); if (at) name.set(at, n); return at; };
+  P.uniform4f = function(at, x, y, s, c) { if (at && ours(this) && name.get(at) === 'eye') { pose[0] = x; pose[1] = y; pose[2] = Math.atan2(s, c); window.frames3d++; } return vector.call(this, at, x, y, s, c); };
+  P.uniform1f = function(at, v) { if (at && ours(this) && name.get(at) === 'lift') pose[3] = v; if (at && ours(this) && name.get(at) === 'clockTime') window.clock = v; return one.call(this, at, v); };
+  for (const call of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'clear', 'blitFramebuffer']) {
+    const real = P[call]; P[call] = function(...a) { if (!ours(this)) return real.apply(this, a); };
+  }
+  window.frames3d = 0; window.pose = () => pose.slice();
+})()"""
+_SPACES = {-1: "Free walk", 0: "Twin orbits", 1: "Flight deck", 2: "Axon grove", 3: "Tide hall", 4: "Spiral pavilion",
+           5: "The lattice", 6: "Grand aquarium", 7: "Glass garden", 8: "Sorting hall"}
+
+
+def _enter(page, dialog, space):
+    """From the hall's guide into a space, with its own button."""
+    if space in (6, 7):
+        dialog.locator(".aquarium" if space == 6 else ".garden").click()
+    elif space == -1:
+        dialog.locator(".walk").click()
+    else:
+        for _ in range(7):
+            if dialog.locator(".collection").inner_text() == _SPACES[space]:
+                break
+            dialog.get_by_role("button", name="Next exhibit").click()
+        dialog.locator(".enter-room").click()
+    expect(dialog.locator("strong")).to_have_text(_SPACES[space], timeout=ROOM_OPENS)
+    expect(dialog.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
+
+
+class _Hands:
+    """A visitor in one space, trying everything in it."""
+    # A quarter-turn each way never crosses the seam behind the visitor.
+    SWING = "(was) => Math.abs(Math.atan2(Math.sin(pose()[2] - was[2]), Math.cos(pose()[2] - was[2]))) > .12"
+    STRIDE = "(was) => Math.hypot(pose()[0] - was[0], pose()[1] - was[1]) > .12"
+    NOD = "(was) => Math.abs(pose()[3] - was[3]) > .12"
+
+    def __init__(self, page, dialog, space, width):
+        self.page, self.dialog, self.space, self.width = page, dialog, space, width
+        self.gallery, self.room = space in (6, 7), space >= 0
+
+    def pose(self):
+        return self.page.evaluate("pose()")
+
+    def wait(self, test, arg=None):
+        self.page.wait_for_function(test, arg=arg, timeout=15000)
+
+    def rest(self):
+        self.page.evaluate("""() => new Promise(done => { let was = '', same = 0; const look = () => {
+          const now = pose().map(v => v.toFixed(5)).join(); same = now === was ? same + 1 : 0; was = now;
+          same > 6 ? done() : requestAnimationFrame(look); }; look(); })""")
+
+    def names(self):
+        """The name of every control this space should show."""
+        # On foot the compass is the map.
+        plan = "Expand map of " + (_SPACES[self.space] if self.room else "the rotunda")
+        shown = {"← Sky", "Sound", "Aquarium", "Garden", plan, "← Hall" if self.room else "End walk", "Turn left", "Turn right",
+                 "Walk forward", "Walk backward", "Look up", "Render quality"} - {{6: "Aquarium", 7: "Garden"}.get(self.space)}
+        if self.room:
+            shown.add("pause")
+        if self.gallery:
+            shown.add("identify")
+        elif self.room:
+            shown |= {"Case study" if self.space in (1, 3, 5, 8) else "Study notes", "begin"}
+        if self.space == 7:
+            shown.add("Feed the koi")
+        return shown
+
+    def find_every_button(self):
+        """Every button a space shows is one listed here, large enough to press and wholly on the screen."""
+        dialog, width = self.dialog, self.width
+        named = dialog.evaluate("""d => [...d.querySelectorAll('button, a, select')].filter(e => e.checkVisibility()).map(e =>
+          e.matches('.begin') ? 'begin' : e.matches('.species') ? 'identify' : e.matches('.pause-reef') ? 'pause' :
+          e.getAttribute('aria-label') || e.textContent.trim())""")
+        assert sorted(named) == sorted(self.names())
+        # Each is large enough to press and wholly on the screen.
+        for box in dialog.evaluate("""d => [...d.querySelectorAll('button, a, select')].filter(e => e.checkVisibility()).map(e => {
+              const r = e.getBoundingClientRect(); return [e.textContent.trim(), r.left, r.top, r.right, r.bottom]; })"""):
+            assert box[1] >= 0 and box[2] >= 0 and box[3] <= width and box[4] <= 800 and box[4] - box[2] >= (44 if width == 375 else 36), box
+
+    def steer(self):
+        """The four steering buttons, held and let go; then every key that does the same."""
+        page, dialog = self.page, self.dialog
+        for hold, test in [("Walk forward", self.STRIDE), ("Walk backward", self.STRIDE),
+                           ("Turn left", self.SWING), ("Turn right", self.SWING)]:
+            was = self.pose()
+            dialog.get_by_role("button", name=hold).hover()
+            page.mouse.down()
+            self.wait(test, was)
+            page.mouse.up()
+            self.rest()
+        for key, test in [("ArrowUp", self.STRIDE), ("ArrowDown", self.STRIDE), ("w", self.STRIDE), ("s", self.STRIDE),
+                          ("ArrowLeft", self.SWING), ("ArrowRight", self.SWING), ("a", self.STRIDE), ("d", self.STRIDE),
+                          ("PageUp", self.NOD), ("PageDown", self.NOD)]:
+            was = self.pose()
+            page.keyboard.down(key)
+            self.wait(test, was)
+            page.keyboard.up(key)
+            self.rest()
+
+    def look_up(self):
+        """Look up, and level again."""
+        gaze = self.dialog.locator(".gaze")
+        if gaze.inner_text() == "Look ahead":
+            gaze.click()
+            self.wait("Math.abs(pose()[3]) < .01")
+        gaze.click()
+        self.wait("pose()[3] < -.7")
+        expect(gaze).to_have_text("Look ahead")
+        gaze.click()
+        self.wait("Math.abs(pose()[3]) < .01")
+        expect(gaze).to_have_text("Look up")
+        self.rest()
+
+    def drag(self):
+        """Drag to turn, and up and down to look."""
+        page, width, gaze = self.page, self.width, self.dialog.locator(".gaze")
+        for to, test in [((width * .8, 330), self.SWING), ((width * .5, 480), self.NOD)]:
+            was = self.pose()
+            page.mouse.move(width * .5, 330)
+            page.mouse.down()
+            page.mouse.move(*to, steps=6)
+            page.mouse.up()
+            self.wait(test, was)
+            self.rest()
+        if gaze.inner_text() == "Look ahead":
+            gaze.click()
+            self.wait("Math.abs(pose()[3]) < .01")
+
+    def unfold_the_compass(self):
+        """The compass opens into the space's map and folds up again."""
+        dialog = self.dialog
+        compass = dialog.locator(".compass")
+        small = compass.bounding_box()["width"]
+        compass.click()
+        expect(compass).to_have_attribute("aria-expanded", "true")
+        assert compass.bounding_box()["width"] > small * 1.4
+        compass.click()
+        expect(compass).to_have_attribute("aria-expanded", "false")
+
+    def change_sound_and_quality(self):
+        """Sound on and off; UHD and back to Auto."""
+        dialog = self.dialog
+        sound = dialog.locator(".sound")
+        for pressed in ("true", "false"):
+            sound.click()
+            expect(sound).to_have_attribute("aria-pressed", pressed)
+        dialog.locator(".quality").select_option("uhd")
+        self.wait("document.querySelector('.walk-view').width >= 3840 || document.querySelector('.walk-view').height >= 2160")
+        dialog.locator(".quality").select_option("auto")
+        self.wait("document.querySelector('.walk-view').width < 3840 && document.querySelector('.walk-view').height < 2160")
+
+    def stop_time(self):
+        """Time stops and starts."""
+        page, dialog = self.page, self.dialog
+        toggle = dialog.locator(".pause-reef")
+        toggle.click()
+        expect(toggle).to_have_text("Play")
+        self.rest()
+        stopped = page.evaluate("clock")
+        page.wait_for_timeout(300)
+        assert page.evaluate("clock") == stopped
+        toggle.click()
+        self.wait("was => clock > was + .1", stopped)
+
+    def try_what_only_this_space_has(self):
+        """The guides, the koi and the exhibit's own act and case study."""
+        page, dialog = self.page, self.dialog
+        if self.gallery:
+            dialog.locator(".species").click()
+            expect(dialog.locator(".collection")).to_contain_text("guide", ignore_case=True)
+        if self.space == 7:
+            before = dialog.locator(".caption").inner_text()
+            dialog.locator(".feed").click()
+            expect(dialog.locator(".caption")).not_to_have_text(before)
+        if self.room and not self.gallery:
+            before = dialog.locator(".caption").inner_text()
+            dialog.locator(".begin").click()
+            expect(dialog.locator(".caption")).not_to_have_text(before)
+            dialog.locator(".gallery-nav :is(a, .observe):visible").click()
+            expect(page.locator(".reader h1")).to_be_visible()
+            page.keyboard.press("Escape")
+            expect(page.locator(".reader")).to_be_hidden()
+
+    def go_the_rounds(self):
+        """The other two living collections open from here, and the way back leads to the hall. Then Escape."""
+        page, dialog, space = self.page, self.dialog, self.space
+        dialog.locator(".garden" if space != 7 else ".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "7" if space != 7 else "6", timeout=ROOM_OPENS)
+        dialog.locator(".walk").click()
+        expect(dialog.locator(".walk")).to_have_text("Free walk")
+        for pressed in ("true", "false"):
+            dialog.locator(".plan").click()
+            expect(dialog.locator(".plan")).to_have_attribute("aria-pressed", pressed)
+        _enter(page, dialog, space)
+        page.keyboard.press("Escape")
+        expect(dialog).to_be_hidden()
+        expect(page.locator(".museum-entry")).to_be_focused()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+@pytest.mark.parametrize("space", list(_SPACES), ids=lambda s: _SPACES[s].replace(" ", "-").lower())
+def test_every_control_answers_in_every_space(site, space, width):
+    """Every button a space shows is one listed here, and every one of them, every key and every drag does its work.
+    Then the way out: the map, the hall and Escape."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_UNDRAWN)
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, space)
+        page.mouse.move(width * .5, 330)
+        hands = _Hands(page, dialog, space, width)
+        hands.rest()
+        hands.find_every_button()
+        hands.steer()
+        hands.look_up()
+        hands.drag()
+        hands.unfold_the_compass()
+        hands.change_sound_and_quality()
+        if hands.room:
+            hands.stop_time()
+        hands.try_what_only_this_space_has()
+        hands.go_the_rounds()
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def _walk_to(page, x, y, near=.45):
+    """Turn to a spot with a drag and walk there with the forward key, as a visitor does. Returns where it ended."""
+    size = page.viewport_size
+    middle, height = size["width"] / 2, 330
+    for _ in range(4):
+        a, b, heading, _lift = page.evaluate("pose()")
+        if math.hypot(x - a, y - b) < near:
+            return a, b
+        # Turn the short way round. The picture follows the pointer: three radians to the width of the view.
+        turn = math.remainder(math.atan2(x - a, y - b) - heading, 2 * math.pi)
+        far = turn * size["width"] / 3
+        # A half-turn is wider than the window, so it takes two drags.
+        reaches = [far] if abs(far) < size["width"] * .8 else [far / 2, far / 2]
+        for far in reaches if abs(far) > 7 else []:
+            page.mouse.move(middle + far / 2, height)
+            page.mouse.down()
+            page.mouse.move(middle - far / 2, height, steps=4)
+            page.wait_for_timeout(90)          # held still first, so the view does not coast on
+            page.mouse.up()
+            page.wait_for_timeout(60)
+        page.keyboard.down("w")
+        page.wait_for_function("""([x, y]) => { const [a, b, h] = pose(), left = (x-a)*Math.sin(h)+(y-b)*Math.cos(h), now = performance.now();
+          if (!window.stood || Math.hypot(a-stood[0], b-stood[1]) > .05) window.stood = [a, b, now];
+          return left < .3 || now-stood[2] > 1500; }""", arg=[x, y], timeout=30000, polling="raf")
+        page.keyboard.up("w")
+        page.evaluate("window.stood = null")
+        page.wait_for_timeout(250)
+    a, b, *_ = page.evaluate("pose()")
+    assert math.hypot(x - a, y - b) < near, f"could not walk to {(x, y)}; stopped at {(round(a, 2), round(b, 2))}"
+    return a, b
+
+
+# A long walk need not take its real time: the page's own clock runs two and a half times as fast.
+_BRISK = """(() => { const frame = requestAnimationFrame.bind(window), now = performance.now.bind(performance);
+  window.requestAnimationFrame = f => frame(t => f(t * 2.5)); performance.now = () => now() * 2.5; })();"""
+# A way through each space that sets foot on all of it. The aquarium's is its loop; the garden's takes in every path.
+_ROUTES = {
+    6: [(0, -2), (0, 8), (1.5, 8), (0, 9.8), (0, 15.5), (0, 17.4), (-5.5, 17.4), (-5.5, 20.95), (0, 20.95), (8, 20.95), (16, 20.5),
+        (16, 13), (16, 8), (16, 3), (16, -4.6), (10, -4.6), (7, -4.6), (3, -4.6), (0, -4.6), (-2.6, -4.2), (-5.6, -3.2), (-5.6, -1.3), (0, -1.3)],
+    7: [(0, -4.5), (-6, -4.5), (-6, 1.5), (0, 1.5), (6, 1.5), (6, -4.5), (0, -4.5), (0, 7.4), (-6, 7.4), (-6, 21.4), (0, 21.4), (6, 21.4),
+        (6, 7.4), (0, 7.4), (0, 14.4), (1.6, 14.4), (-1.6, 14.4), (0, 14.4), (0, 21.4)],
+    8: [(-4.6, -3), (-4.9, 1.4), (-3.5, 4.9), (0, 6.4), (3.5, 4.9), (4.9, 1.4), (4.6, -3), (0, -3)],
+    **{i: [(-w, -5.4), (-w, end), (w, end), (w, -5.4)] for i, (w, end) in enumerate((w - .3, end - .3) for w, end in museum_chaos.LIMITS)},
+    # In through the open bay and out to each corner, and round the brass ant's step.
+    4: [(0, -5.6), (-2.7, -5.6), (0, -5.6), (0, -3), (-2.7, .65), (2.7, .65), (0, -3), (0, -5.6), (2.7, -5.6)],
+    5: [(-1.83, -5.4), (-1.83, 3.7), (1.83, 3.7), (1, 3.6), (1, 1.1), (1.83, 1), (1.83, -5.4)],
+}
+
+
+# How to reach a spot that cannot be walked to straight from the door.
+_ON_THE_WAY = {7: [(0, -4.5), (6, -4.5)]}
+_STORE = "https://script.google.com/macros/s/guest-book/exec"
+
+
+def _guest_book(page, base, entries, answer=None):
+    """Open the museum with its guest book kept at a made-up address, answered here. Returns the dialog, the book and
+    what was sent to be signed. answer(entry) may refuse, and an answer that is not a dict drops the connection."""
+    signed = []
+
+    def reply(route):
+        if route.request.method == "GET":
+            body = entries() if callable(entries) else {"entries": entries}
+        else:
+            signed.append(json.loads(route.request.post_data))
+            body = answer(signed[-1]) if answer else {"ok": True}
+        if not isinstance(body, dict):
+            return route.abort()
+        route.fulfill(json=body, headers={"access-control-allow-origin": "*"})
+    page.route(_STORE, reply)
+    page.add_init_script("addEventListener('DOMContentLoaded', () => { const museum = document.querySelector('.rotunda'); if (museum) museum.dataset.guestBook = '%s'; })" % _STORE)
+    return _open_museum(page, base), page.locator(".book"), signed
+
+
+def _visitors(count):
+    return [{"name": f"Visitor {chr(65 + i)}", "message": "A good afternoon." if i % 2 else "", "signed": f"2026-12-{20 - i:02}T12:00:00Z"} for i in range(count)]
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_a_visitor_reads_and_signs_the_guest_book(site, width):
+    """The book opens over the hall without leaving it, shows what others wrote as plain text, helps with a signature
+    it cannot take, and keeps one it can: at once for its writer, who sees it again on the next visit."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        entries = [{"name": "<img src=x onerror=alert(1)>", "message": "<b>bold</b>", "signed": "2026-12-21T12:00:00Z"}] + _visitors(8)
+        dialog, book, signed = _guest_book(page, base, entries)
+        dialog.get_by_role("button", name="Guest book").click()
+        names = book.locator(".book-name")
+        expect(names).to_have_text([entry["name"] for entry in entries[:4]])
+        assert book.locator("li img, li b").count() == 0, "what a visitor writes is only ever text"
+        assert page.evaluate("document.fonts.check('27px \\'La Belle Aurore\\'')")
+        assert page.evaluate("[document.documentElement, document.querySelector('.book-spread')].every(e => e.scrollWidth <= e.clientWidth)")
+        # Leaves turn both ways, and the focus stays on them at either end.
+        newer, older = book.get_by_role("button", name="Newer"), book.get_by_role("button", name="Older")
+        expect(newer).to_be_disabled()
+        older.click()
+        expect(names.first).to_have_text("Visitor D")
+        older.click()
+        expect(names).to_have_text(["Visitor H"])
+        expect(newer).to_be_focused()
+        newer.click()
+        newer.click()
+        expect(older).to_be_focused()
+        # What cannot be taken is said at the line it was written on.
+        name, message, sign = book.get_by_label("Your name"), book.get_by_label("A message"), book.locator(".book-sign")
+        sign.click()
+        expect(name).to_be_focused()
+        expect(name).to_have_accessible_description("Write your name.")
+        name.fill("Wren Halloran")
+        expect(name).to_have_attribute("aria-invalid", "false")
+        message.fill("More at https://example.org")
+        sign.click()
+        expect(message).to_be_focused()
+        expect(message).to_have_accessible_description(re.compile("Leave out links"))
+        assert signed == []
+        message.fill("  Stayed for\n the koi. ")
+        sign.click()
+        expect(book.get_by_role("heading", name="Thank you for visiting")).to_be_visible()
+        assert signed == [{"name": "Wren Halloran", "message": "Stayed for the koi.", "website": ""}]
+        expect(names.first).to_have_text("Wren Halloran")
+        expect(book.locator("li").first).to_contain_text("Only you can see this until it has been read.")
+        expect(book.locator(".book-stamp")).to_be_visible()
+        book.get_by_role("button", name="Sign for someone else").click()
+        expect(name).to_be_focused()
+        expect(name).to_have_value("")
+        # The browser's Back closes the book, not the museum, and hands the focus back.
+        page.go_back()
+        expect(book).to_be_hidden()
+        expect(dialog).to_be_visible()
+        expect(dialog.locator(".guest-book")).to_be_focused()
+        # On the next visit it is still there, until everyone can see it.
+        dialog = _open_museum(page, base)
+        dialog.locator(".guest-book").click()
+        expect(names.first).to_have_text("Wren Halloran")
+        book.get_by_role("button", name="Close").click()
+        entries.insert(0, {"name": "Wren Halloran", "message": "Stayed for the koi.", "signed": "2026-12-22T12:00:00Z"})
+        dialog.locator(".guest-book").click()
+        expect(book.locator("li").first).to_contain_text("December 22, 2026")
+        expect(book.locator("li", has_text="Wren")).to_have_count(1)
+        assert page.evaluate("localStorage.getItem('museum-guest-book')") is None
+        # One that is never shown to everyone does not stay in a browser that others may use.
+        for days, shown in ((29, 1), (31, 0)):
+            page.evaluate("""days => localStorage.setItem('museum-guest-book',
+                JSON.stringify({ name: 'Marlow Finch', message: '', signed: new Date(Date.now() - days*864e5).toISOString() }))""", days)
+            page.keyboard.press("Escape")
+            expect(book).to_be_hidden()
+            dialog.locator(".guest-book").click()
+            expect(book.locator("li", has_text="Wren")).to_have_count(1)
+            expect(book.locator("li", has_text="Marlow")).to_have_count(shown)
+        assert page.evaluate("localStorage.getItem('museum-guest-book')") is None
+        page.keyboard.press("Escape")
+        expect(book).to_be_hidden()
+        expect(dialog).to_be_visible()
+        assert page.url == base + "emergence.html"
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_the_aquarium_s_screen_sized_pictures_are_freed_when_the_3d_view_is_put_away(site):
+    """A driver keeps a deleted texture for as long as a framebuffer that is not bound still holds it, so each one is
+    deleted with its own framebuffer bound, or that framebuffer goes too. Counted from the page's own calls."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 640, "height": 420}, reduced_motion="reduce")
+    page.add_init_script("""(() => {
+      const P = WebGL2RenderingContext.prototype, held = new Map(), kept = new Map(), freed = window.freed = { all: 0, get stranded() { return kept.size; } };
+      let bound = null;
+      const wrap = (name, before) => { const real = P[name]; P[name] = function(...a) { before(...a); return real.apply(this, a); }; };
+      wrap("bindFramebuffer", (target, buffer) => { if (target !== P.READ_FRAMEBUFFER) bound = buffer; });
+      wrap("framebufferTexture2D", (target, point, kind, texture) => { if (texture) held.set(texture, bound); });
+      wrap("deleteTexture", texture => { freed.all++; if (held.has(texture) && held.get(texture) !== bound) kept.set(texture, held.get(texture)); });
+      wrap("deleteFramebuffer", buffer => { for (const all of [held, kept]) for (const [texture, by] of all) if (by === buffer) all.delete(texture); });
+    })()""")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".aquarium").press("Enter")
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
+        page.wait_for_timeout(500)
+        before = page.evaluate("freed.all")
+        dialog.locator(".walk").press("Enter")
+        expect(dialog).not_to_have_class(re.compile("walking"))
+        assert page.evaluate("freed.all") - before >= 2
+        assert page.evaluate("freed.stranded") == 0
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("engine", ["chromium", "webkit"])
+def test_a_case_study_in_the_museum_asks_only_for_pictures_that_exist(site, engines, engine):
+    """A case study opened beside its exhibit comes from another folder. Safari fetches a picture as soon as it joins
+    the page, so every address must already be whole by then."""
+    _, base = site
+    page = engines(engine).new_context(viewport={"width": 1280, "height": 800}, reduced_motion="reduce").new_page()
+    missing = []
+    page.on("response", lambda answer: answer.status >= 400 and missing.append(answer.url))
+    try:
+        dialog, seen = _open_museum(page, base), 0
+        reader, link = page.locator(".reader"), dialog.locator(".gallery-nav a")
+        for _ in range(7):
+            # The three studies have notes of their own instead.
+            if link.is_visible():
+                link.click()
+                expect(reader.locator("h1")).to_be_visible()
+                seen += reader.locator("img, video").count() > 0
+                page.wait_for_timeout(250)
+                page.keyboard.press("Escape")
+                expect(reader).to_be_hidden()
+            dialog.locator(".gallery-nav > button").last.press("Enter")
+        assert seen >= 3
+        assert not missing, missing
+    finally:
+        page.context.close()
+
+
+def test_an_open_guest_book_drops_a_signature_that_was_taken_out(site):
+    """The owner can untick a signature while someone has the book open. The open book looks again every minute, keeps
+    its place when nothing has changed or the line fails, and stops looking once it is closed."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    state, asked = {"entries": _visitors(6)}, []
+    try:
+        page.clock.install()
+        dialog, book, _ = _guest_book(page, base, lambda: asked.append(1) or (state["entries"] and {"entries": state["entries"]}))
+        dialog.locator(".guest-book").click()
+        names = book.locator(".book-name")
+        expect(names).to_have_count(4)
+        book.get_by_role("button", name="Older").click()
+        expect(names).to_have_text(["Visitor E", "Visitor F"])
+        for answer in (state["entries"], None):
+            state["entries"] = answer
+            before = len(asked)
+            page.clock.run_for(60000)
+            page.wait_for_function("() => true")
+            expect(names).to_have_text(["Visitor E", "Visitor F"])
+            assert len(asked) == before + 1
+        state["entries"] = [entry for entry in _visitors(6) if entry["name"] != "Visitor F"]
+        page.clock.run_for(60000)
+        expect(names).to_have_text(["Visitor E"])
+        # When the last page goes, its buttons go too, and the keyboard is left on the book's title.
+        book.get_by_role("button", name="Newer").focus()
+        state["entries"] = _visitors(4)
+        page.clock.run_for(60000)
+        expect(names).to_have_count(4)
+        expect(book.get_by_role("heading", name="Guest book")).to_be_focused()
+        page.keyboard.press("Escape")
+        expect(book).to_be_hidden()
+        before = len(asked)
+        page.clock.run_for(180000)
+        assert len(asked) == before
+    finally:
+        page.close()
+
+
+def test_the_guest_book_says_what_went_wrong_and_loses_nothing(site):
+    """Signatures that do not load can be asked for again. One that does not send, or that the store refuses, stays on
+    the page as it was written."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        state = {"entries": None, "answer": None}
+        dialog, book, signed = _guest_book(page, base, lambda: state["entries"], lambda entry: state["answer"])
+        dialog.locator(".guest-book").click()
+        expect(book.get_by_role("status")).to_contain_text("did not load")
+        state["entries"] = {"entries": []}
+        book.get_by_role("button", name="Try again").click()
+        expect(book.get_by_role("status")).to_contain_text("This page is blank")
+        name, message, sign = book.get_by_label("Your name"), book.get_by_label("A message"), book.locator(".book-sign")
+        name.fill("Wren Halloran")
+        message.fill("Hello")
+        sign.click()
+        expect(book.get_by_role("alert")).to_contain_text("did not send")
+        state["answer"] = {"ok": False, "problem": "The book is busy. Try again in an hour."}
+        sign.click()
+        expect(book.get_by_role("alert")).to_have_text("The book is busy. Try again in an hour.")
+        state["answer"] = {"ok": False, "field": "message", "problem": "Please keep it kind."}
+        sign.click()
+        expect(message).to_be_focused()
+        expect(message).to_have_accessible_description("Please keep it kind.")
+        expect(book.get_by_role("alert")).to_be_empty()
+        expect(name).to_have_value("Wren Halloran")
+        expect(message).to_have_value("Hello")
+        expect(sign).to_be_enabled()
+        assert len(signed) == 3 and page.evaluate("localStorage.getItem('museum-guest-book')") is None
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_pressing_twice_while_the_guest_book_loads_opens_one_book(site):
+    """On a slow line the button can be pressed again before the book's code arrives. One book opens, one Close shuts
+    it, and a line that fails is tried again at the next press."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    held = []
+    try:
+        dialog, book, _ = _guest_book(page, base, _visitors(2))
+        page.route("**/guestbook.js*", lambda route: held.append(route))
+        with page.expect_request("**/guestbook.js*"):
+            dialog.locator(".guest-book").click()
+        dialog.locator(".guest-book").click()
+        page.wait_for_timeout(100)
+        for route in held:
+            route.continue_()
+        expect(book).to_have_count(1)
+        expect(book).to_be_visible()
+        book.locator(".book-close").click()
+        expect(book).to_be_hidden()
+        assert page.locator("dialog[open]").count() == 1
+        dialog.locator(".guest-book").click()
+        expect(book).to_be_visible()
+        expect(book).to_have_count(1)
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("panel", ["guest book", "case study"])
+def test_a_room_on_its_way_waits_for_what_is_being_read(site, panel):
+    """A panel opened while a room is still loading comes first: nothing walks behind it, and the room opens when
+    the panel closes. The seeded chaos run found the room opening behind the guest book."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
+    page.add_init_script(_BRISK + _UNDRAWN)
+    held = []
+    try:
+        dialog, book, _ = _guest_book(page, base, _visitors(2))
+        dialog.locator(".gallery-nav > button").last.click()
+        expect(dialog.locator("strong")).to_have_text("AeroGlobe")
+        page.route("**/rotunda.bin*", lambda route: held.append(route))
+        with page.expect_request("**/rotunda.bin*"):
+            dialog.locator(".enter-room").click()
+        dialog.locator(".guest-book" if panel == "guest book" else ".gallery-nav a").click()
+        reading = book if panel == "guest book" else page.locator(".reader")
+        expect(reading).to_be_visible()
+        for route in held:
+            route.continue_()
+        page.wait_for_timeout(2500)
+        expect(reading).to_be_visible()
+        assert page.evaluate("[document.querySelector('.rotunda').matches('.walking'), window.frames3d || 0]") == [False, 0]
+        page.keyboard.press("Escape")
+        expect(reading).to_be_hidden()
+        expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=15000)
+        assert dialog.get_attribute("data-space") == "1"
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("ending", ["left for the sky", "lost its view"])
+def test_a_room_overtaken_while_its_notes_are_read_can_be_opened_again(site, ending):
+    """Study notes are read while a room loads. Leaving from them for the sky once left every 3D button off until a
+    reload, and losing the graphics context behind them once opened a room with nothing in it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    held = []
+    try:
+        page.add_init_script(GL_CONTEXTS + """;(() => {
+          const ask = HTMLCanvasElement.prototype.getContext;
+          HTMLCanvasElement.prototype.getContext = function(kind, ...rest) {
+            const ctx = ask.call(this, kind, ...rest);
+            if (kind === "webgl2") window.lastGl = ctx;
+            return ctx;
+          };
+        })()""")
+        page.route("**/rotunda.bin*", lambda route: held.append(route), times=1)
+        dialog = _open_museum(page, base)
+        expect(dialog.locator("strong")).to_have_text("The Eternal Return")
+        with page.expect_request("**/rotunda.bin*"):
+            dialog.locator(".enter-room").click()
+        dialog.locator(".observe").click()
+        reader = page.locator(".reader")
+        expect(reader).to_be_visible()
+        for route in held:
+            route.continue_()
+        page.wait_for_selector(".rotunda > .walk-view", state="attached", timeout=ROOM_OPENS)
+        if ending == "left for the sky":
+            reader.get_by_role("button", name="See it in the sky").click()
+            expect(dialog).to_be_hidden()
+            page.locator(".museum-entry").click()
+        else:
+            page.evaluate("lastGl.getExtension('WEBGL_lose_context').loseContext()")
+            expect(page.locator(".rotunda > .walk-view")).to_have_count(0)
+            page.keyboard.press("Escape")
+            expect(reader).to_be_hidden()
+            expect(dialog.locator(".caption")).to_contain_text("interrupted")
+        expect(dialog.locator(".walk")).to_have_text("Free walk")
+        for name in (".walk", ".enter-room", ".aquarium", ".garden"):
+            expect(dialog.locator(name)).to_be_enabled()
+        dialog.locator(".enter-room").click()
+        expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=ROOM_OPENS)
+        assert dialog.get_attribute("data-space") == "0"
+        # One view is alive, and nothing was left behind.
+        assert page.evaluate("window.__gl.made - window.__gl.lost") == 1
+    finally:
+        page.close()
+
+
+def test_escape_held_down_leaves_the_museum_but_not_the_terminal(site):
+    """The key repeats once the museum has closed, and only a fresh press logs out."""
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        for _ in range(4):      # a second keyboard.down without an up is a repeat
+            page.keyboard.down("Escape")
+            page.wait_for_timeout(60)
+        page.keyboard.up("Escape")
+        expect(dialog).to_be_hidden()
+        expect(page.locator(".museum-entry")).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(page.locator(".login")).to_be_visible()
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_a_chart_in_the_reading_panel_fits_the_screen(site, width):
+    """The panel shows a phone the narrow drawing the page itself would, so no bar is cut off."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 800}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".gallery-nav > button").last.click()
+        dialog.locator(".gallery-nav > button").last.click()
+        for _ in range(7):
+            if dialog.locator("strong").text_content() == "Digital Mailroom":
+                break
+            dialog.locator(".gallery-nav > button").last.click()
+        expect(dialog.locator("strong")).to_have_text("Digital Mailroom")
+        dialog.locator(".gallery-nav a").click()
+        charts = page.locator(".reader figure.chart .chart-body")
+        expect(charts.first).to_be_visible()
+        fits = charts.evaluate_all("all => all.map(c => [c.scrollWidth - c.clientWidth, c.querySelectorAll('svg').length, c.getAttribute('aria-label')])")
+        assert fits
+        for over, drawings, label in fits:
+            assert over <= 1 and drawings == 1, fits
+            assert width > 600 or not label.endswith("scrollable")
+        # Turning the phone, or narrowing the window, changes the drawings with it, and back. A reader on a bar stays on it.
+        first = charts.first
+        first.locator(".mark").nth(2).focus()
+        bar = page.evaluate("document.activeElement.getAttribute('aria-label')")
+        drawn = first.locator("svg").get_attribute("viewBox")
+        page.set_viewport_size({"width": 1280 if width == 375 else 375, "height": 800})
+        expect(first.locator("svg")).not_to_have_attribute("viewBox", drawn)
+        assert page.evaluate("document.activeElement.getAttribute('aria-label')") == bar
+        page.set_viewport_size({"width": width, "height": 800})
+        expect(first.locator("svg")).to_have_attribute("viewBox", drawn)
+        assert page.evaluate("document.activeElement.getAttribute('aria-label')") == bar
+    finally:
+        page.close()
+
+
+def test_the_fold_s_notes_describe_the_view_they_show(site):
+    """The panel has no tilt to turn: it draws one tilted view, says so, and leaves the page's own figure alone."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        for _ in range(7):
+            if dialog.locator("strong").text_content() == "A fold in time":
+                break
+            dialog.locator(".gallery-nav > button").last.click()
+        dialog.locator(".observe").click()
+        reader = page.locator(".reader")
+        expect(reader.locator("figcaption")).to_contain_text("tilted by 60°")
+        expect(reader).not_to_contain_text("Tilt changes the view")
+        def drawn():
+            return reader.locator("canvas").evaluate("c => c.toDataURL()")
+        first = drawn()
+        reader.get_by_role("button", name="See it in the sky").click()
+        expect(page.locator(".emergence-title")).to_have_text("A fold in time")
+        page.locator(".emergence canvas").scroll_into_view_if_needed()
+        expect(page.locator(".emergence canvas")).to_be_visible()
+        page.locator("#emergence-tilt").fill("10")
+        page.wait_for_timeout(200)
+        figure = page.locator(".emergence canvas").evaluate("c => c.toDataURL()")
+        page.locator(".museum-entry").scroll_into_view_if_needed()
+        page.locator(".museum-entry").click()
+        dialog.locator(".observe").click()
+        expect(reader.locator("figcaption")).to_contain_text("tilted by 60°")
+        assert drawn() == first, "the page's tilt changed the notes' picture"
+        page.keyboard.press("Escape")
+        dialog.locator(".leave").click()
+        page.locator(".emergence canvas").scroll_into_view_if_needed()
+        page.wait_for_timeout(200)
+        assert page.locator(".emergence canvas").evaluate("c => c.toDataURL()") == figure, "the notes changed the page's picture"
+    finally:
+        page.close()
+
+
+def test_the_terminal_prints_dark_on_paper_when_logged_in(site):
+    """With background graphics on, the logged-in theme once printed a black heading on its own night sky."""
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        expect(page.locator(".museum-entry")).to_be_visible()
+        page.emulate_media(media="print")
+        assert page.locator(".scope-screen").evaluate("n => { const s = getComputedStyle(n); return [s.backgroundImage, s.backgroundColor]; }") == ["none", "rgba(0, 0, 0, 0)"]
+    finally:
+        page.close()
+
+
+def test_the_guest_book_lies_open_on_its_lectern(site):
+    """A tap on the lectern opens the book, from the guided hall and on foot, where it is walked up to first. The room
+    waits meanwhile. With nowhere to keep signatures the lectern is only furniture."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_BRISK + _UNDRAWN)
+    try:
+        dialog, book, _ = _guest_book(page, base, _visitors(2))
+        page.mouse.click(400, 468)
+        expect(book).to_be_visible()
+        # A press beside the book closes it, and only that.
+        page.mouse.click(40, 400)
+        expect(book).to_be_hidden()
+        expect(dialog.locator("strong")).to_have_text("The Eternal Return")
+        _enter(page, dialog, -1)
+        page.wait_for_function("frames3d > 3")
+        page.mouse.click(365, 500)
+        expect(book).to_be_visible(timeout=15000)
+        x, y, heading, _lift = page.evaluate("pose()")
+        assert math.hypot(x + 1.64, y - 2.84) < .3 and abs(heading + math.pi / 6) < .1, (x, y, heading)
+        page.wait_for_timeout(200)
+        still = page.evaluate("[frames3d, ...pose()]")
+        page.keyboard.press("w")
+        page.wait_for_timeout(400)
+        assert page.evaluate("[frames3d, ...pose()]") == still
+        book.get_by_role("button", name="Close").click()
+        # Beside the lectern the museum offers the book by name, and it cannot be walked through.
+        expect(dialog.locator("strong")).to_have_text("Guest book")
+        page.keyboard.down("w")
+        page.wait_for_timeout(1500)
+        page.keyboard.up("w")
+        assert math.hypot(*page.evaluate("pose()")[:2]) < 3.4
+        dialog.get_by_role("button", name="Open the book").click()
+        expect(book).to_be_visible()
+        page.keyboard.press("Escape")
+        dialog.locator(".walk").click()
+        expect(dialog.locator(".enter-room")).to_have_text("Enter room")
+        assert not errors, errors
+    finally:
+        page.close()
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        expect(dialog.locator(".guest-book")).to_be_hidden()
+        page.mouse.click(400, 468)
+        expect(dialog.locator(".approach")).to_have_text("Step back")
+        assert page.locator(".book").count() == 0
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("space", list(_ROUTES), ids=lambda s: _SPACES[s].replace(" ", "-").lower())
+def test_a_visitor_can_walk_all_of_every_space(site, space):
+    """By dragging to turn and walking with the keys, a visitor reaches every corner, gallery, passage, bridge and
+    path, never steps outside the floor, and can turn right round on the way. The door then leads back."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_BRISK + _UNDRAWN)
+    page.add_init_script("""window.steps = []; const mark = () => { const [x, y] = pose(), last = steps.at(-1);
+      if (!last || Math.hypot(x-last[0], y-last[1]) > .1) steps.push([x, y]); requestAnimationFrame(mark); }; requestAnimationFrame(mark);""")
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, space)
+        page.wait_for_function("pose()[1] > %s" % (-5.4 if space == 6 else -4.5), timeout=15000)
+        page.wait_for_timeout(400)
+        page.evaluate("steps.length = 0")
+        for spot in _ROUTES[space]:
+            _walk_to(page, *spot)
+        steps = page.evaluate("steps")
+        assert all(museum_chaos.walkable(space, x, y) for x, y in steps)
+        for left, right, south, north in {6: museum_chaos.AQUARIUM, 7: museum_chaos.GARDEN}.get(space, []):
+            assert any(left < x < right and south < y < north for x, y in steps), (left, right, south, north)
+        # Right round, on the turning key alone: each quarter of the horizon comes past.
+        page.keyboard.down("ArrowRight")
+        for quarter in range(4):
+            page.wait_for_function("q => Math.floor(((pose()[2] + 2 * Math.PI) % (2 * Math.PI)) / (Math.PI / 2)) === q", arg=quarter, timeout=15000, polling="raf")
+        page.keyboard.up("ArrowRight")
+        dialog.locator(".walk").click()
+        expect(dialog.locator(".walk")).to_have_text("Free walk")
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("space,start,solid", [
+    (4, (1.55, -2.8), (1.55, -4.76)), (5, (0, 2.4), (2.1, 2.4)), (7, (6, 19.1), (4.9, 19.1)), (8, (2.8, -3), (2.8, -.93)),
+], ids=["column", "ant-step", "cascade", "chair"])
+def test_a_visitor_walking_at_something_solid_stops_before_it(site, space, start, solid):
+    """Walked straight at, a column, the ant's step, the cascade's stone and the desk chair each stop the visitor."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
+    page.add_init_script(_BRISK + _UNDRAWN)
+    page.add_init_script("""window.steps = []; const mark = () => { const [x, y] = pose(), last = steps.at(-1);
+      if (!last || Math.hypot(x-last[0], y-last[1]) > .02) steps.push([x, y]); requestAnimationFrame(mark); }; requestAnimationFrame(mark);""")
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, space)
+        page.wait_for_function("pose()[1] > -4.5", timeout=15000)
+        page.wait_for_timeout(400)
+        page.evaluate("steps.length = 0")
+        for spot in _ON_THE_WAY.get(space, []):
+            _walk_to(page, *spot)
+        _walk_to(page, *start, near=.3)
+        _walk_to(page, *solid, near=.95)
+        assert all(museum_chaos.walkable(space, x, y) for x, y in page.evaluate("steps"))
+    finally:
+        page.close()
+
+
+def test_a_visitor_can_walk_up_to_all_seven_exhibits(site):
+    """On foot in the hall, standing before each exhibit names it and offers its room and its reading. Walking off
+    takes the offer back."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_BRISK + _UNDRAWN)
+    titles = ["The Eternal Return", "AeroGlobe", "Between bursts", "Wave Laboratory", "A fold in time", "Langton’s Ant", "Digital Mailroom"]
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, -1)
+        enter, reading = dialog.locator(".enter-room"), dialog.locator(".gallery-nav :is(a, .observe):visible")
+        for (x, y), title in zip(museum_chaos.STOPS, titles):
+            _walk_to(page, x, y)
+            expect(dialog.locator("strong")).to_have_text(title)
+            expect(enter).to_be_visible()
+            reading.click()
+            expect(page.locator(".reader h1")).to_have_text(title)
+            page.keyboard.press("Escape")
+            _walk_to(page, 0, 0)
+            expect(dialog.locator("strong")).to_have_text("Free walk")
+            expect(enter).to_be_hidden()
+            expect(reading).to_have_count(0)
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_museum_map_visitor_tap_selects_the_room_beneath(site):
+    """A tap on the visitor's head inside the inner ring picks the room in that direction, as a tap
+    beside the figure would, instead of stepping back to the centre."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.get_by_role("button", name="Next exhibit").click()
+        expect(dialog.locator(".ordinal")).to_have_text("2 of 7")
+        dialog.locator(".plan").click()
+        # The visitor's head at bay 1, from rotunda.js floorPlan, in CSS pixels.
+        hit = dialog.locator("canvas").first.evaluate("""c => {
+          const w = c.width, h = c.height, size = Math.min(w*.88, h*.57), r = size*.38;
+          const cx = w/2, cy = h*.43, turn = Math.PI/3, scale = Math.max(1, Math.round(size/105));
+          const vx = Math.round(cx - r*.48*Math.sin(turn)), vy = Math.round(cy + r*.48*Math.cos(turn));
+          const x = vx + .5*scale, y = vy - 6*scale, d = Math.hypot(x-cx, y-cy)/r;
+          const room = ((Math.round(Math.atan2(x-cx, cy-y)/turn) % 6) + 6) % 6;
+          const k = c.clientWidth/w, b = c.getBoundingClientRect();
+          return { x: b.left + x*k, y: b.top + y*k, d, room };
+        }""")
+        assert .27 < hit["d"] < .45, hit
+        page.mouse.click(hit["x"], hit["y"])
+        expect(dialog.locator(".ordinal")).to_have_text(f"{hit['room'] + 1} of 7")
+        assert hit["room"] != 1
+    finally:
+        page.close()
+
+
+def test_aquarium_idle_fade_resumes_after_blur_drops_a_held_key(site):
+    """Holding W, then losing window focus, drops the key without a release; the controls must still fade."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
+        page.locator(".walk-view").hover()
+        page.keyboard.down("w")
+        page.wait_for_timeout(6500)
+        assert "observing" not in (dialog.get_attribute("class") or "")
+        page.evaluate("window.dispatchEvent(new Event('blur'))")
+        expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=8000)
+    finally:
+        page.keyboard.up("w")
+        page.close()
+
+
+def test_controls_fade_after_a_walk_on_the_keys_but_stay_for_the_tab_key(site):
+    """A browser marks the focused button after any key, a walking key too. That used to keep the bars up for good
+    for anyone who walked by keyboard. The bar someone is tabbing through stays."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        # Not drawn: software takes seconds over each resting picture, and none of this is about the picture.
+        page.add_init_script(_UNDRAWN)
+        dialog = _open_museum(page, base)
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
+        bars = [dialog.locator(".gallery-top"), dialog.locator(".gallery-base")]
+        page.keyboard.press("w")
+        # The browser does mark the button, so this is the case that used to fail. Its ring says nothing about walking.
+        marked = dialog.locator(".gallery-top :focus-visible")
+        expect(marked).to_have_text("← Hall")
+        expect(marked).to_have_css("outline-color", "rgba(0, 0, 0, 0)")
+        expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
+        for bar in bars:
+            expect(bar).to_have_css("opacity", "0")
+        page.keyboard.press("Tab")
+        expect(dialog).not_to_have_class(re.compile(r"\bobserving\b"))
+        expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
+        page.wait_for_timeout(1100)
+        expect(bars[0]).to_have_css("opacity", "1")
+        expect(dialog.locator(":focus-visible")).to_have_css("outline-color", "rgb(169, 250, 255)")
+        page.keyboard.press("ArrowUp")
+        expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
+        for bar in bars:
+            expect(bar).to_have_css("opacity", "0")
+    finally:
+        page.close()
+
+
+def test_controls_fade_on_time_however_slowly_the_device_draws(site):
+    """A tapped key counted as held until a frame had moved the visitor. When that frame came later than the fade was
+    due, the fade was skipped and never tried again. A key that is really held down still keeps the controls."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        page.add_init_script(_UNDRAWN)
+        dialog = _open_museum(page, base)
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
+        # No frame is drawn from here on.
+        page.evaluate("window.requestAnimationFrame = () => 0")
+        page.keyboard.down("w")
+        page.wait_for_timeout(6500)
+        expect(dialog).not_to_have_class(re.compile(r"\bobserving\b"))
+        page.keyboard.up("w")
+        page.wait_for_timeout(3000)
+        expect(dialog).not_to_have_class(re.compile(r"\bobserving\b"))
+        expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=5000)
+    finally:
+        page.close()
+
+
+def test_aquarium_drag_release_keys_and_failed_target(site):
+    """A drag out and back is not a tap; a key released on Render quality stops the walk; a render
+    target that fails after entry returns the visitor to the guide."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
+        expect(dialog.locator(".pause-reef")).to_have_text("Play")
+        page.evaluate("""() => {
+          const gl = document.querySelector('.walk-view').getContext('webgl2');
+          const program = gl.getParameter(gl.CURRENT_PROGRAM);
+          window.camera = () => Array.from(gl.getUniform(program, gl.getUniformLocation(program, 'eye')));
+        }""")
+        # The nearest animal near the middle of the paused opening pose.
+        spot = min((a for a in page.evaluate(_SEEN_IN_TANK, 0) if max(abs(a["nx"]), abs(a["ny"])) < .6),
+                   key=lambda a: a["z"], default=None)
+        assert spot, "an animal is in view at the opening pose"
+        page.mouse.move(spot["x"], spot["y"])
+        page.mouse.down()
+        page.mouse.move(spot["x"] + 100, spot["y"], steps=5)
+        page.mouse.move(spot["x"], spot["y"], steps=5)
+        page.mouse.up()
+        expect(dialog.locator(".collection")).not_to_have_text("Species guide")
+        # Out and back leaves the heading where it was, so a plain tap on the same spot names the animal.
+        assert abs(page.evaluate("camera()[2]")) < 1e-6
+        page.mouse.click(spot["x"], spot["y"])
+        expect(dialog.locator(".collection")).to_have_text("Species guide")
+        # Hold W, move focus to Render quality, release: the camera must stop.
+        page.keyboard.down("w")
+        page.wait_for_function("camera()[1] > -5.2")
+        dialog.locator(".quality").focus()
+        page.keyboard.up("w")
+        page.wait_for_timeout(100)
+        held = page.evaluate("camera()[1]")
+        page.wait_for_timeout(400)
+        assert page.evaluate("camera()[1]") == held < -1, "the walk stops when W is released on the select"
+        # An incomplete UHD target after a good entry falls back to the guide, returns quality to Auto
+        # and leaves 3D available: the next room opens in a fresh view.
+        page.evaluate("""() => {
+          const gl = document.querySelector('.walk-view').getContext('webgl2');
+          gl.checkFramebufferStatus = () => 0;
+        }""")
+        dialog.locator(".quality").select_option("uhd")
+        expect(dialog.locator(".caption")).to_have_text("UHD is too large for this device. Quality is back on Auto; choose a room to reopen it.")
+        expect(dialog.locator(".walk")).to_have_text("Free walk")
+        expect(dialog.locator(".quality")).to_have_value("auto")
+        assert page.locator(".walk-view").count() == 0
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
+        assert not errors
+    finally:
+        page.close()
+
+
+def test_uhd_steps_down_when_the_device_needs_seconds_for_a_frame(site):
+    """UHD never adapts. Where each frame takes over a second the museum goes back to Auto and says so; one long
+    pause, as when a laptop sleeps, changes nothing."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 640, "height": 400}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".walk").click()
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
+        # Drawing costs nothing here and each frame reports the time the test gives it, so only the clock is slow.
+        page.evaluate("""() => {
+          const gl = document.querySelector('.walk-view').getContext('webgl2');
+          gl.drawElements = gl.drawArrays = gl.drawElementsInstanced = gl.clear = gl.blitFramebuffer = () => {};
+          const later = window.requestAnimationFrame.bind(window);
+          window.gap = 0; window.shift = 0;
+          window.requestAnimationFrame = f => later(now => { shift += gap; f(now+shift); });
+        }""")
+        quality = dialog.locator(".quality")
+        quality.select_option("uhd")
+        page.keyboard.down("ArrowLeft")
+        page.wait_for_timeout(300)
+        page.evaluate("shift += 5000")
+        page.wait_for_timeout(300)
+        expect(quality).to_have_value("uhd")
+        page.evaluate("gap = 1500")
+        expect(quality).to_have_value("auto", timeout=WALK_WAIT)
+        expect(dialog.locator(".caption")).to_have_text("UHD is too slow on this device. Quality is back on Auto.")
+    finally:
+        page.close()
+
+
+def test_museum_sound_marker_and_short_caption(site):
+    """Sound shows its pressed state without colour, and a short landscape screen keeps the caption."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 820, "height": 420}, reduced_motion="reduce")
+    try:
+        page.emulate_media(forced_colors="active")
+        dialog = _open_museum(page, base)
+        caption = dialog.locator(".caption")
+        expect(caption).to_be_visible()
+        expect(caption).to_be_in_viewport(ratio=.9)
+        box = caption.bounding_box()
+        assert box["y"] >= 0 and box["y"] + box["height"] <= 420, box
+        sound = dialog.locator(".sound")
+        assert "underline" not in sound.evaluate("b => getComputedStyle(b).textDecorationLine")
+        sound.click()
+        expect(sound).to_have_attribute("aria-pressed", "true")
+        assert "underline" in sound.evaluate("b => getComputedStyle(b).textDecorationLine")
+        sound.click()
+    finally:
+        page.close()
+
+
+def test_museum_close_up_clears_while_loading(site):
+    """Moving to an uncached close-up clears the previous exhibit and its tap target."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    held = []
+    try:
+        page.route("**/plinth1.webp", lambda route: held.append(route))
+        dialog = _open_museum(page, base)
+        dialog.locator(".approach").click()
+        expect(dialog.locator(".caption")).to_contain_text("Lorenz")
+        page.wait_for_function("document.querySelector('.rotunda canvas').getContext('2d').getImageData(640,300,1,1).data[0] !== 9")
+        dialog.locator(".gallery-nav button").last.click()
+        expect(dialog.locator(".caption")).to_have_text("Lighting the gallery…")
+        pixel = dialog.locator("canvas").first.evaluate("c => Array.from(c.getContext('2d').getImageData(c.width/2,c.height*.4,1,1).data)")
+        assert pixel == [9, 14, 33, 255], pixel
+        assert held, "the next close-up was requested"
+        held[0].continue_()
+    finally:
+        page.close()
+
+
+def test_sky_rotation_keeps_its_first_pointer(site):
+    """A second finger neither turns the sky nor ends the first finger's drag."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        slider = page.get_by_role("slider", name="Rotate trajectory")
+        expect(slider).to_be_visible()
+        box = page.locator(".field canvas, canvas.field, .scope canvas").first.bounding_box()
+        x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 3
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.locator(".field canvas, canvas.field, .scope canvas").first.evaluate("""c => {
+          for (const [type, clientX] of [['pointerdown', 40], ['pointermove', 900], ['lostpointercapture', 900]])
+            c.dispatchEvent(new PointerEvent(type, {pointerId: 99, clientX, isPrimary: false, bubbles: true}));
+        }""")
+        assert slider.input_value() == "0"
+        page.mouse.move(x + 120, y, steps=4)
+        page.mouse.up()
+        assert int(float(slider.input_value())) != 0, "the first pointer still turns the sky"
+    finally:
+        page.close()
+
+
 def test_translated_mailroom_table_fits_print(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 1024, "height": 960})
@@ -2367,5 +5922,1247 @@ def test_current_writing_link_survives_forced_colors(site):
         current = page.locator('.site-footer a[aria-current="page"]')
         expect(current).to_have_css("text-decoration-line", "underline")
         expect(current).to_have_css("text-decoration-style", "double")
+    finally:
+        page.close()
+
+
+# Walking distances on a loaded machine: each frame advances at most 0.15 s of walking, so slow frames
+# stretch every distance. The waits check direction and continuation, not speed.
+WALK_WAIT = 20000
+
+@pytest.mark.parametrize("touch", [True, False])
+def test_walk_short_steps_and_independent_controls(site, touch):
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375 if touch else 1280, "height": 812},
+                            has_touch=touch, is_mobile=touch, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".walk").click()
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
+        page.evaluate("""() => {
+          const gl=document.querySelector('.walk-view').getContext('webgl2');
+          // Each room draws with programs of its own, so ask for the one in use every time.
+          window.pose=()=>{ const program=gl.getParameter(gl.CURRENT_PROGRAM); return Array.from(gl.getUniform(program,gl.getUniformLocation(program,'eye'))); };
+        }""")
+        if touch:
+            for room in ("hall", "aquarium", "garden"):
+                if room != "hall":
+                    dialog.locator("." + room).tap()
+                    expect(dialog).to_have_attribute("data-space", "6" if room == "aquarium" else "7", timeout=ROOM_OPENS)
+                    expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
+                    expect(dialog.locator('[data-walk="up"]')).to_have_css("pointer-events", "auto")
+                    switch = ".garden" if room == "aquarium" else ".aquarium"
+                    expect(dialog.locator(switch)).to_have_css("pointer-events", "auto")
+                    expect(dialog.locator(".walk")).to_have_css("pointer-events", "auto")
+                for action, axis, sign in [("up", 1, 1), ("down", 1, -1), ("left", 2, -1), ("right", 2, 1)]:
+                    button = dialog.locator(f'[data-walk="{action}"]')
+                    start = page.evaluate("pose()")[axis]
+                    button.tap()
+                    page.wait_for_function("([i,s,v]) => (pose()[i]-v)*s > .06", arg=[axis, sign, start], timeout=WALK_WAIT)
+                    page.wait_for_timeout(170)
+        else:
+            page.keyboard.down("w")
+            page.keyboard.down("ArrowUp")
+            page.wait_for_function("pose()[1] > .35")
+            page.keyboard.up("w")
+            start = page.evaluate("pose()[1]")
+            page.wait_for_function("v => pose()[1] > v+.15", arg=start, timeout=WALK_WAIT)
+            page.keyboard.up("ArrowUp")
+            # The newest key released first: W still walks, and letting go of it stops the walk. Back up first,
+            # so the walk forward stays clear of the exhibit ahead however far a slow frame carries each step.
+            page.wait_for_timeout(200)
+            start = page.evaluate("pose()[1]")
+            page.keyboard.down("s")
+            # Behind the centre too: on a slow machine each wait overshoots, and the exhibit ahead (y = 3.58)
+            # would stop the walk forward before it covers the distances below.
+            page.wait_for_function("v => pose()[1] < Math.min(v-1.2, -1)", arg=start, timeout=WALK_WAIT)
+            page.keyboard.up("s")
+            page.wait_for_timeout(200)
+            page.keyboard.down("w")
+            page.keyboard.down("ArrowUp")
+            start = page.evaluate("pose()[1]")
+            page.wait_for_function("v => pose()[1] > v+.1", arg=start, timeout=WALK_WAIT)
+            page.keyboard.up("ArrowUp")
+            start = page.evaluate("pose()[1]")
+            page.wait_for_function("v => pose()[1] > v+.15", arg=start, timeout=WALK_WAIT)
+            page.keyboard.up("w")
+            page.wait_for_timeout(200)
+            still = page.evaluate("pose()")
+            page.wait_for_timeout(300)
+            assert page.evaluate("pose()") == still
+            for key, axis, sign in [("s", 1, -1), ("a", 0, -1), ("d", 0, 1),
+                                    ("ArrowDown", 1, -1), ("ArrowLeft", 2, -1), ("ArrowRight", 2, 1)]:
+                start = page.evaluate("pose()")[axis]
+                page.keyboard.press(key)
+                page.wait_for_function("([i,s,v]) => (pose()[i]-v)*s > .06", arg=[axis, sign, start], timeout=WALK_WAIT)
+                page.wait_for_timeout(170)
+        stopped = page.evaluate("pose()")
+        page.wait_for_timeout(300)
+        assert page.evaluate("pose()") == stopped
+    finally:
+        page.close()
+
+
+# Counts the WebGL 2 contexts the page makes and the ones it gives back.
+# Each canvas is held: one the page has let go of can be freed before its "lost" event is due, and then none comes.
+GL_CONTEXTS = """(() => {
+  const gl = window.__gl = { made: 0, lost: 0, held: [] };
+  const get = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function(kind, options) {
+    const fresh = !this.__counted, ctx = get.call(this, kind, options);
+    if (ctx && kind === "webgl2" && fresh) {
+      this.__counted = true;
+      gl.made++;
+      gl.held.push(this);
+      this.addEventListener("webglcontextlost", () => gl.lost++);
+    }
+    return ctx;
+  };
+})()"""
+
+
+@pytest.mark.parametrize("failure", ["closed mid-download", "missing mesh"])
+def test_an_abandoned_or_failed_3d_start_gives_back_its_gpu_context(site, failure):
+    """A walk that never starts releases its GPU context at once, so retries cannot pile them up."""
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    held = []
+    try:
+        page.add_init_script(GL_CONTEXTS)
+        page.route("**/rotunda.bin*", (lambda route: held.append(route)) if failure == "closed mid-download"
+                   else lambda route: route.abort())
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        page.locator(".walk").click()
+        page.wait_for_function("window.__gl.made === 1")
+        if failure == "closed mid-download":
+            while not held:
+                page.wait_for_timeout(20)
+            page.keyboard.press("Escape")
+            expect(page.locator(".rotunda")).to_be_hidden()
+        else:
+            expect(page.locator(".caption")).to_contain_text("did not load")
+        page.wait_for_function("window.__gl.lost === 1")
+        if failure == "closed mid-download":
+            page.unroute("**/rotunda.bin*")
+            for route in held:
+                with suppress(PlaywrightError):     # the page already cancelled it
+                    route.abort()
+            page.locator(".museum-entry").click()
+            page.locator(".walk").click()
+            expect(page.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
+            assert page.evaluate("[window.__gl.made, window.__gl.lost]") == [2, 1]
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("engine", ["chromium", "firefox", "webkit"])
+@pytest.mark.parametrize("how", ["Leave", "Escape", "command"])
+def test_closing_the_museum_hands_focus_back(site, engines, engine, how):
+    """Focus never stays on a button inside the closed museum (Safari leaves it there by itself)."""
+    _, base = site
+    page = engines(engine).new_page(reduced_motion="reduce")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        expect(page.locator(".museum-entry")).to_be_visible()
+        if how == "command":
+            page.locator("#command").fill("museum")
+            page.locator("#command").press("Enter")
+        else:
+            page.locator(".museum-entry").click()
+        expect(page.locator(".rotunda")).to_be_visible()
+        page.locator(".plan").focus()
+        if how == "Leave":
+            page.locator(".leave").click()
+        else:
+            page.keyboard.press("Escape")
+        expect(page.locator(".rotunda")).to_be_hidden()
+        assert not page.evaluate("document.querySelector('.rotunda').contains(document.activeElement)")
+        expect(page.locator("#command" if how == "command" else ".museum-entry")).to_be_focused()
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("engine", ["chromium", "firefox", "webkit"])
+def test_focus_returns_when_the_page_renders_before_the_close_event(site, engines, engine):
+    """The dialog's close event is queued. When a rendering update runs first, as on a busy device,
+    WebKit has already moved focus from the hidden button to the body; it must still come back."""
+    _, base = site
+    page = engines(engine).new_page(reduced_motion="reduce")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        expect(page.locator(".rotunda")).to_be_visible()
+        page.locator(".plan").focus()
+        page.evaluate("requestAnimationFrame(() => document.querySelector('.rotunda').close())")
+        expect(page.locator(".rotunda")).to_be_hidden()
+        expect(page.locator(".museum-entry")).to_be_focused()
+    finally:
+        page.close()
+
+
+def test_museum_modules_load_by_their_versioned_addresses(site):
+    """Every museum module and data file is requested by its content-hashed address, so a visitor
+    returning just after a deploy cannot pair a new module with a cached old one."""
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    requests = []
+    page.on("request", lambda request: requests.append(request.url))
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        page.locator(".walk").click()
+        expect(page.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
+        museum = [url for url in requests if "/assets/emergence/" in url and url.split("?")[0].endswith((".js", ".bin"))]
+        names = {url.split("?")[0].rsplit("/", 1)[1] for url in museum}
+        assert {"scope.js", "rotunda.js", "rooms.js", "walk.js", "reef.js", "render-passes.js", "rotunda.bin"} <= names
+        unstamped = [url for url in museum if not re.search(r"\?v=[0-9a-f]{10}$", url)]
+        assert not unstamped, unstamped
+        # One address per module: every importer names a module the same way, so it loads once.
+        assert len(museum) == len(set(museum)) == len(names), museum
+    finally:
+        page.close()
+
+
+CHAOS = [  # (engine, seed, options): seeds that, between them, catch every bug planted in .10x/reviews/museum/chaos.md
+    ("chromium", 1, {}),
+    ("chromium", 2, {"touch": True}),
+    ("chromium", 3, {"faults": True}),
+    ("webkit", 4, {}),
+]
+
+
+@pytest.mark.parametrize("engine,seed,options", CHAOS, ids=[f"{e}-{s}{'-' + '-'.join(o) if o else ''}" for e, s, o in CHAOS])
+def test_museum_survives_a_seeded_chaos_run(site, engines, engine, seed, options):
+    """Random visitor input, faults, context loss, resizes and hidden tabs never break the museum's
+    invariants (tests/browser/museum_chaos.py). A failure names its seed and last actions to replay."""
+    from museum_chaos import MuseumChaos
+    _, base = site
+    touch = options.get("touch", False)
+    # The suite's Chromium draws on the CPU; a 1024 px desktop keeps each run near a minute. The soak
+    # (.10x/reviews/museum/chaos.py) covers 1280 px on the GPU.
+    context = engines(engine).new_context(viewport={"width": 375, "height": 760} if touch else {"width": 1024, "height": 640},
+                                          has_touch=touch, is_mobile=touch, reduced_motion="reduce")
+    try:
+        result = MuseumChaos(context.new_page(), base, seed, touch=touch, faults=options.get("faults", False)).run(100)
+        assert result["frames_checked"] > 20, "the run must spend time walking, or it proves little"
+    finally:
+        context.close()
+
+
+def test_the_soak_does_not_pass_where_nothing_was_drawn_in_3d(site):
+    """The soak tool (.10x/reviews/museum/chaos.py), run as its own command in a browser without WebGL 2, sees only the
+    guide. That is reported as a failure, not as a clean run."""
+    blind = """import runpy, sys
+from playwright.sync_api import Browser
+opened = Browser.new_context
+def new_context(self, **options):
+    context = opened(self, **options)
+    context.add_init_script("const get = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function(kind, ...rest) { return kind === 'webgl2' ? null : get.call(this, kind, ...rest); };")
+    return context
+Browser.new_context = new_context
+del sys.argv[0]
+runpy.run_path(sys.argv[0], run_name="__main__")"""
+    run = subprocess.run([sys.executable, "-c", blind, str(ROOT / ".10x/reviews/museum/chaos.py"), "--swiftshader", "--seeds", "1", "--steps", "8"],
+                         capture_output=True, text=True, timeout=180)
+    assert run.returncode == 1 and run.stdout, run.stderr
+    result = json.loads(run.stdout.splitlines()[0])
+    assert result["ok"] is False and result["frames_checked"] == 0 and result["why"] == "no 3D frame was drawn"
+
+
+@pytest.mark.parametrize("away", ["blur", "hidden"])
+def test_a_key_let_go_elsewhere_does_not_keep_walking(site, away):
+    """A key released while the window is blurred or the tab hidden never reaches the page; the walk must
+    still stop instead of carrying the visitor on when they come back."""
+    from museum_chaos import INSTRUMENT
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
+    try:
+        page.add_init_script(INSTRUMENT)
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        page.locator(".walk").click()
+        expect(page.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
+        page.keyboard.down("w")
+        page.wait_for_function("window.__chaos.eyes.length > 3 && window.__chaos.eyes.at(-1)[3] > .3")
+        leave = "window.dispatchEvent(new Event('blur'))" if away == "blur" else "window.__chaos.hide(true)"
+        back = "window.dispatchEvent(new Event('focus'))" if away == "blur" else "window.__chaos.hide(false)"
+        page.evaluate(f"() => {{ {leave}; window.__swallow = e => e.stopImmediatePropagation();"
+                      " window.addEventListener('keyup', window.__swallow, true); }")
+        page.keyboard.up("w")
+        page.evaluate(f"() => {{ window.removeEventListener('keyup', window.__swallow, true); {back}; }}")
+        # A stuck key shows on the next input, which restarts the walk: tap another key and let go.
+        page.keyboard.press("d", delay=50)
+        page.wait_for_timeout(300)
+        rest = page.evaluate("window.__chaos.eyes.at(-1).slice(2, 4)")
+        page.wait_for_timeout(600)
+        assert page.evaluate("window.__chaos.eyes.at(-1).slice(2, 4)") == rest
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("order", ["before the close event", "after the close event"])
+def test_leaving_and_reopening_at_once_keeps_the_museum_open(site, order):
+    """Leaving goes Back one history step, asynchronously. Reopening before that Back lands must keep the
+    new visit open, and Back must still close it afterwards."""
+    browser, base = site
+    page = browser.new_page(reduced_motion="reduce")
+    try:
+        page.goto(base + "emergence.html")
+        page.locator(".login").click()
+        dialog = page.locator(".rotunda")
+        for _ in range(3):
+            page.locator(".museum-entry").click()
+            expect(dialog).to_be_visible()
+            if order == "before the close event":
+                page.evaluate("""() => { document.querySelector('.rotunda .leave').click();
+                                         document.querySelector('.museum-entry').click(); }""")
+            else:   # after the page's own close handler has asked to go Back
+                page.evaluate("""() => {
+                  const d = document.querySelector('.rotunda');
+                  d.addEventListener('close', () => document.querySelector('.museum-entry').click(), { once: true });
+                  d.querySelector('.leave').click();
+                }""")
+            page.wait_for_timeout(500)
+            assert page.evaluate("document.querySelector('.rotunda').open"), "the reopened museum closed itself"
+            page.keyboard.press("Escape")
+            expect(dialog).to_be_hidden()
+            page.wait_for_timeout(200)
+        # Back from the page now leaves the museum's history entries behind: none are left over.
+        assert page.evaluate("history.state") is None
+        page.locator(".museum-entry").click()
+        page.go_back()
+        expect(dialog).to_be_hidden()
+        expect(page).to_have_url(re.compile(r"emergence\.html$"))
+    finally:
+        page.close()
+
+
+def test_a_visitor_back_before_the_close_event_starts_in_the_hall(site):
+    """Leaving on foot and coming back in one task: the new visit puts the last one's walk away itself, for the close
+    event finds the museum open and leaves it alone."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 640, "height": 420}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        for _ in range(2):
+            dialog.locator(".walk").press("Enter")
+            expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=ROOM_OPENS)
+            page.evaluate("""() => { document.querySelector('.rotunda').close();
+                                     document.querySelector('.museum-entry').click(); }""")
+            page.wait_for_timeout(500)
+            expect(dialog).to_be_visible()
+            expect(dialog).not_to_have_class(re.compile("walking"))
+            expect(dialog.locator(".walk-view")).to_be_hidden()
+            page.wait_for_function("document.querySelector('.rotunda canvas:not(.walk-view)').width > 1", timeout=ROOM_OPENS)
+            assert page.evaluate("document.querySelector('.rotunda').contains(document.activeElement)")
+    finally:
+        page.close()
+
+
+def test_a_late_close_event_leaves_the_next_visit_alone(site):
+    """The browser sends the close event a task after the museum closes. One that arrives after the visitor is back
+    must not end their walk, wipe the view or start the minute after which everything is given back."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 640, "height": 420}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        late = "() => document.querySelector('.rotunda').dispatchEvent(new Event('close'))"
+        size = "document.querySelector('.rotunda canvas:not(.walk-view)').width"
+        assert page.evaluate(size) > 1
+        page.evaluate(late)
+        assert page.evaluate(size) > 1, "the view was wiped"
+        dialog.locator(".walk").click()
+        expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=ROOM_OPENS)
+        page.evaluate(late)
+        expect(dialog).to_have_class(re.compile("walking"))
+        # A real close still ends the walk and gives the picture's memory back.
+        page.keyboard.press("Escape")
+        expect(dialog).to_be_hidden()
+        page.wait_for_function(size + " === 1")
+        assert "walking" not in dialog.get_attribute("class")
+        expect(page.locator(".museum-entry")).to_be_focused()
+    finally:
+        page.close()
+
+
+def test_forward_goes_back_into_the_museum_and_adds_no_history(site):
+    """Back closes the museum and Forward opens it again on the same history entry. However often a visitor comes and
+    goes, one Back closes it and the next leaves the page. A page reloaded inside the museum's entry uses it too."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        page.goto(base + "about.html")
+        dialog = _open_museum(page, base)
+        length = page.evaluate("history.length")
+        page.go_back()
+        expect(dialog).to_be_hidden()
+        page.go_forward()
+        expect(dialog).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(dialog).to_be_hidden()
+        page.wait_for_function("history.state === null")
+        page.go_forward()
+        expect(dialog).to_be_visible()
+        assert page.evaluate("history.length") == length
+        page.reload()
+        assert page.evaluate("history.state.museum")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        expect(dialog).to_be_visible()
+        assert page.evaluate("history.length") == length
+        page.keyboard.press("Escape")
+        expect(dialog).to_be_hidden()
+        page.wait_for_function("history.state === null")
+        # Back from a link on a page reloaded inside the museum comes to that entry again, and that is not a way in.
+        page.locator(".museum-entry").click()
+        page.reload()
+        page.locator(".login").click()
+        page.evaluate("location.hash = 'quarto-document-content'")
+        page.go_back()
+        page.wait_for_function("history.state?.museum")
+        page.wait_for_timeout(300)
+        expect(dialog).to_be_hidden()
+        page.locator(".museum-entry").click()
+        expect(dialog).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(dialog).to_be_hidden()
+        page.wait_for_function("history.state === null")
+        # Logged out there is no museum to go forward into.
+        page.locator(".scope-exit").click()
+        expect(page.locator(".login")).to_be_visible()
+        page.go_forward()
+        page.wait_for_timeout(300)
+        expect(dialog).to_be_hidden()
+        # Nor does the entry of the session before the logout open it after the next login.
+        page.locator(".login").click()
+        page.evaluate("location.hash = 'quarto-document-content'")
+        page.go_back()
+        page.wait_for_function("history.state?.museum")
+        page.wait_for_timeout(300)
+        expect(dialog).to_be_hidden()
+        page.go_back()
+        page.go_back()
+        expect(page).to_have_url(re.compile(r"about\.html$"))
+    finally:
+        page.close()
+
+
+CONTROL_FAULTS = """d => {
+  const seen = [...d.querySelectorAll('button,a,select')].filter(e => e.checkVisibility()).map(e => [e.className || e.textContent, e.getBoundingClientRect()]);
+  const faults = [];
+  seen.forEach(([name, a], i) => {
+    if (a.left < 0 || a.top < 0 || a.right > innerWidth + .5 || a.bottom > innerHeight + .5) faults.push('off screen: ' + name);
+    if (a.width < 43.5 || a.height < 43.5) faults.push('small: ' + name);
+    for (const [other, b] of seen.slice(i + 1))
+      if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1)
+        faults.push('overlap: ' + name + ' and ' + other);
+  });
+  for (const e of d.querySelectorAll('.tools > *'))
+    if (e.checkVisibility() && e.scrollWidth > e.clientWidth + 1) faults.push('clipped: ' + e.className);
+  return faults;
+}"""
+
+
+@pytest.mark.parametrize("width,height", [(320, 640), (375, 812), (812, 375), (1280, 800)])
+def test_museum_controls_fit_every_screen(site, width, height):
+    """The hall, a close-up, the garden with its two extra buttons and the aquarium keep every control on
+    screen, thumb-sized, unclipped and clear of its neighbours."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        assert dialog.evaluate(CONTROL_FAULTS) == []
+        page.keyboard.press("ArrowRight")
+        page.keyboard.press("ArrowUp")
+        expect(dialog.locator("a")).to_be_visible()
+        assert dialog.evaluate(CONTROL_FAULTS) == []
+        for room, space in ((".garden", "7"), (".aquarium", "6")):
+            expect(dialog.locator(room)).to_be_enabled(timeout=ROOM_OPENS)
+            dialog.locator(room).click()
+            expect(dialog).to_have_attribute("data-space", space, timeout=ROOM_OPENS)
+            page.mouse.move(width / 2, height / 2)
+            assert dialog.evaluate(CONTROL_FAULTS) == [], room
+        # A study room, with its exhibit's button.
+        dialog.locator(".walk").click()
+        dialog.locator(".enter-room").click()
+        expect(dialog).to_have_attribute("data-space", "1", timeout=ROOM_OPENS)
+        dialog.locator(".pause-reef").click()
+        expect(dialog.locator(".begin")).to_be_visible()
+        assert dialog.evaluate(CONTROL_FAULTS) == [], "study room"
+    finally:
+        page.close()
+
+
+def test_museum_gives_everything_back(site):
+    """A lost graphics context leaves one compass behind, not one per loss; closing the museum shrinks
+    the 3D buffer at once; and a minute later the context, its canvas and the decoder are all gone."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 800, "height": 600}, reduced_motion="reduce")
+    page.add_init_script("""window.workers = 0; const W = Worker;
+      window.Worker = class extends W { constructor(...a) { super(...a); workers++; } terminate() { workers--; super.terminate(); } };""")
+    page.add_init_script(GL_CONTEXTS)
+    try:
+        page.clock.install()
+        dialog = _open_museum(page, base)
+        for loss in range(3):
+            expect(dialog.locator(".aquarium")).to_be_enabled(timeout=ROOM_OPENS)
+            dialog.locator(".aquarium").click()
+            expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
+            assert page.evaluate("[document.querySelectorAll('.compass').length, document.querySelectorAll('.walk-view').length]") == [1, 1]
+            if loss < 2:
+                page.evaluate("document.querySelector('.walk-view').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+                expect(dialog).not_to_have_attribute("data-space", "6", timeout=5000)
+        page.mouse.move(400, 300)
+        dialog.locator(".leave").click()
+        expect(dialog).to_be_hidden()
+        # The browser sends the dialog's close event a moment after hiding it.
+        page.wait_for_function("(c => c.width === 1 && c.height === 1)(document.querySelector('.walk-view'))", timeout=5000)
+        page.wait_for_timeout(200)
+        assert page.evaluate("(c => [c.width, c.height])(document.querySelector('.walk-view'))") == [1, 1]
+        page.clock.run_for(61000)
+        assert page.evaluate("[document.querySelectorAll('.walk-view').length, document.querySelectorAll('.compass').length, workers]") == [0, 0, 0]
+        # Two contexts were taken away above. The last one is handed back, not left for the browser to find.
+        page.wait_for_function("__gl.made === 3 && __gl.lost === 3", timeout=5000)
+        # And it all comes back.
+        page.locator(".museum-entry").click()
+        expect(dialog.locator(".aquarium")).to_be_enabled(timeout=ROOM_OPENS)
+        dialog.locator(".aquarium").click()
+        expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
+    finally:
+        page.close()
+
+
+def test_museum_lets_go_of_pictures_that_arrive_after_it_closes(site):
+    """A close-up that lands after closing is not kept, and a hall whose decoder was put away while it
+    was still loading is asked for again, rather than waited for without end."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 800, "height": 600}, reduced_motion="reduce")
+    held, asked, hold = [], [], ["plinth"]
+
+    def gate(route):
+        name = route.request.url.split("/")[-1].split(".webp")[0]
+        asked.append(name)
+        if name in hold:
+            held.append(route)
+        else:
+            route.continue_()
+
+    def until(check):
+        for _ in range(100):
+            if check():
+                return
+            page.wait_for_timeout(50)
+        raise AssertionError(f"asked for {asked}")
+
+    page.context.route("**/assets/emergence/*.webp*", gate)
+    try:
+        page.clock.install()
+        dialog = _open_museum(page, base)
+        dialog.locator(".approach").click(timeout=5000)
+        until(lambda: held)
+        dialog.locator(".leave").click()
+        expect(dialog).to_be_hidden()
+        hold.clear()
+        held.pop().continue_()
+        page.wait_for_timeout(1500)
+        page.locator(".museum-entry").click()
+        until(lambda: asked.count("plinth") == 2)
+        expect(dialog.locator(".caption")).not_to_contain_text("Lighting", timeout=10000)
+        dialog.locator(".leave").click()
+        expect(dialog).to_be_hidden()
+        page.clock.run_for(61000)
+        # Now the same with the decoder stopped in the middle of its work.
+        hold.append("plinth")
+        page.locator(".museum-entry").click()
+        until(lambda: held)
+        dialog.locator(".leave").click()
+        expect(dialog).to_be_hidden()
+        page.clock.run_for(61000)
+        hold.clear()
+        page.locator(".museum-entry").click()
+        until(lambda: asked.count("plinth") == 4)
+        expect(dialog.locator(".caption")).not_to_contain_text("Lighting", timeout=10000)
+    finally:
+        page.context.close()
+
+
+@pytest.mark.parametrize("scroll", [0, 120])
+def test_the_page_docks_into_the_monitor_without_a_jump(site, playwright, scroll):
+    """The boot scene takes the page's own shell behind the monitor's glass. A page with a scrollbar
+    loses it at that moment, and the shell must not move; skipping the scene hands it back unchanged."""
+    _, base = site
+    browser = playwright.chromium.launch(ignore_default_args=["--hide-scrollbars"])
+    try:
+        page = browser.new_page(viewport={"width": 1280, "height": 640})
+        page.goto(base + "emergence.html")
+        page.evaluate("y => scrollTo(0, y)", scroll)
+        # The shell rises into place as the page loads.
+        page.wait_for_function("document.getAnimations().every(a => a.playState !== 'running' || a.effect.getTiming().iterations === Infinity)")
+        page.evaluate("""() => {
+          const login = document.querySelector('.login'), open = HTMLDialogElement.prototype.showModal;
+          const place = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width]; };
+          const bar = () => innerWidth - document.documentElement.clientWidth;
+          window.seen = {};
+          HTMLDialogElement.prototype.showModal = function() {
+            open.call(this);
+            if (!this.matches('.departure') || seen.docked) return;
+            const root = this.parentElement;
+            // Just after the scene's first frame, before its camera starts to pull back.
+            requestAnimationFrame(() => setTimeout(() => {
+              seen.barAfter = bar(); seen.classes = root.className; seen.docked = place(root);
+            }));
+          };
+          const shell = login.closest('.scope');
+          seen.before = place(shell); seen.bar = bar(); seen.scroll = scrollY;
+          login.click();
+        }""")
+        page.wait_for_function("seen.docked", timeout=15000)
+        seen = page.evaluate("seen")
+        assert seen["bar"] > 0 and seen["barAfter"] == 0, seen
+        assert seen["scroll"] == scroll and "docked" in seen["classes"], seen
+        assert all(abs(a - b) < 1.5 for a, b in zip(seen["before"], seen["docked"])), seen
+        page.locator(".departure button").click()
+        expect(page.locator(".departure")).to_have_count(0)
+        shell = page.evaluate("(e => [e.classList.contains('docked'), e.style.transform, e.style.width, document.querySelectorAll('.dock-veil').length])(document.querySelector('.scope'))")
+        assert shell == [False, "", "", 0]
+    finally:
+        browser.close()
+
+
+def test_museum_floors_reflect_the_room_and_nothing_else_changes(site):
+    """The finishing pass mirrors the room in its floor and shades its corners. No pixel of the sky moves
+    by more than 3 levels of 255, and a device that gives the pass up still gets the plain picture."""
+    browser, base = site
+    render = """async room => {
+      document.body.innerHTML = '<div class="rotunda"><select class="quality"><option value="auto"></select><canvas style="display:block;width:480px;height:300px"></canvas></div>';
+      const { renderer } = await import(new URL('assets/emergence/walk.js', document.baseURI));
+      const canvas = document.querySelector('canvas'), clear = Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
+      const draw = await renderer(canvas, Array(6).fill(clear), () => [], new AbortController().signal);
+      draw(0, room < 0 ? -1 : -3, 0, room, 2, false, 0, false);
+      const gl = canvas.getContext('webgl2'), w = canvas.width, h = canvas.height, pixels = new Uint8Array(w*h*4);
+      gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+      const band = (x0, x1, y0, y1) => { const out = []; for (let y = Math.floor(y0*h); y < y1*h; y++) for (let x = Math.floor(x0*w); x < x1*w; x++) out.push(pixels[4*(y*w+x)], pixels[4*(y*w+x)+1], pixels[4*(y*w+x)+2]); return out; };
+      return { error: gl.getError(), size: [w, h], floor: band(.35, .65, .02, .22), sky: band(.47, .53, .75, .85) };
+    }"""
+    seen = {}
+    for deep in (True, False):
+        page = browser.new_page(viewport={"width": 480, "height": 300})
+        try:
+            if not deep:
+                def plain(route):
+                    body = route.fetch().text()
+                    assert body.count("deep: true") == 1
+                    route.fulfill(body=body.replace("deep: true", "deep: false"), content_type="text/javascript")
+                page.route("**/assets/emergence/walk.js*", plain)
+            page.goto(base + "404.html")
+            seen[deep] = page.evaluate(render, -1)
+            assert seen[deep]["error"] == 0
+        finally:
+            page.close()
+
+    def changes(part):
+        return [abs(a - b) for a, b in zip(seen[True][part], seen[False][part])]
+
+    assert seen[True]["size"] == seen[False]["size"] == [480, 300]
+    floor = changes("floor")
+    assert sum(floor) / len(floor) > 4, sum(floor) / len(floor)
+    assert max(changes("sky")) <= 3, max(changes("sky"))
+
+
+LIVE_ROOM = """
+      document.body.innerHTML = '<div class="rotunda"><select class="quality"><option value="auto"></select><canvas style="display:block;width:480px;height:300px"></canvas></div>';
+      const { renderer } = await import(new URL('assets/emergence/walk.js', document.baseURI));
+      const canvas = document.querySelector('canvas'), clear = Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
+      const draw = await renderer(canvas, Array(6).fill(clear), () => [], new AbortController().signal);
+      const read = image => { const w = image.width, h = image.height, c = new OffscreenCanvas(w, h).getContext('2d'); c.drawImage(image, 0, 0); return { w, h, data: c.getImageData(0, 0, w, h).data }; };
+"""
+
+
+def test_the_boat_stays_dry_on_every_wave(site):
+    """The wave a visitor sends is steeper than the boat can lean. The museum's own movement code says where the rail,
+    the keel and the water beside them are, ten times a second through two passing groups and a minute of plain swell:
+    no crest stands above the rail, and no trough leaves the keel in the air."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 480, "height": 300})
+    try:
+        page.goto(base + "404.html")
+        seen = page.evaluate("""async () => {
+          const from = name => import(new URL('assets/emergence/'+name, document.baseURI));
+          const { movement } = await from('render-passes.js'), { interior } = await from('rooms.js'), { acts } = await from('exhibits.js');
+          const gl = document.createElement('canvas').getContext('webgl2'), program = gl.createProgram();
+          for (const [kind, text] of [[gl.VERTEX_SHADER, `#version 300 es
+            layout(location=0) in vec4 point; uniform highp int hall; out vec3 at; ${movement}
+            void main() { at = moved(point.xyz*.001,point.w); gl_Position = vec4(0.); gl_PointSize = 1.; }`],
+            [gl.FRAGMENT_SHADER, `#version 300 es\nprecision highp float; out vec4 c; void main() { c = vec4(1.); }`]]) {
+            const shader = gl.createShader(kind); gl.shaderSource(shader, text); gl.compileShader(shader); gl.attachShader(program, shader);
+            if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader));
+          }
+          gl.transformFeedbackVaryings(program, ['at'], gl.SEPARATE_ATTRIBS); gl.linkProgram(program); gl.useProgram(program);
+          const set = name => gl.getUniformLocation(program, name), input = gl.createBuffer(), output = gl.createBuffer();
+          gl.uniform1i(set('hall'), 3); gl.enable(gl.RASTERIZER_DISCARD); gl.enableVertexAttribArray(0);
+          const move = (points, clock, since) => {
+            const n = points.length/4, out = new Float32Array(n*3);
+            gl.uniform1f(set('clockTime'), clock); gl.uniform1f(set('since'), since);
+            gl.bindBuffer(gl.ARRAY_BUFFER, input); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(points), gl.DYNAMIC_DRAW); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+            gl.bindBuffer(gl.TRANSFORM_FEEDBACK_BUFFER, output); gl.bufferData(gl.TRANSFORM_FEEDBACK_BUFFER, out.byteLength, gl.DYNAMIC_READ); gl.bindBuffer(gl.TRANSFORM_FEEDBACK_BUFFER, null);
+            gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, output); gl.beginTransformFeedback(gl.POINTS); gl.drawArrays(gl.POINTS, 0, n); gl.endTransformFeedback();
+            gl.getBufferSubData(gl.TRANSFORM_FEEDBACK_BUFFER, 0, out); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, null); return out; };
+          // The rail is the widest part of the boat and the keel the lowest, hand's breadth by hand's breadth along it.
+          const mesh = interior(3), rail = {}, keel = {};
+          for (let i = 0; i < mesh.length; i += 4) {
+            const v = [mesh[i], mesh[i+1], mesh[i+2], mesh[i+3]], k = Math.round(v[0]/200), side = Math.sign(v[1]-5000)+':'+k;
+            if (Math.abs(v[3]%1-.5) > 1e-6 || Math.abs(k) > 5) continue;
+            if (!rail[side] || Math.abs(v[1]-5000) > Math.abs(rail[side][1]-5000)) rail[side] = v;
+            if (!keel[k] || v[2] < keel[k][2]) keel[k] = v;
+          }
+          const rails = Object.values(rail).filter(v => Math.abs(v[1]-5000) > 200), keels = Object.values(keel), boat = [...rails, ...keels].flat();
+          const lowest = { rail:9, keel:9 }, moments = [];
+          for (let t = 0; t < 60; t += .1) moments.push([t, -1]);
+          for (const start of [20, 47]) for (let t = 0; t < acts[3].lasts; t += .1) moments.push([start+t, t]);
+          for (const [clock, since] of moments) {
+            const at = move(boat, clock, since), beside = [];
+            for (let i = 0; i < at.length; i += 3) beside.push(at[i]*1000, at[i+1]*1000, 0, 11);
+            const water = move(beside, clock, since);
+            for (let i = 0; i < at.length/3; i++) { const above = at[3*i+2]-water[3*i+2]; if (i < rails.length) lowest.rail = Math.min(lowest.rail, above); else lowest.keel = Math.min(lowest.keel, -above); }
+          }
+          return { ...lowest, rails:rails.length, keels:keels.length, moments:moments.length, error:gl.getError() };
+        }""")
+        assert seen["error"] == 0 and seen["rails"] >= 20 and seen["keels"] == 11 and seen["moments"] > 700, seen
+        assert seen["rail"] > .1, seen
+        assert seen["keel"] > .05, seen
+    finally:
+        page.close()
+
+
+def test_the_guided_hall_is_a_picture_of_the_live_one_without_a_seam(site):
+    """The guided hall shows stored pictures and Free walk draws the same hall live, so the two must agree
+    direction by direction. A change to the renderer without make-hall.cjs fails here. The picture wraps
+    round the visitor, so its two ends must also meet as smoothly as any two neighbouring columns."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 480, "height": 300})
+    try:
+        page.goto(base + "404.html")
+        seen = page.evaluate("""async () => {""" + LIVE_ROOM + """
+          draw(0, 0, 0, -1, 0, false, 0, false);
+          const live = read(canvas), f = live.w/2*draw.view.sx;
+          const stored = read(await createImageBitmap(await (await fetch(new URL('assets/emergence/atrium.webp', document.baseURI))).blob()));
+          const scale = stored.w/(2*Math.PI);
+          let total = 0, count = 0;
+          for (let v = 30; v < live.h-30; v++) for (let u = 48; u < live.w-48; u++) {
+            const turn = Math.atan((u+.5-live.w/2)/f), rise = Math.atan((v+.5-live.h*.465)*Math.cos(turn)/f);
+            const x = Math.floor((turn+Math.PI)*scale), y = Math.floor((rise+Math.PI/2)*scale);
+            for (let c = 0; c < 3; c++) total += Math.abs(live.data[4*(v*live.w+u)+c]-stored.data[4*(y*stored.w+x)+c]), count++;
+          }
+          const step = (a, b) => { let sum = 0; for (let y = 0; y < stored.h; y++) for (let c = 0; c < 3; c++) sum += Math.abs(stored.data[4*(y*stored.w+a)+c]-stored.data[4*(y*stored.w+b)+c]); return sum/stored.h/3; };
+          const near = Array.from({ length: 24 }, (_, i) => i < 12 ? step(i, i+1) : step(stored.w-i+10, stored.w-i+11));
+          return { apart: total/count, seam: step(stored.w-1, 0), near: Math.max(...near) };
+        }""")
+    finally:
+        page.close()
+    # 5.7 levels of 255 when baked from this renderer, 10 for the bake before the floors reflected.
+    assert seen["apart"] < 8, seen
+    assert seen["seam"] <= seen["near"] * 1.5, seen
+
+
+def test_garden_crowns_carry_clusters_and_their_shadows_sway(site):
+    """Blossom covers the crowns in small clusters instead of flat blocks, and the shadow map follows the
+    breeze: stopping only the shadows' clock changes the shade on the path."""
+    browser, base = site
+    seen, stopped = {}, []
+    for sway in (True, False):
+        page = browser.new_page(viewport={"width": 480, "height": 300})
+        try:
+            if not sway:
+                def still(route):
+                    body = route.fetch().text()
+                    # Checked below: a failure in here would leave the request, and the test, waiting for good.
+                    stopped.append(body.count("!deep ? 0 : time,"))
+                    route.fulfill(body=body.replace("!deep ? 0 : time,", "!deep ? 0 : 0,"), content_type="text/javascript")
+                page.route("**/assets/emergence/walk.js*", still)
+            page.goto(base + "404.html")
+            seen[sway] = page.evaluate("""async () => {""" + LIVE_ROOM + """
+              draw(0, -3, 20*Math.PI/180, 7, 2, false, 0, false);
+              const live = read(canvas), at = (x, y, c) => live.data[4*(Math.floor(y)*live.w+Math.floor(x))+c];
+              let rough = 0, count = 0;
+              for (let y = .04*live.h; y < .24*live.h; y++) for (let x = .52*live.w; x < .66*live.w; x++) for (let c = 0; c < 3; c++) rough += Math.abs(at(x, y, c)-at(x+1, y, c)), count++;
+              const path = [];
+              for (let y = .65*live.h; y < .95*live.h; y++) for (let x = .2*live.w; x < .5*live.w; x++) path.push(at(x, y, 0));
+              return { rough: rough/count, path };
+            }""")
+        finally:
+            page.close()
+    assert stopped == [1], stopped
+    moved = [abs(a - b) for a, b in zip(seen[True]["path"], seen[False]["path"])]
+    assert seen[True]["rough"] > 8, seen[True]["rough"]  # 10.3 with clusters, 6.4 with flat blocks
+    assert max(moved) > 20, max(moved)
+
+
+def _walk_pose(page):
+    page.evaluate("""() => {
+      const gl = document.querySelector('.walk-view').getContext('webgl2');
+      window.pose = () => { const p = gl.getParameter(gl.CURRENT_PROGRAM); return Array.from(gl.getUniform(p, gl.getUniformLocation(p, 'eye'))); };
+      window.since = () => { const p = gl.getParameter(gl.CURRENT_PROGRAM); return gl.getUniform(p, gl.getUniformLocation(p, 'since')); };
+    }""")
+
+
+@pytest.mark.parametrize("room", [*range(6), 8])
+def test_each_exhibit_performs_and_comes_back_to_rest(site, room):
+    """Set going, each study room's exhibit changes what the visitor sees; once it is over the room is, pixel
+    for pixel, the one that was never touched. The lattice holds nothing back but the tiles yet to come."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 480, "height": 300})
+    try:
+        page.goto(base + "404.html")
+        live = LIVE_ROOM.replace("() => []", "i => window.portrait(i)")
+        page.evaluate("""() => { const run = shift => Array.from({ length: 4700 }, (_, k) => [Math.sin(k*.02+shift*k*1e-4)*.45, Math.cos(k*.026)*.45, Math.sin(k*.011)*.45]);
+          window.portrait = i => i === 1 ? [run(0), run(1)] : [run(0)]; }""")
+        seen = page.evaluate("async room => {" + live + """
+          const { acts } = await import(new URL('assets/emergence/exhibits.js', document.baseURI));
+          const at = (time, begun) => { draw.begin(begun); draw(0, -2, 0, room, time, false, 0, false); return read(canvas).data; };
+          const apart = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]) > 40) n++; return n; };
+          const over = 10+acts[room].lasts+.1;
+          return { going: Math.max(...[2.6, 5, 9].map(s => apart(at(10+s, null), at(10+s, 10)))), after: apart(at(over, null), at(over, 10)) };
+        }""", room)
+    finally:
+        page.close()
+    assert seen["going"] > 150, seen
+    assert seen["after"] == 0, seen
+
+
+@pytest.mark.parametrize("room", [0, 4])
+def test_a_trace_shows_nothing_of_what_it_has_yet_to_draw(site, room):
+    """Two paths share their first two thirds and part after that. While that part is being drawn the two rooms are the
+    same picture, shadows and reflections included, but for a pixel or two: a path still to come neither shows nor hides."""
+    browser, base = site
+    seen = []
+    for later in (1, -1):
+        page = browser.new_page(viewport={"width": 480, "height": 300})
+        try:
+            page.goto(base + "404.html")
+            live = LIVE_ROOM.replace("() => []", "i => window.portrait(i)")
+            page.evaluate("""later => { const run = shift => Array.from({ length: 4700 }, (_, k) => { const s = k < 3200 ? 1 : later;
+                return [Math.sin(k*.02+shift*k*1e-4)*.45, Math.cos(k*.026)*.45, s*Math.sin((k-3200)*.011)*.45]; });
+              window.portrait = i => i === 1 ? [run(0), run(1)] : [run(0)]; }""", later)
+            seen.append(page.evaluate("async room => {" + live + """
+              const at = (time, begun) => { draw.begin(begun); draw(0, -2, 0, room, time, false, 0, false); return Array.from(read(canvas).data); };
+              return { drawing: at(16, 10), rest: at(16, null) };
+            }""", room))
+        finally:
+            page.close()
+    apart = {k: sum(a != b for a, b in zip(seen[0][k], seen[1][k])) for k in ("drawing", "rest")}
+    assert apart["rest"] > 1000, apart
+    # Of 432,000 colour values. Two edge pixels differ; skipping the undrawn path in the depth pass alone gave 2,945.
+    assert apart["drawing"] < 24, apart
+
+
+def test_an_exhibit_is_set_going_by_button_or_touch_and_says_what_it_shows(site):
+    """The room's one brass button and a tap on the exhibit both start it, the caption follows, and pausing the
+    room puts the button away because nothing would move."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".enter-room").click()
+        expect(dialog).to_have_attribute("data-space", "0", timeout=ROOM_OPENS)
+        begin = dialog.locator(".begin")
+        expect(begin).to_be_hidden()
+        dialog.locator(".pause-reef").click()
+        expect(begin).to_have_text("Release two paths")
+        _walk_pose(page)
+        assert page.evaluate("since()") == -1
+        begin.click()
+        expect(dialog.locator(".caption")).to_contain_text("a millionth apart")
+        page.wait_for_function("since() > .3", timeout=WALK_WAIT)
+        before = page.evaluate("since()")
+        # The traced shape hangs in the middle of the view, a little above the horizon.
+        page.mouse.click(640, 400)
+        page.wait_for_function("v => since() >= 0 && since() < v", arg=before, timeout=WALK_WAIT)
+        dialog.locator(".pause-reef").click()
+        expect(begin).to_be_hidden()
+        dialog.locator(".walk").click()
+        expect(begin).to_be_hidden()
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("motion", ["no-preference", "reduce"])
+def test_a_tap_on_the_floor_walks_there(site, motion):
+    """The visitor walks to the tapped spot under a ring that marks it, or stands there at once when they ask
+    for less motion. A key takes over, and a tap beyond the floor's edge goes as far as the floor does."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 960, "height": 600}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        page.emulate_media(reduced_motion=motion)
+        dialog.locator(".walk").click()
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
+        _walk_pose(page)
+        assert page.evaluate("pose()[1]") == 0
+        ring = dialog.locator(".footing")
+        page.mouse.click(480, 420)
+        if motion == "reduce":
+            page.wait_for_function("pose()[1] > .8", timeout=WALK_WAIT)
+            expect(ring).to_be_hidden()
+        else:
+            # The ring is drawn round a point, so its element has no size of its own.
+            expect(ring).not_to_have_attribute("hidden", "")
+            page.wait_for_function("pose()[1] > .8", timeout=WALK_WAIT)
+            expect(ring).to_be_hidden(timeout=WALK_WAIT)
+        x, y = page.evaluate("pose().slice(0, 2)")
+        assert abs(x) < .1 and .8 < y < 4, (x, y)
+        # The ring goes once the spot is underfoot, a stride before the visitor stops, so watch for the furthest
+        # point from before the key goes down.
+        page.evaluate("() => { window.peak = -9; const watch = () => { window.peak = Math.max(peak, pose()[1]); requestAnimationFrame(watch); }; watch(); }")
+        page.keyboard.press("ArrowDown")
+        page.wait_for_function("pose()[1] < peak-.06", timeout=WALK_WAIT)
+    finally:
+        page.close()
+
+
+def test_the_last_step_of_a_move_is_told_to_the_sound(site):
+    """What a visitor hears follows where they stand, told at most eight times a second. With less motion asked for a
+    tap moves them at once, and a second tap within that pause must still be told, with nothing more pressed."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 480, "height": 300}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".walk").click()
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
+        _walk_pose(page)
+        page.evaluate("""() => {
+          window.stood = [];
+          document.querySelector('.rotunda').addEventListener('stand', event => stood.push(event.detail.slice(0, 2)));
+          const view = document.querySelector('.walk-view'), box = view.getBoundingClientRect();
+          const tap = down => { for (const type of ['pointerdown', 'pointerup']) view.dispatchEvent(new PointerEvent(type,
+            { bubbles:true, isPrimary:true, pointerId:1, button:0, clientX:box.left+240, clientY:box.top+down })); };
+          view.setPointerCapture = () => {};
+          // A quick device draws both taps and the frame after them within the pause. Software takes longer than
+          // that for one picture, so the clock stands still until they are drawn.
+          const now = performance.now();
+          performance.now = () => now;
+          tap(285);
+          window.between = pose()[1];
+          tap(285);
+          setTimeout(() => { delete performance.now; }, 1500);
+        }""")
+        between, last = page.evaluate("[between, pose()[1]]")
+        assert .3 < between < last - .3, "both taps moved the visitor"
+        page.wait_for_function("performance.now() > 0 && Object.hasOwn(performance, 'now') === false")
+        page.wait_for_function("stood.length && Math.abs(stood.at(-1)[1] - pose()[1]) < .01", timeout=8000)
+    finally:
+        page.close()
+
+
+def test_stepping_closer_and_back_moves_through_the_hall(site):
+    """With motion allowed the view being left is carried toward the dial until the close-up is ready, and
+    gives its pixels back afterwards. With less motion asked for, the view simply changes."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    held = []
+    try:
+        page.route("**/plinth.webp", lambda route: held.append(route))
+        dialog = _open_museum(page, base)
+        page.emulate_media(reduced_motion="no-preference")
+        cover = dialog.locator(".carried")
+        expect(cover).to_have_count(0)
+        dialog.locator(".approach").click()
+        expect(dialog.locator(".caption")).to_have_text("Lighting the gallery…")
+        page.wait_for_timeout(700)
+        # The close-up is still on its way: the approach has arrived and the hall is still in view.
+        near = cover.evaluate("c => ({ zoom: new DOMMatrix(getComputedStyle(c).transform).a, opacity: +getComputedStyle(c).opacity, shown: c.checkVisibility() })")
+        assert near["shown"] and near["opacity"] == 1 and near["zoom"] > 2, near
+        assert held, "the close-up was requested"
+        held[0].continue_()
+        expect(cover).to_have_count(0, timeout=10000)
+        expect(dialog.locator(".caption")).to_contain_text("Lorenz")
+        page.emulate_media(reduced_motion="reduce")
+        dialog.locator(".approach").click()
+        expect(cover).to_have_count(0)
+        expect(dialog.locator(".approach")).to_have_text("Step closer")
+    finally:
+        page.close()
+
+
+def test_one_brass_button_leads_every_museum_view(site):
+    """The hall, a close-up, the map and a study room each offer a single filled button, the way on."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    filled = """d => [...d.querySelectorAll('button,a,select')].filter(e => e.checkVisibility() && getComputedStyle(e).backgroundColor === 'rgb(242, 210, 157)').map(e => e.textContent.trim())"""
+    try:
+        dialog = _open_museum(page, base)
+        assert dialog.evaluate(filled) == ["Enter room"]
+        dialog.locator(".approach").click()
+        expect(dialog.locator(".observe")).to_be_visible()
+        page.mouse.move(640, 300)
+        page.wait_for_timeout(250)
+        assert dialog.evaluate(filled) == ["Enter room"]
+        dialog.locator(".plan").click()
+        # There is nothing to step toward on the map.
+        expect(dialog.locator(".approach")).to_be_hidden()
+        page.mouse.move(640, 300)
+        page.wait_for_timeout(250)
+        assert dialog.evaluate(filled) == ["Enter room"]
+        dialog.locator(".enter-room").click()
+        expect(dialog).to_have_attribute("data-space", "0", timeout=ROOM_OPENS)
+        dialog.locator(".pause-reef").click()
+        page.mouse.move(640, 300)
+        page.wait_for_timeout(250)
+        assert dialog.evaluate(filled) == ["Release two paths"]
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width,height", [(375, 812), (1280, 800)])
+def test_the_map_opens_the_garden_from_its_glasshouse(site, width, height):
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".plan").click()
+        # On a wide screen the garden reaches far beyond the wings; its pavilion end opens it too.
+        size = min(width * .88, height * .57)
+        page.mouse.click(width / 2 + size * (.47 if width < 600 else .95), height * .43)
+        expect(dialog).to_have_attribute("data-space", "7", timeout=ROOM_OPENS)
+    finally:
+        page.close()
+
+
+def test_garden_guide_names_its_life_and_feeds_the_koi(site):
+    """Identify steps through what is in view and pins it, Feed calls the koi, and Pause stops the garden."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 640}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        dialog = _open_museum(page, base)
+        expect(dialog.locator(".garden")).to_be_enabled(timeout=ROOM_OPENS)
+        dialog.locator(".garden").click()
+        expect(dialog).to_have_attribute("data-space", "7", timeout=ROOM_OPENS)
+        # A garden that stands still has no koi to call.
+        expect(dialog.locator(".feed")).to_be_hidden()
+        names = set()
+        for _ in range(4):
+            page.mouse.move(180, 300)
+            dialog.locator(".species").click()
+            expect(dialog.locator(".collection")).to_have_text("Garden guide")
+            expect(dialog.locator(".pin")).not_to_have_attribute("hidden", "")
+            names.add(dialog.locator("strong").inner_text())
+        assert len(names) >= 3, names
+        dialog.locator(".pause-reef").press("Enter")
+        expect(dialog.locator(".pause-reef")).to_have_text("Pause")
+        dialog.locator(".feed").press("Enter")
+        expect(dialog.locator("strong")).to_have_text("Nishikigoi")
+        expect(dialog.locator(".caption")).to_contain_text("The koi are gathering")
+        dialog.locator(".pause-reef").press("Enter")
+        expect(dialog.locator(".pause-reef")).to_have_text("Play")
+        expect(dialog.locator(".feed")).to_be_hidden()
+        # Compare the 3D view alone: the browser may smooth the toolbar's round corners differently each time.
+        bare = {"timeout": 60000, "style": ".gallery-top, .gallery-base { visibility: hidden !important; }"}
+        still = dialog.locator(".walk-view").screenshot(**bare)
+        page.wait_for_timeout(400)
+        assert dialog.locator(".walk-view").screenshot(**bare) == still
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("space, title, ask, named, near, on", [
+    (7, "Glass garden", ".feed", "Nishikigoi", (0, 10.6), [(0, 14.4), (0, 19.6), (0, 23.0)]),
+    (6, "Grand aquarium", ".species", None, (0, -2.6), [(0, 2.5), (0, 6.5)]),
+])
+def test_a_name_leaves_the_placard_once_the_visitor_has_walked_on(site, space, title, ask, named, near, on):
+    """What Identify or Feed names stays on the placard while the visitor is near it or can see it. Once they have
+    walked on and it is out of sight, the room's own title and hint return, and Identify still works."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_BRISK + _UNDRAWN)
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, space)
+        page.wait_for_function("pose()[1] > %s" % (-5.4 if space == 6 else -4.5), timeout=15000)
+        name, hint = dialog.locator(".placard strong"), dialog.locator(".placard .caption")
+        expect(name).to_have_text(title)
+        own = hint.inner_text()
+        _walk_to(page, *near)
+        dialog.locator(ask).click()
+        expect(name).not_to_have_text(title)
+        if named:
+            expect(name).to_have_text(named)
+        # A step or two aside changes nothing.
+        page.keyboard.press("ArrowUp")
+        page.wait_for_timeout(250)
+        expect(name).not_to_have_text(title)
+        for spot in on:
+            _walk_to(page, *spot)
+        # Turning right round, there comes a moment when it cannot be seen.
+        page.keyboard.down("ArrowRight")
+        expect(name).to_have_text(title, timeout=15000)
+        page.keyboard.up("ArrowRight")
+        expect(hint).to_have_text(own)
+        expect(dialog.locator(".field-art")).to_be_hidden()
+        expect(dialog.locator(".pin")).to_be_hidden()
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_each_painted_sky_has_one_moon(site):
+    """Five rooms look out on a painting, on all four walls. Its moon used to hang in each of them, so a visitor who
+    turned round found three more. It hangs in the north alone."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 480, "height": 300})
+    try:
+        page.goto(base + "404.html")
+        # The pixels painted in the moon's own color, as a share of the view, facing each way from the room's middle.
+        moons = page.evaluate("""async () => {
+          document.body.innerHTML = '<div class="rotunda"><select class="quality"><option value="auto"></select><canvas style="display:block;width:480px;height:300px"></canvas></div>';
+          const { renderer } = await import(new URL('assets/emergence/walk.js', document.baseURI));
+          const canvas = document.querySelector('canvas'), clear = Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
+          const draw = await renderer(canvas, Array(6).fill(clear), () => [], new AbortController().signal);
+          const gl = canvas.getContext('webgl2'), found = {};
+          for (const [room, y] of [[1, -2], [3, -2], [4, -2], [7, 7.4]]) found[room] = [0, 1, 2, 3].map(quarter => {
+            draw(0, y, quarter*Math.PI/2, room, 4, false, 0, false, -.45);
+            const w = canvas.width, h = canvas.height, pixels = new Uint8Array(w*h*4);
+            gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+            let count = 0;
+            for (let i = pixels.length>>1; i < pixels.length; i += 4)
+              count += pixels[i] > 200 && pixels[i+1] > 205 && pixels[i+2] > 165 && pixels[i+2] < 218;
+            return count/w/h;
+          });
+          return found;
+        }""")
+        for room, (north, *others) in moons.items():
+            assert north > .008 and max(others) < north/2, moons
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("name,motion", [("about", "reduce"), ("research", "no-preference")])
+def test_the_museum_button_leads_from_the_page_into_the_museum(site, name, motion):
+    """About and Research end in a door to the museum. Its button plays the terminal's login and opens the museum
+    without another press; Back returns to the sky, and Back again to the page the visitor came from."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion=motion)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base + name + ".html")
+        door = page.locator(".museum-door")
+        door.scroll_into_view_if_needed()
+        for width in (1280, 641, 375):
+            page.set_viewport_size({"width": width, "height": 800})
+            card, button = door.bounding_box(), door.get_by_role("link", name="Enter the museum").bounding_box()
+            windows = [door.locator(".arcade img").nth(i).bounding_box() for i in range(3)]
+            # The windows stand side by side on the card's lower edge, and nothing spills out of it.
+            for window in [*windows, button]:
+                assert window["x"] >= card["x"] and window["x"] + window["width"] <= card["x"] + card["width"] + .5, (width, window, card)
+            assert all(abs(window["y"] + window["height"] - (card["y"] + card["height"] - 3)) < 1.5 for window in windows), (width, windows, card)
+            assert all(a["x"] + a["width"] < b["x"] for a, b in zip(windows, windows[1:])), windows
+            assert button["height"] >= 44 or width > 400, button
+            # The heading keeps to one line: it once left a single word on a second.
+            assert door.evaluate("card => { const h = card.querySelector('h2'), words = document.createRange(); words.selectNodeContents(h); return words.getClientRects().length === 1 && h.scrollWidth <= h.parentElement.clientWidth; }"), width
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.set_viewport_size({"width": 1280, "height": 800})
+        page.wait_for_function("[...document.querySelectorAll('.arcade img')].every(image => image.complete && image.naturalWidth === 330)")
+        door.get_by_role("link", name="Enter the museum").click()
+        museum = page.get_by_role("dialog", name="Museum of Emergence")
+        if motion != "reduce":
+            # The boot plays, and can be skipped as ever.
+            page.get_by_role("button", name="Skip intro").click(timeout=20000)
+        expect(museum).to_be_visible(timeout=20000)
+        expect(museum.locator(".gallery-nav")).to_be_visible(timeout=20000)
+        page.go_back()
+        expect(museum).to_be_hidden()
+        expect(page.get_by_role("button", name="Museum", exact=True)).to_be_visible()
+        # It opens by itself only once: logging out and in again leaves the choice to the visitor.
+        page.get_by_role("button", name="← Log out").click()
+        if motion != "reduce":
+            page.get_by_role("button", name="Skip", exact=True).click(timeout=20000)
+        expect(page.locator(".scope .login")).to_be_visible(timeout=20000)
+        page.locator(".scope .login").click()
+        if motion != "reduce":
+            page.get_by_role("button", name="Skip intro").click(timeout=20000)
+        expect(page.locator(".museum-entry")).to_be_visible(timeout=20000)
+        page.wait_for_timeout(600)
+        expect(museum).to_be_hidden()
+        page.go_back()
+        expect(page.locator("h1")).to_have_text(name.title())
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_airliners_come_and_go_over_the_flight_deck(site):
+    """The AeroGlobe room is an airport at night. From where a visitor comes in, a departing airliner's red tail light
+    can be followed from the runway into the stars, an arrival's landing lights come down to the other runway, and one
+    that only passes is dark against the moon. The same moment always looks the same."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 480, "height": 300})
+    try:
+        page.goto(base + "404.html")
+        seen = page.evaluate("async () => {" + LIVE_ROOM + """
+          const { fleet, clocks, turnaround, liftoff, touchdown } = await import(new URL('assets/emergence/airport.js', document.baseURI));
+          const from = [0, -4.4], at = time => { draw(...from, 0, 1, time, false, 0, false); return read(canvas); };
+          // Where a point of an aircraft lands in the picture, and the colour a few pixels round it.
+          const spot = (time, k, [x, y, z]) => {
+            const [u, v, w, size, yaw, climb] = fleet(time).slice(8*k), a = y*Math.cos(climb)-z*Math.sin(climb), up = z*Math.cos(climb)+y*Math.sin(climb);
+            const px = u+size*(x*Math.cos(yaw)+a*Math.sin(yaw))-from[0], py = v+size*(a*Math.cos(yaw)-x*Math.sin(yaw))-from[1], pz = w+size*up-1.8, image = at(time);
+            const i = Math.round(image.w/2*(1+px/py*draw.view.sx)), j = Math.round(image.h/2*(1-pz/py*draw.view.sy-draw.view.lift));
+            const best = [0, 0, 0], all = [];
+            for (let q = j-3; q <= j+3; q++) for (let p = i-3; p <= i+3; p++) all.push([...image.data.slice(4*(q*image.w+p), 4*(q*image.w+p)+3)]);
+            return { i, j, all, inside: i > 4 && j > 4 && i < image.w-4 && j < image.h-4 };
+          };
+          const red = ({ all }) => Math.max(...all.map(([r, g, b]) => r-Math.max(g, b))), bright = ({ all }) => Math.max(...all.map(c => Math.min(...c)));
+          const dark = ({ all }) => all.filter(c => Math.max(...c) < 120).length;
+          const start = turnaround-clocks(0)[0], coming = turnaround-clocks(0)[1];
+          const tail = [1, 4, 9, 16, 24, 32].map(s => { const p = spot(start+liftoff+s, 0, [0, -2.6, 1.67]); return { s, i: p.i, j: p.j, red: red(p), inside: p.inside }; });
+          const landing = [-14, -10, -7, -4].map(s => { const p = spot(coming+touchdown+s, 1, [0, .92, .42]); return { s, i: p.i, j: p.j, bright: bright(p), inside: p.inside }; });
+          // The pass over the moon: the dark pixels where its body is, and at the same place when it has gone.
+          const over = Array.from({ length: 1024 }, (_, i) => i*.1).find(t => Math.abs(clocks(t)[2]-51) < .06), body = spot(over, 2, [0, 0, .58]), later = at(over+15);
+          const same = (a, b) => a.data.every((v, i) => v === b.data[i]);
+          const gone = later.data.slice(4*(body.j*later.w+body.i), 4*(body.j*later.w+body.i)+3);
+          return { tail, landing, moon: { dark: dark(body), gone: [...gone] }, same: same(at(12), at(12)), moves: !same(at(12), at(12.5)) };
+        }""")
+        for light in seen["tail"]:
+            assert light["inside"] and light["red"] > 60, seen["tail"]
+        # It climbs the picture as it goes, and keeps clear of the globe.
+        assert [light["j"] for light in seen["tail"]] == sorted((light["j"] for light in seen["tail"]), reverse=True), seen["tail"]
+        assert max(light["i"] for light in seen["tail"]) < 195, seen["tail"]
+        assert all(light["inside"] and light["bright"] > 150 for light in seen["landing"]), seen["landing"]
+        assert seen["moon"]["dark"] >= 6 and min(seen["moon"]["gone"]) > 150, seen["moon"]
+        assert seen["same"] and seen["moves"], seen
+    finally:
+        page.close()
+
+
+def test_a_phone_sees_one_moon(site):
+    """A tall screen looks above the painted sky. That night used to be the painting upside down, with a
+    second moon in it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        page.keyboard.press("ArrowRight")
+        expect(dialog.locator(".enter-room")).to_be_enabled(timeout=ROOM_OPENS)
+        dialog.locator(".enter-room").click()
+        expect(dialog).to_have_attribute("data-space", "1", timeout=ROOM_OPENS)
+        bright = page.evaluate("""() => new Promise(done => requestAnimationFrame(() => {
+          const c = document.querySelector('.walk-view'), k = document.createElement('canvas');
+          dispatchEvent(new Event('resize'));  // draw in this task, so the buffer can be read
+          requestAnimationFrame(() => { k.width = 94; k.height = 203; const x = k.getContext('2d'); x.drawImage(c, 0, 0, 94, 203);
+            const d = x.getImageData(0, 0, 94, 30).data; let n = 0;
+            for (let i = 0; i < d.length; i += 4) if (d[i] + d[i+1] + d[i+2] > 420) n++; done([n, d[3]]); }); }))""")
+        assert bright[1] == 255 and bright[0] <= 12, bright
     finally:
         page.close()

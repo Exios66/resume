@@ -1,0 +1,690 @@
+/* The Owlcot TUI (exios66.github.io/owlcot): its palette, phosphor glow and CRT. */
+.observatory .scope {
+  --bg-deep: #050709; --bg: #0a0d11; --bg-soft: #0e1217; --bg-elev: #131820;
+  --fg: #d8d4ce; --fg-dim: #9ba4b2; --fg-faint: #2a303c; --border: #1d2530;
+  --accent: #ffb86c; --accent-bright: #ffd09b; --ok: #4ade80; --prompt: #4ade80; --path: #67e8f9; --yellow: #facc15;
+  color-scheme: dark;
+  font: 400 .92rem/1.55 var(--mono);
+  background: var(--bg-deep);
+  color: var(--fg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px #0004, 0 0 0 1px color-mix(in srgb, var(--accent) 5%, transparent);
+  /* The unlock scrolls the shell into view below the sticky site header. */
+  scroll-margin-top: 88px;
+}
+/* Morningstar Unlimited, the session Owlcot unlocks: the same TUI at dawn. Violet night, a gold
+   morning star, rose glow. Every colour below comes from these tokens, so the whole shell changes at once. */
+.observatory .scope[data-tui="morningstar"] {
+  --bg-deep: #07051a; --bg: #0c0920; --bg-soft: #120e2a; --bg-elev: #1a1438;
+  --fg: #eee8f8; --fg-dim: #a8a0c5; --fg-faint: #2f2852; --border: #2a2350;
+  --accent: #f9a8d4; --accent-bright: #fbcfe8; --ok: #fcd34d; --prompt: #c4b5fd; --path: #fde68a;
+}
+.observatory .scope[data-tui="morningstar"] .scope-screen {
+  background:
+    radial-gradient(ellipse 85% 45% at 72% 100%, #f472b62e, transparent 70%),
+    radial-gradient(ellipse 60% 30% at 76% 100%, #fde68a1f, transparent 70%),
+    radial-gradient(ellipse 80% 50% at top, #8b5cf614, transparent 70%),
+    var(--bg-deep);
+}
+.scope .title-card.star-card, .scope[data-tui="morningstar"] .title-card.owl-card { display: none; }
+.scope[data-tui="morningstar"] .title-card.star-card { display: block; font-size: min(1em, 1.5vw); }
+.scope .star-card .star { color: var(--fg-dim); }
+.scope .star-card .star i { font-style: normal; color: #fff7d6; text-shadow: 0 0 6px #fde68a, 0 0 16px #f9a8d4; }
+.scope .star-card .banner {
+  margin-top: 2px;
+  background: linear-gradient(180deg, #fde68a 8%, #f9a8d4 52%, #c4b5fd 96%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none;
+  filter: drop-shadow(0 0 7px #f472b666);
+}
+.scope .star-card .unlimited { color: var(--accent); text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent); }
+@media (max-width: 800px) {
+  .scope[data-tui="morningstar"] .title-card.star-card { font-size: min(1em, 2.55vw); }
+}
+.scope-bar, .scope form, .scope .boot, .scope .commands, .field-nav, .field-controls label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+/* Status bar: host with a pulsing dot, then settings in amber, a clock and the way out. */
+.scope-bar {
+  position: relative;
+  padding: 0 16px;
+  gap: 18px;
+  background: linear-gradient(var(--bg-elev), var(--bg-soft) 40%, var(--bg));
+  border-bottom: 1px solid var(--border);
+  color: var(--fg-dim);
+  font-size: .78rem;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+.scope-bar::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 15%, transparent) 30%, color-mix(in srgb, var(--accent) 15%, transparent) 70%, transparent);
+}
+.scope-bar b { color: var(--accent); font-weight: 600; text-shadow: 0 0 6px color-mix(in srgb, var(--accent) 30%, transparent); }
+.scope-bar .host { display: inline-flex; align-items: center; gap: 6px; }
+.scope-bar .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 7px var(--ok), 0 0 2px var(--ok); }
+.scope-bar .pwd + .meta { margin-left: auto; }
+.scope-bar a, .field-controls a { color: var(--accent); padding: 12px 0; }
+.scope-bar a { text-decoration: underline dotted color-mix(in srgb, var(--accent) 40%, transparent); text-underline-offset: 4px; display: inline-flex; align-items: center; min-height: 44px; margin-block: -5px; }
+.scope-bar a:hover { color: var(--accent-bright); text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent); }
+.scope form label { color: var(--prompt); font-weight: 600; text-shadow: 0 0 10px color-mix(in srgb, var(--prompt) 50%, transparent); white-space: nowrap; }
+.scope .boot b { color: var(--ok); font-weight: 600; text-shadow: 0 0 4px color-mix(in srgb, var(--ok) 30%, transparent); }
+.scope .boot b.warn { color: var(--yellow); text-shadow: 0 0 4px #facc154d; }
+.scope .boot .bar b { color: var(--accent); font-weight: 400; text-shadow: 0 0 6px color-mix(in srgb, var(--accent) 33%, transparent); }
+.scope .boot .path { color: var(--path); text-shadow: 0 0 4px color-mix(in srgb, var(--path) 25%, transparent); }
+.scope .dim { color: var(--fg-dim); }
+.scope-screen {
+  isolation: isolate;
+  position: relative;
+  background:
+    radial-gradient(ellipse 80% 50% at top, color-mix(in srgb, var(--accent) 4%, transparent), transparent 70%),
+    radial-gradient(ellipse 60% 40% at bottom, color-mix(in srgb, var(--path) 2%, transparent), transparent 70%),
+    var(--bg-deep);
+}
+.scope canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.scope-copy { padding: 5% 0 7% 5%; width: 50%; text-shadow: 0 1px 5px #050709; }
+/* With JavaScript off, the terminal cannot start, so it shows the first study's finished still. */
+.scope-still { margin: 14px 0 0; max-width: 36rem; color: var(--fg-dim); font-size: .9em; }
+.scope-still img { display: block; width: 100%; height: auto; }
+.scope .scope-still figcaption { margin-top: 6px; color: var(--fg-dim); }
+/* Title card: the resident owl perched on the block-lettered OWLCOT banner. */
+.scope h1 { margin: 0 0 6px; font: inherit; }
+.scope .title-card { display: block; white-space: pre; font: 400 1em/1.15 var(--mono); width: max-content; margin-bottom: 12px; }
+.scope .title-card .owl { color: var(--fg); }
+.scope .title-card .owl i { font-style: normal; color: var(--accent); text-shadow: 0 0 10px color-mix(in srgb, var(--accent) 80%, transparent); }
+.scope .title-card .banner { display: inline-block; margin-top: 2px; color: var(--accent); text-shadow: 0 0 16px color-mix(in srgb, var(--accent) 40%, transparent), 0 0 2px color-mix(in srgb, var(--accent) 60%, transparent); }
+.scope .title-card + h1 { position: absolute; margin: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.scope .tagline { margin: 0 0 14px; padding-bottom: 8px; color: var(--fg-dim); position: relative; }
+.scope .tagline::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 15%, transparent), transparent 80%); }
+.scope .boot { display: block; color: var(--fg-dim); font-size: .95em; }
+.scope .boot > div { padding: 1px 0; }
+/* Message of the day: amber-edged card, as in the journal's shell. */
+.scope .motd {
+  margin: 14px 0 12px; padding: 10px 14px; position: relative;
+  border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 0 4px 4px 0;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 4%, transparent), color-mix(in srgb, var(--accent) 1%, transparent));
+}
+.scope .motd p { margin: 3px 0; }
+.scope .motd b { color: var(--accent); font-weight: 600; text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 33%, transparent); }
+.scope .motd kbd { font: inherit; color: var(--ok); background: none; border: 0; padding: 0; text-shadow: 0 0 4px color-mix(in srgb, var(--ok) 30%, transparent); }
+.scope > .console .motd { display: none; }
+.scope form { position: relative; border-top: 1px solid var(--border); border-bottom: 0; padding-top: 4px; }
+.scope form::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 10%, transparent) 20%, color-mix(in srgb, var(--accent) 10%, transparent) 80%, transparent); }
+.scope form label span { color: var(--path); text-shadow: 0 0 8px color-mix(in srgb, var(--path) 45%, transparent); }
+.scope input { min-width: 0; flex: 1; font: inherit; color: var(--fg); background: transparent; border: none; height: 44px; caret-color: var(--accent); accent-color: var(--accent); }
+.scope input::placeholder { color: var(--fg-dim); }
+.scope button {
+  background: var(--bg);
+  border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+  color: var(--accent);
+  font: inherit;
+  border-radius: 4px;
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+  padding: 0 14px;
+}
+.scope button:hover { color: var(--accent-bright); background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: var(--accent); text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent); }
+.scope .commands .login { color: #0d1117; background: var(--accent); border-color: var(--accent); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 25%, transparent); }
+.scope .commands .login:hover { color: #0d1117; background: var(--accent-bright); text-shadow: none; }
+.scope form button { border: none; background: none; font-size: 1.3rem; color: var(--fg-dim); }
+.scope :is(a,input,button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.scope output { display: block; color: var(--fg-dim); margin: 14px 0 12px; }
+.scope .dawn-sync { margin: 2px 0 14px; color: var(--fg); font-size: .95em; line-height: 1.7; }
+.scope .dawn-sync .mark { display: inline-block; color: var(--accent-bright); text-shadow: 0 0 10px var(--accent); }
+.scope .dawn-sync .meter { white-space: nowrap; }
+.scope .dawn-sync .meter b { font-weight: inherit; color: var(--accent); text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent); }
+.scope .dawn-sync .meter i { font-style: normal; color: var(--fg-faint); }
+.scope .dawn-sync .pct { color: var(--ok); }
+.scope .dawn-sync .dim b { font-weight: inherit; color: var(--path); }
+.scope .commands { flex-wrap: wrap; gap: 8px; }
+.scope .field-controls { text-align: center; padding: 22px 5%; pointer-events: none; }
+.scope-exit { display: block; }
+.field-nav { justify-content: space-between; margin: clamp(260px,45vh,510px) auto 12px; max-width: 540px; }
+.field-nav span { color: var(--accent-bright); }
+.field-nav strong { display: block; font: 450 clamp(1.6rem,4vw,2.6rem)/1.2 var(--serif); }
+.field-controls label { max-width: 340px; margin: auto; }
+.field-controls a { display: inline-block; }
+.scope-screen:has(.scope-copy[hidden]) canvas { cursor: grab; touch-action: pan-y; background-size: 100% 100%; image-rendering: pixelated; }
+/* The boot log types in line by line, the banner powers up, the status dot breathes and the tube flickers. */
+@media (prefers-reduced-motion: no-preference) {
+  .scope .title-card .banner { animation: owl-banner .9s ease-out both; }
+  .scope .boot > div { animation: owl-line .16s ease-out both; }
+  .scope .boot > div:nth-child(2) { animation-delay: .35s; }
+  .scope .boot > div:nth-child(3) { animation-delay: .43s; }
+  .scope .boot > div:nth-child(4) { animation-delay: .5s; }
+  .scope .boot > div:nth-child(5) { animation-delay: .56s; }
+  .scope .boot .bar b { display: inline-block; animation: owl-bar .32s steps(8) both; }
+  .scope-bar .dot { animation: owl-pulse 2.4s ease-in-out infinite; }
+  .scope .title-card .owl i { display: inline-block; animation: owl-blink 4.6s ease-in-out infinite; }
+  .scope-screen::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: color-mix(in srgb, var(--accent) 2%, transparent); animation: owl-flicker 7s infinite; }
+  @keyframes owl-banner { from { opacity: 0; filter: brightness(3); } }
+  @keyframes owl-line { from { opacity: 0; transform: translateY(3px); } }
+  @keyframes owl-bar { from { clip-path: inset(0 100% 0 0); } }
+  @keyframes owl-pulse { 50% { opacity: .45; transform: scale(.82); box-shadow: 0 0 3px var(--ok); } }
+  @keyframes owl-blink { 0%, 44%, 48%, 100% { transform: scaleY(1); } 46% { transform: scaleY(.1); } }
+  @keyframes owl-flicker { 0%, 94%, 96%, 98%, 100% { opacity: 1; } 95% { opacity: .5; } 97% { opacity: .8; } }
+  /* Unlock: the Owlcot card glitches out, a rose scan sweeps the tube, the colours fade across to dawn
+     and the Morningstar card powers up while its boot log types in. */
+  .scope.unlocking .owl-card { animation: tui-glitch .62s steps(6) both; }
+  .scope.unlocking .scope-screen::before {
+    background: linear-gradient(transparent, #f9a8d433 46%, #fde68a66 50%, #f9a8d433 54%, transparent) 0 0 / 100% 22% no-repeat;
+    animation: tui-sweep 1.1s .3s cubic-bezier(.4,0,.2,1) both;
+  }
+  .scope.unlocking :is(.scope-bar, .scope-bar b, .scope-bar .dot, .tagline, .boot, .motd, form label, form label span, output, button, .scope-screen) {
+    transition: color .7s, background-color .7s, border-color .7s, box-shadow .7s;
+  }
+  .scope[data-tui="morningstar"] .star-card .banner { animation: star-rise 1.1s ease-out both; }
+  .scope[data-tui="morningstar"] .star-card .unlimited { animation: star-rise .9s .45s ease-out both; }
+  .scope[data-tui="morningstar"] .star-card .star i { display: inline-block; animation: star-twinkle 3.2s ease-in-out infinite; }
+  @keyframes tui-glitch {
+    0% { transform: none; filter: none; }
+    20% { transform: translateX(-3px) skewX(-8deg); filter: hue-rotate(60deg) brightness(1.8); }
+    45% { transform: translateX(4px); opacity: .6; filter: hue-rotate(-90deg); }
+    70% { transform: translateX(-2px) scaleY(.4); opacity: .35; }
+    100% { transform: scaleY(.02); opacity: 0; }
+  }
+  @keyframes tui-sweep { from { background-position: 0 -30%; } to { background-position: 0 130%; } }
+  @keyframes star-rise { from { opacity: 0; filter: brightness(3) blur(2px); } }
+  @keyframes star-twinkle { 50% { transform: scale(1.35) rotate(45deg); text-shadow: 0 0 10px #fde68a, 0 0 26px #f9a8d4; } }
+  /* The held beat after the unlock: a light runs across the banner, the ASCII star flares and the
+     alignment meter slides in line by line before fading as the monitor boots. */
+  .scope.unlocking[data-tui="morningstar"] .star-card .banner {
+    background-image: linear-gradient(100deg, transparent 40%, #fffbeb 50%, transparent 60%), linear-gradient(180deg, #fde68a 8%, #f9a8d4 52%, #c4b5fd 96%);
+    background-size: 260% 100%, 100% 100%; background-repeat: no-repeat;
+    animation: star-rise 1.1s ease-out both, banner-shine 1.7s .6s ease-in-out both;
+  }
+  .scope.unlocking[data-tui="morningstar"] .star-card .star { animation: star-flare 2.4s ease-out both; }
+  .scope.unlocking .dawn-sync > div { animation: sync-in .4s ease-out both; }
+  .scope.unlocking .dawn-sync > div:nth-child(2) { animation-delay: .14s; }
+  .scope.unlocking .dawn-sync > div:nth-child(3) { animation-delay: .28s; }
+  .scope.unlocking .dawn-sync .mark { animation: star-twinkle 1.6s ease-in-out infinite; }
+  .scope .dawn-sync.done .meter b { text-shadow: 0 0 14px var(--accent); transition: text-shadow .3s; }
+  @keyframes banner-shine { from { background-position: 100% 0, 0 0; } to { background-position: 0 0, 0 0; } }
+  @keyframes star-flare { 0% { color: var(--fg-faint); } 55% { color: var(--accent-bright); text-shadow: 0 0 12px var(--accent); } }
+  @keyframes sync-in { from { opacity: 0; transform: translateY(5px); } }
+}
+@media (max-width: 800px) {
+  .scope-copy { width: auto; padding: 24px 5% 105px; }
+  .scope-bar { gap: 12px; font-size: .8125rem; padding-inline: 10px; }
+  .scope-bar span:not(.host), .scope-bar .clock { display: none; }
+  .scope-bar a { margin-left: auto; }
+  .scope form { gap: 4px; }
+  .scope .boot { gap: 8px; }
+  .observatory .scope { font-size: .875rem; margin-inline: -10px; }
+  .scope .field-controls { padding-inline: 4%; }
+  .field-nav { gap: 4px; }
+}
+.scope .field-controls :is(button, a, label) { pointer-events: auto; }
+@media (max-width: 480px), (min-width: 801px) and (max-width: 1000px) {
+  .scope form { flex-wrap: wrap; }
+  .scope form label { width: 100%; }
+  .scope-bar { flex-wrap: wrap; gap: 0 8px; }
+  .scope-bar a { padding-block: 12px; }
+}
+
+.scope .boot a { color: var(--accent); text-decoration: underline dotted color-mix(in srgb, var(--accent) 53%, transparent); text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: 44px; margin-block: -11px; }
+.scope .field-controls small { display: block; font-size: .875rem; color: #c3c8cf; }
+.scope:not(:has(.console:not([hidden]))) .boot { display: none; }
+@media (max-width: 360px) {
+  .scope-bar { padding-inline: 2%; }
+  .scope .boot { flex-wrap: wrap; }
+}
+.scope .commands button.login { flex: none; padding-inline: 25px; }
+.scope-screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Owlcot's CRT: scanlines over a vignette. */
+  background:
+    repeating-linear-gradient(transparent 0 2px, #0000004d 3px 4px),
+    radial-gradient(ellipse 110% 100% at center, transparent 45%, #00000099 100%);
+  opacity: .55;
+}
+.scope > .console { padding: 10px 5% 24px; border-top: 1px solid var(--border); background: var(--bg); }
+.scope .commands button { flex: none; padding: 0 12px; }
+.scope .hints { min-height: 2.1em; color: var(--accent); padding-top: 8px; }
+.hints [role=tooltip] { display: none; }
+.hints [role=tooltip].active { display: block; }
+.scope .console output { white-space: pre-line; }
+.scope .commands button:focus-visible { outline-offset: 1px; }
+@media screen {
+  body:has(.scope[data-study]) .site-header, .scope[data-study] .scope-bar { display: none; }
+  body:has(.scope[data-study]) .page.observatory { margin-top: 0; padding-top: 0; }
+  .observatory .scope[data-study] {
+    margin-inline: calc(50% - 50vw);
+    border: 0;
+    border-radius: 0;
+  }
+  .scope .flight { display: flex; justify-content: space-between; }
+  .scope .field-controls {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    padding: 18px 4% 12px;
+    text-shadow: 0 2px 6px #030410;
+    position: relative;
+  }
+  /* The veil under the controls is its own layer, so it can arrive with them. */
+  .scope .field-controls::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(transparent 60%, #030410cc 85%);
+  }
+  .scope .field-nav { margin: auto auto 6px; width: min(100%, 620px); padding-top: 0; }
+  /* The gap keeps the orbit clear. On a phone held sideways it gives way, so the title and its
+     controls stay on screen. */
+  .field-controls .flight { margin-bottom: clamp(12px, 100svh - 270px, 285px); }
+  .scope .field-controls label { margin: 0 auto; width: min(100%, 340px); }
+  .scope .field-controls button { border-radius: 4px; background: color-mix(in srgb, var(--bg) 87%, transparent); border-color: color-mix(in srgb, var(--accent) 50%, transparent); color: var(--fg); }
+  .scope .field-controls button:hover { color: var(--accent-bright); background: color-mix(in srgb, var(--accent) 12%, var(--bg)); border-color: var(--accent); }
+  .scope .field-nav strong { color: #fff6de; }
+  .scope > .console { padding-inline: max(5%, (100vw - 960px)/2); }
+}
+
+/* Arrival after the boot: the orbit is drawn first, then the veil, the title and the controls settle in.
+   Opacity only, once per login, and never for a control that shows keyboard focus. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .scope.arriving .field-controls::before { animation: scope-arrive .9s .3s both; }
+  .scope.arriving .field-nav strong { animation: scope-arrive-title .8s .7s cubic-bezier(.2,.7,.2,1) both; }
+  .scope.arriving .field-nav span { animation: scope-arrive .6s .85s both; }
+  .scope.arriving .field-nav button { animation: scope-arrive .6s 1s both; }
+  .scope.arriving .field-controls :is(label, small, a) { animation: scope-arrive .6s 1.05s both; }
+  .scope.arriving .flight button { animation: scope-arrive .6s 1.15s both; }
+  .scope.arriving .field-controls :is(label:has(:focus-visible), :focus-visible) { animation: none; }
+  @keyframes scope-arrive { from { opacity: 0; } }
+  @keyframes scope-arrive-title { from { opacity: 0; transform: translateY(5px); } }
+}
+
+html:not(.measuring) body:has(.departure[open]) { overflow: hidden; }
+/* While the page's shell stands behind the monitor's glass (scope.js, dock), the page around it goes dark. */
+.dock-veil { position: fixed; inset: 0; z-index: 1098; background: #04030a; opacity: 0; pointer-events: none; }
+.observatory .scope.docked { position: relative; z-index: 1099; will-change: transform; }
+/* The logout scene starts on the same sky as the page, so only the controls fade. */
+@media (prefers-reduced-motion: no-preference) {
+  .scope dialog.departure.over[open] { animation: owl-handoff .4s ease-out; }
+  @keyframes owl-handoff { from { opacity: 0; } }
+}
+.scope dialog.departure {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  overflow: hidden;
+  background: none;
+}
+.scope dialog.departure::backdrop { background: none; }
+.scope .departure canvas { z-index: 0; }
+.scope .departure button { position: absolute; right: 16px; top: max(16px, env(safe-area-inset-top)); }
+
+@media (forced-colors: active) {
+  /* Forced colours drop the scanlines and flicker, so the bar stops claiming the CRT is on. */
+  .scope-bar .crt { display: none; }
+  .scope .field-controls :is(.field-nav, label, small, a), .scope .field-controls button,
+  .scope .scope-copy, .scope .field-nav :is(strong, span) {
+    color: CanvasText;
+    background: Canvas;
+    text-shadow: none;
+  }
+  .scope .field-controls button { border: 1px solid ButtonText; }
+  .scope .field-controls a { color: LinkText; text-decoration: underline; }
+  .scope-screen::after, .scope-screen::before { display: none; }
+  .scope .title-card .banner, .scope .title-card .owl i, .scope .star-card :is(.star i, .unlimited), .scope-bar b, .scope .boot b { color: CanvasText; text-shadow: none; }
+  .scope .star-card .banner { background: none; filter: none; }
+}
+
+/* The museum stays in the terminal's night palette in either site theme. */
+.scope .flight { flex-wrap: wrap; gap: 4px; }
+.scope .flight .museum-entry { color: var(--accent); border-color: var(--accent); text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 40%, transparent); }
+@media print {
+  .observatory .scope, .scope .scope-screen, .scope .scope-copy {
+    display: block !important; background: none !important; border: 0; box-shadow: none;
+    min-height: 0; width: auto; padding: 0; text-shadow: none;
+  }
+  .scope .scope-copy h1 { color: black; font: 600 24pt/1.2 var(--serif); margin: 0 0 12pt; }
+  .scope .title-card { display: none; }
+  .scope .title-card + h1 { position: static; width: auto; height: auto; clip-path: none; }
+  .scope .scope-bar, .scope .scope-screen > :not(.scope-copy),
+  .scope .scope-copy > :not(h1), .scope .console, .scope-screen::after { display: none !important; }
+}
+
+.rotunda {
+  --brass: #f2d29d; --ink: #fff3dc; --glass: #0a1425de; --line: #f2d29d52;
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; overflow: hidden;
+  background: #090e21; color: #fff7e6; font: 14px/1.5 var(--sans, system-ui);
+}
+html:has(.rotunda[open]) { overflow: hidden; }
+/* Nothing animates behind the open museum. */
+html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: paused !important; }
+.rotunda canvas { width: 100%; height: 100%; touch-action: none; cursor: grab; }
+/* The view being left, moving with the visitor over the one ahead (rotunda.js). */
+.rotunda .carried { position: absolute; inset: 0; pointer-events: none; transform-origin: 0 0; }
+/* While a panel is open the exhibit steps aside, so it stands in the middle of what is left of the view. */
+.rotunda > canvas { transform-origin: 0 0; transition: translate .36s cubic-bezier(.2,.8,.2,1); }
+.rotunda canvas.can-open { cursor: pointer; }
+.rotunda canvas:active { cursor: grabbing; }
+.rotunda [hidden] { display: none !important; }
+
+/* Two shaded bands carry the controls: tools above, the placard and the way on below. */
+.gallery-top, .gallery-base {
+  position: absolute; inset-inline: 0; display: flex; align-items: center;
+  padding-inline: clamp(14px,3vw,48px); pointer-events: none; transition: opacity .9s ease;
+}
+.gallery-top {
+  top: 0; gap: 10px; padding-block: max(16px,env(safe-area-inset-top)) 48px;
+  background: linear-gradient(#030817e0, #03081780 50%, transparent);
+}
+.gallery-base {
+  bottom: 0; gap: 24px; justify-content: space-between; align-items: flex-end;
+  padding-block: 88px max(28px,env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #050a18c9 50%, #050a18f2);
+}
+.ways { display: flex; gap: 8px; }
+.museum-name {
+  margin-inline: 8px auto; font: 500 22px/1.2 var(--serif); letter-spacing: -.02em; text-shadow: 0 1px 5px #000;
+}
+.placard { max-width: min(46vw,60ch); text-shadow: 0 1px 4px #000a; }
+.placard strong { display: block; font: 500 clamp(32px,3.6vw,54px)/1.1 var(--serif); letter-spacing: -.03em; margin: 5px 0 6px; text-wrap: balance; }
+.ordinal, .collection { color: var(--brass); font: 550 15px/1.3 var(--sans,system-ui); }
+.ordinal:not(:empty) { margin-right: 8px; opacity: .8; font-variant-numeric: tabular-nums; }
+.caption { color: #e3e8f0; font-size: 16px; }
+
+.rotunda :is(button,a,select) {
+  box-sizing: border-box; pointer-events: auto; cursor: pointer;
+  background: var(--glass); color: var(--ink); border: 1px solid var(--line); border-radius: 10px;
+  font: 550 14px/1.3 var(--sans,system-ui); text-decoration: none; text-align: center; white-space: nowrap;
+  min-width: 44px; min-height: 46px; padding: 11px 16px;
+  transition: background-color .16s, color .16s, border-color .16s;
+}
+.rotunda a { display: inline-flex; align-items: center; justify-content: center; }
+.rotunda select { color-scheme: dark; padding-inline: 10px 6px; }
+/* The tools are one instrument: a single brass outline with hairlines between its keys. */
+.tools { display: flex; border: 1px solid var(--line); border-radius: 11px; background: var(--glass); overflow: hidden; }
+.rotunda .tools > * { border: 0; border-radius: 0; background: none; box-shadow: -1px -1px 0 #f2d29d2e; }
+.rotunda .tools > *:focus-visible { outline-offset: -4px; }
+.rotunda .tools option { background: #101a2d; color: var(--ink); }
+.gallery-nav { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.rotunda .gallery-nav button:is(:first-child,:last-child,[data-walk]) { font-size: 20px; padding: 6px 10px; width: 50px; }
+/* One solid brass button at a time: the way on from here. A tool that is on is marked in brass, not filled. */
+.rotunda :is(.enter-room,.begin) { color: #151925; background: var(--brass); border-color: var(--brass); }
+.rotunda .tools > [aria-pressed="true"] { color: var(--brass); box-shadow: -1px -1px 0 #f2d29d2e, inset 0 -3px 0 var(--brass); }
+.rotunda .sound[aria-pressed="true"] { text-decoration: underline 2px; text-underline-offset: 4px; } /* a marker forced colours keep */
+@media (hover: hover) {
+  .rotunda :is(button,a,select):hover { background: #fff0c7; border-color: #fff0c7; color: #081426; }
+  .rotunda .tools > [aria-pressed="true"]:hover { color: #081426; }
+}
+.rotunda .gallery-nav button:active { background: var(--brass); color: #151925; }
+.rotunda :focus-visible { outline: 3px solid #a9faff; outline-offset: 3px; }
+/* Walking with the keys is not going through the buttons: the ring waits for the next Tab. */
+.rotunda.by-foot :is(.gallery-top *,.gallery-base *,.compass):focus-visible { outline-color: transparent; }
+.rotunda :disabled { opacity: .72; cursor: wait; }
+.rotunda:not(.walking) [data-walk], .rotunda.walking .gallery-nav button:is(:first-child,:last-child,.approach),
+.rotunda.walking .plan { display: none; }
+.rotunda [data-walk] { touch-action: none; user-select: none; -webkit-user-select: none; }
+.rotunda.walking .gallery-nav :is(a,.observe,.enter-room), .rotunda :is(.species,.feed) { order: -1; }
+.rotunda .begin { order: -2; }
+.rotunda[data-space="6"] .aquarium, .rotunda[data-space="7"] .garden, .rotunda.in-room .guest-book { display: none; }
+
+/* Observing: after a still moment the controls fade so the room fills the view.
+   Any pointer, key, focus or wheel input brings them back, and they stay for someone tabbing through them. */
+.rotunda.observing :is(.gallery-top,.gallery-base):is(.by-foot *, :not(:has(:focus-visible))) { opacity: 0; }
+.rotunda.observing :is(.gallery-top,.gallery-base):is(.by-foot *, :not(:has(:focus-visible))) :is(button,a,select) { pointer-events: none; }
+/* The living rooms keep the view open: a light shade, clearer glass, no second museum title,
+   a compact placard and a smaller map. */
+.rotunda:is([data-space="6"],[data-space="7"]) {
+  --glass: #0a142594;
+  .gallery-top { background: linear-gradient(#0308176b, transparent); padding-bottom: 24px; }
+  .gallery-base { background: linear-gradient(transparent, #050a1899 50%, #050a18c4); padding-top: 44px; }
+  .museum-name { visibility: hidden; }
+  .placard strong { font-size: clamp(22px,2.3vw,32px); margin: 2px 0; }
+  .caption { font-size: 14px; }
+}
+@media (max-width: 600px) {
+  .rotunda:is([data-space="6"],[data-space="7"]) .gallery-top { padding-bottom: 12px; }
+  .rotunda:is([data-space="6"],[data-space="7"]) .gallery-base { padding-block: 24px max(14px,env(safe-area-inset-bottom)); gap: 10px; }
+}
+/* The reading panel: a page from the catalogue, laid beside the exhibit. It keeps the site's own paper and ink. */
+.reader {
+  box-sizing: border-box; position: fixed; inset: 0 0 0 auto; width: min(780px,62vw); max-width: none; height: 100dvh; max-height: none;
+  margin: 0; padding: 0; border: 0; border-left: 3px solid #d7a968; background: var(--bg); color: var(--ink);
+  box-shadow: -30px 0 80px #02060fa6; overflow: hidden; grid-template-rows: auto minmax(0,1fr); --away: 100% 0; translate: var(--away); pointer-events: none;
+  transition: translate .36s cubic-bezier(.2,.8,.2,1), overlay .36s allow-discrete, display .36s allow-discrete;
+}
+/* It slides like a drawer, in step with the exhibit, so the edge the room leaves bare is always under it. */
+.reader[open] { display: grid; translate: 0 0; pointer-events: auto; }
+.reader::backdrop { background: #04081500; transition: background-color .36s, overlay .36s allow-discrete, display .36s allow-discrete; }
+.reader[open]::backdrop { background-color: #04081573; }
+@starting-style { .reader[open] { translate: var(--away); } .reader[open]::backdrop { background-color: #04081500; } }
+@keyframes reader-dim { from { opacity: 0; } }
+.reader-bar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--rule); background: var(--paper); }
+.reader-bar :is(a,button) {
+  box-sizing: border-box; min-height: 44px; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 10px; background: none; color: var(--accent);
+  font: 550 .9rem/1.4 var(--sans); text-decoration: none; cursor: pointer;
+}
+.reader-bar .reader-close { margin-left: auto; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+@media (hover: hover) { .reader-bar :is(.reader-back,.reader-full):hover { background: var(--accent-soft); border-color: var(--brand); } .reader-close:hover { filter: brightness(1.12); } }
+.reader :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.reader-body { overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: 16px; }
+.reader-body:focus-visible { outline-offset: -3px; }
+.reader-body .page { max-width: none; margin: 0; padding: 30px clamp(18px,3vw,40px) 56px; border-radius: 0; box-shadow: none; }
+/* Wide diagrams break out of the site's column on a wide window. Here the panel is the column. */
+.reader-body .page figure.diagram { margin-inline: 0; }
+@media (min-width: 1000px) { .reader-body .diagram svg { min-width: 0; } }
+.reader-body h1.page-title { font-size: clamp(1.9rem,1.2rem + 1.8vw,2.8rem); }
+.reader-body canvas { display: block; width: 100%; aspect-ratio: 640/405; border: 1px solid var(--rule); border-radius: 12px; background: var(--paper); }
+.reader-body math { font-size: 1.15rem; margin: 8px 0 20px; }
+.reader-note { padding: 40px clamp(18px,3vw,40px); color: var(--muted); }
+@media (min-width: 761px) { .rotunda:has(+ .reader[open]) > canvas { translate: calc(min(780px,62vw) / -2); } }
+@media (max-width: 760px) {
+  .reader { --away: 0 100%; inset: auto 0 0; width: 100%; height: calc(100dvh - 56px); border-left: 0; border-top: 3px solid #d7a968; border-radius: 16px 16px 0 0; box-shadow: 0 -20px 60px #02060fa6; }
+}
+/* Where a closed panel cannot stay on top while it leaves, the exhibit steps back at once. */
+@supports not (overlay: auto) { .rotunda:not(:has(+ .reader[open])) > canvas { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .reader, .reader::backdrop, .rotunda > canvas { transition: none; } }
+@media (forced-colors: active) { .reader { border-color: CanvasText; } }
+/* The guest book: two leaves in the lectern's rose cloth, lit from the upper right by its reading lamp. Closing
+   strips of shade fall into the gutter. Names are in ink, in a hand; the rest is the museum's own type. */
+@font-face { font-family: "La Belle Aurore"; font-display: swap; src: url("../fonts/la-belle-aurore-latin.woff2") format("woff2"); }
+.book {
+  --ink: #1b2450; --rose: #9c2f5f; --line: #8fa6c4; --leaf: #f4e7cd;
+  box-sizing: border-box; position: fixed; inset: 0; width: min(1080px,calc(100vw - 48px)); max-width: none; height: fit-content; max-height: calc(100dvh - 32px);
+  margin: auto; padding: 0; border: 0; background: none; color: var(--ink); overflow: visible;
+  font: 400 16px/1.5 var(--serif); animation: book-in .42s cubic-bezier(.2,.8,.2,1);
+}
+.book::backdrop { background: radial-gradient(circle at 62% 30%, #2a1c22b8, #040815e0 70%); animation: reader-dim .42s; }
+@keyframes book-in { from { opacity: 0; transform: translateY(28px) scale(.96); } }
+.book-spread {
+  display: grid; grid-template-columns: 1fr 1fr; height: min(660px,calc(100dvh - 32px)); padding: 11px 13px 15px; border-radius: 9px;
+  background: #b4567f; box-shadow: inset 0 0 0 1px #d98aac, inset 0 0 0 4px #8a3a5e, 0 34px 90px #000c; box-sizing: border-box;
+}
+.book-page {
+  position: relative; box-sizing: border-box; min-width: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column;
+  padding: 34px 40px 26px; background: radial-gradient(130% 110% at 100% 0, #fff6e2, var(--leaf) 45%, #dcc8a6);
+  box-shadow: inset -34px 0 38px -26px #5b3a2c82, 0 2px 0 #cbb592, 0 4px 0 #efe0c2; border-radius: 5px 0 0 3px;
+}
+.book-page + .book-page { background: radial-gradient(130% 110% at 60% 0, #fff9ea, var(--leaf) 50%, #dfcbaa); box-shadow: inset 34px 0 38px -26px #5b3a2c82, 0 2px 0 #cbb592, 0 4px 0 #efe0c2; border-radius: 0 5px 3px 0; }
+.book :is(h2,h3) { margin: 0 0 14px; font: 500 34px/1.15 var(--serif); letter-spacing: -.02em; color: var(--ink); }
+.book h3 { font-size: 27px; }
+.book :is(h2,.book-thanks):focus { outline: none; }
+.book-entries { list-style: none; margin: 0; padding: 0; min-height: 0; overflow-y: auto; }
+.book-entries li { padding: 7px 0 8px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.book-name, .book-field input { font-family: "La Belle Aurore", var(--serif); font-size: 27px; line-height: 1.2; }
+.book-name { display: inline-block; }
+.book-entries li:nth-child(3n+2) .book-name { color: var(--rose); }
+.book-entries li:nth-child(3n) .book-name { color: #2c4ba8; }
+.book-words { margin: 0; font-size: 16px; line-height: 1.4; }
+.book small { display: block; font: 400 13px/1.5 var(--sans); color: #5b5468; }
+/* A new signature is written in from its first letter. */
+.just-signed li:first-child .book-name { animation: written 1.3s cubic-bezier(.4,.1,.5,1) both; }
+.just-signed li:first-child :is(.book-words,small) { animation: reader-dim .5s 1.1s both; }
+@keyframes written { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% -5% -20% 0); } }
+.book-stamp {
+  display: block; width: min(300px,82%); margin: 26px 0 30px; rotate: -7deg; overflow: visible; fill: none; stroke: var(--rose); stroke-width: 3; opacity: .86;
+  animation: pressed .34s .25s cubic-bezier(.3,0,.2,1.3) both;
+}
+.book-stamp text { fill: var(--rose); stroke: none; font: 600 17px var(--sans); letter-spacing: .02em; }
+.book-stamp .book-day { font: 600 25px var(--serif); }
+@keyframes pressed { from { opacity: 0; scale: 1.45; } }
+.book-thanks p { margin: 0; font-size: 18px; max-width: 34ch; }
+.book-note { font-size: 18px; color: #4a4560; }
+.book-note:empty { height: 0; }
+.book-note p { margin: 0 0 12px; }
+.book-leaves { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 16px; font: 400 14px/1.4 var(--sans); color: #5b5468; }
+.book-field { display: grid; gap: 5px; margin-bottom: 10px; }
+.book-field label { font: 550 15px/1.4 var(--sans); }
+.book-field :is(input,textarea) {
+  box-sizing: border-box; width: 100%; padding: 6px 2px 2px; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; background: none; color: var(--ink);
+}
+.book-field input { min-height: 46px; }
+/* The message is written on ruled lines, which scroll with it. */
+.book-field textarea {
+  resize: none; font: 400 18px/30px var(--serif); padding: 0 2px; min-height: 92px;
+  background: repeating-linear-gradient(transparent 0 29px, var(--line) 29px 30px) local;
+}
+.book-hint { min-height: 1.5em; font: 400 13px/1.5 var(--sans); color: #5b5468; }
+.book-field.wrong :is(input,textarea) { border-color: #a3123f; }
+.book-field.wrong .book-hint, .book-failed { color: #a3123f; font-weight: 600; }
+.book-failed { margin: 10px 0 0; font: 600 14px/1.45 var(--sans); }
+.book-failed:empty { margin: 0; }
+.book-terms { margin: 14px 0 0; font: 400 13px/1.5 var(--sans); color: #5b5468; }
+.book-trap { position: absolute; left: -9999px; }
+.book button {
+  box-sizing: border-box; min-height: 44px; padding: 10px 18px; border: 1px solid var(--ink); border-radius: 10px; background: #fff8e880; color: var(--ink);
+  font: 550 15px/1.4 var(--sans); cursor: pointer;
+}
+.book .book-sign { background: var(--ink); color: #fff6e2; }
+.book .book-close { position: absolute; top: 24px; right: 28px; background: #fff8e8; box-shadow: 0 0 0 5px #f8edd6; }
+.book button:disabled { opacity: .5; cursor: default; }
+@media (hover: hover) { .book button:not(:disabled):hover { background: var(--rose); border-color: var(--rose); color: #fff6e2; } }
+.book :focus-visible { outline: 3px solid #1f6f8b; outline-offset: 2px; }
+.book-field :focus-visible { outline-width: 2px; outline-offset: 1px; }
+@media (max-width: 760px) {
+  /* One leaf at a time: the book is a single column to scroll, names first and the page to sign below them. */
+  .book { width: 100%; max-height: none; height: 100dvh; margin: 0; }
+  .book-spread { display: block; height: 100%; overflow-y: auto; overscroll-behavior: contain; border-radius: 0; padding: 8px 8px 12px; }
+  .book-entries { overflow: visible; }
+  .book-page { padding: 24px 20px; overflow: visible; box-shadow: none; border-radius: 4px 4px 0 0; }
+  .book-page + .book-page { box-shadow: none; border-top: 1px dashed #b89f78; border-radius: 0 0 4px 4px; }
+  .book .book-close { top: 18px; right: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .book, .book::backdrop, .book-stamp, .just-signed li:first-child * { animation: none !important; } }
+@media (forced-colors: active) { .book-spread { border: 2px solid CanvasText; } .book-field :is(input,textarea) { border-bottom-color: CanvasText; } }
+@media print { .book[open] { display: none; } }
+.rotunda .pin {
+  position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none;
+}
+.rotunda .pin::before, .rotunda .pin::after { content: ""; position: absolute; border-radius: 50%; translate: -50% -50%; }
+.rotunda .pin::before { width: 38px; height: 38px; border: 2px solid var(--brass); box-shadow: 0 0 0 1px #0a142599, inset 0 0 0 1px #0a142599; }
+.rotunda .pin::after { width: 6px; height: 6px; background: #fff7e6; box-shadow: 0 0 0 1px #0a142599; }
+.rotunda.observing .pin { opacity: 0; }
+/* Where a tapped spot of floor lies: a brass ring in the floor's own perspective. */
+.rotunda .footing { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.rotunda .footing::before {
+  content: ""; position: absolute; width: 84px; height: 30px; translate: -50% -50%; border-radius: 50%;
+  border: 3px solid var(--brass); box-shadow: 0 0 0 1px #0a142580, inset 0 0 0 1px #0a142580, 0 0 18px #f2c77a66;
+  animation: pinned .4s cubic-bezier(.2,.8,.3,1) both;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rotunda .pin::before { animation: pinned .5s cubic-bezier(.2,.8,.3,1) both; }
+  .rotunda .pin { transition: opacity .6s; }
+}
+@keyframes pinned { from { scale: 2.4; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gallery-top, .gallery-base, .rotunda :is(button,a,select) { transition: none; } }
+
+.rotunda .compass {
+  position: absolute; left: clamp(14px,3vw,48px); top: 82px; padding: 3px; width: 122px; height: 122px;
+  border-radius: 50%; border: 1px solid #e6c37e; box-shadow: 0 3px 18px #0007;
+  background: #0a1a2c; overflow: hidden;
+}
+.rotunda .compass canvas { display: block; border-radius: 50%; cursor: zoom-in; }
+.rotunda .compass[aria-expanded="true"] {
+  width: min(320px,83vw,58vh); height: min(320px,83vw,58vh);
+  left: 50%; top: 46%; transform: translate(-50%,-50%); border-radius: 14px;
+}
+.rotunda .compass[aria-expanded="true"] canvas { border-radius: 12px; cursor: zoom-out; }
+.rotunda:not(.walking) .compass, .rotunda.observing .compass:is(.by-foot *, :not(:focus-visible)) { display: none; }
+.rotunda .field-art { width: 142px; height: 68px; float: left; margin: 0 14px 4px 0;
+  border: 1px solid #e2bd78; border-radius: 6px; background: linear-gradient(#116780,#051931); }
+
+/* A touchscreen has no hover to wake the controls. Keep the four directions
+   in place so the first tap after watching the reef still moves the camera. */
+@media (any-pointer: coarse) {
+  .rotunda.observing :is(.gallery-top,.gallery-base):is(.by-foot *, :not(:has(:focus-visible))) {
+    opacity: 1; background: none;
+    & :is(.leave,.museum-name,.placard,.species,.feed,.begin), & .tools > :not(.aquarium,.garden,.walk) { opacity: 0; }
+    & .tools { background: none; border-color: transparent; }
+    & .tools :is(.aquarium,.garden,.walk) { background: var(--glass); }
+    & button:is(.aquarium,.garden,.walk,[data-walk]) { pointer-events: auto; }
+  }
+}
+@media (min-width: 761px) and (min-height: 551px) {
+  .rotunda:is([data-space="6"],[data-space="7"]) .compass:not([aria-expanded="true"]) { width: 96px; height: 96px; }
+}
+@media (max-width: 1020px) {
+  .gallery-base { flex-direction: column; text-align: center; align-items: center; gap: 14px; padding-block: 72px max(20px,env(safe-area-inset-bottom)); }
+  .placard { max-width: 56ch; }
+  .museum-name { display: none; }
+  .ways { margin-right: auto; }
+}
+@media (max-width: 760px), (max-height: 550px) {
+  .rotunda .compass { left: 12px; top: 72px; width: 76px; height: 76px; }
+  .rotunda .field-art { width: 92px; height: 44px; float: none; margin: 0 auto 3px; display: block; }
+}
+@media (max-width: 600px) {
+  .scope .flight button { font-size: .875rem; padding-inline: 5px; }
+  /* A phone's tools fill two even rows: how the museum plays, then where to go. */
+  .gallery-top { padding: max(10px,env(safe-area-inset-top)) 10px 32px; gap: 6px; align-items: flex-start; }
+  .ways { flex-direction: column; gap: 6px; margin: 0; }
+  .ways button { padding-inline: 10px; }
+  .tools { flex: 1; flex-wrap: wrap; }
+  .rotunda .tools > * { flex: 1 1 28%; padding: 8px 4px; min-height: 44px; }
+  .rotunda .compass { top: 112px; }
+  .rotunda :is(button,a) { min-height: 44px; }
+  .gallery-base { padding-inline: 10px; }
+  .gallery-nav { gap: 6px; }
+  .caption { font-size: 14px; text-wrap: balance; }
+  /* Ten columns: five buttons to steer by in one row, the room's own actions in halves above it. */
+  .rotunda.walking .gallery-nav { display: grid; grid-template-columns: repeat(10,1fr); width: min(100%,340px); }
+  .rotunda.walking .gallery-nav :is([data-walk],.gaze) { grid-column: span 2; width: auto; }
+  .rotunda.walking .gallery-nav .gaze { padding-inline: 2px; font-size: 13px; line-height: 1.15; }
+  .rotunda.walking .gallery-nav :is(a,.observe,.enter-room,.species) { grid-column: 1 / -1; }
+  .rotunda.walking .gallery-nav .species:has(~ .feed:not([hidden])), .rotunda.walking .gallery-nav .feed,
+  .rotunda.walking .gallery-nav:has(.begin:not([hidden])) :is(a,.observe,.begin) { grid-column: span 5; padding-inline: 6px; }
+  .rotunda:not(.walking) .gallery-nav:has(a:not([hidden]),.observe:not([hidden])) {
+    display: grid; grid-template-columns: 48px 1fr 1fr 48px; width: min(100%,370px);
+  }
+  .rotunda:not(.walking) .gallery-nav:has(a:not([hidden]),.observe:not([hidden])) .enter-room { grid-column: 1 / -1; order: -1; }
+  .rotunda:not(.walking) .gallery-nav :is(a,.observe,.approach) { padding-inline: 8px; }
+}
+@media (max-height: 510px) {
+  .gallery-top, .gallery-base { padding: 6px 12px; flex-direction: row; gap: 8px; text-align: left; }
+  .gallery-base { align-items: flex-end; padding-top: 34px; }
+  .placard strong { font-size: 24px; }
+  .ordinal, .collection, .museum-name { display: none; }
+  .gallery-nav { flex-wrap: nowrap; }
+  .rotunda .tools > * { padding-inline: 10px; }
+  /* The caption stays: it carries the exhibit note and the way on when 3D fails. */
+  .caption { font-size: 13px; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+  .ways { margin-right: auto; }
+  .rotunda .compass { top: 60px; }
+  .rotunda .field-art { display: none; }
+}
+@media (forced-colors: active) {
+  .tools { border-color: ButtonText; }
+  .rotunda .tools > * { border: 1px solid ButtonText; }
+  .rotunda .pin::before { border-color: Highlight; }
+}
+@media print { .rotunda[open] { display: none; } }

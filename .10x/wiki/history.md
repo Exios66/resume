@@ -2,7 +2,7 @@
 title: History
 summary: One line per shipped change or milestone, newest first. Full narrative is in .10x/archive/.
 tags: [history]
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # History
@@ -16,7 +16,12 @@ evidence. Long-form notes up to 19 December 2026 are in
 | Date | PR or run | What shipped |
 | --- | --- | --- |
 | 2026-12-24 | AI Build-out Ledger correction | The page, card and README no longer call three stretches bubble-like growth: 20% of like random walks score as high. Repinned to bubble-tracker `cb79884`, with new revision counts and lead image; 62 number checks |
+| 2026-12-24 | #206 | The Owlcot terminal and the Museum of Emergence ship to `main`: seven exhibits, an aquarium and a garden on foot or through a guide, case studies beside their exhibits, and a card to it on About and Research. Claims Desk MCP and Loss Ledger join the résumé (#233). An independent final sweep found a 3D lock-out and seven smaller faults, fixed first |
 | 2026-12-24 | #236 | AeroGlobe pages follow version 2.0.0, pinned to `0f62972`: a measured accuracy section, the landing rule, new counts and three new captures |
+| 2026-12-23 | #231 (staging) | The aquarium's halls and skeletons are rebuilt in the spirit of Japan's great aquariums, the Flight deck is an airport at night, every space has music of its own, and About and Research end with a way into the museum |
+| 2026-12-22 | #231 (staging) | The aquarium becomes a loop through the tank, the garden is replanted, sounds have places, the Digital Mailroom is the seventh exhibit, case studies open beside their exhibits, and a guest book lies on a lectern (closed until its store is set up) |
+| 2026-12-22 | #231 (staging) | Six museum exhibits perform when touched, movement replaces cuts, tap to walk, map redrawn as the building, one brass button per view |
+| 2026-12-22 | #226 | Koi garden with feeding and a garden guide, floor reflections and contact shade, per-room shaders, guided hall baked from the live renderer, full release on close, seamless workstation boot and shutdown, one museum toolbar. Merged into the #206 staging branch |
 | 2026-12-22 | #232 | AeroGlobe case study, appendix, diagram, cover, social card and three captures redone for the rebuilt app, pinned to `aaa74f0`; it moves to a full Projects card and becomes the seventh Home card |
 | 2026-12-22 | #230 | Site-wide polish on `main`, without the museum: question-first cards with checked figures (from #219), twelve featured projects (from #229), the finished non-museum parts of #206 (#177 copy, #208 preview tool, native Mailroom ML charts), full-width interval charts, the last seven saved plots in the RVL-CDIP, Mailroom ML and Psychometric reports redrawn as native charts, a drawing and buttons at the top of every case study, Research drawings, skills linked to projects |
 | 2026-12-22 | #228 | Telematics Risk Model: version badge to 1.1.0 on the case study and both cards; links pinned to `1a2c129` |
@@ -27,6 +32,9 @@ evidence. Long-form notes up to 19 December 2026 are in
 | 2026-12-20 | #222 | Loss Ledger M5: SQL patterns on a synthetic ledger, pinned to insurance-sql `a2133e8`; 73 number checks; card and lede name all three cases |
 | 2026-12-20 | #221 | README for the M3b evidence folder, and its Reviews line |
 | 2026-12-20 | #220 | Loss Ledger M4: the pricing case (freMTPL2, Gini 0.277), pinned to insurance-sql `f6d706b`; 68 number checks |
+| 2026-12-19 | #217 (staging) | Terminal entry point restyled in the Owlcot TUI design (status bar, OWLCOT title card, boot log, motd, glow); login unlocks the Morningstar Unlimited TUI, whose dawn beat (star rising, alignment meter) and themed boot lead into the museum; terminal and museum copy tightened; the aquarium and garden overlay lightened and fades in both rooms. Open merged into staging; not yet on `main` |
+| 2026-12-19 | #216 (staging) | Review fixes for #206/#215 merged into the staging branch, not yet on `main` (they ship with #206): walk keys, drag taps, wall occlusion, UHD fallback, map labels, sound, captions, Node 20.19+/22.7+ gate |
+| 2026-12-19 | #177 | Owner job-search hill-climb consolidated into staging |
 | 2026-12-19 | #218 | Loss Ledger M3b: Bornhuetter–Ferguson, Cape Cod and two benchmarks, pinned to insurance-sql `ade6180`; 58 number checks |
 | 2026-12-19 | #210 | Agent wiki and knowledge graph; review evidence moved to the `evidence` branch |
 | 2026-12-19 | #205 | Professional titles for the five repository-named projects: `experience_gaps` 5 → 0 |

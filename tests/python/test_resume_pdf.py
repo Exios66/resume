@@ -17,8 +17,8 @@ except ImportError:  # pragma: no cover - optional dependency
 
 ROOT = Path(__file__).resolve().parents[2]
 PDF = ROOT / "docs" / "assets" / "Jack_Burleson_Resume.pdf"
-PROJECTS = ("Digital-Mailroom", "Mailroom-ML", "RVL-CDIP-Classifier",
-            "Telematics Risk Model", "Psychometric Digital Twin", "Neuron Atlas", "MapReduce-Reloaded")
+PROJECTS = ("Digital-Mailroom", "Mailroom-ML", "RVL-CDIP-Classifier", "Claims Desk MCP",
+            "Telematics Risk Model", "Loss Ledger", "Psychometric Digital Twin", "Neuron Atlas", "MapReduce-Reloaded")
 
 
 def squash(text):
@@ -98,6 +98,7 @@ class ResumePdfLayout(unittest.TestCase):
         second = self.pages[1]
         for text in ("5 Python packages", "16 RVL-CDIP categories", "29 prompt versions",
                      "241 complete respondents", "8,192", "random-direction controls",
+                     "97.1% vs 99.0% task success", "332 real US insurer books", "caught 76% of outcomes",
                      "Dean & Ghemawat, OSDI 2004"):
             with self.subTest(text=text):
                 self.assertIn(squash(text), second)
@@ -107,7 +108,9 @@ class ResumePdfLayout(unittest.TestCase):
             "https://github.com/LLM-Mailroom-Services/Digital-Mailroom",
             "https://github.com/LLM-Mailroom-Services/mailroom-ml",
             "https://github.com/Exios66/RVL-CDIP-Classifier",
+            "https://github.com/Exios66/claims-desk-mcp",
             "https://github.com/Exios66/telematics-risk",
+            "https://github.com/Exios66/insurance-sql",
             "https://github.com/Exios66/psych755-jjb",
             "https://github.com/Exios66/LLM_Viz",
             "https://github.com/Exios66/MapReduce-Reloaded",

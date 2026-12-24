@@ -1,0 +1,924 @@
+// The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
+// walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
+import { spaces } from "./rooms.js";
+import { floorPlan } from "./floor-plan.js";
+import { bays, tour, isGallery, swing } from "./bays.js";
+import { kinds } from "./mailroom.js";
+import { createReader } from "./reader.js";
+import { lectern } from "./lectern.js";
+const turn = Math.PI / 3;
+
+// Decoding and reading back a 4608×2304 bake held the main thread for 200–300 ms, which froze the
+// museum as it opened. A worker does that work where the browser can; otherwise it runs here as before.
+function painter() {
+  onmessage = async ({ data: { id, url } }) => {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(response.status);
+      const bitmap = await createImageBitmap(await response.blob());
+      const sheet = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const ink = sheet.getContext("2d");
+      ink.drawImage(bitmap, 0, 0);
+      bitmap.close();
+      const pixels = ink.getImageData(0, 0, sheet.width, sheet.height);
+      postMessage({ id, width: pixels.width, height: pixels.height, buffer: pixels.data.buffer }, [pixels.data.buffer]);
+    } catch (error) {
+      postMessage({ id, error: String(error) });
+    }
+  };
+}
+let worker, jobs = 0, inline = !("Worker" in self && "OffscreenCanvas" in self && "createImageBitmap" in self);
+function offThread(url) {
+  if (inline) return Promise.reject(new Error("no worker"));
+  try {
+    if (!worker) {
+      const source = URL.createObjectURL(new Blob(["(" + painter + ")();"], { type: "text/javascript" }));
+      worker = new Worker(source);
+      worker.source = source;
+    }
+  } catch (error) {
+    inline = true;
+    return Promise.reject(error);
+  }
+  const id = ++jobs, current = worker;
+  return new Promise((resolve, reject) => {
+    const done = () => {
+      current.removeEventListener("message", reply);
+      current.removeEventListener("error", fail);
+    };
+    const reply = ({ data }) => {
+      // The worker has read its source by its first answer.
+      if (current.source) URL.revokeObjectURL(current.source);
+      current.source = null;
+      if (data.id !== id) return;
+      done();
+      if (data.error) reject(new Error(data.error));
+      else resolve({ width: data.width, height: data.height, pixels: new Uint32Array(data.buffer) });
+    };
+    // A worker that cannot start (a policy that blocks blob: scripts, say) never replies, so every
+    // panorama after it is painted here instead of waiting forever.
+    const fail = event => {
+      event.preventDefault();
+      done();
+      inline = true;
+      retireWorker();
+      reject(new Error("worker failed"));
+    };
+    current.addEventListener("message", reply);
+    current.addEventListener("error", fail);
+    current.postMessage({ id, url });
+  });
+}
+
+function retireWorker() {
+  worker?.terminate();
+  if (worker?.source) URL.revokeObjectURL(worker.source);
+  worker = undefined;
+}
+
+async function panorama(name) {
+  const url = new URL(name + ".webp", import.meta.url).href;
+  try {
+    return await offThread(url);
+  } catch {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const sheet = document.createElement("canvas");
+    sheet.width = image.width;
+    sheet.height = image.height;
+    const ink = sheet.getContext("2d");
+    ink.drawImage(image, 0, 0);
+    const pixels = ink.getImageData(0, 0, sheet.width, sheet.height);
+    sheet.width=0;
+    return { width: pixels.width, height: pixels.height, pixels: new Uint32Array(pixels.data.buffer) };
+  }
+}
+
+// Project a rectilinear window into the equirectangular bake. Turning reads the nearest texel, which
+// keeps up with a drag; once the view is still, fine blends the four around each point.
+function room(ctx, source, yaw, focal, horizon, fine) {
+  const { width, height } = ctx.canvas;
+  const scale = source.width / (source.height===source.width ? Math.PI : 2*Math.PI);
+  // A turn changes only longitude. Reuse the latitude rows and frame buffer.
+  const key = [width,height,scale,focal,horizon].join("/");
+  if (source.projection?.key !== key) {
+    const frame = ctx.createImageData(width,height);
+    const latitude = new Float32Array(width*height);
+    const longitude = new Float32Array(width);
+    for (let x=0; x<width; x++) {
+      const dx=x+.5-width/2, depth=Math.hypot(dx,focal);
+      longitude[x]=scale*Math.atan2(dx,focal)+source.width/2;
+      for (let y=0; y<height; y++) {
+        latitude[y*width+x]=scale*(Math.PI/2+Math.atan2(y+.5-horizon,depth));
+      }
+    }
+    source.projection={key,frame,latitude,longitude,target:new Uint32Array(frame.data.buffer)};
+  }
+  const {frame,latitude,longitude,target}=source.projection, {pixels}=source, w=source.width, last=source.height-2;
+  if (!fine) {
+    const cols=Int32Array.from(longitude,lon => (Math.floor(lon+scale*yaw)%w+w)%w);
+    for (let y=0,i=0;y<height;y++) for (let x=0;x<width;x++,i++) target[i]=pixels[(latitude[i]|0)*w+cols[x]];
+  } else {
+    // Blend two channels at a time in 8-bit fixed point.
+    const left=new Int32Array(width), right=new Int32Array(width), part=new Int32Array(width);
+    longitude.forEach((lon,x) => {
+      const at=((lon+scale*yaw-.5)%w+w)%w, whole=Math.floor(at);
+      left[x]=whole%w; right[x]=(whole+1)%w; part[x]=(at-whole)*256;
+    });
+    for (let y=0,i=0;y<height;y++) for (let x=0;x<width;x++,i++) {
+      const at=Math.max(0,latitude[i]-.5), row=Math.min(last,at|0), v=Math.min(255,(at-row)*256|0), u=part[x], line=row*w;
+      const a=pixels[line+left[x]], b=pixels[line+right[x]], c=pixels[line+w+left[x]], d=pixels[line+w+right[x]];
+      const p=(256-u)*(256-v)>>8, q=u*(256-v)>>8, r=(256-u)*v>>8, s=256-p-q-r;
+      const even=(a&0xff00ff)*p+(b&0xff00ff)*q+(c&0xff00ff)*r+(d&0xff00ff)*s;
+      const odd=(a>>>8&0xff)*p+(b>>>8&0xff)*q+(c>>>8&0xff)*r+(d>>>8&0xff)*s;
+      target[i]=(even>>>8&0xff00ff | odd&0xff00 | 0xff000000)>>>0;
+    }
+  }
+  ctx.putImageData(frame, 0, 0);
+}
+
+// Each display is a round enamel dial on a transparent tile, engraved with its subject.
+const tileSize = 768;
+let dial;
+function enamel() {
+  if (dial) return dial;
+  dial = document.createElement("canvas");
+  dial.width = dial.height = tileSize;
+  const pen = dial.getContext("2d"), c = tileSize/2;
+  const ring = (r,width,style) => {
+    pen.beginPath(); pen.arc(c,c,r,0,2*Math.PI);
+    pen.lineWidth=width; pen.strokeStyle=style; pen.stroke();
+  };
+  const glass=pen.createRadialGradient(c,c*.8,c*.05,c,c,c*.86);
+  glass.addColorStop(0,"#16305a"); glass.addColorStop(.6,"#0d1c3a"); glass.addColorStop(1,"#070f22");
+  pen.beginPath(); pen.arc(c,c,c*.97,0,2*Math.PI); pen.fillStyle="#0a1224"; pen.fill();
+  pen.beginPath(); pen.arc(c,c,c*.845,0,2*Math.PI); pen.fillStyle=glass; pen.fill();
+  // A faint polar and square grid, clipped to the glass.
+  pen.save(); pen.clip();
+  pen.lineWidth=1.2; pen.strokeStyle="#8fb7e81c";
+  for (let i=-4;i<=4;i++) {
+    pen.beginPath(); pen.moveTo(c+i*72,0); pen.lineTo(c+i*72,tileSize); pen.moveTo(0,c+i*72); pen.lineTo(tileSize,c+i*72); pen.stroke();
+  }
+  for (let r=72;r<320;r+=72) ring(r,1.2,"#8fb7e826");
+  pen.restore();
+  // Brass catches the light from two sides, as a turned bezel does.
+  const brass=pen.createConicGradient ? pen.createConicGradient(-.6,c,c) : pen.createLinearGradient(0,0,tileSize,tileSize);
+  [[0,"#ffe9bd"],[.16,"#b9783a"],[.34,"#7d4a22"],[.5,"#ffdca0"],[.66,"#a5672f"],[.84,"#7d4a22"],[1,"#ffe9bd"]].forEach(([at,ink]) => brass.addColorStop(at,ink));
+  ring(c*.965,c*.034,brass);
+  ring(c*.852,c*.014,brass);
+  pen.strokeStyle=brass;
+  for (let i=0;i<120;i++) {
+    const a=i*Math.PI/60, long=i%5===0;
+    pen.lineWidth=long ? 5 : 2.4;
+    pen.beginPath();
+    pen.moveTo(c+c*(long ? .875 : .905)*Math.cos(a),c+c*(long ? .875 : .905)*Math.sin(a));
+    pen.lineTo(c+c*.95*Math.cos(a),c+c*.95*Math.sin(a));
+    pen.stroke();
+  }
+  return dial;
+}
+// The middle of a dial, and the inks its exhibit is engraved in.
+const c = tileSize/2, gold = "#ffc572", ice = "#abfffa", white = "#fffad9", night = "#0b1730";
+
+// The run as one engraved line: the far side recedes, crossings brighten, each path has its colour.
+function engraveRun(pen, paths) {
+  pen.globalCompositeOperation = "lighter";
+  paths.forEach((path, i) => {
+    const run = path.slice(-4700), at = ([x,y]) => [c+472*x,c-472*y];
+    for (let k=0;k<run.length-1;k+=6) {
+      const near = run[k][2]+.5;
+      pen.strokeStyle = i ? gold : near>.5 ? ice : "#4aa3f2";
+      for (const [width,alpha] of [[9,.05],[2.3,.34+.42*near]]) {
+        pen.lineWidth = width;
+        pen.globalAlpha = alpha;
+        pen.beginPath();
+        for (let j=k;j<=Math.min(k+6,run.length-1);j++) pen.lineTo(...at(run[j]));
+        pen.stroke();
+      }
+    }
+  });
+}
+
+// A globe of radius r, with its land, its lit side and a line every 30 degrees.
+function globeOf(pen, r) {
+  const plate=pen.createImageData(2*r,2*r), light=[-.52,-.56,.64];
+  for (let v=0;v<2*r;v++) for (let u=0;u<2*r;u++) {
+    const x=(u+.5-r)/r, y=(v+.5-r)/r, rr=x*x+y*y;
+    if (rr>1) continue;
+    const z=Math.sqrt(1-rr), X=x*30, Y=y*30, Z=z*30;
+    const height=Math.sin(X*.26+Y*.16)+Math.cos(Y*.34)+Math.sin(Z*.6+X*.21)+.22*Math.sin(X*.9+Z*.7)*Math.cos(Y*.8);
+    const land=height>.64, day=Math.max(0,x*light[0]+y*light[1]+z*light[2]), rim=(1-z)**3;
+    const [R,G,B]=land ? [86,186,134] : height>.44 ? [44,146,196] : [26,92,168];
+    // Meridians and parallels every 30 degrees.
+    const lon=Math.atan2(x,z)*6/Math.PI, lat=Math.asin(y)*6/Math.PI;
+    const line=Math.min(Math.abs(lon-Math.round(lon))*Math.sqrt(1-y*y),Math.abs(lat-Math.round(lat)))<.022 ? 26 : 0;
+    const shade=.16+1.02*day, i=4*(v*2*r+u);
+    plate.data[i]=R*shade+line+90*rim; plate.data[i+1]=G*shade+line+170*rim; plate.data[i+2]=B*shade+line+200*rim;
+    plate.data[i+3]=255*Math.min(1,(1-Math.sqrt(rr))*r);
+  }
+  const globe=document.createElement("canvas");
+  globe.width=globe.height=2*r;
+  globe.getContext("2d").putImageData(plate,0,0);
+  return globe;
+}
+
+function engraveGlobe(pen) {
+  const r=232, globe=globeOf(pen,r);
+  const route=a => [c+304*Math.cos(a),c+104*Math.sin(a)-120*Math.cos(a)];
+  const arc=(from,to,width,style) => {
+    pen.beginPath();
+    for (let a=from;a<=to;a+=.02) pen.lineTo(...route(a));
+    pen.lineWidth=width; pen.strokeStyle=style; pen.stroke();
+  };
+  // The route passes behind the globe, then across its face to the aircraft.
+  arc(3.3,5.6,5,"#ffc57270");
+  pen.drawImage(globe,c-r,c-r);
+  arc(-.62,3.3,9,gold);
+  const [px,py]=route(-.62);
+  pen.save();
+  pen.translate(px,py);
+  pen.rotate(-1.05);
+  pen.fillStyle=white; pen.strokeStyle=night; pen.lineWidth=5;
+  pen.beginPath();
+  for (const [x,y] of [[46,0],[38,-6],[14,-7],[-10,-44],[-22,-44],[-10,-7],[-30,-6],[-40,-20],[-48,-20],[-42,0],[-48,20],[-40,20],[-30,6],[-10,7],[-22,44],[-10,44],[14,7],[38,6]]) pen.lineTo(x,y);
+  pen.closePath(); pen.stroke(); pen.fill();
+  pen.restore();
+}
+
+function engraveAnt(pen) {
+  let x=0, y=0, direction=0;
+  const cells = new Set();
+  for (let i=0; i<11000; i++) {
+    const key = x+","+y;
+    const dark = cells.delete(key);
+    if (!dark) cells.add(key);
+    direction = (direction + (dark ? 3 : 1)) % 4;
+    x += [1,0,-1,0][direction];
+    y += [0,1,0,-1][direction];
+  }
+  // Later cells are warmer: chaos first, then the highway.
+  let order = 0;
+  for (const key of cells) {
+    const [a,b] = key.split(",").map(Number), late = ++order/cells.size;
+    if (Math.hypot(a,b)>=39) continue;
+    pen.fillStyle = late>.93 ? gold : late>.5 ? ice : "#6fd3e6";
+    pen.fillRect(c+a*8+.5,c+b*8+.5,7,7);
+  }
+  pen.fillStyle = white;
+  pen.beginPath(); pen.arc(c+x*8+4,c+y*8+4,10,0,2*Math.PI); pen.fill();
+}
+
+// Where the mailroom's pigeonholes stand, u of the way round their wall and v rows up from its foot.
+const cols = 33, rows = 8, foot = (u,v) => { const a = (u-.5)*2.05; return [c+(306-v*21)*Math.sin(a),c+(306-v*21)*Math.cos(a)-8]; };
+
+// Each kind takes its share of the holes, in its own colour. Returns where along the wall each kind's holes are.
+function pigeonholes(pen) {
+  const inks = ["#8fefff","#ffbd61","#ff6bad","#4fd3a0","#b79bff"], shares = kinds.map(([,n]) => n), all = shares.reduce((a,b) => a+b);
+  let k = 0, sum = shares[0];
+  const middles = shares.map(() => []);
+  for (let i=0;i<cols;i++) {
+    while ((i+.5)/cols*all > sum) sum += shares[++k];
+    middles[k].push((i+.5)/cols);
+    for (let j=0;j<rows;j++) {
+      const [x,y] = foot((i+.5)/cols,j), seed = Math.sin(i*12.9+j*78.2)*43758.5, own = seed-Math.floor(seed);
+      pen.save();
+      pen.translate(x,y);
+      pen.rotate(-((i+.5)/cols-.5)*2.05);
+      pen.globalAlpha = .34+.6*own*own; pen.fillStyle = inks[k];
+      pen.fillRect(-7.2,-7.2,14.4,14.4);
+      pen.restore();
+    }
+  }
+  pen.globalAlpha = 1;
+  return middles;
+}
+
+const line = (pen,draw,width,style) => { pen.beginPath(); draw(); pen.lineWidth = width; pen.strokeStyle = style; pen.stroke(); };
+
+function envelope(pen, x, y, tilt) {
+  pen.save();
+  pen.translate(x,y); pen.rotate(tilt);
+  pen.fillStyle = white; pen.strokeStyle = night; pen.lineWidth = 5;
+  pen.beginPath(); pen.rect(-34,-22,68,44); pen.stroke(); pen.fill();
+  pen.lineWidth = 3.5; pen.beginPath(); pen.moveTo(-32,-20); pen.lineTo(0,4); pen.lineTo(32,-20); pen.stroke();
+  pen.restore();
+}
+
+// The sorting tree over its pigeonholes: one letter's path in white, the gate in rose, each kind in its colour.
+function engraveMailroom(pen) {
+  const middles = pigeonholes(pen), gx = c, gy = c-128;
+  line(pen,() => { pen.moveTo(c,c-318); pen.lineTo(gx,gy-46); },5,gold);
+  const branch = m => { const u = m[(m.length-1)>>1] ?? .5, [x,y] = foot(u,rows+.6); pen.moveTo(gx,gy+30); pen.bezierCurveTo(gx+(x-gx)*.35,gy-(Math.abs(x-gx)>60 ? 34 : -40),x,y-150,x,y); };
+  middles.forEach((m,i) => { line(pen,() => branch(m),13,night); line(pen,() => branch(m),5.5,i===3 ? white : gold); });
+  line(pen,() => pen.ellipse(gx,gy,84,20,0,0,2*Math.PI),4,gold);
+  const gem = (r,style) => { pen.beginPath(); pen.moveTo(gx,gy-r*1.35); pen.lineTo(gx+r,gy); pen.lineTo(gx,gy+r*1.35); pen.lineTo(gx-r,gy); pen.closePath(); pen.fillStyle = style; pen.fill(); };
+  gem(43,night); gem(36,"#ff6bad"); gem(17,"#ffd0e4");
+  for (const [x,y,tilt] of [[c,c-248,.12],[c+118,c-92,.5]]) envelope(pen,x,y,tilt);
+}
+
+// Wave trains seen from above the pier, each crest hiding the one behind it.
+function engraveWaves(pen) {
+  const span=y => Math.sqrt(Math.max(0,300*300-(y-c)**2));
+  pen.save();
+  pen.beginPath(); pen.arc(c,c,306,0,2*Math.PI); pen.clip();
+  for (let row=0; row<15; row++) {
+    const base=c+(row-7)*36+14, w=span(base)+60, swell=.5+row/14*.7;
+    const height=x => swell*(38*Math.sin(x*.0205+row*.42)+19*Math.cos(row-x*.0125)+7*Math.sin(x*.05+row*2.1));
+    pen.beginPath();
+    for (let x=-w;x<=w;x+=5) pen.lineTo(c+x,base-height(x));
+    pen.strokeStyle=row%4 ? "#abfffa" : gold;
+    pen.globalAlpha=.4+.6*row/14;
+    pen.lineWidth=2.4+row*.16;
+    pen.save();
+    pen.lineTo(c+w,base+90); pen.lineTo(c-w,base+90); pen.closePath();
+    pen.globalAlpha=1; pen.fillStyle="hsl("+(214-row*1.6)+" 62% "+(11+row*1.1)+"%)"; pen.fill();
+    pen.restore();
+    pen.beginPath();
+    for (let x=-w;x<=w;x+=5) pen.lineTo(c+x,base-height(x));
+    pen.stroke();
+  }
+  pen.restore();
+}
+
+const engravers = { aeroglobe:engraveGlobe, "langtons-ant":engraveAnt, "digital-mailroom":engraveMailroom, "wave-laboratory":engraveWaves };
+function tile(item, portrait) {
+  const art = document.createElement("canvas");
+  art.width = art.height = tileSize;
+  const pen = art.getContext("2d");
+  pen.drawImage(enamel(),0,0);
+  pen.lineCap = pen.lineJoin = "round";
+  if (item.study != null) engraveRun(pen,portrait(item.study));
+  else engravers[item.slug](pen);
+  return art;
+}
+
+export function createGallery(dialog, models, portrait, observe) {
+  const find = selector => dialog.querySelector(selector);
+  const canvas = find("canvas");
+  const ctx = canvas.getContext("2d");
+  const step = find(".approach"), link = find("a"), open = find(".observe");
+  const study = (i, caption) => ({ ...models.studies[i], study: i, caption });
+  const exhibits = [
+    study(1, "Two nearly identical starting points diverge in the Lorenz system."),
+    { slug: "aeroglobe", title: "AeroGlobe", caption: "More than 11,000 recorded aircraft, on an Earth lit by the Sun as it was then." },
+    study(0, "Watch a model neuron switch between rapid firing and silence."),
+    { slug: "wave-laboratory", title: "Wave Laboratory", caption: "See how a spectrum of ocean waves sets a ship in motion." },
+    study(2, "Trace the Rössler spiral as it stretches and folds back on itself."),
+    { slug: "langtons-ant", title: "Langton’s Ant", caption: "After thousands of turns, a repeating highway emerges from two simple rules." },
+    { slug: "digital-mailroom", title: "Digital Mailroom", caption: "Easy letters take the cheapest path. Doubtful ones get a second reading, or a person." }
+  ];
+  const tiles = exhibits.map(item => tile(item, portrait));
+  const rooms = [], pending = [];
+  const view = () => near ? index+1 : 0;
+  const plan = find(".plan");
+  let map = false, layout;
+  const targets = [];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
+  let animation;
+  let index = 0, near = false, yaw = 0, drag, turning = false;
+  const walkButton = find(".walk");
+  const enter = find(".enter-room");
+  let walk, walking = false, target, loading;
+  // The view being left stays up as a picture and moves with the visitor: toward the exhibit on the way in,
+  // away from it on the way back. Both are moved by the compositor, so a close-up still arriving never stalls them.
+  // The picture is on the page only while it moves.
+  let cover = null;
+  const moves = [];
+  const glide = (node, frames, duration, options) => {
+    const move = node.animate(frames,{ duration, easing:"cubic-bezier(.45,0,.15,1)", ...options });
+    moves.push(move);
+    return move;
+  };
+  let parting = false;
+  function lift() {
+    if (cover) {
+      cover.width = cover.height = 1;
+      cover.remove();
+    }
+    cover = null;
+    parting = false;
+  }
+  function drop() {
+    for (const move of moves.splice(0)) move.cancel();
+    lift();
+  }
+  // Where the chosen dial stands in its close-up, in the drawing buffer.
+  const closeUp = (i = index) => {
+    const w = canvas.width, h = canvas.height, f = Math.min(w*.78,h*.66), { r, stand, z, size } = bays[i];
+    return { center:w/2, y:h*.43-(z-1.8)*f/(r-stand), radius:size*f/(r-stand)/2 };
+  };
+  // Maps one dial onto another, as a CSS transform about the top left corner.
+  const onto = (from, to) => {
+    const css = canvas.clientWidth/canvas.width, k = to.radius/from.radius;
+    return "translate("+(to.center-k*from.center)*css+"px,"+(to.y-k*from.y)*css+"px) scale("+k+")";
+  };
+  // Take the picture before the view changes. toward: the dial being approached, if any.
+  function carry(toward, to) {
+    drop();
+    if (reduced.matches || walking || !dialog.open || canvas.width < 2 || !map && !rooms[view()]) return;
+    cover = document.createElement("canvas");
+    cover.className = "carried";
+    cover.setAttribute("aria-hidden","true");
+    cover.width = canvas.width;
+    cover.height = canvas.height;
+    cover.getContext("2d").drawImage(canvas,0,0);
+    canvas.after(cover);
+    if (toward) glide(cover,[{ transform:"none" },{ transform:onto(toward,closeUp(to)) }],560,{ fill:"forwards" });
+  }
+  // The new view is painted: let it through, once an approach has all but arrived.
+  function reveal(away) {
+    if (!cover || parting) return;
+    if (away) glide(canvas,[{ transform:onto(away,closeUp()) },{ transform:"none" }],560);
+    const wait = away ? 0 : Math.max(0,360-(moves[0]?.currentTime ?? 360));
+    parting = true;
+    glide(cover,[{ opacity:1 },{ opacity:0 }],240,{ delay:wait, fill:"both", easing:"ease-out" }).finished.then(lift,() => {});
+  }
+  // On a device without 3D the rooms stay shut, so the map does not offer them.
+  const guided = "3D unavailable. Explore with the map or arrows.";
+  let flat = false;
+  function setLoading(value) {
+    for (const button of [enter,walkButton,find(".aquarium"),find(".garden")]) button.disabled = value;
+  }
+  function updateWalk(i) {
+    if (target === i) return;
+    target = i;
+    if (i >= 0) {
+      index = i;
+      near = true;
+      show();
+    } else if (i === "book") {
+      open.hidden = link.hidden = true;
+      enter.hidden = false;
+      enter.textContent = "Open the book";
+      find(".ordinal").textContent = "";
+      find(".collection").textContent = "The Rotunda";
+      find("strong").textContent = "Guest book";
+      find(".caption").textContent = "Read who has been here, and leave your own name.";
+    } else {
+      enter.hidden = open.hidden = link.hidden = true;
+      find(".ordinal").textContent = "";
+      find(".collection").textContent = "The Rotunda";
+      find("strong").textContent = "Free walk";
+      find(".caption").textContent = matchMedia("(pointer: coarse)").matches
+        ? "Tap the floor or an exhibit to walk there. Drag to look around."
+        : "Click the floor or an exhibit to walk there. Drag to look, or use the arrow keys and WASD.";
+    }
+  }
+  function leaveWalk() {
+    if (!walking) return;
+    walking = false;
+    walk.exit();
+    canvas.hidden = false;
+    dialog.classList.remove("walking","in-room");
+    delete dialog.dataset.space;
+    walkButton.setAttribute("aria-pressed","false");
+    walkButton.textContent = "Free walk";
+    show();
+    // Step back out of the room into the hall.
+    if (dialog.open && !reduced.matches) glide(canvas,[{ opacity:0, transform:"translate(-3.5%,-3.5%) scale(1.07)" },{ opacity:1, transform:"none" }],460);
+  }
+  function unavailable(reason) {
+    const was = walking;
+    leaveWalk();
+    if (reason === "lost" || reason === "draw") {
+      walk = undefined;
+      const quality = find(".quality");
+      // A device that cannot hold a UHD target can still draw Auto, so offer that rather than turning 3D off.
+      if (reason === "draw" && quality.value === "uhd") {
+        quality.value = "auto";
+        quality.dispatchEvent(new Event("change"));
+        find(".caption").textContent = "UHD is too large for this device. Quality is back on Auto; choose a room to reopen it.";
+      } else if (was || loading) find(".caption").textContent = "The 3D view was interrupted. Choose a room to reopen it.";
+      return;
+    }
+    // A download that failed may work the next time. A device without 3D will not grow it.
+    const again = reason === "download";
+    setLoading(!again);
+    walkButton.textContent = again ? "Free walk" : "Walk offline";
+    flat = !again;
+    find(".caption").textContent = again ? "The 3D rooms did not load. Check the connection, then choose a room to try again." : guided;
+  }
+  // What a visitor opens to read while a room is on its way comes first. The room waits until it is put away.
+  async function read() {
+    for (let panel; (panel = document.querySelector("dialog.reader[open], dialog.book[open]"));) {
+      await new Promise(resolve => panel.addEventListener("close",resolve,{ once:true }));
+    }
+  }
+  // Through the dial into its room, or into the dark for the galleries further off.
+  function through(destination) {
+    const dial = destination>=0 && !isGallery(destination) && !map && targets.find(t => t.i === index);
+    const door = dial && { ...closeUp(), radius:closeUp().radius*1.7, y:canvas.height*.46 };
+    return glide(canvas,[{ opacity:1, transform:"none" },{ opacity:0, transform:door ? onto(dial,door) : "translate(-6%,-6%) scale(1.12)" }],380,
+      { fill:"forwards", easing:"cubic-bezier(.5,0,.9,.6)" }).finished.catch(() => {});
+  }
+  // The dialog as it is on foot: in a room (0 and up), or free in the hall (-1).
+  function arrive(destination) {
+    walking = true;
+    target = undefined;
+    canvas.hidden = true;
+    drop();
+    dialog.classList.add("walking");
+    dialog.classList.toggle("in-room",destination>=0);
+    dialog.dataset.space = String(destination);
+    walkButton.setAttribute("aria-pressed","true");
+    walkButton.textContent = destination>=0 ? "← Hall" : "End walk";
+    if (destination<0) return;
+    const gallery = isGallery(destination);
+    enter.hidden = true;
+    open.hidden = gallery || !!exhibits[index].slug;
+    link.hidden = gallery || !exhibits[index].slug;
+    find(".ordinal").textContent = "";
+    find(".collection").textContent = gallery ? "Living collections" : exhibits[index].title;
+    find("strong").textContent = spaces[destination][0];
+    find(".caption").textContent = spaces[destination][1];
+  }
+  async function visit(destination) {
+    if (loading || walkButton.disabled) return;
+    const request = new AbortController(), pressed = document.activeElement;
+    loading = request;
+    setLoading(true);
+    const selected = index;
+    walkButton.textContent = "Loading…";
+    // The pressed button was switched off meanwhile, which leaves the keyboard nowhere.
+    const refocus = () => {
+      if (dialog.open && document.activeElement === document.body) (pressed.disabled ? find(".plan") : pressed).focus();
+    };
+    // The museum closed, or the view was lost, while something was being read: the buttons work again.
+    const stay = () => {
+      drop();
+      if (loading !== request) return;
+      setLoading(false);
+      walkButton.textContent = "Free walk";
+      refocus();
+    };
+    try {
+      const { createWalk } = await import("./walk.js").catch(error => { throw Object.assign(error,{ again:true }); });
+      if (request.signal.aborted) return;
+      const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
+      // Kept from here on, so closing the museum lets go of it like any other.
+      walk = ready;
+      const gone = () => request.signal.aborted || !dialog.open || walk !== ready;
+      await read();
+      if (gone()) return stay();
+      const choose = () => {
+        if (destination < 0 || isGallery(destination)) return;
+        index = selected;
+        show();
+      };
+      choose();
+      cancelAnimationFrame(animation);
+      drop();
+      if (!walking && !reduced.matches) {
+        await through(destination);
+        await read();
+        if (gone()) return stay();
+        choose();
+      }
+      arrive(destination);
+      setLoading(false);
+      walkButton.focus();
+      walk.enter(index,near,destination);
+    } catch (error) {
+      if (!request.signal.aborted) {
+        console.warn("Unable to open the 3D galleries",error);
+        unavailable(error.again && "download");
+        refocus();
+      }
+    } finally {
+      if (loading === request) loading = null;
+    }
+  }
+  walkButton.onclick = () => walking ? leaveWalk() : visit(-1);
+  enter.onclick = () => walking && target === "book" ? book.click() : visit(bays[index].room);
+  find(".aquarium").onclick = () => visit(6);
+  find(".garden").onclick = () => visit(7);
+  // The close event arrives a task after close(), and the museum can be open again by then. So whichever
+  // comes first, the event or the next visit, puts the last one away, and only once.
+  let away = true;
+  dialog.addEventListener("close",() => { if (!dialog.open) putAway(); });
+  function putAway() {
+    if (away) return;
+    away = true;
+    quiet();
+    if (loading) {
+      loading.abort();
+      loading = null;
+      setLoading(false);
+      walkButton.textContent = "Free walk";
+    }
+    leaveWalk();
+    drop();
+    // Close-ups are quick to fetch again. The 3D rooms and the panorama are not, so they wait a
+    // minute in case the visitor comes back, and then everything goes: GPU, worker and pixels.
+    rooms.length = Math.min(rooms.length,1);
+    canvas.width = canvas.height = 1;
+    clearTimeout(resting);
+    resting = setTimeout(() => {
+      walk?.dispose();
+      walk = undefined;
+      // A stopped worker answers nobody, so forget what was asked of it too.
+      rooms.length = pending.length = 0;
+      rested = true;
+      retireWorker();
+    },60000);
+  }
+  // rested: that minute has passed and nothing is held.
+  let resting, rested = false;
+  const quality=find(".quality");
+  quality.onchange=()=>paint();
+  function paint() {
+    if (walking || !dialog.open || (!map && !rooms[view()]) || !canvas.clientWidth || !canvas.clientHeight) return;
+    const width=canvas.clientWidth,height=canvas.clientHeight;
+    const density=quality.value==="uhd" ? 3840/Math.max(width,height) : Math.min(2,devicePixelRatio);
+    const scale=Math.max(1/density,Math.max(width,height)/3840,Math.sqrt(width*height/8294400));
+    const w=Math.round(width/scale), h=Math.round(height/scale);
+    if (canvas.width!==w || canvas.height!==h) {
+      canvas.width=w;
+      canvas.height=h;
+    }
+    if (map) {
+      const { top } = canvas.getBoundingClientRect(), edge = (part,side) => (find(part).getBoundingClientRect()[side]-top)/scale;
+      layout = floorPlan(ctx, tiles, index, near, w<h ? [edge(".tools","bottom"),edge(".placard","top")] : undefined);
+      return;
+    }
+    const f = Math.min(w*.78, h*(near ? .66 : .52));
+    const horizon = h * (near ? .43 : .5);
+    targets.length = 0;
+    const still = drag == null && !turning;
+    room(ctx, rooms[view()], near ? 0 : bays[index].turn+yaw, f, horizon, still);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = still ? "high" : "low";
+    exhibits.forEach((_, i) => {
+      const { r, z, size:breadth } = bays[i], a = bays[i].turn-bays[index].turn;
+      const x = r*Math.sin(a), y = r*Math.cos(a)-(near ? bays[index].stand : 0);
+      const depth = y*Math.cos(yaw)+x*Math.sin(yaw);
+      if (depth < .5) return;
+      const size = breadth*f/depth, middle = horizon-(z-1.8)*f/depth;
+      const center = w/2 + f*(x*Math.cos(yaw)-y*Math.sin(yaw))/depth;
+      targets.push({ i, center, y: middle, radius: size/2 });
+      ctx.drawImage(tiles[i], center-size/2, middle-size/2, size, size);
+    });
+    // The lectern is part of the picture. From the middle of the hall it can be tapped too.
+    const a = lectern.turn-bays[index].turn-yaw, depth = lectern.r*Math.cos(a);
+    if (!near && !book.hidden && depth > .5) {
+      targets.push({ i:"book", center:w/2+f*Math.tan(a), y:horizon-(lectern.z-1.8)*f/depth, radius:lectern.reach*f/depth });
+    }
+  }
+  // What the placard says of the exhibit a visitor is at, and what it offers.
+  function describe(item) {
+    enter.hidden = false;
+    enter.textContent = "Enter room";
+    find(".ordinal").textContent = (tour.indexOf(index)+1)+" of "+exhibits.length;
+    find(".collection").textContent = spaces[bays[index].room][0];
+    find("strong").textContent = item.title;
+    find(".caption").textContent = near ? item.caption : "Drag to turn. Tap an exhibit to step closer.";
+    step.textContent = near ? "Step back" : "Step closer";
+    // There is nothing to step toward on the plan.
+    step.hidden = map && !walking;
+    // On foot, only an exhibit within reach can be read about.
+    const away = walking && !near;
+    link.hidden = away || !item.slug;
+    open.hidden = away || !!item.slug;
+    if (item.slug) link.href = "projects/"+item.slug+".html";
+    else link.removeAttribute("href");
+  }
+  // Fetches the picture for the view a visitor asked for, and shows it if they are still there when it comes.
+  function light() {
+    const requested = view(), waiting = () => !walking && !map && requested === view();
+    const caption = find(".caption"), lighting = "Lighting the gallery…";
+    // Clear the previous exhibit and its hit targets so nothing stale can be tapped.
+    targets.length = 0;
+    ctx.fillStyle = "#090e21";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    caption.textContent = lighting;
+    if (pending[requested]) return;
+    const job = pending[requested] = panorama(near ? "plinth"+(index || "") : "atrium").then(source => {
+      // The museum may have closed meanwhile. Then only the hall is kept, and only until the minute is up.
+      if (rested || requested && !dialog.open) return;
+      // Release other close-ups, especially their UHD projection buffers.
+      if (requested && requested!==view()) return;
+      if (requested) rooms.length=1;
+      rooms[requested] = source;
+      if (!waiting()) return;
+      // What was said meanwhile, that the 3D rooms did not load for one, still holds.
+      const said = caption.textContent;
+      show();
+      if (said !== lighting) caption.textContent = said;
+    }).catch(() => {
+      if (waiting()) {
+        caption.textContent = "This view did not load. Step back, or enter the room.";
+        reveal();
+      }
+    }).finally(() => { if (pending[requested]===job) pending[requested] = null; });
+  }
+  function show() {
+    cancelAnimationFrame(animation);
+    turning = false;
+    yaw = 0;
+    describe(exhibits[index]);
+    if (walking) return;
+    if (map) {
+      if (!near) find(".caption").textContent = flat ? guided : "Choose a room, the aquarium or the garden.";
+      paint();
+      reveal();
+    } else if (!rooms[view()]) light();
+    else {
+      paint();
+      const away = leaving;
+      leaving = null;
+      reveal(away && targets.find(t => t.i === index));
+    }
+  }
+  // Set while stepping back, so the hall opens out from the exhibit just left.
+  let leaving = null;
+  // The exhibit so many stops further round.
+  const along = delta => tour[(tour.indexOf(index)+delta+tour.length)%tour.length];
+  function move(delta, close = false) { visitBay(along(delta),close); }
+  function visitBay(next, close = false) {
+    const offset = yaw - swing(index,next);
+    const rotate = !map && !close && !near && !reduced.matches && rooms[0] &&
+      Math.abs(offset) > .02 && Math.abs(offset) <= turn+.01;
+    if (near !== close || near && next !== index) carry(close && !near && !map ? targets.find(t => t.i === next) : null,next);
+    leaving = near && !close && !map;
+    index = next;
+    near = close;
+    show();
+    if (rotate) {
+      const start = performance.now();
+      function tick(now) {
+        const t = Math.min(1, Math.max(0, (now-start)/300));
+        yaw = offset * (1-t)*(1-t)*(1+2*t);
+        turning = t < 1;
+        paint();
+        if (t < 1 && dialog.open) animation = requestAnimationFrame(tick);
+      }
+      tick(start);
+    }
+  }
+  const panoramaName = canvas.getAttribute("aria-label");
+  plan.onclick = () => {
+    carry();
+    map = !map;
+    plan.textContent = map ? "Close map" : "Map";
+    plan.setAttribute("aria-pressed", String(map));
+    canvas.setAttribute("aria-label", map ? "Floor plan of the rotunda: six exhibit rooms around the aquarium pool, "+
+      "with the garden gate to the east and the mailroom to the west. Tap a room, the pool or the gate." : panoramaName);
+    show();
+  };
+  step.onclick = () => move(0, !near);
+  // The case study, or a study's notes, opens beside the exhibit. The link stays a link, so a visitor can
+  // still open the page itself in a tab of its own.
+  const reader = createReader(dialog,models,{ enterSky:observe, hold:on => walk?.hold(on) });
+  open.onclick = () => reader.notes(exhibits[index].study);
+  link.onclick = event => {
+    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    reader.read(link.href,exhibits[index].title);
+  };
+  // The guest book lies on the lectern, and opens there only once it has somewhere to keep what is written in it.
+  const book = find(".guest-book"), store = dialog.dataset.guestBook;
+  book.hidden = !store;
+  let openBook;
+  book.onclick = async () => {
+    try {
+      // Kept from the first press, so a second one while the code is on its way does not make a second book.
+      openBook ??= import("./guestbook.js").then(({createBook}) => createBook(dialog,store,on => walk?.hold(on)));
+      (await openBook)();
+    } catch {
+      openBook = undefined;
+      find(".caption").textContent = "The guest book did not open. Check the connection and try again.";
+    }
+  };
+  link.onpointerenter = link.onfocus = () => { if (link.href) reader.expect(link.href); };
+  find(".gallery-nav button:first-child").onclick = () => move(-1, near);
+  find(".gallery-nav button:last-child").onclick = () => move(1, near);
+  dialog.onkeydown = event => {
+    if (event.target===quality || walking || event.altKey || event.ctrlKey || event.metaKey) return;
+    const key = event.key;
+    if (!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(key)) return;
+    event.preventDefault();
+    if (key === "ArrowUp" || key === "ArrowDown") move(0, key === "ArrowUp");
+    else move(key === "ArrowLeft" ? -1 : 1, near);
+    (step.hidden ? plan : step).focus();
+  };
+  canvas.onpointerdown = event => {
+    // A right or middle click is not a tap on the map or a drag of the view.
+    if (!event.isPrimary || event.button !== 0) return;
+    cancelAnimationFrame(animation);
+    turning = false;
+    canvas.setPointerCapture(event.pointerId);
+    drag = event.clientX;
+  };
+  canvas.onpointermove = event => {
+    if (drag == null) point(event);
+    if (drag == null || !event.isPrimary || map || near) return;
+    yaw = Math.max(-turn, Math.min(turn, (drag-event.clientX)/canvas.clientWidth*2));
+    paint();
+  };
+  // A mouse shows what it can open: an exhibit in the hall, or a stop on the plan.
+  function point(event) {
+    if (event.pointerType !== "mouse") return;
+    const px = event.offsetX*canvas.width/canvas.clientWidth, py = event.offsetY*canvas.height/canvas.clientHeight;
+    const hit = map ? layout && Math.hypot(px-layout.cx,py-layout.cy) < layout.r*1.4
+      : targets.some(t => Math.hypot(t.center-px,t.y-py) <= t.radius && (!near || t.i === index));
+    canvas.classList.toggle("can-open",!!hit);
+  }
+  // Labels sit on top and open their space: the Aquarium label works like its pool.
+  // The visitor stands above the gate panel and the inner ring, so a tap on it
+  // selects the room it stands in rather than the garden, the pool or the centre.
+  // Six wings share the ring; the sorting hall has the narrow way between the last two of them.
+  function tapPlan(px, py) {
+    const x = px-layout.cx, y = py-layout.cy, d = Math.hypot(x,y)/layout.r;
+    const within = box => Math.abs(px-box.x)<box.w/2 && Math.abs(py-box.y)<box.h/2;
+    const room = () => {
+      const west = Math.abs(Math.atan2(-y,-x)) < .13;
+      visitBay(west ? 6 : (Math.round(Math.atan2(x,-y)/turn)+6)%6,true);
+    };
+    // While the 3D view cannot be opened, the two galleries that need it are not on offer.
+    const offered = !walkButton.disabled;
+    const stops = [
+      [offered && within(layout.pool), () => visit(6)],
+      [within(layout.figure), () => near ? visitBay(index,true) : room()],
+      [within(layout.post), () => visitBay(6,true)],
+      [offered && within(layout.gate), () => visit(7)],
+      [offered && d < .27, () => visit(6)],
+      [d < .45, () => move(0)],
+      [d < 1.4, room]
+    ];
+    stops.find(([hit]) => hit)?.[1]();
+  }
+  function tapHall(px, py) {
+    const hit = targets.find(t => Math.hypot(t.center-px,t.y-py) <= t.radius);
+    if (hit?.i === "book") book.click();
+    else if (!near) visitBay(hit ? hit.i : index, true);
+    else if (hit && hit.i === index) (link.hidden ? open : link).click();
+  }
+  canvas.onpointerup = event => {
+    if (drag == null || !event.isPrimary) return;
+    const dx = drag-event.clientX;
+    drag = null;
+    const px = event.offsetX*canvas.width/canvas.clientWidth;
+    const py = event.offsetY*canvas.height/canvas.clientHeight;
+    if (map) tapPlan(px,py);
+    else if (Math.abs(dx)>25) move(Math.sign(dx), near);
+    else tapHall(px,py);
+  };
+  canvas.onpointercancel = () => { drag = null; yaw = 0; paint(); };
+  new ResizeObserver(paint).observe(canvas);
+  // Ambient sound is off until pressed. The audio context starts inside the
+  // press itself, which every browser accepts as permission to play; the
+  // generator loads on first use. Closing the museum silences it, and the
+  // choice carries over when the museum opens again.
+  const sound = find(".sound");
+  let ambience, ambienceReady, context, standing;
+  const space = () => ambience.spaceOf(dialog.dataset.space);
+  const sounding = () => sound.getAttribute("aria-pressed") === "true";
+  function listen() {
+    if (!sounding()) return;
+    if (ambience) return ambience.play(space());
+    const Context = window.AudioContext || window.webkitAudioContext;
+    if (!Context) {
+      sound.setAttribute("aria-pressed","false");
+      sound.disabled = true;
+      return;
+    }
+    context ??= new Context();
+    // Resuming can fail if the page is leaving; there is nothing to play then.
+    if (!document.hidden) context.resume().catch(() => {});
+    ambienceReady ??= import("./ambience.js").then(({createAmbience, spaceOf}) => {
+      ambience = { ...createAmbience(context), spaceOf };
+      if (standing) ambience.stand(...standing);
+      if (sounding() && dialog.open) ambience.play(space());
+    }).catch(() => {
+      sound.setAttribute("aria-pressed","false");
+      sound.disabled = true;
+      context.close();
+    });
+  }
+  // Before the generator has loaded there is nothing to fade, so the waiting context is suspended.
+  function quiet() {
+    if (ambience) ambience.stop();
+    else if (context?.state === "running") context.suspend();
+  }
+  sound.onclick = () => {
+    sound.setAttribute("aria-pressed",String(!sounding()));
+    if (sounding()) listen();
+    else quiet();
+  };
+  new MutationObserver(() => ambience?.scene(space())).observe(dialog,{attributes:true,attributeFilter:["data-space"]});
+  dialog.addEventListener("exhibit",event => { if (sounding()) ambience?.mark(event.detail); });
+  // The walk says where the visitor is, a few times a second, and when something in view knocks.
+  dialog.addEventListener("stand",event => ambience?.stand(...(standing = event.detail)));
+  // The door at the back of a room leads out to the hall.
+  dialog.addEventListener("leave",leaveWalk);
+  dialog.addEventListener("cue",event => ambience?.cue(event.detail));
+  return () => {
+    putAway();
+    away = false;
+    clearTimeout(resting);
+    rested = false;
+    show();
+    listen();
+  };
+}

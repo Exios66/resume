@@ -12,7 +12,7 @@ Notes for working on the source of this portfolio. For the human side, see the [
 | --- | --- | --- |
 | git, curl, bash | any recent | the host |
 | Python | 3.10+ | the host; packages are pinned in `requirements-test.txt` (pytest, pytest-xdist, playwright, pypdf) |
-| Node.js and npm | 18+ | the host; setup installs `playwright` at the Python client's version, and `hc.sh` installs `axe-core@4.10.2` into `.autoresearch-tools/` |
+| Node.js and npm | 20.19+ or 22.7+ (the museum tests import its ES modules, so Node must detect module syntax) | the host; setup installs `playwright` at the Python client's version, and `hc.sh` installs `axe-core@4.10.2` into `.autoresearch-tools/` |
 | Quarto | 1.10.19 | setup downloads it when no matching copy is found |
 | Chromium, Firefox, WebKit | Playwright's revisions | setup downloads them into the Playwright cache |
 | Browser system libraries (Linux) | distribution packages | not installed by default. If a browser downloads but fails to launch, run `npx --no-install playwright install-deps chromium firefox webkit` as root, or rerun setup with `SETUP_INSTALL_BROWSER_DEPS=1` |
@@ -34,6 +34,7 @@ projects/                          index, case studies, and <slug>/{report,appen
 scripts/setup-agent.sh             one-time environment setup
 scripts/filters/                   Pandoc/Quarto Lua filters
 scripts/build/                     post-render, motif, social-image and PDF generators
+scripts/guestbook/                 the script that keeps the museum guest book, and how to set it up
 scripts/hillclimb/                 audit, KPI and screenshot tooling
 tests/{lua,node,python,browser}/   unit, script, content and browser suites
 tests/fixtures/                    small test inputs
@@ -90,6 +91,77 @@ The site has one English source (`lang="en"`) and no translated copies. Readers 
 5. If the repository has a release (a tag shaped `vX.Y.Z`), show its newest one as `[Version X.Y.Z]{.tag .status}` under the case study's kicker and among the card's tags; with no release, show a version only if it matches the repository's `package.json` or `pyproject.toml`. `python3 scripts/build/check_versions.py` compares both places with GitHub (it reads the repository from the case study's Code tab) and runs in `autoresearch.checks.sh`, so a newer release elsewhere fails the checks until the tag here is updated. `VERSIONS_OFFLINE=1` skips it explicitly, printing SKIPPED.
 6. Add the project's name to `PROTECTED_NAMES` in `scripts/build/post-render.py`, so browser translators leave it as written (see Translation).
 7. To chart a table, wrap it: `::: {.chart kind="bars" title="…" label="<category column>" value="<number column>"}` … `:::`. Column names match the header text exactly; a missing column, a cell without a number or a one-row table stops the render with an error naming the page. `"$QUARTO" pandoc lua tests/lua/test_charts.lua` and `tests/python/test_charts.py` cover the renderer and the published charts.
+
+## Museum of Emergence
+
+On the homepage, open Owlcot, log in, then choose **Museum** or enter `museum`. Left and right turn one bay. Up approaches the display and down steps back. **Map** shows the same position from above. Escape returns to the sky.
+
+The seven entries in `assets/emergence/rotunda.js` match the places in `assets/emergence/bays.js`: six bays 60 degrees apart, and the Digital Mailroom on the west pier between the last two. `bays.js` holds where each dial hangs, how big it is, where a visitor stands before it, which room it opens and the order they are met in. To change a display, replace its entry and its drawing in `tile()`. A project slug points to `projects/<slug>.html`. Study entries use the same model indices and normalized trajectories as the sky. The globe and wave tiles are illustrations. The ant tile plots the cells after 11,000 steps. The mesh has six arches and six piers, so a further exhibit needs a pier or a new hall.
+
+**Enter room** opens the selected project environment. **Aquarium** and **Garden** open the living collections. These actions and **Free walk** load the indexed Blender mesh and WebGL 2 renderer on demand. Hold W/S to walk, A/D to strafe, or the arrows to walk and turn. Drag to look around. Approach a medallion to open it. **End walk** returns to the guide. See the [museum development plan](../.10x/specs/emergence/museum.md) for geometry, collision limits, proof and remaining work.
+
+Only a change to the architecture needs Blender. The normal site build uses the checked-in atrium panorama, seven exhibit views, mural atlas (`murals.webp`, with `moonless.webp` laying the same nights bare of their moon for the walls that do not face it) and `assets/emergence/rotunda.bin`. The dedicated rooms are procedural meshes:
+
+| Module | Holds |
+| --- | --- |
+| `rooms.js` | the study rooms, their texts and the tools every room is built with |
+| `exhibits.js`, `landmarks.js` | what each exhibit does when set going; the door and the landmark of each room |
+| `reader.js` | the reading panel: a project's own page, or a study's notes, beside its exhibit |
+| `lectern.js`, `guestbook.js`, `guestbook-rules.js` | the lectern in the hall, the guest book on it, and what may be written there (kept by `scripts/guestbook/`, see its README) |
+| `mailroom.js` | the sorting hall: its letters, pigeonholes, tree and desk, and the chute in the hall |
+| `airport.js`, `lights.js` | the Flight deck's airfield, its airliners and their timetable; the soft points of light over it |
+| `ambience.js`, `scores.js`, `instruments.js` | the sound: every space's bed and its places; the music of the study rooms; the instruments it is played on |
+| `aquarium.js`, `bones.js`, `glass.js`, `places.js` | the aquarium's plan, walls, seats and signs; the skeletons that hang in it; its glass; where its sounds come from |
+| `compass.js`, `floor-plan.js` | the small map of the space a visitor is in, and the plan of the whole museum |
+| `reef.js`, `jellies.js`, `skins.js`, `field-guide.js` | the animals, their skins and their cards |
+| `garden.js`, `flora.js`, `pond.js`, `fauna.js` | the garden's plan, planting, koi and other animals |
+| `water.js`, `surfaces.js`, `motes.js`, `ceiling.js` | light in water, reflections, drifting motes and the hall's painted vault |
+| `mesh.js`, `render-passes.js`, `walk.js` | shared mesh tools, the shadow, reef and finishing passes, and the walk itself |
+
+ The guided hall is baked from the walk's own renderer, so both show the same hall: run `node scripts/build/make-hall.cjs` after any change to the hall's mesh, murals, materials, lights or finishing pass (it takes view names, so separate runs can share the work: `make-hall.cjs <folder> atrium`). Without it the 2D hall and the 3D walk drift apart. The aquarium's signs are one picture, `signs.webp`: after changing their words, run `node scripts/build/make-signs.cjs <Shippori Mincho font file>`, whose first lines say where the font comes from. To rebuild them with Blender's Python module in a separate environment, install [`uv`](https://docs.astral.sh/uv/) (needed only for this rebuild, not for routine site builds) and run from the repository root with the agent environment loaded.
+
+```sh
+uv venv .autoresearch-tools/blender --python 3.11
+uv pip install --python .autoresearch-tools/blender/bin/python bpy==4.3.0 numpy==1.26.4 pillow==13.0.0
+node scripts/build/make-murals.cjs
+.autoresearch-tools/blender/bin/python scripts/build/make-rotunda.py
+node scripts/build/make-hall.cjs
+"$QUARTO" render emergence.qmd
+RUN_BROWSER_TESTS=1 .venv/bin/python -m pytest -q tests/browser/test_browser.py -k 'rotunda or museum_rooms or walk_reopen'
+```
+
+The camera faces positive Y at a height of 1.8 units. If you move a plinth or camera, update the projection distances in `rotunda.js` and check both views at phone and desktop widths.
+
+Seeded chaos runs (`tests/browser/museum_chaos.py`) send random visitors through the museum and check after every action that the camera stays walkable and finite, input never sticks, a closed museum stops drawing and falls silent, and GPU contexts never pile up. Four seeds run in the gate, in a phase of their own after the rest of the suite (`-k seeded_chaos_run`). `.10x/reviews/museum/chaos.py` soaks any engine, phone size, fault mode or site, including the live one after a deploy. When you add a room, control or collision rule, add it to the harness (`LIMITS`, `walkable()` and the action list) as well; [chaos.md](../.10x/reviews/museum/chaos.md) explains the invariants.
+
+The render stamps every import and data file inside the museum's modules with its content hash (`stamp_museum_modules()` in `scripts/build/post-render.py`), so a deploy never pairs a new module with a cached old one. Name new modules and data files by a literal `"./name.js"` or `"name.bin"` so the stamp finds them, and match them in tests as `**/name*`.
+
+## Update the site
+
+Use the pinned bootstrap rather than maintaining a second manual installation recipe:
+
+```sh
+bash scripts/setup-agent.sh
+. .autoresearch-tools/env.sh
+scripts/hillclimb/hc.sh doctor
+"$QUARTO" render --quiet
+bash autoresearch.checks.sh
+.venv/bin/python scripts/hillclimb/kpi.py
+```
+
+Doctor must end with `All tools present.` Setup verifies Chromium, Firefox and WebKit for both clients. Set `PLAYWRIGHT_BROWSERS_PATH` before setup and keep the same value for every render, audit and check; otherwise leave it unset for Playwright's user cache. The helpers do not select `/opt/pw-browsers` implicitly.
+
+Edit source, render, review the generated diff, and commit source plus `docs/`. To update the downloadable résumé, render `resume.qmd`, run `.venv/bin/python scripts/build/make-resume-pdf.py`, then render again to publish the resulting PDF. Use `"$QUARTO" preview` while writing.
+
+For focused checks and screenshot commands, use [the tooling command map](../scripts/hillclimb/README.md). The full gate runs both Lua filter suites through Quarto's bundled Lua when needed, Node tests, Python content/script tests, and opt-in browser tests. Its browser suite serves the site under `/resume/`, visits every built page in both themes at 320, 375, 768 and 1280 px, and exercises keyboard navigation, search, diagram label clearances, charts, no-script fallbacks and résumé printing. Firefox and WebKit run targeted mobile-chart cases and video cases at 375/1280 px; most page and interaction assertions run in Chromium. Report this scope rather than claiming a complete three-engine matrix.
+
+`tests/python/test_links.py` validates internal links and publication hygiene; `tests/python/test_structured_data.py` parses project JSON-LD; `tests/python/test_page_budget.py` enforces every page-type and shared-asset transfer budget in `.10x/metrics.md`. Browser tests are explicitly skipped without `RUN_BROWSER_TESTS=1`; `autoresearch.checks.sh` sets it and includes secondary-engine checks.
+
+Search is enabled at `search.html`. The post-render step builds `docs/search-index.json` from rendered page bodies, and pages retain a browse fallback without JavaScript. Report/appendix section lists and case-study previous/next links are also implemented. The single-row phone header, full section rail with active tracking, motif-bearing previous/next links and other unchecked #123 tasks remain separate work. Project navigation includes only real case-study/report pages and verified public resources.
+
+To refresh the site social image, run `.venv/bin/python scripts/build/make-og.py`. Per-project cards are `python scripts/build/make-og.py --all-projects` (or `--project <slug>`). Those cards are on main; #120 stays open for the owner contact sheet, and a motif change should regenerate the matching card.
+
+Review and merge procedure, partial-issue reporting and evidence requirements are in [AGENTS.md](../AGENTS.md). Current shipped state is in the [agent wiki](../.10x/wiki/now.md). Review evidence lives on the `evidence` branch ([how](../.10x/wiki/evidence.md)); the old status and handoff logs are in `.10x/archive/`.
 
 ## Preview a branch before it reaches main
 

@@ -13,6 +13,10 @@
    styles.css fails to load. The stylesheet's rules override these attributes.
 5. Adds a ?v=<content hash> to the site stylesheet and script links, so a
    browser or the Pages CDN never pairs new HTML with a stale cached copy.
+   The museum's modules get the same treatment inside each other: every
+   import and data file one module names is stamped with that file's hash,
+   which already covers its own imports, so a changed module changes the
+   address of everything that leads to it (stamp_museum_modules).
 6. Drops Pandoc's empty `div.sourceCode` placeholder. The highlight sheet
    already sets that selector, and the empty copy is a duplicate rule.
 7. Prepares every page for browser translators (prepare_translation): code,
@@ -111,9 +115,9 @@ def add_og_url_pages():
             page.write_text(fixed, encoding="utf-8")
 
 
-CACHE_BUSTED = ("styles.css", "assets/js/site.js")
+CACHE_BUSTED = ("styles.css", "assets/js/site.js", "assets/js/emergence.js", "assets/emergence/scope.js", "assets/emergence/scope.css")
 CSS_COMMENT = re.compile(r"/\*.*?\*/", re.S)
-# site.js comments each start their own line (and the file has no template literals), so only whole-line
+# site.js and emergence.js comments each start their own line (and the file has no template literals), so only whole-line
 # comments are dropped; a "//" inside a string or regular expression is never at the start of a line.
 JS_COMMENT = re.compile(r"^[ \t]*(?://[^\n]*|/\*.*?\*/[ \t]*)\n", re.S | re.M)
 
@@ -137,6 +141,50 @@ def strip_published_comments():
             stripped = strip_comments(text, "css" if rel.endswith(".css") else "js")
             if stripped != text:
                 path.write_text(stripped, encoding="utf-8")
+
+
+MUSEUM = "assets/emergence"
+# A module or data file named by bare file name ("./walk.js", "rotunda.bin"), with any earlier stamp.
+MUSEUM_REFERENCE = re.compile(r"""(["'])((?:\./)?)([\w-]+\.(?:js|bin|webp))(?:\?v=[0-9a-f]+)?\1""")
+
+
+def stamp_museum_modules():
+    """Stamp each museum module's imports and data files with their content hashes, leaves first.
+
+    GitHub Pages lets browsers keep a file for ten minutes. Without stamps, a visitor who returns
+    just after a deploy can pair a new walk.js with a cached rooms.js and lose the 3D walk to a
+    missing export. A module's hash is taken after its own references are stamped, so a change
+    anywhere below scope.js changes scope.js's address too (and cache_bust_pages stamps that).
+    """
+    folder = DOCS / MUSEUM
+    if not folder.is_dir():
+        return {}
+    hashes, active = {}, set()
+
+    def version(name):
+        if name in hashes:
+            return hashes[name]
+        path = folder / name
+        if name.endswith(".js"):
+            if name in active:
+                raise ValueError(f"museum modules import each other in a cycle through {name}")
+            active.add(name)
+            text = path.read_text(encoding="utf-8")
+            def stamp(match):
+                quote, prefix, target = match.groups()
+                if target == name or not (folder / target).is_file():
+                    return match.group(0)
+                return f"{quote}{prefix}{target}?v={version(target)}{quote}"
+            stamped = MUSEUM_REFERENCE.sub(stamp, text)
+            if stamped != text:
+                path.write_text(stamped, encoding="utf-8")
+            active.discard(name)
+        hashes[name] = hashlib.sha256(path.read_bytes()).hexdigest()[:10]
+        return hashes[name]
+
+    for path in sorted(folder.glob("*.js")):
+        version(path.name)
+    return hashes
 
 
 def asset_versions():
@@ -196,8 +244,10 @@ class SearchBodyParser(HTMLParser):
         self.parts = []
 
     def handle_starttag(self, tag, attrs):
-        classes = (dict(attrs).get("class") or "").split()
-        skip = bool(self.stack and self.stack[-1][1]) or tag in {"nav", "script", "style", "svg"} or bool(self.EXCLUDED.intersection(classes))
+        given = dict(attrs)
+        classes = (given.get("class") or "").split()
+        skip = (bool(self.stack and self.stack[-1][1]) or tag in {"nav", "script", "style", "svg", "button", "dialog"}
+                or given.get("aria-hidden") == "true" or bool(self.EXCLUDED.intersection(classes)))
         if not skip and tag in self.BLOCKS:
             self.parts.append(" ")
         if tag not in self.VOID:
@@ -685,6 +735,7 @@ def main():
     drop_unused_tooltip_pages()
     prepare_translation_pages()
     strip_published_comments()
+    stamp_museum_modules()
     cache_bust_pages()
     build_search_index()
     publish_pdf()

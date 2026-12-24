@@ -98,7 +98,7 @@ case "${1:-}" in
     pinned_quarto() { [ "$("$QUARTO_BIN" --version)" = "1.10.19" ]; }
     check "quarto 1.10.19 ($QUARTO_BIN)" "pinned_quarto" "run bash scripts/setup-agent.sh or set QUARTO to Quarto 1.10.19"
     check "pandoc lua (bundled with Quarto)" "ls '$(dirname "$(readlink -f "$QUARTO_BIN" 2>/dev/null || echo "$QUARTO_BIN")")'/tools/*/pandoc || command -v lua" "comes with Quarto; or install lua 5.4"
-    check "node 18+" "node -e 'process.exit(+process.versions.node.split(\".\")[0] >= 18 ? 0 : 1)'" "install Node.js 18 or newer"
+    check "node 20.19+ or 22.7+" "node -e 'const [a,b]=process.versions.node.split(\".\").map(Number); process.exit(a>=23||(a===22&&b>=7)||(a===20&&b>=19) ? 0 : 1)'" "install Node.js 22.7 or newer (or 20.19+)"
     check "npm (axe-core install)" "command -v npm" "comes with Node.js"
     check "python3" "command -v python3" "install Python 3.10+"
     check ".venv with pytest + xdist + playwright + pypdf" ".venv/bin/python -c 'import pytest, xdist, playwright, pypdf'" "python3 -m venv .venv && .venv/bin/pip install -r requirements-test.txt (see .github/BUILDING.md)"
