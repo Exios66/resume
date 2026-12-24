@@ -2,8 +2,9 @@
 // is sure of leaves at once by the tube of its kind; a doubtful one goes round for a second reading, and one
 // that is still doubtful goes to a person's desk. The wall holds one pigeonhole for each document of the
 // project's public dataset, in blocks as large as its five kinds are.
+import { lathe } from "./mesh.js";
 const { sin, cos, atan2, hypot, min, max, floor, sqrt, PI, abs } = Math;
-const tau = PI*2;
+const tau = PI*2, sides = [-1,1];
 
 // The dataset's five kinds of document, in the order the wall keeps them, and how many it holds of each
 // (projects/digital-mailroom/appendix.qmd). Together they fill 127 columns of 26 exactly.
@@ -164,89 +165,104 @@ vec4 pigeonhole(vec3 at, vec3 ray, vec3 light) {
 
 // --- The room ---
 export function mailroom(kit) {
-  const { box, rod, curve, quad, tri, bud } = kit, sides = [-1,1];
-  const lathe = (x,y,rows,m,around=24) => rows.slice(1).forEach(([r,z,own],i) => {
-    const [q,w] = rows[i];
-    for (let j=0;j<around;j++) {
-      const at = (k,s,h) => [x+s*cos(k*tau/around),y+s*sin(k*tau/around),h];
-      if (q) tri(at(j,q,w),at(j+1,q,w),at(j+1,r,z),own ?? m);
-      if (r) tri(at(j,q,w),at(j+1,r,z),at(j,r,z),own ?? m);
-    }
-  });
+  roundWall(kit);
+  for (const s of sides) openSide(kit,s);
+  sortersClock(kit);
+  skyRoof(kit);
+  sortingTree(kit);
+  tubes(kit);
+  floorLines(kit);
+  sortersDesk(kit);
+  for (let k=0;k<post.length;k++) envelope(kit,k);
+}
+// How far round the wall reaches either way, where the south wall stands, the enamel of each kind, the piers of the
+// open sides and the crown of the roof.
+const reach = wall.columns/2*pitch, south = -7.05, studs = [4,26,8,15,17], bays = [cy,-1.4,-4.2,-6.98], crown = [0,cy,9.9];
+const [gx,gy,gz] = gate;
+
+function roundWall({ box, quad, bud }) {
   // A moulding that runs round the wall: [radius, height] pairs, joined in order.
-  const end = wall.columns/2*pitch, steps = 72;
+  const steps = 72;
   const sweep = (rows,m) => rows.slice(1).forEach(([r,z,own],i) => {
-    const [q,w] = rows[i], at = (k,s,h) => { const a = -end+2*end*k/steps; return [s*sin(a),cy+s*cos(a),h]; };
+    const [q,w] = rows[i], at = (k,s,h) => { const a = -reach+2*reach*k/steps; return [s*sin(a),cy+s*cos(a),h]; };
     for (let k=0;k<steps;k++) quad(at(k,q,w),at(k+1,q,w),at(k+1,r,z),at(k,r,z),own ?? m);
   });
   // The same moulding along the straight sides, and across the south wall.
-  const south = -7.05, along = (rows,m) => rows.slice(1).forEach(([r,z,own],i) => {
+  const along = (rows,m) => rows.slice(1).forEach(([r,z,own],i) => {
     const [q,w] = rows[i];
     for (const s of sides) quad([s*q,south,w],[s*q,cy+.21,w],[s*r,cy+.21,z],[s*r,south,z],own ?? m);
   });
   // The counter: walnut doors under a marble top with a brass rail.
   const counter = [[6.72,0],[6.72,.10,2],[6.80,.10,0],[6.80,.80,12],[6.66,.80,0],[6.62,.84,1],[6.62,.92,1],[R,.92,1],[R,wall.low,12]];
   sweep(counter,12); along(counter,12);
-  for (let k=0;k<=30;k++) { const a = -end+2*end*k/30; box(6.79*sin(a),cy+6.79*cos(a),.45,.05,.05,.68,0); }
+  for (let k=0;k<=30;k++) { const a = -reach+2*reach*k/30; box(6.79*sin(a),cy+6.79*cos(a),.45,.05,.05,.68,0); }
   sweep([[R,wall.low],[R,top]],36);
   // The cornice above it, with an enamel stud for each kind over the middle of its block.
   const cornice = [[R,top],[R-.10,top,12],[R-.10,top+.12,0],[R-.22,top+.16,1],[R-.22,top+.34,1],[R-.34,top+.40,0],[R-.34,top+.46,0],[R,top+.46,1]];
   sweep(cornice,1); along(cornice,1);
-  const studs = [4,26,8,15,17];
   kinds.forEach((_,k) => {
     const a = middle(k), r = R-.27;
     bud(r*sin(a),cy+r*cos(a),top+.25,.085,studs[k]);
   });
-  // The sides are open to the night between fluted piers; the south wall is panelled round the door.
-  const pier = (x,y,r=.27) => {
-    const at = (j,w,z) => [x+w*cos(j*tau/20),y+w*sin(j*tau/20),z], flute = j => r*(j%2 ? .86 : 1);
-    for (let j=0;j<20;j++) quad(at(j,flute(j),1.2),at(j+1,flute(j+1),1.2),at(j+1,flute(j+1)*.9,top-.35),at(j,flute(j)*.9,top-.35),1);
-    lathe(x,y,[[0,.92],[r+.12,.92],[r+.12,1.06],[r+.05,1.10,0],[r+.05,1.16,0],[r,1.2]],1,16);
-    lathe(x,y,[[r*.9,top-.35],[r+.03,top-.32,0],[r+.03,top-.26,0],[r+.16,top-.08],[r+.16,top+.02]],1,16);
-  };
-  const bays = [cy,-1.4,-4.2,-6.98];
-  for (const s of sides) {
-    for (const y of bays) pier(s*(R-.12),y);
-    for (let i=0;i<3;i++) {
-      // A brass arch in each opening, with a round light at its crown.
-      const mid = (bays[i]+bays[i+1])/2, half = (bays[i]-bays[i+1])/2-.3, spring = top-half-.12;
-      const arch = (h,x) => t => { const a = t*PI; return [s*x,mid+h*cos(a),spring+h*sin(a)]; };
-      curve(18,arch(half,R-.05),.035,0); curve(18,arch(half-.16,R-.05),.016,0);
-      for (let k=1;k<8;k++) { const a = k*PI/8; rod(arch(half-.16,R-.05)(k/8),[s*(R-.05),mid+.42*cos(a),spring+.42*sin(a)],.012,0); }
-      curve(12,arch(.42,R-.05),.018,0);
-      for (const h of [half,-half]) rod([s*(R-.05),mid+h,.98],[s*(R-.05),mid+h,spring],.035,0);
-      rod([s*(R-.05),mid-half,spring],[s*(R-.05),mid+half,spring],.022,0);
-    }
-    for (let i=0;i<9;i++) {
-      const x = s*(2.52+i*.52), w = .46;
-      box(x,south-.05,2.75,.52,.1,5.5,12);
-      for (const [z,h] of [[.62,.9],[2.35,2.2],[4.55,1.7]]) { box(x,south+.015,z,w,.03,h,12); box(x,south+.03,z,w-.12,.03,h-.12,2); }
-      box(x,south+.03,1.17,.52,.06,.05,0);
-    }
-    box(s*4.6,south+.02,top+.23,5.2,.2,.46,1); box(s*4.6,south+.1,top+.02,5.2,.12,.08,0);
+}
+// A fluted pier.
+function pier(kit,x,y,r=.27) {
+  const { quad } = kit;
+  const at = (j,w,z) => [x+w*cos(j*tau/20),y+w*sin(j*tau/20),z], flute = j => r*(j%2 ? .86 : 1);
+  for (let j=0;j<20;j++) quad(at(j,flute(j),1.2),at(j+1,flute(j+1),1.2),at(j+1,flute(j+1)*.9,top-.35),at(j,flute(j)*.9,top-.35),1);
+  lathe(kit,x,y,[[0,.92],[r+.12,.92],[r+.12,1.06],[r+.05,1.10,0],[r+.05,1.16,0],[r,1.2]],1,16);
+  lathe(kit,x,y,[[r*.9,top-.35],[r+.03,top-.32,0],[r+.03,top-.26,0],[r+.16,top-.08],[r+.16,top+.02]],1,16);
+}
+// The sides are open to the night between fluted piers; the south wall is panelled round the door.
+function openSide(kit,s) {
+  const { box, rod, curve } = kit;
+  for (const y of bays) pier(kit,s*(R-.12),y);
+  for (let i=0;i<3;i++) {
+    // A brass arch in each opening, with a round light at its crown.
+    const mid = (bays[i]+bays[i+1])/2, half = (bays[i]-bays[i+1])/2-.3, spring = top-half-.12;
+    const arch = (h,x) => t => { const a = t*PI; return [s*x,mid+h*cos(a),spring+h*sin(a)]; };
+    curve(18,arch(half,R-.05),.035,0); curve(18,arch(half-.16,R-.05),.016,0);
+    for (let k=1;k<8;k++) { const a = k*PI/8; rod(arch(half-.16,R-.05)(k/8),[s*(R-.05),mid+.42*cos(a),spring+.42*sin(a)],.012,0); }
+    curve(12,arch(.42,R-.05),.018,0);
+    for (const h of [half,-half]) rod([s*(R-.05),mid+h,.98],[s*(R-.05),mid+h,spring],.035,0);
+    rod([s*(R-.05),mid-half,spring],[s*(R-.05),mid+half,spring],.022,0);
   }
-  // Over the door, the sorters' clock.
+  for (let i=0;i<9;i++) {
+    const x = s*(2.52+i*.52), w = .46;
+    box(x,south-.05,2.75,.52,.1,5.5,12);
+    for (const [z,h] of [[.62,.9],[2.35,2.2],[4.55,1.7]]) { box(x,south+.015,z,w,.03,h,12); box(x,south+.03,z,w-.12,.03,h-.12,2); }
+    box(x,south+.03,1.17,.52,.06,.05,0);
+  }
+  box(s*4.6,south+.02,top+.23,5.2,.2,.46,1); box(s*4.6,south+.1,top+.02,5.2,.12,.08,0);
+}
+// Over the door, the sorters' clock.
+function sortersClock({ box, rod, curve, tri, bud }) {
   box(0,south-.05,4.93,4.52,.1,1.2,12); box(0,south+.02,top+.23,4.04,.2,.46,1); box(0,south+.1,top+.02,4.04,.12,.08,0);
   const clock = (a,q,y=.12) => [q*sin(a),south+y,5.0+q*cos(a)];
   curve(36,t => clock(t*tau,.40),.035,0);
   for (let j=0;j<24;j++) tri(clock(0,0,.06),clock((j+1)*tau/24,.39,.06),clock(j*tau/24,.39,.06),18);
   for (let j=0;j<12;j++) rod(clock(j*tau/12,.30,.07),clock(j*tau/12,j%3 ? .34 : .26,.07),j%3 ? .008 : .013,2);
   rod(clock(0,0,.09),clock(-1.05,.19,.09),.014,2); rod(clock(0,0,.10),clock(1.05,.29,.10),.010,2); bud(0,south+.11,5.0,.028,0);
-
-  // An iron and brass roof, open to the sky: ribs over the round, arches over the hall.
-  const crown = [0,cy,9.9], rib = a => t => { const u = t*PI/2, r = .75+(R-.9)*cos(u); return [r*sin(a),cy+r*cos(a),top+.4+(crown[2]-top-.5)*sin(u)]; };
+}
+// An iron and brass roof, open to the sky: ribs over the round, arches over the hall.
+function skyRoof(kit) {
+  const { rod, curve } = kit;
+  const rib = a => t => { const u = t*PI/2, r = .75+(R-.9)*cos(u); return [r*sin(a),cy+r*cos(a),top+.4+(crown[2]-top-.5)*sin(u)]; };
   for (let k=0;k<=12;k++) curve(14,rib(-PI/2+k*PI/12),k%3 ? .035 : .06,k%3 ? 0 : 12);
   for (const t of [.22,.45,.68]) curve(40,v => rib(-PI/2+v*PI)(t),.022,0);
   for (const y of bays.slice(1)) curve(30,t => { const a = t*PI; return [(R-.15)*cos(a),y,top+.4+(crown[2]-top-.5)*sin(a)]; },.06,12);
   for (const t of [.12,.24,.37,.5,.63,.76,.88]) rod([(R-.15)*cos(t*PI),cy,top+.4+(crown[2]-top-.5)*sin(t*PI)],[(R-.15)*cos(t*PI),south,top+.4+(crown[2]-top-.5)*sin(t*PI)],.026,0);
-  lathe(0,cy,[[.45,crown[2]-.25],[.78,crown[2]-.18],[.82,crown[2]],[.78,crown[2]+.14],[.45,crown[2]+.1],[.45,crown[2]-.25]],0,28);
+  lathe(kit,0,cy,[[.45,crown[2]-.25],[.78,crown[2]-.18],[.82,crown[2]],[.78,crown[2]+.14],[.45,crown[2]+.1],[.45,crown[2]-.25]],0,28);
+}
 
-  // --- The sorting tree ---
-  // A marble drum, a turned stem and the gate: a rose crystal in a brass cage, where every letter is read.
-  lathe(0,cy,[[0,.0],[1.12,0],[1.12,.12],[1.02,.16,0],[1.02,.2,0],[.86,.22],[.80,.62],[.86,.70,0],[.86,.76,0],[.62,.80],[.30,.98,0],[.20,1.3,0]],2,32);
-  lathe(0,cy,[[.20,1.3],[.13,1.7],[.12,2.5],[.19,2.6],[.12,2.7],[.11,3.3],[.24,3.52],[.30,3.6],[.12,3.66]],0,18);
+// --- The sorting tree ---
+// A marble drum, a turned stem and the gate: a rose crystal in a brass cage, where every letter is read.
+function sortingTree(kit) {
+  const { box, rod, curve, tri } = kit;
+  lathe(kit,0,cy,[[0,.0],[1.12,0],[1.12,.12],[1.02,.16,0],[1.02,.2,0],[.86,.22],[.80,.62],[.86,.70,0],[.86,.76,0],[.62,.80],[.30,.98,0],[.20,1.3,0]],2,32);
+  lathe(kit,0,cy,[[.20,1.3],[.13,1.7],[.12,2.5],[.19,2.6],[.12,2.7],[.11,3.3],[.24,3.52],[.30,3.6],[.12,3.66]],0,18);
   for (let j=0;j<8;j++) { const a = (j+.5)*tau/8; box(.84*cos(a),cy+.84*sin(a),.42,.05,.05,.34,0); }
-  const [gx,gy,gz] = gate, r = .30, tips = [[gx,gy,gz+.42],[gx,gy,gz-.42]];
+  const r = .30, tips = [[gx,gy,gz+.42],[gx,gy,gz-.42]];
   for (let j=0;j<4;j++) for (const tip of tips) tri([gx+r*cos(j*PI/2),gy+r*sin(j*PI/2),gz],[gx+r*cos((j+1)*PI/2),gy+r*sin((j+1)*PI/2),gz],tip,8);
   for (let j=0;j<4;j++) {
     const a = j*PI/2+PI/4, p = [gx+.44*cos(a),gy+.44*sin(a),gz];
@@ -256,7 +272,9 @@ export function mailroom(kit) {
   // The ring for a second reading, carried on four stays.
   curve(56,t => [1.0*sin(t*tau),cy+1.0*cos(t*tau),gz-.09],.028,0);
   for (let j=0;j<4;j++) { const a = j*PI/2+PI/4; rod([.2*sin(a),cy+.2*cos(a),gz-.62],[1.0*sin(a),cy+1.0*cos(a),gz-.10],.014,0); }
-  // A tube is three rails in brass hoops; the letters show between them.
+}
+// A tube is three rails in brass hoops; the letters show between them.
+function tubes({ rod, curve }) {
   const tubeOf = (path,n,hoops,wide,rail,tip) => {
     const unit = v => { const d = hypot(...v); return v.map(c => c/d); };
     const frame = t => {
@@ -271,7 +289,9 @@ export function mailroom(kit) {
   ways.forEach((way,k) => tubeOf(t => bezier(way,k<5 ? .20+.80*t : .22+.67*t),k<5 ? 22 : 18,5,.17,k<5 ? .020 : .012,studs[k] ?? 5));
   // Slim brackets steady the tubes from the cornice.
   for (let k=0;k<5;k++) { const p = bezier(ways[k],.72), a = middle(k); rod([p[0],p[1],p[2]+.17],[(R-.3)*sin(a),cy+(R-.3)*cos(a),top+.3],.012,0); }
-  // Brass in the floor runs from the tree to each kind's block.
+}
+// Brass in the floor runs from the tree to each kind's block.
+function floorLines({ box, rod, curve }) {
   for (const q of [1.42,1.52]) curve(56,t => [q*sin(t*tau),cy+q*cos(t*tau),.002],.010,0);
   kinds.forEach((_,k) => {
     const a = middle(k);
@@ -279,8 +299,11 @@ export function mailroom(kit) {
     for (const q of [2.6,3.9,5.2]) box(q*sin(a),cy+q*cos(a),.006,.09,.09,.012,studs[k]);
   });
   rod([.95,cy-1.18,.002],[desk[0]-.5,desk[1]+.4,.002],.012,0);
+}
 
-  // --- The desk ---
+// --- The desk ---
+function sortersDesk(kit) {
+  const { box, rod, curve, quad, tri } = kit;
   const [dx,dy] = desk;
   box(dx,dy,.76,1.42,.80,.05,12); box(dx,dy,.79,1.10,.56,.012,3); box(dx,dy,.70,1.34,.72,.09,12);
   for (const s of sides) { box(dx+s*.50,dy,.34,.34,.68,.62,12); for (let j=0;j<3;j++) { box(dx+s*.50,dy-.345,.14+j*.19,.29,.02,.16,12); box(dx+s*.50,dy-.36,.14+j*.19,.08,.02,.02,0); } }
@@ -289,38 +312,38 @@ export function mailroom(kit) {
   for (const s of sides) { box(dx-.12+s*.2,dy+.1,.84,.012,.30,.06,0); box(dx-.12,dy+.1+s*.15,.84,.40,.012,.06,0); }
   for (let j=0;j<3;j++) box(dx-.13+j*.012,dy+.1-j*.01,.828+j*.014,.29,.19,.010,18);
   box(dx-.50,dy-.12,.803,.22,.30,.012,18); box(dx-.27,dy-.12,.803,.22,.30,.012,18); box(dx-.385,dy-.12,.798,.50,.33,.012,19);
-  lathe(dx+.12,dy-.16,[[0,.79],[.035,.79],[.035,.82],[.012,.84],[.016,.90],[.024,.93],[0,.95]],12,10);
+  lathe(kit,dx+.12,dy-.16,[[0,.79],[.035,.79],[.035,.82],[.012,.84],[.016,.90],[.024,.93],[0,.95]],12,10);
   // A banker's lamp: a brass stem, a green glass shade and the light under it.
   const lx = dx+.42, ly = dy+.16;
-  lathe(lx,ly,[[0,.79],[.11,.79],[.10,.815],[.03,.83],[.014,.86],[.014,1.28],[.03,1.30],[0,1.34]],0,14);
+  lathe(kit,lx,ly,[[0,.79],[.11,.79],[.10,.815],[.03,.83],[.014,.86],[.014,1.28],[.03,1.30],[0,1.34]],0,14);
   const shade = (u,a,q=.105) => [lx+u,ly+q*cos(a),1.32+q*.95*sin(a)];
   for (let j=0;j<8;j++) { const a = -.15+j*(PI+.3)/8, b = -.15+(j+1)*(PI+.3)/8; quad(shade(-.21,a),shade(.21,a),shade(.21,b),shade(-.21,b),14); for (const s of sides) tri(shade(s*.21,a),shade(s*.21,b),[lx+s*.21,ly,1.32],14); }
   box(lx,ly,1.325,.36,.07,.03,5);
   // The chair, pushed back a little.
   const sx = dx+.05, sy = dy-.78;
-  lathe(sx,sy,[[0,.0],[.24,0],[.22,.03],[.03,.06],[.025,.42]],0,12); lathe(sx,sy,[[0,.42],[.22,.42],[.23,.47],[.20,.50],[0,.51]],3,18);
+  lathe(kit,sx,sy,[[0,.0],[.24,0],[.22,.03],[.03,.06],[.025,.42]],0,12); lathe(kit,sx,sy,[[0,.42],[.22,.42],[.23,.47],[.20,.50],[0,.51]],3,18);
   for (let k=0;k<7;k++) { const a = PI+(k-3)*.32; rod([sx+.21*sin(a),sy+.21*cos(a),.46],[sx+.24*sin(a),sy+.24*cos(a),.84],.010,12); }
   curve(12,t => { const a = PI+(t-.5)*2.1; return [sx+.24*sin(a),sy+.24*cos(a),.85]; },.022,12);
+}
 
-  // --- The letters, each about its own middle; the shader carries them (delivered, above) ---
-  post.forEach((_,k) => {
-    const w = (k+.5)/post.length, u = .15, v = .10, h = .006;
-    // Seen from the front, a letter's length lies across its way; it flies face up.
-    box(0,0,0,2*u,2*v,2*h,34+w);
-    for (const s of sides) {
-      const z = s*(h+.0015);
-      tri([-u,v,z],[u,v,z],[0,-.012,z],35+w);
-      tri([-u*.96,v*.98,z*1.2],[u*.96,v*.98,z*1.2],[0,.012,z*1.2],34+w);
-      bud(0,.0,z*1.2,.020,35+w);
-    }
-  });
+// --- The letters, each about its own middle; the shader carries them (delivered, above) ---
+function envelope({ box, tri, bud },k) {
+  const w = (k+.5)/post.length, u = .15, v = .10, h = .006;
+  // Seen from the front, a letter's length lies across its way; it flies face up.
+  box(0,0,0,2*u,2*v,2*h,34+w);
+  for (const s of sides) {
+    const z = s*(h+.0015);
+    tri([-u,v,z],[u,v,z],[0,-.012,z],35+w);
+    tri([-u*.96,v*.98,z*1.2],[u*.96,v*.98,z*1.2],[0,.012,z*1.2],34+w);
+    bud(0,.0,z*1.2,.020,35+w);
+  }
 }
 
 // The way in from the rotunda: a brass and glass letter chute on the west pier, as old lobbies had, with the
 // post falling past the glass. It is meshed facing north from the centre and turned to its pier (walk.js).
 export const chute = { turn:1.5*PI, r:6.02, size:1.06, z:2.30, stand:4.25 };
 export function letterChute({ box, rod, quad, tri, bud, curve }) {
-  const y = 6.20, front = y-.13, sides = [-1,1];
+  const y = 6.20, front = y-.13;
   // The shaft: a dark back, brass edges, and a rail across at every storey's height.
   box(0,y+.02,4.25,.30,.10,6.2,2);
   for (const s of sides) { box(s*.165,y-.03,4.25,.035,.20,6.2,0); box(s*.10,front+.01,4.25,.010,.012,6.2,0); }

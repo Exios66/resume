@@ -4,6 +4,7 @@ pip install playwright pytest pypdf && playwright install chromium firefox webki
 RUN_BROWSER_TESTS=1 python -m pytest -q tests/browser/test_browser.py
 """
 
+import contextlib
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -19,7 +20,7 @@ import pytest
 if os.environ.get("RUN_BROWSER_TESTS") != "1":
     pytest.skip("Set RUN_BROWSER_TESTS=1 to run Chromium checks", allow_module_level=True)
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Error, expect, sync_playwright
 import museum_chaos
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -4713,6 +4714,173 @@ def _enter(page, dialog, space):
     expect(dialog.locator(".walk-view")).to_be_visible(timeout=20000)
 
 
+# What a turn, a step and a look up or down do to where the visitor stands and faces, against where that was.
+# A quarter-turn each way never crosses the seam behind the visitor.
+_SWING = "(was) => Math.abs(Math.atan2(Math.sin(pose()[2] - was[2]), Math.cos(pose()[2] - was[2]))) > .12"
+_STRIDE = "(was) => Math.hypot(pose()[0] - was[0], pose()[1] - was[1]) > .12"
+_NOD = "(was) => Math.abs(pose()[3] - was[3]) > .12"
+
+
+class _Visit:
+    """A visitor in one of the museum's spaces: where they stand, and waiting for that to change or come to rest."""
+    def __init__(self, page, dialog, space, width):
+        self.page, self.dialog, self.space, self.width = page, dialog, space, width
+        self.gallery, self.room = space in (6, 7), space >= 0
+
+    def pose(self):
+        return self.page.evaluate("pose()")
+
+    def wait(self, test, arg=None):
+        return self.page.wait_for_function(test, arg=arg, timeout=15000)
+
+    def rest(self):
+        self.page.evaluate("""() => new Promise(done => { let was = '', same = 0; const look = () => {
+          const now = pose().map(v => v.toFixed(5)).join(); same = now === was ? same + 1 : 0; was = now;
+          same > 6 ? done() : requestAnimationFrame(look); }; look(); })""")
+
+
+def _every_button(visit):
+    """Every button the space shows is one listed here, large enough to press and wholly on the screen."""
+    dialog, space, width = visit.dialog, visit.space, visit.width
+    # On foot the compass is the map.
+    plan = "Expand map of " + (_SPACES[space] if visit.room else "the rotunda")
+    shown = {"← Sky", "Sound", "Aquarium", "Garden", plan, "← Hall" if visit.room else "End walk", "Turn left", "Turn right",
+             "Walk forward", "Walk backward", "Look up", "Render quality"} - {{6: "Aquarium", 7: "Garden"}.get(space)}
+    if visit.room:
+        shown.add("pause")
+    if visit.gallery:
+        shown.add("identify")
+    if space == 7:
+        shown.add("Feed the koi")
+    if visit.room and not visit.gallery:
+        shown |= {"Case study" if space in (1, 3, 5, 8) else "Study notes", "begin"}
+    named = dialog.evaluate("""d => [...d.querySelectorAll('button, a, select')].filter(e => e.checkVisibility()).map(e =>
+      e.matches('.begin') ? 'begin' : e.matches('.species') ? 'identify' : e.matches('.pause-reef') ? 'pause' :
+      e.getAttribute('aria-label') || e.textContent.trim())""")
+    assert sorted(named) == sorted(shown)
+    for box in dialog.evaluate("""d => [...d.querySelectorAll('button, a, select')].filter(e => e.checkVisibility()).map(e => {
+          const r = e.getBoundingClientRect(); return [e.textContent.trim(), r.left, r.top, r.right, r.bottom]; })"""):
+        assert box[1] >= 0 and box[2] >= 0 and box[3] <= width and box[4] <= 800 and box[4] - box[2] >= (44 if width == 375 else 36), box
+
+
+def _steer(visit):
+    """The four steering buttons, held and let go; then every key that does the same."""
+    page, dialog = visit.page, visit.dialog
+    for hold, test, away in [("Walk forward", _STRIDE, "Walk backward"), ("Walk backward", _STRIDE, "Walk forward"),
+                             ("Turn left", _SWING, None), ("Turn right", _SWING, None)]:
+        was = visit.pose()
+        dialog.get_by_role("button", name=hold).hover()
+        page.mouse.down()
+        visit.wait(test, was)
+        page.mouse.up()
+        visit.rest()
+    for key, test in [("ArrowUp", _STRIDE), ("ArrowDown", _STRIDE), ("w", _STRIDE), ("s", _STRIDE), ("ArrowLeft", _SWING), ("ArrowRight", _SWING),
+                      ("a", _STRIDE), ("d", _STRIDE), ("PageUp", _NOD), ("PageDown", _NOD)]:
+        was = visit.pose()
+        page.keyboard.down(key)
+        visit.wait(test, was)
+        page.keyboard.up(key)
+        visit.rest()
+
+
+def _look_about(visit):
+    """Look up, and level again; then drag to turn, and up and down to look."""
+    page, dialog, width = visit.page, visit.dialog, visit.width
+    gaze = dialog.locator(".gaze")
+    if gaze.inner_text() == "Look ahead":
+        gaze.click()
+        visit.wait("Math.abs(pose()[3]) < .01")
+    gaze.click()
+    visit.wait("pose()[3] < -.7")
+    expect(gaze).to_have_text("Look ahead")
+    gaze.click()
+    visit.wait("Math.abs(pose()[3]) < .01")
+    expect(gaze).to_have_text("Look up")
+    visit.rest()
+    # Drag to turn, and up and down to look.
+    for to, test in [((width * .8, 330), _SWING), ((width * .5, 480), _NOD)]:
+        was = visit.pose()
+        page.mouse.move(width * .5, 330)
+        page.mouse.down()
+        page.mouse.move(*to, steps=6)
+        page.mouse.up()
+        visit.wait(test, was)
+        visit.rest()
+    if gaze.inner_text() == "Look ahead":
+        gaze.click()
+        visit.wait("Math.abs(pose()[3]) < .01")
+
+
+def _tools(visit):
+    """The compass opens into the space's map and folds up again; then sound and render quality."""
+    dialog = visit.dialog
+    compass = dialog.locator(".compass")
+    small = compass.bounding_box()["width"]
+    compass.click()
+    expect(compass).to_have_attribute("aria-expanded", "true")
+    assert compass.bounding_box()["width"] > small * 1.4
+    compass.click()
+    expect(compass).to_have_attribute("aria-expanded", "false")
+    # Sound and render quality.
+    sound = dialog.locator(".sound")
+    for pressed in ("true", "false"):
+        sound.click()
+        expect(sound).to_have_attribute("aria-pressed", pressed)
+    dialog.locator(".quality").select_option("uhd")
+    visit.wait("document.querySelector('.walk-view').width >= 3840 || document.querySelector('.walk-view').height >= 2160")
+    dialog.locator(".quality").select_option("auto")
+    visit.wait("document.querySelector('.walk-view').width < 3840 && document.querySelector('.walk-view').height < 2160")
+
+
+def _time_stops(visit):
+    """Time stops and starts."""
+    page, dialog = visit.page, visit.dialog
+    toggle = dialog.locator(".pause-reef")
+    toggle.click()
+    expect(toggle).to_have_text("Play")
+    visit.rest()
+    stopped = page.evaluate("clock")
+    page.wait_for_timeout(300)
+    assert page.evaluate("clock") == stopped
+    toggle.click()
+    visit.wait("was => clock > was + .1", stopped)
+
+
+def _living_things(visit):
+    """The guide names what is near, and the koi are fed."""
+    dialog, space = visit.dialog, visit.space
+    dialog.locator(".species").click()
+    expect(dialog.locator(".collection")).to_contain_text("guide", ignore_case=True)
+    if space == 7:
+        before = dialog.locator(".caption").inner_text()
+        dialog.locator(".feed").click()
+        expect(dialog.locator(".caption")).not_to_have_text(before)
+
+
+def _study(visit):
+    """An exhibit is set going, and its study opens over the museum and closes."""
+    page, dialog = visit.page, visit.dialog
+    before = dialog.locator(".caption").inner_text()
+    dialog.locator(".begin").click()
+    expect(dialog.locator(".caption")).not_to_have_text(before)
+    dialog.locator(".gallery-nav :is(a, .observe):visible").click()
+    expect(page.locator(".reader h1")).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(page.locator(".reader")).to_be_hidden()
+
+
+def _onward(visit):
+    """The other two living collections open from here, and the way back leads to the hall and its map."""
+    dialog, space = visit.dialog, visit.space
+    dialog.locator(".garden" if space != 7 else ".aquarium").click()
+    expect(dialog).to_have_attribute("data-space", "7" if space != 7 else "6", timeout=20000)
+    dialog.locator(".walk").click()
+    expect(dialog.locator(".walk")).to_have_text("Free walk")
+    for pressed in ("true", "false"):
+        dialog.locator(".plan").click()
+        expect(dialog.locator(".plan")).to_have_attribute("aria-pressed", pressed)
+
+
 @pytest.mark.parametrize("width", [375, 1280])
 @pytest.mark.parametrize("space", list(_SPACES), ids=lambda s: _SPACES[s].replace(" ", "-").lower())
 def test_every_control_answers_in_every_space(site, space, width):
@@ -4723,132 +4891,23 @@ def test_every_control_answers_in_every_space(site, space, width):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.add_init_script(_UNDRAWN)
-    pose = lambda: page.evaluate("pose()")
-    wait = lambda test, arg=None: page.wait_for_function(test, arg=arg, timeout=15000)
-    rest = lambda: page.evaluate("""() => new Promise(done => { let was = '', same = 0; const look = () => {
-      const now = pose().map(v => v.toFixed(5)).join(); same = now === was ? same + 1 : 0; was = now;
-      same > 6 ? done() : requestAnimationFrame(look); }; look(); })""")
-    # A quarter-turn each way never crosses the seam behind the visitor.
-    swing = "(was) => Math.abs(Math.atan2(Math.sin(pose()[2] - was[2]), Math.cos(pose()[2] - was[2]))) > .12"
-    stride = "(was) => Math.hypot(pose()[0] - was[0], pose()[1] - was[1]) > .12"
-    nod = "(was) => Math.abs(pose()[3] - was[3]) > .12"
     try:
         dialog = _open_museum(page, base)
         _enter(page, dialog, space)
+        visit = _Visit(page, dialog, space, width)
         page.mouse.move(width * .5, 330)
-        rest()
-        gallery, room = space in (6, 7), space >= 0
-        # On foot the compass is the map.
-        plan = "Expand map of " + (_SPACES[space] if room else "the rotunda")
-        shown = {"← Sky", "Sound", "Aquarium", "Garden", plan, "← Hall" if room else "End walk", "Turn left", "Turn right",
-                 "Walk forward", "Walk backward", "Look up", "Render quality"} - {{6: "Aquarium", 7: "Garden"}.get(space)}
-        if room:
-            shown.add("pause")
-        if gallery:
-            shown.add("identify")
-        if space == 7:
-            shown.add("Feed the koi")
-        if room and not gallery:
-            shown |= {"Case study" if space in (1, 3, 5, 8) else "Study notes", "begin"}
-        named = dialog.evaluate("""d => [...d.querySelectorAll('button, a, select')].filter(e => e.checkVisibility()).map(e =>
-          e.matches('.begin') ? 'begin' : e.matches('.species') ? 'identify' : e.matches('.pause-reef') ? 'pause' :
-          e.getAttribute('aria-label') || e.textContent.trim())""")
-        assert sorted(named) == sorted(shown)
-        # Each is large enough to press and wholly on the screen.
-        for box in dialog.evaluate("""d => [...d.querySelectorAll('button, a, select')].filter(e => e.checkVisibility()).map(e => {
-              const r = e.getBoundingClientRect(); return [e.textContent.trim(), r.left, r.top, r.right, r.bottom]; })"""):
-            assert box[1] >= 0 and box[2] >= 0 and box[3] <= width and box[4] <= 800 and box[4] - box[2] >= (44 if width == 375 else 36), box
-        # The four steering buttons, held and let go; then every key that does the same.
-        for hold, test, away in [("Walk forward", stride, "Walk backward"), ("Walk backward", stride, "Walk forward"),
-                                 ("Turn left", swing, None), ("Turn right", swing, None)]:
-            was = pose()
-            dialog.get_by_role("button", name=hold).hover()
-            page.mouse.down()
-            wait(test, was)
-            page.mouse.up()
-            rest()
-        for key, test in [("ArrowUp", stride), ("ArrowDown", stride), ("w", stride), ("s", stride), ("ArrowLeft", swing), ("ArrowRight", swing),
-                          ("a", stride), ("d", stride), ("PageUp", nod), ("PageDown", nod)]:
-            was = pose()
-            page.keyboard.down(key)
-            wait(test, was)
-            page.keyboard.up(key)
-            rest()
-        # Look up, and level again.
-        gaze = dialog.locator(".gaze")
-        if gaze.inner_text() == "Look ahead":
-            gaze.click()
-            wait("Math.abs(pose()[3]) < .01")
-        gaze.click()
-        wait("pose()[3] < -.7")
-        expect(gaze).to_have_text("Look ahead")
-        gaze.click()
-        wait("Math.abs(pose()[3]) < .01")
-        expect(gaze).to_have_text("Look up")
-        rest()
-        # Drag to turn, and up and down to look.
-        for to, test in [((width * .8, 330), swing), ((width * .5, 480), nod)]:
-            was = pose()
-            page.mouse.move(width * .5, 330)
-            page.mouse.down()
-            page.mouse.move(*to, steps=6)
-            page.mouse.up()
-            wait(test, was)
-            rest()
-        if gaze.inner_text() == "Look ahead":
-            gaze.click()
-            wait("Math.abs(pose()[3]) < .01")
-        # The compass opens into the space's map and folds up again.
-        compass = dialog.locator(".compass")
-        small = compass.bounding_box()["width"]
-        compass.click()
-        expect(compass).to_have_attribute("aria-expanded", "true")
-        assert compass.bounding_box()["width"] > small * 1.4
-        compass.click()
-        expect(compass).to_have_attribute("aria-expanded", "false")
-        # Sound and render quality.
-        sound = dialog.locator(".sound")
-        for pressed in ("true", "false"):
-            sound.click()
-            expect(sound).to_have_attribute("aria-pressed", pressed)
-        dialog.locator(".quality").select_option("uhd")
-        wait("document.querySelector('.walk-view').width >= 3840 || document.querySelector('.walk-view').height >= 2160")
-        dialog.locator(".quality").select_option("auto")
-        wait("document.querySelector('.walk-view').width < 3840 && document.querySelector('.walk-view').height < 2160")
-        if room:
-            # Time stops and starts.
-            toggle = dialog.locator(".pause-reef")
-            toggle.click()
-            expect(toggle).to_have_text("Play")
-            rest()
-            stopped = page.evaluate("clock")
-            page.wait_for_timeout(300)
-            assert page.evaluate("clock") == stopped
-            toggle.click()
-            wait("was => clock > was + .1", stopped)
-        if gallery:
-            dialog.locator(".species").click()
-            expect(dialog.locator(".collection")).to_contain_text("guide", ignore_case=True)
-        if space == 7:
-            before = dialog.locator(".caption").inner_text()
-            dialog.locator(".feed").click()
-            expect(dialog.locator(".caption")).not_to_have_text(before)
-        if room and not gallery:
-            before = dialog.locator(".caption").inner_text()
-            dialog.locator(".begin").click()
-            expect(dialog.locator(".caption")).not_to_have_text(before)
-            dialog.locator(".gallery-nav :is(a, .observe):visible").click()
-            expect(page.locator(".reader h1")).to_be_visible()
-            page.keyboard.press("Escape")
-            expect(page.locator(".reader")).to_be_hidden()
-        # The other two living collections open from here, and the way back leads to the hall.
-        dialog.locator(".garden" if space != 7 else ".aquarium").click()
-        expect(dialog).to_have_attribute("data-space", "7" if space != 7 else "6", timeout=20000)
-        dialog.locator(".walk").click()
-        expect(dialog.locator(".walk")).to_have_text("Free walk")
-        for pressed in ("true", "false"):
-            dialog.locator(".plan").click()
-            expect(dialog.locator(".plan")).to_have_attribute("aria-pressed", pressed)
+        visit.rest()
+        _every_button(visit)
+        _steer(visit)
+        _look_about(visit)
+        _tools(visit)
+        if visit.room:
+            _time_stops(visit)
+        if visit.gallery:
+            _living_things(visit)
+        elif visit.room:
+            _study(visit)
+        _onward(visit)
         _enter(page, dialog, space)
         page.keyboard.press("Escape")
         expect(dialog).to_be_hidden()
@@ -5571,10 +5630,8 @@ def test_an_abandoned_or_failed_3d_start_gives_back_its_gpu_context(site, failur
         if failure == "closed mid-download":
             page.unroute("**/rotunda.bin*")
             for route in held:
-                try:
+                with contextlib.suppress(Error):   # the page already cancelled it
                     route.abort()
-                except Exception:
-                    pass   # the page already cancelled it
             page.locator(".museum-entry").click()
             page.locator(".walk").click()
             expect(page.locator(".walk-view")).to_be_visible(timeout=20000)

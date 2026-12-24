@@ -17,6 +17,16 @@ export const bezier = (p,q,r,t) => lerp(lerp(p,q,t),lerp(q,r,t),t);
 export const flat = a => [Math.sign(cos(a))*Math.abs(cos(a))**.2, sin(a)];
 export const sheet = a => [flat(a+PI/4)[0], .3*sin(a+PI/4)];
 
+// For a kit that lays triangles (rooms.js), a turned shape on an upright axis: rows of radius, height and, where it differs, material.
+export const lathe = ({ tri },x,y,rows,m,around=20) => rows.slice(1).forEach(([r,z,own],i) => {
+  const [q,w] = rows[i];
+  for (let j=0;j<around;j++) {
+    const at = (k,s,h) => [x+s*cos(k*tau/around),y+s*sin(k*tau/around),h];
+    if (q) tri(at(j,q,w),at(j+1,q,w),at(j+1,r,z),own ?? m);
+    if (r) tri(at(j,q,w),at(j+1,r,z),at(j,r,z),own ?? m);
+  }
+});
+
 export function builder() {
   const data = [];
   // A closed loft. Each section has a center and two half-axes. shape(a,i)
