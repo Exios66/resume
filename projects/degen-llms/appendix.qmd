@@ -16,7 +16,7 @@ image-alt: "The Mandalay Bay project motif"
 
 [What is in it · what it costs · how it saves]{.kicker}
 
-Supporting material for [The Mandalay Bay case study](../degen-llms.qmd). Counts are from the version of 23 December 2026 and can move with updates.
+Supporting material for [The Mandalay Bay case study](../degen-llms.qmd). Counts are from the version of 24 December 2026 and can move with updates.
 
 ## What is in it
 
@@ -28,7 +28,7 @@ Supporting material for [The Mandalay Bay case study](../degen-llms.qmd). Counts
 | Trading floor | Futures and options on simulated shares, commodities and crypto |
 | Arcade | Four cabinets, a prize counter, a driving game and a drum stage |
 | Resort | Hotel, balcony, pool complex, three restaurants, eight bars, sixteen shops, a spa, a members' club and a rewards phone |
-| The walk | 33 rooms, 78 people, 14 quests, 22 secrets and a map |
+| The walk | 33 rooms, 78 people, 14 quests, 22 secrets, 544 things to look at or use, a map, a photo mode and an optional pixel art style |
 
 ## What each game costs
 

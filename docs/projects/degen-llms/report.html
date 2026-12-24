@@ -206,7 +206,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>By line count (<code translate="no">wc</code>, blank lines included, the bundled three.js left out), the browser code is about 74,800 lines of JavaScript, of which the walk is about 9,300. The Python package and its card engines are about 19,400 lines, and the Python tests about 8,700.</p>
+<p>By line count (<code translate="no">wc</code>, blank lines included, the bundled three.js left out), the browser code is about 83,600 lines of JavaScript, of which the walk is about 11,500. The Python package and its card engines are about 19,400 lines, and the Python tests about 8,700.</p>
 <h3 id="content-as-data">Content as data</h3>
 <table class="caption-top">
 <thead>
@@ -241,10 +241,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>22</td>
 </tr>
 <tr class="odd">
+<td>Things to look at or use in the rooms</td>
+<td>544</td>
+</tr>
+<tr class="even">
 <td>Sports scenarios</td>
 <td>175</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Prediction markets</td>
 <td>130</td>
 </tr>
@@ -255,7 +259,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <figure class="diagram" role="img" aria-labelledby="degen-cap" tabindex="0"><svg translate="no" viewbox="0 0 800 400" aria-hidden="true" focusable="false"><defs><marker id="degen-ah" viewbox="0 0 10 10" refx="9" refy="5" markerwidth="8" markerheight="8" orient="auto"><path d="M0 0L10 5L0 10z"></path></marker></defs><rect class="d-box" x="16" y="30" width="200" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="116" y="60" text-anchor="middle" font-weight="600">The casino</text><text x="116" y="77" text-anchor="middle">screens open as pages</text><text x="116" y="94" text-anchor="middle">in the browser</text><rect class="d-box" x="300" y="30" width="200" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="400" y="60" text-anchor="middle" font-weight="600">The resort walk</text><text x="400" y="77" text-anchor="middle">same screens open</text><text x="400" y="94" text-anchor="middle">over the 3D room</text><rect class="d-box" x="584" y="30" width="200" height="84" rx="8" fill="none" stroke="currentColor"></rect><text x="684" y="60" text-anchor="middle" font-weight="600">Python version</text><text x="684" y="77" text-anchor="middle">text menus,</text><text x="684" y="94" text-anchor="middle">its own copy of the rules</text><rect class="d-box d-accent" x="158" y="170" width="200" height="70" rx="8" fill="none" stroke="currentColor"></rect><text x="258" y="199" text-anchor="middle" font-weight="600">Game screens</text><text x="258" y="217" text-anchor="middle">each written once</text><rect class="d-box" x="158" y="300" width="200" height="70" rx="8" fill="none" stroke="currentColor"></rect><text x="258" y="329" text-anchor="middle" font-weight="600">Game rules</text><text x="258" y="347" text-anchor="middle">deal, settle, save</text><rect class="d-box" x="440" y="170" width="200" height="70" rx="8" fill="none" stroke="currentColor"></rect><text x="540" y="199" text-anchor="middle" font-weight="600">Odds</text><text x="540" y="217" text-anchor="middle">worked out from the rules</text><path class="d-arrow" d="M218 170V142H116V116" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M298 170V142H400V116" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M258 300V242" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M358 325H540V242" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M440 205H360" marker-end="url(#degen-ah)" fill="none" stroke="currentColor"></path><path class="d-arrow" d="M684 114V350H360" marker-end="url(#degen-ah)" stroke-dasharray="5 5" fill="none" stroke="currentColor"></path><text class="d-muted" x="672" y="282" text-anchor="end" font-size="13">tests compare</text><text class="d-muted" x="672" y="299" text-anchor="end" font-size="13">the two copies</text></svg><figcaption id="degen-cap"><span class="scroll-hint" aria-hidden="true">Scroll sideways to see the whole diagram. </span>How <span translate="no">The Mandalay Bay</span> fits together. The browser rules feed the game screens and the odds shown on them. Each game screen is written once and opens both in the casino and over the 3D room in the walk. The Python version has its own copy of the rules, and tests compare the two.</figcaption></figure>
 <p><strong>One screen, two hosts.</strong> Most screens are written once as a <code translate="no">buildXRenderers(ctx)</code> factory, nearly all in <code translate="no">docs/js/ui/</code>. The bars, dining rooms, pool, balcony, arcade cabinets and phone are overlay classes that both sides share. A factory returns a map from view name to a function that draws the view. The casino’s <code translate="no">app.js</code> mounts those functions as pages. The walk’s <code translate="no">TerminalHostOverlay</code> builds the same <code translate="no">ctx</code> and mounts them in a panel over the room. An earlier version kept separate copies of blackjack, hold’em and roulette for the walk; those copies are gone.</p>
 <p><strong>Two views of one world.</strong> The walk’s logic knows about tiles, doors, people and triggers, and nothing about how they are drawn. A three.js renderer and a flat map read the same room data, and the game does not care which one is running. The flat map takes over when WebGL is missing, and the walk’s browser tests use it by default, because starting 3D can stall in a test browser without a graphics card.</p>
-<p><strong>The 3D kit.</strong> <code translate="no">docs/js/gfx/</code> holds the props, the people and the materials, all built from code at load time. A room is a list of furniture with positions. Repeated props are drawn in batches. Four quality levels set shadows, resolution and crowd size, and the game steps down by itself when frames run slow. The pictures on the casino’s lobby cards are stills of the same rooms, and the hotel, bar and dining pictures are stills of separate sets built from the same props.</p>
+<p><strong>The 3D kit.</strong> <code translate="no">docs/js/gfx/</code> holds the props, the people and the materials, all built from code at load time. A room is a list of furniture with positions. Repeated props are drawn in batches. Four quality levels set shadows, reflections, resolution and crowd size, and the game steps down by itself when frames run slow. An optional pixel art style is a last pass over the finished picture: it draws about 270 rows of dots, cuts the palette and adds dark outlines. The pictures on the casino’s lobby cards are stills of the same rooms, and the hotel, bar and dining pictures are stills of separate sets built from the same props.</p>
 <p><strong>One wallet and the save format.</strong> A single wallet records every movement of chips. The casino and the walk share five slots in the browser’s <code translate="no">localStorage</code>. The CLI keeps its own files and cannot open browser saves. The browser save is still version 8, so saves from before the rebuild load.</p>
 <p><strong>The resort clock.</strong> Two real hours are one day at the resort. The clock drives the light in the walk, the nightly hotel charges, the check-in rule and where some of the people stand.</p>
 <h3 id="randomness">Randomness</h3>
@@ -356,13 +360,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li><strong>1.1.0, 2026-07-26</strong> — Trading floor, sports events and prediction scenarios, arcade cabinets, craps, a lottery counter and a walkable Strip.</li>
 <li><strong>1.2.0 to 1.2.2, July and August 2026</strong> — Resort dining and bars, the beach pool, rides to other resorts, the rewards phone, and the 37-machine slot catalog in Python.</li>
 <li><strong>1.3.0, 2026-12-16</strong> — A bug sweep and speed work for the live site, secure randomness everywhere it matters, and parity tests between Python and JavaScript.</li>
-<li><strong>The rebuild, December 2026</strong> — The walk in 3D, and a new look, full betting layouts, sound and phone layouts for the casino. Odds cards and the odds room arrived, and the slots stopped paying more than they take. Phaser, the tile art and the borrowed card images are gone.</li>
+<li><strong>The rebuild, version 2.0.0, December 2026</strong> — The walk in 3D, and a new look, full betting layouts, sound and phone layouts for the casino. Odds cards and the odds room arrived, and the slots stopped paying more than they take. Phaser, the tile art and the borrowed card images are gone.</li>
+<li><strong>A second pass, December 2026</strong> — All 33 rooms and all the people were remade in more detail, with reflections, haze and a sound for each room. Photo mode, overheard chatter and the pixel art style arrived.</li>
 </ul>
 </div>
 <h2 id="results">Results</h2>
 <p>There are no benchmarks of speed on real hardware. The evidence is the test runs and the pictures below.</p>
 <h3 id="tests">Tests</h3>
-<p>Run on 23 December 2026 on the finished rebuild, version 2.0.0, in a Linux container with software rendering.</p>
+<p>Run on 24 December 2026 on the finished rebuild, in a Linux container with software rendering. It is version 2.0.0 plus a second pass over the walk’s rooms and people, listed under Unreleased in the change log.</p>
 <table class="caption-top">
 <thead>
 <tr class="header">
@@ -409,7 +414,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure>
-<p><a class="fig-zoom" href="figures/walk-beach.jpg" title="Open full size"><img src="figures/walk-beach.jpg" class="fig" loading="lazy" decoding="async" alt="A guest on a boardwalk at a sandy beach at dusk, with a wave pool, striped umbrellas, loungers, a lifeguard tower and a volleyball net." width="1800" height="1125"><span class="zoom-hint">Tap to open full size</span></a></p>
+<p><a class="fig-zoom" href="figures/walk-beach.jpg" title="Open full size"><img src="figures/walk-beach.jpg" class="fig" loading="lazy" decoding="async" alt="A guest on a boardwalk at a sandy beach at dusk, with a sandcastle, a volleyball net, striped umbrellas and a lifeguard tower. Behind are a wave pool, a water slide and the lit hotel." width="1800" height="1125"><span class="zoom-hint">Tap to open full size</span></a></p>
 <figcaption>Mandalay Beach at dusk in the walk. The resort clock moves the light from dawn to late night.</figcaption>
 </figure>
 </div>

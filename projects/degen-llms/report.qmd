@@ -38,7 +38,7 @@ It is satire. Chips are fictional, no real money is involved, and it is not affi
 | The resort walk | `docs/rpg/index.html` | 33 rooms in 3D over the same rules, screens and save |
 | The Python CLI | `python3 -m mandalay_bay` | The rules in Python, as text menus. Standard library only, Python 3.11 or later |
 
-By line count (`wc`, blank lines included, the bundled three.js left out), the browser code is about 74,800 lines of JavaScript, of which the walk is about 9,300. The Python package and its card engines are about 19,400 lines, and the Python tests about 8,700.
+By line count (`wc`, blank lines included, the bundled three.js left out), the browser code is about 83,600 lines of JavaScript, of which the walk is about 11,500. The Python package and its card engines are about 19,400 lines, and the Python tests about 8,700.
 
 ### Content as data
 
@@ -50,6 +50,7 @@ By line count (`wc`, blank lines included, the bundled three.js left out), the b
 | People to talk to | 78 |
 | Quests | 14 |
 | Secrets | 22 |
+| Things to look at or use in the rooms | 544 |
 | Sports scenarios | 175 |
 | Prediction markets | 130 |
 
@@ -63,7 +64,7 @@ An earlier version of the trading floor stored 744 fixed contracts. It now holds
 
 **Two views of one world.** The walk's logic knows about tiles, doors, people and triggers, and nothing about how they are drawn. A three.js renderer and a flat map read the same room data, and the game does not care which one is running. The flat map takes over when WebGL is missing, and the walk's browser tests use it by default, because starting 3D can stall in a test browser without a graphics card.
 
-**The 3D kit.** `docs/js/gfx/` holds the props, the people and the materials, all built from code at load time. A room is a list of furniture with positions. Repeated props are drawn in batches. Four quality levels set shadows, resolution and crowd size, and the game steps down by itself when frames run slow. The pictures on the casino's lobby cards are stills of the same rooms, and the hotel, bar and dining pictures are stills of separate sets built from the same props.
+**The 3D kit.** `docs/js/gfx/` holds the props, the people and the materials, all built from code at load time. A room is a list of furniture with positions. Repeated props are drawn in batches. Four quality levels set shadows, reflections, resolution and crowd size, and the game steps down by itself when frames run slow. An optional pixel art style is a last pass over the finished picture: it draws about 270 rows of dots, cuts the palette and adds dark outlines. The pictures on the casino's lobby cards are stills of the same rooms, and the hotel, bar and dining pictures are stills of separate sets built from the same props.
 
 **One wallet and the save format.** A single wallet records every movement of chips. The casino and the walk share five slots in the browser's `localStorage`. The CLI keeps its own files and cannot open browser saves. The browser save is still version 8, so saves from before the rebuild load.
 
@@ -116,7 +117,8 @@ The craps result sits a little over one standard error from the published figure
 - **1.1.0, 2026-07-26** — Trading floor, sports events and prediction scenarios, arcade cabinets, craps, a lottery counter and a walkable Strip.
 - **1.2.0 to 1.2.2, July and August 2026** — Resort dining and bars, the beach pool, rides to other resorts, the rewards phone, and the 37-machine slot catalog in Python.
 - **1.3.0, 2026-12-16** — A bug sweep and speed work for the live site, secure randomness everywhere it matters, and parity tests between Python and JavaScript.
-- **The rebuild, December 2026** — The walk in 3D, and a new look, full betting layouts, sound and phone layouts for the casino. Odds cards and the odds room arrived, and the slots stopped paying more than they take. Phaser, the tile art and the borrowed card images are gone.
+- **The rebuild, version 2.0.0, December 2026** — The walk in 3D, and a new look, full betting layouts, sound and phone layouts for the casino. Odds cards and the odds room arrived, and the slots stopped paying more than they take. Phaser, the tile art and the borrowed card images are gone.
+- **A second pass, December 2026** — All 33 rooms and all the people were remade in more detail, with reflections, haze and a sound for each room. Photo mode, overheard chatter and the pixel art style arrived.
 :::
 
 ## Results
@@ -125,7 +127,7 @@ There are no benchmarks of speed on real hardware. The evidence is the test runs
 
 ### Tests
 
-Run on 23 December 2026 on the finished rebuild, version 2.0.0, in a Linux container with software rendering.
+Run on 24 December 2026 on the finished rebuild, in a Linux container with software rendering. It is version 2.0.0 plus a second pass over the walk's rooms and people, listed under Unreleased in the change log.
 
 | Suite | Result |
 | --- | --- |
@@ -148,7 +150,7 @@ The repository has the same list as a GitHub Actions workflow, but it is switche
 
 ![The casino lobby. The pictures on the cards are stills of the game's own 3D rooms.](figures/lobby.jpg){.fig fig-alt="The lobby of The Mandalay Bay, with a button to walk the resort in 3D, a rewards panel, and picture cards for table games, slots, the lottery, the sports book and more." width="100%" loading="lazy"}
 
-![Mandalay Beach at dusk in the walk. The resort clock moves the light from dawn to late night.](figures/walk-beach.jpg){.fig fig-alt="A guest on a boardwalk at a sandy beach at dusk, with a wave pool, striped umbrellas, loungers, a lifeguard tower and a volleyball net." width="100%" loading="lazy"}
+![Mandalay Beach at dusk in the walk. The resort clock moves the light from dawn to late night.](figures/walk-beach.jpg){.fig fig-alt="A guest on a boardwalk at a sandy beach at dusk, with a sandcastle, a volleyball net, striped umbrellas and a lifeguard tower. Behind are a wave pool, a water slide and the lit hotel." width="100%" loading="lazy"}
 
 ![A race on the dirt track. The finishing order is decided before the start and the horses run to it.](figures/racing.jpg){.fig fig-alt="Six horses and jockeys run in a tight group down a dirt track, with the running order at the top left, a track map and 490 metres to go at the top right, and two tickets below." width="100%" loading="lazy"}
 
