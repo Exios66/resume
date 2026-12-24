@@ -5542,7 +5542,7 @@ def test_a_visitor_can_walk_all_of_every_space(site, space):
 
 
 @pytest.mark.parametrize("space,start,solid", [
-    (4, (1.55, -2.8), (1.55, -4.76)), (5, (0, 2.4), (1.9, 2.4)), (7, (6, 19.1), (4.9, 19.1)), (8, (2.8, -3), (2.8, -.93)),
+    (4, (1.55, -2.8), (1.55, -4.76)), (5, (0, 2.4), (2.1, 2.4)), (7, (6, 19.1), (4.9, 19.1)), (8, (2.8, -3), (2.8, -.93)),
 ], ids=["column", "ant-step", "cascade", "chair"])
 def test_a_visitor_walking_at_something_solid_stops_before_it(site, space, start, solid):
     """Walked straight at, a column, the ant's step, the cascade's stone and the desk chair each stop the visitor."""
@@ -6274,6 +6274,13 @@ def test_forward_goes_back_into_the_museum_and_adds_no_history(site):
         page.locator(".scope-exit").click()
         expect(page.locator(".login")).to_be_visible()
         page.go_forward()
+        page.wait_for_timeout(300)
+        expect(dialog).to_be_hidden()
+        # Nor does the entry of the session before the logout open it after the next login.
+        page.locator(".login").click()
+        page.evaluate("location.hash = 'quarto-document-content'")
+        page.go_back()
+        page.wait_for_function("history.state?.museum")
         page.wait_for_timeout(300)
         expect(dialog).to_be_hidden()
         page.go_back()

@@ -353,8 +353,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   // Back steps are asynchronous, so a visitor can leave and come straight back before one lands:
   // "returning" marks a Back this page asked for, which must not close a museum reopened meanwhile.
   let entry = false, returning = false;
-  // The entry carries this load's own mark. A reload keeps the entry but not the visit, and Back onto it from a link
-  // on the page must not open the museum.
+  // The entry carries this session's own mark, new with every load and every logout. The browser keeps the entry
+  // longer than that, and Back onto an old one from a link on the page must not open the museum.
   const mark = { museum: performance.timeOrigin }, ours = () => history.state?.museum === mark.museum;
   function remember() {
     history.scrollRestoration = "manual";
@@ -474,6 +474,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
 
   function leave() {
     leaving = false;
+    mark.museum++;
     retire();
     morning(false);
     root.classList.remove("arriving");

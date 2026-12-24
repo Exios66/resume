@@ -128,7 +128,7 @@ export function createBook(gallery, store, hold) {
       show();
       // A button that goes with the last page, or a list that no longer scrolls, would drop the focus.
       if (held === list && !list.hasAttribute("tabindex") || [newer,older].includes(held) && (leaves.hidden || held.disabled))
-        (held === list || leaves.hidden ? heading : held === newer ? older : newer).focus();
+        (held === list || leaves.hidden ? heading : held === newer ? older : newer).focus({ preventScroll:true });
     } catch {
       if (asking !== turn || entries) return;
       const again = make("button", { type:"button", textContent:"Try again" });
