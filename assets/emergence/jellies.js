@@ -115,7 +115,7 @@ void main() {
     float rim=smoothstep(moon ? .455 : .375,moon ? .5 : .42,r);
     // Stinging cells: pale grains scattered over the crown.
     vec2 q=vec2(a*r*36.,local.z*36.+r*20.);
-    float grain=step(.80,hash(floor(q)))*smoothstep(.42,.15,length(fract(q)-.5));
+    float grain=step(.80,hash(floor(q)))*(1.-smoothstep(.15,.42,length(fract(q)-.5)));
     float body=(moon ? .10 : .30)+.85*pow(graze,2.);
     rgb=tint*(body+canal+rim*.70)+sheen*pow(graze,1.5)*(moon ? .55 : .30)+tint*grain*.30;
     cover=(moon ? .05 : .30)+.26*pow(graze,2.)+.20*rim;
@@ -125,7 +125,7 @@ void main() {
     vec2 q=abs(local.xy);
     q=vec2(q.x+q.y,q.y-q.x)*.70711;
     vec2 d=q-vec2(.165,0.);
-    float ring=abs(length(d)-.075), shoe=smoothstep(.032,.012,ring)*smoothstep(-.075,-.035,d.x);
+    float ring=abs(length(d)-.075), shoe=(1.-smoothstep(.012,.032,ring))*smoothstep(-.075,-.035,d.x);
     float frill=.65+.35*sin(atan(d.y,d.x)*22.);
     rgb=vec3(1.,.50,.92)*shoe*frill*1.25+vec3(.30,.55,1.)*(.07+.10*graze);
     cover=shoe*.5+.02;

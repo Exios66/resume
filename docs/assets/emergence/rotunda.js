@@ -1,9 +1,9 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces } from "./rooms.js?v=5f6ad2067b";
-import { floorPlan } from "./floor-plan.js?v=bd6b962353";
-import { bays, tour, isGallery, swing } from "./bays.js?v=95533d474d";
-import { kinds } from "./mailroom.js?v=25aaa74d73";
+import { spaces } from "./rooms.js?v=e253ed3fab";
+import { floorPlan } from "./floor-plan.js?v=50bbee924b";
+import { bays, tour, isGallery, swing } from "./bays.js?v=8116b65b75";
+import { kinds } from "./mailroom.js?v=de23ad8ad9";
 import { createReader } from "./reader.js?v=a05e9d283a";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
 const turn = Math.PI / 3;
@@ -550,7 +550,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=1d8cc4588b").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=fce7dceff7").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
@@ -590,7 +590,14 @@ export function createGallery(dialog, models, portrait, observe) {
   enter.onclick = () => walking && target === "book" ? book.click() : visit(bays[index].room);
   find(".aquarium").onclick = () => visit(6);
   find(".garden").onclick = () => visit(7);
-  dialog.addEventListener("close",() => {
+  // The close event arrives a task after close(), and the museum can be open again by then. So whichever
+  // comes first, the event or the next visit, puts the last one away, and only once.
+  let away = true;
+  dialog.addEventListener("close",() => { if (!dialog.open) putAway(); });
+  function putAway() {
+    if (away) return;
+    away = true;
+    quiet();
     if (loading) {
       loading.abort();
       loading = null;
@@ -612,7 +619,7 @@ export function createGallery(dialog, models, portrait, observe) {
       rested = true;
       retireWorker();
     },60000);
-  });
+  }
   // rested: that minute has passed and nothing is held.
   let resting, rested = false;
   const quality=find(".quality");
@@ -772,9 +779,11 @@ export function createGallery(dialog, models, portrait, observe) {
   let openBook;
   book.onclick = async () => {
     try {
-      openBook ??= (await import("./guestbook.js?v=5845b4eec0")).createBook(dialog,store,on => walk?.hold(on));
-      openBook();
+      // Kept from the first press, so a second one while the code is on its way does not make a second book.
+      openBook ??= import("./guestbook.js?v=5845b4eec0").then(({createBook}) => createBook(dialog,store,on => walk?.hold(on)));
+      (await openBook)();
     } catch {
+      openBook = undefined;
       find(".caption").textContent = "The guest book did not open. Check the connection and try again.";
     }
   };
@@ -874,7 +883,7 @@ export function createGallery(dialog, models, portrait, observe) {
     context ??= new Context();
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=7875858c72").then(({createAmbience, spaceOf}) => {
+    ambienceReady ??= import("./ambience.js?v=458b15ba59").then(({createAmbience, spaceOf}) => {
       ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());
@@ -901,8 +910,9 @@ export function createGallery(dialog, models, portrait, observe) {
   // The door at the back of a room leads out to the hall.
   dialog.addEventListener("leave",leaveWalk);
   dialog.addEventListener("cue",event => ambience?.cue(event.detail));
-  dialog.addEventListener("close",quiet);
   return () => {
+    putAway();
+    away = false;
     clearTimeout(resting);
     rested = false;
     show();

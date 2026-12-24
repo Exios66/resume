@@ -141,7 +141,7 @@ Aquarium frame rate at head, Auto quality, the camera still and the tank playing
 
 1. The generator writes a little-endian vertex count, four signed 16-bit values per vertex (millimeter XYZ and palette index), then 16-bit triangle indices. Regenerate with the pinned Blender environment when changing architecture. Update all three assets together for a geometry change.
 2. The walk module draws depth-tested triangles and the same exhibit tiles as the guide. The camera starts facing its selected bay at eye height 1.8. Walking speed is 2.7 units per second, turn speed 1.85 radians per second. Diagonal input is normalized. Limit catch-up to 150 ms and collision substeps to 40 ms. During movement, lower the drawing resolution to limit GPU work.
-3. Keep the camera within 5.65 units of the center and at least 1.82 units from every plinth center. Axis-by-axis movement allows sliding. Display an action within 3.2 units when the facing dot product exceeds 0.92. This is level-floor movement with yaw, without flight, jumping or pitch.
+3. Keep the camera within 5.65 units of the center and at least 1.82 units from every plinth center. Axis-by-axis movement allows sliding. Display an action within 3.2 units when the facing dot product exceeds 0.92. The visitor walks on a level floor, turns, and looks up and down (Page Up, Page Down or a drag); there is no flight or jumping.
 4. The default guided view avoids WebGL. The walk requests frames during input, redraws on resize and returns to the guide if setup fails or the context is lost. No server, account, location data or external 3D service is required.
 
 ## Repeatable review

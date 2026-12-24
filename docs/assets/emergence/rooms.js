@@ -3,10 +3,10 @@
 import { airfield, airliner, tags } from "./airport.js?v=1b8f11c4ed";
 import { garden, pondSurface } from "./garden.js?v=c920e6a48c";
 import { aquarium } from "./aquarium.js?v=9a35d9b558";
-import { mailroom, letterChute, chute } from "./mailroom.js?v=25aaa74d73";
+import { mailroom, letterChute, chute } from "./mailroom.js?v=de23ad8ad9";
 import { lectern, lecternModel } from "./lectern.js?v=c7a4c69dfb";
 import { doorway, landmark } from "./landmarks.js?v=32de4662d6";
-import { parting, runsOf, tracePoint } from "./exhibits.js?v=47d2255366";
+import { parting, runsOf, tracePoint } from "./exhibits.js?v=dc401e5a39";
 const { cos, sin, PI } = Math;
 const tau = PI*2;
 
@@ -24,6 +24,11 @@ export const spaces = [
 
 // How far a visitor may walk in each of the first six: either side of the middle, and north of it.
 export const limits = [[3.34,1],[4,1],[2.76,.99],[1.46,4.12],[3,.95],[2.13,4]];
+// The helix stands in a ring of columns, x and y. The bay in front of the door is open.
+export const columns = Array.from({length:20},(_,i) => [5*Math.cos(i*Math.PI/10),5*Math.sin(i*Math.PI/10)]).filter((_,i) => i !== 15);
+// Whether a visitor can stand here in one of the six project rooms.
+export const roomPath = (room,x,y) => Math.abs(x)<limits[room][0] && y>-5.86 && y<limits[room][1] &&
+  (room !== 4 || columns.every(([a,b]) => Math.hypot(a-x,b-y)>.62));
 
 // Kelp in the aquarium is animated with the animals, so the room lists each
 // plant in kelp (holdfast x, y, height, index) instead of meshing it.
@@ -438,11 +443,7 @@ function pavilion({ box, rod, curve }) {
     if(i%3===0) rod([x,y,z],[x,y,z+.65],.024,0);
   }
   curve(220,t=>[4.44*cos(13.46*t),4.44*sin(13.46*t),.65+7.5*t],.048,5,.001,.998);
-  for(let i=0;i<20;i++) {
-    // The bay in front of the door stands open.
-    if (i===15) continue;
-    const a=i*tau/20;
-    const x=5*cos(a),y=5*sin(a);
+  for (const [x,y] of columns) {
     rod([x,y,0],[x,y,7.8],.14,12);
     for(let k=0;k<4;k++) {
       const size=.78-k*.12;

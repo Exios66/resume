@@ -32,7 +32,7 @@ vec3 scatter(vec2 p, float dense, float wide) {
   if (own<1.-dense) return vec3(0.);
   vec2 at=(vec2(hash(cell+3.7),hash(cell+8.1))-.5)*.7;
   float size=.035+.09*hash(cell+5.5)*hash(cell+6.2)*2., near=length(q-at);
-  float spark=smoothstep(size+wide,size*.25,near)*min(1.,size/(wide+.02));
+  float spark=(1.-smoothstep(size*.25,size+wide,near))*min(1.,size/(wide+.02));
   return mix(vec3(.62,.78,1.),vec3(1.,.86,.62),hash(cell+1.9))*spark*(.75+.25*sin(clockTime*(.5+own)+own*90.));
 }
 vec4 nightVault(vec3 at, vec3 ray) {
@@ -61,33 +61,33 @@ vec4 nightVault(vec3 at, vec3 ray) {
       line=min(line,length(w-e*clamp(dot(w,e)/dot(e,e),0.,1.)));
       star=min(star,min(length(w),length(q-chart[i].zw)));
     }
-    rgb+=vec3(.96,.70,.36)*smoothstep(.012+thin,.0,line)*.62*smoothstep(.05,.11,star);
-    rgb=mix(rgb,vec3(1.,.93,.78),smoothstep(.048+thin,.020,star));
+    rgb+=vec3(.96,.70,.36)*(1.-smoothstep(.0,.012+thin,line))*.62*smoothstep(.05,.11,star);
+    rgb=mix(rgb,vec3(1.,.93,.78),(1.-smoothstep(.020,.048+thin,star)));
     rgb+=vec3(1.,.72,.38)*exp(-star*star*90.)*.34;
   } else if (run.y==0) {
     // A young moon, waxing, full and waning, from one empty panel to the next.
     float k=float(panel), side_=panel==11 ? -1. : 1.;
     float disc=length(q), full=panel==7 ? -1.5 : panel==1 ? .74 : 0.;
     float lit_=smoothstep(-.02,.02,side_*q.x-full*sqrt(max(0.,.1764-q.y*q.y)));
-    float face=smoothstep(.42+thin,.42-thin,disc);
+    float face=(1.-smoothstep(.42-thin,.42+thin,disc));
     rgb=mix(rgb,mix(vec3(.06,.075,.19),vec3(1.,.90,.70)*(.86+.16*noise(q*7.+k)),lit_),face);
-    rgb+=vec3(1.,.74,.42)*(smoothstep(.018+thin,.0,abs(disc-.50))*.55+exp(-pow(max(0.,disc-.42)*5.,2.))*.14*(1.-face)*lit_);
+    rgb+=vec3(1.,.74,.42)*((1.-smoothstep(.0,.018+thin,abs(disc-.50)))*.55+exp(-pow(max(0.,disc-.42)*5.,2.))*.14*(1.-face)*lit_);
   }
   // Gilded ribs between the panels, and three hoops that carry them.
   float rib=abs(abs(fract(side)-.5)-.5)*6.283185/12.*round_, wideRib=max(max(fwidth(h.x),fwidth(h.y))*7.62,.004);
-  float gold=smoothstep(.050+wideRib,.050-wideRib,rib)*smoothstep(.27,.30,low);
+  float gold=(1.-smoothstep(.050-wideRib,.050+wideRib,rib))*smoothstep(.27,.30,low);
   float hoop=min(min(abs(low-.30),abs(low-.54)),abs(low-1.40))*4.3, wideHoop=max(fwidth(low)*4.3,.004);
-  gold=max(gold,smoothstep(.040+wideHoop,.040-wideHoop,hoop));
+  gold=max(gold,(1.-smoothstep(.040-wideHoop,.040+wideHoop,hoop)));
   // A row of studs under the last hoop, like the lamps of an old theatre.
   vec2 stud=vec2((fract(az/6.283185*96.)-.5)*6.283185/96.*round_,(low-1.47)*4.3);
-  float bulb=smoothstep(.075+wideHoop,.045,length(stud));
-  vec3 leaf_=mix(vec3(.42,.22,.08),vec3(1.,.72,.34),.35+.45*smoothstep(.05,0.,min(rib,hoop))+.2*noise(vec2(az*40.,low*30.)));
+  float bulb=(1.-smoothstep(.045,.075+wideHoop,length(stud)));
+  vec3 leaf_=mix(vec3(.42,.22,.08),vec3(1.,.72,.34),.35+.45*(1.-smoothstep(0.,.05,min(rib,hoop)))+.2*noise(vec2(az*40.,low*30.)));
   rgb=mix(rgb,leaf_,gold);
   // An eclipse at the crown, over the pool.
   float crown=low*4.3;
-  rgb=mix(rgb,vec3(.018,.022,.07),smoothstep(.62,.58,crown));
-  rgb+=vec3(1.,.80,.50)*(exp(-pow((crown-.66)*9.,2.))+.35*smoothstep(1.25,.66,crown)*step(.62,crown)*(.6+.4*pow(abs(cos(az*12.)),3.)));
+  rgb=mix(rgb,vec3(.018,.022,.07),(1.-smoothstep(.58,.62,crown)));
+  rgb+=vec3(1.,.80,.50)*(exp(-pow((crown-.66)*9.,2.))+.35*(1.-smoothstep(.66,1.25,crown))*step(.62,crown)*(.6+.4*pow(abs(cos(az*12.)),3.)));
   rgb+=vec3(1.,.55,.24)*(exp(-(1.56-low)*5.5)*.42);
   rgb=mix(rgb,vec3(1.,.90,.66),bulb);
-  return vec4(rgb,clamp(.06+.55*bulb+.30*smoothstep(.05,.02,star)+.35*smoothstep(1.,.62,crown)*step(.60,crown),0.,.8));
+  return vec4(rgb,clamp(.06+.55*bulb+.30*(1.-smoothstep(.02,.05,star))+.35*(1.-smoothstep(.62,1.,crown))*step(.60,crown),0.,.8));
 }`;

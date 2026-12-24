@@ -89,7 +89,7 @@ vec3 ceilingOf(vec3 p, vec3 ray, float away, float t) {
   // The deep, mirrored, with the reef's own colour low in it.
   // Creases in the surface catch the light from any side.
   float lace=lightNet(p.xy*.13+g*.35,t,away*.09);
-  vec3 mirror=scattered(back,${n(tank.top)},14.)*(.62+.9*lace)+vec3(.030,.060,.050)*smoothstep(0.,-.8,back.z)+vec3(.30,.62,.62)*lace*lace*1.1;
+  vec3 mirror=scattered(back,${n(tank.top)},14.)*(.62+.9*lace)+vec3(.030,.060,.050)*(1.-smoothstep(-.8,0.,back.z))+vec3(.30,.62,.62)*lace*lace*1.1;
   if (k<=0.) return mirror;
   float cosT=sqrt(k), graze=.02+.98*pow(1.-cosT,5.);
   vec3 out1=normalize(1.333*ray+(1.333*c-cosT)*down);

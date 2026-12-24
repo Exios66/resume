@@ -263,6 +263,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   const usable = target => target && target !== document.body && target.isConnected &&
     !target.closest("[hidden]") && target.getClientRects().length > 0;
   gallery.addEventListener("close", () => {
+    if (gallery.open) return;
     const active = document.activeElement;
     const lost = !active || active === document.body;
     if (lost || gallery.contains(active)) {
@@ -287,7 +288,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     if (!entry && !returning) remember();
     cancelAnimationFrame(frame);
     try {
-      const { createGallery } = await import("./rotunda.js?v=2a1bb928b7");
+      const { createGallery } = await import("./rotunda.js?v=96b833befc");
       if (field.hidden || !gallery.open) return;
       museum ??= createGallery(gallery, models, portrait, i => {
         gallery.close();
@@ -305,11 +306,11 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     }
   }
   get(".museum-entry").onclick = visit;
-  gallery.onclose = render;
+  gallery.onclose = () => { if (!gallery.open) render(); };
   let entry = false, returning = false;
   function remember() {
     history.scrollRestoration = "manual";
-    history.pushState({ museum: true }, "");
+    if (!history.state?.museum) history.pushState({ museum: true }, "");
     entry = true;
   }
   addEventListener("popstate", () => {
@@ -319,7 +320,10 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       else history.scrollRestoration = "auto";
       return;
     }
-    if (!entry) return;
+    if (!entry) {
+      if (history.state?.museum) visit();
+      return;
+    }
     const beside = document.querySelector(".reader[open],.book[open]");
     if (beside) {
       beside.querySelector(".reader-bar button:not([hidden]),.book-close").click();
@@ -619,7 +623,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   function warmMuseum() {
     if (warmed || navigator.connection?.saveData) return;
     warmed = true;
-    import("./rotunda.js?v=2a1bb928b7").catch(() => {});
+    import("./rotunda.js?v=96b833befc").catch(() => {});
     fetch("assets/emergence/atrium.webp", { priority: "low" }).then(response => response.blob()).catch(() => {});
   }
   let g;

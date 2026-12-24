@@ -1,9 +1,9 @@
 // Owned by the walk's WebGL context. Reuse the same shadow map as the camera
 // moves, and reuse the reef's color and depth while only the animals move.
-import { acts, begun, berth } from "./exhibits.js?v=47d2255366";
+import { acts, begun, berth } from "./exhibits.js?v=dc401e5a39";
 import { carry, tags } from "./airport.js?v=1b8f11c4ed";
 import { tank } from "./aquarium.js?v=9a35d9b558";
-import { sea } from "./water.js?v=f69bff76bc";
+import { sea } from "./water.js?v=95d37744c9";
 import { spout, spoutBeat } from "./places.js?v=eaf8ce131c";
 import { pivots } from "./landmarks.js?v=32de4662d6";
 export const netUnit = 13;

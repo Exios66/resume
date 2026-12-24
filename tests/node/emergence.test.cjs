@@ -1155,3 +1155,20 @@ test('programs needed together are begun without waiting for one another, and a 
   assert.throws(() => compile(gl, 'vertex', 'broken'), /line 3 is wrong/);
   assert.notEqual(compile(gl, 'vertex', 'two'), made[1], 'a program belongs to whoever took it');
 });
+
+test("nobody can stand inside the pavilion's columns, and the way in and round stays open", async () => {
+  const { columns, roomPath, limits } = await import("../../assets/emergence/rooms.js");
+  const reach=(x,y) => Math.abs(x)<limits[4][0] && y>-5.86 && y<limits[4][1], inReach=columns.filter(([x,y]) => reach(x,y));
+  assert.equal(columns.length,19);
+  assert.equal(inReach.length,4);
+  for (const [x,y] of inReach) for (const [dx,dy] of [[0,0],[.4,0],[-.4,0],[0,.4],[0,-.4]]) assert.equal(roomPath(4,x+dx,y+dy),false,[x+dx,y+dy].join());
+  // From the door, through the open bay and between the columns, the floor is one piece.
+  const step=.1, key=(i,j) => i+","+j, seen=new Set([key(0,-55)]), queue=[[0,-55]];
+  for (const [i,j] of queue) for (const [a,b] of [[i+1,j],[i-1,j],[i,j+1],[i,j-1]])
+    if (!seen.has(key(a,b)) && roomPath(4,a*step,b*step)) { seen.add(key(a,b)); queue.push([a,b]); }
+  let floor=0;
+  for (let i=-30;i<=30;i++) for (let j=-59;j<=10;j++) if (roomPath(4,i*step,j*step)) floor++;
+  assert.equal(seen.size,floor);
+  // The other rooms keep their plain floors.
+  for (const room of [0,1,2,3,5]) assert.equal(roomPath(room,0,0),true);
+});

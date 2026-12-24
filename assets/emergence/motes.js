@@ -62,12 +62,12 @@ void main() {
   float r=length(q);
   if (r>1.) discard;
   if (bubble<.5) {
-    float disc=mix(smoothstep(1.,.1,r),smoothstep(1.,.82,r)*(.75+.25*r),soft1);
+    float disc=mix((1.-smoothstep(.1,1.,r)),(1.-smoothstep(.82,1.,r))*(.75+.25*r),soft1);
     color=vec4(tint.rgb*disc*max(.10,tint.a)*.85,0.);
     return;
   }
   // A bubble is a mirror at its rim and a window in its middle, with the bright surface upside down in it.
-  float rim=smoothstep(.55,.95,r)*smoothstep(1.,.93,r), top=smoothstep(.42,.12,length(q-vec2(-.28,-.38))), under=smoothstep(.75,.35,length(q-vec2(.05,.42)))*.35;
+  float rim=smoothstep(.55,.95,r)*(1.-smoothstep(.93,1.,r)), top=(1.-smoothstep(.12,.42,length(q-vec2(-.28,-.38)))), under=(1.-smoothstep(.35,.75,length(q-vec2(.05,.42))))*.35;
   color=vec4(tint.rgb*(rim*.85+top*1.1+under)*min(1.,tint.a*1.6),(.10+.25*rim)*min(1.,tint.a));
 }`;
 

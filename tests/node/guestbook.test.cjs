@@ -87,6 +87,17 @@ test("the store checks what it is sent, whatever the page did",() => {
   assert.deepEqual(store.cells.slice(1).map(row => row[2]),["=1+1","+1 from me","10/10"]);
 });
 
+test("a signature whose box could not be made is still kept, told of and shown once it says TRUE",() => {
+  let now = +new Date("2026-12-22T12:00:00Z");
+  const store = openStore({ now:() => new Date(now), boxes:false });
+  assert.deepEqual(store.post({ name:"Ada", message:"Hello" }),{ ok:true });
+  assert.equal(store.mail.length,1);
+  assert.deepEqual(store.read().entries,[]);
+  store.tick("Ada");
+  now += 61e3;
+  assert.deepEqual(store.read().entries.map(e => e.name),["Ada"]);
+});
+
 test("the store signs a repeated press once, slows a flood, and writes to its owner once an hour",() => {
   let now = +new Date("2026-12-22T12:00:00Z"), locked = false;
   const store = openStore({ now:() => new Date(now), locked:() => locked });

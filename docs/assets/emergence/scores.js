@@ -8,7 +8,7 @@
 //   sorting   a post office lobby in the 1930s. A vibraphone, a clock, paper and brass.
 // Every room keeps to notes that sit with the hall's open fifth on A, so a door can be crossed in the middle of a phrase,
 // and no two are tuned alike: the thumb piano once had the garden's own five notes.
-import { berth } from "./exhibits.js?v=47d2255366";
+import { berth } from "./exhibits.js?v=dc401e5a39";
 import { pivots } from "./landmarks.js?v=32de4662d6";
 const { random, sin, exp, floor, min, max, abs } = Math;
 

@@ -15,15 +15,18 @@ Until the address below is filled in, the museum shows no "Guest book" button an
    verified, because you wrote it and nobody else has reviewed it.
 4. Press **Deploy › New deployment**, choose the type **Web app**, set *Execute as* to **Me** and *Who has access* to
    **Anyone**, and deploy. Copy the web app's address, which ends in `/exec`.
-5. Open that address in a browser. It should show `{"entries":[]}`.
+5. Open that address in a browser. It should show `{"entries":[]}`. Anything else means that the script cannot reach the
+   sheet: check that you opened Apps Script from inside the sheet (step 2), because a script made on its own has no sheet.
 6. In `emergence.qmd`, put the address into `data-guest-book=""` on the museum's `<dialog>`, then render the site.
+   Sign the book once yourself and check that the row arrives.
 
 The address is public, and that is fine: it can only add a signature that passes the rules, or list the approved ones.
 
 ## Look after it
 
 - Each signature is a row. **Tick Show** to let visitors see it, usually within a minute. Untick it, or delete the row,
-  to take it out again.
+  to take it out again. A row without a box works too: type `TRUE` under Show. A visitor who already has the book open
+  keeps what it showed until they open it again; a page cannot be called back from someone's screen.
 - You get one short email an hour at most when someone signs. Set `NOTIFY` to `false` to stop that.
 - After changing the script, use **Deploy › Manage deployments › Edit › New version**. The address stays the same.
 

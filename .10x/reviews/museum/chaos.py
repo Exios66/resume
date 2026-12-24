@@ -74,7 +74,10 @@ def main():
                 started = time.time()
                 try:
                     result = MuseumChaos(context.new_page(), base, seed, touch=args.touch, faults=args.faults).run(args.steps)
-                    print(json.dumps({"engine": engine, "seed": seed, "ok": True, "seconds": round(time.time() - started),
+                    # A run that never drew a room in 3D tested only the guide, so it is not a pass.
+                    walked = result["frames_checked"] > 0
+                    failures += not walked
+                    print(json.dumps({"engine": engine, "seed": seed, "ok": walked, **({} if walked else {"why": "no 3D frame was drawn"}), "seconds": round(time.time() - started),
                                       "frames_checked": result["frames_checked"], "contexts": result["contexts"],
                                       "lost": result["lost"]}), flush=True)
                 except ChaosFailure as failure:

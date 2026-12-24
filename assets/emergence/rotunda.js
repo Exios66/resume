@@ -590,7 +590,14 @@ export function createGallery(dialog, models, portrait, observe) {
   enter.onclick = () => walking && target === "book" ? book.click() : visit(bays[index].room);
   find(".aquarium").onclick = () => visit(6);
   find(".garden").onclick = () => visit(7);
-  dialog.addEventListener("close",() => {
+  // The close event arrives a task after close(), and the museum can be open again by then. So whichever
+  // comes first, the event or the next visit, puts the last one away, and only once.
+  let away = true;
+  dialog.addEventListener("close",() => { if (!dialog.open) putAway(); });
+  function putAway() {
+    if (away) return;
+    away = true;
+    quiet();
     if (loading) {
       loading.abort();
       loading = null;
@@ -612,7 +619,7 @@ export function createGallery(dialog, models, portrait, observe) {
       rested = true;
       retireWorker();
     },60000);
-  });
+  }
   // rested: that minute has passed and nothing is held.
   let resting, rested = false;
   const quality=find(".quality");
@@ -772,9 +779,11 @@ export function createGallery(dialog, models, portrait, observe) {
   let openBook;
   book.onclick = async () => {
     try {
-      openBook ??= (await import("./guestbook.js")).createBook(dialog,store,on => walk?.hold(on));
-      openBook();
+      // Kept from the first press, so a second one while the code is on its way does not make a second book.
+      openBook ??= import("./guestbook.js").then(({createBook}) => createBook(dialog,store,on => walk?.hold(on)));
+      (await openBook)();
     } catch {
+      openBook = undefined;
       find(".caption").textContent = "The guest book did not open. Check the connection and try again.";
     }
   };
@@ -901,8 +910,9 @@ export function createGallery(dialog, models, portrait, observe) {
   // The door at the back of a room leads out to the hall.
   dialog.addEventListener("leave",leaveWalk);
   dialog.addEventListener("cue",event => ambience?.cue(event.detail));
-  dialog.addEventListener("close",quiet);
   return () => {
+    putAway();
+    away = false;
     clearTimeout(resting);
     rested = false;
     show();

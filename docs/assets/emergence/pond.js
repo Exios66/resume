@@ -1,10 +1,10 @@
 // Life in the glass garden: koi that come to be fed, butterflies, dragonflies, hummingbirds and
 // fireflies. Every position is a function of the clock, so a paused garden holds still and an
 // opened one always begins the same way; only feeding the koi adds a moment of its own.
-import { compile, sunlight, waterLight, swell } from "./render-passes.js?v=5deea23fe7";
+import { compile, sunlight, waterLight, swell } from "./render-passes.js?v=9bb41a9187";
 import { builder, stations, spine, weld } from "./mesh.js?v=e566d5f341";
 import { pads, pond, pondField, pondBed } from "./garden.js?v=c920e6a48c";
-import { peacock, frog, moonMoth, lights, swarm, beat, puff, train, bearing, plumage } from "./fauna.js?v=004a8a9b6e";
+import { peacock, frog, moonMoth, lights, swarm, beat, puff, train, bearing, plumage } from "./fauna.js?v=bca1ca8f94";
 const { sin, cos, PI, atan2, hypot, min, max, abs, floor, sqrt } = Math;
 const tau = PI*2;
 const H = (i,k) => { const v = sin(i*127.1+k*311.7)*43758.5453; return v-floor(v); };
@@ -444,7 +444,7 @@ vec3 scales(vec2 p, out float gloss) {
   vec2 from=p-vec2(p.x>-.02 ? .1 : -.05,.02);
   float a=atan(from.y,from.x);
   vein=1.-smoothstep(.03,.11,abs(fract(a*4.2)-.5));
-  float spots=smoothstep(.26,.18,length(fract(vec2(a*5.5,r*7.))-.5))*step(.72,r);
+  float spots=(1.-smoothstep(.18,.26,length(fract(vec2(a*5.5,r*7.))-.5)))*step(.72,r);
   gloss=0.;
   vec3 dark=vec3(.03,.025,.03);
   int kind=which%4;
@@ -463,7 +463,7 @@ void main() {
   if (material==39) {
     float far=length(world-viewer);
     if (glow<.02) { color=vec4(.10,.09,.04,0.); return; }
-    color=vec4(mix(vec3(.55,.85,.18),vec3(1.,1.,.62),glow)*(.35+.75*glow),glow*smoothstep(26.,4.,far));
+    color=vec4(mix(vec3(.55,.85,.18),vec3(1.,1.,.62),glow)*(.35+.75*glow),glow*(1.-smoothstep(4.,26.,far)));
     return;
   }
   vec3 base; float gloss=.3, sheen=0.;
@@ -496,7 +496,7 @@ void main() {
   else if (material==46) {
     // A gold iris and a level pupil.
     vec2 e=vec2(local.x-.305,local.z-.432);
-    base=mix(vec3(.90,.66,.16),vec3(.02),smoothstep(1.05,.8,length(e*vec2(40.,95.)))); gloss=2.;
+    base=mix(vec3(.90,.66,.16),vec3(.02),(1.-smoothstep(.8,1.05,length(e*vec2(40.,95.))))); gloss=2.;
   } else if (material==47) {
     n*=sign(dot(n,V)+1e-4);
     float through1;
@@ -513,7 +513,7 @@ void main() {
   else if (material==34) base=vec3(.06,.05,.05);
   else if (material==35) { base=mix(vec3(.02,.42,.62),vec3(.15,.85,.55),step(.02,local.x)); if (fract(local.x*9.)<.2) base*=.35; gloss=1.; }
   else if (material==37) {
-    float throat=smoothstep(.0,-.05,local.z-.03)*smoothstep(.22,.34,local.x)*step(local.x,.53);
+    float throat=(1.-smoothstep(-.05,.0,local.z-.03))*smoothstep(.22,.34,local.x)*step(local.x,.53);
     base=local.x>.54 ? vec3(.05) : mix(mix(vec3(.80,.78,.70),vec3(.03,.42,.22),smoothstep(-.06,.02,local.z)),vec3(1.,.06,.30),throat);
     gloss=1.2;
   } else if (material==40) base=vec3(.72,.44,.20);

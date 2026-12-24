@@ -1,12 +1,12 @@
 // The compass: a small plan of the space a visitor is in, which opens in place without leaving the walk.
-import { spaces, limits } from "./rooms.js?v=5f6ad2067b";
-import { bays, tour } from "./bays.js?v=95533d474d";
+import { spaces, limits } from "./rooms.js?v=e253ed3fab";
+import { bays, tour } from "./bays.js?v=8116b65b75";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
 import { gardenChart, pond } from "./garden.js?v=c920e6a48c";
-import { visitors } from "./pond.js?v=78b140d02b";
-import { firsts, swimmers } from "./reef.js?v=1bdab27cbb";
+import { visitors } from "./pond.js?v=9c72363a08";
+import { firsts, swimmers } from "./reef.js?v=b6b23f484b";
 import { tank, dome, decks, alcoves, columns, columnRadius, bathysphere } from "./aquarium.js?v=9a35d9b558";
-import { wall, desk } from "./mailroom.js?v=25aaa74d73";
+import { wall, desk } from "./mailroom.js?v=de23ad8ad9";
 
 const gold="#ffdb94", jade="#207067", path="#bbd0ce";
 const bearings=["north","northeast","east","southeast","south","southwest","west","northwest"];

@@ -1,8 +1,8 @@
 // The museum's plan: six rooms as wings round the rotunda, the aquarium under its pool, the glasshouse
 // garden to the east and the round sorting hall to the west. Shares the first-person view's bays.
-import { spaces } from "./rooms.js?v=5f6ad2067b";
-import { bays } from "./bays.js?v=95533d474d";
-import { kinds } from "./mailroom.js?v=25aaa74d73";
+import { spaces } from "./rooms.js?v=e253ed3fab";
+import { bays } from "./bays.js?v=8116b65b75";
+import { kinds } from "./mailroom.js?v=de23ad8ad9";
 
 // The visitor on the plan: the night watch's owl, one square per pixel.
 const owl = [

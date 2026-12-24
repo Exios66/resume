@@ -32,7 +32,8 @@ const assert = require("node:assert/strict");
     await shot('walk');
     await click('.walk');
     await click('.plan'); await shot('map'); await click('.plan');
-    for(let i=0;i<6;i++){
+    // The seven exhibits in the order their dials stand; the mail room is space 8.
+    for(const i of [0,1,2,3,4,8,5]){
       await click('.enter-room');
       await page.locator('[data-space="'+i+'"]').waitFor();
       await shot('room-'+i);

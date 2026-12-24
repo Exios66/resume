@@ -297,6 +297,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   // The close event is queued, so a rendering update can run first; Safari then has already dropped
   // focus from the hidden button to the body, and that lost focus is handed back too.
   gallery.addEventListener("close", () => {
+    // Already open again: the focus belongs to the new visit.
+    if (gallery.open) return;
     const active = document.activeElement;
     const lost = !active || active === document.body;
     if (lost || gallery.contains(active)) {
@@ -344,7 +346,7 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
     }
   }
   get(".museum-entry").onclick = visit;
-  gallery.onclose = render;
+  gallery.onclose = () => { if (!gallery.open) render(); };
   // On a phone, Back is how a full-screen view is closed. Opening the museum adds one history entry,
   // which Back pops to return to the sky; leaving any other way removes it again. The page does not
   // restore its old scroll on that step, so a study chosen in the museum stays in view.
@@ -353,7 +355,8 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
   let entry = false, returning = false;
   function remember() {
     history.scrollRestoration = "manual";
-    history.pushState({ museum: true }, "");
+    // After Back, or a reload, the page can already be on the museum's entry. One is enough.
+    if (!history.state?.museum) history.pushState({ museum: true }, "");
     entry = true;
   }
   addEventListener("popstate", () => {
@@ -363,7 +366,11 @@ document.querySelector(".scope").addEventListener("models", ({ detail: models })
       else history.scrollRestoration = "auto";
       return;
     }
-    if (!entry) return;
+    if (!entry) {
+      // Forward, onto the entry of a visit that Back had closed, goes back in.
+      if (history.state?.museum) visit();
+      return;
+    }
     // With a case study open beside an exhibit, Back is one page back in it, or back to the exhibit.
     // It closes the guest book the same way.
     const beside = document.querySelector(".reader[open],.book[open]");

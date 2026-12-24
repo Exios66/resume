@@ -5156,6 +5156,33 @@ def test_the_guest_book_says_what_went_wrong_and_loses_nothing(site):
         page.close()
 
 
+def test_pressing_twice_while_the_guest_book_loads_opens_one_book(site):
+    """On a slow line the button can be pressed again before the book's code arrives. One book opens, one Close shuts
+    it, and a line that fails is tried again at the next press."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    held = []
+    try:
+        dialog, book, _ = _guest_book(page, base, _visitors(2))
+        page.route("**/guestbook.js*", lambda route: held.append(route))
+        with page.expect_request("**/guestbook.js*"):
+            dialog.locator(".guest-book").click()
+        dialog.locator(".guest-book").click()
+        page.wait_for_timeout(100)
+        for route in held:
+            route.continue_()
+        expect(book).to_have_count(1)
+        expect(book).to_be_visible()
+        book.locator(".book-close").click()
+        expect(book).to_be_hidden()
+        assert page.locator("dialog[open]").count() == 1
+        dialog.locator(".guest-book").click()
+        expect(book).to_be_visible()
+        expect(book).to_have_count(1)
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize("panel", ["guest book", "case study"])
 def test_a_room_on_its_way_waits_for_what_is_being_read(site, panel):
     """A panel opened while a room is still loading comes first: nothing walks behind it, and the room opens when
@@ -6045,6 +6072,73 @@ def test_leaving_and_reopening_at_once_keeps_the_museum_open(site, order):
         page.close()
 
 
+def test_a_late_close_event_leaves_the_next_visit_alone(site):
+    """The browser sends the close event a task after the museum closes. One that arrives after the visitor is back
+    must not end their walk, wipe the view or start the minute after which everything is given back."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 640, "height": 420}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        late = "() => document.querySelector('.rotunda').dispatchEvent(new Event('close'))"
+        size = "document.querySelector('.rotunda canvas').width"
+        assert page.evaluate(size) > 1
+        page.evaluate(late)
+        assert page.evaluate(size) > 1, "the view was wiped"
+        dialog.locator(".walk").click()
+        expect(page.locator(".rotunda.walking .walk-view")).to_be_visible(timeout=20000)
+        page.evaluate(late)
+        expect(dialog).to_have_class(re.compile("walking"))
+        # A real close still ends the walk and gives the picture's memory back.
+        page.keyboard.press("Escape")
+        expect(dialog).to_be_hidden()
+        page.wait_for_function(size + " === 1")
+        assert "walking" not in dialog.get_attribute("class")
+        expect(page.locator(".museum-entry")).to_be_focused()
+    finally:
+        page.close()
+
+
+def test_forward_goes_back_into_the_museum_and_adds_no_history(site):
+    """Back closes the museum and Forward opens it again on the same history entry. However often a visitor comes and
+    goes, one Back closes it and the next leaves the page. A page reloaded inside the museum's entry uses it too."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    try:
+        page.goto(base + "about.html")
+        dialog = _open_museum(page, base)
+        length = page.evaluate("history.length")
+        page.go_back()
+        expect(dialog).to_be_hidden()
+        page.go_forward()
+        expect(dialog).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(dialog).to_be_hidden()
+        page.wait_for_function("history.state === null")
+        page.go_forward()
+        expect(dialog).to_be_visible()
+        assert page.evaluate("history.length") == length
+        page.reload()
+        assert page.evaluate("history.state.museum")
+        page.locator(".login").click()
+        page.locator(".museum-entry").click()
+        expect(dialog).to_be_visible()
+        assert page.evaluate("history.length") == length
+        page.keyboard.press("Escape")
+        expect(dialog).to_be_hidden()
+        page.wait_for_function("history.state === null")
+        # Logged out there is no museum to go forward into.
+        page.locator(".scope-exit").click()
+        expect(page.locator(".login")).to_be_visible()
+        page.go_forward()
+        page.wait_for_timeout(300)
+        expect(dialog).to_be_hidden()
+        page.go_back()
+        page.go_back()
+        expect(page).to_have_url(re.compile(r"about\.html$"))
+    finally:
+        page.close()
+
+
 CONTROL_FAULTS = """d => {
   const seen = [...d.querySelectorAll('button,a,select')].filter(e => e.checkVisibility()).map(e => [e.className || e.textContent, e.getBoundingClientRect()]);
   const faults = [];
@@ -6513,6 +6607,40 @@ def test_a_tap_on_the_floor_walks_there(site, motion):
         page.evaluate("() => { window.peak = -9; const watch = () => { window.peak = Math.max(peak, pose()[1]); requestAnimationFrame(watch); }; watch(); }")
         page.keyboard.press("ArrowDown")
         page.wait_for_function("pose()[1] < peak-.06", timeout=WALK_WAIT)
+    finally:
+        page.close()
+
+
+def test_the_last_step_of_a_move_is_told_to_the_sound(site):
+    """What a visitor hears follows where they stand, told at most eight times a second. With less motion asked for a
+    tap moves them at once, and a second tap within that pause must still be told, with nothing more pressed."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 480, "height": 300}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".walk").click()
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=20000)
+        _walk_pose(page)
+        page.evaluate("""() => {
+          window.stood = [];
+          document.querySelector('.rotunda').addEventListener('stand', event => stood.push(event.detail.slice(0, 2)));
+          const view = document.querySelector('.walk-view'), box = view.getBoundingClientRect();
+          const tap = down => { for (const type of ['pointerdown', 'pointerup']) view.dispatchEvent(new PointerEvent(type,
+            { bubbles:true, isPrimary:true, pointerId:1, button:0, clientX:box.left+240, clientY:box.top+down })); };
+          view.setPointerCapture = () => {};
+          // A quick device draws both taps and the frame after them within the pause. Software takes longer than
+          // that for one picture, so the clock stands still until they are drawn.
+          const now = performance.now();
+          performance.now = () => now;
+          tap(285);
+          window.between = pose()[1];
+          tap(285);
+          setTimeout(() => { delete performance.now; }, 1500);
+        }""")
+        between, last = page.evaluate("[between, pose()[1]]")
+        assert .3 < between < last - .3, "both taps moved the visitor"
+        page.wait_for_function("performance.now() > 0 && Object.hasOwn(performance, 'now') === false")
+        page.wait_for_function("stood.length && Math.abs(stood.at(-1)[1] - pose()[1]) < .01", timeout=8000)
     finally:
         page.close()
 

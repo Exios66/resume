@@ -3,14 +3,14 @@
 const fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
 const source = fs.readFileSync(path.join(__dirname,"../../scripts/guestbook/Code.gs"),"utf8");
 
-function openStore({ now = () => new Date(), rows = [], locked = () => false } = {}) {
+function openStore({ now = () => new Date(), rows = [], locked = () => false, boxes = true } = {}) {
   const cells = rows.map(row => [...row]), cache = new Map(), mail = [];
   // Dates come from the script's own realm in Google's sheet, so its Date is the one used here.
   class Clock extends Date { constructor(...given) { super(...(given.length ? given : [now()])); } }
   const range = (top,left,high = 1,wide = 1) => {
     const own = {
       getValues: () => Array.from({ length:high },(_,i) => Array.from({ length:wide },(_,j) => cells[top-1+i]?.[left-1+j] ?? "")),
-      insertCheckboxes: () => own, setFontWeight: () => own, setNumberFormat: () => own
+      insertCheckboxes() { if (!boxes) throw new Error("no box today"); return own; }, setFontWeight: () => own, setNumberFormat: () => own
     };
     return own;
   };

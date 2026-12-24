@@ -59,7 +59,8 @@ function doPost(event) {
     if (nth && now-nth[0] < 36e5) return reply({ ok:false, problem:"The book is busy. Try again in an hour." });
     // The apostrophe says that this is text. Without it a sheet runs "=1+1" and turns "10/10" into a date.
     sheet.appendRow([now,"'"+name,"'"+message,false]);
-    sheet.getRange(sheet.getLastRow(),4).insertCheckboxes();
+    // The signature is safe by now. Without its box, typing TRUE does the same, so the owner still hears of it.
+    try { sheet.getRange(sheet.getLastRow(),4).insertCheckboxes(); } catch (error) { console.warn(error); }
     tell(name);
     return reply({ ok:true });
   } finally { lock.releaseLock(); }

@@ -154,9 +154,9 @@ vec4 pigeonhole(vec3 at, vec3 ray, vec3 light) {
   lit += .30*smoothstep(.985,1.,sin(clockTime*(.12+.2*own)+own*61.));
   lit = min(lit,1.6);
   inside += ink*lit*(.35+.65*paper);
-  float inner = smoothstep(rim+.5*blur,rim-.5*blur,edge);
+  float inner = (1.-smoothstep(rim-.5*blur,rim+.5*blur,edge));
   vec3 lip = vec3(.95,.62,.27)*light*1.25;
-  vec3 near = mix(mix(wood,lip,smoothstep(.035+blur,.0,abs(edge-rim))*.75),inside,inner);
+  vec3 near = mix(mix(wood,lip,(1.-smoothstep(.0,.035+blur,abs(edge-rim)))*.75),inside,inner);
   // Too far off to look into, a hole is the average of what it holds.
   vec3 whole = mix(wood,mix(vec3(.15,.085,.05)*light,mix(vec3(.80,.72,.60),ink,.50)*light,.50),.72)+ink*lit*.5;
   return vec4(mix(near,whole,smoothstep(.30,.75,blur)),.10+.55*min(1.,lit)*inner);

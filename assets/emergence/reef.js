@@ -783,10 +783,10 @@ vec3 emperorSkin(vec3 p) {
   vec2 at = vec2(p.x*.62+float(which)*.37, p.z*.86+float(which)*.23);
   float stripe = smoothstep(.36,.62,texture(grown,at).r);
   vec3 c = mix(vec3(.05,.13,.62), vec3(1.,.80,.16), stripe);
-  c = mix(c, vec3(.02,.03,.10), smoothstep(.03,.0,abs(p.x-.16+.25*p.z*p.z)-.035)*.92);
+  c = mix(c, vec3(.02,.03,.10), (1.-smoothstep(.0,.03,abs(p.x-.16+.25*p.z*p.z)-.035))*.92);
   if (p.x > .2) c = mix(vec3(.20,.42,.86), vec3(.90,.93,.96), smoothstep(.36,.43,p.x));
   float mask = abs(p.x-.315-.35*(p.z-.05));
-  c = mix(c, vec3(.35,.72,1.), smoothstep(.062,.05,mask)); c = mix(c, vec3(.02,.02,.07), smoothstep(.045,.036,mask));
+  c = mix(c, vec3(.35,.72,1.), (1.-smoothstep(.05,.062,mask))); c = mix(c, vec3(.02,.02,.07), (1.-smoothstep(.036,.045,mask)));
   if (p.x < -.44) c = vec3(1.,.74,.10);
   if (p.z < -.29) c = mix(c, vec3(.10,.30,.95), .8);
   return c;
@@ -795,7 +795,7 @@ vec3 tangSkin(vec3 p) {
   vec3 blue = vec3(.03,.16,.98), c = blue;
   // A painter's palette in black, with a thumb hole of blue behind the head.
   float d = length((p.xz-vec2(-.08,.055))*vec2(1.,1.75)), hole = length((p.xz-vec2(-.10,.02))*vec2(1.,1.5));
-  c = mix(c, vec3(.012,.014,.05), smoothstep(.30,.28,d)*smoothstep(.115,.135,hole)*step(p.x,.40));
+  c = mix(c, vec3(.012,.014,.05), (1.-smoothstep(.28,.30,d))*smoothstep(.115,.135,hole)*step(p.x,.40));
   if (abs(p.z-.05-.1*(p.x-.2)) < .024 && p.x > .1 && p.x < .37) c = vec3(.012,.014,.05);
   float tail = (-p.x-.41)-abs(p.z)*.9;
   if (tail > -.03) c = mix(vec3(.012,.014,.05), vec3(1.,.84,.08), smoothstep(-.01,.0,tail));
@@ -843,8 +843,8 @@ vec3 skin(vec3 p, vec3 b, out float gloss, out float silver) {
   if (material == 61) {
     // White rings and spots, grown by the same rule as the angelfish's stripes with the balance tipped.
     gloss = .45;
-    float spot = smoothstep(.45,.75,texture(grown,p.xy*.92+float(which)*.29).g), near = smoothstep(.5,.2,abs(p.y));
-    vec3 top = mix(vec3(.035,.055,.10), vec3(.90,.95,.94), spot*smoothstep(.66,.42,p.x));
+    float spot = smoothstep(.45,.75,texture(grown,p.xy*.92+float(which)*.29).g), near = (1.-smoothstep(.2,.5,abs(p.y)));
+    vec3 top = mix(vec3(.035,.055,.10), vec3(.90,.95,.94), spot*(1.-smoothstep(.42,.66,p.x)));
     if (p.x < -.5) top = vec3(.03,.035,.05);
     return mix(vec3(.90,.92,.90)*(p.x > .1 && p.x < .3 && abs(p.y) < .16 && fract(p.x*22.) < .2 ? .5 : 1.), top, smoothstep(-.12,.2,b.z));
   }
@@ -853,7 +853,7 @@ vec3 skin(vec3 p, vec3 b, out float gloss, out float silver) {
   if (material == 64) {
     gloss = .5; silver = .12;
     vec3 c = mix(vec3(1.,.72,.42), vec3(1.,.34,.10), smoothstep(-.6,.3,b.z));
-    c = mix(c, vec3(.78,.30,.86), smoothstep(.02,.0,abs(p.z-.02-.28*(p.x-.36))-.010)*step(.18,p.x));
+    c = mix(c, vec3(.78,.30,.86), (1.-smoothstep(.0,.02,abs(p.z-.02-.28*(p.x-.36))-.010))*step(.18,p.x));
     if (p.x < -.5 || p.z > .17) c = mix(c, vec3(.95,.38,.62), .7);
     return eyeOf(p,c,.385,.02,.028);
   }
@@ -884,7 +884,7 @@ vec3 skin(vec3 p, vec3 b, out float gloss, out float silver) {
     // Rust stripes follow the whorls and stop before the mouth, where new shell is still plain.
     float r = length(p.xz)+1e-4, a = atan(p.z,-p.x), s = log(r/.43)/${whorl.toFixed(3)};
     float band = sin((a-s*.0)*9.+2.2*noise(vec2(a*2.,abs(p.y)*9.))+abs(p.y)*16.);
-    float old = smoothstep(-.35,.55,p.z+.55*p.x+.16)*smoothstep(.46,.18,abs(p.y)*2.2);
+    float old = smoothstep(-.35,.55,p.z+.55*p.x+.16)*(1.-smoothstep(.18,.46,abs(p.y)*2.2));
     gloss = .85;
     vec3 c = mix(vec3(.95,.90,.80), vec3(.66,.22,.10), smoothstep(-.05,.35,band)*old);
     return r < .06 ? vec3(.10,.07,.06) : c;
