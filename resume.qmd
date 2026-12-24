@@ -39,7 +39,7 @@ Master of Science in Psychology: Data Science in Human Behavior, UW–Madison (D
 :::
 
 ::: {.degree}
-*M.S., Psychology: Data Science in Human Behavior*. **GPA: 3.85**
+*M.S., Psychology: Data Science in Human Behavior*. **GPA: 3.56**
 :::
 
 - Psychology master's with a heavy data science concentration (roughly 95% of coursework is data science and data engineering), building on undergraduate neuroscience research, experimental design, and statistical analysis.
@@ -56,7 +56,7 @@ Master of Science in Psychology: Data Science in Human Behavior, UW–Madison (D
 ::: {.degree}
 *B.S., Psychology*
 
-Concentration: Neuroscience. **GPA: 3.93**
+Concentration: Neuroscience. **GPA: 3.79**
 :::
 
 - Coursework spanning cognitive and computational neuroscience, psychological theory, clinical psychology, psychopharmacology, psychometrics, psychological statistics, and early data science preparation — plus philosophy, neuroethics, and pre-law.

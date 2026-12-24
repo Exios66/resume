@@ -96,8 +96,8 @@ class ResumeContentTests(unittest.TestCase):
         entries = self.entries("Education")
         self.assertEqual(len(entries), 2)
         for entry, school, degree, gpa in (
-            (entries[0], "University of Wisconsin–Madison", "M.S., Psychology: Data Science in Human Behavior", "GPA: 3.85"),
-            (entries[1], "University of Wisconsin–Parkside", "B.S., Psychology", "GPA: 3.93"),
+            (entries[0], "University of Wisconsin–Madison", "M.S., Psychology: Data Science in Human Behavior", "GPA: 3.56"),
+            (entries[1], "University of Wisconsin–Parkside", "B.S., Psychology", "GPA: 3.79"),
         ):
             with self.subTest(school=school):
                 text = normalize(self.parser.text(entry))
