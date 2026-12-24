@@ -29,9 +29,11 @@ The address is public, and that is fine: it can only add a signature that passes
 - Each signature is a row. **Tick Show** to let visitors see it, usually within a minute. Untick it, or delete the row,
   to take it out again. A row without a box works too: type `TRUE` under Show. A book that is open on someone's
   screen looks again every minute, so it follows within about two. If it cannot reach the script, it keeps what it had
-  until it is closed.
+  until the page itself is closed or reloaded.
 - A visitor sees their own signature at once, marked as unread, from a copy in their browser. The copy goes the next
-  time they open the book after you show the signature, or after 30 days.
+  time they open the book after you show the signature, or after 30 days. Deleting the
+  row does not reach that copy; nobody else can see it.
+- The same name and message within ten minutes count as one press of the button, so they make one row.
 - To close the book, empty `data-guest-book`, render the site, and stop the script as well: **Deploy › Manage
   deployments › Archive**. The address would go on answering otherwise.
 - You get one short email an hour at most when someone signs. Set `NOTIFY` to `false` to stop that.

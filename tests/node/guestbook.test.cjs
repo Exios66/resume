@@ -98,6 +98,18 @@ test("a signature whose box could not be made is still kept, told of and shown o
   assert.deepEqual(store.read().entries.map(e => e.name),["Ada"]);
 });
 
+test("two visitors who share a name each get a row",() => {
+  let now = +new Date("2026-12-22T12:00:00Z");
+  const store = openStore({ now:() => new Date(now) });
+  store.post({ name:"John", message:"" });
+  now += 9*60e3;
+  assert.deepEqual(store.post({ name:"John", message:"" }),{ ok:true });
+  assert.equal(store.cells.length,2,"a press again soon after is the same signature");
+  now += 2*60e3;
+  assert.deepEqual(store.post({ name:"John", message:"" }),{ ok:true });
+  assert.equal(store.cells.length,3,"later it is someone else, whose row must reach the owner");
+});
+
 test("the store signs a repeated press once, slows a flood, and writes to its owner once an hour",() => {
   let now = +new Date("2026-12-22T12:00:00Z"), locked = false;
   const store = openStore({ now:() => new Date(now), locked:() => locked });

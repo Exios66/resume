@@ -53,8 +53,8 @@ function doPost(event) {
   if (!lock.tryLock(8000)) return reply({ ok:false, problem:"Someone else is signing. Try again in a moment." });
   try {
     const sheet = book(), before = rows(sheet), now = new Date();
-    // Pressing twice signs once.
-    if (before.slice(-50).some(row => String(row[1]) === name && String(row[2]) === message)) return reply({ ok:true });
+    // Pressing twice signs once. The same words after ten minutes are someone else with that name.
+    if (before.slice(-50).some(row => now-row[0] < 6e5 && String(row[1]) === name && String(row[2]) === message)) return reply({ ok:true });
     const nth = before[before.length-PER_HOUR];
     if (nth && now-nth[0] < 36e5) return reply({ ok:false, problem:"The book is busy. Try again in an hour." });
     // The apostrophe says that this is text. Without it a sheet runs "=1+1" and turns "10/10" into a date.
