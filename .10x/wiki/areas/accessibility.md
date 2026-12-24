@@ -36,7 +36,8 @@ right-to-left Arabic. Checks: `-k translated_pages` (four pages, three engines) 
 ## The sticky header
 
 From 721 px the header stays at the top, so `html` has `scroll-padding-top: 80px`: nothing scrolled to, by a jump link
-or by Shift+Tab, may stop under it (WCAG 2.4.11). A `scroll-margin-top` on that width only adds to it. Test:
+or by Shift+Tab, may stop under it (WCAG 2.4.11). A `scroll-margin-top` on that width only adds to it. The header's own
+controls take the 80 px back, or reaching one from halfway down a page would scroll it. Test:
 `-k under_the_header` (three pages, three engines). axe and the audit do not measure this.
 
 ## Bars

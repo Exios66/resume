@@ -34,7 +34,6 @@ See [Quality bars](quality-bars.md) for what each counts.
 | PR | What | State |
 | --- | --- | --- |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | another session's, base `main`; leave `projects/degen-llms*` to it |
-| #237 | The AI Build-out Ledger's bubble claim corrected | another session's, base `main`; leave the ledger pages to it |
 | #238 | GPAs corrected on the résumé, About and Research | another session's, base `main`; leave the GPA lines to it |
 
 The guest book stays closed until the owner sets up its store ([steps](../../scripts/guestbook/README.md)). Nothing merges

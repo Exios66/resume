@@ -2217,6 +2217,18 @@ def test_going_back_with_the_keyboard_never_lands_under_the_header(site, engines
         page.goto(base + path + "#" + heading.get_attribute("id"))
         page.wait_for_timeout(200)
         assert 76 <= heading.bounding_box()["y"] <= 92
+        # The header's own controls sit in the space it reserves. Reaching one from halfway down leaves the page still.
+        moved = page.evaluate("""async () => {
+          const moved = [];
+          for (const control of document.querySelectorAll('.site-header :is(a, button)')) {
+            scrollTo(0, 600);
+            control.focus();
+            for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+            moved.push(scrollY - 600);
+          }
+          return moved;
+        }""")
+        assert len(moved) >= 7 and all(abs(by) < 1 for by in moved), moved  # Firefox keeps fractions of a pixel
     finally:
         page.close()
 

@@ -245,6 +245,7 @@ p { margin: 0 0 12px; }
 .page :is(h2, h3, h4, [id]) { scroll-margin-top: 16px; }
 @media (min-width: 721px) {
   html { scroll-padding-top: 80px; }
+  .site-header :is(a, button) { scroll-margin-top: -80px; }
   .site-header {
     position: sticky; top: 0; z-index: 20; max-width: none; margin: 0;
     padding: 14px max(24px, calc((100% - var(--frame)) / 2));
