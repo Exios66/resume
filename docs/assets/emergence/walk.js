@@ -1,7 +1,7 @@
 import { portraitCard } from "./field-guide.js?v=afa37efbba";
 import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=fe82b066b4";
-import { compass } from "./compass.js?v=a8e93fc0a0";
-import { interior, hallAdditions, gardenPath, roomPath } from "./rooms.js?v=9554857f31";
+import { compass } from "./compass.js?v=6d685f017f";
+import { interior, hallAdditions, gardenPath, roomPath } from "./rooms.js?v=6283dc58d6";
 import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=24fad069cd";
 import { pond, pondField, overWater, residents } from "./garden.js?v=6d4d5ddd22";
 import { bathysphere, lamps, signs, signSize, screenHigh, curtainHigh, arrival, aquariumPath, clearSight, seatBy, onSeat, standing } from "./aquarium.js?v=f7f5fc8444";
@@ -15,8 +15,8 @@ import { motesPass, motesSources } from "./motes.js?v=c73bdab9fd";
 import { paving, spoutBeat } from "./places.js?v=3e5dd04de5";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=2a0920c326";
 import { crowns } from "./flora.js?v=f131799c29";
-import { wavePass } from "./waveroom.js?v=8862c41020";
-import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, waterAhead, ontoDesk, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js?v=2bc5cae8ca";
+import { wavePass } from "./waveroom.js?v=ed4b7a7a63";
+import { pool, desks, keyboards, hours, wavePath, waveSeat, waveWay, waterAhead, ontoDesk, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js?v=e662750b16";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, gate, wall } from "./mailroom.js?v=9912c6b08e";
 import { bays, isGallery, hallPath } from "./bays.js?v=5cec06b35b";
 import { lectern, lecternLamp } from "./lectern.js?v=c7a4c69dfb";
@@ -1747,7 +1747,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   // How high the visitor's eyes are, the seat they are on, and where they stood before they took it.
   let eyes = standing, seat = null, stood;
   const calm = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
-  const pause = dialog.querySelector(".pause-reef"), feed = dialog.querySelector(".feed"), play = dialog.querySelector(".begin");
+  const pause = dialog.querySelector(".pause-reef"), feed = dialog.querySelector(".feed"), play = dialog.querySelector(".begin"), sail = dialog.querySelector(".sail");
   const gaze = dialog.querySelector(".gaze");
   // Hidden while the book has nowhere to keep its signatures; then the lectern is only furniture.
   const guests = dialog.querySelector(".guest-book"), rest = dialog.querySelector(".rest");
@@ -1762,6 +1762,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     // Food falls and fish come only while time runs.
     feed.hidden = room!==7 && room!==9 || paused;
     play.hidden = room!==9 && (!acts[room] || paused);
+    sail.hidden = room!==9;
     if (active && living()) start();
   }
   pause.onclick = () => { paused = !paused; syncMotion(); };
@@ -1799,7 +1800,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (next && time-performed.at >= next[0]) { dialog.querySelector(".caption").textContent = next[1]; told++; }
     if (time-performed.at >= acts[room].lasts) performed = null;
   }
-  play.onclick = () => room===9 ? useComputer() : perform();
+  play.onclick = () => room===9 ? useComputer(0) : perform();
+  sail.onclick = () => useComputer(1);
   // The species guide. Tap an animal, or step through the species with Identify;
   // the chosen animal keeps a warm rim light as it swims.
   const locator=compass(dialog,draw.poses), card=portraitCard(dialog);
@@ -1953,18 +1955,18 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     else tell();
     return said;
   }
-  // Up to the computer, and into its terminal (terminal.js), which the museum's page opens. With the pool or a pier in
-  // between, it answers from where the visitor is.
-  const screen = [desk.x,desk.y,desk.top+.34];
-  function useComputer() {
+  // Up to a computer, and into what runs on it, which the museum's page opens: the terminal (terminal.js) on the first,
+  // the Wave Laboratory (wavelab.js) on the other. With the pool or a pier in between, it answers from where the visitor is.
+  function useComputer(k) {
+    const desk = desks[k], keys = keyboards[k], screen = [desk.x,desk.y,desk.top+.34];
     const use = () => {
       const spot = sight(screen,.17,canvas.getBoundingClientRect()), box = canvas.getBoundingClientRect();
       clear();
-      dialog.dispatchEvent(new CustomEvent("computer",{ detail:{
+      dialog.dispatchEvent(new CustomEvent(k ? "laboratory" : "computer",{ detail:{
         spot:spot && { x:box.left+spot.x, y:box.top+spot.y, r:2*spot.r },
         hours:{ names:hours.map(({ name }) => name), now:() => draw.waves.hour, turn:turnHour },
         wake(on) {
-          draw.waves.wake(on);
+          draw.waves.wake(on,k);
           if (!active || room!==9) return;
           // Whatever was held down while the terminal was on its way is let go. Afterwards the visitor looks up again.
           clear();
@@ -2006,16 +2008,23 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     const v = draw.view, side = (2*px/rect.width-1)/v.sx, c = Math.cos(v.angle), s = Math.sin(v.angle);
     return [s+side*c,c-side*s,(1-2*py/rect.height-v.lift)/v.sy];
   }
-  // On the computer, or on the desk under it, which is meant for the same.
+  // Which computer a point is on, or on the desk under it, which is meant for the same. Gives -1 for neither.
   function onMachine(px,py,rect) {
-    const v = draw.view, [dx,dy,dz] = toward(px,py,rect), machine = sight([desk.x,desk.y,desk.top+.3],.36,rect);
-    // A pier can hide a part of it. What counts is the part that was tapped.
-    return !!machine && Math.hypot(machine.x-px,machine.y-py) < machine.r && sees(v.x,v.y,v.x+dx*machine.z,v.y+dy*machine.z) ||
-      ontoDesk(v.x,v.y,dx,dy,dz,v.eye);
+    const v = draw.view, [dx,dy,dz] = toward(px,py,rect);
+    const hits = desk => {
+      const machine = sight([desk.x,desk.y,desk.top+.3],.36,rect);
+      // A pier can hide a part of it. What counts is the part that was tapped.
+      return !!machine && Math.hypot(machine.x-px,machine.y-py) < machine.r && sees(v.x,v.y,v.x+dx*machine.z,v.y+dy*machine.z) ||
+        ontoDesk(v.x,v.y,dx,dy,dz,v.eye,desk);
+    };
+    // With one behind the other, the nearer is meant.
+    const far = k => Math.hypot(desks[k].x-v.x,desks[k].y-v.y);
+    return desks.map((desk,k) => hits(desk) ? k : -1).filter(k => k >= 0).sort((a,b) => far(a)-far(b))[0] ?? -1;
   }
   function touchRoom(px,py,rect) {
-    if (!onMachine(px,py,rect)) return touchWater(px,py,rect);
-    useComputer();
+    const k = onMachine(px,py,rect);
+    if (k < 0) return touchWater(px,py,rect);
+    useComputer(k);
     return true;
   }
   const sing = name => dialog.dispatchEvent(new CustomEvent("cue",{ detail:name }));
@@ -2142,7 +2151,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (!throughDoor(room,v.x,v.y,dx,dy,dz,v.eye)) return false;
     // In the wave room a wall, a pier or the computer can stand in front of the door.
     const at = door.at(room);
-    return room !== 9 || sees(v.x,v.y,v.x+dx*(at-v.y)/dy,at) && !onMachine(px,py,rect);
+    return room !== 9 || sees(v.x,v.y,v.x+dx*(at-v.y)/dy,at) && onMachine(px,py,rect) < 0;
   }
   // Out through the door: walk up to it, then the page goes back to the hall.
   function depart() {
@@ -2620,7 +2629,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     },
     exit() {
       card(-1,0);
-      pause.hidden = identify.hidden = feed.hidden = play.hidden = gaze.hidden = pin.hidden = mark.hidden = true;
+      pause.hidden = identify.hidden = feed.hidden = play.hidden = sail.hidden = gaze.hidden = pin.hidden = mark.hidden = true;
       clearTimeout(idle);
       dialog.classList.remove("observing","by-foot");
       active = false;

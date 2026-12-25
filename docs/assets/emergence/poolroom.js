@@ -22,8 +22,12 @@ export const doorway = { wall:"s", at:0, half:1.08, spring:2.15, deep:.36 };
 export const piers = [[-3.66,3.4],[-3.66,8.9]], pierRadius = .52;
 // The desk with the old computer on it, turned to face whoever comes in.
 export const desk = { x:-2.55, y:-1.75, facing:[.62,-.785], half:[.72,.42], top:.74 };
-// Where someone stands to use it, and the way they look.
-export const keyboard = { x:desk.x+1.36*desk.facing[0], y:desk.y+1.36*desk.facing[1], face:Math.atan2(-desk.facing[0],-desk.facing[1]) };
+// Across from it a second one, on which the owner's Wave Laboratory runs.
+export const lab = { x:2.6, y:-1.8, facing:[-.62,-.785], half:desk.half, top:desk.top };
+export const desks = [desk,lab];
+// Where someone stands to use each, and the way they look.
+export const keyboards = desks.map(({ x, y, facing:[a,b] }) => ({ x:x+1.36*a, y:y+1.36*b, face:Math.atan2(-a,-b) }));
+export const keyboard = keyboards[0];
 
 // The four hours the computer keeps. Colours are linear light, from Wave Gen's own presets of the same names.
 const c = (...v) => v;
@@ -73,13 +77,13 @@ function outlook({ wall }, x, y) {
 
 const reach = .32;
 export const overPool = (x, y, grow = 0) => x>pool.x[0]-grow && x<pool.x[1]+grow && y>pool.y[0]-grow && y<pool.y[1]+grow;
-function byDesk(x, y, grow) {
-  const [a,b] = desk.facing, dx = x-desk.x, dy = y-desk.y;
-  return abs(dx*-b+dy*a) < desk.half[0]+grow && abs(dx*a+dy*b) < desk.half[1]+grow;
+function byDesk({ x:u, y:v, facing:[a,b], half }, x, y, grow) {
+  const dx = x-u, dy = y-v;
+  return abs(dx*-b+dy*a) < half[0]+grow && abs(dx*a+dy*b) < half[1]+grow;
 }
 // Whether a visitor can stand here: on the floor round the pool, or in the front of an alcove.
 export function wavePath(x, y) {
-  if (y < -5.86 || overPool(x,y,.14) || byDesk(x,y,.26)) return false;
+  if (y < -5.86 || overPool(x,y,.14) || desks.some(at => byDesk(at,x,y,.26))) return false;
   if (piers.some(([u,v]) => hypot(x-u,y-v) < pierRadius+reach-.04)) return false;
   if (x>hall.x[0]+reach && x<hall.x[1]-reach && y<hall.y[1]-reach) return true;
   return alcoves.some(nook => {
@@ -128,14 +132,14 @@ export function sees(x, y, u, v) {
   if (from !== to && (from && shut(from,into(from,x,y),into(from,u,v)) || to && shut(to,into(to,u,v),into(to,x,y)))) return false;
   return !piers.some(([p,q]) => passes(x,y,u,v,p,q) < pierRadius);
 }
-// The same for a place on the water, which the old computer can hide too.
-export const overlooks = (x, y, u, v) => sees(x,y,u,v) && passes(x,y,u,v,desk.x,desk.y) >= .3;
+// The same for a place on the water, which a computer can hide too.
+export const overlooks = (x, y, u, v) => sees(x,y,u,v) && desks.every(at => passes(x,y,u,v,at.x,at.y) >= .3);
 
-// Whether a line of sight from an eye that many metres up, going (dx,dy,dz), comes down on a part of the desk's top that can
+// Whether a line of sight from an eye that many metres up, going (dx,dy,dz), comes down on a part of a desk's top that can
 // be seen from there.
-export function ontoDesk(x, y, dx, dy, dz, eye) {
-  const t = (desk.top-eye)/dz, u = x+dx*t, v = y+dy*t;
-  return t > 0 && byDesk(u,v,0) && sees(x,y,u,v);
+export function ontoDesk(x, y, dx, dy, dz, eye, at = desk) {
+  const t = (at.top-eye)/dz, u = x+dx*t, v = y+dy*t;
+  return t > 0 && byDesk(at,u,v,0) && sees(x,y,u,v);
 }
 
 // The water a little way ahead of a visitor, for someone with no pointer: where they face, or the nearest to it they can see.
@@ -150,8 +154,9 @@ export function waterAhead(x, y, angle) {
 }
 
 // The way on foot from one place to another, round the pool: the points to walk through, the last one included. The turning
-// points are the four corners of the walk, the front of each alcove, and the strip between the piers and the water.
-const turnings = [[-5.6,-3.6],[7,-3.6],[7,13.6],[-5.6,13.6],...alcoves.map(nook => outOf(nook,0,-1)),...piers.map(([,q]) => [pool.x[0]-.25,q+1])];
+// points are the four corners of the walk, the floor by the door between the two computers, the front of each alcove, and
+// the strip between the piers and the water.
+const turnings = [[-5.6,-3.6],[.4,-4.2],[7,-3.6],[7,13.6],[-5.6,13.6],...alcoves.map(nook => outOf(nook,0,-1)),...piers.map(([,q]) => [pool.x[0]-.25,q+1])];
 const open = ([x,y], [u,v]) => {
   const n = Math.ceil(hypot(u-x,v-y)/.01) || 1;
   for (let k=0;k<=n;k++) if (!wavePath(x+(u-x)*k/n,y+(v-y)*k/n)) return false;

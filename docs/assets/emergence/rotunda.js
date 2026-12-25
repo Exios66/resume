@@ -1,7 +1,7 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces, routes } from "./rooms.js?v=9554857f31";
-import { floorPlan } from "./floor-plan.js?v=8e5be62245";
+import { spaces, routes } from "./rooms.js?v=6283dc58d6";
+import { floorPlan } from "./floor-plan.js?v=cbf5afac0e";
 import { bays, tour, isGallery, swing } from "./bays.js?v=5cec06b35b";
 import { kinds } from "./mailroom.js?v=9912c6b08e";
 import { createReader } from "./reader.js?v=b40b8819a9";
@@ -474,7 +474,7 @@ export function createGallery(dialog, models, portrait, observe) {
     walking = false;
     walk.exit();
     // The computer's screen belongs to the room it stands in.
-    document.querySelector(".terminal[open]")?.close();
+    document.querySelector(":is(.terminal,.lab)[open]")?.close();
     canvas.hidden = false;
     dialog.classList.remove("walking","in-room");
     delete dialog.dataset.space;
@@ -564,7 +564,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=56ff5cd9e0").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=287cb6892b").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
@@ -823,10 +823,10 @@ export function createGallery(dialog, models, portrait, observe) {
     const visit = arrivals;
     wake(true);
     try {
-      openTerminal ??= import("./terminal.js?v=a1ef376491").then(({ createTerminal }) => {
+      openTerminal ??= import("./terminal.js?v=7b88e2281f").then(({ createTerminal }) => {
         const now = {};
         const open = createTerminal(dialog,{ places:around, hours:{ get names() { return now.hours.names; }, now:() => now.hours.now(), turn:k => now.hours.turn(k) },
-          sound:() => { sound.click(); return sounding(); }, asleep:() => now.wake(false) });
+          sound:() => { sound.click(); return sounding(); }, sail:() => find(".sail").click(), asleep:() => now.wake(false) });
         return (at, own, rouse) => { now.hours = own; now.wake = rouse; open(at); };
       });
       const open = await openTerminal;
@@ -838,6 +838,25 @@ export function createGallery(dialog, models, portrait, observe) {
       openTerminal = undefined;
       wake(false);
       find(".caption").textContent = "The computer did not start. Check the connection and try again.";
+    }
+  });
+  // The one across from it runs the owner's Wave Laboratory. The room holds still meanwhile, so the device draws one sea.
+  let openLab;
+  dialog.addEventListener("laboratory",async ({ detail:{ spot, wake } }) => {
+    const visit = arrivals;
+    wake(true);
+    try {
+      openLab ??= import("./wavelab.js?v=0783125b9d").then(({ createLab }) => createLab(dialog,dialog.dataset.laboratory));
+      const open = await openLab;
+      const still = dialog.open && walking && arrivals === visit;
+      wake(still);
+      if (!still) return;
+      walk?.hold(true);
+      open(spot,() => { walk?.hold(false); wake(false); });
+    } catch {
+      openLab = undefined;
+      wake(false);
+      find(".caption").textContent = "The Wave Laboratory did not start. Check the connection and try again.";
     }
   });
   link.onpointerenter = link.onfocus = () => { if (link.href) reader.expect(link.href); };
@@ -955,10 +974,11 @@ export function createGallery(dialog, models, portrait, observe) {
       sound.disabled = true;
       return;
     }
-    context ??= new Context();
+    // A longer buffer than a game would want: nothing here is urgent, and a busy phone must not make it stutter.
+    context ??= new Context({ latencyHint:"playback" });
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=7456bf92b7").then(({createAmbience, spaceOf}) => {
+    ambienceReady ??= import("./ambience.js?v=5ccc22a709").then(({createAmbience, spaceOf}) => {
       ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());

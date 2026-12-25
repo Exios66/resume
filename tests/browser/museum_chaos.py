@@ -100,8 +100,12 @@ PIERS = [(-3.66, 3.4, .8), (-3.66, 8.9, .8)]
 
 
 def by_the_computer(x, y):
-    """Inside the space the computer's desk takes up, with room for the visitor's shoulders."""
-    turn, dx, dy = math.atan2(.62, -.785), x + 2.55, y + 1.75
+    """Inside the space a computer's desk takes up, with room for the visitor's shoulders."""
+    return any(_by_desk(x, y, *desk) for desk in ((-2.55, -1.75, .62, -.785), (2.6, -1.8, -.62, -.785)))
+
+
+def _by_desk(x, y, u, v, ahead, aside):
+    turn, dx, dy = math.atan2(ahead, aside), x - u, y - v
     along, out = dx * math.cos(turn) - dy * math.sin(turn), dx * math.sin(turn) + dy * math.cos(turn)
     return abs(along) < .98 and abs(out) < .68
 

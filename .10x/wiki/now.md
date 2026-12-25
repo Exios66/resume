@@ -20,7 +20,9 @@ Explore → **Open the Owlcot terminal** → log in → **Museum** (or type `mus
 
 #239 (keyboard focus, terminal, search and small polish) merged on 25 December; the 66 files that it
 and #240 changed on the live site match `main`. #241 (sitting in the aquarium, hiding the controls, the garden's bridge and
-shore, the guest book's stamp and ink) merged the same day, and GitHub Pages reported its deployment as done.
+shore, the guest book's stamp and ink) merged the same day, and GitHub Pages reported its deployment as done. #243 (the wave room, with the Morningstar terminal on its old
+computer) merged on 25 December; its files on the live site match `main`, and the room, the terminal and the hours were tried there at
+390 and 1280 px.
 
 ## Numbers on main
 
@@ -37,7 +39,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #243 | The wave room, with the Morningstar terminal on its old computer | draft, base `main`; merges only once the owner has approved the finished room |
+| `claude/ecstatic-ride-w665ju` | Calmer, quieter sound in every space, and the Wave Laboratory on a second computer in the wave room | draft, base `main`; merges only once the owner has heard and approved it |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | another session's, base `main`; leave `projects/degen-llms*` to it |
 | #238 | GPAs corrected on the résumé, About and Research | another session's, base `main`; leave the GPA lines to it |
 

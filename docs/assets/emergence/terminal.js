@@ -23,14 +23,14 @@ export function meant(places, said) {
 }
 
 const other = { ls:"map", rooms:"map", places:"map", cat:"about", info:"about", look:"about", where:"about", cd:"go", walk:"go", visit:"go", open:"read", study:"read",
-  time:"hour", light:"hour", logout:"exit", quit:"exit", close:"exit", "?":"help", man:"help", cls:"clear" };
+  lab:"sail", wavelab:"sail", laboratory:"sail", simulator:"sail", ship:"sail", time:"hour", light:"hour", logout:"exit", quit:"exit", close:"exit", "?":"help", man:"help", cls:"clear" };
 const commands = [["map","every place in the museum"], ["about","what a place is, by name or number"], ["go","leave the pool and go there"],
-  ["read","what is written about an exhibit"], ["hour","change the light: noon, dusk, neon or lavender"], ["sound","the water and the music, on or off"],
+  ["read","what is written about an exhibit"], ["sail","the Wave Laboratory, on the other computer"], ["hour","change the light: noon, dusk, neon or lavender"], ["sound","the water and the music, on or off"],
   ["clear","an empty screen"], ["exit","back to the pool"]];
 
 // places(): the museum's places as they are now, each with go(), and read() and seen where it has them.
-// hours: { names, now(), turn(k) }, where turn() gives what the room says of the hour. sound(): switches it and gives whether it is on.
-export function createTerminal(gallery, { places, hours, sound, asleep }) {
+// sail(): over to the other computer. hours: { names, now(), turn(k) }, where turn() gives what the room says of the hour. sound(): switches it and gives whether it is on.
+export function createTerminal(gallery, { places, hours, sound, sail, asleep }) {
   const title = make("div", { className:"terminal-card", ariaHidden:"true" });
   const card = document.querySelector(".scope .star-card");
   if (card) title.append(...[...card.childNodes].map(node => node.cloneNode(true)));
@@ -67,7 +67,7 @@ export function createTerminal(gallery, { places, hours, sound, asleep }) {
     button.onclick = () => run(command);
     return button;
   }
-  const usual = () => [chip("Map","map"), chip("Hour","hour"), chip("Help","help")];
+  const usual = () => [chip("Map","map"), chip("Hour","hour"), chip("Wave Lab","sail"), chip("Help","help")];
   const offer = (...buttons) => {
     const held = chips.contains(document.activeElement);
     chips.replaceChildren(...buttons);
@@ -123,6 +123,7 @@ export function createTerminal(gallery, { places, hours, sound, asleep }) {
       else say(line(asked ? "The computer keeps four hours. " : "", "It is ", span("key", names[hours.now()].toLowerCase()), " in the wave room."));
       offer(...names.map((name, i) => { const button = chip(name, "hour "+name.toLowerCase()); button.setAttribute("aria-pressed", String(i === hours.now())); return button; }), chip("Map","map"));
     },
+    sail() { say(line("Over to the other computer…")); leave(sail); },
     sound() { say(line("Sound "+(sound() ? "on." : "off."))); offer(...usual()); },
     clear() { log.replaceChildren(); offer(...usual()); },
     exit() { leave(); }
@@ -134,7 +135,8 @@ export function createTerminal(gallery, { places, hours, sound, asleep }) {
     turned = past.length;
     const entry = line(span("prompt", "museum:~$ "), text);
     log.append(entry);
-    const known = Object.hasOwn(other, name) ? other[name] : name;
+    // The laboratory's name is two words, and the first is the wave room's too.
+    const known = /^wave[\s-]*lab/i.test(text.trim()) ? "sail" : Object.hasOwn(other, name) ? other[name] : name;
     if (Object.hasOwn(does, known)) does[known](said);
     // A place by itself is a question about it.
     else if (meant(places(), text).length) does.about(text);

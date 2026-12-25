@@ -81,7 +81,7 @@ About and Research is `partials/emergence/_door.qmd`; its three pictures are sti
 `docs/`, so a change to a case study needs nothing here. While it is open `walk.hold(true)` stops the room.
 On a wide screen the exhibit steps aside for it, so the panel stays in the top layer and slides out with the exhibit
 (`--away` in `scope.css`); closed at once, it left a bare strip while the exhibit slid back.
-In `ambience.js` make every envelope with `gain(0)`: a gain node starts at 1, and one sample of that is a click.
+In `ambience.js` make every envelope with `gain(0)`: a gain node starts at 1, and one sample of that is a click. Slow chords carry every space; noise only as `breath()`, which sinks to nothing, because on a phone steady noise is a fan. The sound test holds both.
 The Tide hall's boat floats on `sea()` in `render-passes.js`, the same waves the water is drawn from; `shelter()` and
 `undrawn` in `exhibits.js` keep the water out of its hull.
 `guestbook.js` is the guest book on the lectern, a third dialog that loads when it is first opened. It exists only

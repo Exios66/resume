@@ -474,7 +474,7 @@ export function createGallery(dialog, models, portrait, observe) {
     walking = false;
     walk.exit();
     // The computer's screen belongs to the room it stands in.
-    document.querySelector(".terminal[open]")?.close();
+    document.querySelector(":is(.terminal,.lab)[open]")?.close();
     canvas.hidden = false;
     dialog.classList.remove("walking","in-room");
     delete dialog.dataset.space;
@@ -826,7 +826,7 @@ export function createGallery(dialog, models, portrait, observe) {
       openTerminal ??= import("./terminal.js").then(({ createTerminal }) => {
         const now = {};
         const open = createTerminal(dialog,{ places:around, hours:{ get names() { return now.hours.names; }, now:() => now.hours.now(), turn:k => now.hours.turn(k) },
-          sound:() => { sound.click(); return sounding(); }, asleep:() => now.wake(false) });
+          sound:() => { sound.click(); return sounding(); }, sail:() => find(".sail").click(), asleep:() => now.wake(false) });
         return (at, own, rouse) => { now.hours = own; now.wake = rouse; open(at); };
       });
       const open = await openTerminal;
@@ -838,6 +838,25 @@ export function createGallery(dialog, models, portrait, observe) {
       openTerminal = undefined;
       wake(false);
       find(".caption").textContent = "The computer did not start. Check the connection and try again.";
+    }
+  });
+  // The one across from it runs the owner's Wave Laboratory. The room holds still meanwhile, so the device draws one sea.
+  let openLab;
+  dialog.addEventListener("laboratory",async ({ detail:{ spot, wake } }) => {
+    const visit = arrivals;
+    wake(true);
+    try {
+      openLab ??= import("./wavelab.js").then(({ createLab }) => createLab(dialog,dialog.dataset.laboratory));
+      const open = await openLab;
+      const still = dialog.open && walking && arrivals === visit;
+      wake(still);
+      if (!still) return;
+      walk?.hold(true);
+      open(spot,() => { walk?.hold(false); wake(false); });
+    } catch {
+      openLab = undefined;
+      wake(false);
+      find(".caption").textContent = "The Wave Laboratory did not start. Check the connection and try again.";
     }
   });
   link.onpointerenter = link.onfocus = () => { if (link.href) reader.expect(link.href); };
@@ -955,7 +974,8 @@ export function createGallery(dialog, models, portrait, observe) {
       sound.disabled = true;
       return;
     }
-    context ??= new Context();
+    // A longer buffer than a game would want: nothing here is urgent, and a busy phone must not make it stutter.
+    context ??= new Context({ latencyHint:"playback" });
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
     ambienceReady ??= import("./ambience.js").then(({createAmbience, spaceOf}) => {

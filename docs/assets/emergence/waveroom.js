@@ -2,8 +2,8 @@
 // makes it is light on water and glazed tile: a line meets the hall, then goes on once more, off the tile or off the
 // water and, through the water, down to the floor of the pool. Its plan is in poolroom.js and its water in ripples.js.
 import { begin, compile, complete, waterLight } from "./render-passes.js?v=fe82b066b4";
-import { hall, pool, alcoves, bench, doorway, piers, pierRadius, desk, hours, between } from "./poolroom.js?v=2bc5cae8ca";
-import { water, across, along } from "./ripples.js?v=82062216af";
+import { hall, pool, alcoves, bench, doorway, piers, pierRadius, desk, desks, hours, between } from "./poolroom.js?v=e662750b16";
+import { water, across, along } from "./ripples.js?v=89b23deab2";
 
 const f = v => Number(v).toFixed(4), v2 = (...v) => "vec2("+v.map(f).join()+")", v3 = (...v) => "vec3("+v.map(f).join()+")", v4 = (...v) => "vec4("+v.map(f).join()+")";
 const nooks = [...alcoves,doorway], count = nooks.length, walls = { n:0, w:1, e:2, s:3 };
@@ -14,8 +14,6 @@ const mouths = nooks.map(({ wall, at, spring, half }) => {
   const z = spring*.72, out = { n:[0,-1], s:[0,1], w:[1,0], e:[-1,0] }[wall];
   return { z, out, at:wall==="n" ? [at,hall.y[1]] : wall==="s" ? [at,hall.y[0]] : [wall==="w" ? hall.x[0] : hall.x[1],at], wide:2*half*(spring+half*.7) };
 });
-// The computer's own frame: right and front of it, on the plan.
-const [fx,fy] = desk.facing;
 
 const vertex = `#version 300 es
 void main() { gl_Position=vec4(gl_VertexID==1 ? 3. : -1.,gl_VertexID==2 ? 3. : -1.,0.,1.); }`;
@@ -42,8 +40,10 @@ const vec3 mouth[${count}]=vec3[](${mouths.map(m => v3(...m.at,m.z)).join()});
 const vec2 outward[${count}]=vec2[](${mouths.map(m => v2(...m.out)).join()});
 const float wide[${count}]=float[](${mouths.map(m => f(m.wide)).join()});
 const vec2 pier[${piers.length}]=vec2[](${piers.map(p => v2(...p)).join()});
-const vec3 station=${v3(desk.x,desk.y,desk.top)};
-const vec2 front=${v2(fx,fy)}, right=${v2(-fy,fx)};
+// Each computer's own frame: where it stands, and front and right of it on the plan.
+const vec3 station[${desks.length}]=vec3[](${desks.map(d => v3(d.x,d.y,d.top)).join()});
+const vec2 front[${desks.length}]=vec2[](${desks.map(d => v2(...d.facing)).join()});
+const vec2 right[${desks.length}]=vec2[](${desks.map(d => v2(-d.facing[1],d.facing[0])).join()});
 const float far=1e4;
 // What a line of sight has met.
 const int WALL=0, FLOOR=1, CEILING=2, LEDGE=3, WATER=4, KERB=5, PIER=6, INNER=7, BACK=8, BENCH=9, CUSHION=10, PROP=11;
@@ -176,19 +176,21 @@ Hit trace(vec3 o, vec3 d) {
     float t=(-B-sqrt(D))/A;
     if (t>0. && t<h.t) { h.t=t; h.n=vec3((c+d.xy*t)/${f(pierRadius)},0.); h.kind=PIER; h.room=i; }
   }
-  // The computer is marched, and only by the lines that come near it.
-  vec3 c=o-station-vec3(0.,0.,-.08);
-  float B=dot(c,d), D=B*B-dot(c,c)+1.;
-  if (D>0. && -B+sqrt(D)>0. && -B-sqrt(D)<h.t) {
-    vec3 q=vec3(dot(o.xy-station.xy,right),dot(o.xy-station.xy,front),o.z-station.z), e=vec3(dot(d.xy,right),dot(d.xy,front),d.z);
+  // The computers are marched, and only by the lines that come near one.
+  for (int k=0;k<${desks.length};k++) {
+    vec3 c=o-station[k]-vec3(0.,0.,-.08);
+    float B=dot(c,d), D=B*B-dot(c,c)+1.;
+    if (D<=0. || -B+sqrt(D)<=0. || -B-sqrt(D)>=h.t) continue;
+    vec2 a=right[k], b=front[k];
+    vec3 q=vec3(dot(o.xy-station[k].xy,a),dot(o.xy-station[k].xy,b),o.z-station[k].z), e=vec3(dot(d.xy,a),dot(d.xy,b),d.z);
     float t=max(0.,-B-sqrt(D)), end=min(h.t,-B+sqrt(D)), r=1.;
     for (int i=0;i<44 && t<end;i++) { r=things(q+e*t); if (r<.0012) break; t+=r*.92; }
     if (r<.004 && t<end) {
       q+=e*t;
       vec2 g=vec2(1.,-1.)*.0015;
       vec3 n=normalize(g.xyy*things(q+g.xyy)+g.yyx*things(q+g.yyx)+g.yxy*things(q+g.yxy)+g.xxx*things(q+g.xxx));
-      h.t=t; h.kind=PROP; h.at=q; h.room=-1;
-      h.n=vec3(right*n.x+front*n.y,n.z);
+      h.t=t; h.kind=PROP; h.at=q; h.room=k;
+      h.n=vec3(a*n.x+b*n.y,n.z);
     }
   }
   h.t+=gone;
@@ -256,8 +258,10 @@ vec3 lit(vec3 p, vec3 n, vec3 r, float gloss, out vec3 spark) {
   sum*=(1.-.30*a.x)*(1.-.30*a.y)*(1.-.36*a.z);
   for (int i=0;i<${piers.length};i++) if (n.z>.5) sum*=1.-.42*exp(-3.2*max(0.,length(p.xy-pier[i])-${f(pierRadius)}));
   if (n.z>.5 && p.z<.1) {
-    vec2 q=abs(vec2(dot(p.xy-station.xy,right),dot(p.xy-station.xy,front)))-vec2(${f(desk.half[0])},${f(desk.half[1])});
-    sum*=1.-.60*exp(-4.5*max(0.,max(q.x,q.y)));
+    for (int k=0;k<${desks.length};k++) {
+      vec2 q=abs(vec2(dot(p.xy-station[k].xy,right[k]),dot(p.xy-station[k].xy,front[k])))-vec2(${f(desk.half[0])},${f(desk.half[1])});
+      sum*=1.-.60*exp(-4.5*max(0.,max(q.x,q.y)));
+    }
   }
   return sum;
 }
@@ -307,7 +311,10 @@ Look look(vec3 o, vec3 d, Hit h, float spread) {
   if (h.kind==PROP) {
     vec3 q=h.at;
     bool wood=table(q)<machine(q);
-    base=wood ? c_desk : vec3(.70,.56,.42);
+    // The first computer is beige with a coloured glow. The other, the laboratory's, is slate and lit by its sea.
+    bool lab=h.room==1;
+    vec3 tube=lab ? vec3(.03,.34,.46) : c_screen;
+    base=wood ? c_desk : lab ? vec3(.15,.25,.33) : vec3(.70,.56,.42);
     k.gloss=wood ? .5 : .06;
     k.n=n;
     // Keys in rows, on the board before the screen.
@@ -317,18 +324,18 @@ Look look(vec3 o, vec3 d, Hit h, float spread) {
     k.rgb=base*lit(p,n,r,1.,spark)*.9+spark*k.gloss*.35;
     vec2 s=vec2((q.x+.02)/.180,(q.z-.335)/.134);
     if (!wood && q.y>.10 && max(abs(s.x),abs(s.y))<1.02) {
-      vec3 picture=texture(screen,vec2(.5+.5*s.x,.5-.5*s.y)).rgb;
+      vec3 picture=texture(screen,vec2((clamp(.5+.5*s.x,.006,.994)+float(h.room))/${f(desks.length)},.5-.5*s.y)).rgb;
       picture*=picture;
       float scan=.86+.14*sin(q.z*2600.)*(1.-smoothstep(.0006,.002,blur));
       float edge=(1.-smoothstep(.92,1.02,abs(s.x)))*(1.-smoothstep(.90,1.02,abs(s.y)));
-      k.rgb=(c_screen*.22+picture*1.7)*scan*edge+spark*.10;
+      k.rgb=(tube*.22+picture*1.7)*scan*edge+spark*.10;
       k.glow=.16*edge*dot(picture,vec3(.4));
       k.gloss=.10;
     } else if (!wood || q.y>-.2) {
       // The glass lights its own bezel, the keys and the desk before it.
       vec3 v=vec3(-.02,.16,.335)-q;
       float e=dot(v,v);
-      k.rgb+=base*mix(c_screen,c_accent,.35)*max(0.,.25+dot(vec3(dot(n.xy,right),dot(n.xy,front),n.z),v*inversesqrt(e)))*.05/(.04+e)*smoothstep(-.05,.1,q.y);
+      k.rgb+=base*mix(tube,c_accent,lab ? .1 : .35)*max(0.,.25+dot(vec3(dot(n.xy,right[h.room]),dot(n.xy,front[h.room]),n.z),v*inversesqrt(e)))*.05/(.04+e)*smoothstep(-.05,.1,q.y);
     }
     return k;
   }
@@ -606,13 +613,47 @@ function monitor(ctx, time, awake) {
   ctx.restore();
 }
 
+// The other computer shows a sea: rows of swell, one behind another, and a small ship that rides them.
+const swell = (x, row, time) => Math.sin(x*.021+row*.9-time*.9)*.62+Math.sin(x*.047-row*1.7+time*1.25)*.28+Math.sin(x*.011+row*.37+time*.5)*.5;
+export function sea(ctx, time, awake) {
+  const { width:w, height:h } = setting, horizon = 84, rows = 13;
+  const sky = ctx.createLinearGradient(0,0,0,horizon+30);
+  sky.addColorStop(0,"#020a16"); sky.addColorStop(1,"#0d4a66");
+  ctx.fillStyle = sky; ctx.fillRect(0,0,w,h);
+  for (let row=0;row<rows;row++) {
+    const near = ((row+1)/rows)**1.6, y = horizon+near*(h-horizon+6), high = 2+12*near, wide = .35+.9*near;
+    const at = x => y-high*swell((x-w/2)/wide+400,row,time);
+    if (row===6) ship(ctx,w*.5+46*Math.sin(time*.07),at,time);
+    ctx.beginPath(); ctx.moveTo(-4,at(-4));
+    for (let x=4;x<=w+4;x+=8) ctx.lineTo(x,at(x));
+    ctx.strokeStyle = "hsl("+(196-14*near)+" 85% "+(38+34*near)+"%)"; ctx.lineWidth = 1+1.8*near;
+    ctx.lineTo(w+4,h+20); ctx.lineTo(-4,h+20); ctx.closePath();
+    ctx.fillStyle = "hsl("+(205-8*near)+" 82% "+(9+9*near)+"%)"; ctx.fill(); ctx.stroke();
+  }
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = "900 29px Arial, Helvetica, sans-serif"; ctx.fillStyle = "#e6fbff"; ctx.fillText("WAVE LAB",w/2,34);
+  ctx.font = "700 14px monospace"; ctx.fillStyle = "#7fe3f5";
+  if (awake || time%2.4<1.7) ctx.fillText(awake ? "under way" : "press to set sail",w/2,60);
+}
+function ship(ctx, x, at, time) {
+  ctx.save();
+  ctx.translate(x,(at(x-16)+at(x+16))/2+2);
+  ctx.rotate(Math.atan2(at(x+16)-at(x-16),32)*.7+.02*Math.sin(time*1.3));
+  ctx.fillStyle = "#f2643d"; ctx.beginPath(); ctx.moveTo(-31,-10); ctx.lineTo(35,-10); ctx.lineTo(27,5); ctx.lineTo(-27,5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = "#f7f3e6"; ctx.fillRect(-26,-27,13,17);
+  ["#ffc857","#5fd0c5","#e98ab8","#ffc857"].forEach((colour,k) => { ctx.fillStyle = colour; ctx.fillRect(-10+k*10,-18,9,8); });
+  ctx.restore();
+}
+
 // Texture units no other pass touches.
 const surfaceUnit = 16, screenUnit = 17, imageUnit = 18, blendLasts = 5;
 export function wavePass(gl, scene) {
   let sheet, set, smooth, picture, buffer, wide = 0, high = 0;
   const pond = water(), glass = document.createElement("canvas"), page = glass.getContext("2d");
-  Object.assign(glass,setting);
-  let hour = 1, from = hours[hour], since = -blendLasts, shown = null, awake = false, last = null;
+  // Both screens lie side by side in one picture.
+  glass.width = desks.length*setting.width; glass.height = setting.height;
+  let hour = 1, from = hours[hour], since = -blendLasts, shown = null, last = null;
+  const awake = desks.map(() => false);
   const now = time => { const u = Math.max(0,Math.min(1,(time-since)/blendLasts)); return between(from,hours[hour],u*u*(3-2*u)); };
   function texture(unit) {
     const made = gl.createTexture();
@@ -678,8 +719,8 @@ export function wavePass(gl, scene) {
       since = soon ? time-blendLasts : time;
       return hours[hour];
     },
-    // Whether somebody is at the computer. Its screen saver plays while nobody is.
-    wake(on) { awake = on; },
+    // Whether somebody is at a computer. Its screen saver plays while nobody is.
+    wake(on, k = 0) { awake[k] = on; },
     touch(x, y, depth, breadth) { pond.touch(x,y,depth,breadth); },
     height: pond.height,
     draw({ time, camera, zoom, lift, w, h }, target) {
@@ -695,9 +736,14 @@ export function wavePass(gl, scene) {
       gl.activeTexture(gl.TEXTURE0+screenUnit);
       gl.bindTexture(gl.TEXTURE_2D,sheet.screen);
       // Fifteen pictures a second are enough for an old tube.
-      const beat = Math.floor(time*15)*2+awake;
+      const beat = Math.floor(time*15)*4+awake[0]+2*awake[1];
       if (shown!==beat) {
-        monitor(page,time,awake);
+        monitor(page,time,awake[0]);
+        page.save();
+        page.beginPath(); page.rect(setting.width,0,setting.width,setting.height); page.clip();
+        page.translate(setting.width,0);
+        sea(page,time,awake[1]);
+        page.restore();
         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,glass);
         gl.generateMipmap(gl.TEXTURE_2D);
         shown = beat;

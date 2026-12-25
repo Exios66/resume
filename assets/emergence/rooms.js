@@ -20,14 +20,14 @@ export const spaces = [
   ["Grand aquarium", "Walk through the reef in a glass tunnel, then on to the jellies."],
   ["Glass garden", "Follow the lily pools to the koi pond and the tea pavilion."],
   ["Sorting hall", "A pigeonhole for each of the 3,302 documents in the Mailroom Dataset."],
-  ["Wave room", "A warm pool at rest. Sit down, touch the water, or see what the old computer knows."]
+  ["Wave room", "A warm pool at rest. Sit down, touch the water, or try the two old computers."]
 ];
 // The way through each space that is more than one room deep, for its chart and for the computer in the wave room.
 export const routes = {
   6:"A glass tunnel leads north through the tank, under a dome half way, to the gallery of jellies. A second gallery returns along the east side. Identify names what is in view.",
   7:"Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.",
   8:"The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right.",
-  9:"A long pool lies ahead, with a walk all round it. Sit on its near edge over the steps, or on a bench in an alcove. The old computer stands to the left. It keeps the hour, and a guide to the museum."
+  9:"A long pool lies ahead, with a walk all round it. Sit on its near edge over the steps, or on a bench in an alcove. The old computer on the left keeps the hour, and a guide to the museum. The Wave Laboratory runs on the one to the right."
 };
 
 // How far a visitor may walk in each of the first six: either side of the middle, and north of it.
