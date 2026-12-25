@@ -65,7 +65,7 @@ Each project has a case study on the [portfolio](https://exios66.github.io/resum
 | **[MapReduce Reloaded](https://exios66.github.io/resume/projects/mapreduce-reloaded.html)** | A from-scratch MapReduce rebuild with a 24-item paper mapping, S3 storage, compression, fault injection and a small-scale VM evaluation | Core complete |
 | **[Psychometric Digital Twin](https://exios66.github.io/resume/projects/psychometric-digital-twin.html)** | LLM "digital twin" personas against seven classical models on 241 survey respondents — the personas did not beat simple baselines | — |
 | **[Wave Laboratory](https://exios66.github.io/resume/projects/wave-laboratory.html)** | A real-time 3D ocean and ship-motion sandbox that runs in the browser | — |
-| **[AeroGlobe](https://exios66.github.io/resume/projects/aeroglobe.html)** | 11,483 recorded aircraft on a 3D Earth lit by the Sun as it was at that minute, with an hour of labeled projection, over plain static files. [Live demo](https://exios66.github.io/aeroglobe/) | WIP |
+| **[AeroGlobe](https://exios66.github.io/resume/projects/aeroglobe.html)** | A full day of real air traffic, 54,860 aircraft, on a 3D Earth lit by the Sun as it was at that minute, over plain static files. [Live demo](https://exios66.github.io/aeroglobe/) | WIP |
 
 ### More work
 

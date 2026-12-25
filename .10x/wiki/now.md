@@ -47,6 +47,8 @@ or unpublished.
 
 ## Next steps
 
+- AeroGlobe's pages describe its full recorded day (22 December 2026), pinned to `0b6318d`. The live demo shows that day. If the
+  demo gets another recording, its numbers, captures and pin here must follow.
 - Studies in Emergence: confirm the live Pages build (including a chaos soak against it:
   `.10x/reviews/museum/chaos.py --base https://exios66.github.io/resume/`), then the physical iPhone and
   Android checks in the [development plan](../specs/emergence/museum.md). New rooms and controls extend the chaos

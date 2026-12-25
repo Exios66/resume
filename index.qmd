@@ -132,7 +132,7 @@ How much does driving data improve car-insurance pricing? In a synthetic portfol
 ### [AeroGlobe](projects/aeroglobe.qmd)
 [Flight data · interactive globe]{.kicker}
 
-What did the world's air traffic look like at 18:58 UTC on 8 November 2026? AeroGlobe draws 11,483 recorded aircraft on a 3D Earth, lit by the Sun as it was then. Pick one and fly behind it, in your browser. A motion model carries the traffic forward for up to an hour, labeled as projected. It is not a live feed.
+What did a day of the world's air traffic look like? AeroGlobe replays 22 December 2026, with 54,860 recorded aircraft on a 3D Earth lit by the Sun as it was then. Pick one and fly behind it, in your browser. Where the recording ends, a motion model carries the traffic forward for up to an hour, labeled as projected. It is not a live feed.
 
 [In active development]{.tag .status}
 :::
