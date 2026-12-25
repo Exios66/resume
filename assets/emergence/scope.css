@@ -744,7 +744,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 
 /* The wave room's old computer, in use: Morningstar Unlimited behind curved glass, in the page terminal's own colours. */
 .terminal {
-  --fg: #eee8f8; --fg-dim: #b3abce; --rule: #3a3168; --rose: #f9a8d4; --gold: #fcd34d; --violet: #c4b5fd;
+  --fg: #eee8f8; --fg-dim: #c8c1e0; --rule: #3a3168; --rose: #f9a8d4; --gold: #fcd34d; --violet: #c4b5fd;
   box-sizing: border-box; width: min(820px,calc(100vw - 48px)); max-width: none; height: min(640px,calc(100dvh - 72px)); max-height: none; margin: auto; padding: 0;
   border: 10px solid #cbb58d; border-radius: 26px; overflow: hidden; color: var(--fg); font: 15px/1.6 var(--mono);
   background: radial-gradient(ellipse 85% 45% at 72% 100%,#f472b62e,transparent 70%),radial-gradient(ellipse 80% 50% at top,#8b5cf61f,transparent 70%),#0a0720;

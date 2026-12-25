@@ -31,12 +31,27 @@ def test_contrast_matches_wcag_reference_values():
 def test_the_terminal_s_dim_text_is_readable_on_each_of_its_own_backgrounds():
     """The KPI reads flat backgrounds only, so it never saw the lighter top of the status bar's gradient."""
     css = (ROOT / "assets" / "emergence" / "scope.css").read_text()
-    themes = [dict(re.findall(r"--([\w-]+): (#[0-9a-f]{6});", block)) for block in re.findall(r"\{([^}]*--fg-dim:[^}]*)\}", css)]
+    themes = [dict(re.findall(r"--([\w-]+): (#[0-9a-f]{6});", block)) for block in re.findall(r"\{([^}]*--fg-dim:[^}]*--bg-deep:[^}]*|[^}]*--bg-deep:[^}]*--fg-dim:[^}]*)\}", css)]
     assert len(themes) == 2
     for theme in themes:
         for name in ("bg-deep", "bg", "bg-soft", "bg-elev"):
             dim, back = ([int(theme[key][i:i + 2], 16) for i in (1, 3, 5)] for key in ("fg-dim", name))
             assert call(f"x.contrast({dim},{back})") >= 7, (name, theme)
+
+
+def test_the_dim_text_on_the_wave_room_s_computer_is_readable_where_its_glass_is_lightest():
+    """The glass has two soft lights in it. Where both are at their brightest its text has the least contrast."""
+    css = (ROOT / "assets" / "emergence" / "scope.css").read_text()
+    rgb = lambda text: [int(text[i:i + 2], 16) for i in (0, 2, 4)]
+    panel, bar = (re.search(re.escape(name) + r" \{([^}]*)\}", css).group(1) for name in ("\n.terminal", ".terminal-bar"))
+    dim, glass = rgb(re.search(r"--fg-dim: #([0-9a-f]{6})", panel).group(1)), rgb(re.search(r"transparent 70%\),#([0-9a-f]{6});", panel).group(1))
+    lights = re.findall(r"at [^,]*,#([0-9a-f]{6})([0-9a-f]{2}),transparent", panel)
+    assert len(lights) == 2
+    for color, strength in lights:
+        a = int(strength, 16) / 255
+        glass = [round(low + (high - low) * a) for low, high in zip(glass, rgb(color))]
+    for back in (glass, rgb(re.search(r"background: #([0-9a-f]{6})", bar).group(1))):
+        assert call(f"x.contrast({dim},{back})") >= 7, back
 
 
 def test_large_text_threshold():
