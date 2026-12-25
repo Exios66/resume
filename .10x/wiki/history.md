@@ -15,6 +15,7 @@ evidence. Long-form notes up to 19 December 2026 are in
 
 | Date | PR or run | What shipped |
 | --- | --- | --- |
+| 2026-12-25 | Museum resize error | A 3D view that cannot be redrawn while the window is resized gives way to the guide on the next frame, not inside the resize observer, so browsers no longer report an uncaught error. A WebKit chaos run had stopped on it once |
 | 2026-12-24 | #240 | AeroGlobe pages follow its full recorded day, 22 December 2026, pinned to `0b6318d`: accuracy up to an hour ahead, how aircraft out of range are drawn, new counts and three new captures |
 | 2026-12-24 | AI Build-out Ledger correction | The page, card and README no longer call three stretches bubble-like growth: 20% of like random walks score as high. Repinned to bubble-tracker `cb79884`, with new revision counts and lead image; 62 number checks |
 | 2026-12-24 | #239 | Audit of the whole site after the museum's release: Shift+Tab no longer hides the focused control under the sticky header, the terminal page holds its place while its script loads, and small gaps on Home, Writing, Projects and Search are closed |

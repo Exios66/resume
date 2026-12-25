@@ -5928,6 +5928,34 @@ def test_aquarium_drag_release_keys_and_failed_target(site):
         page.close()
 
 
+@pytest.mark.parametrize("engine", ["chromium", "webkit"])
+def test_a_resize_that_cannot_be_drawn_returns_to_the_guide_without_an_error(site, engines, engine):
+    """A redraw that fails while the window is resized gives way to the guide on the next frame. Swapping the two
+    canvases inside the resize observer's callback made the browser report "ResizeObserver loop completed with
+    undelivered notifications", the uncaught error a seeded chaos run (webkit-4) once stopped on."""
+    _, base = site
+    page = engines(engine).new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
+    try:
+        # Chromium hands this error to the page's own listeners only, so listen there in both engines.
+        page.add_init_script("window.uncaught = []; addEventListener('error', e => uncaught.push(e.message));")
+        dialog = _open_museum(page, base)
+        dialog.locator(".walk").click()
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
+        page.evaluate("document.querySelector('.walk-view').getContext('webgl2').checkFramebufferStatus = () => 0")
+        page.set_viewport_size({"width": 900, "height": 600})
+        expect(dialog.locator(".caption")).to_have_text("The 3D view was interrupted. Choose a room to reopen it.")
+        expect(dialog.locator(":scope > canvas:not(.walk-view)")).to_be_visible()
+        assert page.locator(".walk-view").count() == 0
+        page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+        assert page.evaluate("uncaught") == []
+        # The next visit opens a fresh view.
+        dialog.locator(".walk").click()
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
+        assert page.evaluate("uncaught") == []
+    finally:
+        page.close()
+
+
 def test_uhd_steps_down_when_the_device_needs_seconds_for_a_frame(site):
     """UHD never adapts. Where each frame takes over a second the museum goes back to Auto and says so; one long
     pause, as when a laptop sleeps, changes nothing."""
