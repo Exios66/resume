@@ -216,14 +216,14 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, strike, swe
       build(out) {
         // The hall itself: a low, wide hush, and the water that never quite lies still.
         layer(out, "brown", "lowpass", 250, .060, { rate:.036, depth:.25 });
-        layer(out, "white", "bandpass", 300, .013, { rate:1/9, depth:.6, q:.5 });
+        layer(out, "white", "bandpass", 300, .022, { rate:1/9, depth:.6, q:.5 });
         layer(out, "trickle", "lowpass", 620, .016, { rate:1/21, depth:.7, speed:.5 });
       },
       sources: [
         // One chord hands over to the next while both still sound. The lid over them opens and closes as slowly.
         { every:[14,14], echo:.25, build(to) { this.lid = filter("lowpass", 900); sway(this.lid.frequency, .043, 420); this.lid.connect(to); }, event(to, at) {
           const notes = chords()[wave++%4], k = tuned();
-          notes.forEach((f, i) => swell(this.lid, at+i*.55, "pad", f*k, [.034,.026,.022,.018,.009][i], 5.5, 4, 8.5));
+          notes.forEach((f, i) => swell(this.lid, at+i*.55, "pad", f*k, [.029,.022,.019,.015,.008][i], 5.5, 4, 8.5));
         } },
         // The swell reaches the steps, heard as it is seen: it gathers, breaks over the treads and drains back.
         ...[pool.x[0]+2,pool.x[1]-2].map((x, k) => ({ cue:"lap", at:[[x,.3]], reach:7, level:.9, build(to) {
@@ -233,7 +233,7 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, strike, swe
           this.lid.connect(this.wash).connect(to);
         }, event(to, at) {
           const late = at+.35*k, { gain:level } = this.wash, { frequency } = this.lid;
-          level.setTargetAtTime(.075, late, .75); level.setTargetAtTime(0, late+1.7, 1.15);
+          level.setTargetAtTime(.18, late, .75); level.setTargetAtTime(0, late+1.7, 1.15);
           frequency.setTargetAtTime(860+60*k, late, .8); frequency.setTargetAtTime(420, late+1.6, 1.3);
         } })),
         // A drop from the ceiling: a small round note that rises as the hole it made closes.

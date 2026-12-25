@@ -129,4 +129,3 @@ export const dripAt = n => ((n*n*3+n*2)%drips.length+drips.length)%drips.length;
 // The water holds eight bells, two across and four along: a touch sounds the one under it.
 export const bells = Array.from({ length:8 },(_,k) => [pool.x[0]+(pool.x[1]-pool.x[0])*(k%2 ? .74 : .26), pool.y[0]+(pool.y[1]-pool.y[0])*(.125+.25*(k>>1))]);
 export const bellAt = (x, y) => (x > (pool.x[0]+pool.x[1])/2 ? 1 : 0)+2*max(0,min(3,Math.floor((y-pool.y[0])/(pool.y[1]-pool.y[0])*4)));
-

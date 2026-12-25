@@ -91,6 +91,21 @@ GARDEN = [(-1.75, 1.75, -5.86, 9.25), (-7, -5.03, -5.86, 22.6), (5.03, 7, -5.86,
           (-.9, .9, 9.2, 20.3), (-2.05, 2.05, 12.75, 16.05), (-7, 7, 20.25, 22.6)]
 
 
+# The wave room, as (left, right, south, north): the walk all round the pool, then its alcoves. The great one is empty and
+# each of the others has a bench across the back. Then the two piers, and the desk, which stands turned to the door.
+WAVES = [(-7.68, 7.68, -5.86, -.14), (-7.68, -2.74, -5.86, 15.13), (6.34, 7.68, -5.86, 15.13), (-7.68, 7.68, 11.94, 15.13)]
+NOOKS = [(-2.68, 2.68, 15.1, 17.25), (-6.73, -4.47, 15.1, 16.25), (4.47, 6.73, 15.1, 16.25),
+         *((*side, middle - 1.28, middle + 1.28) for side in ((-8.8, -7.65), (7.65, 8.8)) for middle in (1.2, 6.2, 11.2))]
+PIERS = [(-3.66, 3.4, .8), (-3.66, 8.9, .8)]
+
+
+def by_the_computer(x, y):
+    """Inside the space the computer's desk takes up, with room for the visitor's shoulders."""
+    turn, dx, dy = math.atan2(.62, -.785), x + 2.55, y + 1.75
+    along, out = dx * math.cos(turn) - dy * math.sin(turn), dx * math.sin(turn) + dy * math.cos(turn)
+    return abs(along) < .98 and abs(out) < .68
+
+
 def walkable(space, x, y):
     """The walkable area of each space, written out independently of walk.js's inside()."""
     if space == 7:
@@ -98,6 +113,9 @@ def walkable(space, x, y):
         return (any(left < x < right and south < y < north for left, right, south, north in GARDEN)
                 and all(math.hypot(x - u, y - 20.7) > .4 for u in (-1.95, 1.95))
                 and math.hypot(x - 4.9, y - 19.1) > .4)
+    if space == 9:
+        return (any(left < x < right and south < y < north for left, right, south, north in WAVES + NOOKS)
+                and all(math.hypot(x - u, y - v) > r for u, v, r in PIERS) and not by_the_computer(x, y))
     if space == 6:
         return (math.hypot(x, y - 8) < 2.2 or any(left < x < right and south < y < north for left, right, south, north in AQUARIUM)
                 ) and all(math.hypot(x - u, y - v) > r + .4 for u, v, r in STANDING) and not any(
@@ -119,17 +137,37 @@ def walkable(space, x, y):
     return math.hypot(x, y) <= 5.65 and all(math.hypot(x - bx, y - by) >= clear for bx, by, clear in [*BAYS, LECTERN])
 
 
-def seated_at(x, y):
-    """The places a visitor sits: either row of the seats before the great window, clear of their ends, and the bench round
+def beside_the_pool(x, y):
+    """The places a visitor sits in the wave room: the edge of the pool over its steps, and the bench in each alcove."""
+    if -2.11 < x < 5.71 and abs(y + .02) < .03:
+        return True
+    side, end = abs(abs(x) - 9.36) < .03, abs(y - 16.81) < .03
+    return side and any(abs(y - middle) < 1.11 for middle in (1.2, 6.2, 11.2)) or end and abs(abs(x) - 5.6) < .96
+
+
+def into_the_nooks(x, y):
+    """On the way to one of those places or up from it: over the pool's near edge, or in an alcove up to its bench."""
+    if -2.11 < x < 5.71 and -.2 < y < .01:
+        return True
+    return any(left - .6 * (left < -8) < x < right + .6 * (right > 8) and south < y < north + .6 * (south > 15)
+               for left, right, south, north in NOOKS[1:])
+
+
+def seated_at(space, x, y):
+    """The places a visitor sits. In the wave room, by the pool. In the aquarium, either row of the seats before the great window, clear of their ends, and the bench round
     the dome, which stops short of the tunnel's two mouths."""
+    if space == 9:
+        return beside_the_pool(x, y)
     rows = any(left + .85 < x < right - .85 and min(abs(y - (south + .3 + (north - south - .6) * row)) for row in (.25, .75)) < .03
                for left, right, south, north in SEATS)
     return rows or abs(math.hypot(x, y - 8) - 2.6) < .03 and .75 < abs(math.atan2(x, y - 8)) < 2.4
 
 
-def on_seats(x, y):
-    """On the way to a seat or up from it: over the seats and the strip round them, or inside the dome's glass, where a
+def on_seats(space, x, y):
+    """On the way to a seat or up from it. In the aquarium, over the seats and the strip round them, or inside the dome's glass, where a
     visitor may come from the tunnel's mouth."""
+    if space == 9:
+        return into_the_nooks(x, y)
     return any(left < x < right and south < y < north for left, right, south, north in SEATS) or math.hypot(x, y - 8) < 2.75
 
 
@@ -157,7 +195,7 @@ STATE = """after => {
             eyes: after == null ? [] : c.eyes.filter(e => e[0] > after), last: c.eyes.at(-1) || null,
             audio: c.audio.map(a => a.state),
             focusInClosed: !d?.open && !!d?.contains(document.activeElement),
-            visible: Object.fromEntries(['.login','.museum-entry','.walk','.enter-room','.aquarium','.garden','.plan',
+            visible: Object.fromEntries(['.login','.museum-entry','.walk','.enter-room','.aquarium','.garden','.waves','.plan',
               '.guest-book','.approach','.gaze','.rest','.hud','.observe','.gallery-nav a','.sound','.species','.feed','.begin','.pause-reef','.quality','.leave','[data-walk="up"]']
               .map(s => [s, visible(s)])),
           };
@@ -297,21 +335,21 @@ class MuseumChaos:
             if abs(math.hypot(sine, cosine) - 1) > 1e-3:
                 self.fail(f"camera heading is not a unit vector: {(sine, cosine)}")
             if seated:                           # on a seat, or on the way down or up
-                if space != 6 or not (walkable(space, x, y) or on_seats(x, y)):
+                if space not in (6, 9) or not (walkable(space, x, y) or on_seats(space, x, y)):
                     self.fail(f"a seated camera at ({x:.3f}, {y:.3f}) in space {space} is nowhere near a seat")
-                self._check_step(t, x, y, sitting=True)
+                self._check_step(t, x, y, sitting=space)
                 self.sat = True
                 continue
             if not walkable(space, x, y):
                 self.fail(f"camera at ({x:.3f}, {y:.3f}) is outside the walkable area of space {space}")
             if any(math.hypot(x - ex, y - ey) < 1e-3 for ex, ey in entry_points(space)):
                 self.recent = []                 # an entry point: a fresh start, not a jump
-            self._check_step(t, x, y, sitting=self.sat)
+            self._check_step(t, x, y, sitting=self.sat and space)
             self.sat = False
         self.arriving = False
 
-    def _check_step(self, t, x, y, sitting=False):
-        """Against the last frame, and against the oldest frame within the window."""
+    def _check_step(self, t, x, y, sitting=None):
+        """Against the last frame, and against the oldest frame within the window. sitting: the space whose seat is being taken or left."""
         for t0, x0, y0 in self.recent[-1:] + [r for r in self.recent if t - r[0] <= WINDOW][:1]:
             moved = math.hypot(x - x0, y - y0)
             allowed = SPEED * (max(0, t - t0) / 1000 + CATCH_UP) * 1.05 + 1e-3
@@ -321,7 +359,7 @@ class MuseumChaos:
                 break
             # Sitting down and getting up are finished at once for someone who asked for less motion, and when the window
             # loses the visitor half way. That lands on the seat, or on the floor. Otherwise they go at a walking pace.
-            if moved > allowed and sitting and (seated_at(x, y) or walkable(6, x, y)) and (
+            if moved > allowed and sitting and (seated_at(sitting, x, y) or walkable(sitting, x, y)) and (
                     self.calm() or self.history and self.history[-1].split()[0] in ("blur", "hide", "motion", "species", ".species")):
                 self.recent = []
                 break
@@ -344,7 +382,7 @@ class MuseumChaos:
             self._come_to_rest()
             state = self.check()
         before, page, last = self.checked, state["page"], state["last"]
-        if last and last[7] and state["open"] and not seated_at(last[2], last[3]):
+        if last and last[7] and state["open"] and not seated_at(last[6], last[2], last[3]):
             self.fail(f"a visitor at rest sits at ({last[2]:.3f}, {last[3]:.3f}), where there is no seat")
         self.page.wait_for_timeout(450)
         later = self.state(before)
@@ -412,7 +450,7 @@ class MuseumChaos:
                 (4, "touchpad", '[data-walk="up"]'), (2, "species", ".species"), (2, ".feed", ".feed"), (2, ".gaze", ".gaze"), (4, ".rest", ".rest"), (1, ".hud", ".hud"),
                 (2, "nod", ".gaze"), (3, ".begin", ".begin"), (1, "pause", ".pause-reef"))
         return options + [(4, "hallkey"), (4, "halldrag"), (3, "hallclick"), (3, "plan")] + seen(
-            *((weight, name, name) for name, weight in ((".walk", 5), (".enter-room", 4), (".aquarium", 3), (".garden", 3), (".approach", 2))))
+            *((weight, name, name) for name, weight in ((".walk", 5), (".enter-room", 4), (".aquarium", 3), (".garden", 3), (".waves", 3), (".approach", 2))))
 
     def act(self, state):
         self.eased = self.eased or not self.calm()
@@ -642,7 +680,7 @@ class MuseumChaos:
                     page.wait_for_timeout(300)
                 self.click(".museum-entry")
                 page.locator(".rotunda[open]").wait_for(timeout=5000)
-            doors = [d for d in (".walk", ".enter-room", ".aquarium", ".garden") if self.state()["visible"][d]]
+            doors = [d for d in (".walk", ".enter-room", ".aquarium", ".garden", ".waves") if self.state()["visible"][d]]
             if not doors:
                 return
             door = self.rng.choice(doors)
