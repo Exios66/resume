@@ -7911,7 +7911,8 @@ def test_the_computer_in_the_tide_hall_runs_the_wave_laboratory(site, width, hei
         def home():
             expect(lab).to_be_hidden()
             expect(terminal).to_be_hidden()
-            assert page.locator("iframe").count() == 0, "it is taken away, not left to run"
+            # It is taken away, not left to run.
+            expect(page.locator("iframe")).to_have_count(0)
             expect(dialog).to_have_attribute("data-space", "3")
             assert dialog.evaluate("d => d.contains(document.activeElement)")
 
@@ -7973,7 +7974,8 @@ def test_the_computer_in_the_tide_hall_runs_the_wave_laboratory(site, width, hei
         # Leaving the museum takes it along.
         page.evaluate("document.querySelector('.rotunda').close()")
         expect(lab).to_be_hidden()
-        assert page.locator("iframe").count() == 0 and not errors, errors
+        expect(page.locator("iframe")).to_have_count(0)
+        assert not errors, errors
     finally:
         page.close()
 
