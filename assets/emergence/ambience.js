@@ -7,7 +7,7 @@
 //             life-support pumps, and long glass notes that rise and sink in it.
 //   garden:   a glasshouse on a moonlit night: warm air under the roof, far-off
 //             crickets, now and then a nightingale, a few plucked strings and, rarely, a bamboo flute.
-//   waves:    a tiled pool hall. A slow, wide pad, glass bells, drops from the ceiling and the swell lapping at the steps.
+//   waves:    a tiled pool hall. Swells cross the water, turn over on the steps and drain back; drops, slaps and, far behind, slow chords.
 //   the study rooms: each made from its exhibit's own subject, in scores.js.
 // It is there to be under the pictures, never over them. Every space sits near the same quiet level, nothing the
 // visitor walks up to is much louder than its bed, nothing starts abruptly, and little lies between 2 and 5 kHz, where
@@ -379,7 +379,7 @@ export function createAmbience(ctx) {
         } }
       ]
     },
-    ...scores({ gain, filter, loop, tone, sway, note, puff, strike, swell, noise, aside, hour:() => here.hour ?? 0 })
+    ...scores({ gain, filter, loop, tone, sway, note, puff, strike, swell, noise, aside, hour:() => here.hour ?? 0, where:() => here })
   };
   // Where the visitor stands: position, the way they face, the room, and how closely something huge is passing.
   let here = { x:0, y:0, angle:0, room:-1, mass:0 }, walked = 0;

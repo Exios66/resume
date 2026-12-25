@@ -22,6 +22,8 @@ export const doorway = { wall:"s", at:0, half:1.08, spring:2.15, deep:.36 };
 export const piers = [[-3.66,3.4],[-3.66,8.9]], pierRadius = .52;
 // The desk with the old computer on it, turned to face whoever comes in.
 export const desk = { x:-2.55, y:-1.75, facing:[.62,-.785], half:[.72,.42], top:.74 };
+// Where someone stands to use it, and the way they look.
+export const keyboard = { x:desk.x+1.36*desk.facing[0], y:desk.y+1.36*desk.facing[1], face:Math.atan2(-desk.facing[0],-desk.facing[1]) };
 
 // The four hours the computer keeps. Colours are linear light, from Wave Gen's own presets of the same names.
 const c = (...v) => v;

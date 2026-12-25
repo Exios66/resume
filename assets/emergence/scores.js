@@ -5,15 +5,15 @@
 //   tide      swell under a pier, a reed organ breathing with it, a bell buoy.
 //   pavilion  a harbour at sunset. A harp's figure opens a little wider each time round, then folds back to its start.
 //   lattice   an even patter of tiles that follows the ant: wandering at first, then the same steps for ever.
-//   waves     a tiled pool hall at rest. Slow wide chords, glass bells, drops and the swell at the steps, after the
-//             soundtrack of the owner's Wave Gen films, whose chords and tuning these are.
+//   waves     a tiled pool hall at rest. Water first: swells that cross the pool, turn over on its steps and drain back,
+//             slaps under its lip, drops from the ceiling. Far behind them, the slow chords of the owner's Wave Gen films.
 //   sorting   a post office lobby in the 1930s. A vibraphone, a clock, paper and brass.
 // Every room keeps to notes that sit with the hall's open fifth on A, so a door can be crossed in the middle of a phrase,
 // and no two are tuned alike: the thumb piano once had the garden's own five notes.
 import { berth } from "./exhibits.js";
 import { pivots } from "./landmarks.js";
 import { pool, drips, bells as ringing, desk } from "./poolroom.js";
-const { random, sin, exp, floor, min, max, abs } = Math;
+const { random, sin, exp, floor, min, max, abs, hypot } = Math;
 
 // The rooms by the number the walk gives them. Anywhere else is the hall.
 export const spaces = ["orbits","flight","grove","tide","pavilion","lattice","aquarium","garden","sorting","waves"];
@@ -44,7 +44,7 @@ export const widening = turn => {
   return out.concat(turn%5 === 4 ? [3,2,1,0] : 0);
 };
 
-export function scores({ gain, filter, loop, tone, sway, note, puff, strike, swell, noise, aside, hour }) {
+export function scores({ gain, filter, loop, tone, sway, note, puff, strike, swell, noise, aside, hour, where }) {
   // Wind, water or room: a noise through a filter, breathing.
   const layer = (out, name, type, frequency, level, { q = .7, speed = 1, rate = .07, depth = .3 } = {}) => {
     const f = filter(type, frequency, q), g = gain(level);
@@ -212,30 +212,65 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, strike, swe
       ]
     },
     waves: {
-      send:.62,
+      level:.74,
+      send:.5,
+      // Close to the water everything in it is clear. Back in an alcove only the low part of it comes round the corner.
+      feel(send, now) {
+        const { x, y } = where(), away = hypot(max(pool.x[0]-x,0,x-pool.x[1]), max(pool.y[0]-y,0,y-pool.y[1]));
+        this.open.frequency.setTargetAtTime(560+2600/(1+(away/3)**2), now, .5);
+      },
       build(out) {
-        // The hall itself: a low, wide hush, and the water that never quite lies still.
-        layer(out, "brown", "lowpass", 250, .060, { rate:.036, depth:.25 });
-        layer(out, "white", "bandpass", 300, .022, { rate:1/9, depth:.6, q:.5 });
-        layer(out, "trickle", "lowpass", 620, .016, { rate:1/21, depth:.7, speed:.5 });
+        // The hall itself: a low, wide hush.
+        layer(out, "brown", "lowpass", 210, .030, { rate:.036, depth:.25 });
+        // The water that never lies still, different at each ear. Its swells take nine seconds and twenty-one, as in Wave
+        // Gen, so that they never meet twice in the same way.
+        const water = this.open = filter("lowpass", 1400, .5);
+        water.connect(out);
+        [-.75,.75].forEach((side, k) => {
+          const to = aside(water, side);
+          layer(to, "brown", "bandpass", 230, .062, { rate:1/(9+k*1.7), depth:.55, q:.5, speed:1-.12*k });
+          layer(to, "white", "bandpass", 560+120*k, .034, { rate:1/(21-k*4), depth:.75, q:.5, speed:.9 });
+          layer(to, "trickle", "lowpass", 1700, .046, { rate:1/(13+k*3), depth:.7, speed:.55+.1*k });
+        });
       },
       sources: [
-        // One chord hands over to the next while both still sound. The lid over them opens and closes as slowly.
-        { every:[14,14], echo:.25, build(to) { this.lid = filter("lowpass", 900); sway(this.lid.frequency, .043, 420); this.lid.connect(to); }, event(to, at) {
+        // The music is far behind the water. One chord hands over to the next while both still sound.
+        { every:[14,14], echo:.5, build(to) { this.lid = filter("lowpass", 760); sway(this.lid.frequency, .043, 300); this.lid.connect(to); }, event(to, at) {
           const notes = chords()[wave++%4], k = tuned();
-          notes.forEach((f, i) => swell(this.lid, at+i*.55, "pad", f*k, [.029,.022,.019,.015,.008][i], 5.5, 4, 8.5));
+          notes.forEach((f, i) => swell(this.lid, at+i*.55, "pad", f*k, [.0125,.0095,.008,.006,.0035][i], 5.5, 4, 8.5));
         } },
-        // The swell reaches the steps, heard as it is seen: it gathers, breaks over the treads and drains back.
-        ...[pool.x[0]+2,pool.x[1]-2].map((x, k) => ({ cue:"lap", at:[[x,.3]], reach:7, level:.9, build(to) {
-          this.lid = filter("lowpass", 420, .5);
-          this.wash = gain(0);
-          loop(noise("white"), this.lid, .8-.1*k);
-          this.lid.connect(this.wash).connect(to);
+        // As one swell reaches the steps, the next is passing the middle of the pool: a long, low push on its way here.
+        { cue:"lap", at:[[pool.x[0]+2,6.4],[pool.x[1]-2,5.6]], reach:6, level:.9, build(to) {
+          const lid = filter("lowpass", 300, .6);
+          this.push = gain(0);
+          loop(noise("brown"), lid, .9);
+          lid.connect(this.push).connect(to);
         }, event(to, at) {
-          const late = at+.35*k, { gain:level } = this.wash, { frequency } = this.lid;
-          level.setTargetAtTime(.18, late, .75); level.setTargetAtTime(0, late+1.7, 1.15);
-          frequency.setTargetAtTime(860+60*k, late, .8); frequency.setTargetAtTime(420, late+1.6, 1.3);
+          this.push.gain.setTargetAtTime(.115*(.7+.3*random()), at+.2, .9);
+          this.push.gain.setTargetAtTime(0, at+2.5, 1.3);
+        } },
+        // The swell reaches the steps, heard as it is seen. It gathers, turns over on the treads and spreads, and no two are
+        // of one size. Then it drains back in a long sigh, with the bubbles it left behind.
+        ...[pool.x[0]+2,pool.x[1]-2].map((x, k) => ({ cue:"lap", at:[[x,.3]], reach:7, level:1, echo:.35, build(to) {
+          const part = (name, lid, speed) => { const g = gain(0); loop(noise(name), lid, speed); lid.connect(g).connect(to); return g.gain; };
+          this.lid = filter("lowpass", 340, .5);
+          this.weight = part("brown", filter("lowpass", 230, .6), .8);
+          this.wash = part("white", this.lid, .85-.1*k);
+          this.foam = part("fizz", filter("lowpass", 2400, .5), .62+.1*k);
+        }, event(to, at) {
+          const size = .55+.45*random(), late = at+k*(.25+.35*random()), { weight, wash, foam, lid:{ frequency } } = this;
+          weight.setTargetAtTime(.13*size, late, .5); weight.setTargetAtTime(0, late+1.1, .8);
+          wash.setTargetAtTime(.25*size, late+.15, .55); wash.setTargetAtTime(.075*size, late+1.5, .7); wash.setTargetAtTime(0, late+3.1, 1);
+          frequency.setTargetAtTime(1000+1100*size, late+.1, .5); frequency.setTargetAtTime(620, late+1.4, .8); frequency.setTargetAtTime(340, late+3.4, .6);
+          foam.setTargetAtTime(.24*size, late+1.1, .4); foam.setTargetAtTime(0, late+2.4, 1.1);
         } })),
+        // Water slapping under the lip of the pool, here and there along its walls: a hollow gulp and a few round bubbles.
+        { every:[1.6,5.2], at:[[pool.x[0],2.6],[pool.x[1],4.4],[pool.x[0],8.6],[pool.x[1],9.6]], reach:4, level:.9, echo:.5, build() {}, event(to, at) {
+          const low = 118+random()*70;
+          note(to, at, low, low*1.5, .20+random()*.12, .030+random()*.022, .03);
+          puff(to, at+.02, .34, .007, .35);
+          for (let k = 0, n = random()*4|0; k < n; k++) { const f = 240+random()*260; note(to, at+.14+k*(.07+random()*.1), f, f*1.6, .07, .008+random()*.007, .012); }
+        } },
         // A drop from the ceiling: a small round note that rises as the hole it made closes.
         ...drips.map((spot, k) => ({ cue:"drip"+k, at:[spot], reach:6, level:.8, echo:1.1, build() {}, event(to, at) {
           note(to, at, 560+60*k, 900+80*k, .10, .022, .012); note(to, at+.13, 820+50*k, 1180, .07, .008, .012);
@@ -245,11 +280,11 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, strike, swe
           const f = bellsOf()[k]*tuned();
           strike(to, at, "glass", f, .050); note(to, at, 190, 300, .16, .020, .02);
         } })),
-        // Now and then one rings by itself, and another may answer.
-        { every:[6,15], echo:.8, build(to) { this.left = aside(to,-.45); this.right = aside(to,.45); }, event(to, at) {
+        // Seldom, one rings by itself, and another may answer.
+        { every:[19,44], echo:.8, build(to) { this.left = aside(to,-.45); this.right = aside(to,.45); }, event(to, at) {
           const own = bellsOf(), k = random()*5|0;
-          strike(this.left, at, "glass", own[k]*tuned(), .021);
-          if (random() < .6) strike(this.right, at+.9+random()*.8, "glass", own[k+1+(random()*2|0)]*tuned(), .015);
+          strike(this.left, at, "glass", own[k]*tuned(), .013);
+          if (random() < .6) strike(this.right, at+.9+random()*.8, "glass", own[k+1+(random()*2|0)]*tuned(), .009);
         } },
         // The old computer hums to itself.
         { at:[[desk.x,desk.y]], reach:1.1, level:.5, build(to) { tone("sine", 60, gain(.030)).connect(to); tone("sine", 120, gain(.012)).connect(to); } }

@@ -1,7 +1,7 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces } from "./rooms.js?v=9f25068d3e";
-import { floorPlan } from "./floor-plan.js?v=18a37f24ec";
+import { spaces, routes } from "./rooms.js?v=1ddad9ff24";
+import { floorPlan } from "./floor-plan.js?v=bfd140501a";
 import { bays, tour, isGallery, swing } from "./bays.js?v=5cec06b35b";
 import { kinds } from "./mailroom.js?v=9912c6b08e";
 import { createReader } from "./reader.js?v=b40b8819a9";
@@ -353,6 +353,10 @@ function tile(item, portrait) {
   return art;
 }
 
+// Other names a visitor may know a place by, for the computer in the wave room.
+const wordsFor = { "-1":["hall","atrium"], 0:["lorenz","eternal return"], 1:["aeroglobe","airport","planes"], 2:["neuron","hindmarsh rose"],
+  3:["wave laboratory","ship","pier"], 4:["rossler"], 5:["ant"], 6:["reef","fish","jellies","whale"], 7:["koi pond","tea pavilion","lily pools"], 8:["post office","mail"], 9:["pool","baths"] };
+
 export function createGallery(dialog, models, portrait, observe) {
   const find = selector => dialog.querySelector(selector);
   const canvas = find("canvas");
@@ -555,7 +559,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=e6e0799663").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=489241a1f8").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
@@ -796,6 +800,41 @@ export function createGallery(dialog, models, portrait, observe) {
       find(".caption").textContent = "The guest book did not open. Check the connection and try again.";
     }
   };
+  // The old computer in the wave room knows every place in the museum: what it is, and the way there.
+  const around = () => {
+    const here = Number(dialog.dataset.space ?? -1);
+    const travel = (room, i) => () => { if (i !== undefined) { index = i; near = true; } visit(room); };
+    const bay = i => {
+      const { title, caption, slug, study } = exhibits[i], { room } = bays[i];
+      return { name:spaces[room][0], title, about:[caption,spaces[room][1],...routes[room] ? [routes[room]] : []], words:[slug ?? "",...wordsFor[room] ?? []], seen:been.has(room), here:here === room, go:travel(room,i),
+        reads:slug ? "Case study" : "Study notes", read:() => slug ? reader.read(new URL("projects/"+slug+".html",document.baseURI).href,title) : reader.notes(study) };
+    };
+    const rest = room => ({ name:spaces[room][0], about:[spaces[room][1],routes[room]], words:wordsFor[room], seen:been.has(room), here:here === room, go:travel(room) });
+    return [{ name:"Rotunda", about:["The hall in the middle, with seven exhibits round it. Every other place opens off it."], words:wordsFor[-1], seen:true, here:here === -1, go:leaveWalk },
+      ...tour.map(bay), ...[6,7,9].map(rest)];
+  };
+  let openTerminal;
+  dialog.addEventListener("computer",async ({ detail:{ spot, hours, wake } }) => {
+    const room = dialog.dataset.space;
+    wake(true);
+    try {
+      openTerminal ??= import("./terminal.js?v=a4c8bdbde3").then(({ createTerminal }) => {
+        const now = {};
+        const open = createTerminal(dialog,{ places:around, hours:{ get names() { return now.hours.names; }, now:() => now.hours.now(), turn:k => now.hours.turn(k) },
+          sound:() => { sound.click(); return sounding(); }, asleep:() => now.wake(false) });
+        return (at, own, rouse) => { now.hours = own; now.wake = rouse; open(at); };
+      });
+      const open = await openTerminal;
+      // Someone who has left meanwhile is not called back to it.
+      const still = dialog.open && dialog.dataset.space === room;
+      wake(still);
+      if (still) open(spot,hours,wake);
+    } catch {
+      openTerminal = undefined;
+      wake(false);
+      find(".caption").textContent = "The computer did not start. Check the connection and try again.";
+    }
+  });
   link.onpointerenter = link.onfocus = () => { if (link.href) reader.expect(link.href); };
   find(".gallery-nav button:first-child").onclick = () => move(-1, near);
   find(".gallery-nav button:last-child").onclick = () => move(1, near);
@@ -910,7 +949,7 @@ export function createGallery(dialog, models, portrait, observe) {
     context ??= new Context();
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=b4a53529e2").then(({createAmbience, spaceOf}) => {
+    ambienceReady ??= import("./ambience.js?v=4f1a41315d").then(({createAmbience, spaceOf}) => {
       ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());

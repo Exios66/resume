@@ -107,3 +107,36 @@ test("every bell lies under the water it is touched through", async () => {
   for (const [x,y] of drips) assert.ok(overPool(x,y));
   for (let t=0,last=dripsBy(0);t<600;t+=.1) { const now = dripsBy(t); assert.ok(now-last===0 || now-last===1, "drops come one at a time"); last = now; assert.ok(drips[dripAt(now)]); }
 });
+
+test("the computer can be walked up to, and its screen saver stays on the glass and changes at every wall", async () => {
+  const { keyboard, desk, wavePath, seatAhead } = await plan(), { saver } = await import("../../assets/emergence/waveroom.js");
+  assert.ok(wavePath(keyboard.x,keyboard.y));
+  assert.ok(!seatAhead(desk.x,desk.y));
+  assert.ok(Math.sin(keyboard.face)*(desk.x-keyboard.x)+Math.cos(keyboard.face)*(desk.y-keyboard.y) > 1.3, "it is straight ahead");
+  let was = saver(0), turns = 0, seen = new Set();
+  for (let t=0;t<240;t+=1/15) {
+    const now = saver(t);
+    assert.ok(now.x >= 0 && now.x+210 <= 320 && now.y >= 0 && now.y+105 <= 240, "off the glass at "+t);
+    assert.ok(Math.hypot(now.x-was.x,now.y-was.y) < 2, "a jump at "+t);
+    if (now.sun !== was.sun) { turns++; seen.add(now.sun); }
+    was = now;
+  }
+  assert.ok(turns >= 40 && seen.size === 4);
+});
+
+test("a place is found by its number, its name, its exhibit or another name for it", async () => {
+  const { meant } = await import("../../assets/emergence/terminal.js");
+  const places = [{ name:"Rotunda", words:["hall"] }, { name:"The lattice", title:"Langton’s Ant", words:["langtons-ant","ant"] }, { name:"Tide hall", title:"Wave Laboratory" },
+    { name:"Glass garden", words:["koi pond"] }, { name:"Wave room", words:["pool"] }];
+  const find = said => meant(places,said).map(place => place.name);
+  assert.deepEqual(find("2"),["The lattice"]);
+  assert.deepEqual(find("99"),[]);
+  assert.deepEqual(find("GLASS garden"),["Glass garden"]);
+  assert.deepEqual(find("the garden"),["Glass garden"]);
+  assert.deepEqual(find("ant"),["The lattice"]);
+  assert.deepEqual(find("langton"),["The lattice"]);
+  assert.deepEqual(find("hall"),["Rotunda"], "a name of its own comes before a word in another");
+  assert.deepEqual(find("koi"),["Glass garden"]);
+  assert.deepEqual(find("wave room"),["Wave room"]);
+  for (const nothing of ["","   ","the","of a","<b>","*",".","atlantis"]) assert.deepEqual(find(nothing),[],nothing);
+});

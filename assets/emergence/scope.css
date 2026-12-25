@@ -741,3 +741,65 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda .pin::before { border-color: Highlight; }
 }
 @media print { .rotunda[open] { display: none; } }
+
+/* The wave room's old computer, in use: Morningstar Unlimited behind curved glass, in the page terminal's own colours. */
+.terminal {
+  --fg: #eee8f8; --fg-dim: #b3abce; --rule: #3a3168; --rose: #f9a8d4; --gold: #fcd34d; --violet: #c4b5fd;
+  box-sizing: border-box; width: min(820px,calc(100vw - 48px)); max-width: none; height: min(640px,calc(100dvh - 72px)); max-height: none; margin: auto; padding: 0;
+  border: 10px solid #cbb58d; border-radius: 26px; overflow: hidden; color: var(--fg); font: 15px/1.6 var(--mono);
+  background: radial-gradient(ellipse 85% 45% at 72% 100%,#f472b62e,transparent 70%),radial-gradient(ellipse 80% 50% at top,#8b5cf61f,transparent 70%),#0a0720;
+  box-shadow: inset 0 0 0 3px #1b1533,inset 0 0 70px #8b5cf62e,0 0 0 2px #7d6a48,0 26px 90px #000a,0 0 120px #f472b63d;
+  grid-template: auto minmax(0,1fr) auto auto / minmax(0,1fr);
+}
+.terminal[open] { display: grid; }
+.terminal::backdrop { background: #0408153d; }
+.terminal::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(#0000 0 2px,#00000024 2px 3px); }
+.terminal-bar { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 18px; border-bottom: 1px solid var(--rule); background: #120e2a; color: var(--fg-dim); }
+.terminal-bar i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 10px var(--rose); }
+.terminal-bar .host { color: var(--fg); }
+.terminal-bar .at { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.terminal button, .terminal input { font: inherit; color: inherit; }
+.terminal button { box-sizing: border-box; min-height: 44px; padding: 8px 16px; border: 1px solid var(--rule); border-radius: 8px; background: #1a1438; cursor: pointer; }
+.terminal-bar .terminal-close { margin-left: auto; white-space: nowrap; }
+.terminal-screen { overflow-y: auto; overscroll-behavior: contain; padding: 16px 22px; scrollbar-color: var(--rule) transparent; position: relative; }
+.terminal-screen:focus { outline: none; }
+.terminal-screen h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.terminal-card { white-space: pre; width: max-content; margin: 0 0 14px; font-size: 11px; line-height: 1.15; color: var(--fg-dim); }
+.terminal-card .star i { font-style: normal; color: #fff7d6; text-shadow: 0 0 6px #fde68a,0 0 16px var(--rose); }
+.terminal-card .banner { display: inline-block; background: linear-gradient(180deg,#fde68a 8%,#f9a8d4 52%,#c4b5fd 96%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 7px #f472b666); }
+.terminal-card .unlimited { color: var(--rose); }
+.terminal-log p { margin: 0 0 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.terminal-log p:has(> .prompt) { margin-top: 12px; }
+.terminal-log .dim { color: var(--fg-dim); }
+.terminal-log .ok, .terminal-log .key, .terminal-log .seen { color: var(--gold); }
+.terminal-log .prompt, .terminal form label { color: var(--violet); }
+.terminal form label .path { color: #fde68a; }
+.terminal .places { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,340px),1fr)); gap: 0 14px; margin: 4px 0 8px; }
+.terminal .place { display: grid; grid-template-columns: 2.2em auto minmax(0,1fr) 1em; gap: 8px; align-items: baseline; padding: 9px 8px; border: 0; border-radius: 6px; background: none; text-align: left; }
+.terminal .place .no { color: var(--violet); }
+.terminal .place .dim { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.terminal form { display: flex; align-items: center; gap: 8px; margin: 0; padding: 4px 12px 4px 22px; border-top: 1px solid var(--rule); }
+.terminal form input { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: 4px; background: none; font-size: 16px; caret-color: var(--rose); }
+.terminal form input::placeholder { color: var(--fg-dim); opacity: .8; }
+.terminal form input:focus { outline: none; }
+.terminal form:has(input:focus-visible) { box-shadow: inset 0 2px 0 var(--rose); }
+.terminal form button { min-width: 44px; padding: 8px; }
+.terminal-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 18px 16px; }
+.terminal-chips .first, .terminal-chips [aria-pressed="true"] { border-color: var(--rose); background: var(--rose); color: #1b1035; }
+.terminal button:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+@media (hover: hover) { .terminal button:not(.first,[aria-pressed="true"]):hover { border-color: var(--rose); background: #261d50; } }
+@media (max-width: 600px) {
+  .terminal { width: calc(100vw - 16px); height: calc(100dvh - 24px); border-width: 6px; border-radius: 20px; font-size: 14px; }
+  .terminal-bar .at { display: none; }
+  .terminal-screen { padding: 14px; }
+  .terminal-card { font-size: min(11px,2.5vw); }
+  .terminal-bar { padding: 6px 8px 6px 14px; }
+  .terminal form { padding: 4px 8px 4px 14px; }
+  .terminal-chips { padding: 4px 12px 14px; }
+}
+@media (max-height: 480px) { .terminal { height: calc(100dvh - 12px); } .terminal-card { display: none; } .terminal-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; } }
+@media (forced-colors: active) {
+  .terminal { border-color: CanvasText; }
+  .terminal::after, .terminal-card { display: none; }
+  .terminal-chips [aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}

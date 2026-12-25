@@ -179,6 +179,8 @@ def entry_points(space):
 
 COMMANDS = ["museum", "ls", "help", "math", "rotate 45", "rotate 999", "open neuron", "open lorenz",
             "open nothing", "", "   ", "museum now", "<b>x</b>", "museum", "logout"]
+QUESTIONS = ["map", "help", "3", "about garden", "go 6", "go wave room", "go hall", "go", "read ant", "read aquarium", "hour neon", "hour", "hour never",
+             "sound", "clear", "exit", "a", "<b>x</b>", "nothing at all"]
 KEYS = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]
 
 
@@ -186,7 +188,7 @@ STATE = """after => {
           const d = document.querySelector('.rotunda'), c = window.__chaos;
           const visible = s => { const e = document.querySelector(s); return !!e && !e.hidden && !e.disabled && e.offsetParent !== null && getComputedStyle(e).visibility === "visible"; };
           return {
-            open: !!d?.open, reading: !!document.querySelector('.reader[open],.book[open]'), signing: !!document.querySelector('.book')?.open, walking: !!d?.classList.contains('walking'),
+            open: !!d?.open, reading: !!document.querySelector('.reader[open],.book[open],.terminal[open]'), asking: !!document.querySelector('.terminal[open]'), signing: !!document.querySelector('.book')?.open, walking: !!d?.classList.contains('walking'),
             space: d?.dataset.space === undefined ? null : +d.dataset.space,
             views: document.querySelectorAll('canvas.walk-view').length,
             shown: [...document.querySelectorAll('canvas.walk-view')].filter(v => !v.hidden).length,
@@ -304,7 +306,7 @@ class MuseumChaos:
         if state["frozen"] and self.history and not self.history[-1].startswith("lose"):
             self.fail("a lost GPU context is still on screen as a frozen 3D view")
         if state["reading"] and not state["open"]:
-            self.fail("a case study or the guest book is still open over the closed museum")
+            self.fail("a case study or the guest book or the computer is still open over the closed museum")
         if state["focusInClosed"]:
             self.fail("focus stayed inside the closed museum")
         # GPU contexts: a new one only replaces a lost one (the first entry makes the first).
@@ -439,7 +441,8 @@ class MuseumChaos:
             return [(4, "command"), (1, "scroll"), (1, "theme")] + seen((8, "entry", ".museum-entry"), (30, "login", ".login"))
         if state["reading"]:
             # The panel is over the museum: these are what a visitor can reach.
-            panel = [(6, "sign"), (3, "leaf"), (3, ".book-close")] if state["signing"] else [(3, ".reader-close"), (3, "follow")]
+            panel = ([(6, "sign"), (3, "leaf"), (3, ".book-close")] if state["signing"] else
+                     [(8, "ask"), (2, ".terminal-close")] if state["asking"] else [(3, ".reader-close"), (3, "follow")])
             return panel + [(3, "escape"), (2, "back"), (2, "beside"), (4, "wheel"), (3, "keydown"), (3, "keyup"), (2, "resize"),
                             (1, "motion"), (1, "blur"), (1, "hide"), (2, "wait")] + ([(1, "lose")] if walking else [])
         options = seen(*((2, name, name) for name in (".observe", ".gallery-nav a", ".guest-book")))
@@ -582,6 +585,16 @@ class MuseumChaos:
 
     def _do_follow(self, _state, _w, _h):
         self.click(self.rng.choice([".reader-back", ".reader .project-nav a:has-text('Appendix')", ".reader .project-nav a:has-text('Case study')"]))
+
+    def _do_ask(self, _state, _w, _h):
+        """A command typed at the computer in the wave room, or one of its buttons pressed."""
+        page, asked = self.page, self.rng.choice([*QUESTIONS, None, None, None])
+        if asked is None:
+            buttons = page.locator(".terminal :is(.place, .terminal-chips button)")
+            return buttons.nth(self.rng.randrange(max(1, buttons.count()))).click(timeout=2000, no_wait_after=True)
+        page.locator(".terminal input").fill(asked, timeout=2000)
+        page.keyboard.press("Enter")
+        return asked
 
     def _do_sign(self, _state, _w, _h):
         rng, page = self.rng, self.page

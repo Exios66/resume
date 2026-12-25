@@ -1,5 +1,5 @@
 // The compass: a small plan of the space a visitor is in, which opens in place without leaving the walk.
-import { spaces, limits } from "./rooms.js?v=9f25068d3e";
+import { spaces, limits, routes } from "./rooms.js?v=1ddad9ff24";
 import { bays, tour } from "./bays.js?v=5cec06b35b";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
 import { gardenChart, pond } from "./garden.js?v=6d4d5ddd22";
@@ -7,7 +7,7 @@ import { visitors } from "./pond.js?v=801753aebd";
 import { firsts, swimmers } from "./reef.js?v=ea708fa84a";
 import { tank, dome, decks, alcoves, columns, columnRadius, bathysphere } from "./aquarium.js?v=f7f5fc8444";
 import { wall, desk } from "./mailroom.js?v=9912c6b08e";
-import { hall as baths, pool, alcoves as nooks, piers, pierRadius, desk as station, outOf } from "./poolroom.js?v=e4c16ffcae";
+import { hall as baths, pool, alcoves as nooks, piers, pierRadius, desk as station, outOf } from "./poolroom.js?v=dab488a82b";
 
 const gold="#ffdb94", jade="#207067", path="#bbd0ce";
 const bearings=["north","northeast","east","southeast","south","southwest","west","northwest"];
@@ -19,13 +19,13 @@ const views={
     route:"Clockwise from north: "+tour.map(i=>spaces[bays[i].room][0]).join(", ")+"." },
   room:{ zoom:18, middle:0, shift:0, draw:roomPlan, route:"The exhibit is at the north end." },
   6:{ zoom:9.4, middle:7.8, shift:2.1, draw:tankPlan,
-    route:"A glass tunnel leads north through the tank, under a dome half way, to the gallery of jellies. A second gallery returns along the east side. Identify names what is in view." },
+    route:routes[6] },
   7:{ zoom:9.6, middle:8.4, shift:0, draw:gardenPlan,
-    route:"Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides." },
+    route:routes[7] },
   8:{ zoom:18, middle:.8, shift:0, draw:mailroomPlan,
-    route:"The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right." },
+    route:routes[8] },
   9:{ zoom:11, middle:5.3, shift:0, draw:wavePlan,
-    route:"A long pool lies ahead, with a walk all round it. Sit on its near edge over the steps, or on a bench in an alcove. The old computer that changes the hour stands to the left." }
+    route:routes[9] }
 };
 const viewOf=room=>room<0 ? views.hall : views[room] ?? views.room;
 

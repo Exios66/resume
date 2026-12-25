@@ -2,8 +2,8 @@
 // makes it is light on water and glazed tile: a line meets the hall, then goes on once more, off the tile or off the
 // water and, through the water, down to the floor of the pool. Its plan is in poolroom.js and its water in ripples.js.
 import { begin, compile, waterLight } from "./render-passes.js?v=4d27c73d2b";
-import { hall, pool, alcoves, bench, doorway, piers, pierRadius, desk, hours, between } from "./poolroom.js?v=e4c16ffcae";
-import { water, across, along } from "./ripples.js?v=29f6419d39";
+import { hall, pool, alcoves, bench, doorway, piers, pierRadius, desk, hours, between } from "./poolroom.js?v=dab488a82b";
+import { water, across, along } from "./ripples.js?v=18c84d5a8c";
 
 const f = v => Number(v).toFixed(4), v2 = (...v) => "vec2("+v.map(f).join()+")", v3 = (...v) => "vec3("+v.map(f).join()+")", v4 = (...v) => "vec4("+v.map(f).join()+")";
 const nooks = [...alcoves,doorway], count = nooks.length, walls = { n:0, w:1, e:2, s:3 };
@@ -563,22 +563,47 @@ void main() {
 }`;
 export const waveSources = [[vertex,fragment],[vertex,smoothing]];
 
-// What the old computer shows: the four hours, and which one it keeps.
+// What the old computer shows. Left alone it plays the screen saver of the owner's Wave Gen films: their name in
+// chrome over a setting sun, which drifts from wall to wall and takes the next pair of colours at each one. While
+// somebody uses it, it shows the session they opened.
 const setting = { width:320, height:240 };
-function monitor(ctx, chosen) {
+const suns = [["#ffb1da","#be89f9"],["#a8f1ff","#c79cff"],["#ffd9c2","#e498f1"],["#e7d4ff","#a894f4"]];
+const chrome = [[0,"#9488ed"],[.25,"#baedff"],[.46,"#ffffff"],[.53,"#6f4193"],[.60,"#ffcef6"],[1,"#ac6fe4"]];
+const bounce = t => 1-Math.abs(2*(t-Math.floor(t))-1), size = { w:210, h:105, edge:13 };
+export function saver(time) {
+  const u = time*.062, v = time*.0484+.3;
+  return { x:size.edge+(setting.width-2*size.edge-size.w)*bounce(u), y:size.edge+(setting.height-2*size.edge-size.h)*bounce(v), sun:(Math.floor(2*u)+Math.floor(2*v))%suns.length };
+}
+function monitor(ctx, time, awake) {
   const { width:w, height:h } = setting;
   ctx.fillStyle = "#04060f"; ctx.fillRect(0,0,w,h);
-  const sun = ctx.createLinearGradient(0,26,0,130);
-  sun.addColorStop(0,"#ffd36b"); sun.addColorStop(.55,"#ff7aa8"); sun.addColorStop(1,"#a45cff");
-  ctx.fillStyle = sun; ctx.beginPath(); ctx.arc(w/2,78,50,0,2*Math.PI); ctx.fill();
+  if (awake) {
+    ctx.font = "700 17px monospace"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ["Morningstar Unlimited","mounting /museum","wave room"].forEach((text,k) => {
+      ctx.fillStyle = "#fcd34d"; ctx.fillText("OK",20,48+k*30);
+      ctx.fillStyle = "#eee8f8"; ctx.fillText(text,52,48+k*30);
+    });
+    ctx.fillStyle = "#c4b5fd"; ctx.fillText("museum:~$",20,162);
+    if (time%1.1<.65) { ctx.fillStyle = "#eee8f8"; ctx.fillRect(118,152,11,20); }
+    return;
+  }
+  const { x, y, sun } = saver(time), cx = x+size.w/2, cy = y+size.h/2, r = size.h*.47;
+  const disc = ctx.createLinearGradient(0,cy-r,0,cy+r);
+  suns[sun].forEach((colour,k) => disc.addColorStop(k,colour));
+  ctx.fillStyle = disc; ctx.beginPath(); ctx.arc(cx,cy,r,0,2*Math.PI); ctx.fill();
   ctx.fillStyle = "#04060f";
-  for (let k=0;k<5;k++) ctx.fillRect(w/2-60,80+k*11,120,2+1.5*k);
-  ctx.font = "700 19px monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  hours.forEach(({ name },i) => {
-    const x = w/4+(i%2)*w/2, y = 166+(i>>1)*34;
-    if (i===chosen) { ctx.fillStyle = "#bfe8ff"; ctx.fillRect(x-66,y-14,132,28); }
-    ctx.fillStyle = i===chosen ? "#04060f" : "#7fb4ff"; ctx.fillText(name.toUpperCase(),x,y+1);
-  });
+  for (let k=0;k<5;k++) { const half = r*(.018+.012*k); ctx.fillRect(cx-r-1,cy+r*(.12+.18*k)-half,2*r+2,2*half); }
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.transform(1,0,-.24,1,0,0);
+  ctx.font = "900 40px Arial, Helvetica, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+  const k = size.w*.90/ctx.measureText("WAVE GEN").width;
+  ctx.scale(k,k*1.12);
+  const face = ctx.createLinearGradient(0,-15,0,15);
+  chrome.forEach(stop => face.addColorStop(...stop));
+  ctx.lineJoin = "round"; ctx.lineWidth = 7; ctx.strokeStyle = "#0d0a2c"; ctx.strokeText("WAVE GEN",0,14);
+  ctx.fillStyle = face; ctx.fillText("WAVE GEN",0,14);
+  ctx.restore();
 }
 
 // Texture units no other pass touches.
@@ -587,7 +612,7 @@ export function wavePass(gl, scene) {
   let sheet, set, smooth, picture, buffer, wide = 0, high = 0;
   const pond = water(), glass = document.createElement("canvas"), page = glass.getContext("2d");
   Object.assign(glass,setting);
-  let hour = 1, from = hours[hour], since = -blendLasts, shown = -1, last = null, quiet = true;
+  let hour = 1, from = hours[hour], since = -blendLasts, shown = null, awake = false, last = null, quiet = true;
   const now = time => { const u = Math.max(0,Math.min(1,(time-since)/blendLasts)); return between(from,hours[hour],u*u*(3-2*u)); };
   function texture(unit) {
     const made = gl.createTexture();
@@ -651,6 +676,8 @@ export function wavePass(gl, scene) {
       since = soon ? time-blendLasts : time;
       return hours[hour];
     },
+    // Whether somebody is at the computer. Its screen saver plays while nobody is.
+    wake(on) { awake = on; },
     touch(x, y, depth, breadth) { pond.touch(x,y,depth,breadth); quiet = false; },
     height: pond.height,
     draw({ time, camera, zoom, lift, w, h }, target) {
@@ -665,11 +692,13 @@ export function wavePass(gl, scene) {
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,across,along,0,gl.RGBA,gl.FLOAT,pond.draw());
       gl.activeTexture(gl.TEXTURE0+screenUnit);
       gl.bindTexture(gl.TEXTURE_2D,sheet.screen);
-      if (shown!==hour) {
-        monitor(page,hour);
+      // Fifteen pictures a second are enough for an old tube.
+      const beat = Math.floor(time*15)*2+awake;
+      if (shown!==beat) {
+        monitor(page,time,awake);
         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,glass);
         gl.generateMipmap(gl.TEXTURE_2D);
-        shown = hour;
+        shown = beat;
       }
       gl.bindFramebuffer(gl.FRAMEBUFFER,buffer);
       gl.viewport(0,0,w,h);

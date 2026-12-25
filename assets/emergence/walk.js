@@ -16,7 +16,7 @@ import { paving, spoutBeat } from "./places.js";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js";
 import { crowns } from "./flora.js";
 import { wavePass } from "./waveroom.js";
-import { pool, desk, wavePath, waveSeat, seatAhead, onWaveSeat, overlooks, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js";
+import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, seatAhead, onWaveSeat, overlooks, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, gate, wall } from "./mailroom.js";
 import { bays, isGallery, hallPath } from "./bays.js";
 import { lectern, lecternLamp } from "./lectern.js";
@@ -1795,7 +1795,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (next && time-performed.at >= next[0]) { dialog.querySelector(".caption").textContent = next[1]; told++; }
     if (time-performed.at >= acts[room].lasts) performed = null;
   }
-  play.onclick = () => room===9 ? turnHour() : perform();
+  play.onclick = () => room===9 ? useComputer() : perform();
   // The species guide. Tap an animal, or step through the species with Identify;
   // the chosen animal keeps a warm rim light as it swims.
   const locator=compass(dialog,draw.poses), card=portraitCard(dialog);
@@ -1942,11 +1942,43 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     return true;
   }
   // The wave room's old computer changes the hour: the light, the water and the music go over to it together.
-  function turnHour() {
-    const { name, said } = draw.waves.turn(time,undefined,paused);
+  function turnHour(to) {
+    const { name, said } = draw.waves.turn(time,to,paused);
     label("Wave room",name,said);
     if (paused) paint();
     else tell();
+    return said;
+  }
+  // Up to the computer, and into its terminal (terminal.js), which the museum's page opens. With the pool or a pier in
+  // between, it answers from where the visitor is.
+  const screen = [desk.x,desk.y,desk.top+.34];
+  function useComputer() {
+    const use = () => {
+      const spot = sight(screen,.17,canvas.getBoundingClientRect()), box = canvas.getBoundingClientRect();
+      clear();
+      dialog.dispatchEvent(new CustomEvent("computer",{ detail:{
+        spot:spot && { x:box.left+spot.x, y:box.top+spot.y, r:2*spot.r },
+        hours:{ names:hours.map(({ name }) => name), now:() => draw.waves.hour, turn:turnHour },
+        wake(on) {
+          draw.waves.wake(on);
+          if (!active || room!==9) return;
+          // Whatever was held down while the terminal was on its way is let go. Afterwards the visitor looks up again.
+          clear();
+          if (!on) aim = 0;
+          if (!paused && !calm.matches) return start();
+          if (aim !== null) tilt(aim);
+          aim = null;
+          paint();
+        }
+      } }));
+    };
+    const from = seat || goal?.between ? stood : { x, y };
+    let clearWay = true;
+    for (let k=0;k<=20;k++) clearWay &&= inside(from.x+(keys.x-from.x)*k/20,from.y+(keys.y-from.y)*k/20);
+    if (!clearWay) return use();
+    const turned = Math.atan2(Math.sin(keys.face-angle),Math.cos(keys.face-angle)), look = () => { tilt(.30); use(); };
+    walkTo({ x:keys.x, y:keys.y, face:angle+turned, arrived:look });
+    if (calm.matches) look();
   }
   // A fingertip on the water: a ring sets out from it, and the bell under it sounds.
   function touchWater(px,py,rect) {
@@ -1968,7 +2000,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   function touchRoom(px,py,rect) {
     const machine = sight([desk.x,desk.y,desk.top+.3],.36,rect);
-    if (machine && Math.hypot(machine.x-px,machine.y-py) < machine.r) turnHour();
+    if (machine && Math.hypot(machine.x-px,machine.y-py) < machine.r) useComputer();
     else return touchWater(px,py,rect);
     return true;
   }
@@ -2522,7 +2554,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       draw.begin(null);
       performed = null;
       if (acts[room]) play.textContent = acts[room].label;
-      if (room===9) play.textContent = "Change the hour";
+      if (room===9) play.textContent = "Use the computer";
       feed.textContent = room===9 ? "Touch the water" : "Feed the koi";
       canvas.setAttribute("aria-label",room<0 ? "Rotunda" : dialog.querySelector("strong").textContent);
       const { turn, stand } = bays[index];

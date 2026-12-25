@@ -5087,10 +5087,18 @@ class _Hands:
                 assert (beside or math.dist(self.pose()[:2], was[:2]) < .1) is floor
         if self.space == 9:
             hours = []
-            for _ in range(4):
-                dialog.locator(".begin").click()
+            dialog.locator(".begin").click()
+            computer = page.locator(".terminal")
+            expect(computer).to_be_visible(timeout=15000)
+            for hour in ("Noon", "Neon", "Lavender", "Dusk"):
+                computer.get_by_role("button", name="Hour").or_(computer.get_by_role("button", name=hour)).first.click()
+                computer.get_by_role("button", name=hour).click()
                 hours.append(dialog.locator(".caption").inner_text())
             assert len(set(hours)) == 4, hours
+            page.keyboard.press("Escape")
+            expect(computer).to_be_hidden()
+            expect(dialog.locator(".begin")).to_be_focused()
+            self.rest()
         if self.space in (7, 9):
             before = dialog.locator(".caption").inner_text()
             dialog.locator(".feed").click()
@@ -7439,7 +7447,7 @@ _CUES = _UNDRAWN.replace("return one.call(this, at, v);", "if (at && ours(this) 
 @pytest.mark.parametrize("width,height", [(375, 812), (1280, 800)])
 def test_the_wave_room_answers_touch_and_keeps_four_hours(site, width, height):
     """The water rings a bell where it is touched, low at the steps and high at the far end. The computer on its desk
-    changes the hour, for the picture and the music both. The swell and the drops are heard without being asked for."""
+    changes the hour, for the picture and the sound both. The swell and the drops are heard without being asked for."""
     browser, base = site
     page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="no-preference")
     errors = []
@@ -7449,16 +7457,23 @@ def test_the_wave_room_answers_touch_and_keeps_four_hours(site, width, height):
         dialog = _open_museum(page, base)
         _enter(page, dialog, 9)
         page.wait_for_function("window.at && at[3] === 9 && at[1] > -4.5", timeout=20000)
-        caption, begin = dialog.locator(".caption"), dialog.locator(".begin")
-        expect(begin).to_have_text("Change the hour")
+        caption, begin, computer = dialog.locator(".caption"), dialog.locator(".begin"), page.locator(".terminal")
+        expect(begin).to_have_text("Use the computer")
         assert page.evaluate("hour") == 1, "a first visit is at dusk"
-        for number, said in ((2, "Neon."), (3, "Lavender."), (0, "Noon."), (1, "Dusk.")):
-            begin.click()
-            expect(caption).to_contain_text(said)
+        begin.click()
+        expect(computer).to_be_visible(timeout=20000)
+        computer.get_by_role("button", name="Hour").click()
+        for number, said in ((2, "Neon"), (3, "Lavender"), (0, "Noon"), (1, "Dusk")):
+            computer.get_by_role("button", name=said).click()
+            expect(computer.locator(".terminal-log")).to_contain_text(said + ". ")
+            expect(caption).to_contain_text(said + ".")
             page.wait_for_function("n => hour === n", arg=number)
+        computer.get_by_role("button", name="Log out").click()
+        expect(computer).to_be_hidden()
         page.wait_for_function("cues.includes('lap')", timeout=20000)
         page.wait_for_function("cues.some(cue => cue.startsWith('drip'))", timeout=30000)
         # From the edge of the pool, a tap low in the picture is water near by, and one near the horizon is far off.
+        _walk_to(page, 1.8, -4)
         _walk_to(page, 1.8, -1)
         rung = []
         for down in (.80, .62 if width > 600 else .56):
@@ -7477,6 +7492,89 @@ def test_the_wave_room_answers_touch_and_keeps_four_hours(site, width, height):
         page.evaluate("() => { cues.length = 0; }")
         dialog.locator(".feed").press("Enter")
         page.wait_for_function("cues.some(cue => cue.startsWith('bell'))")
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width,height,motion", [(375, 812, "reduce"), (1280, 800, "no-preference")])
+def test_the_old_computer_is_a_guide_to_the_museum(site, width, height, motion):
+    """Left alone, the computer in the wave room plays its screen saver. Someone who uses it walks up to it, and
+    Morningstar Unlimited opens over the room. It lists every place, tells about each, opens what is written about an
+    exhibit and takes the visitor there. Escape and the browser's Back both lead out of it to the pool."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion=motion)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_CUES)
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 9)
+        page.wait_for_function("window.at && at[3] === 9 && at[1] > -4.5", timeout=20000)
+        begin, computer, reader = dialog.locator(".begin"), page.locator(".terminal"), page.locator(".reader")
+        log, command = computer.locator(".terminal-log"), computer.get_by_label("Terminal command")
+
+        def use():
+            begin.click()
+            expect(computer).to_be_visible(timeout=20000)
+            page.wait_for_function("document.querySelector('.terminal').getAnimations().length === 0")
+
+        def ask(words):
+            command.fill(words)
+            command.press("Enter")
+
+        use()
+        # They stand at the desk, on the floor, and look at it.
+        x, y, heading = page.evaluate("at.slice(0, 3)")
+        assert museum_chaos.walkable(9, x, y) and math.dist((x, y), (-2.55, -1.75)) < 1.5, (x, y)
+        assert math.sin(heading) * (-2.55 - x) + math.cos(heading) * (-1.75 - y) > .9
+        box = computer.bounding_box()
+        assert box["x"] >= 0 and box["y"] >= 0 and box["x"] + box["width"] <= width and box["y"] + box["height"] <= height, box
+        computer.get_by_role("button", name="Map").click()
+        places = computer.locator(".place")
+        expect(places).to_have_count(11)
+        named = places.locator(".name").all_inner_texts()
+        assert named[0] == "Rotunda" and set(named[1:]) == {_SPACES[space] for space in range(10)}, named
+        # Everything to press is large enough, and nothing runs out of the glass.
+        for left, top, right, bottom in computer.evaluate("""c => [...c.querySelectorAll('button')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })"""):
+            assert right - left >= 44 and bottom - top >= 43.9 and left >= box["x"] and right <= box["x"] + box["width"], (left, top, right, bottom)
+        assert computer.locator(".terminal-screen").evaluate("e => e.scrollWidth <= e.clientWidth")
+        places.filter(has_text="Glass garden").click()
+        expect(log).to_contain_text("A bridge crosses the koi pond")
+        # A name is enough to ask; what is typed is only ever text; what it does not know it says.
+        for words, answer in (("reef", "Grand aquarium"), ("<b>x</b>", "<b>x</b>: not a command here"), ("about g", "More than one place"), ("go atlantis", "No place here answers"), ("go 11", "You are here")):
+            ask(words)
+            expect(log).to_contain_text(answer)
+        assert log.locator("b").count() == 0
+        command.press("ArrowUp")
+        expect(command).to_have_value("go 11")
+        # Nobody walks behind the glass.
+        was = page.evaluate("at.slice(0, 2)")
+        page.keyboard.press("ArrowUp")
+        page.wait_for_timeout(300)
+        assert page.evaluate("at.slice(0, 2)") == was
+        page.keyboard.press("Escape")
+        expect(computer).to_be_hidden()
+        expect(begin).to_be_focused()
+        expect(dialog).to_be_visible()
+        use()
+        page.go_back()
+        expect(computer).to_be_hidden()
+        expect(dialog).to_have_attribute("data-space", "9")
+        # An exhibit's own page opens beside the pool, and the visitor is still there after it.
+        use()
+        ask("read ant")
+        expect(reader.locator("h1")).to_have_text("Langton’s Ant", timeout=20000)
+        expect(computer).to_be_hidden()
+        page.keyboard.press("Escape")
+        expect(reader).to_be_hidden()
+        expect(dialog).to_have_attribute("data-space", "9")
+        # And the way to a place: a study room comes with its own exhibit, as if entered from the hall.
+        use()
+        ask("go sorting")
+        expect(dialog).to_have_attribute("data-space", "8", timeout=ROOM_OPENS)
+        expect(dialog.locator(".gallery-nav a")).to_have_attribute("href", re.compile("digital-mailroom"))
+        expect(computer).to_be_hidden()
         assert not errors, errors
     finally:
         page.close()
