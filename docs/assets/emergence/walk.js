@@ -1962,7 +1962,9 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     const to = (v,[from,end]) => Math.max(from+.8,Math.min(end-.8,v));
     const u = to(x+2.6*Math.sin(angle),pool.x), v = to(y+2.6*Math.cos(angle),pool.y);
     draw.waves.touch(u,v,.05,.22);
-    sing("bell"+bellAt(u,v));
+    const bell = bellAt(u,v);
+    sing("bell"+bell);
+    label("Wave room","A ring on the water",(bell<3 ? "A low" : bell<6 ? "A clear" : "A high")+" bell answers under it. The ring runs out to the walls and comes back.");
   }
   function touchRoom(px,py,rect) {
     const machine = sight([desk.x,desk.y,desk.top+.3],.36,rect);
