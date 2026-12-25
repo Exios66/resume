@@ -119,7 +119,7 @@ export function createBook(gallery, store, hold, seen) {
   book.setAttribute("aria-labelledby","book-title");
   gallery.parentNode.append(book);
 
-  let entries, page = 0, asking;
+  let entries, page = 0, asking, unwritten;
   const day = new Intl.DateTimeFormat(document.documentElement.lang || "en", { day:"numeric", month:"long", year:"numeric" });
   function entry({ name:who, message:words, signed, rooms:been, waiting }) {
     const when = new Date(signed);
@@ -218,12 +218,18 @@ export function createBook(gallery, store, hold, seen) {
       make("p", { textContent:"Your name is in the book. Other visitors will see it once it has been read." }),postmark(today,day),more);
     form.hidden = true;
     thanks.hidden = false;
+    // A closed book has no size to fit the name to. It is written once the visitor opens the book again.
+    unwritten = own.start;
     if (!book.open) return;
     thanks.focus({ preventScroll:true });
     // On a phone the leaf is far down a long page.
     thanks.scrollIntoView?.({ block:"nearest" });
-    own.start();
+    write();
   };
+  function write() {
+    unwritten?.();
+    unwritten = null;
+  }
   for (const field of Object.values(fields)) field.input.oninput = () => field.say("");
   close.onclick = () => book.close();
   let pressed, opener, watch;
@@ -243,6 +249,7 @@ export function createBook(gallery, store, hold, seen) {
     page = 0;
     carry();
     book.showModal();
+    write();
     show();
     load();
     // A signature that has been taken out goes from an open book too, not only from the next one opened.

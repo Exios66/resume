@@ -18,7 +18,8 @@ files match the merged ones byte for byte, it opens at 1280 and 375 px without a
 finished on it. The museum is reached from the card at the end of About and Research, or from Home →
 Explore → **Open the Owlcot terminal** → log in → **Museum** (or type `museum`).
 
-#239 (keyboard focus, terminal, search and small polish) merged on 25 December; its 66 changed files on the live site match `main`.
+#239 (keyboard focus, terminal, search and small polish) merged on 25 December; the 66 files that it
+and #240 changed on the live site match `main`.
 
 ## Numbers on main
 

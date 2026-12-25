@@ -16,6 +16,11 @@ function setUp() {
     sheet.getRange("A1:E1").setFontWeight("bold");
     sheet.getRange("A2:A").setNumberFormat("d mmm yyyy, h:mm");
     sheet.setColumnWidth(1,150).setColumnWidth(2,220).setColumnWidth(3,560).setColumnWidth(5,260);
+  } else if (!sheet.getRange(1,5).getValues()[0][0]) {
+    // A sheet from before visitors had a stamp.
+    sheet.getRange(1,5).setValue(HEADINGS[4]);
+    sheet.getRange("E1").setFontWeight("bold");
+    sheet.setColumnWidth(5,260);
   }
   return sheet;
 }
@@ -56,7 +61,9 @@ function doPost(event) {
     // Pressing twice signs once. The same words after ten minutes are someone else with that name.
     const twice = before.findIndex((row,i) => i >= before.length-50 && now-row[0] < 6e5 && String(row[1]) === name && String(row[2]) === message);
     if (twice >= 0) {
-      // They may have walked into more rooms in between. The signature they have gets those marks too.
+      // They may have walked into more rooms in between. The signature they have gets those marks too, unless its owner
+      // has already read and ticked it: nothing on show changes unread.
+      if (before[twice][3] === true) return reply({ ok:true });
       const had = String(before[twice][4]).split(" "), marks = visited(had.concat(visited(entry.rooms))).join(" ");
       if (marks !== visited(had).join(" ")) sheet.getRange(twice+2,5).setValue(marks);
       return reply({ ok:true });

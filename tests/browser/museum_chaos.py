@@ -119,8 +119,17 @@ def walkable(space, x, y):
     return math.hypot(x, y) <= 5.65 and all(math.hypot(x - bx, y - by) >= clear for bx, by, clear in [*BAYS, LECTERN])
 
 
+def seated_at(x, y):
+    """The places a visitor sits: either row of the seats before the great window, clear of their ends, and the bench round
+    the dome, which stops short of the tunnel's two mouths."""
+    rows = any(left + .85 < x < right - .85 and min(abs(y - (south + .3 + (north - south - .6) * row)) for row in (.25, .75)) < .03
+               for left, right, south, north in SEATS)
+    return rows or abs(math.hypot(x, y - 8) - 2.6) < .03 and .75 < abs(math.atan2(x, y - 8)) < 2.4
+
+
 def on_seats(x, y):
-    """Over the aquarium's seats before the great window, or the bench inside the dome's glass."""
+    """On the way to a seat or up from it: over the seats and the strip round them, or inside the dome's glass, where a
+    visitor may come from the tunnel's mouth."""
     return any(left < x < right and south < y < north for left, right, south, north in SEATS) or math.hypot(x, y - 8) < 2.75
 
 
@@ -171,6 +180,7 @@ class MuseumChaos:
         self.reading = False      # a case study was open at the last check
         self.arriving = False     # a tap has just sent a visitor who asked for less motion straight to a spot
         self.eased = False        # motion was allowed at some point since the camera last came to rest
+        self.sat = False          # the last camera checked was on a seat, or on the way down or up
         self.recent = []          # recent camera samples (time, x, y) in the current stretch of walking
         self.log = log or (lambda *_: None)
         page.on("pageerror", lambda e: self.errors.append(f"pageerror: {e}"))
@@ -289,16 +299,18 @@ class MuseumChaos:
             if seated:                           # on a seat, or on the way down or up
                 if space != 6 or not (walkable(space, x, y) or on_seats(x, y)):
                     self.fail(f"a seated camera at ({x:.3f}, {y:.3f}) in space {space} is nowhere near a seat")
-                self.recent = []
+                self._check_step(t, x, y, sitting=True)
+                self.sat = True
                 continue
             if not walkable(space, x, y):
                 self.fail(f"camera at ({x:.3f}, {y:.3f}) is outside the walkable area of space {space}")
             if any(math.hypot(x - ex, y - ey) < 1e-3 for ex, ey in entry_points(space)):
                 self.recent = []                 # an entry point: a fresh start, not a jump
-            self._check_step(t, x, y)
+            self._check_step(t, x, y, sitting=self.sat)
+            self.sat = False
         self.arriving = False
 
-    def _check_step(self, t, x, y):
+    def _check_step(self, t, x, y, sitting=False):
         """Against the last frame, and against the oldest frame within the window."""
         for t0, x0, y0 in self.recent[-1:] + [r for r in self.recent if t - r[0] <= WINDOW][:1]:
             moved = math.hypot(x - x0, y - y0)
@@ -306,6 +318,12 @@ class MuseumChaos:
             if moved > allowed and self.arriving:
                 # Asked for less motion, a visitor stands at the tapped spot at once: one step per tap.
                 self.arriving, self.recent = False, []
+                break
+            # Sitting down and getting up are finished at once for someone who asked for less motion, and when the window
+            # loses the visitor half way. That lands on the seat, or on the floor. Otherwise they go at a walking pace.
+            if moved > allowed and sitting and (seated_at(x, y) or walkable(6, x, y)) and (
+                    self.calm() or self.history and self.history[-1].split()[0] in ("blur", "hide", "motion", "species", ".species")):
+                self.recent = []
                 break
             if moved > allowed:
                 self.fail(f"camera moved {moved:.3f} m in {t - t0:.0f} ms to ({x:.3f}, {y:.3f})")
@@ -326,6 +344,8 @@ class MuseumChaos:
             self._come_to_rest()
             state = self.check()
         before, page, last = self.checked, state["page"], state["last"]
+        if last and last[7] and state["open"] and not seated_at(last[2], last[3]):
+            self.fail(f"a visitor at rest sits at ({last[2]:.3f}, {last[3]:.3f}), where there is no seat")
         self.page.wait_for_timeout(450)
         later = self.state(before)
         after = later["eyes"] if later["page"] == page else []

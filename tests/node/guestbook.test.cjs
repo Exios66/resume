@@ -128,6 +128,13 @@ test("the store signs a repeated press once, slows a flood, and writes to its ow
   assert.match(store.post({ name:"At the same moment", message:"" }).problem,/moment/);
 });
 
+test("a signature that is already on show keeps the marks its owner read",() => {
+  const store = openStore();
+  store.post({ name:"Ada", message:"Hello", rooms:["garden"] });
+  store.tick("Ada");
+  assert.deepEqual(store.post({ name:"Ada", message:"Hello", rooms:["orbits"] }),{ ok:true });
+  assert.deepEqual(store.cells.slice(1).map(row => [row[1],row[4]]),[["Ada","garden"]]);
+});
 test("signing again after seeing more rooms adds their marks to the signature that is there",() => {
   let now = +new Date("2026-12-22T12:00:00Z");
   const store = openStore({ now:() => new Date(now) });
@@ -138,4 +145,13 @@ test("signing again after seeing more rooms adds their marks to the signature th
   assert.deepEqual(store.post({ name:"Ada", message:"Hello" }),{ ok:true });
   assert.equal(store.cells.length,3);
   assert.deepEqual(store.cells.slice(1).map(row => [row[1],row[4]]),[["Grace",""],["Ada","orbits garden"]]);
+});
+
+test("a sheet from before the stamp gets its Rooms heading, and nothing else in it changes",() => {
+  const old = [["Signed","Name","Message","Show"],[new Date("2026-12-20T12:00:00Z"),"Ada","Hello",true]];
+  const store = openStore({ rows:old });
+  store.world.setUp();
+  store.world.setUp();
+  assert.deepEqual([...store.cells[0]],HEAD);
+  assert.deepEqual(store.cells.slice(1).map(row => [...row]),[old[1]]);
 });

@@ -555,7 +555,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=650240eabb").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=95a6726e44").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
@@ -788,7 +788,7 @@ export function createGallery(dialog, models, portrait, observe) {
   book.onclick = async () => {
     try {
       // Kept from the first press, so a second one while the code is on its way does not make a second book.
-      openBook ??= import("./guestbook.js?v=542c599397").then(({createBook}) => createBook(dialog,store,on => walk?.hold(on),seen));
+      openBook ??= import("./guestbook.js?v=c9de4cc800").then(({createBook}) => createBook(dialog,store,on => walk?.hold(on),seen));
       (await openBook)();
     } catch {
       openBook = undefined;

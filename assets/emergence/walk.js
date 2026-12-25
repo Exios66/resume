@@ -1959,6 +1959,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     const { x:u, y:v, eye, face, arrived } = goal;
     [x,y,eyes,angle] = [u,v,eye,face ?? angle];
     goal = null;
+    // Said before the next picture is drawn, so the page and the picture agree on whether the visitor sits.
+    offerSeat();
     arrived?.();
     paint();
   }

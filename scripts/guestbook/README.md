@@ -41,6 +41,7 @@ The address is public, and that is fine: it can only add a signature that passes
   deployments › Archive**. The address would go on answering otherwise.
 - You get one short email an hour at most when someone signs. Set `NOTIFY` to `false` to stop that.
 - After changing the script, use **Deploy › Manage deployments › Edit › New version**. The address stays the same.
+  A sheet from before the stamp gets its **Rooms** heading when you run `setUp` once more.
 
 ## What it accepts
 

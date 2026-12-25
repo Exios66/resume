@@ -5422,6 +5422,35 @@ def test_the_ink_writes_the_visitor_s_name(site, engines, engine, name):
         page.close()
 
 
+def test_a_name_fits_its_line_when_the_book_was_closed_before_the_answer_came(site):
+    """The visitor signs and closes the book at once. The name is fitted and written when they open the book again."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="no-preference")
+    # The answer waits until the test lets it through.
+    page.add_init_script("""const ask = window.fetch; window.fetch = (...all) => all[1]?.method === 'POST'
+      ? new Promise(go => { window.answer = () => go(); }).then(() => ask(...all)) : ask(...all);""")
+    try:
+        _, book, signed = _guest_book(page, base, [])
+        for name, long in (("Maximiliana Featherstonehaugh-Cholmonde", False), ("W" * 40, True)):
+            page.locator(".rotunda .guest-book").click()
+            if signed:
+                book.get_by_role("button", name="Sign for someone else").click()
+            book.get_by_label("Your name").fill(name)
+            book.locator(".book-sign").click()
+            page.wait_for_function("() => !!window.answer")
+            page.keyboard.press("Escape")
+            expect(book).not_to_be_visible()
+            page.evaluate("() => { answer(); window.answer = null; }")
+            page.wait_for_function("who => document.querySelector('.book-ink bdi')?.textContent === who", arg=name)
+            page.locator(".rotunda .guest-book").click()
+            line = book.locator(".book-ink")
+            expect(line).to_have_class(re.compile("long" if long else "wet"))
+            assert line.evaluate("line => line.scrollWidth <= line.parentNode.clientWidth && line.querySelector('bdi').getBoundingClientRect().right <= innerWidth"), name
+            page.keyboard.press("Escape")
+    finally:
+        page.close()
+
+
 def test_an_open_guest_book_drops_a_signature_that_was_taken_out(site):
     """The owner can untick a signature while someone has the book open. The open book looks again every minute, keeps
     its place when nothing has changed or the line fails, and stops looking once it is closed."""
@@ -6615,6 +6644,28 @@ def test_museum_controls_fit_every_screen(site, width, height):
         page.close()
 
 
+def test_the_page_says_a_visitor_sits_before_the_seat_is_drawn(site):
+    """Asked for less motion, sitting down is one step. The first picture from the seat already counts as seated, and the
+    first from the floor again does not."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
+    page.add_init_script(_UNDRAWN.replace("return one.call(this, at, v);", """if (at && ours(this) && name.get(at) === 'stature')
+      (window.told ??= []).push([v < 1.8, document.querySelector('.rotunda').classList.contains('seated')]); return one.call(this, at, v);"""))
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 6)
+        rest = dialog.locator(".rest")
+        for word in ("Sit down", "Stand up"):
+            expect(rest).to_have_text(word)
+            page.evaluate("() => { window.told = []; }")
+            rest.click()
+            page.wait_for_function("told.length")
+            low = word == "Sit down"
+            assert set(map(tuple, page.evaluate("told"))) == {(low, low)}, word
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize("motion", ["no-preference", "reduce"])
 def test_a_visitor_sits_down_in_the_aquarium_and_gets_up_again(site, motion):
     """By the great window and in the dome, a button offers the nearest seat. The visitor's eyes come down to it, they
@@ -6726,6 +6777,8 @@ def test_the_ways_out_that_stay_on_a_phone_stand_in_one_row(site):
             page.wait_for_function("getComputedStyle(document.querySelector('.tools .sound')).opacity === '0'")
             seen = dialog.evaluate(rows)
             assert seen == {"count": 2, "tops": 1, "first": True, "gaps": [0], "wide": True, "away": ["0"] * 3}, (space, seen)
+        # The steering arrows are drawn, not letters of whichever font the phone has.
+        assert dialog.evaluate("d => [...d.querySelectorAll('[data-walk]')].map(b => [b.textContent.trim(), b.querySelector('svg path').getTotalLength() > 20])") == [["", True]] * 4
     finally:
         page.close()
 
