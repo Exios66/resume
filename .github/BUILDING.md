@@ -98,9 +98,9 @@ On the homepage, open Owlcot, log in, then choose **Museum** or enter `museum`. 
 
 The seven entries in `assets/emergence/rotunda.js` match the places in `assets/emergence/bays.js`: six bays 60 degrees apart, and the Digital Mailroom on the west pier between the last two. `bays.js` holds where each dial hangs, how big it is, where a visitor stands before it, which room it opens and the order they are met in. To change a display, replace its entry and its drawing in `tile()`. A project slug points to `projects/<slug>.html`. Study entries use the same model indices and normalized trajectories as the sky. The globe and wave tiles are illustrations. The ant tile plots the cells after 11,000 steps. The mesh has six arches and six piers, so a further exhibit needs a pier or a new hall.
 
-**Enter room** opens the selected project environment. **Aquarium** and **Garden** open the living collections. These actions and **Free walk** load the indexed Blender mesh and WebGL 2 renderer on demand. Hold W/S to walk, A/D to strafe, or the arrows to walk and turn. Drag to look around. Approach a medallion to open it. **End walk** returns to the guide. See the [museum development plan](../.10x/specs/emergence/museum.md) for geometry, collision limits, proof and remaining work.
+**Enter room** opens the selected project environment. **Aquarium** and **Garden** open the living collections, and **Wave room** a pool hall to rest in. These actions and **Free walk** load the indexed Blender mesh and WebGL 2 renderer on demand. Hold W/S to walk, A/D to strafe, or the arrows to walk and turn. Drag to look around. Approach a medallion to open it. **End walk** returns to the guide. See the [museum development plan](../.10x/specs/emergence/museum.md) for geometry, collision limits, proof and remaining work.
 
-Only a change to the architecture needs Blender. The normal site build uses the checked-in atrium panorama, seven exhibit views, mural atlas (`murals.webp`, with `moonless.webp` laying the same nights bare of their moon for the walls that do not face it) and `assets/emergence/rotunda.bin`. The dedicated rooms are procedural meshes:
+Only a change to the architecture needs Blender. The normal site build uses the checked-in atrium panorama, seven exhibit views, mural atlas (`murals.webp`, with `moonless.webp` laying the same nights bare of their moon for the walls that do not face it) and `assets/emergence/rotunda.bin`. The dedicated rooms are procedural meshes, except the wave room, which a shader works out along each line of sight:
 
 | Module | Holds |
 | --- | --- |
@@ -115,6 +115,7 @@ Only a change to the architecture needs Blender. The normal site build uses the 
 | `compass.js`, `floor-plan.js` | the small map of the space a visitor is in, and the plan of the whole museum |
 | `reef.js`, `jellies.js`, `skins.js`, `field-guide.js` | the animals, their skins and their cards |
 | `garden.js`, `flora.js`, `pond.js`, `fauna.js` | the garden's plan, planting, koi and other animals |
+| `poolroom.js`, `ripples.js`, `waveroom.js` | the wave room: its plan, seats, bells and four hours; the water, simulated; the shader that draws it |
 | `water.js`, `surfaces.js`, `motes.js`, `ceiling.js` | light in water, reflections, drifting motes and the hall's painted vault |
 | `mesh.js`, `render-passes.js`, `walk.js` | shared mesh tools, the shadow, reef and finishing passes, and the walk itself |
 
