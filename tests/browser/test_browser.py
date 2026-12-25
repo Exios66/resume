@@ -5851,8 +5851,8 @@ def test_a_visitor_can_walk_all_of_every_space(site, space):
 
 @pytest.mark.parametrize("space,start,solid", [
     (4, (1.55, -2.8), (1.55, -4.76)), (5, (0, 2.4), (2.1, 2.4)), (7, (6, 19.1), (4.9, 19.1)), (8, (2.8, -3), (2.8, -.93)),
-    (9, (1.8, -3), (1.8, .3)), (9, (-5.2, -1.75), (-2.55, -1.75)), (9, (-5.8, 3.4), (-3.66, 3.4)),
-], ids=["column", "ant-step", "cascade", "chair", "pool", "computer", "pier"])
+    (9, (-5.2, -1.75), (-2.55, -1.75)), (9, (-5.8, 3.4), (-3.66, 3.4)),
+], ids=["column", "ant-step", "cascade", "chair", "computer", "pier"])
 def test_a_visitor_walking_at_something_solid_stops_before_it(site, space, start, solid):
     """Walked straight at, a column, the ant's step, the cascade's stone and the desk chair each stop the visitor."""
     browser, base = site
@@ -7467,6 +7467,13 @@ def test_the_wave_room_answers_touch_and_keeps_four_hours(site, width, height):
             page.wait_for_function("cues.some(cue => cue.startsWith('bell'))")
             rung.append(int(page.evaluate("cues.find(cue => cue.startsWith('bell'))")[4:]) // 2)
         assert rung[0] < rung[1], rung
+        # Walking on at the water stops at its edge. A visitor who faces a little to one side slides along it.
+        page.keyboard.down("w")
+        page.wait_for_function("at[1] > -.5")
+        page.wait_for_timeout(1500)
+        page.keyboard.up("w")
+        x, y = page.evaluate("at.slice(0, 2)")
+        assert museum_chaos.walkable(9, x, y) and y > -.6, (x, y)
         page.evaluate("() => { cues.length = 0; }")
         dialog.locator(".feed").press("Enter")
         page.wait_for_function("cues.some(cue => cue.startsWith('bell'))")
