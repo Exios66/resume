@@ -728,6 +728,42 @@ test("the garden crossings join all three paths without letting visitors enter t
   assert.ok(mesh.every(Number.isFinite));
 });
 
+// The highest surface over each 25 mm of a room's floor, up to 1.5 m so that a plinth hides what it stands on, and the
+// next one below it if that is another material and just as level. Petals, leaves and pebbles are too small to count.
+function floorOf(mesh, [left,right,south,north], moving) {
+  const cell = .025, wide = Math.round((right-left)/cell), deep = Math.round((north-south)/cell), found = Array.from({length:wide*deep}, () => []);
+  for (let i=0; i<mesh.solid; i+=3) {
+    const [a,b,c] = [0,1,2].map(k => [0,1,2,3].map(j => mesh[(i+k)*4+j]/(j<3 ? 1000 : 1))), heights = [a[2],b[2],c[2]];
+    const area = (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]), material = Math.floor(a[3]);
+    if (Math.abs(area)<.03 || Math.max(...heights)>1.5 || Math.min(...heights)<-1.6 || material===6 || moving && a[3]%1) continue;
+    const range = (axis, low, count) => [Math.max(0,Math.floor((Math.min(a[axis],b[axis],c[axis])-low)/cell)), Math.min(count-1,Math.ceil((Math.max(a[axis],b[axis],c[axis])-low)/cell))];
+    const [x0,x1] = range(0,left,wide), [y0,y1] = range(1,south,deep);
+    for (let y=y0; y<=y1; y++) for (let x=x0; x<=x1; x++) {
+      const u = left+(x+.5)*cell, v = south+(y+.5)*cell, part = (p,q) => ((q[0]-p[0])*(v-p[1])-(q[1]-p[1])*(u-p[0]))/area;
+      const [k,l,m] = [part(b,c),part(c,a),part(a,b)];
+      if (k>=0 && l>=0 && m>=0) found[y*wide+x].push([k*a[2]+l*b[2]+m*c[2],material,Math.max(...heights)-Math.min(...heights) < .02]);
+    }
+  }
+  return found.map((stack,i) => {
+    const [top,...rest] = stack.sort((p,q) => q[0]-p[0]);
+    return { x:left+(i%wide+.5)*cell, y:south+(Math.floor(i/wide)+.5)*cell, top, under:rest.find(([,m]) => m!==top[1]) };
+  });
+}
+
+test("no floor has a gap where the garden shows the sky, and no two floors lie at one height", async () => {
+  const { interior } = await import("../../assets/emergence/rooms.js");
+  const at = ({ x, y }) => x.toFixed(2)+", "+y.toFixed(2);
+  const line = () => [Array.from({length:400}, (_,k) => [.4*Math.sin(k*.1),.4*Math.cos(k*.13),.3*Math.sin(k*.07)])];
+  const plans = { 6:[-6.4,17.2,-5.9,21.4], 7:[-7,7,-5.8,22.6], 8:[-6.4,8,-6,23] };
+  for (let room=0; room<9; room++) {
+    const floor = floorOf(interior(room,line),plans[room] ?? [-3.8,3.8,-6,6.8],room===7);
+    if (room===7) assert.deepEqual(floor.filter(spot => !spot.top).slice(0,3).map(at),[]);
+    // Under a hundredth of a square metre in all is corners and joints, not a floor.
+    const clash = floor.filter(({ top, under }) => under && top[2] && under[2] && top[0]<.4 && top[0]-under[0]<4e-4);
+    assert.ok(clash.length<16, "room "+room+": "+clash.length+" spots, the first at "+clash.slice(0,3).map(at).join("; "));
+  }
+});
+
 test("every room is built from finite points, and only the garden's pond is set apart", async () => {
   const { interior, spaces } = await import("../../assets/emergence/rooms.js");
   const runs = emergence.studies.map((s) => s.seeds.map((seed) => emergence.integrate(s, seed)));

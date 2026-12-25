@@ -1,6 +1,7 @@
 // The museum's guest book, open on the lectern in the hall: a page of signatures, and one to sign on.
 // Signatures are kept by the script in scripts/guestbook, at the address on the museum's own element.
-import { NAME_MOST, MESSAGE_MOST, signature } from "./guestbook-rules.js";
+import { NAME_MOST, MESSAGE_MOST, ROOMS, visited, signature } from "./guestbook-rules.js";
+import { stamp } from "./room-marks.js";
 
 const make = (tag, props, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
@@ -24,6 +25,30 @@ function postmark(date, day) {
     svg("text",{ x:90, y:86, "text-anchor":"middle", class:"book-day" },date.toLocaleDateString(day.resolvedOptions().locale,{ day:"numeric", month:"short" })),
     svg("text",{ x:90, y:113, "text-anchor":"middle", class:"book-day" },String(date.getFullYear())));
 }
+// The visitor's own name, written on the leaf by a pen. The words are there from the start for a screen reader; only
+// the picture of them is held back and let out along the line. Asked for less motion, the ink is already dry.
+function penned(who) {
+  const ink = make("bdi", { textContent:who }), pen = make("i", { ariaHidden:"true" }), line = make("p", { className:"book-ink" }, ink, pen);
+  pen.innerHTML = '<svg viewBox="0 0 40 60"><path class="nib" d="M4 56 9 34 19 26 26 33 20 44z"/><path d="M4 56 15 39"/><path class="holder" d="M19 26 34 3q4-2 5 2L26 33z"/></svg>';
+  return { line, async start() {
+    // One line for the pen to follow. A name too wide for that at a size one can read takes more, and is there at once.
+    const room = line.clientWidth-8, wide = ink.offsetWidth, size = Math.floor(parseFloat(getComputedStyle(line).fontSize)*Math.min(1,room/wide));
+    line.classList.toggle("long",size < 17);
+    if (size < 17) return;
+    line.style.fontSize = size+"px";
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !ink.animate) return;
+    const length = ink.offsetWidth, back = getComputedStyle(ink).direction === "rtl", duration = Math.min(3200,500+[...who].length*110), easing = "cubic-bezier(.35,.1,.6,.95)";
+    // The edge of the ink leans as the hand does.
+    const upTo = x => back ? `polygon(120% -40%, ${length-x-8}px -40%, ${length-x+8}px 140%, 120% 140%)` : `polygon(-20% -40%, ${x+8}px -40%, ${x-8}px 140%, -20% 140%)`;
+    const from = back ? length : 0, to = back ? 0 : length;
+    line.classList.add("wet");
+    pen.animate([{ transform:`translateX(${from}px)` },{ transform:`translateX(${to}px)` }],{ duration, easing, fill:"both" });
+    // Up and down with the letters, a little less at the end of the word.
+    pen.firstChild.animate([{ translate:"0 0" },{ translate:"1px -.42em" },{ translate:"-1px .1em" },{ translate:"0 0" }],{ duration:duration/Math.max(3,Math.round([...who].length*.8)), iterations:Math.max(3,Math.round([...who].length*.8)) });
+    try { await ink.animate([{ clipPath:upTo(-12) },{ clipPath:upTo(length+20) }],{ duration, easing, fill:"backwards" }).finished; } catch { /* the leaf was turned */ }
+    line.classList.remove("wet");
+  } };
+}
 // What this visitor signed, until the book shows it to everyone. If it never does, the first
 // opening of the book after a month drops their own copy: others may use the same browser.
 const kept = "museum-guest-book", month = 30*864e5;
@@ -44,7 +69,7 @@ async function ask(store, options) {
   return response.json();
 }
 
-export function createBook(gallery, store, hold) {
+export function createBook(gallery, store, hold, seen) {
   const list = make("ol", { className:"book-entries" });
   const note = make("div", { className:"book-note" });
   note.setAttribute("role","status");
@@ -74,7 +99,16 @@ export function createBook(gallery, store, hold) {
   const form = make("form", { noValidate:true },
     make("h3", { textContent:"Leave your name" }), name.input.parentNode, message.input.parentNode,
     make("div", { className:"book-trap", ariaHidden:"true" }, trap), sign, failed,
-    make("p", { className:"book-terms", textContent:"Every signature is read before other visitors see it. Your name and message are then on show to everyone, so leave out anything private." }));
+    make("p", { className:"book-terms", textContent:"Every signature is read before other visitors see it. Your name, message and stamp are then on show to everyone, so leave out anything private." }));
+  const rooms = () => visited(seen().map(room => ROOMS[room]));
+  const carried = make("div", { className:"book-carried" });
+  sign.before(carried);
+  // What will go beside the name, shown before it is signed.
+  function carry() {
+    const marks = rooms();
+    carried.replaceChildren(...(marks.length ? [make("span", { textContent:"Your stamp" }),stamp(marks)]
+      : [make("span", { textContent:"Each room you walk into adds its mark to your signature." })]));
+  }
   const thanks = make("div", { className:"book-thanks", tabIndex:-1, hidden:true });
 
   const close = make("button", { className:"book-close", textContent:"Close" });
@@ -87,11 +121,11 @@ export function createBook(gallery, store, hold) {
 
   let entries, page = 0, asking;
   const day = new Intl.DateTimeFormat(document.documentElement.lang || "en", { day:"numeric", month:"long", year:"numeric" });
-  function entry({ name:who, message:words, signed, waiting }) {
+  function entry({ name:who, message:words, signed, rooms:been, waiting }) {
     const when = new Date(signed);
     const item = make("li", {}, make("bdi", { className:"book-name", textContent:who }));
     if (words) item.append(make("p", { className:"book-words", dir:"auto", textContent:words }));
-    item.append(make("small", { textContent:waiting ? "Only you can see this until it has been read." : isNaN(when) ? "" : day.format(when) }));
+    item.append(make("div", { className:"book-foot" }, make("small", { textContent:waiting ? "Only you can see this until it has been read." : isNaN(when) ? "" : day.format(when) }), ...(been?.length ? [stamp(been)] : [])));
     return item;
   }
   function show(fresh) {
@@ -128,7 +162,7 @@ export function createBook(gallery, store, hold) {
     try {
       const answer = await ask(store);
       if (asking !== turn) return;
-      const now = answer.entries.map(e => ({ name:String(e.name), message:String(e.message ?? ""), signed:e.signed }));
+      const now = answer.entries.map(e => ({ name:String(e.name), message:String(e.message ?? ""), signed:e.signed, rooms:visited(e.rooms) }));
       // Nothing new leaves the page, and where someone is reading on it, as it was.
       if (entries && JSON.stringify(now) === JSON.stringify(entries)) return;
       entries = now;
@@ -152,35 +186,43 @@ export function createBook(gallery, store, hold) {
     const checked = signature(written);
     for (const [key,field] of Object.entries(fields)) field.say(key === checked.field ? checked.problem : "");
     if (checked.problem) return fields[checked.field].input.focus();
+    const marks = rooms();
     sign.disabled = true;
     sign.textContent = "Signing…";
     try {
       // Plain text, so the browser may send it to another site without asking that site first.
-      const answer = await ask(store,{ method:"POST", body:JSON.stringify({ name:checked.name, message:checked.message, website:trap.value }) });
+      const answer = await ask(store,{ method:"POST", body:JSON.stringify({ name:checked.name, message:checked.message, website:trap.value, rooms:marks }) });
       if (!answer.ok) {
         const field = fields[answer.field];
         if (field) { field.say(answer.problem); field.input.focus(); }
         else failed.textContent = answer.problem || "The book could not take that. Try again in a moment.";
         return;
       }
-      const today = new Date();
-      mine.write({ name:checked.name, message:checked.message, signed:today.toISOString() });
-      page = 0;
-      show(true);
-      form.reset();
-      const more = make("button", { type:"button", textContent:"Sign for someone else" });
-      more.onclick = () => { thanks.hidden = true; form.hidden = false; name.input.focus(); };
-      thanks.replaceChildren(make("h3", { textContent:"Thank you for visiting" }),
-        make("p", { textContent:"Your name is in the book. Other visitors will see it once it has been read." }),postmark(today,day),more);
-      form.hidden = true;
-      thanks.hidden = false;
-      if (book.open) thanks.focus({ preventScroll:true });
     } catch {
       failed.textContent = "Your signature did not send. Check the connection, then sign again.";
+      return;
     } finally {
       sign.disabled = false;
       sign.textContent = "Sign the book";
     }
+    // It is in the book. Nothing from here on may tell the visitor that it was not.
+    const today = new Date();
+    mine.write({ name:checked.name, message:checked.message, signed:today.toISOString(), rooms:marks });
+    page = 0;
+    show(true);
+    form.reset();
+    const more = make("button", { type:"button", textContent:"Sign for someone else" });
+    more.onclick = () => { thanks.hidden = true; form.hidden = false; name.input.focus(); };
+    const own = penned(checked.name);
+    thanks.replaceChildren(make("h3", { textContent:"Thank you for visiting" }),own.line,...(marks.length ? [stamp(marks)] : []),
+      make("p", { textContent:"Your name is in the book. Other visitors will see it once it has been read." }),postmark(today,day),more);
+    form.hidden = true;
+    thanks.hidden = false;
+    if (!book.open) return;
+    thanks.focus({ preventScroll:true });
+    // On a phone the leaf is far down a long page.
+    thanks.scrollIntoView?.({ block:"nearest" });
+    own.start();
   };
   for (const field of Object.values(fields)) field.input.oninput = () => field.say("");
   close.onclick = () => book.close();
@@ -199,6 +241,7 @@ export function createBook(gallery, store, hold) {
     opener = document.activeElement;
     hold(true);
     page = 0;
+    carry();
     book.showModal();
     show();
     load();

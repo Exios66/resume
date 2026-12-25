@@ -3,7 +3,7 @@
  * up) and can reach no other file. A signature is added as a row; it shows in the museum once its box is ticked.
  * @OnlyCurrentDoc
  */
-const SHEET = "Guest book", HEADINGS = ["Signed","Name","Message","Show"];
+const SHEET = "Guest book", HEADINGS = ["Signed","Name","Message","Show","Rooms"];
 const SHOWN = 200, PER_HOUR = 30, NOTIFY = true;
 
 // Run once from the editor: makes the sheet and asks for the permissions the script needs.
@@ -13,9 +13,9 @@ function setUp() {
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(HEADINGS);
     sheet.setFrozenRows(1);
-    sheet.getRange("A1:D1").setFontWeight("bold");
+    sheet.getRange("A1:E1").setFontWeight("bold");
     sheet.getRange("A2:A").setNumberFormat("d mmm yyyy, h:mm");
-    sheet.setColumnWidth(1,150).setColumnWidth(2,220).setColumnWidth(3,560);
+    sheet.setColumnWidth(1,150).setColumnWidth(2,220).setColumnWidth(3,560).setColumnWidth(5,260);
   }
   return sheet;
 }
@@ -35,7 +35,7 @@ function doGet() {
   const cache = CacheService.getScriptCache(), kept = cache.get("pages");
   if (kept) return reply(kept);
   const entries = rows(book()).filter(row => row[3] === true && row[0] instanceof Date).reverse().slice(0,SHOWN)
-    .map(([signed,name,message]) => ({ name:String(name), message:String(message), signed:signed.toISOString() }));
+    .map(([signed,name,message,,rooms]) => ({ name:String(name), message:String(message), signed:signed.toISOString(), rooms:visited(String(rooms).split(" ")) }));
   const pages = JSON.stringify({ entries });
   // A cache entry has a size limit. A book too long for it is read from the sheet each time instead.
   try { cache.put("pages",pages,60); } catch (error) { console.warn(error); }
@@ -58,7 +58,7 @@ function doPost(event) {
     const nth = before[before.length-PER_HOUR];
     if (nth && now-nth[0] < 36e5) return reply({ ok:false, problem:"The book is busy. Try again in an hour." });
     // The apostrophe says that this is text. Without it a sheet runs "=1+1" and turns "10/10" into a date.
-    sheet.appendRow([now,"'"+name,"'"+message,false]);
+    sheet.appendRow([now,"'"+name,"'"+message,false,visited(entry.rooms).join(" ")]);
     // The signature is safe by now. Without its box, typing TRUE does the same, so the owner still hears of it.
     try { sheet.getRange(sheet.getLastRow(),4).insertCheckboxes(); } catch (error) { console.warn(error); }
     tell(name);
@@ -79,6 +79,11 @@ function tell(name) {
 
 // rules:start
 const NAME_MOST = 40, MESSAGE_MOST = 140;
+// The rooms whose marks a signature may carry, in the museum's own order.
+const ROOMS = ["orbits","flight","grove","tide","spiral","lattice","aquarium","garden","sorting"];
+function visited(list) {
+  return Array.isArray(list) ? ROOMS.filter(room => list.includes(room)) : [];
+}
 // Words that have no place in the book, kept as hashes so the list itself is not on show. From the List of Dirty,
 // Naughty, Obscene and Otherwise Bad Words (LDNOOBW, CC BY 4.0), less those that are also names or everyday words.
 const UNKIND = new Set((

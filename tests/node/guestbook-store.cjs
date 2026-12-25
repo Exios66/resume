@@ -60,7 +60,8 @@ if (require.main === module) {
   const names = [["Noor","The orrery alone was worth the climb."],["Tomás R.","I stayed for the whole tide."],["Zoë O’Brien",""],
     ["小林","水族館がとてもきれいでした。"],["Priya & Sam","We walked the tunnel three times. Our youngest waved at every fish."],
     ["Etta","The spots on the jellies are just right 🪼"],["The Okafor family","Checked the orbits. They hold."]];
-  for (const [name,message] of names) { store.post({ name, message }); store.tick(name); }
+  const rooms = ["aquarium","garden","flight","orbits","tide","spiral","lattice","grove","sorting"];
+  names.forEach(([name,message],i) => { store.post({ name, message, rooms:rooms.slice(0,i*2%10) }); store.tick(name); });
   require("node:http").createServer((request,response) => {
     let body = "";
     request.on("data",part => { body += part; }).on("end",() => {

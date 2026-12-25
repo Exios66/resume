@@ -106,21 +106,23 @@ css: assets/emergence/scope.css
     </div>
     <div class="gallery-nav">
       <button aria-label="Previous exhibit">←</button>
-      <button data-walk="left" aria-label="Turn left">↶</button>
-      <button data-walk="up" aria-label="Walk forward">↑</button>
-      <button data-walk="down" aria-label="Walk backward">↓</button>
-      <button data-walk="right" aria-label="Turn right">↷</button>
+      <button data-walk="left" aria-label="Turn left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 4 9l5 5M4 9h9.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button data-walk="up" aria-label="Walk forward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button>
+      <button data-walk="down" aria-label="Walk backward"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"/></svg></button>
+      <button data-walk="right" aria-label="Turn right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-5 5M20 9h-9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
       <button class="gaze" hidden>Look up</button>
       <button class="approach">Step closer</button>
       <button class="enter-room">Enter room</button>
       <a hidden>Case study</a>
       <button class="observe" hidden>Study notes</button>
+      <button class="rest" hidden>Sit down</button>
       <button class="species" hidden aria-label="Identify the next species">Identify</button>
       <button class="begin" hidden></button>
       <button class="feed" hidden>Feed the koi</button>
       <button aria-label="Next exhibit">→</button>
     </div>
   </div>
+  <button class="hud" aria-label="Hide the controls" aria-keyshortcuts="H" title="Hide the controls (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="off" d="M4 20 20 4"/></svg></button>
 </dialog>
 <script defer src="assets/emergence/scope.js"></script>
 ```

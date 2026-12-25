@@ -4,12 +4,15 @@
 // stand and what they can see from there (walk.js), what the chart draws, how much water a sight line
 // crosses (tankShape, in every shader that draws the tank) and where the animals may swim (reef.js).
 import { skeletons } from "./bones.js?v=12e9a3914f";
-const { cos, sin, PI, abs, min, max, hypot, sqrt, asin } = Math;
+const { cos, sin, PI, abs, min, max, hypot, sqrt, asin, atan2 } = Math;
 const tau = PI*2;
 
 export const tank = { x:14, north:16, floor:-1.28, top:8.6 };
 export const tunnel = { half:1.35, spring:1.45, crown:2.8 };
 export const dome = { y:8, r:3, spring:.55, crown:3.55 };
+// The bench inside the dome: how far round from north it runs on either side, between the tunnel's two mouths.
+const mouthTurn = asin(tunnel.half/dome.r), benchStep = (PI-2*mouthTurn)/20;
+export const domeBench = [mouthTurn+2*benchStep,mouthTurn+18*benchStep];
 // Two small tanks set into the walls of the passages, x from and to, y front and back.
 export const alcoves = [{ x:[7.6,12.9], y:[-3,-1.75], z:[.72,2.5] }, { x:[7.6,12.9], y:[19,17.75], z:[.72,2.5] }];
 // The jellies' columns in the north gallery.
@@ -26,7 +29,26 @@ export const decks = [
 // What stands in the way: two flights of seats that look into the great window, each with a sign at its end by the
 // aisle (x from and to, y from and to), then round things.
 export const seats = [[-4.1,-1.66,-3.06,-1.94],[1.66,5.6,-3.06,-1.94]];
+// How high a visitor's eyes are on their feet, and above the seat they have sat down on.
+export const standing = 1.8, sitting = .75;
 export const bathysphere = [-5.0,-5.1,.86];
+// Where a visitor can sit: on either flight of seats, looking into the great window, or on the bench round the dome,
+// looking across it to the glass on the far side. Gives the place on the nearest seat within reach, and which way it looks.
+export function seatBy(x,y,reach = 1.5) {
+  const at = (u,v,z,face,aim) => ({ x:u, y:v, face, aim, eye:z+sitting, off:hypot(u-x,v-y) });
+  const places = seats.map(([l,r,b,t]) => {
+    // Whoever comes from the door takes the upper row; whoever is by the window, the lower.
+    const upper = y < (b+t)/2;
+    return at(max(l+.6,min(r-.6,x)),upper ? b+(t-b)*.25 : b+(t-b)*.75,upper ? .84 : .42,0,-.1);
+  });
+  const a = atan2(x,y-dome.y), [from,to] = domeBench, turn = (x<0 ? -1 : 1)*max(from+.12,min(to-.12,abs(a)));
+  places.push(at(2.6*sin(turn),dome.y+2.6*cos(turn),.42,turn+PI,-.12));
+  const best = places.reduce((p,q) => q.off < p.off ? q : p);
+  return best.off < reach ? best : null;
+}
+// Whether a point of the floor plan is on a seat a visitor could mean by tapping it.
+export const onSeat = (x,y) => seats.some(([l,r,b,t]) => x>l && x<r && y>b && y<t) ||
+  abs(hypot(x,y-dome.y)-2.63) < .25 && abs(atan2(x,y-dome.y)) > domeBench[0] && abs(atan2(x,y-dome.y)) < domeBench[1];
 // Where a visitor who has just come in stops: far enough back to take in the whale over the great window.
 export const arrival = -5.3;
 export function aquariumPath(x,y) {
@@ -54,7 +76,7 @@ export const walls = [
   ...alcoves.map(({ x, y, z }) => ({ y:y[0], run:[6.5,tank.x], open:[[...x,...z]] }))
 ];
 // Whether the sight line from a visitor's eye to a point passes every wall through an opening.
-export function clearSight(x,y,u,v,w,eye = 1.8) {
+export function clearSight(x,y,u,v,w,eye = standing) {
   return walls.every(wall => {
     const [from,to,a,b] = wall.y===undefined ? [x,u,y,v] : [y,v,x,u], at = wall.y ?? wall.x;
     if ((from-at)*(to-at) >= 0) return true;

@@ -30,6 +30,8 @@ The address is public, and that is fine: it can only add a signature that passes
   to take it out again. A row without a box works too: type `TRUE` under Show. A book that is open on someone's
   screen looks again every minute, so it follows within about two. If it cannot reach the script, it keeps what it had
   until the page itself is closed or reloaded.
+- **Rooms** holds the visitor's stamp: the rooms they walked into before signing, such as `aquarium garden`. The museum
+  draws a small mark for each. Empty it to take the stamp away; a word that is not a room is ignored.
 - A visitor sees their own signature at once, marked as unread, from a copy in their browser. The copy goes the next
   time they open the book after you show the signature, or after 30 days. Deleting the
   row does not reach that copy; nobody on another device or browser can see it.
@@ -42,7 +44,8 @@ The address is public, and that is fine: it can only add a signature that passes
 ## What it accepts
 
 A name of up to 40 characters and a message of up to 140, both plain text. Links, email addresses, phone numbers,
-markup and a list of unkind words are refused with a reason the visitor can act on. The rules are checked twice, in the
+markup and a list of unkind words are refused with a reason the visitor can act on. The stamp can only name rooms that
+the museum has. The rules are checked twice, in the
 page (`assets/emergence/guestbook-rules.js`) and in the sheet's script, because a page can be got round. The two copies
 must stay the same, and `tests/node/guestbook.test.cjs` compares them. No list of words catches everything, which is
 why nothing is shown before you have ticked it.

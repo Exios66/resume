@@ -2,9 +2,9 @@
 // moves, and reuse the reef's color and depth while only the animals move.
 import { acts, begun, berth } from "./exhibits.js?v=2a0920c326";
 import { carry, tags } from "./airport.js?v=1b8f11c4ed";
-import { tank } from "./aquarium.js?v=9a35d9b558";
-import { sea } from "./water.js?v=6921476906";
-import { spout, spoutBeat } from "./places.js?v=d6f7fae2ae";
+import { tank } from "./aquarium.js?v=13d91f6f1a";
+import { sea } from "./water.js?v=b37bba3bb8";
+import { spout, spoutBeat } from "./places.js?v=2f24651acd";
 import { pivots } from "./landmarks.js?v=32de4662d6";
 export const netUnit = 13;
 // Starts a program without waiting for it. Asking how a shader fared makes the page wait for that shader, so
@@ -296,6 +296,7 @@ export function reefPass(gl,scene) {
   precision highp float;
   uniform highp sampler2D still, depths;
   uniform vec4 eye;
+  uniform float stature;
   uniform vec2 scale;
   uniform float clockTime, lift;
   out vec4 color;
@@ -311,11 +312,11 @@ export function reefPass(gl,scene) {
     float z=.1/(1.002-(depth*2.-1.));
     vec2 ndc=(vec2(p)+.5)/vec2(textureSize(still,0))*2.-1.;
     vec2 view=(ndc-vec2(0.,lift))*z/scale;
-    vec3 world=vec3(eye.xy+vec2(eye.w,-eye.z)*view.x+eye.zw*z,view.y+1.8);
+    vec3 world=vec3(eye.xy+vec2(eye.w,-eye.z)*view.x+eye.zw*z,view.y+stature);
     // Animals shade what lies beneath them, softer with distance: the reef, and the floors of the tunnel
     // and the dome. Open water has nothing to catch a shadow; only the sand does.
     bool over=world.y>.1 && world.y<${(tank.north-.1).toFixed(2)} && abs(world.x)<${tank.x.toFixed(2)}, tank=submerged(world);
-    vec3 viewer=vec3(eye.xy,1.8);
+    vec3 viewer=vec3(eye.xy,stature);
     if (cached.a<.1) {
       if (world.y<-.5 || world.y>${(tank.north+.5).toFixed(2)}) {
         // The small tanks: a lit backdrop with their own ripples over it.
@@ -356,7 +357,7 @@ export function reefPass(gl,scene) {
   gl.useProgram(composite);
   gl.uniform1i(gl.getUniformLocation(composite,"still"),3);
   gl.uniform1i(gl.getUniformLocation(composite,"depths"),4);
-  const [eye,scale,clock,raise,shadow]=["eye","scale","clockTime","lift","casters"].map(name=>gl.getUniformLocation(composite,name));
+  const [eye,scale,clock,raise,shadow,stature]=["eye","scale","clockTime","lift","casters","stature"].map(name=>gl.getUniformLocation(composite,name));
   gl.useProgram(scene.program);
   let width, height, color, depth, previous;
   // target is the framebuffer the frame is being built in, or null for the screen.
@@ -381,7 +382,8 @@ export function reefPass(gl,scene) {
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER,target);
     gl.useProgram(composite);
-    gl.uniform4f(eye,...camera);
+    gl.uniform4f(eye,...camera.slice(0,4));
+    gl.uniform1f(stature,camera[4]);
     gl.uniform2f(scale,...zoom);
     gl.uniform1f(clock,time);
     gl.uniform1f(raise,lift);
@@ -428,13 +430,14 @@ export function finishPass(gl,scene) {
   uniform vec2 scale;
   uniform float lift, pools, top;
   uniform vec4 eye;
+  uniform float stature;
   float far(vec2 uv) { return .1/(2.002-2.*textureLod(depths,uv,0.).r); }
   vec3 point(vec2 uv, float z) { return vec3(((uv*2.-1.)-vec2(0.,lift))*z/scale,z); }
   vec3 at(vec2 uv) { return point(uv,far(uv)); }
   float grain(vec2 p) { return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)))); }
   // 1 on the polished floor, 2 on open water (whose bed is what the depth holds), 0 elsewhere.
   float floorAt(vec2 uv, float z, out float level) {
-    float down=lift-(uv.y*2.-1.), height=1.8-down*z/scale.y;
+    float down=lift-(uv.y*2.-1.), height=stature-down*z/scale.y;
     level=top;
     if (down<.02) return 0.;
     if (pools>0. && height<-.07) {
@@ -523,7 +526,7 @@ export function finishPass(gl,scene) {
       vec2 uv=gl_FragCoord.xy*texel;
       float level, down=lift-(uv.y*2.-1.), kind=floorAt(uv,far(uv),level);
       if (kind==0.) return;
-      float tall=1.8-level, near=tall*scale.y/down, column=uv.x;
+      float tall=stature-level, near=tall*scale.y/down, column=uv.x;
       if (kind>1.) {
         // Pools ripple: the mirrored column wavers with the world, not with the screen.
         float side=(uv.x*2.-1.)*near/scale.x;
@@ -565,8 +568,8 @@ export function finishPass(gl,scene) {
     beams:head+lens+waterLight+sea+`uniform float clockTime;
     void main(){
       vec2 uv=gl_FragCoord.xy*texel;
-      vec3 viewer=vec3(eye.xy,1.8), p=point(uv,min(far(uv),40.));
-      vec3 world=vec3(eye.xy+vec2(eye.w,-eye.z)*p.x+eye.zw*p.z,1.8+p.y), d=world-viewer;
+      vec3 viewer=vec3(eye.xy,stature), p=point(uv,min(far(uv),40.));
+      vec3 world=vec3(eye.xy+vec2(eye.w,-eye.z)*p.x+eye.zw*p.z,stature+p.y), d=world-viewer;
       float l=length(d);
       d/=l;
       // Where the line enters the tank and leaves it.
@@ -627,7 +630,7 @@ export function finishPass(gl,scene) {
     gl.uniform1i(gl.getUniformLocation(program,"mirrored"),10);
     gl.uniform1i(gl.getUniformLocation(program,"contacts"),11);
     gl.uniform1i(gl.getUniformLocation(program,"sunbeams"),14);
-    looks[name]=Object.fromEntries(["scale","lift","pools","eye","polish","clockTime","deep","top","sunny"]
+    looks[name]=Object.fromEntries(["scale","lift","pools","eye","stature","polish","clockTime","deep","top","sunny"]
       .map(key=>[key,gl.getUniformLocation(program,key)]));
   }
   gl.useProgram(scene.program);
@@ -708,7 +711,8 @@ export function finishPass(gl,scene) {
         gl.useProgram(programs[name]);
         gl.uniform2f(u.scale,...look.scale);
         gl.uniform1f(u.lift,look.lift);
-        gl.uniform4f(u.eye,...look.eye);
+        gl.uniform4f(u.eye,...look.eye.slice(0,4));
+        gl.uniform1f(u.stature,look.eye[4]);
         gl.uniform1f(u.pools,look.pools ? 1 : 0);
         gl.uniform1f(u.polish,look.polish);
         gl.uniform1f(u.top,look.floor);

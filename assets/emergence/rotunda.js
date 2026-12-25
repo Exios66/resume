@@ -512,6 +512,7 @@ export function createGallery(dialog, models, portrait, observe) {
     return glide(canvas,[{ opacity:1, transform:"none" },{ opacity:0, transform:door ? onto(dial,door) : "translate(-6%,-6%) scale(1.12)" }],380,
       { fill:"forwards", easing:"cubic-bezier(.5,0,.9,.6)" }).finished.catch(() => {});
   }
+  const been = new Set();
   // The dialog as it is on foot: in a room (0 and up), or free in the hall (-1).
   function arrive(destination) {
     walking = true;
@@ -524,6 +525,7 @@ export function createGallery(dialog, models, portrait, observe) {
     walkButton.setAttribute("aria-pressed","true");
     walkButton.textContent = destination>=0 ? "← Hall" : "End walk";
     if (destination<0) return;
+    been.add(destination);
     const gallery = isGallery(destination);
     enter.hidden = true;
     open.hidden = gallery || !!exhibits[index].slug;
@@ -600,6 +602,7 @@ export function createGallery(dialog, models, portrait, observe) {
   function putAway() {
     if (away) return;
     away = true;
+    bare(false);
     quiet();
     if (loading) {
       loading.abort();
@@ -780,10 +783,12 @@ export function createGallery(dialog, models, portrait, observe) {
   const book = find(".guest-book"), store = dialog.dataset.guestBook;
   book.hidden = !store;
   let openBook;
+  // The rooms walked into on this visit, whose marks go beside a signature.
+  const seen = () => [...been];
   book.onclick = async () => {
     try {
       // Kept from the first press, so a second one while the code is on its way does not make a second book.
-      openBook ??= import("./guestbook.js").then(({createBook}) => createBook(dialog,store,on => walk?.hold(on)));
+      openBook ??= import("./guestbook.js").then(({createBook}) => createBook(dialog,store,on => walk?.hold(on),seen));
       (await openBook)();
     } catch {
       openBook = undefined;
@@ -793,6 +798,23 @@ export function createGallery(dialog, models, portrait, observe) {
   link.onpointerenter = link.onfocus = () => { if (link.href) reader.expect(link.href); };
   find(".gallery-nav button:first-child").onclick = () => move(-1, near);
   find(".gallery-nav button:last-child").onclick = () => move(1, near);
+  // Everything that lies over the view can be put away, so a small screen shows only the museum. The one button
+  // that brings it back never moves. Leaving brings it back too, so nobody comes in to an unmarked screen.
+  const hud = find(".hud");
+  function bare(on) {
+    if (on && dialog.contains(document.activeElement)) hud.focus({ preventScroll:true });
+    dialog.classList.toggle("bare",on);
+    const does = on ? "Show the controls" : "Hide the controls";
+    hud.setAttribute("aria-label",does);
+    hud.title = does+" (H)";
+  }
+  hud.onclick = () => bare(!dialog.classList.contains("bare"));
+  dialog.addEventListener("keydown",event => {
+    if (event.code!=="KeyH" || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target.closest("input,textarea,select,dialog:not(.rotunda)")) return;
+    event.preventDefault();
+    hud.click();
+  });
   dialog.onkeydown = event => {
     if (event.target===quality || walking || event.altKey || event.ctrlKey || event.metaKey) return;
     const key = event.key;
