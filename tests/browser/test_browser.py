@@ -4943,13 +4943,15 @@ class _Hands:
         # On foot the compass is the map.
         plan = "Expand map of " + (_SPACES[self.space] if self.room else "the rotunda")
         shown = {"← Sky", "Sound", "Aquarium", "Garden", plan, "← Hall" if self.room else "End walk", "Turn left", "Turn right",
-                 "Walk forward", "Walk backward", "Look up", "Render quality"} - {{6: "Aquarium", 7: "Garden"}.get(self.space)}
+                 "Walk forward", "Walk backward", "Look up", "Render quality", "Hide the controls"} - {{6: "Aquarium", 7: "Garden"}.get(self.space)}
         if self.room:
             shown.add("pause")
         if self.gallery:
             shown.add("identify")
         elif self.room:
             shown |= {"Case study" if self.space in (1, 3, 5, 8) else "Study notes", "begin"}
+        if self.space == 6:
+            shown.add("Sit down")
         if self.space == 7:
             shown.add("Feed the koi")
         return shown
@@ -5038,6 +5040,15 @@ class _Hands:
         dialog.locator(".quality").select_option("auto")
         self.wait("document.querySelector('.walk-view').width < 3840 && document.querySelector('.walk-view').height < 2160")
 
+    def put_the_controls_away(self):
+        """The eye clears the picture of every other control, and brings back the same ones."""
+        hud, buttons = self.dialog.locator(".hud"), "d => [...d.querySelectorAll('button, a, select')].filter(e => e.checkVisibility({ visibilityProperty: true })).length"
+        before = self.dialog.evaluate(buttons)
+        hud.click()
+        assert self.dialog.evaluate(buttons) == 1
+        hud.click()
+        assert self.dialog.evaluate(buttons) == before
+
     def stop_time(self):
         """Time stops and starts."""
         page, dialog = self.page, self.dialog
@@ -5057,6 +5068,13 @@ class _Hands:
         if self.gallery:
             dialog.locator(".species").click()
             expect(dialog.locator(".collection")).to_contain_text("guide", ignore_case=True)
+        if self.space == 6:
+            rest, was = dialog.locator(".rest"), self.pose()
+            for says, floor in (("Stand up", False), ("Sit down", True)):
+                rest.click()
+                expect(rest).to_have_text(says)
+                self.rest()
+                assert (math.dist(self.pose()[:2], was[:2]) < .1) is floor
         if self.space == 7:
             before = dialog.locator(".caption").inner_text()
             dialog.locator(".feed").click()
@@ -5108,6 +5126,7 @@ def test_every_control_answers_in_every_space(site, space, width):
         hands.drag()
         hands.unfold_the_compass()
         hands.change_sound_and_quality()
+        hands.put_the_controls_away()
         if hands.room:
             hands.stop_time()
         hands.try_what_only_this_space_has()
