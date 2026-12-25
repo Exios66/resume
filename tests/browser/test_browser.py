@@ -6639,6 +6639,9 @@ def test_a_visitor_sits_down_in_the_aquarium_and_gets_up_again(site, motion):
             page.keyboard.up("ArrowRight")
             page.wait_for_timeout(200)
             assert where() == [x, y, eyes], "turning the head moved the visitor off the seat"
+            heading = page.evaluate("pose()[2]")
+            page.wait_for_timeout(300)
+            assert abs(page.evaluate("pose()[2]") - heading) < .01, "the view went back to the glass after the visitor turned away"
             if spot[1] > 0:
                 page.keyboard.press("w")
             else:

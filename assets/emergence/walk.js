@@ -2247,7 +2247,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (held.size && !goal?.between) goal = null;
     const wanted = { forward:axis("up","down"), right:axis("d","a"), turn:axis("right","left"), nod:axis("sink","rise") };
     if (wanted.nod) aim = null;
-    if (seat && !goal && (wanted.forward || wanted.right)) rise();
+    // On the way to a seat the view turns to the glass, unless the visitor turns it themselves.
+    if (goal?.between && wanted.turn) goal.face = undefined;
+    // Once on the seat a step gets them up, even while the view is still turning.
+    const landed = !goal || goal.between && Math.hypot(goal.x-x,goal.y-y) < .02;
+    if (seat && landed && (wanted.forward || wanted.right)) rise();
     if (goal?.between || seat) wanted.forward = wanted.right = 0;
     const way = eased(dt,wanted);
     gazeOn(dt,way);
