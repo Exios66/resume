@@ -769,6 +769,8 @@ test("every room is built from finite points, and only the garden's pond is set 
   const runs = emergence.studies.map((s) => s.seeds.map((seed) => emergence.integrate(s, seed)));
   const line = i => runs[i].map(run => run.map((_,k) => [.4*Math.sin(k*.01),.4*Math.cos(k*.013),.3*Math.sin(k*.007)]));
   for (let room=0; room<spaces.length; room++) {
+    // The wave room is worked out along each line of sight and has no mesh.
+    if (spaces[room][0]==="Wave room") continue;
     const mesh = interior(room,line);
     assert.equal(mesh.length%12,0);
     assert.ok(mesh.every(Number.isFinite), "room "+room+" has a point that is nowhere");

@@ -15,6 +15,8 @@ import { motesPass, motesSources } from "./motes.js";
 import { paving, spoutBeat } from "./places.js";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js";
 import { crowns } from "./flora.js";
+import { wavePass } from "./waveroom.js";
+import { pool, desk, wavePath, waveSeat, onWaveSeat, overlooks, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, gate, wall } from "./mailroom.js";
 import { bays, isGallery, hallPath } from "./bays.js";
 import { lectern, lecternLamp } from "./lectern.js";
@@ -1259,7 +1261,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
   const shadows=shadowPass(gl,scene);
   const reef=reefPass(gl,scene);
   const finish=finishPass(gl,scene);
-  const swim=shoal(gl,scene), life=gardenLife(gl,scene), glaze=glassPass(gl,scene), drift=motesPass(gl,scene), glows=lightsPass(gl,scene);
+  const swim=shoal(gl,scene), life=gardenLife(gl,scene), glaze=glassPass(gl,scene), drift=motesPass(gl,scene), glows=lightsPass(gl,scene), waves=wavePass(gl);
   let meal, started=null;
   let picked=-1;
   const wing = gl.createBuffer(), wingIndex = gl.createBuffer(), wingNormals = gl.createBuffer();
@@ -1452,10 +1454,17 @@ async function build(gl, canvas, tiles, portrait, signal) {
     if (!canvas.clientWidth || !canvas.clientHeight) return;
     const auto=quality.value==="auto", [w,h]=sizeBuffer(room,auto,moving || swimming,elapsed);
     const shot=compose(x,y,angle,room,time,look,w,h,height), { frame,lift,camera,zoom }=shot, main=room<0 ? -1 : 0, deep=!auto || budget.deep;
+    draw.view={x,y,angle,sx:zoom[0],sy:zoom[1],time,lift,eye:height};
+    // The wave room is worked out along each line of sight and has no mesh, no shadow map and no depth.
+    if (room===9) {
+      const target=finish.begin(w,h,!auto || budget.effects);
+      waves.draw(shot,target);
+      if (target) finish.end({scale:zoom,lift,eye:camera,time,pools:false,polish:0,floor:0,deep:false,sea:false});
+      return;
+    }
     bindSpace(room);
     ready(main,shot);
     shadows(room,() => drawSpace(room),frame,room===7 && !deep ? 0 : time,shot.since);
-    draw.view={x,y,angle,sx:zoom[0],sy:zoom[1],time,lift,eye:height};
     // Glow and smooth edges are the first things a slow device gives up.
     const target=finish.begin(w,h,!auto || budget.effects);
     gl.bindFramebuffer(gl.FRAMEBUFFER,target);
@@ -1483,6 +1492,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
   draw.rest = () => {
     finish.release();
     reef.release();
+    waves.release();
     canvas.width=canvas.height=1;
   };
   draw.close = () => gl.getExtension("WEBGL_lose_context")?.loseContext();
@@ -1491,6 +1501,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
   draw.poses = () => loaded===7 ? life.poses : swim.poses();
   // Set the room's exhibit going at this moment of its clock; null puts it back at rest.
   draw.begin = at => { started = at; };
+  draw.waves = waves;
   draw.feed = (x,y,time) => { meal = feeding(x,y,time,meal); };
   return draw;
 }
@@ -1713,7 +1724,7 @@ export function bufferSize(cw,ch,factor) {
   return [w,h];
 }
 // How much a floor mirrors when seen at a glancing angle: the rotunda first, then each space in order.
-const polish=[.62,.55,.5,.6,.16,.5,.62,.6,.10,.58];
+const polish=[.62,.55,.5,.6,.16,.5,.62,.6,.10,.58,0];
 
 export async function createWalk(dialog, tiles, update, unavailable, portrait, signal) {
   const canvas = document.createElement("canvas");
@@ -1745,8 +1756,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     pause.textContent = paused ? "Play" : "Pause";
     pause.setAttribute("aria-label",pause.textContent+" "+(room===6 ? "aquarium" : room===7 ? "garden" : "room"));
     // Food falls and fish come only while time runs.
-    feed.hidden = room!==7 || paused;
-    play.hidden = !acts[room] || paused;
+    feed.hidden = room!==7 && room!==9 || paused;
+    play.hidden = room!==9 && (!acts[room] || paused);
     if (active && living()) start();
   }
   pause.onclick = () => { paused = !paused; syncMotion(); };
@@ -1784,7 +1795,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (next && time-performed.at >= next[0]) { dialog.querySelector(".caption").textContent = next[1]; told++; }
     if (time-performed.at >= acts[room].lasts) performed = null;
   }
-  play.onclick = perform;
+  play.onclick = () => room===9 ? turnHour() : perform();
   // The species guide. Tap an animal, or step through the species with Identify;
   // the chosen animal keeps a warm rim light as it swims.
   const locator=compass(dialog,draw.poses), card=portraitCard(dialog);
@@ -1912,6 +1923,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     introduce({ key:"v0", text:[visitors[0][0],visitors[0][1],visitors[0][3]], at:() => null });
   }
   feed.onclick = () => {
+    if (room===9) return reachOut();
     // A handful lands ahead of the visitor, or by the near bank from farther off.
     const ahead = { x:x+3.3*Math.sin(angle), y:y+3.3*Math.cos(angle) };
     const side = Math.abs(ahead.x)>.3 ? Math.sign(ahead.x) : 1;
@@ -1928,6 +1940,49 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     else if (near.length) introduce(near[0]);
     else return false;
     return true;
+  }
+  // The wave room's old computer changes the hour: the light, the water and the music go over to it together.
+  function turnHour() {
+    const { name, said } = draw.waves.turn(time,undefined,paused);
+    label("Wave room",name,said);
+    if (paused) paint();
+    else tell();
+  }
+  // A fingertip on the water: a ring sets out from it, and the bell under it sounds.
+  function touchWater(px,py,rect) {
+    const at = level(px,py,rect,pool.level);
+    if (!at || at.x<pool.x[0] || at.x>pool.x[1] || at.y<pool.y[0] || at.y>pool.y[1] || !overlooks(x,y,at.x,at.y)) return false;
+    draw.waves.touch(at.x,at.y,.05,.22);
+    sing("bell"+bellAt(at.x,at.y));
+    if (paused) paint();
+    return true;
+  }
+  // The same for someone with no pointer: the water a little way ahead, or the nearest of it.
+  function reachOut() {
+    const to = (v,[from,end]) => Math.max(from+.8,Math.min(end-.8,v));
+    const u = to(x+2.6*Math.sin(angle),pool.x), v = to(y+2.6*Math.cos(angle),pool.y);
+    draw.waves.touch(u,v,.05,.22);
+    sing("bell"+bellAt(u,v));
+  }
+  function touchRoom(px,py,rect) {
+    const machine = sight([desk.x,desk.y,desk.top+.3],.36,rect);
+    if (machine && Math.hypot(machine.x-px,machine.y-py) < machine.r) turnHour();
+    else return touchWater(px,py,rect);
+    return true;
+  }
+  const sing = name => dialog.dispatchEvent(new CustomEvent("cue",{ detail:name }));
+  // What the water does by itself, heard as it is seen: a swell laps at the steps, and drops fall from the ceiling.
+  let lapped, dripped;
+  function surface() {
+    if (room!==9) { lapped = dripped = undefined; return; }
+    const now = draw.waves.time, laps = lapsBy(now), fallen = dripsBy(now);
+    if (laps-lapped===1) sing("lap");
+    if (fallen-dripped===1) {
+      const k = dripAt(fallen);
+      draw.waves.touch(...drips[k],.03,.13);
+      sing("drip"+k);
+    }
+    [lapped,dripped] = [laps,fallen];
   }
   // A tap on the floor walks there. The ring marks the spot until the visitor arrives.
   const mark = document.createElement("i");
@@ -1972,7 +2027,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     aim = place.aim;
     const turned = Math.atan2(Math.sin(place.face-angle),Math.cos(place.face-angle));
     between({ ...place, face:angle+turned });
-    label("Living collections","Take your time","Drag to look round. Walk on, or press Stand up, when you are ready.");
+    label(room===9 ? "Wave room" : "Living collections","Take your time","Drag to look round. Walk on, or press Stand up, when you are ready.");
   }
   function rise(arrived) {
     if (!seat) { if (goal) goal.arrived = arrived; return; }
@@ -1981,11 +2036,13 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     placard.forEach((part,i) => { part.textContent = sign[i]; });
     asked = undefined;
   }
+  // Where there are seats: the nearest one from here, whether a point is on one, and how high their tops are.
+  const seating = { 6:{ by:seatBy, on:onSeat, tops:[.84,.42] }, 9:{ by:waveSeat, on:onWaveSeat, tops:[.45,0] } };
   // The button by the seats: it offers the nearest one, and the way up again.
   function offerSeat() {
     // On the way down or up counts as seated too: there is no floor under the visitor either way.
     dialog.classList.toggle("seated",!!(seat || goal?.between));
-    const offer = room!==6 || !seat && (goal?.between || !seatBy(x,y)) ? "" : seat ? "Stand up" : "Sit down";
+    const offer = !seating[room] || !seat && (goal?.between || !seating[room].by(x,y)) ? "" : seat ? "Stand up" : "Sit down";
     if (rest.hidden ? !offer : rest.textContent===offer) return;
     // Walked away from by the keys, it still has the focus; without one the keys would stop working.
     if (!offer && document.activeElement===rest) dialog.querySelector(".walk").focus({ preventScroll:true });
@@ -1994,15 +2051,15 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   rest.onclick = () => {
     if (seat) return rise();
-    const place = !goal?.between && seatBy(x,y);
+    const place = !goal?.between && seating[room].by(x,y);
     if (place) sitDown(place);
   };
   // A tap on a seat walks over and sits down on it.
   function takeSeat(px,py,rect) {
     if (seat) return false;
-    const spot = [.84,.42].map(z => level(px,py,rect,z)).find(at => at && at.z<16 && onSeat(at.x,at.y));
+    const { by, on, tops } = seating[room], spot = tops.map(z => level(px,py,rect,z)).find(at => at && at.z<16 && on(at.x,at.y));
     if (!spot) return false;
-    const near = seatBy(x,y);
+    const near = by(x,y);
     if (near && Math.hypot(near.x-spot.x,near.y-spot.y) < 1.2) { sitDown(near); return true; }
     // The nearest place to stand beside that seat, on the visitor's own side of it.
     const floor = [];
@@ -2012,8 +2069,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     }
     if (!floor.length) return false;
     const to = floor.reduce((a,b) => b.off < a.off ? b : a);
-    walkTo({ x:to.x, y:to.y, arrived:() => { const place = seatBy(x,y,2); if (place) sitDown(place); } });
-    if (calm.matches) { const place = seatBy(x,y,2); if (place) sitDown(place); }
+    walkTo({ x:to.x, y:to.y, arrived:() => { const place = by(x,y,2); if (place) sitDown(place); } });
+    if (calm.matches) { const place = by(x,y,2); if (place) sitDown(place); }
     return true;
   }
   // Whether a point on the picture lies in the doorway back to the hall.
@@ -2054,7 +2111,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function tapped(e) {
     const rect = canvas.getBoundingClientRect(), px = e.clientX-rect.left, py = e.clientY-rect.top;
     if (onDoor(px,py,rect)) return depart();
-    if (room === 6 ? pick(e) || takeSeat(px,py,rect) : room === 7 ? touch(e) : false) return;
+    if (room === 6 ? pick(e) || takeSeat(px,py,rect) : room === 7 ? touch(e) : room === 9 && (touchRoom(px,py,rect) || takeSeat(px,py,rect))) return;
     if (acts[room] && !paused) {
       const { at, reach:wide } = acts[room], seen = sight(at,wide,rect);
       if (seen && Math.hypot(seen.x-px,seen.y-py) < seen.r) return perform();
@@ -2134,7 +2191,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
         mass = Math.max(mass,1-(Math.hypot(poses[o]-x,poses[o+1]-y,poses[o+2]-eyes)-1.4)/3.6);
       mass = Math.min(1,Math.max(0,mass))**2;
     }
-    dialog.dispatchEvent(new CustomEvent("stand",{ detail:[x,y,angle,room,mass,room===7 ? paving(x,y) : "stone"] }));
+    dialog.dispatchEvent(new CustomEvent("stand",{ detail:[x,y,angle,room,mass,room===7 ? paving(x,y) : "stone",draw.waves.hour] }));
     // What knocks or calls in the garden does so by the garden's clock. Nothing is made up for after a pause.
     const cue = (count, before, name) => { if (count-before>0 && count-before<3) dialog.dispatchEvent(new CustomEvent("cue",{ detail:name })); return count; };
     if (room===7) {
@@ -2165,6 +2222,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     mark.hidden = !foot;
     if (foot) mark.style.transform = "translate("+foot.x.toFixed(1)+"px,"+foot.y.toFixed(1)+"px) scale("+Math.min(2.4,2.6/foot.z).toFixed(3)+")";
     card(asked ? guide : -1,selected<0?0:draw.poses()[selected*8+5]);
+    surface();
     tell();
     offerSeat();
     if (room >= 0) return;
@@ -2181,6 +2239,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (room === 7) return gardenPath(a,b);
     if (room === 6) return aquariumPath(a,b);
     if (room === 8) return mailroomPath(a,b);
+    if (room === 9) return wavePath(a,b);
     return room < 0 ? hallPath(a,b) : roomPath(room,a,b);
   }
   let crawl = 0;
@@ -2445,7 +2504,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       locator.reset();
       room = destination;
       pause.hidden = room < 0;
-      identify.hidden = !isGallery(room);
+      identify.hidden = room!==6 && room!==7;
       identify.setAttribute("aria-label",room===7 ? "Identify the next thing in view" : "Identify the next species");
       chosen = asked = undefined;
       sign = placard.map(part => part.textContent);
@@ -2455,6 +2514,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       draw.begin(null);
       performed = null;
       if (acts[room]) play.textContent = acts[room].label;
+      if (room===9) play.textContent = "Change the hour";
+      feed.textContent = room===9 ? "Touch the water" : "Feed the koi";
       canvas.setAttribute("aria-label",room<0 ? "Rotunda" : dialog.querySelector("strong").textContent);
       const { turn, stand } = bays[index];
       angle = turn;

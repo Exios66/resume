@@ -77,6 +77,8 @@ const struck = {
 const plucked = { harp:{ delay:84, keep:.9968, soft:5, seconds:4.5 }, koto:{ delay:70, keep:.9955, soft:3, seconds:4 } };
 // Held tones, looped for as long as they are wanted. Every partial makes a whole number of turns in the loop.
 const held = {
+  // Three voices a hair apart, each partial much weaker than the last: the wide, slow chords of the wave room.
+  pad:    { base:220, spread:[-1,0,1.125], partials:[1,.29,.14,.08,.05,.035] },
   reeds:  { base:220, spread:[-.375,0,.5], partials:[1,.42,.30,.13,.08,.03] },
   air:    { base:262, spread:[-.25,.25], partials:[1,.05,.09,0,.015] },
   bamboo: { base:392, spread:[0], partials:[1,.24,.10,.03], vibrato:[4.875,.055], breath:.05 }

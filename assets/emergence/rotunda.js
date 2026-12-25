@@ -438,7 +438,7 @@ export function createGallery(dialog, models, portrait, observe) {
   const guided = "3D unavailable. Explore with the map or arrows.";
   let flat = false;
   function setLoading(value) {
-    for (const button of [enter,walkButton,find(".aquarium"),find(".garden")]) button.disabled = value;
+    for (const button of [enter,walkButton,find(".aquarium"),find(".garden"),find(".waves")]) button.disabled = value;
   }
   function updateWalk(i) {
     if (target === i) return;
@@ -531,7 +531,7 @@ export function createGallery(dialog, models, portrait, observe) {
     open.hidden = gallery || !!exhibits[index].slug;
     link.hidden = gallery || !exhibits[index].slug;
     find(".ordinal").textContent = "";
-    find(".collection").textContent = gallery ? "Living collections" : exhibits[index].title;
+    find(".collection").textContent = destination===9 ? "Somewhere to rest" : gallery ? "Living collections" : exhibits[index].title;
     find("strong").textContent = spaces[destination][0];
     find(".caption").textContent = spaces[destination][1];
   }
@@ -595,6 +595,7 @@ export function createGallery(dialog, models, portrait, observe) {
   enter.onclick = () => walking && target === "book" ? book.click() : visit(bays[index].room);
   find(".aquarium").onclick = () => visit(6);
   find(".garden").onclick = () => visit(7);
+  find(".waves").onclick = () => visit(9);
   // The close event arrives a task after close(), and the museum can be open again by then. So whichever
   // comes first, the event or the next visit, puts the last one away, and only once.
   let away = true;
@@ -722,7 +723,7 @@ export function createGallery(dialog, models, portrait, observe) {
     describe(exhibits[index]);
     if (walking) return;
     if (map) {
-      if (!near) find(".caption").textContent = flat ? guided : "Choose a room, the aquarium or the garden.";
+      if (!near) find(".caption").textContent = flat ? guided : "Choose a room, the aquarium, the garden or the wave room.";
       paint();
       reveal();
     } else if (!rooms[view()]) light();
@@ -766,7 +767,7 @@ export function createGallery(dialog, models, portrait, observe) {
     plan.textContent = map ? "Close map" : "Map";
     plan.setAttribute("aria-pressed", String(map));
     canvas.setAttribute("aria-label", map ? "Floor plan of the rotunda: six exhibit rooms around the aquarium pool, "+
-      "with the garden gate to the east and the mailroom to the west. Tap a room, the pool or the gate." : panoramaName);
+      "with the garden gate to the east, the mailroom to the west and the wave room to the southeast. Tap a room, the pool or the gate." : panoramaName);
     show();
   };
   step.onclick = () => move(0, !near);
@@ -857,12 +858,13 @@ export function createGallery(dialog, models, portrait, observe) {
       const west = Math.abs(Math.atan2(-y,-x)) < .13;
       visitBay(west ? 6 : (Math.round(Math.atan2(x,-y)/turn)+6)%6,true);
     };
-    // While the 3D view cannot be opened, the two galleries that need it are not on offer.
+    // While the 3D view cannot be opened, the galleries that need it are not on offer.
     const offered = !walkButton.disabled;
     const stops = [
       [offered && within(layout.pool), () => visit(6)],
       [within(layout.figure), () => near ? visitBay(index,true) : room()],
       [within(layout.post), () => visitBay(6,true)],
+      [offered && within(layout.baths), () => visit(9)],
       [offered && within(layout.gate), () => visit(7)],
       [offered && d < .27, () => visit(6)],
       [d < .45, () => move(0)],
