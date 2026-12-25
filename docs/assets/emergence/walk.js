@@ -2193,11 +2193,17 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       if (inside(to.x,to.y)) return walkTo(to);
     }
   }
+  // What a tap can be on in one room only. Each says whether it was.
+  const tappedIn = {
+    3:(_,px,py,rect) => { const on = onHelm(px,py,rect); if (on) useLab(); return on; },
+    6:(e,px,py,rect) => pick(e) || takeSeat(px,py,rect),
+    7:e => touch(e),
+    9:(_,px,py,rect) => touchRoom(px,py,rect) || takeSeat(px,py,rect)
+  };
   function tapped(e) {
     const rect = canvas.getBoundingClientRect(), px = e.clientX-rect.left, py = e.clientY-rect.top;
     if (onDoor(px,py,rect)) return depart();
-    if (room === 6 ? pick(e) || takeSeat(px,py,rect) : room === 7 ? touch(e) : room === 9 && (touchRoom(px,py,rect) || takeSeat(px,py,rect))) return;
-    if (room === 3 && onHelm(px,py,rect)) return useLab();
+    if (tappedIn[room]?.(e,px,py,rect)) return;
     if (acts[room] && !paused) {
       const { at, reach:wide } = acts[room], seen = sight(at,wide,rect);
       if (seen && Math.hypot(seen.x-px,seen.y-py) < seen.r) return perform();
