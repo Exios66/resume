@@ -158,11 +158,11 @@ class MapReduceReloadedTests(unittest.TestCase):
         _, parser = self.read_page("projects/index.html")
         card = self.one(parser, "section", id="aeroglobe")
         text = parser.text(card)
-        self.assertIn("11,483 recorded aircraft", text)
+        self.assertIn("54,860 recorded aircraft", text)
         self.assertIn("labeled as projected", text)
         self.assertIn("It is not a live feed", text)
-        # The card names what is planned precisely: a full real day.
-        self.assertIn("A full real day is planned but not published yet", text)
+        # The card names what is planned precisely: more than the one real day.
+        self.assertIn("More days are planned", text)
         self.assertIn("In active development", text)
         self.assertNotIn("current traffic", text)
 

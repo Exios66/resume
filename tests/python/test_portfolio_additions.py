@@ -190,27 +190,27 @@ class PortfolioAdditionTests(unittest.TestCase):
                     if element == "span" and {"tag", "status"} <= set(checks.classes(attrs))]
         self.assertEqual([parser.text(s) for s in statuses], ["In active development"])
         caveat = self.one(parser, "div", **{"class": "caveat"})
-        # The page describes the code at 0f62972. The page must say which part of the
+        # The page describes the code at 0b6318d. The page must say which part of the
         # demo is recorded, which is projected and which is simulated.
-        self.assertIn("about half a minute of real traffic recorded on 8 November 2026", parser.text(caveat))
+        self.assertIn("replays a full day of real traffic, 22 December 2026, recorded by the volunteers of adsb.lol", parser.text(caveat))
         self.assertIn("not a live feed", parser.text(caveat))
         self.assertIn("carries the traffic forward for up to an hour, and a second day is simulated", parser.text(caveat))
-        self.assertIn("No full real day is published yet", parser.text(caveat))
+        self.assertIn("if it could have flown from one to the other at its own speed", parser.text(caveat))
         caveat_links = [checks.attr(attrs, "href") for tag, attrs in parser.children(caveat) if tag == "a"]
         self.assertEqual(caveat_links, [
             "https://exios66.github.io/aeroglobe/",
-            "https://github.com/Exios66/aeroglobe/blob/0f629723751a/README.md"])
+            "https://github.com/Exios66/aeroglobe/blob/0b6318db1df4/README.md"])
         planned = self.one(parser, "h2", id="what-is-planned")
         self.assertEqual(parser.text(planned), "What is planned")
         body = self.one(parser, "div", **{"class": "page"})
         self.assertIn("personal logbook", parser.text(body))
-        self.assertIn("all 1,074 tests passed in 90 files", parser.text(body))
+        self.assertIn("all 1,132 tests passed in 91 files", parser.text(body))
         self.assertIn("In active development", parser.text(body))
         self.assertNotIn("None of these is built yet", parser.text(body))
         # The appendix names the same revision and counts, and says which descents are assumed.
         _, appendix = self.read_page("projects/aeroglobe/appendix.html")
         details = appendix.text(self.one(appendix, "div", **{"class": "page"}))
-        for fact in ("0f62972", "1,074, in all 90 files", "20,922", "an assumed standard 3° slope"):
+        for fact in ("0b6318d", "1,132, in all 91 files", "21,939", "an assumed standard 3° slope"):
             self.assertIn(fact, details)
         # Three screenshots of the deployed version, with their provenance recorded. The first caption must
         # say the traffic is recorded and when.
@@ -225,9 +225,9 @@ class PortfolioAdditionTests(unittest.TestCase):
             caption = [attrs for tag, attrs in parser.children(figures[0]) if tag == "figcaption"]
             self.assertEqual(len(caption), 1)
             captions.append(parser.text(caption[0]))
-        self.assertIn("recorded traffic at 18:58 UTC on 8 November 2026", captions[0])
+        self.assertIn("recorded traffic shortly after 16:00 UTC on 22 December 2026", captions[0])
         manifest = (checks.ROOT / "projects/aeroglobe/figures/MANIFEST.txt").read_text(encoding="utf-8")
-        self.assertIn("at 0f62972", manifest)
+        self.assertIn("at 0b6318d", manifest)
         for name in ("globe-traffic.jpg", "flight-chase.jpg", "globe-day.jpg"):
             self.assertIn(f"{name} <- ", manifest)
         self.assertFalse((checks.DOCS / "projects/aeroglobe/report.html").exists(), "AeroGlobe is a case study only")
@@ -241,7 +241,7 @@ class PortfolioAdditionTests(unittest.TestCase):
         self.assertIn("Aircraft history panel", appendix_text)
         self.assertIn("Time-zone overlay", appendix_text)
         self.assertIn("In-browser personal logbook", appendix_text)
-        self.assertIn("A published real historical day", appendix_text)
+        self.assertIn("More than one real day", appendix_text)
         self.assertNotIn("Inferred routes and a time-zone overlay", appendix_text)
         self.assertNotIn("Per-aircraft history and a browser logbook", appendix_text)
         _, index = self.read_page("projects/index.html")
