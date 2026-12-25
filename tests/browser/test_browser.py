@@ -24,11 +24,9 @@ if os.environ.get("RUN_BROWSER_TESTS") != "1":
 
 from playwright.sync_api import Error as PlaywrightError, expect, sync_playwright
 import museum_chaos
+from museum_chaos import ROOM_OPENS
 
 ROOT = Path(__file__).resolve().parents[2]
-# How long, in milliseconds, a room of the museum may take to open. Without a graphics card the aquarium needs about 9 s
-# alone and over 30 s when four tests draw at once, so this only bounds a hang; it is not a speed target.
-ROOM_OPENS = 60000
 PAGES = sorted(path.relative_to(ROOT / "docs").as_posix()
                for path in (ROOT / "docs").rglob("*.html") if "site_libs" not in path.parts)
 
@@ -567,6 +565,36 @@ def test_recording_matches_the_site_theme(site, scheme, stored):
         assert shown.get_attribute("poster").endswith(f"mapreduce-status-{want}.png")
         assert hidden.evaluate("el => el.paused")
         assert hidden.get_attribute("poster") is None, "the hidden take fetched its poster"
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("engine", ["chromium", "webkit"])
+def test_the_museum_buttons_hold_their_words_on_a_phone(site, engines, engine):
+    """On a phone the five steering buttons share one row, and each keeps its label inside its own outline."""
+    page = engines(engine).new_page(viewport={"width": 375, "height": 800})
+    try:
+        page.goto(site[1] + "emergence.html")
+        for width in (320, 375, 430, 600):
+            page.set_viewport_size({"width": width, "height": 800})
+            faults = page.locator("dialog.rotunda").evaluate("""dialog => {
+              if (!dialog.open) dialog.showModal();
+              dialog.classList.add('walking');
+              const gaze = dialog.querySelector('.gaze'), faults = [];
+              gaze.hidden = false;
+              for (const words of ['Look up', 'Look ahead']) {
+                gaze.textContent = words;
+                for (const button of dialog.querySelectorAll('.gaze, [data-walk]')) {
+                  const text = document.createRange();
+                  text.selectNodeContents(button);
+                  const inner = text.getBoundingClientRect(), outer = button.getBoundingClientRect();
+                  if (outer.height < 44 || inner.left < outer.left || inner.right > outer.right || inner.top < outer.top || inner.bottom > outer.bottom)
+                    faults.push(button.textContent);
+                }
+              }
+              return faults;
+            }""")
+            assert not faults, f"{faults} at {width}"
     finally:
         page.close()
 
@@ -2168,6 +2196,104 @@ def test_phone_project_categories_do_not_shift_the_cards(site, width):
         context.close()
 
 
+@pytest.mark.parametrize("width", [320, 375, 768, 1280])
+def test_the_terminal_does_not_push_the_page_down_when_its_script_arrives(site, width):
+    """The boot lines and the prompt hold their places from first paint, so a slow connection does not move the footer."""
+    browser, base = site
+    context = browser.new_context(viewport={"width": width, "height": 812}, reduced_motion="reduce")
+    held = []
+    context.route("**/assets/emergence/scope.js*", lambda route: held.append(route))
+    page = context.new_page()
+    try:
+        page.goto(base + "emergence.html", wait_until="commit")
+        expect(page.locator(".site-footer")).to_be_attached()
+        page.evaluate("document.fonts.ready.then(() => 0)")
+        assert not page.locator(".console").is_visible() and not page.locator(".boot").is_visible()
+        before = page.locator(".site-footer").bounding_box()["y"]
+        for _ in range(200):  # the script's request can reach this test a moment after the footer does
+            if held:
+                break
+            page.wait_for_timeout(25)
+        for route in held:
+            route.continue_()
+        expect(page.locator(".console .login")).to_be_visible()
+        expect(page.locator(".boot")).to_be_visible()
+        assert held and abs(page.locator(".site-footer").bounding_box()["y"] - before) <= 1
+    finally:
+        context.close()
+
+
+def test_a_grid_in_a_side_panel_fades_out_instead_of_ending_in_an_edge(site):
+    """The panel beside a wide card is taller than its drawing, so a drawing on a grid would show where it stops."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800})
+    try:
+        page.goto(base + "projects/index.html")
+        masks = page.locator(".cards-side > .card > .card-cover svg:has(.cv-grid)").evaluate_all("all => all.map(svg => getComputedStyle(svg).maskImage)")
+        assert masks and all(mask.startswith("linear-gradient") for mask in masks), masks
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("path", ["about.html", "projects/index.html", "projects/mailroom-ml/report.html"])
+@pytest.mark.parametrize("engine", ["chromium", "firefox", "webkit"])
+def test_going_back_with_the_keyboard_never_lands_under_the_header(site, engines, engine, path):
+    """WCAG 2.4.11: the sticky header does not cover the control that has focus, and jump links still stop just below it."""
+    page = engines(engine).new_page(viewport={"width": 1280, "height": 720}, reduced_motion="reduce")
+    base = site[1]
+    try:
+        page.goto(base + path)
+        page.locator(".site-footer a").last.focus()
+        stops = 0
+        for _ in range(70):
+            page.keyboard.press("Alt+Shift+Tab" if engine == "webkit" else "Shift+Tab")
+            # WebKit scrolls to the control in the next frame, so look once that has been drawn.
+            covered = page.evaluate("""async () => {
+              for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+              const e = document.activeElement, header = document.querySelector('.site-header');
+              if (e === document.body || header.contains(e)) return null;
+              return e.getBoundingClientRect().bottom <= header.getBoundingClientRect().bottom ? e.outerHTML.slice(0, 120) : '';
+            }""")
+            if covered is None:
+                break
+            assert not covered, covered
+            stops += 1
+        assert stops > 20
+        heading = page.locator("main h2[id]").nth(1)
+        page.goto(base + path + "#" + heading.get_attribute("id"))
+        page.wait_for_timeout(200)
+        assert 76 <= heading.bounding_box()["y"] <= 92
+        # The header's own controls sit in the space it reserves. Reaching one from halfway down leaves the page still.
+        moved = page.evaluate("""async () => {
+          const moved = [];
+          for (const control of document.querySelectorAll('.site-header :is(a, button)')) {
+            scrollTo(0, 600);
+            control.focus();
+            for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+            moved.push(scrollY - 600);
+          }
+          return moved;
+        }""")
+        assert len(moved) >= 7 and all(abs(by) < 1 for by in moved), moved  # Firefox keeps fractions of a pixel
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("width", [375, 1280])
+def test_a_button_after_a_grid_stands_clear_of_it(site, width):
+    """Home's terminal button and Writing's Owlcot button keep the space every other row of buttons has above it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+    try:
+        for path, grid, name in (("index.html", ".explore", "Open the Owlcot terminal"),
+                                 ("writing/index.html", ".writing-cards", "Read all entries on Owlcot")):
+            page.goto(base + path)
+            above, button = page.locator(grid).bounding_box(), page.get_by_role("link", name=name).bounding_box()
+            assert button["y"] - (above["y"] + above["height"]) >= 20, path
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize("width", [320, 375, 560, 768, 959, 960, 1280, 1600])
 def test_cards_keep_their_parts_apart_and_home_rows_full(site, width):
     """No card draws its text over its tags, and the last row of featured cards reaches both edges of the grid."""
@@ -2869,7 +2995,7 @@ def test_rotunda_walk(site, width):
         page.keyboard.down("w")
         page.wait_for_function("camera()[1] > 0 && camera()[1] < 2")
         # Walking pace follows the frame rate once frames take over 0.15 s, as on the suite's CPU-drawn 3D under load.
-        expect(page.locator(".observe")).to_be_visible(timeout=ROOM_OPENS)
+        expect(page.locator(".observe")).to_be_visible(timeout=20000)
         page.wait_for_function("camera()[1] > 3.44")
         page.wait_for_timeout(250)
         page.keyboard.up("w")
@@ -3036,7 +3162,8 @@ def test_museum_rooms_and_living_collections(site):
         stopped = page.evaluate("uniform('clockTime')")
         page.wait_for_timeout(150)
         assert page.evaluate("uniform('clockTime')") == stopped
-        dialog.locator(".garden").click()
+        # From the keyboard: a loaded machine can take the five still seconds after which the controls fade.
+        dialog.locator(".garden").press("Enter")
         expect(dialog.locator("strong")).to_have_text("Glass garden")
         assert page.evaluate("hall()") == 7
         # Every room moves now, so every room has the switch. The garden opens still here too.

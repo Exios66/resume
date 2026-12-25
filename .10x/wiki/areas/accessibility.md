@@ -2,7 +2,7 @@
 title: Accessibility and motion
 summary: Reduced motion, forced colours, print, browser translation, contrast and targets, and the tests that hold them.
 tags: [area, accessibility]
-updated: 2026-12-18
+updated: 2026-12-24
 ---
 
 # Accessibility and motion
@@ -32,6 +32,13 @@ and diagrams `translate="no"`, wraps project and owner names (`PROTECTED_NAMES`)
 and button text out of CSS `content:`. The stylesheet handles longer German, spaceless Chinese and
 right-to-left Arabic. Checks: `-k translated_pages` (four pages, three engines) and
 `node scripts/hillclimb/translation-sweep.cjs` (every page; simulated, not the real translators).
+
+## The sticky header
+
+From 721 px the header stays at the top, so `html` has `scroll-padding-top: 80px`: nothing scrolled to, by a jump link
+or by Shift+Tab, may stop under it (WCAG 2.4.11). A `scroll-margin-top` on that width only adds to it. The header's own
+controls take the 80 px back, or reaching one from halfway down a page would scroll it. Test:
+`-k under_the_header` (three pages, three engines). axe and the audit do not measure this.
 
 ## Bars
 

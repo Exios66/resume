@@ -19,6 +19,10 @@ The same seed replays the same actions, so a failure prints the seed and the las
 import math
 import random
 
+# How long, in milliseconds, a room of the museum may take to open. Without a graphics card the aquarium needs about 9 s
+# alone and over 30 s when four tests draw at once, so this only bounds a hang; it is not a speed target.
+ROOM_OPENS = 60000
+
 # Instrument the page before its scripts run: record every camera the walk draws, its WebGL contexts
 # and audio contexts. Uniform locations are tagged with their name so the camera is found whichever
 # program sets it.
@@ -610,7 +614,7 @@ class MuseumChaos:
                 return
             door = self.rng.choice(doors)
             self.click(door)
-            page.locator(".rotunda.walking").wait_for(timeout=20000)
+            page.locator(".rotunda.walking").wait_for(timeout=ROOM_OPENS)
             self.history.append(f"(walk via {door})")
         except ChaosFailure:
             raise

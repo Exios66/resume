@@ -1,8 +1,8 @@
 ---
 title: Studies in Emergence
-summary: The attractor artwork (spec #199, staging #206) and the Owlcot terminal gateway (#207), with its boot and boot-down scenes.
+summary: The attractor artwork (spec #199, released with the museum in #206) and the Owlcot terminal gateway (#207), with its boot and boot-down scenes.
 tags: [area, feature, emergence]
-updated: 2026-12-23
+updated: 2026-12-24
 ---
 
 # Studies in Emergence
@@ -110,5 +110,5 @@ harness when the museum grows.
 
 Open Home → Explore → Open the Owlcot terminal → Log in → Museum. No password is required.
 The terminal is at `emergence.html`. The garden and aquarium require WebGL 2; the guided museum does not.
-The [development plan](../../specs/emergence/museum.md) tracks staging review, physical-device checks,
+The [development plan](../../specs/emergence/museum.md) tracks physical-device checks,
 [owner approval](../owner.md), [evidence](../evidence.md), Pages deployment and recovery. The consolidated release is #206.

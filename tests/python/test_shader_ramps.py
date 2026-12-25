@@ -68,8 +68,9 @@ def argument(source, start):
     return source[start:]
 
 
-def settled(value):
-    """`value` with P for every call whose result cannot be below zero, and U where it cannot be above one either."""
+def settled(value, last=True):
+    """`value` with P for every call whose result cannot be below zero, and U where it cannot be above one either. Until the
+    `last` pass a min() of a name waits for what the name may hold."""
     for call in re.finditer(r"\b(max|min|abs|clamp|smoothstep|noise|cloud|fract|sqrt|length|texture|pow)\(", value):
         parts, at = [], call.end()
         while at <= len(value):
@@ -77,11 +78,12 @@ def settled(value):
             at += len(parts[-1]) + 1
             if value[at-1:at] != ",":
                 break
-        name, inner = call[1], [settled(part) for part in parts]
+        name, inner = call[1], [settled(part, last) for part in parts]
         if name in ("smoothstep", "noise", "cloud", "fract", "texture") or name == "clamp" and parts[1:] == ["0.", "1."]:
             result = "U"
         elif name == "min":
-            result = "U" if "1." in parts and not any(map(signed, inner)) else None
+            waits = not last and any(re.search(r"(?<![.\w])[a-z]\w*\b(?!\()", part) for part in inner)
+            result = "U" if "1." in parts and not waits and not any(map(signed, inner)) else None
         elif name == "abs":
             result = "U" if inner == ["2.*U-1."] else "P"
         elif name in ("max", "clamp"):
@@ -89,27 +91,54 @@ def settled(value):
         else:
             result = "P"
         if result:
-            return settled(value[:call.start()] + result + value[at:])
+            return settled(value[:call.start()] + result + value[at:], last)
     return re.sub(r"\b1\.-U\b(?![*/])|\.5\+\.5\*(?:sin|cos)\([^()]*\)", "U", value)
 
 
 def signed(value):
     """Whether a settled value could be below zero: a difference, or something that points either way."""
-    return bool(re.search(r"-|\b(?:min|dot|sin|cos|mix|clamp|sign)\(|\b[a-z]\w*\.[xyzw]\b", value))
+    return bool(re.search(r"-|\b(?:min|dot|sin|cos|tan|mix|clamp|sign)\(|\b(?![UP]\.)[A-Za-z]\w*\.[xyzw]\b", value))
+
+
+def given(source, name, end):
+    """Every value `name`, or a part of it, may hold at `end`, each with the operator that gave it and the place
+    it stands: back to the last plain one for the whole name that no closed block, if or else could have skipped."""
+    values = []
+    for at in reversed(list(re.finditer(rf"(?<![.\w]){name}(\.\w+)?([-+*/]?)=(?!=)", source[:end]))):
+        values.append((at[2], argument(source, at.end()), at.end()))
+        depth = lowest = 0
+        for letter in source[at.end():end]:
+            depth += {"{": 1, "}": -1}.get(letter, 0)
+            lowest = min(lowest, depth)
+        if not at[1] and not at[2] and not lowest and not re.search(r"(?:^|[;{}])(?:if\(|else\b)[^;{}]*$", source[:at.start()]):
+            break
+    return values
+
+
+def spelled_out(value, source, end, depth=3):
+    """`value` settled, with each name replaced by what it may hold: U or P as in settled(), or a result that could be
+    below zero. A name times itself is a square."""
+    def result(match):
+        texts = given(source, match[1], end) if depth else []
+        results = [("-" if by == "-" else "") + spelled_out(text, source, place, depth - 1) for by, text, place in texts]
+        for text in results:
+            if signed(text):
+                return f"({text})"
+        if results and all(re.fullmatch("[UP]", text) for text in results):
+            # Adding or dividing can carry a part of one past it.
+            return "U" if set(results) == {"U"} and not {by for by, *_ in texts} & {"+", "/"} else "P"
+        return match[0]
+    value = re.sub(r"^(?:[^()?]|\((?:[^()]|\([^()]*\))*\))*\?", "", value)  # a condition is not part of the result
+    value = re.sub(r"(?<![.\w])([a-z]\w*)\*\1\b(?![.(])", "P", value)
+    return settled(re.sub(r"(?<![.\w])([a-z]\w*)\b(?!\()(?:\.[xyzw]\b)?", result, settled(value, last=False)))
 
 
 def below_zero(source):
     """The numbers a shader raises to a power that could be below zero, where GLSL leaves pow undefined. A plain name is
-    judged by the value it was last given."""
-    source, found = re.sub(r" *([-+*/=<>?:,;()]) *", r"\1", source), []
-    for call in re.finditer(r"(?<![.\w])pow\(", source):
-        raised = argument(source, call.end())
-        values = [raised]
-        if name := re.fullmatch(r"(1\.-)?([a-z]\w*)(\.[xyzw])?", raised):
-            given = [argument(source, at.end()) for at in re.finditer(rf"(?<![.\w]){name[2]}=(?!=)", source[:call.start()])]
-            values = [(name[1] or "") + given[-1]] if given else values
-        found += [value for value in values if signed(settled(value))]
-    return found
+    judged by the values it may have been given."""
+    source = re.sub(r" *([-+*/=<>?:,;(){}]) *", r"\1", source)
+    raised = [(argument(source, call.end()), call.start()) for call in re.finditer(r"(?<![.\w])pow\(", source)]
+    return [value for value, at in raised if signed(spelled_out(value, source, at))]
 
 
 @pytest.mark.parametrize("line", ["pow(1.-max(0.,dot(n,V)),2.)", "pow(1.-abs(toward),3.)", "pow(world.z-flame.z,2.)", "pow((v-1.05)*7.,2.)",
@@ -117,20 +146,28 @@ def below_zero(source):
                                   "cosT=sqrt(k); b=pow(1.-cosT,5.);", "cosT = sqrt(k); b=pow(1.-cosT,5.);",
                                   "graze = 1.-abs(dot(n,V)); a = pow(graze, 2.);", "pow(abs(v-1.05)-7.,2.)", "pow(max(0.,a)-.5,2.)",
                                   "pow(noise(p)-.5,2.)", "pow(1.-min(1.,a)*2.,2.)", "pow(clamp(a,-1.,1.),2.)", "pow(n.z,2.)",
-                                  "x=a-b; y=pow(x,2.);", "x=-dot(a,b); y=pow(x,2.);", "x=2.*sin(a); y=pow(x,2.);", "x=mix(-1.,1.,a); y=pow(x,2.);"])
+                                  "x=a-b; y=pow(x,2.);", "x=-dot(a,b); y=pow(x,2.);", "x=2.*sin(a); y=pow(x,2.);", "x=mix(-1.,1.,a); y=pow(x,2.);",
+                                  "x=1.; x-=a; y=pow(x,2.);", "x=1.; x -= a; y=pow(x*.5,2.);", "x=a-b; y=pow(x*2.,2.);", "x=a-b; z=x*2.; y=pow(z,2.);",
+                                  "x=a-b; if(c>0.)x=1.; y=pow(x,2.);", "if(c>0.)x=a-b; else x=1.; y=pow(x,2.);", "x=c>0.?a-b:1.; y=pow(x,2.);",
+                                  "x=1.; if(c>0.){x=a-b;} y=pow(x,2.);", "x=fract(a);x+=fract(b);y=pow((1.-x),2.);",
+                                  "vec2 q=abs(p);q.x=-1.;float y=pow(q.x*.5,2.);",
+                                  "vec2 q=-abs(p);float x=q.x;q=abs(p);float z=q.x;float y=pow(x,2.);",
+                                  "vec2 q=-abs(p);float x=q.x;q=abs(p);float y=pow(x,2.);",
+                                  "vec2 q=abs(p);float x=-1.;float y=pow(q.x*min(1.,x),2.);", "pow(N.z,2.)", "pow(tan(a),2.)"])
 def test_the_check_finds_a_number_that_could_be_below_zero(line):
     assert below_zero(line)
 
 
 @pytest.mark.parametrize("line", ["pow(abs(v-1.05)*7.,2.)", "pow(1.-clamp(dot(n,V),0.,1.),2.)", "graze = 1.-min(1.,abs(dot(n,V))); a = pow(graze, 2.);",
-                                  "pow(max(dot(n,V),0.),9.)", "pow(max(0.,1.-abs(z-.32)*9.),2.)", "pow(.5+.5*sin(z*1.6-t),6.)", "q=abs(p-c); a=pow(q.x,2.6);"])
+                                  "pow(max(dot(n,V),0.),9.)", "pow(max(0.,1.-abs(z-.32)*9.),2.)", "pow(.5+.5*sin(z*1.6-t),6.)", "q=abs(p-c); a=pow(q.x,2.6);",
+                                  "x=a-b; x=abs(x); y=pow(x,2.);", "x=a-b; y=pow(x*x,2.);", "x=1.; x+=.5; y=pow(x*.5,2.);", "x=n.w>0.?1.9:1.1; y=pow(abs(z)/x,2.);"])
 def test_the_check_passes_a_number_that_is_never_below_zero(line):
     assert not below_zero(line)
 
 
 # Two numbers are kept above zero by the line around them, which the check cannot see.
 KEPT_ABOVE_ZERO = {"exhibits.js": ["1.-pow(abs(p.x)/1.48,2.5)"],  # reached only where abs(p.x) < 1.45
-                   "lights.js": ["1.-length(gl_PointCoord*2.-1.)"]}  # a point beyond 1 has been discarded
+                   "lights.js": ["1.-r"]}  # a point beyond 1 has been discarded
 
 
 @pytest.mark.parametrize("path", SOURCES, ids=lambda path: path.name)
