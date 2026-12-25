@@ -2210,6 +2210,10 @@ def test_the_terminal_does_not_push_the_page_down_when_its_script_arrives(site, 
         page.evaluate("document.fonts.ready.then(() => 0)")
         assert not page.locator(".console").is_visible() and not page.locator(".boot").is_visible()
         before = page.locator(".site-footer").bounding_box()["y"]
+        for _ in range(200):  # the script's request can reach this test a moment after the footer does
+            if held:
+                break
+            page.wait_for_timeout(25)
         for route in held:
             route.continue_()
         expect(page.locator(".console .login")).to_be_visible()
@@ -2217,6 +2221,18 @@ def test_the_terminal_does_not_push_the_page_down_when_its_script_arrives(site, 
         assert held and abs(page.locator(".site-footer").bounding_box()["y"] - before) <= 1
     finally:
         context.close()
+
+
+def test_a_grid_in_a_side_panel_fades_out_instead_of_ending_in_an_edge(site):
+    """The panel beside a wide card is taller than its drawing, so a drawing on a grid would show where it stops."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800})
+    try:
+        page.goto(base + "projects/index.html")
+        masks = page.locator(".cards-side > .card > .card-cover svg:has(.cv-grid)").evaluate_all("all => all.map(svg => getComputedStyle(svg).maskImage)")
+        assert masks and all(mask.startswith("linear-gradient") for mask in masks), masks
+    finally:
+        page.close()
 
 
 @pytest.mark.parametrize("path", ["about.html", "projects/index.html", "projects/mailroom-ml/report.html"])

@@ -68,8 +68,9 @@ def argument(source, start):
     return source[start:]
 
 
-def settled(value):
-    """`value` with P for every call whose result cannot be below zero, and U where it cannot be above one either."""
+def settled(value, last=True):
+    """`value` with P for every call whose result cannot be below zero, and U where it cannot be above one either. Until the
+    `last` pass a min() of a name waits for what the name may hold."""
     for call in re.finditer(r"\b(max|min|abs|clamp|smoothstep|noise|cloud|fract|sqrt|length|texture|pow)\(", value):
         parts, at = [], call.end()
         while at <= len(value):
@@ -77,11 +78,12 @@ def settled(value):
             at += len(parts[-1]) + 1
             if value[at-1:at] != ",":
                 break
-        name, inner = call[1], [settled(part) for part in parts]
+        name, inner = call[1], [settled(part, last) for part in parts]
         if name in ("smoothstep", "noise", "cloud", "fract", "texture") or name == "clamp" and parts[1:] == ["0.", "1."]:
             result = "U"
         elif name == "min":
-            result = "U" if "1." in parts and not any(map(signed, inner)) else None
+            waits = not last and any(re.search(r"(?<![.\w])[a-z]\w*\b(?!\()", part) for part in inner)
+            result = "U" if "1." in parts and not waits and not any(map(signed, inner)) else None
         elif name == "abs":
             result = "U" if inner == ["2.*U-1."] else "P"
         elif name in ("max", "clamp"):
@@ -89,7 +91,7 @@ def settled(value):
         else:
             result = "P"
         if result:
-            return settled(value[:call.start()] + result + value[at:])
+            return settled(value[:call.start()] + result + value[at:], last)
     return re.sub(r"\b1\.-U\b(?![*/])|\.5\+\.5\*(?:sin|cos)\([^()]*\)", "U", value)
 
 
@@ -99,11 +101,11 @@ def signed(value):
 
 
 def given(source, name, end):
-    """Every value `name`, or a part of it, may hold at `end`, each with the operator that gave it: back to the last
-    plain one for the whole name that no closed block, if or else could have skipped."""
+    """Every value `name`, or a part of it, may hold at `end`, each with the operator that gave it and the place
+    it stands: back to the last plain one for the whole name that no closed block, if or else could have skipped."""
     values = []
     for at in reversed(list(re.finditer(rf"(?<![.\w]){name}(\.\w+)?([-+*/]?)=(?!=)", source[:end]))):
-        values.append((at[2], argument(source, at.end())))
+        values.append((at[2], argument(source, at.end()), at.end()))
         depth = lowest = 0
         for letter in source[at.end():end]:
             depth += {"{": 1, "}": -1}.get(letter, 0)
@@ -118,17 +120,17 @@ def spelled_out(value, source, end, depth=3):
     below zero. A name times itself is a square."""
     def result(match):
         texts = given(source, match[1], end) if depth else []
-        results = [("-" if by == "-" else "") + spelled_out(text, source, source.rfind(text, 0, end), depth - 1) for by, text in texts]
+        results = [("-" if by == "-" else "") + spelled_out(text, source, place, depth - 1) for by, text, place in texts]
         for text in results:
             if signed(text):
                 return f"({text})"
         if results and all(re.fullmatch("[UP]", text) for text in results):
             # Adding or dividing can carry a part of one past it.
-            return "U" if set(results) == {"U"} and not {by for by, _ in texts} & {"+", "/"} else "P"
+            return "U" if set(results) == {"U"} and not {by for by, *_ in texts} & {"+", "/"} else "P"
         return match[0]
     value = re.sub(r"^(?:[^()?]|\((?:[^()]|\([^()]*\))*\))*\?", "", value)  # a condition is not part of the result
     value = re.sub(r"(?<![.\w])([a-z]\w*)\*\1\b(?![.(])", "P", value)
-    return settled(re.sub(r"(?<![.\w])([a-z]\w*)\b(?!\()(?:\.[xyzw]\b)?", result, settled(value)))
+    return settled(re.sub(r"(?<![.\w])([a-z]\w*)\b(?!\()(?:\.[xyzw]\b)?", result, settled(value, last=False)))
 
 
 def below_zero(source):
@@ -148,7 +150,10 @@ def below_zero(source):
                                   "x=1.; x-=a; y=pow(x,2.);", "x=1.; x -= a; y=pow(x*.5,2.);", "x=a-b; y=pow(x*2.,2.);", "x=a-b; z=x*2.; y=pow(z,2.);",
                                   "x=a-b; if(c>0.)x=1.; y=pow(x,2.);", "if(c>0.)x=a-b; else x=1.; y=pow(x,2.);", "x=c>0.?a-b:1.; y=pow(x,2.);",
                                   "x=1.; if(c>0.){x=a-b;} y=pow(x,2.);", "x=fract(a);x+=fract(b);y=pow((1.-x),2.);",
-                                  "vec2 q=abs(p);q.x=-1.;float y=pow(q.x*.5,2.);", "pow(N.z,2.)", "pow(tan(a),2.)"])
+                                  "vec2 q=abs(p);q.x=-1.;float y=pow(q.x*.5,2.);",
+                                  "vec2 q=-abs(p);float x=q.x;q=abs(p);float z=q.x;float y=pow(x,2.);",
+                                  "vec2 q=-abs(p);float x=q.x;q=abs(p);float y=pow(x,2.);",
+                                  "vec2 q=abs(p);float x=-1.;float y=pow(q.x*min(1.,x),2.);", "pow(N.z,2.)", "pow(tan(a),2.)"])
 def test_the_check_finds_a_number_that_could_be_below_zero(line):
     assert below_zero(line)
 
