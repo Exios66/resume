@@ -4,7 +4,7 @@
 // rules:start
 const NAME_MOST = 40, MESSAGE_MOST = 140;
 // The rooms whose marks a signature may carry, in the museum's own order.
-const ROOMS = ["orbits","flight","grove","tide","spiral","lattice","aquarium","garden","sorting"];
+const ROOMS = ["orbits","flight","grove","tide","spiral","lattice","aquarium","garden","sorting","waves"];
 function visited(list) {
   return Array.isArray(list) ? ROOMS.filter(room => list.includes(room)) : [];
 }

@@ -1,6 +1,6 @@
 ---
 pagetitle: "Owlcot Terminal — Jack J. Burleson"
-description: "Log in to the Owlcot terminal, a tribute to Hermes, and walk the Museum of Emergence: Jack J. Burleson’s projects as exhibits, an aquarium and a garden."
+description: "Log in to the Owlcot terminal, a tribute to Hermes, and walk the Museum of Emergence: Jack J. Burleson’s projects as exhibits, an aquarium, a garden and a pool."
 css: assets/emergence/scope.css
 ---
 
@@ -88,6 +88,7 @@ css: assets/emergence/scope.css
     <div class="tools" role="group" aria-label="Museum tools">
       <button class="aquarium">Aquarium</button>
       <button class="garden">Garden</button>
+      <button class="waves">Wave room</button>
       <button class="plan" aria-pressed="false">Map</button>
       <button class="walk" aria-pressed="false">Free walk</button>
       <select class="quality" aria-label="Render quality" title="Auto adjusts detail while moving. UHD favors detail over frame rate.">

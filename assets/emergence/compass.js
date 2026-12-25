@@ -1,5 +1,5 @@
 // The compass: a small plan of the space a visitor is in, which opens in place without leaving the walk.
-import { spaces, limits } from "./rooms.js";
+import { spaces, limits, routes } from "./rooms.js";
 import { bays, tour } from "./bays.js";
 import { lectern } from "./lectern.js";
 import { gardenChart, pond } from "./garden.js";
@@ -7,6 +7,7 @@ import { visitors } from "./pond.js";
 import { firsts, swimmers } from "./reef.js";
 import { tank, dome, decks, alcoves, columns, columnRadius, bathysphere } from "./aquarium.js";
 import { wall, desk } from "./mailroom.js";
+import { hall as baths, pool, alcoves as nooks, piers, pierRadius, desk as station, outOf } from "./poolroom.js";
 
 const gold="#ffdb94", jade="#207067", path="#bbd0ce";
 const bearings=["north","northeast","east","southeast","south","southwest","west","northwest"];
@@ -18,11 +19,13 @@ const views={
     route:"Clockwise from north: "+tour.map(i=>spaces[bays[i].room][0]).join(", ")+"." },
   room:{ zoom:18, middle:0, shift:0, draw:roomPlan, route:"The exhibit is at the north end." },
   6:{ zoom:9.4, middle:7.8, shift:2.1, draw:tankPlan,
-    route:"A glass tunnel leads north through the tank, under a dome half way, to the gallery of jellies. A second gallery returns along the east side. Identify names what is in view." },
+    route:routes[6] },
   7:{ zoom:9.6, middle:8.4, shift:0, draw:gardenPlan,
-    route:"Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides." },
+    route:routes[7] },
   8:{ zoom:18, middle:.8, shift:0, draw:mailroomPlan,
-    route:"The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right." }
+    route:routes[8] },
+  9:{ zoom:11, middle:5.3, shift:0, draw:wavePlan,
+    route:routes[9] }
 };
 const viewOf=room=>room<0 ? views.hall : views[room] ?? views.room;
 
@@ -122,6 +125,19 @@ function mailroomPlan({ zoom, disc, rect, label, large }) {
   disc(0,wall.y,6.6*zoom,path); rect(0,(wall.y-7.05)/2,13.2,wall.y+7.05,path);
   disc(0,wall.y,1.2*zoom,gold); disc(0,wall.y,.4*zoom,"#ff6cae"); rect(desk[0],desk[1],1.4,.8,"#6b3b1e"); disc(desk[0]+.42,desk[1]+.16,3,"#7fe0a4");
   if(large) { label("Pigeonholes",0,wall.y+5.4,14); label("Desk",desk[0],desk[1]-1.1,14); }
+}
+
+function wavePlan({ zoom, disc, rect, label, large }) {
+  const [l,r]=baths.x, [b,t]=baths.y;
+  rect((l+r)/2,(b+t)/2,r-l,t-b,path);
+  for(const nook of nooks) {
+    const [u,v]=outOf(nook,0,nook.deep/2), flat=nook.wall==="n";
+    rect(u,v,flat?2*nook.half:nook.deep,flat?nook.deep:2*nook.half,nook.bench?"#8fa9ac":"#ff9a6b");
+  }
+  rect((pool.x[0]+pool.x[1])/2,(pool.y[0]+pool.y[1])/2,pool.x[1]-pool.x[0],pool.y[1]-pool.y[0],"#17899c");
+  for(const [u,v] of piers) disc(u,v,pierRadius*zoom,"#5f7d86");
+  rect(station.x,station.y,1.3,.9,"#6a5aa8"); disc(station.x,station.y,3,gold);
+  if(large) { label("Pool",1.8,6,14); label("Computer",-4.1,-3.6,14); }
 }
 
 function roomPlan({ rect, label, large, room }) {

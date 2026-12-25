@@ -5,7 +5,7 @@ import { garden, pondSurface } from "./garden.js?v=6d4d5ddd22";
 import { aquarium } from "./aquarium.js?v=f7f5fc8444";
 import { mailroom, letterChute, chute } from "./mailroom.js?v=9912c6b08e";
 import { lectern, lecternModel } from "./lectern.js?v=c7a4c69dfb";
-import { doorway, landmark } from "./landmarks.js?v=32de4662d6";
+import { doorway, landmark } from "./landmarks.js?v=1f7e2870e5";
 import { parting, runsOf, tracePoint } from "./exhibits.js?v=2a0920c326";
 const { cos, sin, PI } = Math;
 const tau = PI*2;
@@ -19,8 +19,16 @@ export const spaces = [
   ["The lattice", "Trace the ant’s highway through a tiled canyon."],
   ["Grand aquarium", "Walk through the reef in a glass tunnel, then on to the jellies."],
   ["Glass garden", "Follow the lily pools to the koi pond and the tea pavilion."],
-  ["Sorting hall", "A pigeonhole for each of the 3,302 documents in the Mailroom Dataset."]
+  ["Sorting hall", "A pigeonhole for each of the 3,302 documents in the Mailroom Dataset."],
+  ["Wave room", "A warm pool at rest. Sit down, touch the water, or see what the old computer knows."]
 ];
+// The way through each space that is more than one room deep, for its chart and for the computer in the wave room.
+export const routes = {
+  6:"A glass tunnel leads north through the tank, under a dome half way, to the gallery of jellies. A second gallery returns along the east side. Identify names what is in view.",
+  7:"Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.",
+  8:"The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right.",
+  9:"A long pool lies ahead, with a walk all round it. Sit on its near edge over the steps, or on a bench in an alcove. The old computer stands to the left. It keeps the hour, and a guide to the museum."
+};
 
 // How far a visitor may walk in each of the first six: either side of the middle, and north of it.
 export const limits = [[3.34,1],[4,1],[2.76,.99],[1.46,4.12],[3,.95],[2.13,4]];

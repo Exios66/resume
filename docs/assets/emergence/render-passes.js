@@ -5,7 +5,7 @@ import { carry, tags } from "./airport.js?v=1b8f11c4ed";
 import { tank } from "./aquarium.js?v=f7f5fc8444";
 import { sea } from "./water.js?v=5c0b291db3";
 import { spout, spoutBeat } from "./places.js?v=3e5dd04de5";
-import { pivots } from "./landmarks.js?v=32de4662d6";
+import { pivots } from "./landmarks.js?v=1f7e2870e5";
 export const netUnit = 13;
 // Starts a program without waiting for it. Asking how a shader fared makes the page wait for that shader, so
 // programs that are needed together are begun together and the graphics driver can work on them side by side.
@@ -60,7 +60,7 @@ function attachment(gl,unit,depth,width,height,filter=gl.NEAREST) {
 
 // Restore the default target before reporting a failure, so the caller can
 // fall back to the guide without drawing into a broken framebuffer.
-function complete(gl) {
+export function complete(gl) {
   const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   gl.activeTexture(gl.TEXTURE0);

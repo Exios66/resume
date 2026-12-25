@@ -1,8 +1,8 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces } from "./rooms.js?v=615403dd3c";
-import { floorPlan } from "./floor-plan.js?v=943f69d95f";
-import { bays, tour, isGallery, swing } from "./bays.js?v=af84f5a46c";
+import { spaces, routes } from "./rooms.js?v=9554857f31";
+import { floorPlan } from "./floor-plan.js?v=8e5be62245";
+import { bays, tour, isGallery, swing } from "./bays.js?v=5cec06b35b";
 import { kinds } from "./mailroom.js?v=9912c6b08e";
 import { createReader } from "./reader.js?v=b40b8819a9";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
@@ -353,6 +353,10 @@ function tile(item, portrait) {
   return art;
 }
 
+// Other names a visitor may know a place by, for the computer in the wave room.
+const wordsFor = { "-1":["hall","atrium"], 0:["lorenz","eternal return"], 1:["aeroglobe","airport","planes"], 2:["neuron","hindmarsh rose"],
+  3:["wave laboratory","ship","pier"], 4:["rossler"], 5:["ant"], 6:["reef","fish","jellies","whale"], 7:["koi pond","tea pavilion","lily pools"], 8:["post office","mail"], 9:["pool","baths"] };
+
 export function createGallery(dialog, models, portrait, observe) {
   const find = selector => dialog.querySelector(selector);
   const canvas = find("canvas");
@@ -438,7 +442,7 @@ export function createGallery(dialog, models, portrait, observe) {
   const guided = "3D unavailable. Explore with the map or arrows.";
   let flat = false;
   function setLoading(value) {
-    for (const button of [enter,walkButton,find(".aquarium"),find(".garden")]) button.disabled = value;
+    for (const button of [enter,walkButton,find(".aquarium"),find(".garden"),find(".waves")]) button.disabled = value;
   }
   function updateWalk(i) {
     if (target === i) return;
@@ -469,6 +473,8 @@ export function createGallery(dialog, models, portrait, observe) {
     if (!walking) return;
     walking = false;
     walk.exit();
+    // The computer's screen belongs to the room it stands in.
+    document.querySelector(".terminal[open]")?.close();
     canvas.hidden = false;
     dialog.classList.remove("walking","in-room");
     delete dialog.dataset.space;
@@ -513,9 +519,12 @@ export function createGallery(dialog, models, portrait, observe) {
       { fill:"forwards", easing:"cubic-bezier(.5,0,.9,.6)" }).finished.catch(() => {});
   }
   const been = new Set();
+  // How many times a room or the hall has been entered on foot, which tells one visit from the next.
+  let arrivals = 0;
   // The dialog as it is on foot: in a room (0 and up), or free in the hall (-1).
   function arrive(destination) {
     walking = true;
+    arrivals++;
     target = undefined;
     canvas.hidden = true;
     drop();
@@ -531,7 +540,7 @@ export function createGallery(dialog, models, portrait, observe) {
     open.hidden = gallery || !!exhibits[index].slug;
     link.hidden = gallery || !exhibits[index].slug;
     find(".ordinal").textContent = "";
-    find(".collection").textContent = gallery ? "Living collections" : exhibits[index].title;
+    find(".collection").textContent = destination===9 ? "Somewhere to rest" : gallery ? "Living collections" : exhibits[index].title;
     find("strong").textContent = spaces[destination][0];
     find(".caption").textContent = spaces[destination][1];
   }
@@ -555,7 +564,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=6703b009cd").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=56ff5cd9e0").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
@@ -595,6 +604,7 @@ export function createGallery(dialog, models, portrait, observe) {
   enter.onclick = () => walking && target === "book" ? book.click() : visit(bays[index].room);
   find(".aquarium").onclick = () => visit(6);
   find(".garden").onclick = () => visit(7);
+  find(".waves").onclick = () => visit(9);
   // The close event arrives a task after close(), and the museum can be open again by then. So whichever
   // comes first, the event or the next visit, puts the last one away, and only once.
   let away = true;
@@ -722,7 +732,7 @@ export function createGallery(dialog, models, portrait, observe) {
     describe(exhibits[index]);
     if (walking) return;
     if (map) {
-      if (!near) find(".caption").textContent = flat ? guided : "Choose a room, the aquarium or the garden.";
+      if (!near) find(".caption").textContent = flat ? guided : "Choose a room, the aquarium, the garden or the wave room.";
       paint();
       reveal();
     } else if (!rooms[view()]) light();
@@ -766,7 +776,7 @@ export function createGallery(dialog, models, portrait, observe) {
     plan.textContent = map ? "Close map" : "Map";
     plan.setAttribute("aria-pressed", String(map));
     canvas.setAttribute("aria-label", map ? "Floor plan of the rotunda: six exhibit rooms around the aquarium pool, "+
-      "with the garden gate to the east and the mailroom to the west. Tap a room, the pool or the gate." : panoramaName);
+      "with the garden gate to the east, the mailroom to the west and the wave room to the southeast. Tap a room, the pool or the gate." : panoramaName);
     show();
   };
   step.onclick = () => move(0, !near);
@@ -788,13 +798,48 @@ export function createGallery(dialog, models, portrait, observe) {
   book.onclick = async () => {
     try {
       // Kept from the first press, so a second one while the code is on its way does not make a second book.
-      openBook ??= import("./guestbook.js?v=c9de4cc800").then(({createBook}) => createBook(dialog,store,on => walk?.hold(on),seen));
+      openBook ??= import("./guestbook.js?v=3baad2f06b").then(({createBook}) => createBook(dialog,store,on => walk?.hold(on),seen));
       (await openBook)();
     } catch {
       openBook = undefined;
       find(".caption").textContent = "The guest book did not open. Check the connection and try again.";
     }
   };
+  // The old computer in the wave room knows every place in the museum: what it is, and the way there.
+  const around = () => {
+    const here = Number(dialog.dataset.space ?? -1);
+    const travel = (room, i) => () => { if (i !== undefined) { index = i; near = true; } visit(room); };
+    const bay = i => {
+      const { title, caption, slug, study } = exhibits[i], { room } = bays[i];
+      return { name:spaces[room][0], title, about:[caption,spaces[room][1],...routes[room] ? [routes[room]] : []], words:[slug ?? "",...wordsFor[room] ?? []], seen:been.has(room), here:here === room, go:travel(room,i),
+        reads:slug ? "Case study" : "Study notes", read:() => slug ? reader.read(new URL("projects/"+slug+".html",document.baseURI).href,title) : reader.notes(study) };
+    };
+    const rest = room => ({ name:spaces[room][0], about:[spaces[room][1],routes[room]], words:wordsFor[room], seen:been.has(room), here:here === room, go:travel(room) });
+    return [{ name:"Rotunda", about:["The hall in the middle, with seven exhibits round it. Every other place opens off it."], words:wordsFor[-1], seen:true, here:here === -1, go:() => { leaveWalk(); walkButton.focus({ preventScroll:true }); } },
+      ...tour.map(bay), ...[6,7,9].map(rest)];
+  };
+  let openTerminal;
+  dialog.addEventListener("computer",async ({ detail:{ spot, hours, wake } }) => {
+    const visit = arrivals;
+    wake(true);
+    try {
+      openTerminal ??= import("./terminal.js?v=a1ef376491").then(({ createTerminal }) => {
+        const now = {};
+        const open = createTerminal(dialog,{ places:around, hours:{ get names() { return now.hours.names; }, now:() => now.hours.now(), turn:k => now.hours.turn(k) },
+          sound:() => { sound.click(); return sounding(); }, asleep:() => now.wake(false) });
+        return (at, own, rouse) => { now.hours = own; now.wake = rouse; open(at); };
+      });
+      const open = await openTerminal;
+      // Someone who has left meanwhile is not called back to it, even if they have come in again.
+      const still = dialog.open && walking && arrivals === visit;
+      wake(still);
+      if (still) open(spot,hours,wake);
+    } catch {
+      openTerminal = undefined;
+      wake(false);
+      find(".caption").textContent = "The computer did not start. Check the connection and try again.";
+    }
+  });
   link.onpointerenter = link.onfocus = () => { if (link.href) reader.expect(link.href); };
   find(".gallery-nav button:first-child").onclick = () => move(-1, near);
   find(".gallery-nav button:last-child").onclick = () => move(1, near);
@@ -852,17 +897,22 @@ export function createGallery(dialog, models, portrait, observe) {
   // Six wings share the ring; the sorting hall has the narrow way between the last two of them.
   function tapPlan(px, py) {
     const x = px-layout.cx, y = py-layout.cy, d = Math.hypot(x,y)/layout.r;
-    const within = box => Math.abs(px-box.x)<box.w/2 && Math.abs(py-box.y)<box.h/2;
+    // The wave room lies at an angle on the plan, and so does the part of it that answers a tap.
+    const within = ({ x:u,y:v,w,h,turn:a=0 }) => {
+      const dx = px-u, dy = py-v, c = Math.cos(a), s = Math.sin(a);
+      return Math.abs(dx*c+dy*s)<w/2 && Math.abs(dy*c-dx*s)<h/2;
+    };
     const room = () => {
       const west = Math.abs(Math.atan2(-y,-x)) < .13;
       visitBay(west ? 6 : (Math.round(Math.atan2(x,-y)/turn)+6)%6,true);
     };
-    // While the 3D view cannot be opened, the two galleries that need it are not on offer.
+    // While the 3D view cannot be opened, the galleries that need it are not on offer.
     const offered = !walkButton.disabled;
     const stops = [
       [offered && within(layout.pool), () => visit(6)],
       [within(layout.figure), () => near ? visitBay(index,true) : room()],
       [within(layout.post), () => visitBay(6,true)],
+      [offered && within(layout.baths), () => visit(9)],
       [offered && within(layout.gate), () => visit(7)],
       [offered && d < .27, () => visit(6)],
       [d < .45, () => move(0)],
@@ -908,7 +958,7 @@ export function createGallery(dialog, models, portrait, observe) {
     context ??= new Context();
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=c198b1fb33").then(({createAmbience, spaceOf}) => {
+    ambienceReady ??= import("./ambience.js?v=7456bf92b7").then(({createAmbience, spaceOf}) => {
       ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());

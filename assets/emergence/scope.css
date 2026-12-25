@@ -443,7 +443,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .rotunda [data-walk] { touch-action: none; user-select: none; -webkit-user-select: none; }
 .rotunda.walking .gallery-nav :is(a,.observe,.enter-room), .rotunda :is(.species,.feed,.rest) { order: -1; }
 .rotunda .begin { order: -2; }
-.rotunda[data-space="6"] .aquarium, .rotunda[data-space="7"] .garden, .rotunda.in-room .guest-book { display: none; }
+.rotunda[data-space="6"] .aquarium, .rotunda[data-space="7"] .garden, .rotunda[data-space="9"] .waves, .rotunda.in-room .guest-book { display: none; }
 
 /* Steering arrows are drawn, not typed: a phone's own arrow glyphs come in different weights. */
 .rotunda .gallery-nav [data-walk] svg, .rotunda .hud svg {
@@ -467,7 +467,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .rotunda.observing :is(.gallery-top,.gallery-base):is(.by-foot *, :not(:has(:focus-visible))) :is(button,a,select) { pointer-events: none; }
 /* The living rooms keep the view open: a light shade, clearer glass, no second museum title,
    a compact placard and a smaller map. */
-.rotunda:is([data-space="6"],[data-space="7"]) {
+.rotunda:is([data-space="6"],[data-space="7"],[data-space="9"]) {
   --glass: #0a142594;
   .gallery-top { background: linear-gradient(#0308176b, transparent); padding-bottom: 24px; }
   .gallery-base { background: linear-gradient(transparent, #050a1899 50%, #050a18c4); padding-top: 44px; }
@@ -476,8 +476,8 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .caption { font-size: 14px; }
 }
 @media (max-width: 600px) {
-  .rotunda:is([data-space="6"],[data-space="7"]) .gallery-top { padding-bottom: 12px; }
-  .rotunda:is([data-space="6"],[data-space="7"]) .gallery-base { padding-block: 24px max(14px,env(safe-area-inset-bottom)); gap: 10px; }
+  .rotunda:is([data-space="6"],[data-space="7"],[data-space="9"]) .gallery-top { padding-bottom: 12px; }
+  .rotunda:is([data-space="6"],[data-space="7"],[data-space="9"]) .gallery-base { padding-block: 24px max(14px,env(safe-area-inset-bottom)); gap: 10px; }
 }
 /* The reading panel: a page from the catalogue, laid beside the exhibit. It keeps the site's own paper and ink. */
 .reader {
@@ -663,15 +663,15 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 @media (any-pointer: coarse) {
   .rotunda.observing:not(.seated) :is(.gallery-top,.gallery-base):is(.by-foot *, :not(:has(:focus-visible))) {
     opacity: 1; background: none;
-    & :is(.leave,.museum-name,.placard,.species,.feed,.begin), & .tools > :not(.aquarium,.garden,.walk) { opacity: 0; }
+    & :is(.leave,.museum-name,.placard,.species,.feed,.begin), & .tools > :not(.aquarium,.garden,.waves,.walk) { opacity: 0; }
     & .tools { background: none; border-color: transparent; }
     /* The ways out of the room stay, side by side, each with a whole outline in place of the bar's. */
-    & .tools :is(.aquarium,.garden,.walk) { border: 3px solid transparent; border-radius: 13px; background: var(--glass) padding-box; box-shadow: inset 0 0 0 1px var(--line); }
-    & button:is(.aquarium,.garden,.walk,[data-walk]) { pointer-events: auto; }
+    & .tools :is(.aquarium,.garden,.waves,.walk) { border: 3px solid transparent; border-radius: 13px; background: var(--glass) padding-box; box-shadow: inset 0 0 0 1px var(--line); }
+    & button:is(.aquarium,.garden,.waves,.walk,[data-walk]) { pointer-events: auto; }
   }
 }
 @media (min-width: 761px) and (min-height: 551px) {
-  .rotunda:is([data-space="6"],[data-space="7"]) .compass:not([aria-expanded="true"]) { width: 96px; height: 96px; }
+  .rotunda:is([data-space="6"],[data-space="7"],[data-space="9"]) .compass:not([aria-expanded="true"]) { width: 96px; height: 96px; }
 }
 @media (max-width: 1020px) {
   .gallery-base { flex-direction: column; text-align: center; align-items: center; gap: 14px; padding-block: 72px max(20px,env(safe-area-inset-bottom)); }
@@ -691,8 +691,9 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .ways button { padding-inline: 10px; }
   .tools { flex: 1; flex-wrap: wrap; }
   .rotunda .tools > * { flex: 1 1 28%; padding: 8px 4px; min-height: 44px; }
-  /* On foot the ways out fill the first row by themselves, also when there are only two. */
-  .rotunda.walking:is([data-space="6"],[data-space="7"]) .tools > :is(.aquarium,.garden,.walk) { flex-basis: 40%; }
+  /* The three places reached by themselves fill the first row, so in the hall four tools share the second, each as
+     wide as its word asks. */
+  .rotunda:not(.walking) .tools > :is(.plan,.walk,.quality,.sound) { flex: 1 1 auto; padding-inline: 6px; }
   .rotunda :is(.compass,.hud) { top: 112px; }
   .rotunda .hud { right: 12px; }
   .rotunda :is(button,a) { min-height: 44px; }
@@ -712,6 +713,15 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda:not(.walking) .gallery-nav:has(a:not([hidden]),.observe:not([hidden])) .enter-room { grid-column: 1 / -1; order: -1; }
   .rotunda:not(.walking) .gallery-nav :is(a,.observe,.approach) { padding-inline: 8px; }
 }
+/* On a small screen a study room's own tools come first. The hall's door leads to the wave room from there. */
+@media (max-width: 600px), (max-height: 510px) {
+  .rotunda.in-room:not([data-space="6"],[data-space="7"]) .tools .waves { display: none; }
+}
+@media (max-width: 359px) {
+  .rotunda .tools > * { font-size: 13px; padding-inline: 2px; }
+  .rotunda:not(.walking) .tools > :is(.plan,.walk,.quality,.sound) { padding-inline: 2px; }
+  .ways button { padding-inline: 6px; }
+}
 @media (max-height: 510px) {
   .gallery-top, .gallery-base { padding: 6px 12px; flex-direction: row; gap: 8px; text-align: left; }
   .gallery-base { align-items: flex-end; padding-top: 34px; }
@@ -725,9 +735,90 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda :is(.compass,.hud) { top: 60px; }
   .rotunda .field-art { display: none; }
 }
+/* A small phone on its side: the wave room's seven buttons fit one row, and the plan keeps clear of a second row of tools. */
+@media (max-height: 510px) and (min-width: 601px) and (max-width: 700px) {
+  .rotunda.walking .gallery-nav { gap: 5px; }
+  .rotunda.walking .gallery-nav [data-walk] { width: 44px; min-width: 44px; padding-inline: 0; }
+  .rotunda.walking .gallery-nav :is(.gaze,.rest,.begin,.feed) { padding-inline: 10px; }
+}
+@media (max-height: 510px) and (max-width: 600px) {
+  .rotunda :is(.compass,.hud) { top: 112px; }
+  .rotunda.walking .gallery-nav { flex: none; width: 320px; }
+}
 @media (forced-colors: active) {
   .tools { border-color: ButtonText; }
   .rotunda .tools > * { border: 1px solid ButtonText; }
   .rotunda .pin::before { border-color: Highlight; }
 }
 @media print { .rotunda[open] { display: none; } }
+
+/* The wave room's old computer, in use: Morningstar Unlimited behind curved glass, in the page terminal's own colours. */
+.terminal {
+  --fg: #eee8f8; --fg-dim: #c8c1e0; --rule: #3a3168; --rose: #f9a8d4; --gold: #fcd34d; --violet: #c4b5fd;
+  box-sizing: border-box; width: min(820px,calc(100vw - 48px)); max-width: none; height: min(640px,calc(100dvh - 72px)); max-height: none; margin: auto; padding: 0;
+  border: 10px solid #cbb58d; border-radius: 26px; overflow: hidden; color: var(--fg); font: 15px/1.6 var(--mono);
+  background: radial-gradient(ellipse 85% 45% at 72% 100%,#f472b62e,transparent 70%),radial-gradient(ellipse 80% 50% at top,#8b5cf61f,transparent 70%),#0a0720;
+  box-shadow: inset 0 0 0 3px #1b1533,inset 0 0 70px #8b5cf62e,0 0 0 2px #7d6a48,0 26px 90px #000a,0 0 120px #f472b63d;
+  grid-template: auto minmax(0,1fr) auto auto / minmax(0,1fr);
+}
+.terminal[open] { display: grid; }
+.terminal::backdrop { background: #0408153d; }
+.terminal::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(#0000 0 2px,#00000024 2px 3px); }
+.terminal-bar { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 18px; border-bottom: 1px solid var(--rule); background: #120e2a; color: var(--fg-dim); }
+.terminal-bar i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 10px var(--rose); }
+.terminal-bar .host { color: var(--fg); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.terminal-bar .at { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.terminal button, .terminal input { font: inherit; color: inherit; }
+.terminal button { box-sizing: border-box; min-height: 44px; padding: 8px 16px; border: 1px solid var(--rule); border-radius: 8px; background: #1a1438; cursor: pointer; }
+.terminal-bar .terminal-close { flex: none; margin-left: auto; white-space: nowrap; }
+.terminal-screen { overflow-y: auto; overscroll-behavior: contain; padding: 16px 22px; scrollbar-color: var(--rule) transparent; position: relative; }
+.terminal-screen:focus { outline: none; }
+.terminal-screen:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+.terminal-screen h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.terminal-card { white-space: pre; width: max-content; margin: 0 0 14px; font-size: 11px; line-height: 1.15; color: var(--fg-dim); }
+.terminal-card .star i { font-style: normal; color: #fff7d6; text-shadow: 0 0 6px #fde68a,0 0 16px var(--rose); }
+.terminal-card .banner { display: inline-block; background: linear-gradient(180deg,#fde68a 8%,#f9a8d4 52%,#c4b5fd 96%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 7px #f472b666); }
+.terminal-card .unlimited { color: var(--rose); }
+.terminal-log p { margin: 0 0 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.terminal-log p:has(> .prompt) { margin-top: 12px; }
+.terminal-log .dim { color: var(--fg-dim); }
+.terminal-log .ok, .terminal-log .key, .terminal-log .seen { color: var(--gold); }
+.terminal-log .prompt, .terminal form label { color: var(--violet); }
+.terminal form label .path { color: #fde68a; }
+.terminal .places { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,340px),1fr)); gap: 0 14px; margin: 4px 0 8px; }
+.terminal .place { display: grid; grid-template-columns: 2.2em auto minmax(0,1fr) 1em; gap: 8px; align-items: baseline; padding: 9px 8px; border: 0; border-radius: 6px; background: none; text-align: left; }
+.terminal .place .no { color: var(--violet); }
+.terminal .place .dim { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.terminal form { display: flex; align-items: center; gap: 8px; margin: 0; padding: 4px 12px 4px 22px; border-top: 1px solid var(--rule); }
+.terminal form input { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: 4px; background: none; font-size: 16px; caret-color: var(--rose); }
+.terminal form input::placeholder { color: var(--fg-dim); opacity: .8; }
+.terminal form input:focus { outline: none; }
+.terminal form:has(input:focus-visible) { box-shadow: inset 0 2px 0 var(--rose); }
+.terminal form button { min-width: 44px; padding: 8px; }
+.terminal-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 18px 16px; }
+.terminal-chips .first, .terminal-chips [aria-pressed="true"] { border-color: var(--rose); background: var(--rose); color: #1b1035; }
+.terminal button:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
+@media (hover: hover) { .terminal button:not(.first,[aria-pressed="true"]):hover { border-color: var(--rose); background: #261d50; } }
+@media (max-width: 600px) {
+  .terminal { width: calc(100vw - 16px); height: calc(100dvh - 24px); border-width: 6px; border-radius: 20px; font-size: 14px; }
+  .terminal-bar .at { display: none; }
+  .terminal-screen { padding: 14px; }
+  .terminal-card { font-size: min(11px,2.5vw); }
+  .terminal-bar { padding: 6px 8px 6px 14px; }
+  .terminal form { padding: 4px 8px 4px 14px; }
+  .terminal-chips { padding: 4px 12px 14px; }
+}
+@media (max-width: 359px) { .terminal-bar { gap: 8px; } .terminal-bar .terminal-close { padding-inline: 9px; } }
+@media (max-height: 480px) { .terminal { height: calc(100dvh - 12px); } .terminal-card { display: none; } .terminal-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; } }
+/* On a phone on its side the line to type on and the buttons share a row, which leaves more of the glass for reading. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .terminal { grid-template-columns: minmax(200px,1fr) minmax(0,auto); }
+  .terminal > :is(.terminal-bar,.terminal-screen) { grid-column: 1 / -1; }
+  .terminal .terminal-chips { padding: 4px 10px; border-top: 1px solid var(--rule); align-items: center; }
+}
+@media print { .terminal[open] { display: none; } }
+@media (forced-colors: active) {
+  .terminal { border-color: CanvasText; }
+  .terminal::after, .terminal-card { display: none; }
+  .terminal-chips [aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+}

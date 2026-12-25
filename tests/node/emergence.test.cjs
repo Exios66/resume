@@ -769,6 +769,8 @@ test("every room is built from finite points, and only the garden's pond is set 
   const runs = emergence.studies.map((s) => s.seeds.map((seed) => emergence.integrate(s, seed)));
   const line = i => runs[i].map(run => run.map((_,k) => [.4*Math.sin(k*.01),.4*Math.cos(k*.013),.3*Math.sin(k*.007)]));
   for (let room=0; room<spaces.length; room++) {
+    // The wave room is worked out along each line of sight and has no mesh.
+    if (spaces[room][0]==="Wave room") continue;
     const mesh = interior(room,line);
     assert.equal(mesh.length%12,0);
     assert.ok(mesh.every(Number.isFinite), "room "+room+" has a point that is nowhere");
@@ -802,6 +804,9 @@ test("each room's door is where a visitor sees it, and only from in front", asyn
     assert.ok(!throughDoor(room,0,y,(door.half+.05)/far,-1,0), "beside the opening");
     assert.ok(!throughDoor(room,0,y,0,-1,-1.85/far), "the floor in front of it");
     assert.ok(!throughDoor(room,0,y,0,1,0), "facing the exhibit");
+    // Someone sitting down looks from lower: the crown is higher above them and the floor nearer.
+    assert.ok(throughDoor(room,0,y,0,-1,(door.spring+door.half-.88)/far,.83), "just under the crown, from a seat");
+    assert.ok(!throughDoor(room,0,y,0,-1,-.88/far,.83), "the floor in front of it, from a seat");
   }
 });
 

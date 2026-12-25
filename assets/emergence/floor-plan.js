@@ -1,5 +1,5 @@
 // The museum's plan: six rooms as wings round the rotunda, the aquarium under its pool, the glasshouse
-// garden to the east and the round sorting hall to the west. Shares the first-person view's bays.
+// garden to the east, the round sorting hall to the west and the wave room to the southeast. Shares the first-person view's bays.
 import { spaces } from "./rooms.js";
 import { bays } from "./bays.js";
 import { kinds } from "./mailroom.js";
@@ -19,6 +19,8 @@ const floors = ["#34398c","#216b95","#86285f","#17757a","#9a4a34","#1a6b57"];
 const turn = Math.PI/3, brass = "#d7a968", ink = "#0a1326", gilt = "#ffd891";
 // The sorting hall: a round floor, u west of the rotunda's middle and r across it, at the end of a short passage.
 const post = bays[6], drum = { u:.438, r:.094 }, neck = .3;
+// The wave room lies between two wings, past a passage of its own: its turn, how far out it begins and ends, and half its width.
+const baths = { turn:turn*2.5, from:.40, to:.585, half:.070 };
 
 // The glasshouse: its porch fits between two wings, and where the screen is wide enough the garden runs its
 // full length beyond them.
@@ -146,6 +148,29 @@ function sortingHall({ ctx, size, m }, here) {
   round(0); ctx.lineWidth=size*(here ? .008 : .0045); ctx.strokeStyle=here ? gilt : brass; ctx.stroke();
 }
 
+// The wave room: a passage between two wings, then its pool with the sun at the far end.
+function waveRoom({ ctx, size, cx, cy, outline }) {
+  const { from, to, half } = baths, block = (l,r,b,t,style) => { ctx.fillStyle=style; ctx.fillRect(size*l,-size*t,size*(r-l),size*(t-b)); };
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.rotate(baths.turn);
+  const walls = [[-.016,.23],[-.016,from],[-half,from],[-half,to],[half,to],[half,from],[.016,from],[.016,.23]].map(([u,v]) => [u*size,-v*size]);
+  outline(walls); ctx.lineWidth=size*.018; ctx.strokeStyle=ink; ctx.stroke();
+  ctx.fillStyle="#a9a3cf"; ctx.fill();
+  const water = ctx.createLinearGradient(0,-size*to,0,-size*from);
+  water.addColorStop(0,"#ff8fb0"); water.addColorStop(.45,"#6a5fd0"); water.addColorStop(1,"#1fa3bd");
+  block(-half*.62,half*.62,from+.026,to-.036,water);
+  // Three crests on their way down the pool.
+  ctx.lineWidth=Math.max(1,size*.0028); ctx.strokeStyle="#e8f4ffb0";
+  for (const v of [.32,.54,.74]) {
+    const y = -size*(from+(to-from)*v), w = half*.62*size;
+    ctx.beginPath(); ctx.moveTo(-w,y); ctx.bezierCurveTo(-w*.4,y-size*.008,w*.4,y+size*.008,w,y); ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(0,-size*(to-.004),size*.026,0,Math.PI); ctx.fillStyle="#ffb05c"; ctx.fill();
+  outline(walls); ctx.lineWidth=size*.0045; ctx.strokeStyle=brass; ctx.stroke();
+  ctx.restore();
+}
+
 // A hall that runs out from the rotunda to a lit end wall.
 function wing({ ctx, size, cx, cy, outline }, i, here) {
   const wide = size*.114, near_ = size*.20, far = size*.512;
@@ -188,9 +213,10 @@ function rotunda({ ctx, size, spot, disc, ring, sector, at }, index) {
   }
   ring(size*.232,size*.006,brass);
   ring(size*.113,size*.005,brass);
-  // A doorway for every wing, one for the garden and one for the sorting hall.
+  // A doorway for every wing, one for the garden, one for the sorting hall and one for the wave room.
   for (let i=0; i<6; i++) sector(size*.224,size*.240,i*turn-.24,i*turn+.24,i===index ? gilt : floors[i]);
   sector(size*.224,size*.240,Math.PI/2-.075,Math.PI/2+.075,"#a9bdb4");
+  sector(size*.224,size*.240,baths.turn-.07,baths.turn+.07,"#a9a3cf");
   sector(size*.224,size*.240,post.turn-.10,post.turn+.10,index===6 ? gilt : "#5b331d");
   for (let i=0; i<6; i++) for (const side of [-.125,.125]) {
     const [x,y] = at(size*.232,(i+.5)*turn+side);
@@ -261,7 +287,8 @@ function names({ ctx, size, cx, cy, r, at, long, end, half }, font, index) {
   floors.forEach((_,i)=>{
     const above=i<2 || i===5, [x,y]=at(r,i*turn);
     const clear=size*(i%3 ? .180 : .146);
-    tag(ctx,font,spaces[i][0],x,y+(above ? -clear : clear+font*.72),i===index ? "#ffe2a0" : "#f1f6ff");
+    // The grove's name makes way for the wave room.
+    tag(ctx,font,spaces[i][0],x+(i===2 ? size*.075 : 0),y+(above ? -clear : clear+font*.72),i===index ? "#ffe2a0" : "#f1f6ff");
   });
   // On a phone the garden runs to the edge of the plan, and its name must not run past it.
   const rim=ctx.canvas.width-ctx.measureText("Garden").width/2-font*.5;
@@ -272,6 +299,9 @@ function names({ ctx, size, cx, cy, r, at, long, end, half }, font, index) {
   if (fits) ctx.textAlign="right";
   tag(ctx,font,name,fits ? beside : cx-size*drum.u,cy+(fits ? font*.35 : size*.088),index===6 ? "#ffe2a0" : "#f1f6ff");
   ctx.textAlign="center";
+  // Under the far end of its hall, clear of the names on either side.
+  const [wx,wy]=at(size*baths.to,baths.turn);
+  tag(ctx,font,"Wave room",wx,wy+size*.022+font,"#ffd3e6");
   const pool={x:cx,y:cy+size*.136-font*.35,w:ctx.measureText("Aquarium").width+font,h:font*1.6};
   tag(ctx,font,"Aquarium",cx,cy+size*.136,"#a8f6ff");
   return pool;
@@ -284,6 +314,7 @@ export function floorPlan(ctx, tiles, index, near, free = [0,ctx.canvas.height])
   backdrop(plan);
   garden(plan);
   sortingHall(plan,index===6);
+  waveRoom(plan);
   floors.forEach((_,i) => wing(plan,i,i===index));
   rotunda(plan,index);
   const dx = Math.sin(bays[index].turn), dy = -Math.cos(bays[index].turn);
@@ -300,6 +331,7 @@ export function floorPlan(ctx, tiles, index, near, free = [0,ctx.canvas.height])
   // Hit testing stays in the drawing buffer's coordinates. The porch counts as the garden too, from the rotunda's wall.
   const gate={x:cx+size*(.24+end)/2,y:cy,w:size*(end-.24),h:size*2*half};
   const mail={x:cx-size*(.24+drum.u+drum.r)/2,y:cy,w:size*(drum.u+drum.r-.24),h:size*2*drum.r};
+  const [bx,by]=plan.at(size*(baths.from+baths.to)/2,baths.turn);
   const figure={x:vx+.5*scale,y:vy,w:11*scale,h:14*scale};
-  return { cx,cy,r,gate,pool,figure,post:mail };
+  return { cx,cy,r,gate,pool,figure,post:mail,baths:{x:bx,y:by,w:size*(2*baths.half+.018),h:size*(baths.to-baths.from+.018),turn:baths.turn} };
 }

@@ -39,6 +39,7 @@ the source wins; fix the page in the same pull request.
 - [Visuals](areas/visuals.md): covers, social cards, charts, images, recordings, fonts.
 - [Accessibility and motion](areas/accessibility.md): reduced motion, forced colours, translation, AAA.
 - [Studies in Emergence](areas/emergence.md): the attractor artwork and the Owlcot terminal.
+- [Wave room](areas/wave-room.md): the museum's pool hall, drawn by a ray-tracing shader.
 
 ## Keeping it small
 
@@ -59,58 +60,60 @@ graph LR
   n4["Hill-climb"]
   n5["Site"]
   n6["Visuals"]
-  n7["Evidence"]
-  n8["History"]
-  n9["Issues"]
-  n10["Now"]
-  n11["Owner"]
-  n12["Pitfalls"]
-  n13["Projects"]
-  n14["Quality bars"]
-  n15["Reviews"]
-  n16["Workflow"]
-  n1 --> n14
+  n7["Wave room"]
+  n8["Evidence"]
+  n9["History"]
+  n10["Issues"]
+  n11["Now"]
+  n12["Owner"]
+  n13["Pitfalls"]
+  n14["Projects"]
+  n15["Quality bars"]
+  n16["Reviews"]
+  n17["Workflow"]
+  n1 --> n15
   n2 --> n1
   n2 --> n3
   n2 --> n6
-  n2 --> n12
-  n2 --> n14
-  n3 --> n7
-  n3 --> n11
+  n2 --> n13
+  n2 --> n15
+  n3 --> n8
   n3 --> n12
-  n4 --> n14
+  n3 --> n13
+  n4 --> n15
   n5 --> n2
   n5 --> n3
   n5 --> n4
-  n5 --> n7
-  n5 --> n13
-  n5 --> n16
-  n6 --> n15
-  n7 --> n4
-  n7 --> n13
-  n7 --> n15
-  n9 --> n11
-  n10 --> n3
-  n10 --> n4
-  n10 --> n7
-  n10 --> n8
-  n10 --> n11
-  n10 --> n14
-  n10 --> n16
+  n5 --> n8
+  n5 --> n14
+  n5 --> n17
+  n6 --> n16
+  n7 --> n3
+  n8 --> n4
+  n8 --> n14
+  n8 --> n16
+  n10 --> n12
   n11 --> n3
-  n12 --> n2
-  n12 --> n11
-  n12 --> n14
+  n11 --> n4
+  n11 --> n8
+  n11 --> n9
+  n11 --> n12
+  n11 --> n15
+  n11 --> n17
+  n12 --> n3
   n13 --> n2
-  n13 --> n6
-  n13 --> n11
-  n14 --> n4
-  n15 --> n7
-  n16 --> n2
-  n16 --> n4
-  n16 --> n7
+  n13 --> n12
+  n13 --> n15
+  n14 --> n2
+  n14 --> n6
+  n14 --> n12
+  n15 --> n4
   n16 --> n8
-  n16 --> n9
-  n16 --> n10
+  n17 --> n2
+  n17 --> n4
+  n17 --> n8
+  n17 --> n9
+  n17 --> n10
+  n17 --> n11
 ```
 <!-- graph:end -->

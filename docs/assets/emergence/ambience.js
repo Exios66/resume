@@ -7,6 +7,7 @@
 //             life-support pumps, and long glass notes that rise and sink in it.
 //   garden:   a glasshouse on a moonlit night: warm air under the roof, far-off
 //             crickets, now and then a nightingale, a few plucked strings and, rarely, a bamboo flute.
+//   waves:    a tiled pool hall. Swells cross the water, turn over on the steps and drain back; drops, slaps and, far behind, slow chords.
 //   the study rooms: each made from its exhibit's own subject, in scores.js.
 // It is there to be under the pictures, never over them. Every space sits near the same quiet level, nothing the
 // visitor walks up to is much louder than its bed, nothing starts abruptly, and little lies between 2 and 5 kHz, where
@@ -16,9 +17,9 @@
 // they face, so each grows as they walk up to it and moves across as they turn.
 import { airStones, falls, skeleton, jellies, outlets, pools, chimes, frogs, shore, spout, fountain, immersed } from "./places.js?v=3e5dd04de5";
 import { sorting } from "./mailroom.js?v=9912c6b08e";
-import { instruments } from "./instruments.js?v=d9851f27cd";
-import { scores } from "./scores.js?v=21e5fc0f8e";
-export { spaceOf } from "./scores.js?v=21e5fc0f8e";
+import { instruments } from "./instruments.js?v=0d90e559fe";
+import { scores } from "./scores.js?v=709cb843e6";
+export { spaceOf } from "./scores.js?v=709cb843e6";
 const { random, sin, cos, PI, hypot, min, max } = Math;
 const pick = list => list[random()*list.length|0];
 
@@ -378,7 +379,7 @@ export function createAmbience(ctx) {
         } }
       ]
     },
-    ...scores({ gain, filter, loop, tone, sway, note, puff, strike, swell, noise, aside })
+    ...scores({ gain, filter, loop, tone, sway, note, puff, strike, swell, noise, aside, hour:() => here.hour ?? 0, where:() => here })
   };
   // Where the visitor stands: position, the way they face, the room, and how closely something huge is passing.
   let here = { x:0, y:0, angle:0, room:-1, mass:0 }, walked = 0;
@@ -463,9 +464,9 @@ export function createAmbience(ctx) {
   }
   const awake = () => playing && !document.hidden && beds[current]?.gain;
   // The visitor has moved or turned. on is what they walk on.
-  function stand(x, y, angle, room, mass = 0, on = "stone") {
+  function stand(x, y, angle, room, mass = 0, on = "stone", hour = 0) {
     const step = room === here.room ? hypot(x-here.x, y-here.y) : 0;
-    here = { x, y, angle, room, mass };
+    here = { x, y, angle, room, mass, hour };
     if (!awake()) return;
     settle(beds[current], .12);
     // A stride is about seventy centimetres. A leap is a cut to another place, not a step.
