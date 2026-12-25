@@ -188,9 +188,9 @@ export function flora({ box, rod, limb, curve, quad, tri, bud, bead, random }) {
     });
     bud(x,y,z+r*.24,r*.17,5,.8);
   }
-  // A floating pad with its notch; a giant one turns up a red rim.
+  // A floating pad with its notch, clear of the water at -.08 or the two would flicker; a giant one turns up a red rim.
   function pad(x,y,r,m,rim=0) {
-    const n = r>.3 ? 22 : 11, turn = random()*tau, z = -.088+random()*.008;
+    const n = r>.3 ? 22 : 11, turn = random()*tau, z = -.076+random()*.008;
     const at = (j,k,h=0) => { const a = turn+(rim ? j/n : .035+.93*j/n)*tau; return [x+r*k*cos(a),y+r*k*sin(a),z+h]; };
     for (let j=0;j<n;j++) {
       tri([x,y,z+.004],at(j,1),at(j+1,1),m);

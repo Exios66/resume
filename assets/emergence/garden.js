@@ -71,15 +71,21 @@ export const residents = [
   [8.4,3.9,2.2,1.4,"Bamboo grove","Phyllostachys","A culm comes up as wide as it will ever be, and reaches its full height in one season."]
 ];
 
+// Where the bridge meets the paving at its south and north ends. Neither lies over the other: two floors at one
+// height flicker through each other.
+const landings = [9.1,20.1];
+
 // The three old walks, their pools and the glass over them.
 function walks({ box, curve }) {
   box(0,0,-.24,19,18,.32,11);
   for (const x of [-6,6]) box(x,8.4,-.12,2.6,29.8,.23,12);
-  for (const y of gardenCrossings) {
-    for (const s of sides) box(s*4.7,y,-.11,5.2,2.5,.22,12);
-    for(let i=9;i<=28;i++) for(const s of sides) box(s*i*.25,y,.008,.015,2.48,.008,0);
+  for (const crossing of gardenCrossings) {
+    // The last one runs on to the bridge's foot, over the end of the pools and the first of the moss.
+    const south=crossing-1.25, north=crossing===gardenCrossings[2] ? landings[0] : crossing+1.25, y=(south+north)/2, d=north-south;
+    for (const s of sides) box(s*4.7,y,-.11,5.2,d,.22,12);
+    for(let i=9;i<=28;i++) for(const s of sides) box(s*i*.25,y,.008,.015,d-.02,.008,0);
   }
-  box(0,8.08,-.11,4.2,2.2,.22,1);
+  box(0,(6.98+landings[0])/2,-.11,4.2,landings[0]-6.98,.22,1);
   for(let i=-6;i<=24;i+=2) {
     curve(42,t=>[9.6*cos(t*PI),i,1.4+7.4*sin(t*PI)],.08,3);
     for(const s of sides) box(s*9.6,i,.65,.22,.22,1.5,3);
@@ -158,8 +164,8 @@ function basin({ quad, bud, rock, random }) {
   const n=60, rings=[1.045,.98,.9,.78,.62,.42,.2,0];
   const floorAt=(i,j)=>{ const [x,y]=shore(j*tau/n,rings[i]); return [x,y,pondBed(x,y)]; };
   for (let i=0;i<rings.length-1;i++) for (let j=0;j<n;j++) quad(floorAt(i,j),floorAt(i,j+1),floorAt(i+1,j+1),floorAt(i+1,j),22);
-  // Moss runs from the shore to the paths.
-  const edge=a=>{ const [x,y]=shore(a), k=min(5.1/abs(x||1e-6),(y>pond.y ? 5.85 : 5.25)/abs(y-pond.y||1e-6)); return [x*k,pond.y+(y-pond.y)*k,-.02]; };
+  // Moss runs from the shore to the paths and a little way under them, so no gap is left between the two.
+  const edge=a=>{ const [x,y]=shore(a), k=min(5.1/abs(x||1e-6),(y>pond.y ? 5.85 : 5.4)/abs(y-pond.y||1e-6)); return [x*k,pond.y+(y-pond.y)*k,-.02]; };
   for (let j=0;j<n;j++) {
     const a=j*tau/n, b=(j+1)*tau/n, p=shore(a,1.03), q=shore(b,1.03);
     quad([...p,-.055],[...q,-.055],edge(b),edge(a),23);
@@ -179,8 +185,11 @@ function basin({ quad, bud, rock, random }) {
 function bridge(kit) {
   const { box, rod } = kit;
   const rail=(x0,y0,x1,y1)=>handrail(kit,x0,y0,x1,y1);
-  const deck=(x,y,w,d)=>{ for (let v=y-d/2+.1;v<y+d/2;v+=.2) box(x,v,-.035,w,.186,.07,12); };
-  deck(0,10.95,2.1,3.7); deck(0,14.4,4.5,3.5); deck(0,18.15,2.1,4.1);
+  const deck=(south,north,w)=>{
+    const count=Math.round((north-south)/.2), step=(north-south)/count;
+    for (let i=0;i<count;i++) box(0,south+(i+.5)*step,-.035,w,step-.014,.07,12);
+  };
+  deck(landings[0],12.65,2.1); deck(12.65,16.15,4.5); deck(16.15,landings[1],2.1);
   for (const s of sides) {
     for (const [y,d] of [[10.95,3.7],[18.15,4.1]]) { box(s*.86,y,-.13,.12,d,.13,12); rail(s*1.02,y-d/2+.1,s*1.02,y+d/2-.05); }
     box(s*2.05,14.4,-.13,.12,3.4,.13,12);
@@ -294,7 +303,7 @@ const pavilion = { px:1.95, y0:20.7, y1:24.1, cy:(20.7+24.1)/2 };
 // The terrace, and the pavilion's posts and beams.
 function teaHouse({ box, limb }) {
   const { px, y0, y1, cy } = pavilion;
-  box(0,21.5,-.11,14.4,2.7,.22,1);
+  box(0,(landings[1]+22.85)/2,-.11,14.4,22.85-landings[1],.22,1);
   box(0,26.2,-.2,19,6.8,.32,23);
   box(0,23.6,-.05,4.8,1.6,.12,12);
   for (const u of sides) for (const v of [y0,y1]) { limb([[u*px,v,-.02],[u*px,v,1.4],[u*px,v,2.72]],[.1,.085,.085],19,8); box(u*px,v,.05,.34,.34,.14,1); box(u*px,v,2.66,.3,.3,.1,0); }

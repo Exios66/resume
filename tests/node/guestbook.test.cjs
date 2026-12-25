@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), test = require("node:test");
 const { openStore } = require("./guestbook-store.cjs");
-const root = path.join(__dirname,"../.."), HEAD = ["Signed","Name","Message","Show"];
+const root = path.join(__dirname,"../.."), HEAD = ["Signed","Name","Message","Show","Rooms"];
 const rules = () => import("../../assets/emergence/guestbook-rules.js");
 
 test("the page and the store of the guest book go by the same rules",() => {
@@ -45,26 +45,27 @@ test("a signature waits in the sheet until its box is ticked, then every visitor
   let now = +new Date("2026-12-22T12:00:00Z");
   const store = openStore({ now:() => new Date(now) });
   assert.deepEqual(store.read(),{ entries:[] });
-  assert.deepEqual(store.post({ name:" Ada  Lovelace ", message:"A lovely afternoon." }),{ ok:true });
+  assert.deepEqual(store.post({ name:" Ada  Lovelace ", message:"A lovely afternoon.", rooms:["garden","aquarium","garden","<b>",7] }),{ ok:true });
   assert.deepEqual([...store.cells[0]],HEAD);
-  assert.deepEqual([...store.cells[1]].slice(1),["Ada Lovelace","A lovely afternoon.",false]);
+  assert.deepEqual([...store.cells[1]].slice(1),["Ada Lovelace","A lovely afternoon.",false,"aquarium garden"]);
   now += 61e3;
   assert.deepEqual(store.read(),{ entries:[] });
   store.tick("Ada Lovelace");
   now += 61e3;
-  assert.deepEqual(store.read(),{ entries:[{ name:"Ada Lovelace", message:"A lovely afternoon.", signed:"2026-12-22T12:00:00.000Z" }] });
+  assert.deepEqual(store.read(),{ entries:[{ name:"Ada Lovelace", message:"A lovely afternoon.", signed:"2026-12-22T12:00:00.000Z", rooms:["aquarium","garden"] }] });
   now += 61e3;
   store.post({ name:"Grace Hopper", message:"" });
   store.tick("Grace Hopper");
   now += 61e3;
   assert.deepEqual(store.read().entries.map(e => e.name),["Grace Hopper","Ada Lovelace"],"newest first");
+  assert.deepEqual(store.read().entries[0].rooms,[],"someone who saw only the hall has no stamp");
   store.tick("Ada Lovelace",false);
   now += 61e3;
   assert.deepEqual(store.read().entries.map(e => e.name),["Grace Hopper"],"unticking takes a signature out again");
 });
 
 test("a book too long for the cache is still read",() => {
-  const rows = [["Signed","Name","Message","Show"],...Array.from({ length:200 },(_,i) => [new Date(1.76e12+i*1e6),"小林",("水族館がとてもきれいでした。").repeat(14).slice(0,180),true])];
+  const rows = [["Signed","Name","Message","Show","Rooms"],...Array.from({ length:200 },(_,i) => [new Date(1.76e12+i*1e6),"小林",("水族館がとてもきれいでした。").repeat(14).slice(0,180),true])];
   const store = openStore({ rows });
   // The rows' dates belong to the script's own realm in a real sheet.
   for (const row of store.cells.slice(1)) row[0] = new store.world.Date(+row[0]);
@@ -125,4 +126,32 @@ test("the store signs a repeated press once, slows a flood, and writes to its ow
   assert.equal(store.mail.length,2);
   locked = true;
   assert.match(store.post({ name:"At the same moment", message:"" }).problem,/moment/);
+});
+
+test("a signature that is already on show keeps the marks its owner read",() => {
+  const store = openStore();
+  store.post({ name:"Ada", message:"Hello", rooms:["garden"] });
+  store.tick("Ada");
+  assert.deepEqual(store.post({ name:"Ada", message:"Hello", rooms:["orbits"] }),{ ok:true });
+  assert.deepEqual(store.cells.slice(1).map(row => [row[1],row[4]]),[["Ada","garden"]]);
+});
+test("signing again after seeing more rooms adds their marks to the signature that is there",() => {
+  let now = +new Date("2026-12-22T12:00:00Z");
+  const store = openStore({ now:() => new Date(now) });
+  store.post({ name:"Grace", message:"" });
+  store.post({ name:"Ada", message:"Hello", rooms:["garden"] });
+  now += 5*60e3;
+  assert.deepEqual(store.post({ name:"Ada", message:"Hello", rooms:["garden","orbits","cellar"] }),{ ok:true });
+  assert.deepEqual(store.post({ name:"Ada", message:"Hello" }),{ ok:true });
+  assert.equal(store.cells.length,3);
+  assert.deepEqual(store.cells.slice(1).map(row => [row[1],row[4]]),[["Grace",""],["Ada","orbits garden"]]);
+});
+
+test("a sheet from before the stamp gets its Rooms heading, and nothing else in it changes",() => {
+  const old = [["Signed","Name","Message","Show"],[new Date("2026-12-20T12:00:00Z"),"Ada","Hello",true]];
+  const store = openStore({ rows:old });
+  store.world.setUp();
+  store.world.setUp();
+  assert.deepEqual([...store.cells[0]],HEAD);
+  assert.deepEqual(store.cells.slice(1).map(row => [...row]),[old[1]]);
 });

@@ -1,6 +1,6 @@
 // The airfield's lights (airport.js), each a point that glows: a hard bright middle and a soft halo in the damp air.
 // They are added over the finished room, so a thousand of them cost one draw and no light in any other shader.
-import { compile } from "./render-passes.js?v=5997ebce73";
+import { compile } from "./render-passes.js?v=4d27c73d2b";
 import { lamps, carry } from "./airport.js?v=1b8f11c4ed";
 
 const vertex = `#version 300 es
@@ -9,6 +9,7 @@ layout(location=0) in vec4 lamp;
 layout(location=1) in vec3 hue;
 layout(location=2) in vec3 manner;
 uniform vec4 eye;
+uniform float stature;
 uniform vec2 scale;
 uniform float lift, clockTime, tall;
 ${carry}
@@ -16,7 +17,7 @@ out vec3 tint;
 flat out float core;
 void main() {
   int how=int(manner.x), on=int(manner.z);
-  vec3 at=lamp.xyz, viewer=vec3(eye.xy,1.8);
+  vec3 at=lamp.xyz, viewer=vec3(eye.xy,stature);
   float size=lamp.w, bright=1., halo=1.;
   if (on>=0) {
     at=taken(on,lamp.xyz);
@@ -37,7 +38,7 @@ void main() {
   vec2 delta=at.xy-eye.xy;
   float z=dot(delta,eye.zw);
   if (z<.3 || bright<.004) { gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=1.; tint=vec3(0.); core=0.; return; }
-  gl_Position=vec4(vec2(dot(delta,vec2(eye.w,-eye.z)),at.z-1.8)*scale+vec2(0.,lift*z),z*1.002-.1,z);
+  gl_Position=vec4(vec2(dot(delta,vec2(eye.w,-eye.z)),at.z-stature)*scale+vec2(0.,lift*z),z*1.002-.1,z);
   // Stand a little nearer than the thing that carries it, so its own housing does not cut it in half.
   gl_Position.z-=.0016*z;
   // A light too small to fill a pixel is drawn as one, fainter; its halo is a matter of brightness, not of size.
@@ -65,7 +66,7 @@ void main() {
 export const lightsSources = [vertex, fragment];
 export function lightsPass(gl, scene) {
   const program = compile(gl,vertex,fragment), vao = gl.createVertexArray(), buffer = gl.createBuffer(), all = lamps();
-  const [eye,scale,lift,clock,tall,fleet] = ["eye","scale","lift","clockTime","tall","fleet"].map(name => gl.getUniformLocation(program,name));
+  const [eye,scale,lift,clock,tall,fleet,stature] = ["eye","scale","lift","clockTime","tall","fleet","stature"].map(name => gl.getUniformLocation(program,name));
   gl.bindVertexArray(vao);
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
   gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(all.flat()),gl.STATIC_DRAW);
@@ -75,7 +76,8 @@ export function lightsPass(gl, scene) {
   // Blending and depth writes are the caller's.
   return (time,view,zoom,raise,height,planes) => {
     gl.useProgram(program);
-    gl.uniform4f(eye,...view);
+    gl.uniform4f(eye,...view.slice(0,4));
+    gl.uniform1f(stature,view[4]);
     gl.uniform2f(scale,...zoom);
     gl.uniform1f(lift,raise);
     gl.uniform1f(clock,time);

@@ -92,7 +92,7 @@ ul.task-list li input[type="checkbox"] {
 
 
 <link rel="stylesheet" href="styles.css?v=e0180fb7fa">
-<link rel="stylesheet" href="assets/emergence/scope.css?v=5ac7a6c268">
+<link rel="stylesheet" href="assets/emergence/scope.css?v=c4a445b300">
 <meta property="og:title" content="Owlcot Terminal — Jack J. Burleson">
 <meta property="og:description" content="Log in to the Owlcot terminal, a tribute to Hermes, and walk the Museum of Emergence: Jack J. Burleson’s projects as exhibits, an aquarium and a garden.">
 <meta property="og:image" content="https://exios66.github.io/resume/assets/og-image.png">
@@ -210,15 +210,15 @@ ul.task-list li input[type="checkbox"] {
     </div>
     <span class="museum-name">Museum of Emergence</span>
     <div class="tools" role="group" aria-label="Museum tools">
+      <button class="aquarium">Aquarium</button>
+      <button class="garden">Garden</button>
+      <button class="plan" aria-pressed="false">Map</button>
+      <button class="walk" aria-pressed="false">Free walk</button>
       <select class="quality" aria-label="Render quality" title="Auto adjusts detail while moving. UHD favors detail over frame rate.">
         <option value="auto">Auto</option>
         <option value="uhd">UHD</option>
       </select>
       <button class="sound" aria-pressed="false" title="Ambient sound, generated in the browser">Sound</button>
-      <button class="aquarium">Aquarium</button>
-      <button class="garden">Garden</button>
-      <button class="plan" aria-pressed="false">Map</button>
-      <button class="walk" aria-pressed="false">Free walk</button>
       <button class="pause-reef" hidden="">Pause</button>
     </div>
   </div>
@@ -230,23 +230,25 @@ ul.task-list li input[type="checkbox"] {
     </div>
     <div class="gallery-nav">
       <button aria-label="Previous exhibit">←</button>
-      <button data-walk="left" aria-label="Turn left">↶</button>
-      <button data-walk="up" aria-label="Walk forward">↑</button>
-      <button data-walk="down" aria-label="Walk backward">↓</button>
-      <button data-walk="right" aria-label="Turn right">↷</button>
+      <button data-walk="left" aria-label="Turn left"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M9 4 4 9l5 5M4 9h9.5a5.5 5.5 0 0 1 0 11H11"></path></svg></button>
+      <button data-walk="up" aria-label="Walk forward"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M5 11l7-7 7 7"></path></svg></button>
+      <button data-walk="down" aria-label="Walk backward"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 13l7 7 7-7"></path></svg></button>
+      <button data-walk="right" aria-label="Turn right"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="m15 4 5 5-5 5M20 9h-9.5a5.5 5.5 0 0 0 0 11H13"></path></svg></button>
       <button class="gaze" hidden="">Look up</button>
       <button class="approach">Step closer</button>
       <button class="enter-room">Enter room</button>
       <a hidden="">Case study</a>
       <button class="observe" hidden="">Study notes</button>
+      <button class="rest" hidden="">Sit down</button>
       <button class="species" hidden="" aria-label="Identify the next species">Identify</button>
       <button class="begin" hidden=""></button>
       <button class="feed" hidden="">Feed the koi</button>
       <button aria-label="Next exhibit">→</button>
     </div>
   </div>
+  <button class="hud" aria-label="Hide the controls" aria-keyshortcuts="H" title="Hide the controls (H)"><svg viewbox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle><path class="off" d="M4 20 20 4"></path></svg></button>
 </dialog>
-<script defer="" src="assets/emergence/scope.js?v=0c960ca3a4"></script>
+<script defer="" src="assets/emergence/scope.js?v=480d1d277b"></script>
 <template id="studies">
 <section class="emergence" aria-labelledby="emergence-heading">
   <h2 id="emergence-heading">Studies in Emergence</h2>

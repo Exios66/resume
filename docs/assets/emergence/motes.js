@@ -1,14 +1,15 @@
 // What drifts in the tank: specks of plankton that sink and wander, blurred when they pass close to the
 // eye, and strings of bubbles from the air stones in the reef, which wobble and swell as they rise.
-import { compile } from "./render-passes.js?v=5997ebce73";
-import { daylight } from "./water.js?v=6921476906";
-import { tank, airStones } from "./aquarium.js?v=9a35d9b558";
+import { compile } from "./render-passes.js?v=4d27c73d2b";
+import { daylight } from "./water.js?v=5c0b291db3";
+import { tank, airStones } from "./aquarium.js?v=f7f5fc8444";
 
 const specks = 520, string = 44;
 const n = v => v.toFixed(3);
 const vertex = `#version 300 es
 precision highp float;
 uniform vec4 eye;
+uniform float stature;
 uniform vec2 scale;
 uniform float lift, clockTime, tall;
 out vec4 tint;
@@ -38,11 +39,11 @@ void main() {
     at.xy+=wander*vec2(cos(a),sin(a*1.13+h.z*6.))*(.35+.65*h.z)+(h.xy-.5)*.12;
     radius=(.0055+.014*h.z*h.z)*(1.+.7*rise);
   }
-  vec3 viewer=vec3(eye.xy,1.8);
+  vec3 viewer=vec3(eye.xy,stature);
   vec2 delta=at.xy-eye.xy;
   float z=dot(delta,eye.zw);
   if (z<.25 || !submerged(at) || at.z>${n(tank.top-.02)}) { gl_Position=vec4(2.,2.,2.,1.); gl_PointSize=1.; tint=vec4(0.); soft1=0.; return; }
-  gl_Position=vec4(vec2(dot(delta,vec2(eye.w,-eye.z)),at.z-1.8)*scale+vec2(0.,lift*z),z*1.002-.1,z);
+  gl_Position=vec4(vec2(dot(delta,vec2(eye.w,-eye.z)),at.z-stature)*scale+vec2(0.,lift*z),z*1.002-.1,z);
   // Specks nearer than the reef are out of focus: larger, fainter discs.
   float blur=bubble<.5 ? .0075*max(0.,1.-z/2.6) : 0., wide=(radius+blur)*scale.y*tall/z;
   gl_PointSize=clamp(wide,1.6,bubble<.5 ? 30. : 46.);
@@ -74,13 +75,14 @@ void main() {
 export const motesSources = [vertex, fragment];
 export function motesPass(gl, scene) {
   const program = compile(gl,vertex,fragment), vao = gl.createVertexArray();
-  const [eye,scale,lift,clock,tall] = ["eye","scale","lift","clockTime","tall"].map(name => gl.getUniformLocation(program,name));
+  const [eye,scale,lift,clock,tall,stature] = ["eye","scale","lift","clockTime","tall","stature"].map(name => gl.getUniformLocation(program,name));
   gl.useProgram(scene.program);
   // Blending and depth writes are the caller's, as for the glass. A slow device gets the bubbles alone.
   return (time,view,zoom,raise,height,light) => {
     const first = light ? specks : 0;
     gl.useProgram(program);
-    gl.uniform4f(eye,...view);
+    gl.uniform4f(eye,...view.slice(0,4));
+    gl.uniform1f(stature,view[4]);
     gl.uniform2f(scale,...zoom);
     gl.uniform1f(lift,raise);
     gl.uniform1f(clock,time);

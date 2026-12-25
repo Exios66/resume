@@ -1,8 +1,8 @@
 // Jellies are mostly water, so they are drawn after everything solid, with blending on: what shows is
 // their edges, their stomachs and the light that runs through them. Space here is upright, bell on top,
 // with the rim of the bell at z = 0 and its radius at half a unit.
-import { compile, waterLight } from "./render-passes.js?v=5997ebce73";
-import { tankShape } from "./aquarium.js?v=9a35d9b558";
+import { compile, waterLight } from "./render-passes.js?v=4d27c73d2b";
+import { tankShape } from "./aquarium.js?v=f7f5fc8444";
 import { builder } from "./mesh.js?v=e566d5f341";
 const { sin, cos, PI, sqrt } = Math;
 const tau = PI*2;
@@ -54,6 +54,7 @@ layout(location=2) in vec4 motion;
 layout(location=3) in vec3 surface;
 layout(location=4) in float who;
 uniform vec4 eye;
+uniform float stature;
 uniform vec2 scale;
 uniform int chosen;
 uniform float lift;
@@ -84,19 +85,20 @@ void main() {
   turn=n;
   vec2 delta=world.xy-eye.xy;
   float z=dot(delta,eye.zw);
-  gl_Position=vec4(vec2(dot(delta,vec2(eye.w,-eye.z)),world.z-1.8)*scale+vec2(0.,lift*z),z*1.002-.1,z);
+  gl_Position=vec4(vec2(dot(delta,vec2(eye.w,-eye.z)),world.z-stature)*scale+vec2(0.,lift*z),z*1.002-.1,z);
 }`;
 const fragment = `#version 300 es
 precision highp float;
 in vec3 world, local, turn;
 flat in int material, picked;
 uniform vec4 eye;
+uniform float stature;
 uniform float clockTime;
 out vec4 color;
 ${waterLight}
 ${tankShape}
 void main() {
-  vec3 viewer=vec3(eye.xy,1.8), V=normalize(viewer-world), n=normalize(turn);
+  vec3 viewer=vec3(eye.xy,stature), V=normalize(viewer-world), n=normalize(turn);
   float graze=1.-min(1.,abs(dot(n,V))), r=length(local.xy), a=atan(local.y,local.x);
   // Lit from the column's floor, and faintly from its hood.
   vec3 light=mix(vec3(.50,.86,1.25),vec3(.62,.62,1.15),smoothstep(.6,4.2,world.z))*(1.25-.35*smoothstep(.5,3.4,world.z));
@@ -151,11 +153,12 @@ export const jellySources = [vertex, fragment];
 // Draws the clear animals. Blending and depth writes are the caller's, as for the glass.
 export function jellyPass(gl, scene) {
   const program = compile(gl,vertex,fragment);
-  const [eye,scale,chosen,clock,raise] = ["eye","scale","chosen","clockTime","lift"].map(name => gl.getUniformLocation(program,name));
+  const [eye,scale,chosen,clock,raise,stature] = ["eye","scale","chosen","clockTime","lift","stature"].map(name => gl.getUniformLocation(program,name));
   gl.useProgram(scene.program);
   return (time,view,zoom,lift,batches) => {
     gl.useProgram(program);
-    gl.uniform4f(eye,...view);
+    gl.uniform4f(eye,...view.slice(0,4));
+    gl.uniform1f(stature,view[4]);
     gl.uniform2f(scale,...zoom);
     gl.uniform1f(clock,time);
     gl.uniform1f(raise,lift);

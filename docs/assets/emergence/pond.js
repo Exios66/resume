@@ -1,9 +1,9 @@
 // Life in the glass garden: koi that come to be fed, butterflies, dragonflies, hummingbirds and
 // fireflies. Every position is a function of the clock, so a paused garden holds still and an
 // opened one always begins the same way; only feeding the koi adds a moment of its own.
-import { compile, sunlight, waterLight, swell } from "./render-passes.js?v=5997ebce73";
+import { compile, sunlight, waterLight, swell } from "./render-passes.js?v=4d27c73d2b";
 import { builder, stations, spine, weld } from "./mesh.js?v=e566d5f341";
-import { pads, pond, pondField, pondBed } from "./garden.js?v=6d206b4a4c";
+import { pads, pond, pondField, pondBed } from "./garden.js?v=6d4d5ddd22";
 import { peacock, frog, moonMoth, lights, swarm, beat, puff, train, bearing, plumage } from "./fauna.js?v=bca1ca8f94";
 const { sin, cos, PI, atan2, hypot, min, max, abs, floor, sqrt } = Math;
 const tau = PI*2;
@@ -333,6 +333,7 @@ layout(location=1) in vec4 pose;
 layout(location=2) in vec4 motion;
 layout(location=3) in vec3 surface;
 uniform vec4 eye;
+uniform float stature;
 uniform vec2 scale;
 uniform float clockTime, lift;
 uniform int chosen;
@@ -394,7 +395,7 @@ void main() {
   turn=attitude(n,m);
   vec2 delta=world.xy-eye.xy;
   float z=dot(delta,eye.zw);
-  vec2 view=vec2(dot(delta,vec2(eye.w,-eye.z)),world.z-1.8);
+  vec2 view=vec2(dot(delta,vec2(eye.w,-eye.z)),world.z-stature);
   gl_Position=vec4(view*scale+vec2(0.,lift*z),z*1.002-.1,z);
 }`;
 const fragment = `#version 300 es
@@ -403,6 +404,7 @@ in vec3 world, local, turn;
 flat in int material, which, picked;
 flat in float glow;
 uniform vec4 eye;
+uniform float stature;
 uniform highp sampler2DShadow shade;
 ${sunlight}
 ${waterLight}
@@ -456,7 +458,7 @@ vec3 scales(vec2 p, out float gloss) {
 uniform int film;
 void main() {
   if ((material==36 || material==38)!=(film==1)) discard;
-  vec3 viewer=vec3(eye.xy,1.8), V=normalize(viewer-world), n=normalize(turn);
+  vec3 viewer=vec3(eye.xy,stature), V=normalize(viewer-world), n=normalize(turn);
   vec3 light=normalize(vec3(sunFrame.xy,1.));
   vec3 s=lightSpace(world+vec3(0.,0.,.03))*.5+.5;
   float sun=texture(shade,vec3(s.xy,s.z-.0009));
@@ -530,7 +532,7 @@ void main() {
 export const gardenSources = [vertex, fragment];
 export function gardenLife(gl, scene) {
   const program = compile(gl,vertex,fragment);
-  const [eye,scale,clock,sun,chosen,fed,lift,clear] = ["eye","scale","clockTime","sunFrame","chosen","fed","lift","film"].map(name => gl.getUniformLocation(program,name));
+  const [eye,scale,clock,sun,chosen,fed,lift,clear,stature] = ["eye","scale","clockTime","sunFrame","chosen","fed","lift","film","stature"].map(name => gl.getUniformLocation(program,name));
   gl.useProgram(program);
   gl.uniform1i(gl.getUniformLocation(program,"shade"),2);
   gl.useProgram(scene.program);
@@ -601,7 +603,8 @@ export function gardenLife(gl, scene) {
     },
     draw(t,camera,zoom,frame,pick,feed,raise) {
       gl.useProgram(program);
-      gl.uniform4f(eye,...camera);
+      gl.uniform4f(eye,...camera.slice(0,4));
+      gl.uniform1f(stature,camera[4]);
       gl.uniform2f(scale,...zoom);
       gl.uniform4f(sun,...frame);
       gl.uniform1f(clock,t);

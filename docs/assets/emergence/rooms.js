@@ -1,8 +1,8 @@
 // Procedural gallery interiors. Z is up, with one unit per metre.
 // Each surface is a non-indexed triangle list in the Blender mesh's input format.
 import { airfield, airliner, tags } from "./airport.js?v=1b8f11c4ed";
-import { garden, pondSurface } from "./garden.js?v=6d206b4a4c";
-import { aquarium } from "./aquarium.js?v=9a35d9b558";
+import { garden, pondSurface } from "./garden.js?v=6d4d5ddd22";
+import { aquarium } from "./aquarium.js?v=f7f5fc8444";
 import { mailroom, letterChute, chute } from "./mailroom.js?v=9912c6b08e";
 import { lectern, lecternModel } from "./lectern.js?v=c7a4c69dfb";
 import { doorway, landmark } from "./landmarks.js?v=32de4662d6";
@@ -34,7 +34,7 @@ export const roomPath = (room,x,y) => Math.abs(x)<limits[room][0] && y>-5.86 && 
 
 // Kelp in the aquarium is animated with the animals, so the room lists each
 // plant in kelp (holdfast x, y, height, index) instead of meshing it.
-export { gardenCrossings, gardenBounds, gardenPath, gardenChart } from "./garden.js?v=6d206b4a4c";
+export { gardenCrossings, gardenBounds, gardenPath, gardenChart } from "./garden.js?v=6d4d5ddd22";
 
 // --- Voxels ---
 // The cells of a volume, each holding its material plus one, or 0 where it is empty.

@@ -7,6 +7,7 @@ import { aquariumGlass, lamps, tunnel, dome, tankShape } from "./aquarium.js";
 const vertex = `#version 300 es
 layout(location=0) in vec4 point;
 uniform vec4 eye;
+uniform float stature;
 uniform vec2 scale;
 uniform float lift;
 out vec3 world;
@@ -16,19 +17,20 @@ void main() {
   kind=int(point.w);
   vec2 delta=world.xy-eye.xy;
   float z=dot(delta,eye.zw);
-  gl_Position=vec4(vec2(dot(delta,vec2(eye.w,-eye.z)),world.z-1.8)*scale+vec2(0.,lift*z),z*1.002-.1,z);
+  gl_Position=vec4(vec2(dot(delta,vec2(eye.w,-eye.z)),world.z-stature)*scale+vec2(0.,lift*z),z*1.002-.1,z);
 }`;
 const fragment = `#version 300 es
 precision highp float;
 in vec3 world;
 flat in int kind;
 uniform vec4 eye;
+uniform float stature;
 uniform float clockTime;
 out vec4 color;
 ${waterLight}
 ${tankShape}
 void main() {
-  vec3 viewer=vec3(eye.xy,1.8), V=normalize(viewer-world), n=vec3(0.,1.,0.);
+  vec3 viewer=vec3(eye.xy,stature), V=normalize(viewer-world), n=vec3(0.,1.,0.);
   // The true curve, not its facets.
   if (kind==1) {
     float out2=length(vec2(world.x,world.y-${dome.y.toFixed(2)}));
@@ -66,7 +68,7 @@ void main() {
 export const glassSources = [vertex, fragment];
 export function glassPass(gl, scene) {
   const program = compile(gl,vertex,fragment);
-  const [eye,scale,lift,clock] = ["eye","scale","lift","clockTime"].map(name => gl.getUniformLocation(program,name));
+  const [eye,scale,lift,clock,stature] = ["eye","scale","lift","clockTime","stature"].map(name => gl.getUniformLocation(program,name));
   const mesh = aquariumGlass(), vao = gl.createVertexArray();
   gl.bindVertexArray(vao);
   gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
@@ -79,7 +81,8 @@ export function glassPass(gl, scene) {
   // Blending is on already: the light it adds is premultiplied, and the glow below shows through.
   return (time,camera,zoom,raise) => {
     gl.useProgram(program);
-    gl.uniform4f(eye,...camera);
+    gl.uniform4f(eye,...camera.slice(0,4));
+    gl.uniform1f(stature,camera[4]);
     gl.uniform2f(scale,...zoom);
     gl.uniform1f(lift,raise);
     gl.uniform1f(clock,time);

@@ -4,7 +4,7 @@ import { compass } from "./compass.js";
 import { interior, hallAdditions, gardenPath, roomPath } from "./rooms.js";
 import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js";
 import { pond, pondField, overWater, residents } from "./garden.js";
-import { bathysphere, lamps, signs, signSize, screenHigh, curtainHigh, arrival, aquariumPath, clearSight } from "./aquarium.js";
+import { bathysphere, lamps, signs, signSize, screenHigh, curtainHigh, arrival, aquariumPath, clearSight, seatBy, onSeat, standing } from "./aquarium.js";
 import { hung } from "./bones.js";
 import { jellySources } from "./jellies.js";
 import { skins, skinSize } from "./skins.js";
@@ -29,6 +29,7 @@ const vertex = `#version 300 es
 layout(location=0) in vec4 point;
 layout(location=1) in vec4 smoothed;
 uniform vec4 eye;
+uniform float stature;
 uniform vec2 scale;
 uniform vec4 dial;
 // How far the horizon is raised above the middle of the picture.
@@ -77,7 +78,7 @@ void main() {
   }
   vec2 delta = world.xy-eye.xy;
   float z = dot(delta, eye.zw);
-  vec2 view = vec2(dot(delta,vec2(eye.w,-eye.z)), world.z-1.8);
+  vec2 view = vec2(dot(delta,vec2(eye.w,-eye.z)), world.z-stature);
   gl_Position = vec4(view*scale + vec2(0.,lift*z), z*1.002-.1, z);
 }`;
 // Each room is drawn in up to three parts (partOf below), and each part's program holds only its own code. The hall
@@ -100,6 +101,7 @@ uniform vec4 fleet[${2*movers}];
 ${sunlight}
 ${waterLight}
 uniform vec4 eye;
+uniform float stature;
 ${swell}
 ${begun}
 ${glowing}
@@ -379,7 +381,7 @@ void main() {
     vec2 uv=world.xy*vec2(.63,1.4)+slope*.12+vec2(-.05,.11)*clockTime;
     vec2 ripple=texture(grains,uv*.73).rg-.5;
     vec3 n=normalize(vec3(-slope+.32*ripple,1.));
-    vec3 ray=normalize(vec3(eye.xy,1.8)-world);
+    vec3 ray=normalize(vec3(eye.xy,stature)-world);
     // A slope that faces away is seen through the water, not off its skin.
     float toward=dot(n,ray), grazing=pow(1.-min(1.,abs(toward)),3.)*smoothstep(-.5,.1,toward);
     float crest=smoothstep(.62,1.05,world.z+.34*ripple.x);
@@ -399,14 +401,14 @@ void main() {
 #if hall==7
   if(material==11) {
     // Garden pools: a pebbled bed seen through moving water, and the painted night on top of it.
-    color=vec4(pixelate(pool(world,vec3(eye.xy,1.8),lit(vec3(0,0,1)),clockTime)),0.);
+    color=vec4(pixelate(pool(world,vec3(eye.xy,stature),lit(vec3(0,0,1)),clockTime)),0.);
     return;
   }
 #endif
 #if hall==7
   if (material==25) {
     // The koi pond's surface, laid over what swims below it: clear underfoot, a mirror far off.
-    vec3 ray=normalize(world-vec3(eye.xy,1.8));
+    vec3 ray=normalize(world-vec3(eye.xy,stature));
     vec2 slope=stir(world.xy,length(world.xy-eye.xy),clockTime)+ripples(world.xy,clockTime)*.17;
     vec3 wave=normalize(vec3(-slope,1.));
     float facing=.02+.98*pow(1.-clamp(-dot(ray,wave),0.,1.),4.);
@@ -422,7 +424,7 @@ void main() {
 #endif
 #if part==3
   // The hall's painted ceiling, seen through its flat lid.
-  vec4 night=nightVault(world,normalize(world-vec3(eye.xy,1.8)));
+  vec4 night=nightVault(world,normalize(world-vec3(eye.xy,stature)));
   color=vec4(pixelate(night.rgb),night.a);
 #elif part==2
   color=vec4(0.);
@@ -609,7 +611,7 @@ void main() {
   const bool reef=false;
 #endif
   vec3 light=normalize(vec3(sunFrame.xy,1.));
-  vec3 view=normalize(vec3(eye.xy,1.8)-world);
+  vec3 view=normalize(vec3(eye.xy,stature)-world);
 #if hall==8 && GROUND
   if (material==36) {
     // Light pours down the wall from under its cornice and fades toward the counter.
@@ -954,9 +956,9 @@ void main() {
     rgb=mix(vec3(.98,.80,.56)*even*.80,vec3(.070,.045,.034),wood);
   }
   // Pale bone faces the sea's light. Seen across the tank it would shine like a lamp, so it dims and greys with the water.
-  if (material==18) rgb=mix(rgb,vec3(.50,.54,.52)*dot(rgb,vec3(.3,.5,.2)),.85*smoothstep(.5,6.,wet(vec3(eye.xy,1.8),world)));
+  if (material==18) rgb=mix(rgb,vec3(.50,.54,.52)*dot(rgb,vec3(.3,.5,.2)),.85*smoothstep(.5,6.,wet(vec3(eye.xy,stature),world)));
   // Whatever lies between the visitor and this point is seen through that much water.
-  rgb=through(rgb,vec3(eye.xy,1.8),world);
+  rgb=through(rgb,vec3(eye.xy,stature),world);
 #endif
 #if hall==7
   if (hall==7) {
@@ -983,7 +985,7 @@ void main() {
         vec2 q=world.xy-koi[i].xy, at=vec2(dot(q,koi[i].zw),dot(q,vec2(-koi[i].w,koi[i].z))*3.2);
         cover*=1.-.55*exp(-dot(at,at)*1.6);
       }
-      rgb=immersed(rgb*cover,world,vec3(eye.xy,1.8),shadow,clockTime);
+      rgb=immersed(rgb*cover,world,vec3(eye.xy,stature),shadow,clockTime);
     }
 #else
     // Stems and piers fade into the green below the waterline.
@@ -997,8 +999,8 @@ void main() {
 #endif
     rgb*=vec3(1.05,1.,.93);
     // Night mist lies on the pond and thins with height; a sight line gathers it as it passes through.
-    vec3 line=world-vec3(eye.xy,1.8);
-    float drop=min(-.05,world.z-1.8), low=(exp(-2.6*max(0.,world.z+.1))-exp(-4.9))/(-2.6*drop);
+    vec3 line=world-vec3(eye.xy,stature);
+    float drop=min(-.05,world.z-stature), low=(exp(-2.6*max(0.,world.z+.1))-exp(-4.9))/(-2.6*drop);
     vec2 over=eye.xy+line.xy*.72;
     float bank=(1.-smoothstep(.55,1.5,pondField(over)))*(.45+.9*noise(over*.55+vec2(clockTime*.045,-clockTime*.03)));
     rgb=mix(rgb,vec3(.30,.47,.50),(1.-exp(-.30*bank*low*length(line)))*step(world.z,1.7)*(1.-.7*glow));
@@ -1121,14 +1123,14 @@ async function build(gl, canvas, tiles, portrait, signal) {
       const [vert,frag] = written(room,part);
       const program = compile(gl,vert,frag);
       set = { program };
-      for (const name of ["eye","scale","dial","clockTime","lift","koi","fed","since","heads","mail","posted","fleet"]) set[name] = gl.getUniformLocation(program,name);
+      for (const name of ["eye","stature","scale","dial","clockTime","lift","koi","fed","since","heads","mail","posted","fleet"]) set[name] = gl.getUniformLocation(program,name);
       gl.useProgram(program);
       for (const [name,unit] of [["medal",0],["paintings",1],["shade",2],["grains",5],["grown",12],["lettering",15]]) gl.uniform1i(gl.getUniformLocation(program,name),unit);
       gl.uniform4f(gl.getUniformLocation(program,"sunFrame"),...frame);
       if (part===0) {
         const depthOnly = source => {
           const outline = { program:compile(gl,vert,source) };
-          for (const name of ["eye","scale","clockTime","lift","since","heads","mail","fleet"]) outline[name] = gl.getUniformLocation(outline.program,name);
+          for (const name of ["eye","stature","scale","clockTime","lift","since","heads","mail","fleet"]) outline[name] = gl.getUniformLocation(outline.program,name);
           return outline;
         };
         set.outline = depthOnly(outlined);
@@ -1286,7 +1288,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
   }
   // Everything one frame is drawn from: where the eye is, the lens, the clock, and what moves in this room.
   // look shifts the lens: below 0 the view rises, above it sinks. Upright lines stay upright either way.
-  function compose(x,y,angle,room,time,look,w,h) {
+  function compose(x,y,angle,room,time,look,w,h,height) {
     const [f,frame]=lens(room,w,h);
     const lift=Math.max(-.9,Math.min(1.05,.07+(room===7 ? .27*overWater(x,y) : 0)+look));
     // How long the exhibit has been going, or -1 at rest.
@@ -1294,7 +1296,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
     if (room!==loaded && drawing) traced=runsOf(room,portrait);
     const mail=room===8 && letters(time,since);
     return { x,y,angle,room,time,w,h,frame,lift,since,mail,
-      camera:[x,y,Math.sin(angle),Math.cos(angle)], zoom:[f/w,f/h],
+      camera:[x,y,Math.sin(angle),Math.cos(angle),height], zoom:[f/w,f/h],
       lead:since>=0 && drawing && heads(room,traced,since), filled:mail && posted(time,since),
       planes:room===1 && fleet(time), fish:room===7 && life.at(time,meal,frame) };
   }
@@ -1303,7 +1305,8 @@ async function build(gl, canvas, tiles, portrait, signal) {
     const { room,time,frame,lift,since,camera,zoom,lead,mail,filled,planes,fish }=shot, at=stage(room,part,frame);
     gl.uniform2f(at.scale,...zoom);
     gl.uniform1f(at.lift,lift);
-    gl.uniform4f(at.eye,...camera);
+    gl.uniform4f(at.eye,...camera.slice(0,4));
+    gl.uniform1f(at.stature,camera[4]);
     gl.uniform4f(at.dial,0,0,0,0);
     gl.uniform1f(at.clockTime,time);
     gl.uniform1f(at.since,since);
@@ -1379,7 +1382,8 @@ async function build(gl, canvas, tiles, portrait, signal) {
       else visibleRanges(chunks,x,y,angle,zoom[0],(first,n)=>gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,4*(start+first)));
     }
     gl.useProgram(outline.program);
-    gl.uniform4f(outline.eye,...camera);
+    gl.uniform4f(outline.eye,...camera.slice(0,4));
+    gl.uniform1f(outline.stature,camera[4]);
     gl.uniform2f(outline.scale,...zoom);
     gl.uniform1f(outline.clockTime,time);
     gl.uniform1f(outline.lift,lift);
@@ -1414,7 +1418,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
   function drawTank(shot, target, auto) {
     const { x,y,angle,time,w,h,lift,camera,zoom }=shot, light=auto && budget.light;
     const shade=casters(swim.at(time));
-    reef(w,h,[x,y,angle,lift].join(","),() => visibleRoom(shot),camera,zoom,lift,time,shade,target);
+    reef(w,h,[x,y,angle,lift,camera[4]].join(","),() => visibleRoom(shot),camera,zoom,lift,time,shade,target);
     swim(time,camera,zoom,lift,picked,shade,light);
     veiled(premultiplied,() => {
       drift(time,camera,zoom,lift,h,light);
@@ -1444,14 +1448,14 @@ async function build(gl, canvas, tiles, portrait, signal) {
     gl.disable(gl.CULL_FACE);
     drawRotunda(shot.x,shot.y,shot.angle,shot.zoom[0],ready(-1,shot).dial);
   }
-  const draw = (x,y,angle,room,time,moving,elapsed,swimming,look=0) => {
+  const draw = (x,y,angle,room,time,moving,elapsed,swimming,look=0,height=standing) => {
     if (!canvas.clientWidth || !canvas.clientHeight) return;
     const auto=quality.value==="auto", [w,h]=sizeBuffer(room,auto,moving || swimming,elapsed);
-    const shot=compose(x,y,angle,room,time,look,w,h), { frame,lift,camera,zoom }=shot, main=room<0 ? -1 : 0, deep=!auto || budget.deep;
+    const shot=compose(x,y,angle,room,time,look,w,h,height), { frame,lift,camera,zoom }=shot, main=room<0 ? -1 : 0, deep=!auto || budget.deep;
     bindSpace(room);
     ready(main,shot);
     shadows(room,() => drawSpace(room),frame,room===7 && !deep ? 0 : time,shot.since);
-    draw.view={x,y,angle,sx:zoom[0],sy:zoom[1],time,lift};
+    draw.view={x,y,angle,sx:zoom[0],sy:zoom[1],time,lift,eye:height};
     // Glow and smooth edges are the first things a slow device gives up.
     const target=finish.begin(w,h,!auto || budget.effects);
     gl.bindFramebuffer(gl.FRAMEBUFFER,target);
@@ -1522,7 +1526,7 @@ function stone() {
 }
 
 // Whether the visitor can see a point of the aquarium past its walls, through a window or along the tunnel.
-export const throughGlass = (view,u,w,z) => clearSight(view.x,view.y,u,w,z);
+export const throughGlass = (view,u,w,z) => clearSight(view.x,view.y,u,w,z,view.eye);
 
 function joined(a,b) {
   const both=new Float32Array(a.length+b.length);
@@ -1727,11 +1731,13 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   let look = 0, nodding = 0, aim = null;
   // Where a tap on the floor or a doorway is taking the visitor, if anywhere.
   let goal = null;
+  // How high the visitor's eyes are, the seat they are on, and where they stood before they took it.
+  let eyes = standing, seat = null, stood;
   const calm = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active)");
   const pause = dialog.querySelector(".pause-reef"), feed = dialog.querySelector(".feed"), play = dialog.querySelector(".begin");
   const gaze = dialog.querySelector(".gaze");
   // Hidden while the book has nowhere to keep its signatures; then the lectern is only furniture.
-  const guests = dialog.querySelector(".guest-book");
+  const guests = dialog.querySelector(".guest-book"), rest = dialog.querySelector(".rest");
   let paused = calm.matches;
   // Every room but the hall keeps moving until it is paused.
   const living = () => room>=0 && !paused;
@@ -1799,7 +1805,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     const z = dx*Math.sin(v.angle)+dy*Math.cos(v.angle);
     if (z < .6) return null;
     const nx = (dx*Math.cos(v.angle)-dy*Math.sin(v.angle))*v.sx/z;
-    const ny = (poses[o+2]-1.8)*v.sy/z+v.lift;
+    const ny = (poses[o+2]-v.eye)*v.sy/z+v.lift;
     if (Math.abs(nx) > 1 || Math.abs(ny) > 1 || !throughGlass(v,poses[o],poses[o+1],poses[o+2])) return null;
     return { z, x:rect.left+(nx+1)/2*rect.width, y:rect.top+(1-ny)/2*rect.height,
       r:Math.max(16,reach[groupOf(i)]*poses[o+3]*v.sx/z*rect.width/2) };
@@ -1856,7 +1862,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     const v = draw.view, dx = at[0]-v.x, dy = at[1]-v.y;
     const z = dx*Math.sin(v.angle)+dy*Math.cos(v.angle);
     if (z < .7 || z > 13) return null;
-    const nx = (dx*Math.cos(v.angle)-dy*Math.sin(v.angle))*v.sx/z, ny = (at[2]-1.8)*v.sy/z+v.lift;
+    const nx = (dx*Math.cos(v.angle)-dy*Math.sin(v.angle))*v.sx/z, ny = (at[2]-v.eye)*v.sy/z+v.lift;
     if (Math.abs(nx) > .96 || Math.abs(ny) > .92) return null;
     return { z, x:(nx+1)/2*rect.width, y:(1-ny)/2*rect.height, r:Math.max(18,reach*v.sx/z*rect.width/2) };
   }
@@ -1888,7 +1894,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function level(px,py,rect,height) {
     const v = draw.view, down = 1-2*py/rect.height-v.lift;
     if (down >= 0) return null;
-    const z = (height-1.8)*v.sy/down, side = (2*px/rect.width-1)*z/v.sx;
+    const z = (height-v.eye)*v.sy/down, side = (2*px/rect.width-1)*z/v.sx;
     return { z, x:v.x+side*Math.cos(v.angle)+z*Math.sin(v.angle), y:v.y-side*Math.sin(v.angle)+z*Math.cos(v.angle) };
   }
   // Where a tap meets the pond. Planks hide the water under them.
@@ -1928,6 +1934,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   mark.className = "footing";
   mark.hidden = true;
   function walkTo(to) {
+    // Up from the seat first, then on to where they were going.
+    if (seat || goal?.between) return rise(() => walkTo(to));
     ahead = aside = turning = spin = 0;
     // Someone who asked for less motion arrives at once; the way there is the motion.
     if (calm.matches) {
@@ -1938,6 +1946,75 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (to.face !== undefined) aim = 0;
     goal = { ...to, from:Math.hypot(to.x-x,to.y-y), stuck:0 };
     start();
+  }
+  // Sitting down and getting up go over the seats, where nobody walks, so nothing stops them half way.
+  function between(to, arrived) {
+    goal = { ...to, between:true, from:Math.hypot(to.x-x,to.y-y), low:eyes, stuck:0, arrived };
+    if (calm.matches) settle();
+    else start();
+    offerSeat();
+  }
+  function settle() {
+    if (!goal?.between) return;
+    const { x:u, y:v, eye, face, arrived } = goal;
+    [x,y,eyes,angle] = [u,v,eye,face ?? angle];
+    goal = null;
+    // Said before the next picture is drawn, so the page and the picture agree on whether the visitor sits.
+    offerSeat();
+    arrived?.();
+    paint();
+  }
+  function sitDown(place) {
+    ahead = aside = turning = spin = 0;
+    // Someone still on the way up from a seat goes back to where they stood before it; under them now is no floor.
+    if (!goal?.between) stood = { x, y };
+    seat = place;
+    aim = place.aim;
+    const turned = Math.atan2(Math.sin(place.face-angle),Math.cos(place.face-angle));
+    between({ ...place, face:angle+turned });
+    label("Living collections","Take your time","Drag to look round. Walk on, or press Stand up, when you are ready.");
+  }
+  function rise(arrived) {
+    if (!seat) { if (goal) goal.arrived = arrived; return; }
+    seat = null;
+    between({ ...stood, eye:standing },arrived);
+    placard.forEach((part,i) => { part.textContent = sign[i]; });
+    asked = undefined;
+  }
+  // The button by the seats: it offers the nearest one, and the way up again.
+  function offerSeat() {
+    // On the way down or up counts as seated too: there is no floor under the visitor either way.
+    dialog.classList.toggle("seated",!!(seat || goal?.between));
+    const offer = room!==6 || !seat && (goal?.between || !seatBy(x,y)) ? "" : seat ? "Stand up" : "Sit down";
+    if (rest.hidden ? !offer : rest.textContent===offer) return;
+    // Walked away from by the keys, it still has the focus; without one the keys would stop working.
+    if (!offer && document.activeElement===rest) dialog.querySelector(".walk").focus({ preventScroll:true });
+    rest.hidden = !offer;
+    if (offer) rest.textContent = offer;
+  }
+  rest.onclick = () => {
+    if (seat) return rise();
+    const place = !goal?.between && seatBy(x,y);
+    if (place) sitDown(place);
+  };
+  // A tap on a seat walks over and sits down on it.
+  function takeSeat(px,py,rect) {
+    if (seat) return false;
+    const spot = [.84,.42].map(z => level(px,py,rect,z)).find(at => at && at.z<16 && onSeat(at.x,at.y));
+    if (!spot) return false;
+    const near = seatBy(x,y);
+    if (near && Math.hypot(near.x-spot.x,near.y-spot.y) < 1.2) { sitDown(near); return true; }
+    // The nearest place to stand beside that seat, on the visitor's own side of it.
+    const floor = [];
+    for (let a=0; a<6.28; a+=.2) for (const r of [.7,.95,1.2]) {
+      const to = { x:spot.x+r*Math.sin(a), y:spot.y+r*Math.cos(a) };
+      if (inside(to.x,to.y)) floor.push({ ...to, off:Math.hypot(to.x-x,to.y-y) });
+    }
+    if (!floor.length) return false;
+    const to = floor.reduce((a,b) => b.off < a.off ? b : a);
+    walkTo({ x:to.x, y:to.y, arrived:() => { const place = seatBy(x,y,2); if (place) sitDown(place); } });
+    if (calm.matches) { const place = seatBy(x,y,2); if (place) sitDown(place); }
+    return true;
   }
   // Whether a point on the picture lies in the doorway back to the hall.
   function onDoor(px,py,rect) {
@@ -1977,7 +2054,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function tapped(e) {
     const rect = canvas.getBoundingClientRect(), px = e.clientX-rect.left, py = e.clientY-rect.top;
     if (onDoor(px,py,rect)) return depart();
-    if (room === 6 ? pick(e) : room === 7 ? touch(e) : false) return;
+    if (room === 6 ? pick(e) || takeSeat(px,py,rect) : room === 7 ? touch(e) : false) return;
     if (acts[room] && !paused) {
       const { at, reach:wide } = acts[room], seen = sight(at,wide,rect);
       if (seen && Math.hypot(seen.x-px,seen.y-py) < seen.r) return perform();
@@ -2054,7 +2131,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (room === 6) {
       const poses = draw.poses();
       for (const k of [0,2]) for (let o=firsts[k]*8;o<(firsts[k]+counts[k])*8;o+=8)
-        mass = Math.max(mass,1-(Math.hypot(poses[o]-x,poses[o+1]-y,poses[o+2]-1.8)-1.4)/3.6);
+        mass = Math.max(mass,1-(Math.hypot(poses[o]-x,poses[o+1]-y,poses[o+2]-eyes)-1.4)/3.6);
       mass = Math.min(1,Math.max(0,mass))**2;
     }
     dialog.dispatchEvent(new CustomEvent("stand",{ detail:[x,y,angle,room,mass,room===7 ? paving(x,y) : "stone"] }));
@@ -2071,7 +2148,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function paint(dt=0,failed=retire) {
     if (!active) return;
     try {
-      draw(x,y,angle,room,time,inputs.size || drag || drifting(),dt,living(),look);
+      draw(x,y,angle,room,time,inputs.size || drag || drifting(),dt,living(),look,eyes);
     } catch (error) {
       // A resize or quality change can fail after a good entry, for example an
       // incomplete UHD target. Retire this view and return to the guide; the next room starts fresh.
@@ -2089,6 +2166,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (foot) mark.style.transform = "translate("+foot.x.toFixed(1)+"px,"+foot.y.toFixed(1)+"px) scale("+Math.min(2.4,2.6/foot.z).toFixed(3)+")";
     card(asked ? guide : -1,selected<0?0:draw.poses()[selected*8+5]);
     tell();
+    offerSeat();
     if (room >= 0) return;
     let target = -1;
     const off = Math.hypot(lectern.x-x,lectern.y-y);
@@ -2169,9 +2247,15 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     rescue(now-last);
     last = now;
     const held = heldFor(dt), axis = (a,b) => (held.get(a)||0)-(held.get(b)||0);
-    if (held.size) goal = null;
+    if (held.size && !goal?.between) goal = null;
     const wanted = { forward:axis("up","down"), right:axis("d","a"), turn:axis("right","left"), nod:axis("sink","rise") };
     if (wanted.nod) aim = null;
+    // On the way to a seat the view turns to the glass, unless the visitor turns it themselves.
+    if (goal?.between && wanted.turn) goal.face = undefined;
+    // Once on the seat a step gets them up, even while the view is still turning.
+    const landed = !goal || goal.between && Math.hypot(goal.x-x,goal.y-y) < .02;
+    if (seat && landed && (wanted.forward || wanted.right)) rise();
+    if (goal?.between || seat) wanted.forward = wanted.right = 0;
     const way = eased(dt,wanted);
     gazeOn(dt,way);
     if (goal) follow(dt);
@@ -2200,18 +2284,21 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function follow(dt) {
     const dx = goal.x-x, dy = goal.y-y, left = Math.hypot(dx,dy);
     if (goal.face !== undefined) angle += (goal.face-angle)*(1-Math.exp(-dt/(goal.slow ?? .28)));
-    goal.speed = Math.min((goal.speed ?? 0)+dt*7,2.7,.25+left*2.6);
+    // Down onto a seat, or up from it, in step with the way there.
+    if (goal.between) eyes = goal.eye+(goal.low-goal.eye)*(goal.from ? Math.min(1,left/goal.from) : 0);
+    goal.speed = Math.min((goal.speed ?? 0)+dt*(goal.between ? 3 : 7),goal.between ? 1.3 : 2.7,.25+left*2.6);
     const go = Math.min(left,goal.speed*dt), was = [x,y];
     if (left > 1e-6) {
       const steps = Math.max(1,Math.ceil(go/.1));
       for (let i=0; i<steps; i++) {
         const u = x+dx/left*go/steps, v = y+dy/left*go/steps;
-        if (inside(u,y)) x = u;
-        if (inside(x,v)) y = v;
+        if (goal.between || inside(u,y)) x = u;
+        if (goal.between || inside(x,v)) y = v;
       }
     }
     goal.stuck = Math.hypot(x-was[0],y-was[1]) < go*.3 ? goal.stuck+dt : 0;
     const faced = goal.face === undefined || Math.abs(goal.face-angle) < .004;
+    if (goal.between) { if (left < .02 && faced) settle(); return; }
     if (left < .02 && faced || goal.stuck > .25 && faced) {
       const { arrived } = goal;
       goal = null;
@@ -2225,6 +2312,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     }
   }
   function clear() {
+    if (goal?.between) { goal.arrived = undefined; settle(); }
     inputs.clear();
     drag = goal = aim = null;
     ahead = aside = turning = spin = nodding = 0;
@@ -2360,6 +2448,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     },
     enter(index,near,destination) {
       clear();
+      seat = null;
+      eyes = standing;
       locator.reset();
       room = destination;
       pause.hidden = room < 0;
@@ -2405,6 +2495,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       active = false;
       cancelAnimationFrame(failing);
       clear();
+      seat = null;
+      eyes = standing;
+      rest.hidden = true;
+      dialog.classList.remove("seated");
       canvas.hidden = true;
       draw.rest();
     }
