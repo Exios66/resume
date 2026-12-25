@@ -100,12 +100,8 @@ PIERS = [(-3.66, 3.4, .8), (-3.66, 8.9, .8)]
 
 
 def by_the_computer(x, y):
-    """Inside the space a computer's desk takes up, with room for the visitor's shoulders."""
-    return any(_by_desk(x, y, *desk) for desk in ((-2.55, -1.75, .62, -.785), (2.6, -1.8, -.62, -.785)))
-
-
-def _by_desk(x, y, u, v, ahead, aside):
-    turn, dx, dy = math.atan2(ahead, aside), x - u, y - v
+    """Inside the space the computer's desk takes up, with room for the visitor's shoulders."""
+    turn, dx, dy = math.atan2(.62, -.785), x + 2.55, y + 1.75
     along, out = dx * math.cos(turn) - dy * math.sin(turn), dx * math.sin(turn) + dy * math.cos(turn)
     return abs(along) < .98 and abs(out) < .68
 
@@ -134,6 +130,9 @@ def walkable(space, x, y):
         # The spiral pavilion's ring of columns, open at the door, and the step the lattice's brass ant stands on.
         if space == 4 and any(math.dist((x, y), (5 * math.cos(turn), 5 * math.sin(turn))) <= .62
                               for turn in (i * math.pi / 10 for i in range(20) if i != 15)):
+            return False
+        # The computer on the Tide hall's pier.
+        if space == 3 and math.hypot(x + 1.06, y - 2.75) <= .6:
             return False
         if space == 5 and x >= 1.65 and 1.55 <= y <= 3.15:
             return False

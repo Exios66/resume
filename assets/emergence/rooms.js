@@ -5,6 +5,7 @@ import { garden, pondSurface } from "./garden.js";
 import { aquarium } from "./aquarium.js";
 import { mailroom, letterChute, chute } from "./mailroom.js";
 import { lectern, lecternModel } from "./lectern.js";
+import { helm, helmModel } from "./helm.js";
 import { doorway, landmark } from "./landmarks.js";
 import { parting, runsOf, tracePoint } from "./exhibits.js";
 const { cos, sin, PI } = Math;
@@ -14,20 +15,21 @@ export const spaces = [
   ["Twin orbits", "Follow the two lobes of the Lorenz attractor."],
   ["Flight deck", "Watch airliners come and go at night around the route globe."],
   ["Axon grove", "Walk beneath branching fibers and a burst trace."],
-  ["Tide hall", "Cross the pier between two model wave fields."],
+  ["Tide hall", "Cross the pier between two model wave fields, or take the helm of the Wave Laboratory."],
   ["Spiral pavilion", "Look through the rising helix at the Rössler attractor."],
   ["The lattice", "Trace the ant’s highway through a tiled canyon."],
   ["Grand aquarium", "Walk through the reef in a glass tunnel, then on to the jellies."],
   ["Glass garden", "Follow the lily pools to the koi pond and the tea pavilion."],
   ["Sorting hall", "A pigeonhole for each of the 3,302 documents in the Mailroom Dataset."],
-  ["Wave room", "A warm pool at rest. Sit down, touch the water, or try the two old computers."]
+  ["Wave room", "A warm pool at rest. Sit down, touch the water, or see what the old computer knows."]
 ];
 // The way through each space that is more than one room deep, for its chart and for the computer in the wave room.
 export const routes = {
+  3:"A pier runs out to the boat. The computer near its end, on the left, is the museum's guide and runs the Wave Laboratory.",
   6:"A glass tunnel leads north through the tank, under a dome half way, to the gallery of jellies. A second gallery returns along the east side. Identify names what is in view.",
   7:"Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.",
   8:"The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right.",
-  9:"A long pool lies ahead, with a walk all round it. Sit on its near edge over the steps, or on a bench in an alcove. The old computer on the left keeps the hour, and a guide to the museum. The Wave Laboratory runs on the one to the right."
+  9:"A long pool lies ahead, with a walk all round it. Sit on its near edge over the steps, or on a bench in an alcove. The old computer stands to the left. It keeps the hour, and a guide to the museum."
 };
 
 // How far a visitor may walk in each of the first six: either side of the middle, and north of it.
@@ -37,6 +39,8 @@ export const columns = Array.from({length:20},(_,i) => [5*Math.cos(i*Math.PI/10)
 // Whether a visitor can stand here in one of the six project rooms.
 export const roomPath = (room,x,y) => Math.abs(x)<limits[room][0] && y>-5.86 && y<limits[room][1] &&
   (room !== 4 || columns.every(([a,b]) => Math.hypot(a-x,b-y)>.62)) &&
+  // The computer near the end of the pier.
+  (room !== 3 || Math.hypot(x-helm.x,y-helm.y)>helm.clear) &&
   // The brass ant's step juts into the lattice.
   (room !== 5 || x<1.65 || y<1.55 || y>3.15);
 
@@ -436,6 +440,7 @@ function rig({ rod, limb, quad, tri, bead }) {
 function tideHall(kit) {
   const { data } = kit;
   pier(kit);
+  kit.placed(helmModel,helm.x,helm.y,0,helm.turn);
   const first=data.length;
   for(const s of sides) hull(kit,s);
   boards(kit);

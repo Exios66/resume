@@ -7655,8 +7655,8 @@ def test_the_wave_room_answers_touch_and_keeps_four_hours(site, width, height):
         page.wait_for_function("cues.includes('lap')", timeout=20000)
         page.wait_for_function("cues.some(cue => cue.startsWith('drip'))", timeout=30000)
         # From the edge of the pool, a tap low in the picture is water near by, and one near the horizon is far off.
-        _walk_to(page, .3, -4)
-        _walk_to(page, .3, -1)
+        _walk_to(page, 1.8, -4)
+        _walk_to(page, 1.8, -1)
         rung = []
         for down in (.80, .62 if width > 600 else .56):
             page.evaluate("() => { cues.length = 0; }")
@@ -7868,10 +7868,10 @@ _TANK = "<!doctype html><title>Wave Laboratory</title><h1>Sea state 4</h1><butto
 
 
 @pytest.mark.parametrize("width,height,motion", [(375, 812, "reduce"), (1280, 800, "no-preference")])
-def test_the_second_computer_runs_the_wave_laboratory(site, width, height, motion):
-    """Across from the guide's computer a second one runs the owner's Wave Laboratory. Nothing of it loads until it is
-    asked for: by its button, a tap on it, or a word to the other computer. The visitor walks up to it, and it opens over
-    the room. Its own button, Escape and the browser's Back lead out to the pool, and it stops running behind them."""
+def test_the_computer_in_the_tide_hall_runs_the_wave_laboratory(site, width, height, motion):
+    """The computer on the pier, beside the boat, opens the same Morningstar terminal as the one in the wave room. Its
+    first choice runs the owner's Wave Laboratory, of which nothing loads until then. The laboratory's own button, Escape and the
+    browser's Back all lead straight back to the Tide hall, and it stops running behind them."""
     browser, base = site
     page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion=motion)
     errors, asked = [], []
@@ -7885,30 +7885,52 @@ def test_the_second_computer_runs_the_wave_laboratory(site, width, height, motio
     page.route("https://exios66.github.io/wave-laboratory/", tank)
     try:
         dialog = _open_museum(page, base)
-        _enter(page, dialog, 9)
-        page.wait_for_function("window.at && at[3] === 9 && at[1] > -4.5", timeout=20000)
-        sail, lab = dialog.locator(".sail"), page.locator(".lab")
-        frame = page.frame_locator(".lab iframe")
+        _enter(page, dialog, 3)
+        page.wait_for_function("window.at && at[3] === 3 && at[1] > -5.2", timeout=20000)
+        sail, terminal, lab = dialog.locator(".sail"), page.locator(".terminal"), page.locator(".lab")
+        frame, out = page.frame_locator(".lab iframe"), lab.get_by_role("button", name="Exit to Tide hall")
+        command = terminal.get_by_label("Terminal command")
         assert not asked and page.locator("iframe").count() == 0
+
+        def opened():
+            expect(terminal).to_be_visible(timeout=20000)
+            page.wait_for_function("document.querySelector('.terminal').getAnimations().length === 0")
+
+        def use():
+            page.mouse.move(width / 2, height / 2)
+            page.mouse.move(width / 2 + 9, height / 2)
+            sail.click()
+            opened()
 
         def sails():
             expect(lab).to_be_visible(timeout=20000)
+            expect(terminal).to_be_hidden()
             expect(frame.get_by_role("heading", name="Sea state 4")).to_be_visible(timeout=20000)
             expect(lab.locator("iframe")).to_have_css("opacity", "1")
 
         def home():
             expect(lab).to_be_hidden()
+            expect(terminal).to_be_hidden()
             assert page.locator("iframe").count() == 0, "it is taken away, not left to run"
-            expect(dialog).to_have_attribute("data-space", "9")
+            expect(dialog).to_have_attribute("data-space", "3")
             assert dialog.evaluate("d => d.contains(document.activeElement)")
 
-        page.mouse.move(width / 2, height / 2)
-        sail.click()
-        sails()
-        page.wait_for_function("Math.hypot(at[0]-2.6, at[1]+1.8) < 1.5")
+        use()
+        page.wait_for_function("Math.hypot(at[0]+1.06, at[1]-2.75) < 1.5")
         x, y, heading = page.evaluate("at.slice(0, 3)")
-        assert museum_chaos.walkable(9, x, y)
-        assert abs(math.remainder(math.atan2(2.6 - x, -1.8 - y) - heading, 2 * math.pi)) < .1, "they face it"
+        assert museum_chaos.walkable(3, x, y)
+        assert abs(math.remainder(math.atan2(-1.06 - x, 2.75 - y) - heading, 2 * math.pi)) < .1, "they face it"
+        # It is the museum's guide here too, but the hour belongs to the wave room.
+        assert not asked
+        names = terminal.locator(".terminal-chips button").all_inner_texts()
+        assert names == ["Run Wave Lab", "Map", "Help"], names
+        command.fill("hour noon")
+        command.press("Enter")
+        expect(terminal.locator(".terminal-log")).to_contain_text("hour: not a command here")
+        for chip in terminal.locator(".terminal-chips button").all():
+            assert chip.bounding_box()["height"] >= 43.9
+        terminal.get_by_role("button", name="Run Wave Lab").click()
+        sails()
         # It fills the glass, inside the window, and its controls can be used and are large enough for a finger.
         box, glass = lab.bounding_box(), lab.locator("iframe").bounding_box()
         assert box["x"] >= 0 and box["y"] >= 0 and box["x"] + box["width"] <= width and box["y"] + box["height"] <= height, box
@@ -7918,41 +7940,92 @@ def test_the_second_computer_runs_the_wave_laboratory(site, width, height, motio
         assert lab.locator("h2").evaluate("h => h.scrollWidth <= h.clientWidth")
         frame.get_by_role("button", name="Bridge").click()
         expect(lab.locator("a")).to_have_attribute("href", "https://exios66.github.io/wave-laboratory/")
-        lab.get_by_role("button", name="Back to the pool").click()
+        out.click()
         home()
-        # A tap on the machine itself, which the visitor now stands before.
-        page.mouse.click(*page.evaluate("spot(2.6, -1.8, 1.04)")[:2])
+        # A tap on the machine itself, which the visitor now stands before, and its name typed as anyone would.
+        page.mouse.click(*page.evaluate("spot(-1.06, 2.75, 1.17)")[:2])
+        opened()
+        command.fill("wave lab")
+        page.keyboard.press("Enter")
         sails()
         page.go_back()
         home()
-        # The other computer knows it too.
-        page.mouse.move(width / 2 + 9, height / 2)
-        dialog.locator(".begin").click()
-        terminal = page.locator(".terminal")
-        expect(terminal).to_be_visible(timeout=20000)
-        terminal.get_by_label("Terminal command").fill("wave lab")
+        use()
+        command.fill("lab")
         page.keyboard.press("Enter")
         sails()
-        expect(terminal).to_be_hidden()
-        lab.get_by_role("button", name="Back to the pool").focus()
+        out.focus()
         page.keyboard.press("Escape")
         home()
         # Without a connection the glass says so, and the next try works.
         page.unroute("https://exios66.github.io/wave-laboratory/")
         page.route("https://exios66.github.io/wave-laboratory/", lambda route: route.abort())
-        page.mouse.move(width / 2, height / 2)
-        sail.click()
+        use()
+        terminal.get_by_role("button", name="Run Wave Lab").click()
         expect(lab.locator(".lab-word")).to_contain_text("could not be reached", timeout=20000)
-        lab.get_by_role("button", name="Back to the pool").click()
+        out.click()
         home()
         page.unroute("https://exios66.github.io/wave-laboratory/")
         page.route("https://exios66.github.io/wave-laboratory/", tank)
-        sail.click()
+        use()
+        terminal.get_by_role("button", name="Run Wave Lab").click()
         sails()
         # Leaving the museum takes it along.
         page.evaluate("document.querySelector('.rotunda').close()")
         expect(lab).to_be_hidden()
         assert page.locator("iframe").count() == 0 and not errors, errors
+    finally:
+        page.close()
+
+
+def test_the_wave_laboratory_opens_once_and_the_room_holds_still_behind_it(site):
+    """Asked for twice while its code was on the way, the laboratory opened, and the second request set the room going
+    again behind it: two seas for one device to draw. Someone who has left the terminal meanwhile is not taken to it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="no-preference")
+    page.add_init_script(_UNDRAWN + """;window.drawn = 0;
+      { const draw = WebGL2RenderingContext.prototype.drawElements;
+        WebGL2RenderingContext.prototype.drawElements = function(...a) { window.drawn++; return draw.apply(this, a); }; }""")
+    page.route("https://exios66.github.io/wave-laboratory/", lambda route: route.fulfill(content_type="text/html", body=_TANK))
+    held = []
+    page.route(re.compile(r"/wavelab\.js"), lambda route: held.append(route))
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 3)
+        terminal, lab = page.locator(".terminal"), page.locator(".lab")
+        command = terminal.get_by_label("Terminal command")
+
+        def use():
+            page.mouse.move(500, 300)
+            page.mouse.move(520, 300)
+            dialog.locator(".sail").press("Enter")
+            expect(terminal).to_be_visible(timeout=20000)
+
+        def lab_please():
+            command.fill("lab")
+            command.press("Enter")
+
+        use()
+        lab_please()
+        expect(terminal.locator(".terminal-log")).to_contain_text("Filling the tank")
+        page.keyboard.press("Escape")
+        expect(terminal).to_be_hidden()
+        use()
+        page.wait_for_timeout(200)
+        held[0].continue_()
+        page.wait_for_timeout(600)
+        expect(terminal).to_be_visible()
+        assert lab.count() == 0 or not lab.is_visible()
+        lab_please()
+        lab_please()
+        expect(lab.locator("iframe")).to_have_class("ready", timeout=20000)
+        page.wait_for_timeout(500)
+        drawn = page.evaluate("drawn")
+        page.wait_for_timeout(1200)
+        assert page.evaluate("drawn") == drawn, "the room stands still behind the laboratory"
+        page.locator(".lab-close").click()
+        page.wait_for_function("n => drawn > n + 3", arg=drawn, timeout=20000)
+        expect(terminal).to_be_hidden()
     finally:
         page.close()
 

@@ -18,8 +18,8 @@
 import { airStones, falls, skeleton, jellies, outlets, pools, chimes, frogs, shore, spout, fountain, immersed } from "./places.js?v=3e5dd04de5";
 import { sorting } from "./mailroom.js?v=9912c6b08e";
 import { instruments } from "./instruments.js?v=584c355147";
-import { scores } from "./scores.js?v=c3516fe089";
-export { spaceOf } from "./scores.js?v=c3516fe089";
+import { scores } from "./scores.js?v=e11bf580cd";
+export { spaceOf } from "./scores.js?v=e11bf580cd";
 const { random, sin, cos, PI, hypot, min, max } = Math;
 const pick = list => list[random()*list.length|0];
 

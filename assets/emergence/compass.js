@@ -7,7 +7,8 @@ import { visitors } from "./pond.js";
 import { firsts, swimmers } from "./reef.js";
 import { tank, dome, decks, alcoves, columns, columnRadius, bathysphere } from "./aquarium.js";
 import { wall, desk } from "./mailroom.js";
-import { hall as baths, pool, alcoves as nooks, piers, pierRadius, desks as stations, outOf } from "./poolroom.js";
+import { helm } from "./helm.js";
+import { hall as baths, pool, alcoves as nooks, piers, pierRadius, desk as station, outOf } from "./poolroom.js";
 
 const gold="#ffdb94", jade="#207067", path="#bbd0ce";
 const bearings=["north","northeast","east","southeast","south","southwest","west","northwest"];
@@ -136,14 +137,15 @@ function wavePlan({ zoom, disc, rect, label, large }) {
   }
   rect((pool.x[0]+pool.x[1])/2,(pool.y[0]+pool.y[1])/2,pool.x[1]-pool.x[0],pool.y[1]-pool.y[0],"#17899c");
   for(const [u,v] of piers) disc(u,v,pierRadius*zoom,"#5f7d86");
-  stations.forEach(({ x, y },k) => { rect(x,y,1.3,.9,k ? "#1f5f78" : "#6a5aa8"); disc(x,y,3,k ? "#7fe3f5" : gold); });
+  rect(station.x,station.y,1.3,.9,"#6a5aa8"); disc(station.x,station.y,3,gold);
   if(large) { label("Pool",1.8,6,14); label("Computer",-4.1,-3.6,14); }
 }
 
-function roomPlan({ rect, label, large, room }) {
+function roomPlan({ rect, disc, label, large, room }) {
   const w=limits[room][0]*2, end=limits[room][1];
   rect(0,(end-5.86)/2,w,end+5.86,path);
   rect(0,end+1.35,w,2.6,jade);
+  if(room===3) { rect(helm.x,helm.y,.8,.7,"#1f5f78"); disc(helm.x,helm.y,3,"#7fe3f5"); if(large) label("Wave Lab",helm.x+2.3,helm.y,14); }
   if(large) label(spaces[room][0],0,end+1);
 }
 

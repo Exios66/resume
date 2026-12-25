@@ -39,7 +39,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #244 | Calmer, quieter sound in every space, and the Wave Laboratory on a second computer in the wave room | draft, base `main`; merges only once the owner has heard and approved it |
+| #244 | Calmer, quieter sound in every space, and a Morningstar computer in the Tide hall that runs the Wave Laboratory | draft, base `main`; merges only once the owner has heard and approved it |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | another session's, base `main`; leave `projects/degen-llms*` to it |
 | #238 | GPAs corrected on the résumé, About and Research | another session's, base `main`; leave the GPA lines to it |
 

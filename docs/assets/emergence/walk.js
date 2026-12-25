@@ -1,7 +1,7 @@
 import { portraitCard } from "./field-guide.js?v=afa37efbba";
 import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=fe82b066b4";
-import { compass } from "./compass.js?v=6d685f017f";
-import { interior, hallAdditions, gardenPath, roomPath } from "./rooms.js?v=6283dc58d6";
+import { compass } from "./compass.js?v=7511259d7c";
+import { interior, hallAdditions, gardenPath, roomPath } from "./rooms.js?v=ac1e56884e";
 import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=24fad069cd";
 import { pond, pondField, overWater, residents } from "./garden.js?v=6d4d5ddd22";
 import { bathysphere, lamps, signs, signSize, screenHigh, curtainHigh, arrival, aquariumPath, clearSight, seatBy, onSeat, standing } from "./aquarium.js?v=f7f5fc8444";
@@ -15,8 +15,9 @@ import { motesPass, motesSources } from "./motes.js?v=c73bdab9fd";
 import { paving, spoutBeat } from "./places.js?v=3e5dd04de5";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=2a0920c326";
 import { crowns } from "./flora.js?v=f131799c29";
-import { wavePass } from "./waveroom.js?v=ed4b7a7a63";
-import { pool, desks, keyboards, hours, wavePath, waveSeat, waveWay, waterAhead, ontoDesk, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js?v=e662750b16";
+import { wavePass } from "./waveroom.js?v=8862c41020";
+import { helm, helmPass, helmSources, helmLight } from "./helm.js?v=f903bb1d77";
+import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, waterAhead, ontoDesk, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js?v=2bc5cae8ca";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, gate, wall } from "./mailroom.js?v=9912c6b08e";
 import { bays, isGallery, hallPath } from "./bays.js?v=5cec06b35b";
 import { lectern, lecternLamp } from "./lectern.js?v=c7a4c69dfb";
@@ -1067,6 +1068,9 @@ void main() {
   }
   if (material==34) { rgb=vec3(1.,.64,.34)*.50; glow=.10; }
 #endif
+#if hall==3
+  ${helmLight}
+#endif
 #if hall!=6 && hall!=8
   vec3 mist=hall==4?vec3(.58,.28,.22):hall==2?vec3(.16,.05,.18):hall==1?vec3(.055,.095,.175):vec3(.10,.17,.29);
   rgb=mix(rgb,mist,smoothstep(hall==1 ? 9. : 5.,hall==1 ? 40. : 18.,dist)*.45*(1.-.6*glow));
@@ -1110,7 +1114,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
   // carries the skies, water and materials of the other eight.
   const written = (room, part) => [vertex,fragment].map(source => source.replace("\n","\n#define hall ("+room+")\n#define part ("+part+")\n"));
   // The hall's and the animals' are begun here, so the driver has the downloads' time to work on them.
-  for (const pair of [written(-1,-1),written(-1,3),reefSources,jellySources,gardenSources,glassSources,motesSources,lightsSources]) begin(gl,...pair);
+  for (const pair of [written(-1,-1),written(-1,3),reefSources,jellySources,gardenSources,glassSources,motesSources,lightsSources,helmSources]) begin(gl,...pair);
   const bytes = await fetch(new URL("rotunda.bin?v=55d413daa3", import.meta.url), { signal }).then(response => {
     if (!response.ok) throw Error("Missing room geometry");
     return response.arrayBuffer();
@@ -1261,7 +1265,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
   const shadows=shadowPass(gl,scene);
   const reef=reefPass(gl,scene);
   const finish=finishPass(gl,scene);
-  const swim=shoal(gl,scene), life=gardenLife(gl,scene), glaze=glassPass(gl,scene), drift=motesPass(gl,scene), glows=lightsPass(gl,scene), waves=wavePass(gl);
+  const swim=shoal(gl,scene), life=gardenLife(gl,scene), glaze=glassPass(gl,scene), drift=motesPass(gl,scene), glows=lightsPass(gl,scene), waves=wavePass(gl), tube=helmPass(gl,scene);
   let meal, started=null;
   let picked=-1;
   const wing = gl.createBuffer(), wingIndex = gl.createBuffer(), wingNormals = gl.createBuffer();
@@ -1440,6 +1444,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
   }
   function drawWing(shot) {
     visibleRoom(shot);
+    if (shot.room===3) tube.draw(shot.time,shot.camera,shot.zoom,shot.lift);
     // Light adds to light, and to the glow the finishing pass spreads.
     if (shot.planes) veiled(() => gl.blendFunc(gl.ONE,gl.ONE),() => glows(shot.time,shot.camera,shot.zoom,shot.lift,shot.h,shot.planes));
   }
@@ -1504,6 +1509,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
   // Set the room's exhibit going at this moment of its clock; null puts it back at rest.
   draw.begin = at => { started = at; };
   draw.waves = waves;
+  draw.helm = tube;
   draw.feed = (x,y,time) => { meal = feeding(x,y,time,meal); };
   return draw;
 }
@@ -1762,7 +1768,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     // Food falls and fish come only while time runs.
     feed.hidden = room!==7 && room!==9 || paused;
     play.hidden = room!==9 && (!acts[room] || paused);
-    sail.hidden = room!==9;
+    sail.hidden = room!==3;
     if (active && living()) start();
   }
   pause.onclick = () => { paused = !paused; syncMotion(); };
@@ -1800,8 +1806,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (next && time-performed.at >= next[0]) { dialog.querySelector(".caption").textContent = next[1]; told++; }
     if (time-performed.at >= acts[room].lasts) performed = null;
   }
-  play.onclick = () => room===9 ? useComputer(0) : perform();
-  sail.onclick = () => useComputer(1);
+  play.onclick = () => room===9 ? useComputer() : perform();
+  sail.onclick = () => useLab();
   // The species guide. Tap an animal, or step through the species with Identify;
   // the chosen animal keeps a warm rim light as it swims.
   const locator=compass(dialog,draw.poses), card=portraitCard(dialog);
@@ -1955,20 +1961,25 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     else tell();
     return said;
   }
-  // Up to a computer, and into what runs on it, which the museum's page opens: the terminal (terminal.js) on the first,
-  // the Wave Laboratory (wavelab.js) on the other. With the pool or a pier in between, it answers from where the visitor is.
-  function useComputer(k) {
-    const desk = desks[k], keys = keyboards[k], screen = [desk.x,desk.y,desk.top+.34];
+  // The old computer in the wave room opens Morningstar (terminal.js).
+  const useComputer = () => stepUp([desk.x,desk.y,desk.top+.34],keys,on => draw.waves.wake(on),
+    { name:"Wave room", hours:{ names:hours.map(({ name }) => name), now:() => draw.waves.hour, turn:turnHour } });
+  // The one on the pier opens the same terminal, which runs the Wave Laboratory from there (wavelab.js).
+  const useLab = () => stepUp(helm.screen,helm.keys,on => draw.helm.wake(on),{ name:"Tide hall", lab:true });
+  // Up to a computer, and into what runs on it, which the museum's page opens. With the pool or a pier in between, it
+  // answers from where the visitor is.
+  function stepUp(screen, keys, rouse, computer) {
+    const home = room;
     const use = () => {
       const spot = sight(screen,.17,canvas.getBoundingClientRect()), box = canvas.getBoundingClientRect();
       clear();
-      dialog.dispatchEvent(new CustomEvent(k ? "laboratory" : "computer",{ detail:{
+      dialog.dispatchEvent(new CustomEvent("computer",{ detail:{
+        computer,
         spot:spot && { x:box.left+spot.x, y:box.top+spot.y, r:2*spot.r },
-        hours:{ names:hours.map(({ name }) => name), now:() => draw.waves.hour, turn:turnHour },
         wake(on) {
-          draw.waves.wake(on,k);
-          if (!active || room!==9) return;
-          // Whatever was held down while the terminal was on its way is let go. Afterwards the visitor looks up again.
+          rouse(on);
+          if (!active || room!==home) return;
+          // Whatever was held down while it was on its way is let go. Afterwards the visitor looks up again.
           clear();
           if (!on) aim = 0;
           if (!paused && !calm.matches) return start();
@@ -2008,23 +2019,23 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     const v = draw.view, side = (2*px/rect.width-1)/v.sx, c = Math.cos(v.angle), s = Math.sin(v.angle);
     return [s+side*c,c-side*s,(1-2*py/rect.height-v.lift)/v.sy];
   }
-  // Which computer a point is on, or on the desk under it, which is meant for the same. Gives -1 for neither.
+  // On the laboratory's computer, or its stand.
+  function onHelm(px,py,rect) {
+    return [[helm.z,.40],[.6,.30]].some(([z,reach]) => {
+      const seen = sight([helm.x,helm.y,z],reach,rect);
+      return seen && Math.hypot(seen.x-px,seen.y-py) < seen.r;
+    });
+  }
+  // On the computer, or on the desk under it, which is meant for the same.
   function onMachine(px,py,rect) {
-    const v = draw.view, [dx,dy,dz] = toward(px,py,rect);
-    const hits = desk => {
-      const machine = sight([desk.x,desk.y,desk.top+.3],.36,rect);
-      // A pier can hide a part of it. What counts is the part that was tapped.
-      return !!machine && Math.hypot(machine.x-px,machine.y-py) < machine.r && sees(v.x,v.y,v.x+dx*machine.z,v.y+dy*machine.z) ||
-        ontoDesk(v.x,v.y,dx,dy,dz,v.eye,desk);
-    };
-    // With one behind the other, the nearer is meant.
-    const far = k => Math.hypot(desks[k].x-v.x,desks[k].y-v.y);
-    return desks.map((desk,k) => hits(desk) ? k : -1).filter(k => k >= 0).sort((a,b) => far(a)-far(b))[0] ?? -1;
+    const v = draw.view, [dx,dy,dz] = toward(px,py,rect), machine = sight([desk.x,desk.y,desk.top+.3],.36,rect);
+    // A pier can hide a part of it. What counts is the part that was tapped.
+    return !!machine && Math.hypot(machine.x-px,machine.y-py) < machine.r && sees(v.x,v.y,v.x+dx*machine.z,v.y+dy*machine.z) ||
+      ontoDesk(v.x,v.y,dx,dy,dz,v.eye);
   }
   function touchRoom(px,py,rect) {
-    const k = onMachine(px,py,rect);
-    if (k < 0) return touchWater(px,py,rect);
-    useComputer(k);
+    if (!onMachine(px,py,rect)) return touchWater(px,py,rect);
+    useComputer();
     return true;
   }
   const sing = name => dialog.dispatchEvent(new CustomEvent("cue",{ detail:name }));
@@ -2151,7 +2162,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (!throughDoor(room,v.x,v.y,dx,dy,dz,v.eye)) return false;
     // In the wave room a wall, a pier or the computer can stand in front of the door.
     const at = door.at(room);
-    return room !== 9 || sees(v.x,v.y,v.x+dx*(at-v.y)/dy,at) && onMachine(px,py,rect) < 0;
+    return room !== 9 || sees(v.x,v.y,v.x+dx*(at-v.y)/dy,at) && !onMachine(px,py,rect);
   }
   // Out through the door: walk up to it, then the page goes back to the hall.
   function depart() {
@@ -2186,6 +2197,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     const rect = canvas.getBoundingClientRect(), px = e.clientX-rect.left, py = e.clientY-rect.top;
     if (onDoor(px,py,rect)) return depart();
     if (room === 6 ? pick(e) || takeSeat(px,py,rect) : room === 7 ? touch(e) : room === 9 && (touchRoom(px,py,rect) || takeSeat(px,py,rect))) return;
+    if (room === 3 && onHelm(px,py,rect)) return useLab();
     if (acts[room] && !paused) {
       const { at, reach:wide } = acts[room], seen = sight(at,wide,rect);
       if (seen && Math.hypot(seen.x-px,seen.y-py) < seen.r) return perform();

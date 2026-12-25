@@ -1,7 +1,7 @@
 // The water of the wave room, worked out rather than drawn. Its surface is a sheet of cells, and each cell follows one rule:
 // it is pulled toward the average of its four neighbours. Swells, rings from a fingertip, echoes off the walls and the
 // places where they cross all come out of that rule, and nothing here knows about any of them.
-import { pool, swellEvery, swellSpeed } from "./poolroom.js?v=e662750b16";
+import { pool, swellEvery, swellSpeed } from "./poolroom.js?v=2bc5cae8ca";
 const { max, min, round, sin, exp, PI, hypot, floor, ceil } = Math;
 
 export const cell = .1, across = round((pool.x[1]-pool.x[0])/cell), along = round((pool.y[1]-pool.y[0])/cell);

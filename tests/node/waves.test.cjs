@@ -108,32 +108,6 @@ test("every bell lies under the water it is touched through", async () => {
   for (let t=0,last=dripsBy(0);t<600;t+=.1) { const now = dripsBy(t); assert.ok(now-last===0 || now-last===1, "drops come one at a time"); last = now; assert.ok(drips[dripAt(now)]); }
 });
 
-test("both computers can be walked up to, and there is room to pass between and behind them", async () => {
-  const { keyboards, desks, wavePath, waveWay, seatAhead, ontoDesk } = await plan();
-  assert.equal(desks.length,2);
-  desks.forEach((desk,k) => {
-    const at = keyboards[k];
-    assert.ok(wavePath(at.x,at.y) && !wavePath(desk.x,desk.y) && !seatAhead(desk.x,desk.y));
-    assert.ok(Math.sin(at.face)*(desk.x-at.x)+Math.cos(at.face)*(desk.y-at.y) > 1.3, "it is straight ahead");
-    // From the door a line of sight down to the top of one desk is not on the other.
-    const line = [desk.x,desk.y+4.4,desk.top-1.8];
-    assert.ok(ontoDesk(0,-4.4,...line,1.8,desk) && !ontoDesk(0,-4.4,...line,1.8,desks[1-k]));
-    assert.ok(waveWay(keyboards[1-k].x,keyboards[1-k].y,at.x,at.y).length <= 2, "from one to the other without a detour");
-  });
-  for (let y=-4.4;y<-.3;y+=.1) assert.ok(wavePath(0,y), "straight on from the door to the pool");
-});
-
-test("the laboratory's screen stays on its glass, asleep and in use", async () => {
-  const { sea } = await import("../../assets/emergence/waveroom.js"), words = [];
-  let depth = 0;
-  const colours = { addColorStop() {} }, calls = { createLinearGradient:() => colours, save() { depth++; }, restore() { depth--; },
-    fillText(text,x,y) { words.push(text); assert.ok(x > 0 && x < 320 && y > 0 && y < 240); }, translate(x,y) { assert.ok(x > 40 && x < 280 && y > 60 && y < 240, "the ship at "+x+","+y); } };
-  const ctx = new Proxy({}, { get:(own,name) => calls[name] ?? own[name] ?? (() => {}), set:(own,name,value) => { own[name] = value; return true; } });
-  for (let t=0;t<200;t+=.7) sea(ctx,t,t>100);
-  assert.equal(depth,0);
-  assert.ok(["WAVE LAB","press to set sail","under way"].every(text => words.includes(text)));
-});
-
 test("the computer can be walked up to, and its screen saver stays on the glass and changes at every wall", async () => {
   const { keyboard, desk, wavePath, seatAhead } = await plan(), { saver } = await import("../../assets/emergence/waveroom.js");
   assert.ok(wavePath(keyboard.x,keyboard.y));
@@ -148,6 +122,20 @@ test("the computer can be walked up to, and its screen saver stays on the glass 
     was = now;
   }
   assert.ok(turns >= 40 && seen.size === 4);
+});
+
+test("the pier's computer can be walked up to and past, and its screen stays on the glass, asleep and in use", async () => {
+  const { helm, sea } = await import("../../assets/emergence/helm.js"), { roomPath } = await import("../../assets/emergence/rooms.js"), words = [];
+  assert.ok(roomPath(3,helm.keys.x,helm.keys.y) && !roomPath(3,helm.x,helm.y));
+  assert.ok(Math.sin(helm.keys.face)*(helm.x-helm.keys.x)+Math.cos(helm.keys.face)*(helm.y-helm.keys.y) > 1, "it is straight ahead");
+  for (let y=-5.8;y<4.1;y+=.1) assert.ok(roomPath(3,0,y) && roomPath(3,1.4,y), "straight on along the pier to the boat");
+  let depth = 0;
+  const colours = { addColorStop() {} }, calls = { createLinearGradient:() => colours, save() { depth++; }, restore() { depth--; },
+    fillText(text,x,y) { words.push(text); assert.ok(x > 0 && x < 320 && y > 0 && y < 240); }, translate(x,y) { assert.ok(x > 40 && x < 280 && y > 60 && y < 240, "the ship at "+x+","+y); } };
+  const ctx = new Proxy({}, { get:(own,name) => calls[name] ?? own[name] ?? (() => {}), set:(own,name,value) => { own[name] = value; return true; } });
+  for (let t=0;t<200;t+=.7) sea(ctx,t,t>100);
+  assert.equal(depth,0);
+  assert.ok(["WAVE LAB","press to set sail","under way"].every(text => words.includes(text)));
 });
 
 test("a place is found by its number, its name, its exhibit or another name for it", async () => {

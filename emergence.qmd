@@ -119,7 +119,7 @@ css: assets/emergence/scope.css
       <button class="rest" hidden>Sit down</button>
       <button class="species" hidden aria-label="Identify the next species">Identify</button>
       <button class="begin" hidden></button>
-      <button class="sail" hidden>Wave Lab</button>
+      <button class="sail" hidden>Use the computer</button>
       <button class="feed" hidden>Feed the koi</button>
       <button aria-label="Next exhibit">→</button>
     </div>

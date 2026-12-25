@@ -1,6 +1,6 @@
-// The second computer in the wave room, once someone sits down to it: the owner's Wave Laboratory, the real one, running
-// behind its glass. It is a site of its own, so it lies in a frame, which is made when it is asked for and taken away
-// again when the visitor gets up. Nothing of it loads before.
+// The owner's Wave Laboratory, the real one, running behind the glass of the computer on the Tide hall's pier (helm.js).
+// It is a site of its own, so it lies in a frame, which is made when it is asked for in the terminal and taken away
+// again when the visitor leaves it. Nothing of it loads before.
 const make = (tag, props, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children);
@@ -8,13 +8,13 @@ const make = (tag, props, ...children) => {
 };
 
 export function createLab(gallery, address) {
-  const close = make("button", { type:"button", className:"lab-close", textContent:"Back to the pool" });
+  const close = make("button", { type:"button", className:"lab-close", textContent:"Exit to Tide hall" });
   const own = make("a", { href:address, target:"_blank", rel:"noopener", textContent:"Own tab" });
   own.setAttribute("aria-label", "Open the Wave Laboratory in a tab of its own");
   const word = make("p", { className:"lab-word" }), glass = make("div", { className:"lab-glass" }, word);
   word.setAttribute("role", "status");
   const panel = make("dialog", { className:"lab" }, make("div", { className:"lab-bar" }, make("i", { ariaHidden:"true" }), make("h2", { textContent:"Wave Lab" }), own, close), glass);
-  panel.setAttribute("aria-label", "Wave Laboratory, on the second computer");
+  panel.setAttribute("aria-label", "Wave Laboratory, on the computer in the Tide hall");
   (gallery.parentNode.querySelector(".reader") ?? gallery).after(panel);
 
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -29,6 +29,7 @@ export function createLab(gallery, address) {
     const own = visit = {};
     word.textContent = "Filling the tank…";
     // A frame says nothing when its page cannot be had, and would show the browser's own error behind the glass.
+    // On the live site the laboratory shares the museum's address, so a missing page says so; from anywhere else only a lost connection does.
     try {
       const answer = await fetch(address, { mode:"no-cors" });
       if (answer.type !== "opaque" && !answer.ok) throw new Error(answer.status);
@@ -61,9 +62,10 @@ export function createLab(gallery, address) {
   });
   gallery.addEventListener("close", () => panel.close());
 
-  // at: where the machine is in the window. then(): what to do once the visitor gets up.
+  // at: where the machine is in the window. then(): what to do once the visitor leaves it.
   return (at, then) => {
-    if (panel.open || !gallery.open) return then();
+    if (panel.open) return;
+    if (!gallery.open) return then();
     spot = at;
     done = then;
     opener = gallery.contains(document.activeElement) ? document.activeElement : gallery.querySelector(".sail");
