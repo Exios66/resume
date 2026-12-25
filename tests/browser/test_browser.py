@@ -6707,6 +6707,29 @@ def test_a_visitor_who_sits_back_down_on_the_way_up_still_gets_up_on_to_the_floo
         page.close()
 
 
+def test_the_ways_out_that_stay_on_a_phone_stand_in_one_row(site):
+    """When the bar of the aquarium or the garden fades on a phone, the ways to another space stay. They are the bar's whole first row, side by side,
+    and not pieces left where the bar had been."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce", has_touch=True, is_mobile=True)
+    page.add_init_script(_UNDRAWN)
+    rows = """d => { const all = [...d.querySelectorAll('.tools > *')].filter(e => e.checkVisibility()), bar = d.querySelector('.tools').getBoundingClientRect();
+      const stay = all.filter(e => e.matches('.aquarium, .garden, .walk')).map(e => e.getBoundingClientRect());
+      return { count: stay.length, tops: new Set(stay.map(r => r.top)).size, first: Math.min(...all.map(e => e.getBoundingClientRect().top)) === stay[0].top,
+        gaps: stay.slice(1).map((r, i) => Math.round(r.left - stay[i].right)), wide: stay.at(-1).right - stay[0].left > bar.width - 4,
+        away: all.filter(e => !e.matches('.aquarium, .garden, .walk')).map(e => getComputedStyle(e).opacity) }; }"""
+    try:
+        dialog = _open_museum(page, base)
+        for space in (6, 7):
+            _enter(page, dialog, space)
+            expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
+            page.wait_for_function("getComputedStyle(document.querySelector('.tools .sound')).opacity === '0'")
+            seen = dialog.evaluate(rows)
+            assert seen == {"count": 2, "tops": 1, "first": True, "gaps": [0], "wide": True, "away": ["0"] * 3}, (space, seen)
+    finally:
+        page.close()
+
+
 def test_the_museum_controls_can_be_put_away(site):
     """One button, and the H key, clear the picture of everything else and bring it back from the same place. Walking
     still works meanwhile, and leaving the museum brings the controls back for the next visit."""

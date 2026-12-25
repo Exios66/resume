@@ -602,7 +602,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
     opacity: 1; background: none;
     & :is(.leave,.museum-name,.placard,.species,.feed,.begin), & .tools > :not(.aquarium,.garden,.walk) { opacity: 0; }
     & .tools { background: none; border-color: transparent; }
-    & .tools :is(.aquarium,.garden,.walk) { background: var(--glass); border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); }
+    & .tools :is(.aquarium,.garden,.walk) { border: 3px solid transparent; border-radius: 13px; background: var(--glass) padding-box; box-shadow: inset 0 0 0 1px var(--line); }
     & button:is(.aquarium,.garden,.walk,[data-walk]) { pointer-events: auto; }
   }
 }
@@ -626,6 +626,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .ways button { padding-inline: 10px; }
   .tools { flex: 1; flex-wrap: wrap; }
   .rotunda .tools > * { flex: 1 1 28%; padding: 8px 4px; min-height: 44px; }
+  .rotunda.walking:is([data-space="6"],[data-space="7"]) .tools > :is(.aquarium,.garden,.walk) { flex-basis: 40%; }
   .rotunda :is(.compass,.hud) { top: 112px; }
   .rotunda .hud { right: 12px; }
   .rotunda :is(button,a) { min-height: 44px; }

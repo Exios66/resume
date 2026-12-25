@@ -86,15 +86,15 @@ css: assets/emergence/scope.css
     </div>
     <span class="museum-name">Museum of Emergence</span>
     <div class="tools" role="group" aria-label="Museum tools">
+      <button class="aquarium">Aquarium</button>
+      <button class="garden">Garden</button>
+      <button class="plan" aria-pressed="false">Map</button>
+      <button class="walk" aria-pressed="false">Free walk</button>
       <select class="quality" aria-label="Render quality" title="Auto adjusts detail while moving. UHD favors detail over frame rate.">
         <option value="auto">Auto</option>
         <option value="uhd">UHD</option>
       </select>
       <button class="sound" aria-pressed="false" title="Ambient sound, generated in the browser">Sound</button>
-      <button class="aquarium">Aquarium</button>
-      <button class="garden">Garden</button>
-      <button class="plan" aria-pressed="false">Map</button>
-      <button class="walk" aria-pressed="false">Free walk</button>
       <button class="pause-reef" hidden>Pause</button>
     </div>
   </div>
