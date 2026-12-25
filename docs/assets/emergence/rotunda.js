@@ -1,7 +1,7 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces, routes } from "./rooms.js?v=1ddad9ff24";
-import { floorPlan } from "./floor-plan.js?v=bfd140501a";
+import { spaces, routes } from "./rooms.js?v=9554857f31";
+import { floorPlan } from "./floor-plan.js?v=8e5be62245";
 import { bays, tour, isGallery, swing } from "./bays.js?v=5cec06b35b";
 import { kinds } from "./mailroom.js?v=9912c6b08e";
 import { createReader } from "./reader.js?v=b40b8819a9";
@@ -559,7 +559,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=489241a1f8").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=b96ea888f2").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
@@ -892,7 +892,11 @@ export function createGallery(dialog, models, portrait, observe) {
   // Six wings share the ring; the sorting hall has the narrow way between the last two of them.
   function tapPlan(px, py) {
     const x = px-layout.cx, y = py-layout.cy, d = Math.hypot(x,y)/layout.r;
-    const within = box => Math.abs(px-box.x)<box.w/2 && Math.abs(py-box.y)<box.h/2;
+    // The wave room lies at an angle on the plan, and so does the part of it that answers a tap.
+    const within = ({ x:u,y:v,w,h,turn:a=0 }) => {
+      const dx = px-u, dy = py-v, c = Math.cos(a), s = Math.sin(a);
+      return Math.abs(dx*c+dy*s)<w/2 && Math.abs(dy*c-dx*s)<h/2;
+    };
     const room = () => {
       const west = Math.abs(Math.atan2(-y,-x)) < .13;
       visitBay(west ? 6 : (Math.round(Math.atan2(x,-y)/turn)+6)%6,true);
@@ -949,7 +953,7 @@ export function createGallery(dialog, models, portrait, observe) {
     context ??= new Context();
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=4f1a41315d").then(({createAmbience, spaceOf}) => {
+    ambienceReady ??= import("./ambience.js?v=0a0264a2c8").then(({createAmbience, spaceOf}) => {
       ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());

@@ -19,7 +19,8 @@ finished on it. The museum is reached from the card at the end of About and Rese
 Explore → **Open the Owlcot terminal** → log in → **Museum** (or type `museum`).
 
 #239 (keyboard focus, terminal, search and small polish) merged on 25 December; the 66 files that it
-and #240 changed on the live site match `main`.
+and #240 changed on the live site match `main`. #241 (sitting in the aquarium, hiding the controls, the garden's bridge and
+shore, the guest book's stamp and ink) merged the same day, and GitHub Pages reported its deployment as done.
 
 ## Numbers on main
 
@@ -36,7 +37,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #241 | Sitting in the aquarium, hiding the controls, the garden's bridge and shore, the guest book's stamp and ink | base `main`; merges on the owner's word |
+| #243 | The wave room, with the Morningstar terminal on its old computer | draft, base `main`; merges only once the owner has approved the finished room |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | another session's, base `main`; leave `projects/degen-llms*` to it |
 | #238 | GPAs corrected on the résumé, About and Research | another session's, base `main`; leave the GPA lines to it |
 

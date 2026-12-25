@@ -804,6 +804,9 @@ test("each room's door is where a visitor sees it, and only from in front", asyn
     assert.ok(!throughDoor(room,0,y,(door.half+.05)/far,-1,0), "beside the opening");
     assert.ok(!throughDoor(room,0,y,0,-1,-1.85/far), "the floor in front of it");
     assert.ok(!throughDoor(room,0,y,0,1,0), "facing the exhibit");
+    // Someone sitting down looks from lower: the crown is higher above them and the floor nearer.
+    assert.ok(throughDoor(room,0,y,0,-1,(door.spring+door.half-.88)/far,.83), "just under the crown, from a seat");
+    assert.ok(!throughDoor(room,0,y,0,-1,-.88/far,.83), "the floor in front of it, from a seat");
   }
 });
 

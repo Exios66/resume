@@ -115,7 +115,8 @@ Only a change to the architecture needs Blender. The normal site build uses the 
 | `compass.js`, `floor-plan.js` | the small map of the space a visitor is in, and the plan of the whole museum |
 | `reef.js`, `jellies.js`, `skins.js`, `field-guide.js` | the animals, their skins and their cards |
 | `garden.js`, `flora.js`, `pond.js`, `fauna.js` | the garden's plan, planting, koi and other animals |
-| `poolroom.js`, `ripples.js`, `waveroom.js` | the wave room: its plan, seats, bells and four hours; the water, simulated; the shader that draws it |
+| `poolroom.js`, `ripples.js`, `waveroom.js` | the wave room: its plan, seats, bells and four hours; the water, simulated; the shader that draws it and the screen saver on its computer |
+| `terminal.js` | the Morningstar terminal on that computer: the museum's guide, its commands and how it finds a place |
 | `water.js`, `surfaces.js`, `motes.js`, `ceiling.js` | light in water, reflections, drifting motes and the hall's painted vault |
 | `mesh.js`, `render-passes.js`, `walk.js` | shared mesh tools, the shadow, reef and finishing passes, and the walk itself |
 

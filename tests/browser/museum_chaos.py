@@ -384,7 +384,8 @@ class MuseumChaos:
             self._come_to_rest()
             state = self.check()
         before, page, last = self.checked, state["page"], state["last"]
-        if last and last[7] and state["open"] and not seated_at(last[6], last[2], last[3]):
+        # A lost graphics context ends the walk where it was, and with it the 3D view. Nobody sits in the flat museum.
+        if last and last[7] and state["walking"] and not seated_at(last[6], last[2], last[3]):
             self.fail(f"a visitor at rest sits at ({last[2]:.3f}, {last[3]:.3f}), where there is no seat")
         self.page.wait_for_timeout(450)
         later = self.state(before)
@@ -471,6 +472,9 @@ class MuseumChaos:
         action = getattr(self, "_do_" + choice, None) if choice.isidentifier() else None
         if action:
             return action(state, w, h) or ""
+        # In the wave room both lead to where they are used: the edge of the pool ahead, and the desk.
+        if choice in (".rest", ".begin") and state["space"] == 9:
+            self.arriving = self.calm()
         self.click(self.BUTTONS.get(choice, choice))
         return ""
 

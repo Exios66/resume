@@ -4621,6 +4621,36 @@ def test_museum_map_names_and_aquarium_label(site):
         page.close()
 
 
+@pytest.mark.parametrize("width, height", [(375, 667), (1280, 800)])
+def test_the_whole_wave_room_on_the_map_answers_a_tap(site, width, height):
+    """The wave room lies at an angle on the plan. Its far corners used to miss, and the wing beside it answered."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        plan = page.locator(".rotunda > canvas:not(.walk-view)").first
+        dialog.locator(".plan").click()
+        for across, out in ((.058, .575), (-.058, .575), (0, .41)):
+            # Back from the wave room, the map is still open.
+            expect(plan).to_have_attribute("aria-label", re.compile("^Floor plan"))
+            # A point of the room, from floor-plan.js: across it, and out from the middle of the plan, on its axis.
+            x, y = plan.evaluate("""(c, [u, v]) => {
+              const w = c.width, h = c.height, k = c.clientWidth/w, r = c.getBoundingClientRect(), a = 2.5*Math.PI/3;
+              // A tall screen fits the plan between the toolbar and the placard.
+              const edge = (s, side) => (document.querySelector('.rotunda ' + s).getBoundingClientRect()[side] - r.top)/k, free = w < h ? [edge('.tools', 'bottom'), edge('.placard', 'top')] : [0, h];
+              const size = Math.min(w*.88, h*.57, (free[1]-free[0])/1.17), cy = Math.max(free[0]+size*.585, Math.min(free[1]-size*.585, h*.43));
+              return [r.left + (w/2 + size*(u*Math.cos(a) + v*Math.sin(a)))*k, r.top + (cy + size*(u*Math.sin(a) - v*Math.cos(a)))*k];
+            }""", [across, out])
+            page.mouse.click(x, y)
+            expect(dialog).to_have_attribute("data-space", "9", timeout=ROOM_OPENS)
+            page.mouse.move(width / 2, height / 2)     # the controls fade for someone who only looks
+            page.mouse.move(width / 2 + 5, height / 2)
+            dialog.locator(".walk").click()
+            expect(dialog.locator(".plan")).to_be_visible()
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize("width, height", [(320, 640), (375, 667), (390, 844), (768, 1024)])
 def test_the_map_keeps_its_names_on_the_screen_and_off_the_text(site, width, height):
     """On a phone the plan fits between the toolbar and the placard. "Tide hall" used to run into the placard, and

@@ -1450,18 +1450,23 @@ async function build(gl, canvas, tiles, portrait, signal) {
     gl.disable(gl.CULL_FACE);
     drawRotunda(shot.x,shot.y,shot.angle,shot.zoom[0],ready(-1,shot).dial);
   }
+  // The wave room is worked out along each line of sight and has no mesh, no shadow map and no depth.
+  function drawWaves(shot, target) {
+    waves.draw(shot,target);
+    if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time:shot.time,pools:false,polish:0,floor:0,deep:false,sea:false});
+  }
+  function drawScene(room, shot, target, auto) {
+    if (room===6) drawTank(shot,target,auto);
+    else if (room===7) drawGarden(shot);
+    else if (room>=0) drawWing(shot);
+    else drawHallScene(shot);
+  }
   const draw = (x,y,angle,room,time,moving,elapsed,swimming,look=0,height=standing) => {
     if (!canvas.clientWidth || !canvas.clientHeight) return;
     const auto=quality.value==="auto", [w,h]=sizeBuffer(room,auto,moving || swimming,elapsed);
     const shot=compose(x,y,angle,room,time,look,w,h,height), { frame,lift,camera,zoom }=shot, main=room<0 ? -1 : 0, deep=!auto || budget.deep;
     draw.view={x,y,angle,sx:zoom[0],sy:zoom[1],time,lift,eye:height};
-    // The wave room is worked out along each line of sight and has no mesh, no shadow map and no depth.
-    if (room===9) {
-      const target=finish.begin(w,h,!auto || budget.effects);
-      waves.draw(shot,target);
-      if (target) finish.end({scale:zoom,lift,eye:camera,time,pools:false,polish:0,floor:0,deep:false,sea:false});
-      return;
-    }
+    if (room===9) return drawWaves(shot,finish.begin(w,h,!auto || budget.effects));
     bindSpace(room);
     ready(main,shot);
     shadows(room,() => drawSpace(room),frame,room===7 && !deep ? 0 : time,shot.since);
@@ -1470,10 +1475,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
     gl.bindFramebuffer(gl.FRAMEBUFFER,target);
     gl.viewport(0,0,w,h);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    if (room===6) drawTank(shot,target,auto);
-    else if (room===7) drawGarden(shot);
-    else if (room>=0) drawWing(shot);
-    else drawHallScene(shot);
+    drawScene(room,shot,target,auto);
     if (target) finish.end({scale:zoom,lift,eye:camera,time,pools:room===7,polish:polish[room+1],floor:room===5 ? .02 : 0,deep,sea:room===6 && deep});
     // Every frame ends in the room's main program.
     stage(room,main,frame);
@@ -2117,7 +2119,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function onDoor(px,py,rect) {
     if (room < 0) return false;
     const v = draw.view, side = (2*px/rect.width-1)/v.sx, c = Math.cos(v.angle), s = Math.sin(v.angle);
-    return throughDoor(room,v.x,v.y,s+side*c,c-side*s,(1-2*py/rect.height-v.lift)/v.sy);
+    return throughDoor(room,v.x,v.y,s+side*c,c-side*s,(1-2*py/rect.height-v.lift)/v.sy,v.eye);
   }
   // Out through the door: walk up to it, then the page goes back to the hall.
   function depart() {
@@ -2337,15 +2339,9 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       if (inside(x,y+dy)) y += dy;
     }
   }
-  function tick(now) {
-    frame = 0;
-    if (!active || reading || !dialog.open || document.hidden) return;
-    // A room moving by itself needs no more than 60 frames a second; walking takes all the screen offers.
-    if (!inputs.size && !drag && now-last<12) { frame = requestAnimationFrame(tick); return; }
-    const dt = Math.max(0,Math.min(.15,(now-last)/1000));
-    rescue(now-last);
-    last = now;
-    const held = heldFor(dt), axis = (a,b) => (held.get(a)||0)-(held.get(b)||0);
+  // What the held keys and buttons ask for. It replaces a walk under way, but not one on to a seat or up from it.
+  function steer(held) {
+    const axis = (a,b) => (held.get(a)||0)-(held.get(b)||0);
     if (held.size && !goal?.between) goal = null;
     const wanted = { forward:axis("up","down"), right:axis("d","a"), turn:axis("right","left"), nod:axis("sink","rise") };
     if (wanted.nod) aim = null;
@@ -2355,7 +2351,17 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     const landed = !goal || goal.between && Math.hypot(goal.x-x,goal.y-y) < .02;
     if (seat && landed && (wanted.forward || wanted.right)) rise();
     if (goal?.between || seat) wanted.forward = wanted.right = 0;
-    const way = eased(dt,wanted);
+    return wanted;
+  }
+  function tick(now) {
+    frame = 0;
+    if (!active || reading || !dialog.open || document.hidden) return;
+    // A room moving by itself needs no more than 60 frames a second; walking takes all the screen offers.
+    if (!inputs.size && !drag && now-last<12) { frame = requestAnimationFrame(tick); return; }
+    const dt = Math.max(0,Math.min(.15,(now-last)/1000));
+    rescue(now-last);
+    last = now;
+    const held = heldFor(dt), way = eased(dt,steer(held));
     gazeOn(dt,way);
     if (goal) follow(dt);
     stride(dt,way);
@@ -2378,31 +2384,34 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     aim = gaze.dataset.away === "true" ? 0 : -.8;
     start();
   };
-  // One step along the way to the goal: quick at first, slowing into the last metre, sliding along
-  // whatever stands in between and giving up where it cannot get past.
+  // Moves go metres toward the goal, left metres away, sliding along whatever stands in between. Gives how far it got.
+  function advance(go, left) {
+    if (left <= 1e-6) return 0;
+    const was = [x,y], steps = Math.max(1,Math.ceil(go/.1)), du = (goal.x-x)/left*go/steps, dv = (goal.y-y)/left*go/steps;
+    for (let i=0; i<steps; i++) {
+      const u = x+du, v = y+dv;
+      if (goal.between || inside(u,y)) x = u;
+      if (goal.between || inside(x,v)) y = v;
+    }
+    return Math.hypot(x-was[0],y-was[1]);
+  }
+  // One step along the way to the goal: quick at first, slowing into the last metre, and giving up where it cannot get past.
   function follow(dt) {
-    const dx = goal.x-x, dy = goal.y-y, left = Math.hypot(dx,dy);
+    const left = Math.hypot(goal.x-x,goal.y-y);
     if (goal.face !== undefined) angle += (goal.face-angle)*(1-Math.exp(-dt/(goal.slow ?? .28)));
     // Down onto a seat, or up from it, in step with the way there.
     if (goal.between) eyes = goal.eye+(goal.low-goal.eye)*(goal.from ? Math.min(1,left/goal.from) : 0);
     goal.speed = Math.min((goal.speed ?? 0)+dt*(goal.between ? 3 : 7),goal.between ? 1.3 : 2.7,.25+left*2.6);
-    const go = Math.min(left,goal.speed*dt), was = [x,y];
-    if (left > 1e-6) {
-      const steps = Math.max(1,Math.ceil(go/.1));
-      for (let i=0; i<steps; i++) {
-        const u = x+dx/left*go/steps, v = y+dy/left*go/steps;
-        if (goal.between || inside(u,y)) x = u;
-        if (goal.between || inside(x,v)) y = v;
-      }
-    }
-    goal.stuck = Math.hypot(x-was[0],y-was[1]) < go*.3 ? goal.stuck+dt : 0;
-    const faced = goal.face === undefined || Math.abs(goal.face-angle) < .004;
-    if (goal.between) { if (left < .02 && faced) settle(); return; }
-    if (left < .02 && faced || goal.stuck > .25 && faced) {
-      const { arrived } = goal;
-      goal = null;
-      arrived?.();
-    }
+    const go = Math.min(left,goal.speed*dt);
+    goal.stuck = advance(go,left) < go*.3 ? goal.stuck+dt : 0;
+    if (goal.face !== undefined && Math.abs(goal.face-angle) >= .004) return;
+    if (left < .02 || !goal.between && goal.stuck > .25) arrive();
+  }
+  function arrive() {
+    if (goal.between) return settle();
+    const { arrived } = goal;
+    goal = null;
+    arrived?.();
   }
   function start() {
     if (!frame) {

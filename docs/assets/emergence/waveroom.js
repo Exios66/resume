@@ -1,9 +1,9 @@
 // Draws the wave room. The other rooms are meshes; this one is worked out along every line of sight, because what
 // makes it is light on water and glazed tile: a line meets the hall, then goes on once more, off the tile or off the
 // water and, through the water, down to the floor of the pool. Its plan is in poolroom.js and its water in ripples.js.
-import { begin, compile, waterLight } from "./render-passes.js?v=4d27c73d2b";
-import { hall, pool, alcoves, bench, doorway, piers, pierRadius, desk, hours, between } from "./poolroom.js?v=dab488a82b";
-import { water, across, along } from "./ripples.js?v=18c84d5a8c";
+import { begin, compile, waterLight } from "./render-passes.js?v=07a3240cab";
+import { hall, pool, alcoves, bench, doorway, piers, pierRadius, desk, hours, between } from "./poolroom.js?v=82a2683f62";
+import { water, across, along } from "./ripples.js?v=8bc782165f";
 
 const f = v => Number(v).toFixed(4), v2 = (...v) => "vec2("+v.map(f).join()+")", v3 = (...v) => "vec3("+v.map(f).join()+")", v4 = (...v) => "vec4("+v.map(f).join()+")";
 const nooks = [...alcoves,doorway], count = nooks.length, walls = { n:0, w:1, e:2, s:3 };

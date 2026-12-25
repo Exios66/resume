@@ -892,7 +892,11 @@ export function createGallery(dialog, models, portrait, observe) {
   // Six wings share the ring; the sorting hall has the narrow way between the last two of them.
   function tapPlan(px, py) {
     const x = px-layout.cx, y = py-layout.cy, d = Math.hypot(x,y)/layout.r;
-    const within = box => Math.abs(px-box.x)<box.w/2 && Math.abs(py-box.y)<box.h/2;
+    // The wave room lies at an angle on the plan, and so does the part of it that answers a tap.
+    const within = ({ x:u,y:v,w,h,turn:a=0 }) => {
+      const dx = px-u, dy = py-v, c = Math.cos(a), s = Math.sin(a);
+      return Math.abs(dx*c+dy*s)<w/2 && Math.abs(dy*c-dx*s)<h/2;
+    };
     const room = () => {
       const west = Math.abs(Math.atan2(-y,-x)) < .13;
       visitBay(west ? 6 : (Math.round(Math.atan2(x,-y)/turn)+6)%6,true);

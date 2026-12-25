@@ -93,8 +93,11 @@ export function wavePath(x, y) {
 const above = .75, brink = { y:-.02, from:pool.x[0]+.5, to:pool.x[1]-.5 };
 export function waveSeat(x, y, within = 1.9) {
   const places = [{ x:max(brink.from,min(brink.to,x)), y:brink.y, eye:above+.08, face:0, aim:-.02 }];
-  for (const nook of alcoves) if (nook.bench) {
-    const along = max(-nook.half+.5,min(nook.half-.5,into(nook,x,y)[0])), [u,v] = outOf(nook,along,nook.deep-.34);
+  for (const nook of alcoves) {
+    // Only from inside the alcove or in front of it. From beside its arch the way to the bench would go through the wall.
+    const across = into(nook,x,y)[0];
+    if (!nook.bench || abs(across) > nook.half-.3) continue;
+    const along = max(-nook.half+.5,min(nook.half-.5,across)), [u,v] = outOf(nook,along,nook.deep-.34);
     places.push({ x:u, y:v, eye:bench.high+above, face:outlook(nook,u,v), aim:.03 });
   }
   const off = place => hypot(place.x-x,place.y-y), best = places.reduce((a,b) => off(b) < off(a) ? b : a);

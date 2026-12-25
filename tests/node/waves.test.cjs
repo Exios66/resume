@@ -140,3 +140,19 @@ test("a place is found by its number, its name, its exhibit or another name for 
   assert.deepEqual(find("wave room"),["Wave room"]);
   for (const nothing of ["","   ","the","of a","<b>","*",".","atlantis"]) assert.deepEqual(find(nothing),[],nothing);
 });
+
+test("a bench is on offer only where the way to it is clear of the alcove's walls", async () => {
+  const { alcoves, into, wavePath, waveSeat } = await plan();
+  let offered = 0;
+  for (let x=-9.6;x<=9.6;x+=.1) for (let y=-6;y<=17;y+=.1) {
+    const seat = wavePath(x,y) && waveSeat(x,y);
+    if (!seat || seat.y < .1 && seat.y > -.1) continue;
+    offered++;
+    const nook = alcoves.find(nook => { const [u,v] = into(nook,seat.x,seat.y); return nook.bench && v > 0 && Math.abs(u) < nook.half; });
+    for (let k=0;k<=40;k++) {
+      const [u,v] = into(nook,x+(seat.x-x)*k/40,y+(seat.y-y)*k/40);
+      assert.ok(v < 0 || Math.abs(u) < nook.half-.2, "through the wall from "+x.toFixed(1)+", "+y.toFixed(1));
+    }
+  }
+  assert.ok(offered > 200);
+});

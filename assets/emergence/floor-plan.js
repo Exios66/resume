@@ -331,7 +331,7 @@ export function floorPlan(ctx, tiles, index, near, free = [0,ctx.canvas.height])
   // Hit testing stays in the drawing buffer's coordinates. The porch counts as the garden too, from the rotunda's wall.
   const gate={x:cx+size*(.24+end)/2,y:cy,w:size*(end-.24),h:size*2*half};
   const mail={x:cx-size*(.24+drum.u+drum.r)/2,y:cy,w:size*(drum.u+drum.r-.24),h:size*2*drum.r};
-  const [bx,by]=plan.at(size*(baths.from+baths.to)/2,baths.turn), room=size*(baths.to-baths.from);
+  const [bx,by]=plan.at(size*(baths.from+baths.to)/2,baths.turn);
   const figure={x:vx+.5*scale,y:vy,w:11*scale,h:14*scale};
-  return { cx,cy,r,gate,pool,figure,post:mail,baths:{x:bx,y:by,w:room*.92,h:room*.92} };
+  return { cx,cy,r,gate,pool,figure,post:mail,baths:{x:bx,y:by,w:size*(2*baths.half+.018),h:size*(baths.to-baths.from+.018),turn:baths.turn} };
 }
