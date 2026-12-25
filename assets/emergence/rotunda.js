@@ -519,9 +519,12 @@ export function createGallery(dialog, models, portrait, observe) {
       { fill:"forwards", easing:"cubic-bezier(.5,0,.9,.6)" }).finished.catch(() => {});
   }
   const been = new Set();
+  // How many times a room or the hall has been entered on foot, which tells one visit from the next.
+  let arrivals = 0;
   // The dialog as it is on foot: in a room (0 and up), or free in the hall (-1).
   function arrive(destination) {
     walking = true;
+    arrivals++;
     target = undefined;
     canvas.hidden = true;
     drop();
@@ -817,7 +820,7 @@ export function createGallery(dialog, models, portrait, observe) {
   };
   let openTerminal;
   dialog.addEventListener("computer",async ({ detail:{ spot, hours, wake } }) => {
-    const room = dialog.dataset.space;
+    const visit = arrivals;
     wake(true);
     try {
       openTerminal ??= import("./terminal.js").then(({ createTerminal }) => {
@@ -827,8 +830,8 @@ export function createGallery(dialog, models, portrait, observe) {
         return (at, own, rouse) => { now.hours = own; now.wake = rouse; open(at); };
       });
       const open = await openTerminal;
-      // Someone who has left meanwhile is not called back to it.
-      const still = dialog.open && dialog.dataset.space === room;
+      // Someone who has left meanwhile is not called back to it, even if they have come in again.
+      const still = dialog.open && walking && arrivals === visit;
       wake(still);
       if (still) open(spot,hours,wake);
     } catch {

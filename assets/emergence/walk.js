@@ -16,7 +16,7 @@ import { paving, spoutBeat } from "./places.js";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js";
 import { crowns } from "./flora.js";
 import { wavePass } from "./waveroom.js";
-import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, waterAhead, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js";
+import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, waterAhead, ontoDesk, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, gate, wall } from "./mailroom.js";
 import { bays, isGallery, hallPath } from "./bays.js";
 import { lectern, lecternLamp } from "./lectern.js";
@@ -2001,9 +2001,16 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     sing("bell"+bell);
     label("Wave room","A ring on the water",(bell<3 ? "A low" : bell<6 ? "A clear" : "A high")+" bell answers under it. The ring runs out to the walls and comes back.");
   }
+  // Which way a point on the picture lies from the visitor's eyes.
+  function toward(px,py,rect) {
+    const v = draw.view, side = (2*px/rect.width-1)/v.sx, c = Math.cos(v.angle), s = Math.sin(v.angle);
+    return [s+side*c,c-side*s,(1-2*py/rect.height-v.lift)/v.sy];
+  }
+  // On the computer, or on the desk under it, which is meant for the same.
   function onMachine(px,py,rect) {
+    if (!sees(x,y,desk.x,desk.y)) return false;
     const machine = sight([desk.x,desk.y,desk.top+.3],.36,rect);
-    return !!machine && Math.hypot(machine.x-px,machine.y-py) < machine.r && sees(x,y,desk.x,desk.y);
+    return !!machine && Math.hypot(machine.x-px,machine.y-py) < machine.r || ontoDesk(x,y,...toward(px,py,rect),draw.view.eye);
   }
   function touchRoom(px,py,rect) {
     if (!onMachine(px,py,rect)) return touchWater(px,py,rect);
@@ -2130,9 +2137,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   // Whether a point on the picture lies in the doorway back to the hall.
   function onDoor(px,py,rect) {
     if (room < 0) return false;
-    const v = draw.view, side = (2*px/rect.width-1)/v.sx, c = Math.cos(v.angle), s = Math.sin(v.angle);
-    const dx = s+side*c, dy = c-side*s;
-    if (!throughDoor(room,v.x,v.y,dx,dy,(1-2*py/rect.height-v.lift)/v.sy,v.eye)) return false;
+    const v = draw.view, [dx,dy,dz] = toward(px,py,rect);
+    if (!throughDoor(room,v.x,v.y,dx,dy,dz,v.eye)) return false;
     // In the wave room a wall, a pier or the computer can stand in front of the door.
     const at = door.at(room);
     return room !== 9 || sees(v.x,v.y,v.x+dx*(at-v.y)/dy,at) && !onMachine(px,py,rect);

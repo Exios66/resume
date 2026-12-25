@@ -159,7 +159,9 @@ test("a bench is on offer only where the way to it is clear of the alcove's wall
 
 test("there is a way on foot from every place in the room to every other, and it keeps to the floor", async () => {
   const { wavePath, waveWay } = await plan(), places = [];
+  // The last two stand between a pier and the water, where only the way along the pool is open.
   for (let x=-9.4;x<=9.4;x+=1.7) for (let y=-5.6;y<=17;y+=1.7) if (wavePath(x,y)) places.push([x,y]);
+  places.push([-2.85,3.4],[-2.85,9]);
   assert.ok(places.length > 60);
   for (const from of places) for (const to of places) {
     const way = waveWay(...from,...to);
@@ -207,4 +209,14 @@ test("every hour has a tuning of its own", async () => {
   const { tunings } = await import("../../assets/emergence/scores.js"), { hours } = await plan();
   assert.equal(new Set(tunings).size,hours.length);
   assert.equal(tunings.length,hours.length);
+});
+
+test("a line of sight that comes down on the desk is told from one that passes it", async () => {
+  const { ontoDesk, desk } = await plan(), eye = 1.8, at = (u,v,z,from = [-3,-4.4]) => ontoDesk(...from,u-from[0],v-from[1],z-eye,eye);
+  assert.ok(at(desk.x,desk.y,desk.top) && at(-1.84,-1.6,desk.top), "its middle, and its corner over the water");
+  assert.ok(!at(-1.2,-1.6,desk.top) && !at(desk.x,-2.9,desk.top), "beside it and in front of it");
+  assert.ok(!at(desk.x,desk.y,3), "up over it");
+  const [a,b] = desk.facing, corner = (l,d) => [desk.x+b*l+a*d,desk.y-a*l+b*d];
+  for (const l of [-.7,.7]) for (const d of [-.4,.4]) assert.ok(at(...corner(l,d),desk.top));
+  for (const [l,d] of [[-.75,0],[.75,0],[0,.45],[0,-.45]]) assert.ok(!at(...corner(l,d),desk.top));
 });

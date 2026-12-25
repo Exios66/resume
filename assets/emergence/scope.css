@@ -816,6 +816,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .terminal > :is(.terminal-bar,.terminal-screen) { grid-column: 1 / -1; }
   .terminal .terminal-chips { padding: 4px 10px; border-top: 1px solid var(--rule); align-items: center; }
 }
+@media print { .terminal[open] { display: none; } }
 @media (forced-colors: active) {
   .terminal { border-color: CanvasText; }
   .terminal::after, .terminal-card { display: none; }

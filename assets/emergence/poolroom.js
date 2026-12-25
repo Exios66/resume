@@ -131,6 +131,12 @@ export function sees(x, y, u, v) {
 // The same for a place on the water, which the old computer can hide too.
 export const overlooks = (x, y, u, v) => sees(x,y,u,v) && passes(x,y,u,v,desk.x,desk.y) >= .3;
 
+// Whether a line of sight from an eye that many metres up, going (dx,dy,dz), comes down on the top of the desk.
+export function ontoDesk(x, y, dx, dy, dz, eye) {
+  const t = (desk.top-eye)/dz;
+  return t > 0 && byDesk(x+dx*t,y+dy*t,0);
+}
+
 // The water a little way ahead of a visitor, for someone with no pointer: where they face, or the nearest to it they can see.
 export function waterAhead(x, y, angle) {
   const to = (v, [from,end]) => max(from+.8,min(end-.8,v));
@@ -143,8 +149,8 @@ export function waterAhead(x, y, angle) {
 }
 
 // The way on foot from one place to another, round the pool: the points to walk through, the last one included. The turning
-// points are the four corners of the walk and the front of each alcove.
-const turnings = [[-5.6,-3.6],[7,-3.6],[7,13.6],[-5.6,13.6],...alcoves.map(nook => outOf(nook,0,-1))];
+// points are the four corners of the walk, the front of each alcove, and the strip between the piers and the water.
+const turnings = [[-5.6,-3.6],[7,-3.6],[7,13.6],[-5.6,13.6],...alcoves.map(nook => outOf(nook,0,-1)),...piers.map(([,q]) => [pool.x[0]-.25,q+1])];
 const open = ([x,y], [u,v]) => {
   const n = Math.ceil(hypot(u-x,v-y)/.04) || 1;
   for (let k=0;k<=n;k++) if (!wavePath(x+(u-x)*k/n,y+(v-y)*k/n)) return false;

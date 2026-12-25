@@ -519,9 +519,12 @@ export function createGallery(dialog, models, portrait, observe) {
       { fill:"forwards", easing:"cubic-bezier(.5,0,.9,.6)" }).finished.catch(() => {});
   }
   const been = new Set();
+  // How many times a room or the hall has been entered on foot, which tells one visit from the next.
+  let arrivals = 0;
   // The dialog as it is on foot: in a room (0 and up), or free in the hall (-1).
   function arrive(destination) {
     walking = true;
+    arrivals++;
     target = undefined;
     canvas.hidden = true;
     drop();
@@ -561,7 +564,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=880a6fe4a4").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=193973adc8").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
@@ -817,7 +820,7 @@ export function createGallery(dialog, models, portrait, observe) {
   };
   let openTerminal;
   dialog.addEventListener("computer",async ({ detail:{ spot, hours, wake } }) => {
-    const room = dialog.dataset.space;
+    const visit = arrivals;
     wake(true);
     try {
       openTerminal ??= import("./terminal.js?v=a1ef376491").then(({ createTerminal }) => {
@@ -827,8 +830,8 @@ export function createGallery(dialog, models, portrait, observe) {
         return (at, own, rouse) => { now.hours = own; now.wake = rouse; open(at); };
       });
       const open = await openTerminal;
-      // Someone who has left meanwhile is not called back to it.
-      const still = dialog.open && dialog.dataset.space === room;
+      // Someone who has left meanwhile is not called back to it, even if they have come in again.
+      const still = dialog.open && walking && arrivals === visit;
       wake(still);
       if (still) open(spot,hours,wake);
     } catch {
@@ -955,7 +958,7 @@ export function createGallery(dialog, models, portrait, observe) {
     context ??= new Context();
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=70cf2fda1a").then(({createAmbience, spaceOf}) => {
+    ambienceReady ??= import("./ambience.js?v=1fc3b841f5").then(({createAmbience, spaceOf}) => {
       ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());

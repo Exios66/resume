@@ -40,12 +40,13 @@ place to rest: there is no project behind it. **The owner approves the finished 
   new tuning.
 - In the terminal, what a visitor types is only ever added as text, never as markup.
 - A tap is for what the visitor sees. The computer comes before the door behind it, and walls and piers hide the door, the
-  computer and the seats (`onDoor()`, `onMachine()`).
+  computer and the seats (`onDoor()`, `onMachine()`). A tap on the desk is one on the computer.
 - A bench is on offer only from in front of its alcove or inside it, so nobody sits down through a wall.
 - `lapsBy()` and `dripsBy()` count from the water's own clock, so the swell is heard as it reaches the steps.
 
 ## Proof
 
 `tests/node/waves.test.cjs` covers the plan, the seats, the water, the screen saver and how the terminal finds a place. The
-browser suite has the wave room in every test that goes through all spaces, and seven of its own: touching the water and
-the hours, the computer, the seats, its shape on the map, what a tap means, leaving it, and the graphics it leaves behind.
+browser suite has the wave room in every test that goes through all spaces, and eight of its own: touching the water and
+the hours, the computer, the seats, its shape on the map, what a tap means, leaving it, a computer slow to load, and the
+graphics it leaves behind.

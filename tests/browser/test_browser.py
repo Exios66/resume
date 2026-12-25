@@ -7767,8 +7767,19 @@ def test_a_tap_in_the_wave_room_is_for_what_the_visitor_sees(site):
         expect(dialog).to_have_attribute("data-space", "9")
         page.keyboard.press("Escape")
         expect(computer).to_be_hidden()
+        # Its desk is as good as the computer, and no tap goes through it to the water behind.
+        for place in ((-7, 1.2), (-5.6, -4.6), (-3, -4.6)):
+            _walk_to(page, *place)
+        face(-1.84, -1.6)
+        page.evaluate("document.querySelector('.rotunda').addEventListener('cue', e => (window.rung ??= []).push(e.detail))")
+        page.mouse.click(*page.evaluate("spot(-1.84, -1.6, .74)")[:2])
+        expect(computer).to_be_visible(timeout=20000)
+        assert not [cue for cue in page.evaluate("window.rung ?? []") if cue.startswith("bell")]
+        page.keyboard.press("Escape")
+        expect(computer).to_be_hidden()
         # From the walk beside the pool, the far end of its near edge: round the corner, and down there.
-        _walk_to(page, -5.6, 8.6)
+        for place in ((-1, -4.6), (-5.6, -4.6), (-7, 1.2), (-5.6, 8.6)):
+            _walk_to(page, *place)
         face(4.5, 0)
         page.mouse.click(*page.evaluate("spot(4.5, -.1, 0)")[:2])
         expect(dialog.locator(".rest")).to_have_text("Stand up", timeout=30000)
@@ -7818,6 +7829,39 @@ def test_leaving_the_wave_room_takes_its_buttons_and_its_computer_along(site):
         expect(dialog.locator(".caption")).to_contain_text("The 3D view was interrupted")
         assert dialog.evaluate("d => d.contains(document.activeElement)")
         assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_a_computer_slow_to_load_does_not_call_a_later_visit(site):
+    """Asked for in one visit, the terminal must not open over the next one because its code came late."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
+    page.add_init_script(_UNDRAWN)
+    held = []
+    page.route(re.compile(r"/terminal\.js"), lambda route: held.append(route))
+    try:
+        dialog = _open_museum(page, base)
+        computer = page.locator(".terminal")
+
+        def press(button):
+            page.mouse.move(500, 300)
+            page.mouse.move(520, 300)
+            dialog.locator(button).click()
+
+        _enter(page, dialog, 9)
+        press(".begin")
+        while not held:
+            page.wait_for_timeout(50)
+        press(".walk")
+        expect(dialog).not_to_have_attribute("data-space", re.compile("."))
+        _enter(page, dialog, 9)
+        with page.expect_response(re.compile(r"/terminal\.js")):
+            held[0].continue_()
+        page.wait_for_timeout(700)
+        assert computer.count() == 0 or not computer.is_visible()
+        press(".begin")
+        expect(computer).to_be_visible(timeout=20000)
     finally:
         page.close()
 
