@@ -216,6 +216,7 @@ test("a line of sight that comes down on the desk is told from one that passes i
   assert.ok(at(desk.x,desk.y,desk.top) && at(-1.84,-1.6,desk.top), "its middle, and its corner over the water");
   assert.ok(!at(-1.2,-1.6,desk.top) && !at(desk.x,-2.9,desk.top), "beside it and in front of it");
   assert.ok(!at(desk.x,desk.y,3), "up over it");
+  assert.ok(at(-1.89,-1.61,desk.top,[-3.51,6.2]) && !at(-2.55,-1.75,desk.top,[-3.51,6.2]), "past a pier that hides its middle");
   const [a,b] = desk.facing, corner = (l,d) => [desk.x+b*l+a*d,desk.y-a*l+b*d];
   for (const l of [-.7,.7]) for (const d of [-.4,.4]) assert.ok(at(...corner(l,d),desk.top));
   for (const [l,d] of [[-.75,0],[.75,0],[0,.45],[0,-.45]]) assert.ok(!at(...corner(l,d),desk.top));

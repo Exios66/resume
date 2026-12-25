@@ -2,8 +2,8 @@
 // makes it is light on water and glazed tile: a line meets the hall, then goes on once more, off the tile or off the
 // water and, through the water, down to the floor of the pool. Its plan is in poolroom.js and its water in ripples.js.
 import { begin, compile, complete, waterLight } from "./render-passes.js?v=fe82b066b4";
-import { hall, pool, alcoves, bench, doorway, piers, pierRadius, desk, hours, between } from "./poolroom.js?v=fd4e8c8ffb";
-import { water, across, along } from "./ripples.js?v=225aa8ad99";
+import { hall, pool, alcoves, bench, doorway, piers, pierRadius, desk, hours, between } from "./poolroom.js?v=616e312ac5";
+import { water, across, along } from "./ripples.js?v=0cb69c9ab1";
 
 const f = v => Number(v).toFixed(4), v2 = (...v) => "vec2("+v.map(f).join()+")", v3 = (...v) => "vec3("+v.map(f).join()+")", v4 = (...v) => "vec4("+v.map(f).join()+")";
 const nooks = [...alcoves,doorway], count = nooks.length, walls = { n:0, w:1, e:2, s:3 };

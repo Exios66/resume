@@ -7767,8 +7767,16 @@ def test_a_tap_in_the_wave_room_is_for_what_the_visitor_sees(site):
         expect(dialog).to_have_attribute("data-space", "9")
         page.keyboard.press("Escape")
         expect(computer).to_be_hidden()
-        # Its desk is as good as the computer, and no tap goes through it to the water behind.
-        for place in ((-7, 1.2), (-5.6, -4.6), (-3, -4.6)):
+        # Its desk is as good as the computer, and no tap goes through it: not to the door behind it, seen from between
+        # the piers, and not to the water.
+        _walk_to(page, -3.4, 6.2)
+        face(-1.89, -1.61)
+        page.mouse.click(*page.evaluate("spot(-1.89, -1.61, .74)")[:2])
+        expect(computer).to_be_visible(timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "9")
+        page.keyboard.press("Escape")
+        expect(computer).to_be_hidden()
+        for place in ((-7, 6.2), (-7, 1.2), (-5.6, -4.6), (-3, -4.6)):
             _walk_to(page, *place)
         face(-1.84, -1.6)
         page.evaluate("document.querySelector('.rotunda').addEventListener('cue', e => (window.rung ??= []).push(e.detail))")

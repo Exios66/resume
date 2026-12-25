@@ -2008,9 +2008,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   // On the computer, or on the desk under it, which is meant for the same.
   function onMachine(px,py,rect) {
-    if (!sees(x,y,desk.x,desk.y)) return false;
-    const machine = sight([desk.x,desk.y,desk.top+.3],.36,rect);
-    return !!machine && Math.hypot(machine.x-px,machine.y-py) < machine.r || ontoDesk(x,y,...toward(px,py,rect),draw.view.eye);
+    const v = draw.view, [dx,dy,dz] = toward(px,py,rect), machine = sight([desk.x,desk.y,desk.top+.3],.36,rect);
+    // A pier can hide a part of it. What counts is the part that was tapped.
+    return !!machine && Math.hypot(machine.x-px,machine.y-py) < machine.r && sees(v.x,v.y,v.x+dx*machine.z,v.y+dy*machine.z) ||
+      ontoDesk(v.x,v.y,dx,dy,dz,v.eye);
   }
   function touchRoom(px,py,rect) {
     if (!onMachine(px,py,rect)) return touchWater(px,py,rect);

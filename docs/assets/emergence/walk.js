@@ -1,6 +1,6 @@
 import { portraitCard } from "./field-guide.js?v=afa37efbba";
 import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=fe82b066b4";
-import { compass } from "./compass.js?v=66405456d7";
+import { compass } from "./compass.js?v=715b6e40b7";
 import { interior, hallAdditions, gardenPath, roomPath } from "./rooms.js?v=9554857f31";
 import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=24fad069cd";
 import { pond, pondField, overWater, residents } from "./garden.js?v=6d4d5ddd22";
@@ -15,8 +15,8 @@ import { motesPass, motesSources } from "./motes.js?v=c73bdab9fd";
 import { paving, spoutBeat } from "./places.js?v=3e5dd04de5";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=2a0920c326";
 import { crowns } from "./flora.js?v=f131799c29";
-import { wavePass } from "./waveroom.js?v=a7581d6e79";
-import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, waterAhead, ontoDesk, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js?v=fd4e8c8ffb";
+import { wavePass } from "./waveroom.js?v=5e4635e79a";
+import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, waterAhead, ontoDesk, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js?v=616e312ac5";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, gate, wall } from "./mailroom.js?v=9912c6b08e";
 import { bays, isGallery, hallPath } from "./bays.js?v=5cec06b35b";
 import { lectern, lecternLamp } from "./lectern.js?v=c7a4c69dfb";
@@ -2008,9 +2008,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   // On the computer, or on the desk under it, which is meant for the same.
   function onMachine(px,py,rect) {
-    if (!sees(x,y,desk.x,desk.y)) return false;
-    const machine = sight([desk.x,desk.y,desk.top+.3],.36,rect);
-    return !!machine && Math.hypot(machine.x-px,machine.y-py) < machine.r || ontoDesk(x,y,...toward(px,py,rect),draw.view.eye);
+    const v = draw.view, [dx,dy,dz] = toward(px,py,rect), machine = sight([desk.x,desk.y,desk.top+.3],.36,rect);
+    // A pier can hide a part of it. What counts is the part that was tapped.
+    return !!machine && Math.hypot(machine.x-px,machine.y-py) < machine.r && sees(v.x,v.y,v.x+dx*machine.z,v.y+dy*machine.z) ||
+      ontoDesk(v.x,v.y,dx,dy,dz,v.eye);
   }
   function touchRoom(px,py,rect) {
     if (!onMachine(px,py,rect)) return touchWater(px,py,rect);

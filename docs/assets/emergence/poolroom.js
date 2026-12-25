@@ -131,10 +131,11 @@ export function sees(x, y, u, v) {
 // The same for a place on the water, which the old computer can hide too.
 export const overlooks = (x, y, u, v) => sees(x,y,u,v) && passes(x,y,u,v,desk.x,desk.y) >= .3;
 
-// Whether a line of sight from an eye that many metres up, going (dx,dy,dz), comes down on the top of the desk.
+// Whether a line of sight from an eye that many metres up, going (dx,dy,dz), comes down on a part of the desk's top that can
+// be seen from there.
 export function ontoDesk(x, y, dx, dy, dz, eye) {
-  const t = (desk.top-eye)/dz;
-  return t > 0 && byDesk(x+dx*t,y+dy*t,0);
+  const t = (desk.top-eye)/dz, u = x+dx*t, v = y+dy*t;
+  return t > 0 && byDesk(u,v,0) && sees(x,y,u,v);
 }
 
 // The water a little way ahead of a visitor, for someone with no pointer: where they face, or the nearest to it they can see.
