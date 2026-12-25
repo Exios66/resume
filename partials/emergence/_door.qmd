@@ -5,7 +5,7 @@
 ::: {.museum-door-text}
 ## Museum of Emergence {.unnumbered}
 
-Seven of my studies and projects are on show in a museum you can walk through in your browser. Past the exhibits are an aquarium, a garden with a koi pond and a pool hall to rest in.
+Seven of my studies and projects are on show in a museum you can walk through in your browser. Past them are an aquarium, a garden and a pool hall.
 
 [Enter the museum](emergence.qmd#museum){.btn .primary}
 :::
