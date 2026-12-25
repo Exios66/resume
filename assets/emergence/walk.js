@@ -1964,7 +1964,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   function sitDown(place) {
     ahead = aside = turning = spin = 0;
-    stood = { x, y };
+    // Someone still on the way up from a seat goes back to where they stood before it; under them now is no floor.
+    if (!goal?.between) stood = { x, y };
     seat = place;
     aim = place.aim;
     const turned = Math.atan2(Math.sin(place.face-angle),Math.cos(place.face-angle));

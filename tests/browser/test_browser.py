@@ -6655,6 +6655,39 @@ def test_a_visitor_sits_down_in_the_aquarium_and_gets_up_again(site, motion):
         page.close()
 
 
+def test_a_visitor_who_sits_back_down_on_the_way_up_still_gets_up_on_to_the_floor(site):
+    """A tap on the row in front while getting up sits the visitor down again. The place they stand up to stays the one
+    on the floor they first sat down from, not the point over the seats where the tap caught them."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="no-preference")
+    page.add_init_script(_UNDRAWN.replace(
+        "return one.call(this, at, v);", "if (at && ours(this) && name.get(at) === 'stature') window.stature = v; return one.call(this, at, v);"))
+    where = lambda: page.evaluate("[...pose().slice(0, 2), stature]")
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 6)
+        page.wait_for_function("pose()[1] > -5.4")
+        _walk_to(page, 3, -3.7, near=.6)
+        stood = where()
+        rest = dialog.locator(".rest")
+        rest.click()
+        page.wait_for_function("Math.abs(stature - 1.59) < .001")
+        page.keyboard.down("PageDown")
+        page.wait_for_timeout(900)
+        page.keyboard.up("PageDown")
+        rest.click()
+        page.wait_for_function("stature > 1.62", polling="raf")
+        page.mouse.click(187, 420)
+        expect(rest).to_have_text("Stand up")
+        page.wait_for_function("Math.abs(stature - 1.59) < .001 || Math.abs(stature - 1.17) < .001")
+        page.wait_for_timeout(1200)
+        rest.click()
+        page.wait_for_function("stature === 1.8")
+        assert math.dist(where()[:2], stood[:2]) < .05, (where(), stood)
+    finally:
+        page.close()
+
+
 def test_the_museum_controls_can_be_put_away(site):
     """One button, and the H key, clear the picture of everything else and bring it back from the same place. Walking
     still works meanwhile, and leaving the museum brings the controls back for the next visit."""

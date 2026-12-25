@@ -127,3 +127,15 @@ test("the store signs a repeated press once, slows a flood, and writes to its ow
   locked = true;
   assert.match(store.post({ name:"At the same moment", message:"" }).problem,/moment/);
 });
+
+test("signing again after seeing more rooms adds their marks to the signature that is there",() => {
+  let now = +new Date("2026-12-22T12:00:00Z");
+  const store = openStore({ now:() => new Date(now) });
+  store.post({ name:"Grace", message:"" });
+  store.post({ name:"Ada", message:"Hello", rooms:["garden"] });
+  now += 5*60e3;
+  assert.deepEqual(store.post({ name:"Ada", message:"Hello", rooms:["garden","orbits","cellar"] }),{ ok:true });
+  assert.deepEqual(store.post({ name:"Ada", message:"Hello" }),{ ok:true });
+  assert.equal(store.cells.length,3);
+  assert.deepEqual(store.cells.slice(1).map(row => [row[1],row[4]]),[["Grace",""],["Ada","orbits garden"]]);
+});

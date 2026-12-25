@@ -32,6 +32,7 @@ The address is public, and that is fine: it can only add a signature that passes
   until the page itself is closed or reloaded.
 - **Rooms** holds the visitor's stamp: the rooms they walked into before signing, such as `aquarium garden`. The museum
   draws a small mark for each. Empty it to take the stamp away; a word that is not a room is ignored.
+  Someone who signs again within ten minutes in the same words keeps one signature, with the marks of both.
 - A visitor sees their own signature at once, marked as unread, from a copy in their browser. The copy goes the next
   time they open the book after you show the signature, or after 30 days. Deleting the
   row does not reach that copy; nobody on another device or browser can see it.

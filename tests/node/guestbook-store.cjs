@@ -9,6 +9,7 @@ function openStore({ now = () => new Date(), rows = [], locked = () => false, bo
   class Clock extends Date { constructor(...given) { super(...(given.length ? given : [now()])); } }
   const range = (top,left,high = 1,wide = 1) => {
     const own = {
+      setValue: value => { cells[top-1][left-1] = value; },
       getValues: () => Array.from({ length:high },(_,i) => Array.from({ length:wide },(_,j) => cells[top-1+i]?.[left-1+j] ?? "")),
       insertCheckboxes() { if (!boxes) throw new Error("no box today"); return own; }, setFontWeight: () => own, setNumberFormat: () => own
     };

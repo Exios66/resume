@@ -54,7 +54,13 @@ function doPost(event) {
   try {
     const sheet = book(), before = rows(sheet), now = new Date();
     // Pressing twice signs once. The same words after ten minutes are someone else with that name.
-    if (before.slice(-50).some(row => now-row[0] < 6e5 && String(row[1]) === name && String(row[2]) === message)) return reply({ ok:true });
+    const twice = before.findIndex((row,i) => i >= before.length-50 && now-row[0] < 6e5 && String(row[1]) === name && String(row[2]) === message);
+    if (twice >= 0) {
+      // They may have walked into more rooms in between. The signature they have gets those marks too.
+      const had = String(before[twice][4]).split(" "), marks = visited(had.concat(visited(entry.rooms))).join(" ");
+      if (marks !== visited(had).join(" ")) sheet.getRange(twice+2,5).setValue(marks);
+      return reply({ ok:true });
+    }
     const nth = before[before.length-PER_HOUR];
     if (nth && now-nth[0] < 36e5) return reply({ ok:false, problem:"The book is busy. Try again in an hour." });
     // The apostrophe says that this is text. Without it a sheet runs "=1+1" and turns "10/10" into a date.
