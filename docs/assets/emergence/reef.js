@@ -3,10 +3,10 @@
 // walk shader can light skins with caustics, wet highlights and countershading.
 // Markings live in the shader, keyed to these rest coordinates, so they travel
 // with each body as it bends.
-import { compile, waterLight, castShadow, casterCount } from "./render-passes.js?v=5997ebce73";
-import { tank, tunnel, dome, columns } from "./aquarium.js?v=9a35d9b558";
-import { sea } from "./water.js?v=6921476906";
-import { moonJelly, seaNettle, jellyPass } from "./jellies.js?v=3086b29f22";
+import { compile, waterLight, castShadow, casterCount } from "./render-passes.js?v=4d27c73d2b";
+import { tank, tunnel, dome, columns } from "./aquarium.js?v=f7f5fc8444";
+import { sea } from "./water.js?v=5c0b291db3";
+import { moonJelly, seaNettle, jellyPass } from "./jellies.js?v=60d3cf4155";
 import { add, sub, mul, unit, builder, stations, spine, weld, flat, sheet } from "./mesh.js?v=e566d5f341";
 const { sin, cos, PI, hypot, atan2, sqrt, min, max, abs } = Math;
 const tau = 2*PI;
@@ -598,6 +598,7 @@ layout(location=2) in vec4 motion;
 layout(location=3) in vec3 surface;
 layout(location=4) in float who;
 uniform vec4 eye;
+uniform float stature;
 uniform vec2 scale;
 uniform int chosen;
 uniform float clockTime, lift;
@@ -708,7 +709,7 @@ void main() {
   }
   vec2 delta = world.xy-eye.xy;
   float z = dot(delta, eye.zw);
-  vec2 view = vec2(dot(delta,vec2(eye.w,-eye.z)), world.z-1.8);
+  vec2 view = vec2(dot(delta,vec2(eye.w,-eye.z)), world.z-stature);
   gl_Position = vec4(view*scale + vec2(0.,lift*z), z*1.002-.1, z);
 }`;
 const faunaFragment = `#version 300 es
@@ -717,6 +718,7 @@ in vec3 world, local, turn, rest;
 flat in int material, picked, which;
 uniform float clockTime;
 uniform vec4 eye;
+uniform float stature;
 out vec4 color;
 ${waterLight}
 ${castShadow}
@@ -956,7 +958,7 @@ vec3 skin(vec3 p, vec3 b, out float gloss, out float silver) {
   return c;
 }
 vec3 creature() {
-  vec3 viewer = vec3(eye.xy,1.8);
+  vec3 viewer = vec3(eye.xy,stature);
   vec3 V = normalize(viewer-world);
   vec3 N = normalize(turn);
   float gloss, silver;
@@ -1000,7 +1002,7 @@ export function shoal(gl, scene) {
   const program = compile(gl, faunaVertex, faunaFragment), film = jellyPass(gl, scene), jellies = 14;
   gl.useProgram(program);
   gl.uniform1i(gl.getUniformLocation(program,"grown"),12);
-  const [eye, scale, chosen, clock, raise, shade] = ["eye","scale","chosen","clockTime","lift","casters"].map(name => gl.getUniformLocation(program,name));
+  const [eye, scale, chosen, clock, raise, shade, stature] = ["eye","scale","chosen","clockTime","lift","casters","stature"].map(name => gl.getUniformLocation(program,name));
   // Each model gets its own vertex array, so the scene's attribute and index
   // state is untouched. Shared vertices are welded into an index buffer, which
   // lets the GPU shade each one once instead of up to six times.
@@ -1088,7 +1090,8 @@ export function shoal(gl, scene) {
     gl.bufferData(gl.ARRAY_BUFFER,planted,gl.STREAM_DRAW);
     gl.bindBuffer(gl.ARRAY_BUFFER,null);
     gl.useProgram(program);
-    gl.uniform4f(eye,...view);
+    gl.uniform4f(eye,...view.slice(0,4));
+    gl.uniform1f(stature,view[4]);
     gl.uniform2f(scale,...zoom);
     gl.uniform1f(clock,t);
     gl.uniform1f(raise,lift);

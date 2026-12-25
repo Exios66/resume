@@ -87,7 +87,12 @@ The Tide hall's boat floats on `sea()` in `render-passes.js`, the same waves the
 `guestbook.js` is the guest book on the lectern, a third dialog that loads when it is first opened. It exists only
 where `data-guest-book` on the museum's dialog holds an address. Its rules (`guestbook-rules.js`) are checked again by
 the store, `scripts/guestbook/Code.gs`; a Node test keeps the two copies the same, and
-`node tests/node/guestbook-store.cjs 8740` runs the store locally. `hallPath()` in `bays.js` is where the hall can be walked.
+`node tests/node/guestbook-store.cjs 8740` runs the store locally. A signature carries a stamp: a mark from `room-marks.js` for
+each room in `ROOMS`, whose order is the museum's space numbers, so a new room goes at the end of that list in both copies of the
+rules and gets a mark; the owner must then paste the new `Code.gs`.
+A visitor can sit in the aquarium: `seatBy()` in `aquarium.js` gives the place, and `eyes` in `walk.js` the height of the camera,
+which every shader reads as `stature`. A shader must not write 1.8 for the eye. The eye button and the H key hide the museum's controls (`bare()` in `rotunda.js`); a new control must go away with
+them. A Node test finds two garden floors in one place, or a gap between them. `hallPath()` in `bays.js` is where the hall can be walked.
 `BUILDING.md` lists every module. The guided hall is baked from the walk's renderer by
 `scripts/build/make-hall.cjs`; rerun it after changing the hall's look.
 `dispose()` in `walk.js` and `retireWorker()` in `rotunda.js` run a minute after the museum closes.

@@ -38,7 +38,7 @@ INSTRUMENT = r"""
   P.uniform4f = function(at, x, y, s, c) {
     if (at && at.__name === "eye" && this.canvas.classList.contains("walk-view")) {
       const d = document.querySelector(".rotunda");
-      chaos.eyes.push([++chaos.seq, performance.now(), x, y, s, c, d && d.classList.contains("walking") ? +d.dataset.space : null]);
+      chaos.eyes.push([++chaos.seq, performance.now(), x, y, s, c, d && d.classList.contains("walking") ? +d.dataset.space : null, !!d && d.classList.contains("seated")]);
       if (chaos.eyes.length > 4000) chaos.eyes.splice(0, 2000);
     }
     return set.call(this, at, x, y, s, c);
@@ -119,6 +119,20 @@ def walkable(space, x, y):
     return math.hypot(x, y) <= 5.65 and all(math.hypot(x - bx, y - by) >= clear for bx, by, clear in [*BAYS, LECTERN])
 
 
+def seated_at(x, y):
+    """The places a visitor sits: either row of the seats before the great window, clear of their ends, and the bench round
+    the dome, which stops short of the tunnel's two mouths."""
+    rows = any(left + .85 < x < right - .85 and min(abs(y - (south + .3 + (north - south - .6) * row)) for row in (.25, .75)) < .03
+               for left, right, south, north in SEATS)
+    return rows or abs(math.hypot(x, y - 8) - 2.6) < .03 and .75 < abs(math.atan2(x, y - 8)) < 2.4
+
+
+def on_seats(x, y):
+    """On the way to a seat or up from it: over the seats and the strip round them, or inside the dome's glass, where a
+    visitor may come from the tunnel's mouth."""
+    return any(left < x < right and south < y < north for left, right, south, north in SEATS) or math.hypot(x, y - 8) < 2.75
+
+
 def entry_points(space):
     if space >= 0:
         return [(0, -5.3 if space == 6 else -4.4), (0, -5.8)]      # with motion on, a visitor walks in from the door
@@ -132,7 +146,7 @@ KEYS = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "Ar
 
 STATE = """after => {
           const d = document.querySelector('.rotunda'), c = window.__chaos;
-          const visible = s => { const e = document.querySelector(s); return !!e && !e.hidden && !e.disabled && e.offsetParent !== null; };
+          const visible = s => { const e = document.querySelector(s); return !!e && !e.hidden && !e.disabled && e.offsetParent !== null && getComputedStyle(e).visibility === "visible"; };
           return {
             open: !!d?.open, reading: !!document.querySelector('.reader[open],.book[open]'), signing: !!document.querySelector('.book')?.open, walking: !!d?.classList.contains('walking'),
             space: d?.dataset.space === undefined ? null : +d.dataset.space,
@@ -144,7 +158,7 @@ STATE = """after => {
             audio: c.audio.map(a => a.state),
             focusInClosed: !d?.open && !!d?.contains(document.activeElement),
             visible: Object.fromEntries(['.login','.museum-entry','.walk','.enter-room','.aquarium','.garden','.plan',
-              '.guest-book','.approach','.gaze','.observe','.gallery-nav a','.sound','.species','.feed','.begin','.pause-reef','.quality','.leave','[data-walk="up"]']
+              '.guest-book','.approach','.gaze','.rest','.hud','.observe','.gallery-nav a','.sound','.species','.feed','.begin','.pause-reef','.quality','.leave','[data-walk="up"]']
               .map(s => [s, visible(s)])),
           };
         }"""
@@ -166,6 +180,7 @@ class MuseumChaos:
         self.reading = False      # a case study was open at the last check
         self.arriving = False     # a tap has just sent a visitor who asked for less motion straight to a spot
         self.eased = False        # motion was allowed at some point since the camera last came to rest
+        self.sat = False          # the last camera checked was on a seat, or on the way down or up
         self.recent = []          # recent camera samples (time, x, y) in the current stretch of walking
         self.log = log or (lambda *_: None)
         page.on("pageerror", lambda e: self.errors.append(f"pageerror: {e}"))
@@ -274,21 +289,28 @@ class MuseumChaos:
         self.checked = new[-1][0] if new else state["seq"]
         self.frames += len(new)
         self.gpu[state["page"]] = (state["contexts"], state["lost"])
-        for _, t, x, y, sine, cosine, space in new:
+        for _, t, x, y, sine, cosine, space, seated in new:
             if space is None:
                 self.fail(f"the 3D view drew at ({x:.3f}, {y:.3f}) outside a walk")
             if not all(map(math.isfinite, (x, y, sine, cosine))):
                 self.fail(f"camera is not finite: {(x, y, sine, cosine)}")
             if abs(math.hypot(sine, cosine) - 1) > 1e-3:
                 self.fail(f"camera heading is not a unit vector: {(sine, cosine)}")
+            if seated:                           # on a seat, or on the way down or up
+                if space != 6 or not (walkable(space, x, y) or on_seats(x, y)):
+                    self.fail(f"a seated camera at ({x:.3f}, {y:.3f}) in space {space} is nowhere near a seat")
+                self._check_step(t, x, y, sitting=True)
+                self.sat = True
+                continue
             if not walkable(space, x, y):
                 self.fail(f"camera at ({x:.3f}, {y:.3f}) is outside the walkable area of space {space}")
             if any(math.hypot(x - ex, y - ey) < 1e-3 for ex, ey in entry_points(space)):
                 self.recent = []                 # an entry point: a fresh start, not a jump
-            self._check_step(t, x, y)
+            self._check_step(t, x, y, sitting=self.sat)
+            self.sat = False
         self.arriving = False
 
-    def _check_step(self, t, x, y):
+    def _check_step(self, t, x, y, sitting=False):
         """Against the last frame, and against the oldest frame within the window."""
         for t0, x0, y0 in self.recent[-1:] + [r for r in self.recent if t - r[0] <= WINDOW][:1]:
             moved = math.hypot(x - x0, y - y0)
@@ -296,6 +318,12 @@ class MuseumChaos:
             if moved > allowed and self.arriving:
                 # Asked for less motion, a visitor stands at the tapped spot at once: one step per tap.
                 self.arriving, self.recent = False, []
+                break
+            # Sitting down and getting up are finished at once for someone who asked for less motion, and when the window
+            # loses the visitor half way. That lands on the seat, or on the floor. Otherwise they go at a walking pace.
+            if moved > allowed and sitting and (seated_at(x, y) or walkable(6, x, y)) and (
+                    self.calm() or self.history and self.history[-1].split()[0] in ("blur", "hide", "motion", "species", ".species")):
+                self.recent = []
                 break
             if moved > allowed:
                 self.fail(f"camera moved {moved:.3f} m in {t - t0:.0f} ms to ({x:.3f}, {y:.3f})")
@@ -316,6 +344,8 @@ class MuseumChaos:
             self._come_to_rest()
             state = self.check()
         before, page, last = self.checked, state["page"], state["last"]
+        if last and last[7] and state["open"] and not seated_at(last[2], last[3]):
+            self.fail(f"a visitor at rest sits at ({last[2]:.3f}, {last[3]:.3f}), where there is no seat")
         self.page.wait_for_timeout(450)
         later = self.state(before)
         after = later["eyes"] if later["page"] == page else []
@@ -375,11 +405,11 @@ class MuseumChaos:
             return panel + [(3, "escape"), (2, "back"), (2, "beside"), (4, "wheel"), (3, "keydown"), (3, "keyup"), (2, "resize"),
                             (1, "motion"), (1, "blur"), (1, "hide"), (2, "wait")] + ([(1, "lose")] if walking else [])
         options = seen(*((2, name, name) for name in (".observe", ".gallery-nav a", ".guest-book")))
-        options += [(3, "escape"), (1, "leave"), (1, "quality"), (2, "wait"), (1, "resize"), (1, "sound"), (1, "back")]
+        options += [(3, "escape"), (1, "hudkey"), (1, "leave"), (1, "quality"), (2, "wait"), (1, "resize"), (1, "sound"), (1, "back")]
         if walking:
             return options + [(6, "stride"), (10, "keydown"), (8, "keyup"), (5, "drag3d"), (2, "tap3d"), (2, "wheel"), (2, "lose"),
                               (2, "blur"), (2, "hide"), (1, "motion"), (3, "walkbutton"), (2, "settle")] + seen(
-                (4, "touchpad", '[data-walk="up"]'), (2, "species", ".species"), (2, ".feed", ".feed"), (2, ".gaze", ".gaze"),
+                (4, "touchpad", '[data-walk="up"]'), (2, "species", ".species"), (2, ".feed", ".feed"), (2, ".gaze", ".gaze"), (4, ".rest", ".rest"), (1, ".hud", ".hud"),
                 (2, "nod", ".gaze"), (3, ".begin", ".begin"), (1, "pause", ".pause-reef"))
         return options + [(4, "hallkey"), (4, "halldrag"), (3, "hallclick"), (3, "plan")] + seen(
             *((weight, name, name) for name, weight in ((".walk", 5), (".enter-room", 4), (".aquarium", 3), (".garden", 3), (".approach", 2))))
@@ -433,6 +463,9 @@ class MuseumChaos:
         if not self.page.url.endswith("emergence.html"):
             self.page.go_forward(wait_until="load")
             return "and forward"
+
+    def _do_hudkey(self, _state, _w, _h):
+        self.page.keyboard.press("h")
 
     def _do_quality(self, state, _w, _h):
         rng, page = self.rng, self.page

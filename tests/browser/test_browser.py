@@ -4943,13 +4943,15 @@ class _Hands:
         # On foot the compass is the map.
         plan = "Expand map of " + (_SPACES[self.space] if self.room else "the rotunda")
         shown = {"← Sky", "Sound", "Aquarium", "Garden", plan, "← Hall" if self.room else "End walk", "Turn left", "Turn right",
-                 "Walk forward", "Walk backward", "Look up", "Render quality"} - {{6: "Aquarium", 7: "Garden"}.get(self.space)}
+                 "Walk forward", "Walk backward", "Look up", "Render quality", "Hide the controls"} - {{6: "Aquarium", 7: "Garden"}.get(self.space)}
         if self.room:
             shown.add("pause")
         if self.gallery:
             shown.add("identify")
         elif self.room:
             shown |= {"Case study" if self.space in (1, 3, 5, 8) else "Study notes", "begin"}
+        if self.space == 6:
+            shown.add("Sit down")
         if self.space == 7:
             shown.add("Feed the koi")
         return shown
@@ -5038,6 +5040,15 @@ class _Hands:
         dialog.locator(".quality").select_option("auto")
         self.wait("document.querySelector('.walk-view').width < 3840 && document.querySelector('.walk-view').height < 2160")
 
+    def put_the_controls_away(self):
+        """The eye clears the picture of every other control, and brings back the same ones."""
+        hud, buttons = self.dialog.locator(".hud"), "d => [...d.querySelectorAll('button, a, select')].filter(e => e.checkVisibility({ visibilityProperty: true })).length"
+        before = self.dialog.evaluate(buttons)
+        hud.click()
+        assert self.dialog.evaluate(buttons) == 1
+        hud.click()
+        assert self.dialog.evaluate(buttons) == before
+
     def stop_time(self):
         """Time stops and starts."""
         page, dialog = self.page, self.dialog
@@ -5057,6 +5068,13 @@ class _Hands:
         if self.gallery:
             dialog.locator(".species").click()
             expect(dialog.locator(".collection")).to_contain_text("guide", ignore_case=True)
+        if self.space == 6:
+            rest, was = dialog.locator(".rest"), self.pose()
+            for says, floor in (("Stand up", False), ("Sit down", True)):
+                rest.click()
+                expect(rest).to_have_text(says)
+                self.rest()
+                assert (math.dist(self.pose()[:2], was[:2]) < .1) is floor
         if self.space == 7:
             before = dialog.locator(".caption").inner_text()
             dialog.locator(".feed").click()
@@ -5108,6 +5126,7 @@ def test_every_control_answers_in_every_space(site, space, width):
         hands.drag()
         hands.unfold_the_compass()
         hands.change_sound_and_quality()
+        hands.put_the_controls_away()
         if hands.room:
             hands.stop_time()
         hands.try_what_only_this_space_has()
@@ -5237,7 +5256,11 @@ def test_a_visitor_reads_and_signs_the_guest_book(site, width):
         message.fill("  Stayed for\n the koi. ")
         sign.click()
         expect(book.get_by_role("heading", name="Thank you for visiting")).to_be_visible()
-        assert signed == [{"name": "Wren Halloran", "message": "Stayed for the koi.", "website": ""}]
+        assert signed == [{"name": "Wren Halloran", "message": "Stayed for the koi.", "website": "", "rooms": []}]
+        # Asked for less motion, the name is on the leaf at once, whole and on one line.
+        ink = book.locator(".book-ink bdi")
+        expect(ink).to_have_text("Wren Halloran")
+        assert ink.evaluate("ink => !ink.getAnimations().length && !ink.closest('.wet')")
         expect(names.first).to_have_text("Wren Halloran")
         expect(book.locator("li").first).to_contain_text("Only you can see this until it has been read.")
         expect(book.locator(".book-stamp")).to_be_visible()
@@ -5331,6 +5354,101 @@ def test_a_case_study_in_the_museum_asks_only_for_pictures_that_exist(site, engi
         assert not missing, missing
     finally:
         page.context.close()
+
+
+def test_a_signature_carries_a_mark_for_each_room_the_visitor_saw(site):
+    """A visitor who has only stood in the hall is told how a stamp is earned. One who walked into the aquarium and the
+    garden sees both marks before signing, sends them with the name, and finds them beside it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+    page.add_init_script(_UNDRAWN)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        entries = [{"name": "Noor", "message": "", "signed": "2026-12-21T12:00:00Z", "rooms": ["flight", "<img src=x>", "cellar"]}, *_visitors(1)]
+        dialog, book, signed = _guest_book(page, base, entries)
+        dialog.locator(".guest-book").click()
+        marks = book.locator("li").first.get_by_role("img")
+        expect(marks).to_have_accessible_name("Visited: Flight deck")
+        assert book.locator("li img").count() == 0, "only the museum's own drawings"
+        expect(book.locator("li").nth(1).get_by_role("img")).to_have_count(0)
+        expect(book.locator(".book-carried")).to_contain_text("Each room you walk into")
+        page.keyboard.press("Escape")
+        for space in (7, 6):
+            _enter(page, dialog, space)
+            dialog.locator(".walk").click()
+            expect(dialog.locator(".guest-book")).to_be_visible()
+        dialog.locator(".guest-book").click()
+        expect(book.locator(".book-carried").get_by_role("img")).to_have_accessible_name("Visited: Grand aquarium, Glass garden")
+        book.get_by_label("Your name").fill("Wren Halloran")
+        book.locator(".book-sign").click()
+        expect(book.get_by_role("heading", name="Thank you for visiting")).to_be_visible()
+        assert signed[0]["rooms"] == ["aquarium", "garden"]
+        expect(marks).to_have_accessible_name("Visited: Grand aquarium, Glass garden")
+        assert page.evaluate("document.querySelector('.book-spread').scrollWidth <= document.querySelector('.book-spread').clientWidth")
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("engine", ["chromium", "webkit"])
+@pytest.mark.parametrize("name", ["Wren Halloran", "مریم", "Maximiliana Featherstonehaugh-Cholmonde", "W" * 40])
+def test_the_ink_writes_the_visitor_s_name(site, engines, engine, name):
+    """The name grows along its line with the pen at its wet end, from the side its script starts on, then dries and stays."""
+    page = engines(engine).new_page(viewport={"width": 375, "height": 812}, reduced_motion="no-preference")
+    try:
+        _, book, _ = _guest_book(page, site[1], [])
+        page.locator(".rotunda .guest-book").click()
+        book.get_by_label("Your name").fill(name)
+        book.locator(".book-sign").click()
+        line = book.locator(".book-ink")
+        if name == "W" * 40:  # no line on a phone can hold it, so it wraps and there is no line for the pen
+            expect(line).to_have_class(re.compile("long"))
+            assert line.evaluate("line => line.scrollWidth <= line.clientWidth && !line.getAnimations({ subtree: true }).length")
+            return
+        expect(line).to_have_class(re.compile("wet"))
+        line.evaluate("""line => { window.held = line.getAnimations({ subtree: true }).filter(a => a.effect.getTiming().iterations === 1 && a.effect.target.matches('bdi, i') && a.constructor.name === 'Animation');
+          window.at = share => { held.forEach(a => { a.pause(); a.currentTime = a.effect.getTiming().duration * share; });
+            return line.querySelector('i').getBoundingClientRect().left - line.querySelector('bdi').getBoundingClientRect().left; }; }""")
+        assert page.evaluate("held.length") == 2
+        start, middle, end = (page.evaluate("share => at(share)", share) for share in (0, .5, 1))
+        assert (start > middle > end) if name == "مریم" else (start < middle < end), (start, middle, end)
+        assert line.evaluate("line => line.scrollWidth <= line.parentNode.clientWidth && line.getBoundingClientRect().height < 80"), "one line, inside the leaf"
+        page.evaluate("held.forEach(a => a.finish())")
+        expect(line).not_to_have_class(re.compile("wet"))
+        expect(line).to_be_in_viewport()
+        assert line.locator("bdi").evaluate("ink => getComputedStyle(ink).clipPath") == "none"
+    finally:
+        page.close()
+
+
+def test_a_name_fits_its_line_when_the_book_was_closed_before_the_answer_came(site):
+    """The visitor signs and closes the book at once. The name is fitted and written when they open the book again."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="no-preference")
+    # The answer waits until the test lets it through.
+    page.add_init_script("""const ask = window.fetch; window.fetch = (...all) => all[1]?.method === 'POST'
+      ? new Promise(go => { window.answer = () => go(); }).then(() => ask(...all)) : ask(...all);""")
+    try:
+        _, book, signed = _guest_book(page, base, [])
+        for name, long in (("Maximiliana Featherstonehaugh-Cholmonde", False), ("W" * 40, True)):
+            page.locator(".rotunda .guest-book").click()
+            if signed:
+                book.get_by_role("button", name="Sign for someone else").click()
+            book.get_by_label("Your name").fill(name)
+            book.locator(".book-sign").click()
+            page.wait_for_function("() => !!window.answer")
+            page.keyboard.press("Escape")
+            expect(book).not_to_be_visible()
+            page.evaluate("() => { answer(); window.answer = null; }")
+            page.wait_for_function("who => document.querySelector('.book-ink bdi')?.textContent === who", arg=name)
+            page.locator(".rotunda .guest-book").click()
+            line = book.locator(".book-ink")
+            expect(line).to_have_class(re.compile("long" if long else "wet"))
+            assert line.evaluate("line => line.scrollWidth <= line.parentNode.clientWidth && line.querySelector('bdi').getBoundingClientRect().right <= innerWidth"), name
+            page.keyboard.press("Escape")
+    finally:
+        page.close()
 
 
 def test_an_open_guest_book_drops_a_signature_that_was_taken_out(site):
@@ -5838,7 +5956,19 @@ def test_controls_fade_after_a_walk_on_the_keys_but_stay_for_the_tab_key(site):
         page.wait_for_timeout(1100)
         expect(bars[0]).to_have_css("opacity", "1")
         expect(dialog.locator(":focus-visible")).to_have_css("outline-color", "rgb(169, 250, 255)")
+        # On the quality menu an arrow belongs to the menu, so the bar stays and nobody walks. On the button after it, an arrow walks.
+        expect(dialog.locator(".quality")).to_be_focused()
+        stood = page.evaluate("pose()")
         page.keyboard.press("ArrowUp")
+        expect(dialog).not_to_have_class(re.compile(r"\bobserving\b"))
+        expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
+        page.wait_for_timeout(1100)
+        expect(bars[0]).to_have_css("opacity", "1")
+        assert page.evaluate("pose()") == stood
+        page.keyboard.press("Tab")
+        expect(dialog.locator(".sound")).to_be_focused()
+        page.keyboard.press("ArrowUp")
+        page.wait_for_function("was => pose()[1] > was[1]", arg=stood)
         expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
         for bar in bars:
             expect(bar).to_have_css("opacity", "0")
@@ -6522,6 +6652,182 @@ def test_museum_controls_fit_every_screen(site, width, height):
         dialog.locator(".pause-reef").click()
         expect(dialog.locator(".begin")).to_be_visible()
         assert dialog.evaluate(CONTROL_FAULTS) == [], "study room"
+    finally:
+        page.close()
+
+
+def test_the_page_says_a_visitor_sits_before_the_seat_is_drawn(site):
+    """Asked for less motion, sitting down is one step. The first picture from the seat already counts as seated, and the
+    first from the floor again does not."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
+    page.add_init_script(_UNDRAWN.replace("return one.call(this, at, v);", """if (at && ours(this) && name.get(at) === 'stature')
+      (window.told ??= []).push([v < 1.8, document.querySelector('.rotunda').classList.contains('seated')]); return one.call(this, at, v);"""))
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 6)
+        rest = dialog.locator(".rest")
+        for word in ("Sit down", "Stand up"):
+            expect(rest).to_have_text(word)
+            page.evaluate("() => { window.told = []; }")
+            rest.click()
+            page.wait_for_function("told.length")
+            low = word == "Sit down"
+            assert set(map(tuple, page.evaluate("told"))) == {(low, low)}, word
+    finally:
+        page.close()
+
+
+@pytest.mark.parametrize("motion", ["no-preference", "reduce"])
+def test_a_visitor_sits_down_in_the_aquarium_and_gets_up_again(site, motion):
+    """By the great window and in the dome, a button offers the nearest seat. The visitor's eyes come down to it, they
+    can look round but not slide off, and a step or the same button puts them back on the floor where they stood."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion=motion)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_UNDRAWN.replace(
+        "return one.call(this, at, v);", "if (at && ours(this) && name.get(at) === 'stature') window.stature = v; return one.call(this, at, v);"))
+    where = lambda: [round(v, 2) for v in page.evaluate("[...pose().slice(0, 2), stature]")]
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 6)
+        page.wait_for_function("pose()[1] > -5.4")
+        # From the door the seats are in plain view, so the offer is there without looking for it.
+        rest = dialog.locator(".rest")
+        expect(rest).to_have_text("Sit down")
+        # The upper row from the door's side, the lower one from the window's, and the bench inside the dome.
+        for spot, eyes, seat in (((3, -3.6), 1.59, (2.26, 5.0, -3.06, -2.5)), ((3, -1.3), 1.17, (2.26, 5.0, -2.5, -1.94)), ((1.6, 8), 1.17, (2.2, 2.75, 7, 9))):
+            if spot[1] > -2:
+                _walk_to(page, 0, -4.4)
+                _walk_to(page, 0, -1.3)
+            if spot[1] > 0:
+                _walk_to(page, 0, 2.5)
+                expect(rest).to_be_hidden()
+            _walk_to(page, *spot, near=.6)
+            expect(rest).to_have_text("Sit down")
+            stood = where()
+            rest.click()
+            expect(rest).to_have_text("Stand up")
+            page.wait_for_function("eyes => Math.abs(stature - eyes) < .001", arg=eyes)
+            page.wait_for_timeout(200)
+            x, y, _ = where()
+            left, right, south, north = seat
+            assert left <= x <= right and south <= y <= north, (x, y)
+            assert dialog.evaluate(CONTROL_FAULTS) == []
+            heading = page.evaluate("pose()[2]")
+            page.keyboard.down("ArrowRight")
+            page.wait_for_function("was => Math.abs(pose()[2] - was) > .1", arg=heading)
+            page.keyboard.up("ArrowRight")
+            page.wait_for_timeout(200)
+            assert where() == [x, y, eyes], "turning the head moved the visitor off the seat"
+            heading = page.evaluate("pose()[2]")
+            page.wait_for_timeout(300)
+            assert abs(page.evaluate("pose()[2]") - heading) < .01, "the view went back to the glass after the visitor turned away"
+            if spot[1] > 0:
+                page.keyboard.press("w")
+            else:
+                rest.click()
+            page.wait_for_function("stature === 1.8")
+            expect(rest).not_to_have_text("Stand up")
+            page.wait_for_timeout(200)
+            assert math.dist(where()[:2], stood[:2]) < .4, (where(), stood)
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_a_visitor_who_sits_back_down_on_the_way_up_still_gets_up_on_to_the_floor(site):
+    """A tap on the row in front while getting up sits the visitor down again. The place they stand up to stays the one
+    on the floor they first sat down from, not the point over the seats where the tap caught them."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="no-preference")
+    page.add_init_script(_UNDRAWN.replace(
+        "return one.call(this, at, v);", "if (at && ours(this) && name.get(at) === 'stature') window.stature = v; return one.call(this, at, v);"))
+    where = lambda: page.evaluate("[...pose().slice(0, 2), stature]")
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 6)
+        page.wait_for_function("pose()[1] > -5.4")
+        _walk_to(page, 3, -3.7, near=.6)
+        stood = where()
+        rest = dialog.locator(".rest")
+        rest.click()
+        page.wait_for_function("Math.abs(stature - 1.59) < .001")
+        page.keyboard.down("PageDown")
+        page.wait_for_timeout(900)
+        page.keyboard.up("PageDown")
+        rest.click()
+        page.wait_for_function("stature > 1.62", polling="raf")
+        page.mouse.click(187, 420)
+        expect(rest).to_have_text("Stand up")
+        page.wait_for_function("Math.abs(stature - 1.59) < .001 || Math.abs(stature - 1.17) < .001")
+        page.wait_for_timeout(1200)
+        rest.click()
+        page.wait_for_function("stature === 1.8")
+        assert math.dist(where()[:2], stood[:2]) < .05, (where(), stood)
+    finally:
+        page.close()
+
+
+def test_the_ways_out_that_stay_on_a_phone_stand_in_one_row(site):
+    """When the bar of the aquarium or the garden fades on a phone, the ways to another space stay. They are the bar's whole first row, side by side,
+    and not pieces left where the bar had been."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce", has_touch=True, is_mobile=True)
+    page.add_init_script(_UNDRAWN)
+    rows = """d => { const all = [...d.querySelectorAll('.tools > *')].filter(e => e.checkVisibility()), bar = d.querySelector('.tools').getBoundingClientRect();
+      const stay = all.filter(e => e.matches('.aquarium, .garden, .walk')).map(e => e.getBoundingClientRect());
+      return { count: stay.length, tops: new Set(stay.map(r => r.top)).size, first: Math.min(...all.map(e => e.getBoundingClientRect().top)) === stay[0].top,
+        gaps: stay.slice(1).map((r, i) => Math.round(r.left - stay[i].right)), wide: stay.at(-1).right - stay[0].left > bar.width - 4,
+        away: all.filter(e => !e.matches('.aquarium, .garden, .walk')).map(e => getComputedStyle(e).opacity) }; }"""
+    try:
+        dialog = _open_museum(page, base)
+        for space in (6, 7):
+            _enter(page, dialog, space)
+            expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
+            page.wait_for_function("getComputedStyle(document.querySelector('.tools .sound')).opacity === '0'")
+            seen = dialog.evaluate(rows)
+            assert seen == {"count": 2, "tops": 1, "first": True, "gaps": [0], "wide": True, "away": ["0"] * 3}, (space, seen)
+        # The steering arrows are drawn, not letters of whichever font the phone has.
+        assert dialog.evaluate("d => [...d.querySelectorAll('[data-walk]')].map(b => [b.textContent.trim(), b.querySelector('svg path').getTotalLength() > 20])") == [["", True]] * 4
+    finally:
+        page.close()
+
+
+def test_the_museum_controls_can_be_put_away(site):
+    """One button, and the H key, clear the picture of everything else and bring it back from the same place. Walking
+    still works meanwhile, and leaving the museum brings the controls back for the next visit."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812}, reduced_motion="reduce")
+    page.add_init_script(_UNDRAWN)
+    shown = """d => [...d.querySelectorAll('button,a,select,.placard,.compass')].filter(e => e.checkVisibility({ visibilityProperty: true }))
+      .map(e => e.className || e.getAttribute('aria-label'))"""
+    try:
+        dialog = _open_museum(page, base)
+        hud = dialog.locator(".hud")
+        for space in (None, 7):
+            if space:
+                _enter(page, dialog, space)
+            before, place = dialog.evaluate(shown), hud.bounding_box()
+            assert len(before) > 6
+            expect(hud).to_have_accessible_name("Hide the controls")
+            hud.click()
+            expect(hud).to_have_accessible_name("Show the controls")
+            assert dialog.evaluate(shown) == ["hud"]
+            assert hud.bounding_box() == place and place["width"] >= 44
+            if space:
+                was = page.evaluate("pose()")
+                page.keyboard.down("w")
+                page.wait_for_function("was => pose()[1] - was[1] > .3", arg=was)
+                page.keyboard.up("w")
+            page.keyboard.press("h")
+            assert dialog.evaluate(shown) == before
+        page.keyboard.press("h")
+        page.keyboard.press("Escape")
+        page.locator(".museum-entry").click()
+        expect(dialog.locator(".leave")).to_be_visible()
+        expect(hud).to_have_accessible_name("Hide the controls")
     finally:
         page.close()
 

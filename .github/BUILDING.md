@@ -107,7 +107,7 @@ Only a change to the architecture needs Blender. The normal site build uses the 
 | `rooms.js` | the study rooms, their texts and the tools every room is built with |
 | `exhibits.js`, `landmarks.js` | what each exhibit does when set going; the door and the landmark of each room |
 | `reader.js` | the reading panel: a project's own page, or a study's notes, beside its exhibit |
-| `lectern.js`, `guestbook.js`, `guestbook-rules.js` | the lectern in the hall, the guest book on it, and what may be written there (kept by `scripts/guestbook/`, see its README) |
+| `lectern.js`, `guestbook.js`, `guestbook-rules.js`, `room-marks.js` | the lectern in the hall, the guest book on it, the mark each room adds to a signature, and what may be written there (kept by `scripts/guestbook/`, see its README) |
 | `mailroom.js` | the sorting hall: its letters, pigeonholes, tree and desk, and the chute in the hall |
 | `airport.js`, `lights.js` | the Flight deck's airfield, its airliners and their timetable; the soft points of light over it |
 | `ambience.js`, `scores.js`, `instruments.js` | the sound: every space's bed and its places; the music of the study rooms; the instruments it is played on |

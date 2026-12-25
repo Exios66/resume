@@ -9,6 +9,7 @@ function openStore({ now = () => new Date(), rows = [], locked = () => false, bo
   class Clock extends Date { constructor(...given) { super(...(given.length ? given : [now()])); } }
   const range = (top,left,high = 1,wide = 1) => {
     const own = {
+      setValue: value => { cells[top-1][left-1] = value; },
       getValues: () => Array.from({ length:high },(_,i) => Array.from({ length:wide },(_,j) => cells[top-1+i]?.[left-1+j] ?? "")),
       insertCheckboxes() { if (!boxes) throw new Error("no box today"); return own; }, setFontWeight: () => own, setNumberFormat: () => own
     };
@@ -60,7 +61,8 @@ if (require.main === module) {
   const names = [["Noor","The orrery alone was worth the climb."],["Tomás R.","I stayed for the whole tide."],["Zoë O’Brien",""],
     ["小林","水族館がとてもきれいでした。"],["Priya & Sam","We walked the tunnel three times. Our youngest waved at every fish."],
     ["Etta","The spots on the jellies are just right 🪼"],["The Okafor family","Checked the orbits. They hold."]];
-  for (const [name,message] of names) { store.post({ name, message }); store.tick(name); }
+  const rooms = ["aquarium","garden","flight","orbits","tide","spiral","lattice","grove","sorting"];
+  names.forEach(([name,message],i) => { store.post({ name, message, rooms:rooms.slice(0,i*2%10) }); store.tick(name); });
   require("node:http").createServer((request,response) => {
     let body = "";
     request.on("data",part => { body += part; }).on("end",() => {
