@@ -5956,7 +5956,19 @@ def test_controls_fade_after_a_walk_on_the_keys_but_stay_for_the_tab_key(site):
         page.wait_for_timeout(1100)
         expect(bars[0]).to_have_css("opacity", "1")
         expect(dialog.locator(":focus-visible")).to_have_css("outline-color", "rgb(169, 250, 255)")
+        # On the quality menu an arrow belongs to the menu, so the bar stays and nobody walks. On the button after it, an arrow walks.
+        expect(dialog.locator(".quality")).to_be_focused()
+        stood = page.evaluate("pose()")
         page.keyboard.press("ArrowUp")
+        expect(dialog).not_to_have_class(re.compile(r"\bobserving\b"))
+        expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
+        page.wait_for_timeout(1100)
+        expect(bars[0]).to_have_css("opacity", "1")
+        assert page.evaluate("pose()") == stood
+        page.keyboard.press("Tab")
+        expect(dialog.locator(".sound")).to_be_focused()
+        page.keyboard.press("ArrowUp")
+        page.wait_for_function("was => pose()[1] > was[1]", arg=stood)
         expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
         for bar in bars:
             expect(bar).to_have_css("opacity", "0")
