@@ -227,7 +227,7 @@ class PortfolioAdditionTests(unittest.TestCase):
             captions.append(parser.text(caption[0]))
         self.assertIn("recorded traffic shortly after 16:00 UTC on 22 December 2026", captions[0])
         manifest = (checks.ROOT / "projects/aeroglobe/figures/MANIFEST.txt").read_text(encoding="utf-8")
-        self.assertIn("at 6a1088a", manifest)
+        self.assertIn("at 0b6318d", manifest)
         for name in ("globe-traffic.jpg", "flight-chase.jpg", "globe-day.jpg"):
             self.assertIn(f"{name} <- ", manifest)
         self.assertFalse((checks.DOCS / "projects/aeroglobe/report.html").exists(), "AeroGlobe is a case study only")
