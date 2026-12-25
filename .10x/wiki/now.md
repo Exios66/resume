@@ -35,7 +35,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| the branch of this page | Sitting in the aquarium, hiding the controls, the garden's bridge and shore, the guest book's stamp and ink | base `main`; merges on the owner's word |
+| #241 | Sitting in the aquarium, hiding the controls, the garden's bridge and shore, the guest book's stamp and ink | base `main`; merges on the owner's word |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | another session's, base `main`; leave `projects/degen-llms*` to it |
 | #238 | GPAs corrected on the résumé, About and Research | another session's, base `main`; leave the GPA lines to it |
 

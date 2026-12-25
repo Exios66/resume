@@ -2,7 +2,7 @@
 title: History
 summary: One line per shipped change or milestone, newest first. Full narrative is in .10x/archive/.
 tags: [history]
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # History
@@ -15,6 +15,7 @@ evidence. Long-form notes up to 19 December 2026 are in
 
 | Date | PR or run | What shipped |
 | --- | --- | --- |
+| 2026-12-25 | #241 | In the museum a visitor can sit down in the aquarium, hide the controls with the eye button or H, and sign the guest book with a stamp of the rooms they saw, in ink that writes itself. The garden's bridge boards and moss meet the paving without a gap |
 | 2026-12-24 | #240 | AeroGlobe pages follow its full recorded day, 22 December 2026, pinned to `0b6318d`: accuracy up to an hour ahead, how aircraft out of range are drawn, new counts and three new captures |
 | 2026-12-24 | AI Build-out Ledger correction | The page, card and README no longer call three stretches bubble-like growth: 20% of like random walks score as high. Repinned to bubble-tracker `cb79884`, with new revision counts and lead image; 62 number checks |
 | 2026-12-24 | #239 | Audit of the whole site after the museum's release: Shift+Tab no longer hides the focused control under the sticky header, the terminal page holds its place while its script loads, and small gaps on Home, Writing, Projects and Search are closed |
