@@ -105,8 +105,10 @@ float table(vec3 p) {
 }
 float things(vec3 p) { return min(machine(p),table(p)); }
 
+// A line along an axis would divide by nothing where it meets a wall. It is turned by a hair, to the side it already leans.
+vec3 steady(vec3 d) { return mix(d,mix(vec3(-1e-5),vec3(1e-5),step(0.,d)),1.-step(vec3(1e-5),abs(d))); }
 Hit trace(vec3 o, vec3 d) {
-  d+=(1.-step(vec3(1e-5),abs(d)))*1e-5;
+  d=steady(d);
   Hit h;
   h.room=-1;
   float gone=0.;
@@ -444,7 +446,8 @@ Look look(vec3 o, vec3 d, Hit h, float spread) {
 
 // Below the surface: the line bends, meets the steps, a wall or the bed, and loses its reds on the way.
 vec3 under(vec3 p, vec3 d, float spread, float away) {
-  vec2 e=(mix(poolLo,poolHi,step(0.,d.xy))-p.xy)/(d.xy+(1.-step(vec2(1e-5),abs(d.xy)))*1e-5);
+  d=steady(d);
+  vec2 e=(mix(poolLo,poolHi,step(0.,d.xy))-p.xy)/d.xy;
   float down=(bedZ-p.z)/min(d.z,-1e-3), t=min(min(e.x,e.y),down);
   vec3 n=t==down ? vec3(0.,0.,1.) : e.x<e.y ? vec3(-sign(d.x),0.,0.) : vec3(0.,-sign(d.y),0.);
   for (int k=1;k<=${pool.steps};k++) {
