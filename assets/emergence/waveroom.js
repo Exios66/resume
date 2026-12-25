@@ -1,7 +1,7 @@
 // Draws the wave room. The other rooms are meshes; this one is worked out along every line of sight, because what
 // makes it is light on water and glazed tile: a line meets the hall, then goes on once more, off the tile or off the
 // water and, through the water, down to the floor of the pool. Its plan is in poolroom.js and its water in ripples.js.
-import { begin, compile, waterLight } from "./render-passes.js";
+import { begin, compile, complete, waterLight } from "./render-passes.js";
 import { hall, pool, alcoves, bench, doorway, piers, pierRadius, desk, hours, between } from "./poolroom.js";
 import { water, across, along } from "./ripples.js";
 
@@ -612,7 +612,7 @@ export function wavePass(gl, scene) {
   let sheet, set, smooth, picture, buffer, wide = 0, high = 0;
   const pond = water(), glass = document.createElement("canvas"), page = glass.getContext("2d");
   Object.assign(glass,setting);
-  let hour = 1, from = hours[hour], since = -blendLasts, shown = null, awake = false, last = null, quiet = true;
+  let hour = 1, from = hours[hour], since = -blendLasts, shown = null, awake = false, last = null;
   const now = time => { const u = Math.max(0,Math.min(1,(time-since)/blendLasts)); return between(from,hours[hour],u*u*(3-2*u)); };
   function texture(unit) {
     const made = gl.createTexture();
@@ -654,6 +654,8 @@ export function wavePass(gl, scene) {
     buffer = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER,buffer);
     gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,picture,0);
+    // A picture the device has no memory for is reported, and the museum falls back.
+    complete(gl);
     [wide,high] = [w,h];
   }
   // How much light each opening gives the hall at this hour.
@@ -678,7 +680,7 @@ export function wavePass(gl, scene) {
     },
     // Whether somebody is at the computer. Its screen saver plays while nobody is.
     wake(on) { awake = on; },
-    touch(x, y, depth, breadth) { pond.touch(x,y,depth,breadth); quiet = false; },
+    touch(x, y, depth, breadth) { pond.touch(x,y,depth,breadth); },
     height: pond.height,
     draw({ time, camera, zoom, lift, w, h }, target) {
       open();
@@ -721,6 +723,8 @@ export function wavePass(gl, scene) {
       gl.uniform2f(smooth.texel,1/w,1/h);
       gl.drawArrays(gl.TRIANGLES,0,3);
       gl.bindTexture(gl.TEXTURE_2D,null);
+      // Everything drawn after this expects the first unit.
+      gl.activeTexture(gl.TEXTURE0);
       gl.enable(gl.DEPTH_TEST);
     }
   };

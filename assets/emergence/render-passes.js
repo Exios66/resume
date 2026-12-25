@@ -60,7 +60,7 @@ function attachment(gl,unit,depth,width,height,filter=gl.NEAREST) {
 
 // Restore the default target before reporting a failure, so the caller can
 // fall back to the guide without drawing into a broken framebuffer.
-function complete(gl) {
+export function complete(gl) {
   const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
   gl.bindFramebuffer(gl.FRAMEBUFFER,null);
   gl.activeTexture(gl.TEXTURE0);

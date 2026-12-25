@@ -473,6 +473,8 @@ export function createGallery(dialog, models, portrait, observe) {
     if (!walking) return;
     walking = false;
     walk.exit();
+    // The computer's screen belongs to the room it stands in.
+    document.querySelector(".terminal[open]")?.close();
     canvas.hidden = false;
     dialog.classList.remove("walking","in-room");
     delete dialog.dataset.space;
@@ -559,7 +561,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=1e35de694e").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=67574e236b").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
@@ -810,7 +812,7 @@ export function createGallery(dialog, models, portrait, observe) {
         reads:slug ? "Case study" : "Study notes", read:() => slug ? reader.read(new URL("projects/"+slug+".html",document.baseURI).href,title) : reader.notes(study) };
     };
     const rest = room => ({ name:spaces[room][0], about:[spaces[room][1],routes[room]], words:wordsFor[room], seen:been.has(room), here:here === room, go:travel(room) });
-    return [{ name:"Rotunda", about:["The hall in the middle, with seven exhibits round it. Every other place opens off it."], words:wordsFor[-1], seen:true, here:here === -1, go:leaveWalk },
+    return [{ name:"Rotunda", about:["The hall in the middle, with seven exhibits round it. Every other place opens off it."], words:wordsFor[-1], seen:true, here:here === -1, go:() => { leaveWalk(); walkButton.focus({ preventScroll:true }); } },
       ...tour.map(bay), ...[6,7,9].map(rest)];
   };
   let openTerminal;
@@ -818,7 +820,7 @@ export function createGallery(dialog, models, portrait, observe) {
     const room = dialog.dataset.space;
     wake(true);
     try {
-      openTerminal ??= import("./terminal.js?v=a4c8bdbde3").then(({ createTerminal }) => {
+      openTerminal ??= import("./terminal.js?v=c3e7d7f4bf").then(({ createTerminal }) => {
         const now = {};
         const open = createTerminal(dialog,{ places:around, hours:{ get names() { return now.hours.names; }, now:() => now.hours.now(), turn:k => now.hours.turn(k) },
           sound:() => { sound.click(); return sounding(); }, asleep:() => now.wake(false) });
@@ -953,7 +955,7 @@ export function createGallery(dialog, models, portrait, observe) {
     context ??= new Context();
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=0a0264a2c8").then(({createAmbience, spaceOf}) => {
+    ambienceReady ??= import("./ambience.js?v=e0942bbecd").then(({createAmbience, spaceOf}) => {
       ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());

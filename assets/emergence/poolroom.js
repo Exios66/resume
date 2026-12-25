@@ -114,19 +114,46 @@ export function seatAhead(x, y) {
 export const onWaveSeat = (x, y) => y > -.34 && y < .06 && x > brink.from-.3 && x < brink.to+.3 ||
   alcoves.some(nook => { const [u,v] = into(nook,x,y); return nook.bench && abs(u) < nook.half && v > nook.deep-bench.deep-.1 && v < nook.deep+.4; });
 
-// Whether someone here can see that place on the water: out through the mouth of the alcove they are in, and past the
-// piers and the desk.
-export function overlooks(x, y, u, v) {
-  const nook = alcoves.find(nook => { const [a,b] = into(nook,x,y); return b > 0 && abs(a) <= nook.half; });
-  if (nook) {
-    const [a,b] = into(nook,x,y), [c,d] = into(nook,u,v);
-    if (abs(a+(c-a)*b/(b-d)) > nook.half) return false;
+const nookAt = (x, y) => alcoves.find(nook => { const [a,b] = into(nook,x,y); return b > 0 && abs(a) <= nook.half; });
+// How near the straight line from x,y to u,v comes to the point p,q.
+function passes(x, y, u, v, p, q) {
+  const t = max(0,min(1,((p-x)*(u-x)+(q-y)*(v-y))/((u-x)**2+(v-y)**2 || 1)));
+  return hypot(x+(u-x)*t-p,y+(v-y)*t-q);
+}
+// Whether someone at x,y can see the place u,v: in and out through the mouths of the alcoves, and past the piers.
+export function sees(x, y, u, v) {
+  const from = nookAt(x,y), to = nookAt(u,v);
+  // From a place in an alcove the line has to go out through its mouth, to somewhere in front of its wall.
+  const shut = (nook, [a,b], [c,d]) => d > 0 || abs(a+(c-a)*b/(b-d)) > nook.half;
+  if (from !== to && (from && shut(from,into(from,x,y),into(from,u,v)) || to && shut(to,into(to,u,v),into(to,x,y)))) return false;
+  return !piers.some(([p,q]) => passes(x,y,u,v,p,q) < pierRadius);
+}
+// The same for a place on the water, which the old computer can hide too.
+export const overlooks = (x, y, u, v) => sees(x,y,u,v) && passes(x,y,u,v,desk.x,desk.y) >= .3;
+
+// The way on foot from one place to another, round the pool: the points to walk through, the last one included. The turning
+// points are the four corners of the walk and the front of each alcove.
+const turnings = [[-5.6,-3.6],[7,-3.6],[7,13.6],[-5.6,13.6],...alcoves.map(nook => outOf(nook,0,-1))];
+const open = ([x,y], [u,v]) => {
+  const n = Math.ceil(hypot(u-x,v-y)/.04) || 1;
+  for (let k=0;k<=n;k++) if (!wavePath(x+(u-x)*k/n,y+(v-y)*k/n)) return false;
+  return true;
+};
+export function waveWay(x, y, u, v) {
+  const at = [[x,y],...turnings,[u,v]], end = at.length-1, far = at.map((_,k) => k ? Infinity : 0), before = [], left = new Set(at.keys());
+  while (left.size) {
+    const k = [...left].reduce((a,b) => far[b] < far[a] ? b : a);
+    left.delete(k);
+    if (k === end || far[k] === Infinity) break;
+    for (const n of left) {
+      const long = far[k]+hypot(at[n][0]-at[k][0],at[n][1]-at[k][1]);
+      if (long < far[n] && open(at[k],at[n])) { far[n] = long; before[n] = k; }
+    }
   }
-  const beside = (p, q, wide) => {
-    const t = max(0,min(1,((p-x)*(u-x)+(q-y)*(v-y))/((u-x)**2+(v-y)**2 || 1)));
-    return hypot(x+(u-x)*t-p,y+(v-y)*t-q) < wide;
-  };
-  return !piers.some(([p,q]) => beside(p,q,pierRadius)) && !beside(desk.x,desk.y,.3);
+  if (far[end] === Infinity) return null;
+  const way = [];
+  for (let k=end;k;k=before[k]) way.unshift(at[k]);
+  return way;
 }
 
 // A swell sets out from the far wall this often, in seconds, and rolls the length of the pool to the steps. There it

@@ -473,6 +473,8 @@ export function createGallery(dialog, models, portrait, observe) {
     if (!walking) return;
     walking = false;
     walk.exit();
+    // The computer's screen belongs to the room it stands in.
+    document.querySelector(".terminal[open]")?.close();
     canvas.hidden = false;
     dialog.classList.remove("walking","in-room");
     delete dialog.dataset.space;
@@ -810,7 +812,7 @@ export function createGallery(dialog, models, portrait, observe) {
         reads:slug ? "Case study" : "Study notes", read:() => slug ? reader.read(new URL("projects/"+slug+".html",document.baseURI).href,title) : reader.notes(study) };
     };
     const rest = room => ({ name:spaces[room][0], about:[spaces[room][1],routes[room]], words:wordsFor[room], seen:been.has(room), here:here === room, go:travel(room) });
-    return [{ name:"Rotunda", about:["The hall in the middle, with seven exhibits round it. Every other place opens off it."], words:wordsFor[-1], seen:true, here:here === -1, go:leaveWalk },
+    return [{ name:"Rotunda", about:["The hall in the middle, with seven exhibits round it. Every other place opens off it."], words:wordsFor[-1], seen:true, here:here === -1, go:() => { leaveWalk(); walkButton.focus({ preventScroll:true }); } },
       ...tour.map(bay), ...[6,7,9].map(rest)];
   };
   let openTerminal;

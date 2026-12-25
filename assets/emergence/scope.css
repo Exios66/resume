@@ -735,6 +735,16 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda :is(.compass,.hud) { top: 60px; }
   .rotunda .field-art { display: none; }
 }
+/* A small phone on its side: the wave room's seven buttons fit one row, and the plan keeps clear of a second row of tools. */
+@media (max-height: 510px) and (min-width: 601px) and (max-width: 700px) {
+  .rotunda.walking .gallery-nav { gap: 5px; }
+  .rotunda.walking .gallery-nav [data-walk] { width: 44px; min-width: 44px; padding-inline: 0; }
+  .rotunda.walking .gallery-nav :is(.gaze,.rest,.begin,.feed) { padding-inline: 10px; }
+}
+@media (max-height: 510px) and (max-width: 600px) {
+  .rotunda :is(.compass,.hud) { top: 112px; }
+  .rotunda.walking .gallery-nav { flex: none; width: 320px; }
+}
 @media (forced-colors: active) {
   .tools { border-color: ButtonText; }
   .rotunda .tools > * { border: 1px solid ButtonText; }
@@ -756,11 +766,11 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .terminal::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(#0000 0 2px,#00000024 2px 3px); }
 .terminal-bar { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 18px; border-bottom: 1px solid var(--rule); background: #120e2a; color: var(--fg-dim); }
 .terminal-bar i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 10px var(--rose); }
-.terminal-bar .host { color: var(--fg); }
+.terminal-bar .host { color: var(--fg); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .terminal-bar .at { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .terminal button, .terminal input { font: inherit; color: inherit; }
 .terminal button { box-sizing: border-box; min-height: 44px; padding: 8px 16px; border: 1px solid var(--rule); border-radius: 8px; background: #1a1438; cursor: pointer; }
-.terminal-bar .terminal-close { margin-left: auto; white-space: nowrap; }
+.terminal-bar .terminal-close { flex: none; margin-left: auto; white-space: nowrap; }
 .terminal-screen { overflow-y: auto; overscroll-behavior: contain; padding: 16px 22px; scrollbar-color: var(--rule) transparent; position: relative; }
 .terminal-screen:focus { outline: none; }
 .terminal-screen h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -797,7 +807,14 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .terminal form { padding: 4px 8px 4px 14px; }
   .terminal-chips { padding: 4px 12px 14px; }
 }
+@media (max-width: 359px) { .terminal-bar { gap: 8px; } .terminal-bar .terminal-close { padding-inline: 9px; } }
 @media (max-height: 480px) { .terminal { height: calc(100dvh - 12px); } .terminal-card { display: none; } .terminal-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 8px; } }
+/* On a phone on its side the line to type on and the buttons share a row, which leaves more of the glass for reading. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .terminal { grid-template-columns: minmax(200px,1fr) minmax(0,auto); }
+  .terminal > :is(.terminal-bar,.terminal-screen) { grid-column: 1 / -1; }
+  .terminal .terminal-chips { padding: 4px 10px; border-top: 1px solid var(--rule); align-items: center; }
+}
 @media (forced-colors: active) {
   .terminal { border-color: CanvasText; }
   .terminal::after, .terminal-card { display: none; }

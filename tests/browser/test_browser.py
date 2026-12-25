@@ -6757,13 +6757,13 @@ CONTROL_FAULTS = """d => {
       if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1)
         faults.push('overlap: ' + name + ' and ' + other);
   });
-  for (const e of d.querySelectorAll('.tools > *'))
+  for (const e of d.querySelectorAll('.tools > *,.gallery-nav > *'))
     if (e.checkVisibility() && e.scrollWidth > e.clientWidth + 1) faults.push('clipped: ' + e.className);
   return faults;
 }"""
 
 
-@pytest.mark.parametrize("width,height", [(320, 640), (375, 812), (812, 375), (1280, 800)])
+@pytest.mark.parametrize("width,height", [(320, 640), (375, 812), (568, 320), (640, 360), (812, 375), (1280, 800)])
 def test_museum_controls_fit_every_screen(site, width, height):
     """The hall, a close-up, the garden with its two extra buttons and the aquarium keep every control on
     screen, thumb-sized, unclipped and clear of its neighbours."""
@@ -6782,6 +6782,15 @@ def test_museum_controls_fit_every_screen(site, width, height):
             expect(dialog).to_have_attribute("data-space", space, timeout=ROOM_OPENS)
             page.mouse.move(width / 2, height / 2)
             assert dialog.evaluate(CONTROL_FAULTS) == [], room
+        # The wave room's computer keeps everything on its glass, with room left to read.
+        dialog.locator(".begin").click()
+        computer = page.locator(".terminal")
+        expect(computer).to_be_visible(timeout=20000)
+        assert computer.evaluate(CONTROL_FAULTS) == []
+        assert computer.evaluate("""c => { const glass = c.getBoundingClientRect(), screen = c.querySelector('.terminal-screen');
+          return [...c.querySelectorAll('.terminal-bar *')].every(e => !e.checkVisibility() || e.getBoundingClientRect().right <= glass.right) && screen.clientHeight > innerHeight * .4; }""")
+        page.keyboard.press("Escape")
+        expect(computer).to_be_hidden()
         # A study room, with its exhibit's button.
         dialog.locator(".walk").click()
         dialog.locator(".enter-room").click()
@@ -7685,6 +7694,132 @@ def test_the_old_computer_is_a_guide_to_the_museum(site, width, height, motion):
         expect(dialog.locator(".gallery-nav a")).to_have_attribute("href", re.compile("digital-mailroom"))
         expect(computer).to_be_hidden()
         assert not errors, errors
+    finally:
+        page.close()
+
+
+# Where a point of the wave room lies on the screen, from the scale its shader is given.
+_PROJECT = """(() => { const P = WebGL2RenderingContext.prototype, name = new WeakMap(), locate = P.getUniformLocation, pair = P.uniform2f;
+  P.getUniformLocation = function(program, n) { const at = locate.call(this, program, n); if (at) name.set(at, n); return at; };
+  P.uniform2f = function(at, x, y) { if (at && this.canvas.classList?.contains('walk-view') && name.get(at) === 'scale') window.zoom = [x, y]; return pair.call(this, at, x, y); };
+  window.spot = (u, v, high, eye = 1.8) => { const [x, y, h, lift] = pose(), dx = u-x, dy = v-y, z = dx*Math.sin(h)+dy*Math.cos(h);
+    return [(1+(dx*Math.cos(h)-dy*Math.sin(h))*zoom[0]/z)/2*innerWidth, (1-(high-eye)*zoom[1]/z-lift)/2*innerHeight, z]; }; })()"""
+
+
+def test_a_tap_in_the_wave_room_is_for_what_the_visitor_sees(site):
+    """A tap used to go through whatever stood in the way. From the west walk the door lies behind the computer, and a tap
+    on the computer led out of the room. A seat across the pool put the visitor down on another one, or nowhere."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="no-preference")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_BRISK + _UNDRAWN + ";" + _PROJECT)
+    try:
+        dialog = _open_museum(page, base)
+        computer = page.locator(".terminal")
+        _enter(page, dialog, 9)
+        page.wait_for_function("pose()[1] > -4.5", timeout=20000)
+        for place in ((-1, -4.6), (-5.6, -4.6), (-7, 6.2)):
+            _walk_to(page, *place)
+
+        def face(u, v):
+            """Turn until the place is in the middle third of the view."""
+            for _ in range(6):
+                x, y, heading, _lift = page.evaluate("pose()")
+                turn = math.remainder(math.atan2(u - x, v - y) - heading, 2 * math.pi)
+                if abs(turn) < .12:
+                    return
+                far = max(-900, min(900, turn * 1280 / 3))
+                page.mouse.move(640 + far / 2, 330)
+                page.mouse.down()
+                page.mouse.move(640 - far / 2, 330, steps=4)
+                page.wait_for_timeout(90)
+                page.mouse.up()
+                page.wait_for_timeout(60)
+            raise AssertionError("never faced it")
+
+        # The computer, with the door in line behind it.
+        face(-2.55, -1.75)
+        page.mouse.click(*page.evaluate("spot(-2.55, -1.75, 1.04)")[:2])
+        expect(computer).to_be_visible(timeout=20000)
+        expect(dialog).to_have_attribute("data-space", "9")
+        page.keyboard.press("Escape")
+        expect(computer).to_be_hidden()
+        # From the walk beside the pool, the far end of its near edge: round the corner, and down there.
+        _walk_to(page, -5.6, 8.6)
+        face(4.5, 0)
+        page.mouse.click(*page.evaluate("spot(4.5, -.1, 0)")[:2])
+        expect(dialog.locator(".rest")).to_have_text("Stand up", timeout=30000)
+        page.wait_for_function("Math.abs(pose()[1]+.02) < .03", timeout=20000)
+        x, y = page.evaluate("pose().slice(0, 2)")
+        assert abs(x - 4.5) < 1.3, (x, y)
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_leaving_the_wave_room_takes_its_buttons_and_its_computer_along(site):
+    """Back in the guided hall, a glance at another window brought the room's buttons up there. Going to the hall from
+    the computer lost the keyboard's place. A lost graphics context left the terminal open over the hall."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1280, "height": 800}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_UNDRAWN)
+
+    def use():
+        # The controls fade while nobody moves; a hand on the mouse brings them back.
+        page.mouse.move(600, 400)
+        page.mouse.move(620, 400)
+        dialog.locator(".begin").click()
+        expect(computer).to_be_visible(timeout=20000)
+
+    try:
+        dialog = _open_museum(page, base)
+        computer, title = page.locator(".terminal"), dialog.locator(".placard strong")
+        _enter(page, dialog, 9)
+        use()
+        computer.get_by_label("Terminal command").fill("go hall")
+        page.keyboard.press("Enter")
+        expect(dialog).not_to_have_attribute("data-space", re.compile("."), timeout=ROOM_OPENS)
+        expect(dialog.locator(".walk")).to_be_focused()
+        before = title.inner_text()
+        page.keyboard.press("ArrowRight")
+        expect(title).not_to_have_text(before)
+        page.evaluate("dispatchEvent(new Event('focus'))")
+        for button in (".begin", ".feed", ".rest", ".pause-reef"):
+            expect(dialog.locator(button)).to_be_hidden()
+        _enter(page, dialog, 9)
+        use()
+        page.evaluate("document.querySelector('.walk-view').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()")
+        expect(computer).to_be_hidden()
+        expect(dialog.locator(".caption")).to_contain_text("The 3D view was interrupted")
+        assert dialog.evaluate("d => d.contains(document.activeElement)")
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_the_wave_room_leaves_the_graphics_as_it_found_them(site):
+    """With effects off, the texture unit the room drew with stayed chosen, and the hall's seven medallions then showed one
+    wrong picture. A device without the memory for the room's picture gets the fallback and not a black room."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 480, "height": 300})
+    try:
+        page.goto(base + "404.html")
+        seen = page.evaluate("""async () => {
+          const { wavePass } = await import(new URL('assets/emergence/waveroom.js', document.baseURI));
+          const gl = document.createElement('canvas').getContext('webgl2'), scene = null;
+          const shot = { time:0, camera:[0,-4.4,0,1,1.8], zoom:[1,1], lift:0, w:64, h:48 }, room = wavePass(gl, scene);
+          gl.canvas.width = 64; gl.canvas.height = 48;
+          room.draw(shot, null);
+          const unit = gl.getParameter(gl.ACTIVE_TEXTURE)-gl.TEXTURE0, target = gl.getParameter(gl.FRAMEBUFFER_BINDING), wrong = gl.getError();
+          gl.checkFramebufferStatus = () => gl.FRAMEBUFFER_UNSUPPORTED;
+          let said = '';
+          try { room.draw({ ...shot, w:80 }, null); } catch (error) { said = error.message; }
+          return { unit, target, wrong, said };
+        }""")
+        assert seen == {"unit": 0, "target": None, "wrong": 0, "said": "Incomplete render target"}
     finally:
         page.close()
 

@@ -181,7 +181,8 @@ export function createTerminal(gallery, { places, hours, sound, asleep }) {
     after = undefined;
     asleep();
     if (!gallery.open) return;
-    if (!gallery.contains(document.activeElement)) opener?.focus({ preventScroll:true });
+    // The way in may have gone with the room, if the 3D view was lost meanwhile.
+    if (!gallery.contains(document.activeElement)) (opener?.checkVisibility?.() === false ? gallery.querySelector(".walk") : opener)?.focus({ preventScroll:true });
     next?.();
   });
   gallery.addEventListener("close", () => { after = undefined; panel.close(); });

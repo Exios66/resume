@@ -14,8 +14,8 @@ place to rest: there is no project behind it. **The owner approves the finished 
 ## Where things are
 
 - `poolroom.js` is the plan, with no drawing in it: the hall, the pool and its steps, the alcoves, piers and desk,
-  where a visitor can walk (`wavePath`) and sit (`waveSeat`), what can be seen from where (`overlooks`), the four
-  hours and their colours, when a swell laps and a drop falls, and where the eight bells lie.
+  where a visitor can walk (`wavePath`) and sit (`waveSeat`), what can be seen from where (`sees`, `overlooks`), the
+  way round the pool to a seat (`waveWay`), the four hours and their colours, when a swell laps and a drop falls, and where the eight bells lie.
 - `ripples.js` is the water: a wave equation on cells of a tenth of a metre, driven by swells from the far wall.
   A touch, a drop and a swell all go through the same water. It is stepped by the walk's clock.
 - `waveroom.js` draws. A fragment shader follows each line of sight to the walls, alcoves, piers, desk and water,
@@ -33,17 +33,19 @@ place to rest: there is no project behind it. **The owner approves the finished 
 
 - The names of the uniforms `eye`, `stature`, `lift` and `clockTime` are shared with the other rooms, because the
   browser tests read the visitor's position from them.
-- It uses texture units 16 to 18. The reef keeps 3 and 4.
+- It uses texture units 16 to 18. The reef keeps 3 and 4. A pass leaves unit 0 chosen: the hall's medallions rely on it.
 - `museum_chaos.py` holds the floor and the seats a second time, written without `poolroom.js`. Change both.
 - **Use the computer** walks to `keyboard` in `poolroom.js` and opens the terminal (`useComputer()` in `walk.js`). The hour
   is one of its commands (`turnHour()`). The light takes five seconds to go over; the music takes the next chord in the
   new tuning.
 - In the terminal, what a visitor types is only ever added as text, never as markup.
+- A tap is for what the visitor sees. The computer comes before the door behind it, and walls and piers hide the door, the
+  computer and the seats (`onDoor()`, `onMachine()`).
 - A bench is on offer only from in front of its alcove or inside it, so nobody sits down through a wall.
 - `lapsBy()` and `dripsBy()` count from the water's own clock, so the swell is heard as it reaches the steps.
 
 ## Proof
 
 `tests/node/waves.test.cjs` covers the plan, the seats, the water, the screen saver and how the terminal finds a place. The
-browser suite has the wave room in every test that goes through all spaces, and four of its own: touching the water and
-the hours, the computer, the seats, and its shape on the map.
+browser suite has the wave room in every test that goes through all spaces, and seven of its own: touching the water and
+the hours, the computer, the seats, its shape on the map, what a tap means, leaving it, and the graphics it leaves behind.

@@ -1,7 +1,7 @@
 // The water of the wave room, worked out rather than drawn. Its surface is a sheet of cells, and each cell follows one rule:
 // it is pulled toward the average of its four neighbours. Swells, rings from a fingertip, echoes off the walls and the
 // places where they cross all come out of that rule, and nothing here knows about any of them.
-import { pool, swellEvery, swellSpeed } from "./poolroom.js?v=82a2683f62";
+import { pool, swellEvery, swellSpeed } from "./poolroom.js?v=c0473d2f08";
 const { max, min, round, sin, exp, PI, hypot, floor, ceil } = Math;
 
 export const cell = .1, across = round((pool.x[1]-pool.x[0])/cell), along = round((pool.y[1]-pool.y[0])/cell);
@@ -33,12 +33,14 @@ export function water() {
     const turn = 2*PI*time/swellEvery, j = h-2;
     for (let i=1;i<w-1;i++) now[j*w+i] += beat*(.030*sin(turn+.5*sin(i*.061))+.011*sin(turn*1.62+i*.05)-.35*now[j*w+i]);
   }
-  // Presses the surface down in a round dimple, depth metres deep and wide metres across.
+  // Presses the surface down in a round dimple, depth metres deep and wide metres across. While the room is paused nothing
+  // evens out, so tap after tap in one place goes no further than two would. Otherwise it would dig a hole.
   function touch(x, y, depth = .035, wide = .20) {
     const a = (x-pool.x[0])/cell+.5, b = (y-pool.y[0])/cell+.5, r = 3*wide/cell;
     for (let j=max(1,floor(b-r));j<=min(h-2,ceil(b+r));j++) for (let i=max(1,floor(a-r));i<=min(w-2,ceil(a+r));i++) {
       const d = hypot(i-a,j-b)*cell/wide, push = depth*(1-d*d)*exp(-d*d);
-      now[j*w+i] -= push; before[j*w+i] -= push;
+      const k = j*w+i, down = push>0 ? min(push,max(0,now[k]+2*push)) : max(push,min(0,now[k]+2*push));
+      now[k] -= down; before[k] -= down;
     }
   }
   function draw() {

@@ -1,31 +1,31 @@
 import { portraitCard } from "./field-guide.js?v=afa37efbba";
-import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=07a3240cab";
-import { compass } from "./compass.js?v=78f0af096c";
+import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=fe82b066b4";
+import { compass } from "./compass.js?v=952379a99e";
 import { interior, hallAdditions, gardenPath, roomPath } from "./rooms.js?v=9554857f31";
-import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=dbdf1f83a6";
+import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=24fad069cd";
 import { pond, pondField, overWater, residents } from "./garden.js?v=6d4d5ddd22";
 import { bathysphere, lamps, signs, signSize, screenHigh, curtainHigh, arrival, aquariumPath, clearSight, seatBy, onSeat, standing } from "./aquarium.js?v=f7f5fc8444";
 import { hung } from "./bones.js?v=12e9a3914f";
-import { jellySources } from "./jellies.js?v=2bd0176221";
+import { jellySources } from "./jellies.js?v=2b9d57188b";
 import { skins, skinSize } from "./skins.js?v=7769bb7424";
-import { glassPass, glassSources } from "./glass.js?v=3d7ae45288";
+import { glassPass, glassSources } from "./glass.js?v=25e70f5c70";
 import { creased, surfaces } from "./surfaces.js?v=32916c87bc";
 import { sea, caustics, net } from "./water.js?v=5c0b291db3";
-import { motesPass, motesSources } from "./motes.js?v=7496de7d47";
+import { motesPass, motesSources } from "./motes.js?v=c73bdab9fd";
 import { paving, spoutBeat } from "./places.js?v=3e5dd04de5";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=2a0920c326";
 import { crowns } from "./flora.js?v=f131799c29";
-import { wavePass } from "./waveroom.js?v=e809984db9";
-import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, seatAhead, onWaveSeat, overlooks, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js?v=82a2683f62";
+import { wavePass } from "./waveroom.js?v=e3f4e68707";
+import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js?v=c0473d2f08";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, gate, wall } from "./mailroom.js?v=9912c6b08e";
 import { bays, isGallery, hallPath } from "./bays.js?v=5cec06b35b";
 import { lectern, lecternLamp } from "./lectern.js?v=c7a4c69dfb";
 import { vault } from "./ceiling.js?v=9520cfbe39";
 import { door, pivots, throughDoor } from "./landmarks.js?v=1f7e2870e5";
 import { fleet, heard as timetable, tags, masts, mastHigh, runways, taxiway, gates, terminal, level, movers } from "./airport.js?v=1b8f11c4ed";
-import { lightsPass, lightsSources } from "./lights.js?v=ce70122525";
+import { lightsPass, lightsSources } from "./lights.js?v=ff56ce2c74";
 import { croaks, caller } from "./fauna.js?v=bca1ca8f94";
-import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=8ecabf96b4";
+import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=10a33daee6";
 
 const vertex = `#version 300 es
 layout(location=0) in vec4 point;
@@ -1755,6 +1755,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   // Every room but the hall keeps moving until it is paused.
   const living = () => room>=0 && !paused;
   function syncMotion() {
+    // In the guided hall there is nothing to pause, feed or begin.
+    if (!active) return;
     pause.textContent = paused ? "Play" : "Pause";
     pause.setAttribute("aria-label",pause.textContent+" "+(room===6 ? "aquarium" : room===7 ? "garden" : "room"));
     // Food falls and fish come only while time runs.
@@ -2000,10 +2002,13 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     sing("bell"+bell);
     label("Wave room","A ring on the water",(bell<3 ? "A low" : bell<6 ? "A clear" : "A high")+" bell answers under it. The ring runs out to the walls and comes back.");
   }
-  function touchRoom(px,py,rect) {
+  function onMachine(px,py,rect) {
     const machine = sight([desk.x,desk.y,desk.top+.3],.36,rect);
-    if (machine && Math.hypot(machine.x-px,machine.y-py) < machine.r) useComputer();
-    else return touchWater(px,py,rect);
+    return !!machine && Math.hypot(machine.x-px,machine.y-py) < machine.r && sees(x,y,desk.x,desk.y);
+  }
+  function touchRoom(px,py,rect) {
+    if (!onMachine(px,py,rect)) return touchWater(px,py,rect);
+    useComputer();
     return true;
   }
   const sing = name => dialog.dispatchEvent(new CustomEvent("cue",{ detail:name }));
@@ -2073,7 +2078,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     asked = undefined;
   }
   // Where there are seats: the nearest one from here, whether a point is on one, and how high their tops are.
-  const seating = { 6:{ by:seatBy, on:onSeat, tops:[.84,.42] }, 9:{ by:waveSeat, ahead:seatAhead, on:onWaveSeat, tops:[.45,0] } };
+  const seating = { 6:{ by:seatBy, on:onSeat, tops:[.84,.42] }, 9:{ by:waveSeat, ahead:seatAhead, on:(u,v) => onWaveSeat(u,v) && sees(x,y,u,v), way:waveWay, tops:[.45,0] } };
   const offered = () => seating[room]?.by(x,y) ?? seating[room]?.ahead?.(x,y);
   // The button by the seats: it offers the nearest one, and the way up again.
   function offerSeat() {
@@ -2103,7 +2108,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   // Goes to the nearest place to stand beside a seat, on the visitor's own side of it, and sits down there.
   function walkToSeat(spot) {
-    const { by } = seating[room];
+    const { by, way } = seating[room];
     const floor = [];
     for (let a=0; a<6.28; a+=.2) for (const r of [.7,.95,1.2]) {
       const to = { x:spot.x+r*Math.sin(a), y:spot.y+r*Math.cos(a) };
@@ -2111,15 +2116,27 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     }
     if (!floor.length) return false;
     const to = floor.reduce((a,b) => b.off < a.off ? b : a);
-    walkTo({ x:to.x, y:to.y, arrived:() => { const place = by(x,y,2); if (place) sitDown(place); } });
-    if (calm.matches) { const place = by(x,y,2); if (place) sitDown(place); }
+    // Only on the seat that was meant. Something in between may have stopped them beside another.
+    const sit = () => { const place = by(x,y,2); if (place && Math.hypot(place.x-spot.x,place.y-spot.y) < 2) sitDown(place); };
+    const from = goal?.between ? stood : { x, y }, stops = !calm.matches && way?.(from.x,from.y,to.x,to.y) || [[to.x,to.y]];
+    // Through each turning point in one go, without coming to a stand there.
+    const on = speed => {
+      const [u,v] = stops.shift();
+      walkTo({ x:u, y:v, speed, passing:stops.length > 0, arrived:stops.length ? on : sit });
+    };
+    on(0);
+    if (calm.matches) sit();
     return true;
   }
   // Whether a point on the picture lies in the doorway back to the hall.
   function onDoor(px,py,rect) {
     if (room < 0) return false;
     const v = draw.view, side = (2*px/rect.width-1)/v.sx, c = Math.cos(v.angle), s = Math.sin(v.angle);
-    return throughDoor(room,v.x,v.y,s+side*c,c-side*s,(1-2*py/rect.height-v.lift)/v.sy,v.eye);
+    const dx = s+side*c, dy = c-side*s;
+    if (!throughDoor(room,v.x,v.y,dx,dy,(1-2*py/rect.height-v.lift)/v.sy,v.eye)) return false;
+    // In the wave room a wall, a pier or the computer can stand in front of the door.
+    const at = door.at(room);
+    return room !== 9 || sees(v.x,v.y,v.x+dx*(at-v.y)/dy,at) && !onMachine(px,py,rect);
   }
   // Out through the door: walk up to it, then the page goes back to the hall.
   function depart() {
@@ -2200,7 +2217,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     selected = -1;
     draw.choose(-1);
   }
-  // Standing still in the aquarium or the garden fades the controls; any input brings them back.
+  // Standing still in the aquarium, the garden or the wave room fades the controls; any input brings them back.
   // They stay for someone going through them with the keyboard. Walking by the keys is not that, though a
   // browser then marks whichever button has the focus just the same, so say which of the two it is.
   function wake(e) {
@@ -2402,17 +2419,17 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (goal.face !== undefined) angle += (goal.face-angle)*(1-Math.exp(-dt/(goal.slow ?? .28)));
     // Down onto a seat, or up from it, in step with the way there.
     if (goal.between) eyes = goal.eye+(goal.low-goal.eye)*(goal.from ? Math.min(1,left/goal.from) : 0);
-    goal.speed = Math.min((goal.speed ?? 0)+dt*(goal.between ? 3 : 7),goal.between ? 1.3 : 2.7,.25+left*2.6);
+    goal.speed = Math.min((goal.speed ?? 0)+dt*(goal.between ? 3 : 7),goal.between ? 1.3 : 2.7,goal.passing ? 2.7 : .25+left*2.6);
     const go = Math.min(left,goal.speed*dt);
     goal.stuck = advance(go,left) < go*.3 ? goal.stuck+dt : 0;
     if (goal.face !== undefined && Math.abs(goal.face-angle) >= .004) return;
-    if (left < .02 || !goal.between && goal.stuck > .25) arrive();
+    if (left < (goal.passing ? .3 : .02) || !goal.between && goal.stuck > .25) arrive();
   }
   function arrive() {
     if (goal.between) return settle();
-    const { arrived } = goal;
+    const { arrived, speed } = goal;
     goal = null;
-    arrived?.();
+    arrived?.(speed);
   }
   function start() {
     if (!frame) {
