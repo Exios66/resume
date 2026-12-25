@@ -311,7 +311,7 @@ Look look(vec3 o, vec3 d, Hit h, float spread) {
     k.gloss=wood ? .5 : .06;
     k.n=n;
     // Keys in rows, on the board before the screen.
-    if (!wood && q.y>.24 && n.z>.5) { vec2 g=vec2(q.x-.03,q.y-.31)/vec2(.0295,.030); g.x+=.3*floor(g.y); base*=mix(.52,1.12,smoothstep(.40,.30,max(abs(fract(g.x)-.5),abs(fract(g.y)-.5)))); }
+    if (!wood && q.y>.24 && n.z>.5) { vec2 g=vec2(q.x-.03,q.y-.31)/vec2(.0295,.030); g.x+=.3*floor(g.y); base*=mix(.52,1.12,(1.-smoothstep(.30,.40,max(abs(fract(g.x)-.5),abs(fract(g.y)-.5))))); }
     if (!wood && q.y>.10 && q.z<.10 && q.z>.02 && abs(q.x-.12)<.05 && abs(q.z-.055)<.006) base=vec3(.08);
     vec3 r=reflect(d,n);
     k.rgb=base*lit(p,n,r,1.,spark)*.9+spark*k.gloss*.35;
@@ -320,7 +320,7 @@ Look look(vec3 o, vec3 d, Hit h, float spread) {
       vec3 picture=texture(screen,vec2(.5+.5*s.x,.5-.5*s.y)).rgb;
       picture*=picture;
       float scan=.86+.14*sin(q.z*2600.)*(1.-smoothstep(.0006,.002,blur));
-      float edge=smoothstep(1.02,.92,abs(s.x))*smoothstep(1.02,.90,abs(s.y));
+      float edge=(1.-smoothstep(.92,1.02,abs(s.x)))*(1.-smoothstep(.90,1.02,abs(s.y)));
       k.rgb=(c_screen*.22+picture*1.7)*scan*edge+spark*.10;
       k.glow=.16*edge*dot(picture,vec3(.4));
       k.gloss=.10;
@@ -377,10 +377,10 @@ Look look(vec3 o, vec3 d, Hit h, float spread) {
     base=mix(base,c_basin*.9+.08,rail); t.joint*=1.-rail;
     float band=1.-smoothstep(.23-e,.23+e,gap);
     base=mix(base,c_tile*1.02,band); t.joint*=1.-band; t.lean*=1.-band;
-    base*=1.-.30*band*smoothstep(.018+e,.0,abs(gap-.215))-.16*band*smoothstep(.02+e,0.,abs(gap-.10));
+    base*=1.-.30*band*(1.-smoothstep(.0,.018+e,abs(gap-.215)))-.16*band*(1.-smoothstep(0.,.02+e,abs(gap-.10)));
     // The moulding under the ceiling.
     float m=hi.z-q.y;
-    if (m<.42) { base=mix(c_plaster,c_ceiling,.5)*(1.05-.35*smoothstep(.10,.0,abs(fract(m/.14)-.5)*.14-.045)); t.joint=0.; }
+    if (m<.42) { base=mix(c_plaster,c_ceiling,.5)*(1.05-.35*(1.-smoothstep(.0,.10,abs(fract(m/.14)-.5)*.14-.045))); t.joint=0.; }
     vec3 r=reflect(d,n);
     if (near>=0) {
       // A tube of light follows the arch, a hand's breadth outside it, and lights the wall round it.
