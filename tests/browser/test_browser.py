@@ -6110,6 +6110,7 @@ def test_a_failed_resize_does_not_close_the_view_opened_after_it(site, route):
           };
           gl.checkFramebufferStatus = () => { window.failed = true; return 0; };
         }""")
+        view = page.evaluate_handle("document.querySelector('.walk-view')")
         page.set_viewport_size({"width": 900, "height": 600})
         page.wait_for_function("window.failed", polling=50)
         expect(dialog).to_have_class(re.compile(r"\bwalking\b"))
@@ -6122,12 +6123,15 @@ def test_a_failed_resize_does_not_close_the_view_opened_after_it(site, route):
         else:
             page.evaluate("document.querySelector('.rotunda .walk').click()")
             expect(dialog).not_to_have_class(re.compile(r"\bwalking\b"))
+            # The waiting frame comes while the visitor is out, so only leaving can have called it off.
+            page.evaluate("release()")
             page.evaluate("document.querySelector('.rotunda .walk').click()")
             expect(dialog).to_have_class(re.compile(r"\bwalking\b"), timeout=ROOM_OPENS)
         page.evaluate("release()")
         page.wait_for_timeout(300)
         expect(dialog).to_have_class(re.compile(r"\bwalking\b"))
         expect(dialog.locator(".walk-view")).to_be_visible()
+        assert view.evaluate("view => view.isConnected"), "the view was kept, not retired and built again"
     finally:
         page.close()
 
