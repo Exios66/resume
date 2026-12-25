@@ -153,7 +153,7 @@ export function waterAhead(x, y, angle) {
 // points are the four corners of the walk, the front of each alcove, and the strip between the piers and the water.
 const turnings = [[-5.6,-3.6],[7,-3.6],[7,13.6],[-5.6,13.6],...alcoves.map(nook => outOf(nook,0,-1)),...piers.map(([,q]) => [pool.x[0]-.25,q+1])];
 const open = ([x,y], [u,v]) => {
-  const n = Math.ceil(hypot(u-x,v-y)/.04) || 1;
+  const n = Math.ceil(hypot(u-x,v-y)/.01) || 1;
   for (let k=0;k<=n;k++) if (!wavePath(x+(u-x)*k/n,y+(v-y)*k/n)) return false;
   return true;
 };

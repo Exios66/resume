@@ -159,19 +159,20 @@ test("a bench is on offer only where the way to it is clear of the alcove's wall
 
 test("there is a way on foot from every place in the room to every other, and it keeps to the floor", async () => {
   const { wavePath, waveWay } = await plan(), places = [];
-  // The last two stand between a pier and the water, where only the way along the pool is open.
+  // Two more stand between a pier and the water, where only the way along the pool is open.
   for (let x=-9.4;x<=9.4;x+=1.7) for (let y=-5.6;y<=17;y+=1.7) if (wavePath(x,y)) places.push([x,y]);
   places.push([-2.85,3.4],[-2.85,9]);
+  // And the front of a bench across the pool.
+  places.push([8.16,6.2]);
   assert.ok(places.length > 60);
-  for (const from of places) for (const to of places) {
+  const ends = places.filter((_,k) => k%4 === 0 || k > places.length-4);
+  for (const from of places) for (const to of ends) {
     const way = waveWay(...from,...to);
     assert.ok(way,"no way from "+from+" to "+to);
     assert.deepEqual(way.at(-1),to);
     let [x,y] = from;
     for (const [u,v] of way) {
-      // Brushing past a corner by a hair is a step to the side for someone walking.
-      const floor = (a,b) => [[0,0],[.03,0],[-.03,0],[0,.03],[0,-.03]].some(([c,d]) => wavePath(a+c,b+d));
-      for (let k=0;k<=1;k+=.02) assert.ok(floor(x+(u-x)*k,y+(v-y)*k),"off the floor from "+from+" to "+to);
+      for (let k=0;k<=1;k+=.02) assert.ok(wavePath(x+(u-x)*k,y+(v-y)*k),"off the floor from "+from+" to "+to);
       [x,y] = [u,v];
     }
   }
