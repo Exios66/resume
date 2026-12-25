@@ -20,7 +20,7 @@ const turn = Math.PI/3, brass = "#d7a968", ink = "#0a1326", gilt = "#ffd891";
 // The sorting hall: a round floor, u west of the rotunda's middle and r across it, at the end of a short passage.
 const post = bays[6], drum = { u:.438, r:.094 }, neck = .3;
 // The wave room lies between two wings, past a passage of its own: its turn, how far out it begins and ends, and half its width.
-const baths = { turn:turn*2.5, from:.415, to:.625, half:.072 };
+const baths = { turn:turn*2.5, from:.40, to:.585, half:.070 };
 
 // The glasshouse: its porch fits between two wings, and where the screen is wide enough the garden runs its
 // full length beyond them.
@@ -162,7 +162,7 @@ function waveRoom({ ctx, size, cx, cy, outline }) {
   block(-half*.62,half*.62,from+.026,to-.036,water);
   // Three crests on their way down the pool.
   ctx.lineWidth=Math.max(1,size*.0028); ctx.strokeStyle="#e8f4ffb0";
-  for (const v of [.30,.52,.74]) {
+  for (const v of [.32,.54,.74]) {
     const y = -size*(from+(to-from)*v), w = half*.62*size;
     ctx.beginPath(); ctx.moveTo(-w,y); ctx.bezierCurveTo(-w*.4,y-size*.008,w*.4,y+size*.008,w,y); ctx.stroke();
   }
@@ -301,7 +301,7 @@ function names({ ctx, size, cx, cy, r, at, long, end, half }, font, index) {
   ctx.textAlign="center";
   // Under the far end of its hall, clear of the names on either side.
   const [wx,wy]=at(size*baths.to,baths.turn);
-  tag(ctx,font,"Wave room",wx,wy+size*.03+font,"#ffd3e6");
+  tag(ctx,font,"Wave room",wx,wy+size*.022+font,"#ffd3e6");
   const pool={x:cx,y:cy+size*.136-font*.35,w:ctx.measureText("Aquarium").width+font,h:font*1.6};
   tag(ctx,font,"Aquarium",cx,cy+size*.136,"#a8f6ff");
   return pool;

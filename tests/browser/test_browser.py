@@ -4948,6 +4948,8 @@ class _Hands:
         plan = "Expand map of " + (_SPACES[self.space] if self.room else "the rotunda")
         shown = {"← Sky", "Sound", "Aquarium", "Garden", "Wave room", plan, "← Hall" if self.room else "End walk", "Turn left", "Turn right",
                  "Walk forward", "Walk backward", "Look up", "Render quality", "Hide the controls"} - {{6: "Aquarium", 7: "Garden", 9: "Wave room"}.get(self.space)}
+        if self.width == 375 and self.room and not self.gallery:
+            shown.remove("Wave room")      # a phone's study rooms leave it to the hall
         if self.room:
             shown.add("pause")
         if self.space in (6, 7):
@@ -5080,7 +5082,9 @@ class _Hands:
                 rest.click()
                 expect(rest).to_have_text(says)
                 self.rest()
-                assert (math.dist(self.pose()[:2], was[:2]) < .1) is floor
+                # In the wave room the first press walked over from the door, and the visitor gets up beside the pool.
+                beside = self.space == 9 and museum_chaos.walkable(9, *self.pose()[:2])
+                assert (beside or math.dist(self.pose()[:2], was[:2]) < .1) is floor
         if self.space == 9:
             hours = []
             for _ in range(4):
@@ -7457,7 +7461,7 @@ def test_the_wave_room_answers_touch_and_keeps_four_hours(site, width, height):
         # From the edge of the pool, a tap low in the picture is water near by, and one near the horizon is far off.
         _walk_to(page, 1.8, -1)
         rung = []
-        for down in (.80, .62):
+        for down in (.80, .62 if width > 600 else .56):
             page.evaluate("() => { cues.length = 0; }")
             page.mouse.click(width * .5, height * down)
             page.wait_for_function("cues.some(cue => cue.startsWith('bell'))")
@@ -7484,9 +7488,9 @@ def test_a_visitor_sits_by_the_pool_and_in_an_alcove(site, motion):
         dialog = _open_museum(page, base)
         _enter(page, dialog, 9)
         page.wait_for_function("window.at && at[3] === 9 && at[1] > -4.5", timeout=20000)
+        # From the door one press walks to the edge of the pool and sits down there.
         rest = dialog.locator(".rest")
-        expect(rest).to_be_hidden()
-        for way, eyes, seat in (([(1.8, -1)], .83, (1.2, 2.4, -.05, .02)), ([(-1, -4.6), (-5.6, -4.6), (-5.9, 1.2), (-8, 1.2)], 1.2, (-9.4, -9.3, .1, 2.3))):
+        for way, eyes, seat in (([], .83, (-.5, .5, -.05, .02)), ([(1.8, -1)], .83, (1.2, 2.4, -.05, .02)), ([(-1, -4.6), (-5.6, -4.6), (-5.9, 1.2), (-8, 1.2)], 1.2, (-9.4, -9.3, .1, 2.3))):
             for spot in way:
                 _walk_to(page, *spot)
             expect(rest).to_have_text("Sit down")
@@ -7502,7 +7506,8 @@ def test_a_visitor_sits_by_the_pool_and_in_an_alcove(site, motion):
             rest.click()
             page.wait_for_function("stature === 1.8")
             page.wait_for_timeout(200)
-            assert math.dist(page.evaluate("at.slice(0, 2)"), stood) < .4
+            if way:
+                assert math.dist(page.evaluate("at.slice(0, 2)"), stood) < .4
         assert not errors, errors
     finally:
         page.close()

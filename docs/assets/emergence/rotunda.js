@@ -1,7 +1,7 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
 import { spaces } from "./rooms.js?v=9f25068d3e";
-import { floorPlan } from "./floor-plan.js?v=ec75d6a784";
+import { floorPlan } from "./floor-plan.js?v=18a37f24ec";
 import { bays, tour, isGallery, swing } from "./bays.js?v=5cec06b35b";
 import { kinds } from "./mailroom.js?v=9912c6b08e";
 import { createReader } from "./reader.js?v=b40b8819a9";
@@ -555,7 +555,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=94632f60b5").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=8e0fb3964d").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
@@ -910,7 +910,7 @@ export function createGallery(dialog, models, portrait, observe) {
     context ??= new Context();
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=b3036ab39f").then(({createAmbience, spaceOf}) => {
+    ambienceReady ??= import("./ambience.js?v=b4a53529e2").then(({createAmbience, spaceOf}) => {
       ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());

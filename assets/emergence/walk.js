@@ -16,7 +16,7 @@ import { paving, spoutBeat } from "./places.js";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js";
 import { crowns } from "./flora.js";
 import { wavePass } from "./waveroom.js";
-import { pool, desk, wavePath, waveSeat, onWaveSeat, overlooks, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js";
+import { pool, desk, wavePath, waveSeat, seatAhead, onWaveSeat, overlooks, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, gate, wall } from "./mailroom.js";
 import { bays, isGallery, hallPath } from "./bays.js";
 import { lectern, lecternLamp } from "./lectern.js";
@@ -2037,12 +2037,13 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     asked = undefined;
   }
   // Where there are seats: the nearest one from here, whether a point is on one, and how high their tops are.
-  const seating = { 6:{ by:seatBy, on:onSeat, tops:[.84,.42] }, 9:{ by:waveSeat, on:onWaveSeat, tops:[.45,0] } };
+  const seating = { 6:{ by:seatBy, on:onSeat, tops:[.84,.42] }, 9:{ by:waveSeat, ahead:seatAhead, on:onWaveSeat, tops:[.45,0] } };
+  const offered = () => seating[room]?.by(x,y) ?? seating[room]?.ahead?.(x,y);
   // The button by the seats: it offers the nearest one, and the way up again.
   function offerSeat() {
     // On the way down or up counts as seated too: there is no floor under the visitor either way.
     dialog.classList.toggle("seated",!!(seat || goal?.between));
-    const offer = !seating[room] || !seat && (goal?.between || !seating[room].by(x,y)) ? "" : seat ? "Stand up" : "Sit down";
+    const offer = !seat && (goal?.between || !offered()) ? "" : seat ? "Stand up" : "Sit down";
     if (rest.hidden ? !offer : rest.textContent===offer) return;
     // Walked away from by the keys, it still has the focus; without one the keys would stop working.
     if (!offer && document.activeElement===rest) dialog.querySelector(".walk").focus({ preventScroll:true });
@@ -2051,8 +2052,9 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   rest.onclick = () => {
     if (seat) return rise();
-    const place = !goal?.between && seating[room].by(x,y);
-    if (place) sitDown(place);
+    const place = !goal?.between && offered();
+    if (place?.eye) sitDown(place);
+    else if (place) walkToSeat(place);
   };
   // A tap on a seat walks over and sits down on it.
   function takeSeat(px,py,rect) {
@@ -2061,7 +2063,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (!spot) return false;
     const near = by(x,y);
     if (near && Math.hypot(near.x-spot.x,near.y-spot.y) < 1.2) { sitDown(near); return true; }
-    // The nearest place to stand beside that seat, on the visitor's own side of it.
+    return walkToSeat(spot);
+  }
+  // Goes to the nearest place to stand beside a seat, on the visitor's own side of it, and sits down there.
+  function walkToSeat(spot) {
+    const { by } = seating[room];
     const floor = [];
     for (let a=0; a<6.28; a+=.2) for (const r of [.7,.95,1.2]) {
       const to = { x:spot.x+r*Math.sin(a), y:spot.y+r*Math.cos(a) };

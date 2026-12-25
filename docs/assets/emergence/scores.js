@@ -12,7 +12,7 @@
 // and no two are tuned alike: the thumb piano once had the garden's own five notes.
 import { berth } from "./exhibits.js?v=2a0920c326";
 import { pivots } from "./landmarks.js?v=32de4662d6";
-import { pool, drips, bells as ringing, desk } from "./poolroom.js?v=df750f920c";
+import { pool, drips, bells as ringing, desk } from "./poolroom.js?v=e4c16ffcae";
 const { random, sin, exp, floor, min, max, abs } = Math;
 
 // The rooms by the number the walk gives them. Anywhere else is the hall.

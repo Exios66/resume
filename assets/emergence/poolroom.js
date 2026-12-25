@@ -98,6 +98,13 @@ export function waveSeat(x, y, within = 1.9) {
   const off = place => hypot(place.x-x,place.y-y), best = places.reduce((a,b) => off(b) < off(a) ? b : a);
   return off(best) < within ? best : null;
 }
+// The pool's edge straight ahead of someone on the floor before it, with nothing in between: a place to sit from the door on.
+export function seatAhead(x, y) {
+  const to = max(brink.from,min(brink.to,x));
+  if (y > -.2 || abs(to-x) > .6) return null;
+  for (let v=y; v<-.2; v+=.1) if (!wavePath(to,v)) return null;
+  return { x:to, y:brink.y };
+}
 // Whether a point of the plan is on a seat a visitor could mean by tapping it.
 export const onWaveSeat = (x, y) => y > -.34 && y < .06 && x > brink.from-.3 && x < brink.to+.3 ||
   alcoves.some(nook => { const [u,v] = into(nook,x,y); return nook.bench && abs(u) < nook.half && v > nook.deep-bench.deep-.1 && v < nook.deep+.4; });

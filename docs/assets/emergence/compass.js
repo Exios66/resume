@@ -7,7 +7,7 @@ import { visitors } from "./pond.js?v=801753aebd";
 import { firsts, swimmers } from "./reef.js?v=ea708fa84a";
 import { tank, dome, decks, alcoves, columns, columnRadius, bathysphere } from "./aquarium.js?v=f7f5fc8444";
 import { wall, desk } from "./mailroom.js?v=9912c6b08e";
-import { hall as baths, pool, alcoves as nooks, piers, pierRadius, desk as station, outOf } from "./poolroom.js?v=df750f920c";
+import { hall as baths, pool, alcoves as nooks, piers, pierRadius, desk as station, outOf } from "./poolroom.js?v=e4c16ffcae";
 
 const gold="#ffdb94", jade="#207067", path="#bbd0ce";
 const bearings=["north","northeast","east","southeast","south","southwest","west","northwest"];

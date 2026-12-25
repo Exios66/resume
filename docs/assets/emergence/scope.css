@@ -645,6 +645,14 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda:not(.walking) .gallery-nav:has(a:not([hidden]),.observe:not([hidden])) .enter-room { grid-column: 1 / -1; order: -1; }
   .rotunda:not(.walking) .gallery-nav :is(a,.observe,.approach) { padding-inline: 8px; }
 }
+@media (max-width: 600px), (max-height: 510px) {
+  .rotunda.in-room:not([data-space="6"],[data-space="7"]) .tools .waves { display: none; }
+}
+@media (max-width: 359px) {
+  .rotunda .tools > * { font-size: 13px; padding-inline: 2px; }
+  .rotunda:not(.walking) .tools > :is(.plan,.walk,.quality,.sound) { padding-inline: 2px; }
+  .ways button { padding-inline: 6px; }
+}
 @media (max-height: 510px) {
   .gallery-top, .gallery-base { padding: 6px 12px; flex-direction: row; gap: 8px; text-align: left; }
   .gallery-base { align-items: flex-end; padding-top: 34px; }
