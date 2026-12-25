@@ -5956,6 +5956,47 @@ def test_a_resize_that_cannot_be_drawn_returns_to_the_guide_without_an_error(sit
         page.close()
 
 
+def test_a_failed_resize_does_not_close_the_view_opened_after_it(site):
+    """Leaving on foot calls off the return to the guide that a failed resize left waiting for the next frame,
+    so a visitor who goes straight back in keeps the new view."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".walk").click()
+        expect(dialog.locator(".walk-view")).to_be_visible(timeout=ROOM_OPENS)
+        # Hold every frame asked for from here on, so the visitor can act before the next one.
+        page.evaluate("""() => {
+          const gl = document.querySelector('.walk-view').getContext('webgl2');
+          const later = window.requestAnimationFrame.bind(window), forget = window.cancelAnimationFrame.bind(window);
+          const held = window.held = new Map();
+          let id = 1e9;
+          window.requestAnimationFrame = f => { held.set(++id, f); return id; };
+          window.cancelAnimationFrame = i => { held.delete(i) || forget(i); };
+          window.release = () => {
+            window.requestAnimationFrame = later;
+            for (const [i, f] of [...held]) if (held.delete(i)) f(performance.now());
+          };
+          gl.checkFramebufferStatus = () => { window.failed = true; return 0; };
+        }""")
+        page.set_viewport_size({"width": 900, "height": 600})
+        page.wait_for_function("window.failed", polling=50)
+        expect(dialog).to_have_class(re.compile(r"\bwalking\b"))
+        page.evaluate("""() => {
+          delete document.querySelector('.walk-view').getContext('webgl2').checkFramebufferStatus;
+          document.querySelector('.rotunda .walk').click();
+        }""")
+        expect(dialog).not_to_have_class(re.compile(r"\bwalking\b"))
+        page.evaluate("document.querySelector('.rotunda .walk').click()")
+        expect(dialog).to_have_class(re.compile(r"\bwalking\b"), timeout=ROOM_OPENS)
+        page.evaluate("release()")
+        page.wait_for_timeout(300)
+        expect(dialog).to_have_class(re.compile(r"\bwalking\b"))
+        expect(dialog.locator(".walk-view")).to_be_visible()
+    finally:
+        page.close()
+
+
 def test_uhd_steps_down_when_the_device_needs_seconds_for_a_frame(site):
     """UHD never adapts. Where each frame takes over a second the museum goes back to Auto and says so; one long
     pause, as when a laptop sleeps, changes nothing."""

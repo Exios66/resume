@@ -2321,11 +2321,17 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   canvas.addEventListener("webglcontextlost",() => retire("lost"),own);
   dialog.querySelector(".quality").addEventListener("change",()=>paint(),own);
   // Retiring swaps this canvas for the guide's. Within the observer's callback that resizes what is being
-  // observed, which browsers report as an uncaught error, so it waits for the next frame.
-  const resized = new ResizeObserver(()=>paint(0,reason => requestAnimationFrame(() => { if (!life.signal.aborted) retire(reason); })));
+  // observed, which browsers report as an uncaught error, so it waits for the next frame, unless the visitor
+  // leaves first: the same view may be open again by then.
+  let failing;
+  const resized = new ResizeObserver(()=>paint(0,reason => {
+    cancelAnimationFrame(failing);
+    failing = requestAnimationFrame(()=>retire(reason));
+  }));
   resized.observe(canvas);
   function dispose() {
     active = false;
+    cancelAnimationFrame(failing);
     clear();
     life.abort();
     resized.disconnect();
@@ -2397,6 +2403,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       clearTimeout(idle);
       dialog.classList.remove("observing","by-foot");
       active = false;
+      cancelAnimationFrame(failing);
       clear();
       canvas.hidden = true;
       draw.rest();
