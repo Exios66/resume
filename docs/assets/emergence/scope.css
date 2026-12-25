@@ -700,6 +700,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .terminal-bar .terminal-close { flex: none; margin-left: auto; white-space: nowrap; }
 .terminal-screen { overflow-y: auto; overscroll-behavior: contain; padding: 16px 22px; scrollbar-color: var(--rule) transparent; position: relative; }
 .terminal-screen:focus { outline: none; }
+.terminal-screen:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; }
 .terminal-screen h2 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .terminal-card { white-space: pre; width: max-content; margin: 0 0 14px; font-size: 11px; line-height: 1.15; color: var(--fg-dim); }
 .terminal-card .star i { font-style: normal; color: #fff7d6; text-shadow: 0 0 6px #fde68a,0 0 16px var(--rose); }

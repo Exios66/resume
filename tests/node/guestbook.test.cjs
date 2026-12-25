@@ -135,6 +135,19 @@ test("a signature that is already on show keeps the marks its owner read",() => 
   assert.deepEqual(store.post({ name:"Ada", message:"Hello", rooms:["orbits"] }),{ ok:true });
   assert.deepEqual(store.cells.slice(1).map(row => [row[1],row[4]]),[["Ada","garden"]]);
 });
+test("every room of the museum has a mark that the sheet keeps and the book gives back",async () => {
+  const { spaces } = await import("../../assets/emergence/rooms.js"), { ROOMS } = await rules();
+  assert.equal(ROOMS.length,spaces.length,"a room without a mark, or a mark without a room");
+  let now = +new Date("2026-12-22T12:00:00Z");
+  const store = openStore({ now:() => new Date(now) });
+  assert.deepEqual(store.post({ name:"Ada", message:"", rooms:["waves"] }),{ ok:true });
+  assert.equal(store.cells[1][4],"waves");
+  store.post({ name:"Grace", message:"", rooms:[...ROOMS].reverse() });
+  store.tick("Ada"); store.tick("Grace");
+  now += 61e3;
+  assert.deepEqual(Object.fromEntries(store.read().entries.map(e => [e.name,[...e.rooms]])),{ Ada:["waves"], Grace:ROOMS });
+});
+
 test("signing again after seeing more rooms adds their marks to the signature that is there",() => {
   let now = +new Date("2026-12-22T12:00:00Z");
   const store = openStore({ now:() => new Date(now) });

@@ -193,3 +193,18 @@ test("tap after tap on still water does not dig a hole", async () => {
   for (let k=0;k<120;k++) { sheet.run(.1); most = Math.max(most,...sheet.draw().filter((_,i) => i%4 === 0).map(Math.abs)); }
   assert.ok(most < .2, most);
 });
+
+test("the button for the water finds water that can be seen, from every place and whichever way one faces", async () => {
+  const { waterAhead, overlooks, overPool } = await plan();
+  for (const [x,y] of (await floor()).filter((_,k) => k%29 === 0)) for (let angle=0;angle<6.28;angle+=.785) {
+    const [u,v] = waterAhead(x,y,angle);
+    assert.ok(overPool(u,v) && overlooks(x,y,u,v),"from "+[x,y,angle]+" to "+[u,v]);
+  }
+  assert.deepEqual(waterAhead(0,-.7,0).map(v => +v.toFixed(2)),[0,1.9],"straight ahead where nothing is in the way");
+});
+
+test("every hour has a tuning of its own", async () => {
+  const { tunings } = await import("../../assets/emergence/scores.js"), { hours } = await plan();
+  assert.equal(new Set(tunings).size,hours.length);
+  assert.equal(tunings.length,hours.length);
+});

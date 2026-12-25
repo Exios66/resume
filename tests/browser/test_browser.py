@@ -7666,6 +7666,20 @@ def test_the_old_computer_is_a_guide_to_the_museum(site, width, height, motion):
         assert log.locator("b").count() == 0
         command.press("ArrowUp")
         expect(command).to_have_value("go 11")
+        # From the keyboard, the arrow keys scroll what has gone off the top of the screen, and the place shows its focus.
+        ask("map")
+        ask("help")
+        command.press("Shift+Tab")
+        screen = computer.get_by_role("region", name="Terminal screen")
+        while not screen.evaluate("e => e === document.activeElement"):
+            assert computer.evaluate("c => c.contains(document.activeElement) && document.activeElement.matches('.place')")
+            page.keyboard.press("Shift+Tab")
+        assert screen.evaluate("e => getComputedStyle(e).outlineStyle") == "solid"
+        top = screen.evaluate("e => (e.scrollTop = e.scrollHeight, e.scrollTop)")
+        assert top > 0
+        page.keyboard.press("ArrowUp")
+        page.wait_for_function("top => document.querySelector('.terminal-screen').scrollTop < top", arg=top)
+        command.focus()
         # Nobody walks behind the glass.
         was = page.evaluate("at.slice(0, 2)")
         page.keyboard.press("ArrowUp")
@@ -7679,7 +7693,15 @@ def test_the_old_computer_is_a_guide_to_the_museum(site, width, height, motion):
         page.go_back()
         expect(computer).to_be_hidden()
         expect(dialog).to_have_attribute("data-space", "9")
-        # An exhibit's own page opens beside the pool, and the visitor is still there after it.
+        # An exhibit's own page opens beside the pool, and the visitor is still there after it. What it says to try works.
+        use()
+        ask("read atlantis")
+        hint = log.locator("p").last.locator(".key").first.inner_text()
+        assert hint.startswith("read "), hint
+        ask(hint)
+        expect(reader.locator("h1")).to_be_visible(timeout=20000)
+        page.keyboard.press("Escape")
+        expect(reader).to_be_hidden()
         use()
         ask("read ant")
         expect(reader.locator("h1")).to_have_text("Langton’s Ant", timeout=20000)

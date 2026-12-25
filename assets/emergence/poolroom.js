@@ -131,6 +131,17 @@ export function sees(x, y, u, v) {
 // The same for a place on the water, which the old computer can hide too.
 export const overlooks = (x, y, u, v) => sees(x,y,u,v) && passes(x,y,u,v,desk.x,desk.y) >= .3;
 
+// The water a little way ahead of a visitor, for someone with no pointer: where they face, or the nearest to it they can see.
+export function waterAhead(x, y, angle) {
+  const to = (v, [from,end]) => max(from+.8,min(end-.8,v));
+  const u = to(x+2.6*Math.sin(angle),pool.x), v = to(y+2.6*Math.cos(angle),pool.y);
+  for (let far=0;far<13;far+=.3) for (let a=0;a<6.28;a+=.35) {
+    const p = to(u+far*Math.sin(a),pool.x), q = to(v+far*Math.cos(a),pool.y);
+    if (overlooks(x,y,p,q)) return [p,q];
+  }
+  return [u,v];
+}
+
 // The way on foot from one place to another, round the pool: the points to walk through, the last one included. The turning
 // points are the four corners of the walk and the front of each alcove.
 const turnings = [[-5.6,-3.6],[7,-3.6],[7,13.6],[-5.6,13.6],...alcoves.map(nook => outOf(nook,0,-1))];

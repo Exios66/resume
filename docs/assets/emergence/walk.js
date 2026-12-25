@@ -1,6 +1,6 @@
 import { portraitCard } from "./field-guide.js?v=afa37efbba";
 import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=fe82b066b4";
-import { compass } from "./compass.js?v=952379a99e";
+import { compass } from "./compass.js?v=a4c887f9f4";
 import { interior, hallAdditions, gardenPath, roomPath } from "./rooms.js?v=9554857f31";
 import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=24fad069cd";
 import { pond, pondField, overWater, residents } from "./garden.js?v=6d4d5ddd22";
@@ -15,8 +15,8 @@ import { motesPass, motesSources } from "./motes.js?v=c73bdab9fd";
 import { paving, spoutBeat } from "./places.js?v=3e5dd04de5";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=2a0920c326";
 import { crowns } from "./flora.js?v=f131799c29";
-import { wavePass } from "./waveroom.js?v=e3f4e68707";
-import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js?v=c0473d2f08";
+import { wavePass } from "./waveroom.js?v=11998ed9e8";
+import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, waterAhead, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js?v=c30a8dc271";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, gate, wall } from "./mailroom.js?v=9912c6b08e";
 import { bays, isGallery, hallPath } from "./bays.js?v=5cec06b35b";
 import { lectern, lecternLamp } from "./lectern.js?v=c7a4c69dfb";
@@ -1995,8 +1995,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   // The same for someone with no pointer: the water a little way ahead, or the nearest of it.
   function reachOut() {
-    const to = (v,[from,end]) => Math.max(from+.8,Math.min(end-.8,v));
-    const u = to(x+2.6*Math.sin(angle),pool.x), v = to(y+2.6*Math.cos(angle),pool.y);
+    const [u,v] = waterAhead(x,y,angle);
     draw.waves.touch(u,v,.05,.22);
     const bell = bellAt(u,v);
     sing("bell"+bell);

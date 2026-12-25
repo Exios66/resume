@@ -39,7 +39,10 @@ export function createTerminal(gallery, { places, hours, sound, asleep }) {
   const log = make("div", { className:"terminal-log" });
   log.setAttribute("role", "log");
   log.setAttribute("aria-label", "Terminal output");
-  const screen = make("div", { className:"terminal-screen", tabIndex:-1 }, title, make("h2", { textContent:"Morningstar Unlimited" }), log);
+  // It can be reached with Tab, so that the arrow keys scroll what does not fit on it.
+  const screen = make("div", { className:"terminal-screen", tabIndex:0 }, title, make("h2", { textContent:"Morningstar Unlimited" }), log);
+  screen.setAttribute("role", "region");
+  screen.setAttribute("aria-label", "Terminal screen");
   const input = make("input", { id:"museum-command", autocomplete:"off", autocapitalize:"none", spellcheck:false, maxLength:60, placeholder:"map" });
   input.setAttribute("aria-label", "Terminal command");
   input.setAttribute("enterkeyhint", "go");
@@ -80,7 +83,7 @@ export function createTerminal(gallery, { places, hours, sound, asleep }) {
     const all = places(), found = said ? meant(all, said) : [];
     if (found.length === 1) return then(found[0], all.indexOf(found[0])+1);
     if (found.length) say(line("More than one place answers to that:"), make("div", { className:"places" }, ...found.map(place => row(all.indexOf(place)+1, place))));
-    else say(line(said ? "No place here answers to “"+said+"”. " : "Which place? ", "Try ", span("key", what+" garden"), ", or ", span("key", "map"), " for them all."));
+    else say(line(said ? "No place here answers to “"+said+"”. " : "Which place? ", "Try ", span("key", what+(what === "read" ? " flight" : " garden")), ", or ", span("key", "map"), " for them all."));
     offer(...usual());
   };
   const does = {

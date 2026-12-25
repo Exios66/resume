@@ -12,7 +12,7 @@
 // and no two are tuned alike: the thumb piano once had the garden's own five notes.
 import { berth } from "./exhibits.js?v=2a0920c326";
 import { pivots } from "./landmarks.js?v=1f7e2870e5";
-import { pool, drips, bells as ringing, desk } from "./poolroom.js?v=c0473d2f08";
+import { pool, drips, bells as ringing, desk } from "./poolroom.js?v=c30a8dc271";
 const { random, sin, exp, floor, min, max, abs, hypot } = Math;
 
 // The rooms by the number the walk gives them. Anywhere else is the hall.
@@ -44,6 +44,10 @@ export const widening = turn => {
   return out.concat(turn%5 === 4 ? [3,2,1,0] : 0);
 };
 
+// How far below concert pitch each hour of the wave room is tuned: noon, dusk and neon as in the owner's films, and
+// lavender, on its way to sleep, the lowest.
+export const tunings = [.975,.955,.94,.92];
+
 export function scores({ gain, filter, loop, tone, sway, note, puff, strike, swell, noise, aside, hour, where }) {
   // Wind, water or room: a noise through a filter, breathing.
   const layer = (out, name, type, frequency, level, { q = .7, speed = 1, rate = .07, depth = .3 } = {}) => {
@@ -70,10 +74,10 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, strike, swe
   const sea = [[147,220,330],[131,196,330],[98,147,247],[110,165,262]];
   const strings = [82.4,110,123.5,138.6,165,208,247,277,330,415,494,554,659];
   const tiles = [247,294,330,370,440,494,587,659];
-  // The wave room's chords, open voicings over a slow bass, and how far below concert pitch each hour is tuned.
+  // The wave room's chords, open voicings over a slow bass.
   const major = [[98,146.8,185,246.9,440],[82.4,123.5,196,293.7,370],[130.8,196,246.9,329.6,370],[73.4,110,164.8,185,261.6]];
   const dusk = [[87.3,130.8,164.8,220,392],[73.4,110,174.6,261.6,329.6],[116.5,174.6,220,293.7,329.6],[130.8,196,233.1,293.7,349.2]];
-  const chords = () => hour()===1 ? dusk : major, tuned = () => [.975,.955,.94,.975][hour()];
+  const chords = () => hour()===1 ? dusk : major, tuned = () => tunings[hour()];
   // Bells that sit with every one of those chords, low to high.
   const bellsOf = () => hour()===1 ? [261.6,293.7,349.2,392,440,523.3,587.3,698.5] : [293.7,329.6,392,440,493.9,587.3,659.3,784];
   let wave = 0;

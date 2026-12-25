@@ -561,7 +561,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=67574e236b").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=880a6fe4a4").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
@@ -820,7 +820,7 @@ export function createGallery(dialog, models, portrait, observe) {
     const room = dialog.dataset.space;
     wake(true);
     try {
-      openTerminal ??= import("./terminal.js?v=c3e7d7f4bf").then(({ createTerminal }) => {
+      openTerminal ??= import("./terminal.js?v=a1ef376491").then(({ createTerminal }) => {
         const now = {};
         const open = createTerminal(dialog,{ places:around, hours:{ get names() { return now.hours.names; }, now:() => now.hours.now(), turn:k => now.hours.turn(k) },
           sound:() => { sound.click(); return sounding(); }, asleep:() => now.wake(false) });
@@ -955,7 +955,7 @@ export function createGallery(dialog, models, portrait, observe) {
     context ??= new Context();
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=e0942bbecd").then(({createAmbience, spaceOf}) => {
+    ambienceReady ??= import("./ambience.js?v=70cf2fda1a").then(({createAmbience, spaceOf}) => {
       ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());

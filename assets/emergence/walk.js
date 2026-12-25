@@ -16,7 +16,7 @@ import { paving, spoutBeat } from "./places.js";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js";
 import { crowns } from "./flora.js";
 import { wavePass } from "./waveroom.js";
-import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js";
+import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, waterAhead, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, gate, wall } from "./mailroom.js";
 import { bays, isGallery, hallPath } from "./bays.js";
 import { lectern, lecternLamp } from "./lectern.js";
@@ -1995,8 +1995,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   // The same for someone with no pointer: the water a little way ahead, or the nearest of it.
   function reachOut() {
-    const to = (v,[from,end]) => Math.max(from+.8,Math.min(end-.8,v));
-    const u = to(x+2.6*Math.sin(angle),pool.x), v = to(y+2.6*Math.cos(angle),pool.y);
+    const [u,v] = waterAhead(x,y,angle);
     draw.waves.touch(u,v,.05,.22);
     const bell = bellAt(u,v);
     sing("bell"+bell);
