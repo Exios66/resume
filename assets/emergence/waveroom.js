@@ -495,7 +495,7 @@ void main() {
   if (h.kind==WATER) {
     vec2 g=slope(p.xy,h.t);
     vec3 n=normalize(vec3(-g,1.));
-    float c=max(.02,-dot(n,d)), fresnel=.02+.98*pow(1.-c,5.);
+    float c=max(.02,-dot(n,d)), fresnel=.02+.98*pow(max(0.,1.-c),5.);
     vec3 r=reflect(d,n);
     r.z=max(r.z,.012);
     r=normalize(r);
@@ -511,7 +511,7 @@ void main() {
     Look k=look(o,d,h,spread);
     rgb=k.rgb;
     glow=k.glow;
-    float c=max(0.,-dot(k.n,d)), share=k.gloss*(.045+.80*pow(1.-c,4.));
+    float c=max(0.,-dot(k.n,d)), share=k.gloss*(.045+.80*pow(max(0.,1.-c),4.));
     if (share>.022) {
       vec3 r=reflect(d,k.n);
       if (dot(r,h.n)<.01) r=normalize(r+h.n*(.02-dot(r,h.n)));
