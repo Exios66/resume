@@ -2244,15 +2244,16 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (room===1) flights = timetable(time).map(([name,count],k) => cue(count,flights?.[k],name));
     else flights = undefined;
   }
-  function paint(dt=0) {
+  function paint(dt=0,failed=retire) {
     if (!active) return;
+    cancelAnimationFrame(failing);
     try {
       draw(x,y,angle,room,time,inputs.size || drag || drifting(),dt,living(),look,eyes);
     } catch (error) {
       // A resize or quality change can fail after a good entry, for example an
       // incomplete UHD target. Retire this view and return to the guide; the next room starts fresh.
       console.warn("Unable to draw the 3D galleries",error);
-      retire("draw");
+      failed("draw");
       return;
     }
     locator.draw(room,x,y,angle,isGallery(room)?Math.floor(time*8):0);
@@ -2516,10 +2517,15 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   // the museum builds a fresh one the next time a room is chosen.
   canvas.addEventListener("webglcontextlost",() => retire("lost"),own);
   dialog.querySelector(".quality").addEventListener("change",()=>paint(),own);
-  const resized = new ResizeObserver(()=>paint());
+  // Retiring swaps this canvas for the guide's. Within the observer's callback that resizes what is being
+  // observed, which browsers report as an uncaught error, so it waits for the next frame. Leaving, or
+  // drawing again, calls it off: this same view may be open and well by then.
+  let failing;
+  const resized = new ResizeObserver(()=>paint(0,reason => { failing = requestAnimationFrame(()=>retire(reason)); }));
   resized.observe(canvas);
   function dispose() {
     active = false;
+    cancelAnimationFrame(failing);
     clear();
     life.abort();
     resized.disconnect();
@@ -2595,6 +2601,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       clearTimeout(idle);
       dialog.classList.remove("observing","by-foot");
       active = false;
+      cancelAnimationFrame(failing);
       clear();
       seat = null;
       eyes = standing;
