@@ -2147,6 +2147,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   function paint(dt=0,failed=retire) {
     if (!active) return;
+    cancelAnimationFrame(failing);
     try {
       draw(x,y,angle,room,time,inputs.size || drag || drifting(),dt,living(),look,eyes);
     } catch (error) {
@@ -2409,13 +2410,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   canvas.addEventListener("webglcontextlost",() => retire("lost"),own);
   dialog.querySelector(".quality").addEventListener("change",()=>paint(),own);
   // Retiring swaps this canvas for the guide's. Within the observer's callback that resizes what is being
-  // observed, which browsers report as an uncaught error, so it waits for the next frame, unless the visitor
-  // leaves first: the same view may be open again by then.
+  // observed, which browsers report as an uncaught error, so it waits for the next frame. Leaving, or
+  // drawing again, calls it off: this same view may be open and well by then.
   let failing;
-  const resized = new ResizeObserver(()=>paint(0,reason => {
-    cancelAnimationFrame(failing);
-    failing = requestAnimationFrame(()=>retire(reason));
-  }));
+  const resized = new ResizeObserver(()=>paint(0,reason => { failing = requestAnimationFrame(()=>retire(reason)); }));
   resized.observe(canvas);
   function dispose() {
     active = false;

@@ -6086,9 +6086,10 @@ def test_a_resize_that_cannot_be_drawn_returns_to_the_guide_without_an_error(sit
         page.close()
 
 
-def test_a_failed_resize_does_not_close_the_view_opened_after_it(site):
-    """Leaving on foot calls off the return to the guide that a failed resize left waiting for the next frame,
-    so a visitor who goes straight back in keeps the new view."""
+@pytest.mark.parametrize("route", ["out and back in", "straight to a room"])
+def test_a_failed_resize_does_not_close_the_view_opened_after_it(site, route):
+    """Leaving the walk or entering a room calls off the return to the guide that a failed resize left waiting
+    for the next frame, so the visitor keeps the view opened since."""
     browser, base = site
     page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="reduce")
     try:
@@ -6114,11 +6115,15 @@ def test_a_failed_resize_does_not_close_the_view_opened_after_it(site):
         expect(dialog).to_have_class(re.compile(r"\bwalking\b"))
         page.evaluate("""() => {
           delete document.querySelector('.walk-view').getContext('webgl2').checkFramebufferStatus;
-          document.querySelector('.rotunda .walk').click();
         }""")
-        expect(dialog).not_to_have_class(re.compile(r"\bwalking\b"))
-        page.evaluate("document.querySelector('.rotunda .walk').click()")
-        expect(dialog).to_have_class(re.compile(r"\bwalking\b"), timeout=ROOM_OPENS)
+        if route == "straight to a room":
+            page.evaluate("document.querySelector('.rotunda .aquarium').click()")
+            expect(dialog).to_have_attribute("data-space", "6", timeout=ROOM_OPENS)
+        else:
+            page.evaluate("document.querySelector('.rotunda .walk').click()")
+            expect(dialog).not_to_have_class(re.compile(r"\bwalking\b"))
+            page.evaluate("document.querySelector('.rotunda .walk').click()")
+            expect(dialog).to_have_class(re.compile(r"\bwalking\b"), timeout=ROOM_OPENS)
         page.evaluate("release()")
         page.wait_for_timeout(300)
         expect(dialog).to_have_class(re.compile(r"\bwalking\b"))
