@@ -2,10 +2,10 @@
 title: Now
 summary: The current state of main, open pull requests, live numbers and the next steps. Rewritten, never appended.
 tags: [state]
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
-# Now (24 December 2026)
+# Now (25 December 2026)
 
 Trust GitHub over this page for merge state: `gh pr list`, `git log origin/main`. Rewrite this page
 when the state changes; move anything that shipped to one line in [History](history.md).
@@ -17,6 +17,8 @@ GitHub Pages deploys `main:/docs` to https://exios66.github.io/resume/. The live
 files match the merged ones byte for byte, it opens at 1280 and 375 px without an error, and two seeded chaos visitors
 finished on it. The museum is reached from the card at the end of About and Research, or from Home →
 Explore → **Open the Owlcot terminal** → log in → **Museum** (or type `museum`).
+
+#239 (keyboard focus, terminal, search and small polish) merged on 25 December; its 66 changed files on the live site match `main`.
 
 ## Numbers on main
 
@@ -33,10 +35,12 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
+| the branch of this page | Sitting in the aquarium, hiding the controls, the garden's bridge and shore, the guest book's stamp and ink | base `main`; merges on the owner's word |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | another session's, base `main`; leave `projects/degen-llms*` to it |
 | #238 | GPAs corrected on the résumé, About and Research | another session's, base `main`; leave the GPA lines to it |
 
-The guest book stays closed until the owner sets up its store ([steps](../../scripts/guestbook/README.md)). Nothing merges
+The guest book stays closed until the owner sends the address of its store ([steps](../../scripts/guestbook/README.md)); it goes in
+`data-guest-book` in `emergence.qmd`. Nothing merges
 without the owner's word: [Workflow](workflow.md).
 
 `tests/python/test_card_claims.py` checks the figures in its `FIGURES` map, with their surrounding words, against the card and the

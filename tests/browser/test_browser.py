@@ -6611,14 +6611,17 @@ def test_a_visitor_sits_down_in_the_aquarium_and_gets_up_again(site, motion):
         dialog = _open_museum(page, base)
         _enter(page, dialog, 6)
         page.wait_for_function("pose()[1] > -5.4")
-        page.wait_for_timeout(300)
+        # From the door the seats are in plain view, so the offer is there without looking for it.
         rest = dialog.locator(".rest")
-        expect(rest).to_be_hidden()
+        expect(rest).to_have_text("Sit down")
         # The upper row from the door's side, the lower one from the window's, and the bench inside the dome.
         for spot, eyes, seat in (((3, -3.6), 1.59, (2.26, 5.0, -3.06, -2.5)), ((3, -1.3), 1.17, (2.26, 5.0, -2.5, -1.94)), ((1.6, 8), 1.17, (2.2, 2.75, 7, 9))):
             if spot[1] > -2:
                 _walk_to(page, 0, -4.4)
                 _walk_to(page, 0, -1.3)
+            if spot[1] > 0:
+                _walk_to(page, 0, 2.5)
+                expect(rest).to_be_hidden()
             _walk_to(page, *spot, near=.6)
             expect(rest).to_have_text("Sit down")
             stood = where()

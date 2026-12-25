@@ -34,7 +34,8 @@ export const standing = 1.8, sitting = .75;
 export const bathysphere = [-5.0,-5.1,.86];
 // Where a visitor can sit: on either flight of seats, looking into the great window, or on the bench round the dome,
 // looking across it to the glass on the far side. Gives the place on the nearest seat within reach, and which way it looks.
-export function seatBy(x,y,reach = 1.5) {
+// Between the door and the great window nothing stands in the way, so the seats are in reach from anywhere there.
+export function seatBy(x,y,reach = y < seats[0][2] ? 3.6 : 1.5) {
   const at = (u,v,z,face,aim) => ({ x:u, y:v, face, aim, eye:z+sitting, off:hypot(u-x,v-y) });
   const places = seats.map(([l,r,b,t]) => {
     // Whoever comes from the door takes the upper row; whoever is by the window, the lower.

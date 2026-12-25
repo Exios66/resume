@@ -1226,3 +1226,12 @@ test("nobody can stand inside the pavilion's columns, and the way in and round s
   // The other rooms keep their plain floors.
   for (const room of [0,1,2,3,5]) assert.equal(roomPath(room,0,0),true);
 });
+
+test('a seat is offered from the door to the great window, and by the dome bench, but not on the way between', async () => {
+  const { seatBy, arrival, decks } = await import('../../assets/emergence/aquarium.js');
+  const [l,r,b] = decks[0];
+  for (let x=l+.4;x<r;x+=.4) for (let y=b+.4;y<arrival+1.5;y+=.4) assert(seatBy(x,y),`nothing to sit on from ${x}, ${y}`);
+  assert(seatBy(1.6,8));
+  assert.equal(seatBy(0,2.5),null);
+  assert.equal(seatBy(0,-.9),null);
+});

@@ -2,7 +2,7 @@
 // Each surface is a non-indexed triangle list in the Blender mesh's input format.
 import { airfield, airliner, tags } from "./airport.js?v=1b8f11c4ed";
 import { garden, pondSurface } from "./garden.js?v=6d4d5ddd22";
-import { aquarium } from "./aquarium.js?v=13d91f6f1a";
+import { aquarium } from "./aquarium.js?v=f7f5fc8444";
 import { mailroom, letterChute, chute } from "./mailroom.js?v=9912c6b08e";
 import { lectern, lecternModel } from "./lectern.js?v=c7a4c69dfb";
 import { doorway, landmark } from "./landmarks.js?v=32de4662d6";
