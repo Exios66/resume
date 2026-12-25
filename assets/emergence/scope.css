@@ -691,8 +691,9 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .ways button { padding-inline: 10px; }
   .tools { flex: 1; flex-wrap: wrap; }
   .rotunda .tools > * { flex: 1 1 28%; padding: 8px 4px; min-height: 44px; }
-  /* The three places reached by themselves fill the first row, so in the hall four tools share the second. */
-  .rotunda:not(.walking) .tools > :is(.plan,.walk,.quality,.sound) { flex-basis: 18%; }
+  /* The three places reached by themselves fill the first row, so in the hall four tools share the second, each as
+     wide as its word asks. */
+  .rotunda:not(.walking) .tools > :is(.plan,.walk,.quality,.sound) { flex: 1 1 auto; padding-inline: 6px; }
   .rotunda :is(.compass,.hud) { top: 112px; }
   .rotunda .hud { right: 12px; }
   .rotunda :is(button,a) { min-height: 44px; }

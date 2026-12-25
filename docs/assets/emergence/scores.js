@@ -5,15 +5,18 @@
 //   tide      swell under a pier, a reed organ breathing with it, a bell buoy.
 //   pavilion  a harbour at sunset. A harp's figure opens a little wider each time round, then folds back to its start.
 //   lattice   an even patter of tiles that follows the ant: wandering at first, then the same steps for ever.
+//   waves     a tiled pool hall at rest. Slow wide chords, glass bells, drops and the swell at the steps, after the
+//             soundtrack of the owner's Wave Gen films, whose chords and tuning these are.
 //   sorting   a post office lobby in the 1930s. A vibraphone, a clock, paper and brass.
 // Every room keeps to notes that sit with the hall's open fifth on A, so a door can be crossed in the middle of a phrase,
 // and no two are tuned alike: the thumb piano once had the garden's own five notes.
 import { berth } from "./exhibits.js?v=2a0920c326";
 import { pivots } from "./landmarks.js?v=32de4662d6";
+import { pool, drips, bells as ringing, desk } from "./poolroom.js?v=df750f920c";
 const { random, sin, exp, floor, min, max, abs } = Math;
 
 // The rooms by the number the walk gives them. Anywhere else is the hall.
-export const spaces = ["orbits","flight","grove","tide","pavilion","lattice","aquarium","garden","sorting"];
+export const spaces = ["orbits","flight","grove","tide","pavilion","lattice","aquarium","garden","sorting","waves"];
 export const spaceOf = room => spaces[room] ?? "hall";
 const pick = list => list[random()*list.length|0];
 
@@ -41,7 +44,7 @@ export const widening = turn => {
   return out.concat(turn%5 === 4 ? [3,2,1,0] : 0);
 };
 
-export function scores({ gain, filter, loop, tone, sway, note, puff, strike, swell, noise, aside }) {
+export function scores({ gain, filter, loop, tone, sway, note, puff, strike, swell, noise, aside, hour }) {
   // Wind, water or room: a noise through a filter, breathing.
   const layer = (out, name, type, frequency, level, { q = .7, speed = 1, rate = .07, depth = .3 } = {}) => {
     const f = filter(type, frequency, q), g = gain(level);
@@ -67,6 +70,13 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, strike, swe
   const sea = [[147,220,330],[131,196,330],[98,147,247],[110,165,262]];
   const strings = [82.4,110,123.5,138.6,165,208,247,277,330,415,494,554,659];
   const tiles = [247,294,330,370,440,494,587,659];
+  // The wave room's chords, open voicings over a slow bass, and how far below concert pitch each hour is tuned.
+  const major = [[98,146.8,185,246.9,440],[82.4,123.5,196,293.7,370],[130.8,196,246.9,329.6,370],[73.4,110,164.8,185,261.6]];
+  const dusk = [[87.3,130.8,164.8,220,392],[73.4,110,174.6,261.6,329.6],[116.5,174.6,220,293.7,329.6],[130.8,196,233.1,293.7,349.2]];
+  const chords = () => hour()===1 ? dusk : major, tuned = () => [.975,.955,.94,.975][hour()];
+  // Bells that sit with every one of those chords, low to high.
+  const bellsOf = () => hour()===1 ? [261.6,293.7,349.2,392,440,523.3,587.3,698.5] : [293.7,329.6,392,440,493.9,587.3,659.3,784];
+  let wave = 0;
   const lobby = [[87.3,131,220,330,392],[73.4,147,220,262,349],[98,147,233,349,440],[65.4,131,233,294,392]];
 
   return {
@@ -199,6 +209,50 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, strike, swe
           walk.forEach(([right, across], k) => strike(right ? this.right : this.left, at+k*.25, "tile", tiles[abs(across-low)%tiles.length]*(right ? 1 : .5), (right ? .032 : .044)*(k%4 ? .8 : 1)));
         } },
         { every:[12,16], echo:.5, build() {}, event(to, at) { swell(to, at, "air", pick([247,294,370]), .014, 4, 1.5, 5); } }
+      ]
+    },
+    waves: {
+      send:.62,
+      build(out) {
+        // The hall itself: a low, wide hush, and the water that never quite lies still.
+        layer(out, "brown", "lowpass", 250, .060, { rate:.036, depth:.25 });
+        layer(out, "white", "bandpass", 300, .022, { rate:1/9, depth:.6, q:.5 });
+        layer(out, "trickle", "lowpass", 620, .016, { rate:1/21, depth:.7, speed:.5 });
+      },
+      sources: [
+        // One chord hands over to the next while both still sound. The lid over them opens and closes as slowly.
+        { every:[14,14], echo:.25, build(to) { this.lid = filter("lowpass", 900); sway(this.lid.frequency, .043, 420); this.lid.connect(to); }, event(to, at) {
+          const notes = chords()[wave++%4], k = tuned();
+          notes.forEach((f, i) => swell(this.lid, at+i*.55, "pad", f*k, [.029,.022,.019,.015,.008][i], 5.5, 4, 8.5));
+        } },
+        // The swell reaches the steps, heard as it is seen: it gathers, breaks over the treads and drains back.
+        ...[pool.x[0]+2,pool.x[1]-2].map((x, k) => ({ cue:"lap", at:[[x,.3]], reach:7, level:.9, build(to) {
+          this.lid = filter("lowpass", 420, .5);
+          this.wash = gain(0);
+          loop(noise("white"), this.lid, .8-.1*k);
+          this.lid.connect(this.wash).connect(to);
+        }, event(to, at) {
+          const late = at+.35*k, { gain:level } = this.wash, { frequency } = this.lid;
+          level.setTargetAtTime(.18, late, .75); level.setTargetAtTime(0, late+1.7, 1.15);
+          frequency.setTargetAtTime(860+60*k, late, .8); frequency.setTargetAtTime(420, late+1.6, 1.3);
+        } })),
+        // A drop from the ceiling: a small round note that rises as the hole it made closes.
+        ...drips.map((spot, k) => ({ cue:"drip"+k, at:[spot], reach:6, level:.8, echo:1.1, build() {}, event(to, at) {
+          note(to, at, 560+60*k, 900+80*k, .10, .022, .012); note(to, at+.13, 820+50*k, 1180, .07, .008, .012);
+        } })),
+        // Under a fingertip, a bell: low and near at the steps, high at the far end.
+        ...ringing.map((spot, k) => ({ cue:"bell"+k, at:[spot], reach:9, level:1, echo:.9, build() {}, event(to, at) {
+          const f = bellsOf()[k]*tuned();
+          strike(to, at, "glass", f, .050); note(to, at, 190, 300, .16, .020, .02);
+        } })),
+        // Now and then one rings by itself, and another may answer.
+        { every:[6,15], echo:.8, build(to) { this.left = aside(to,-.45); this.right = aside(to,.45); }, event(to, at) {
+          const own = bellsOf(), k = random()*5|0;
+          strike(this.left, at, "glass", own[k]*tuned(), .021);
+          if (random() < .6) strike(this.right, at+.9+random()*.8, "glass", own[k+1+(random()*2|0)]*tuned(), .015);
+        } },
+        // The old computer hums to itself.
+        { at:[[desk.x,desk.y]], reach:1.1, level:.5, build(to) { tone("sine", 60, gain(.030)).connect(to); tone("sine", 120, gain(.012)).connect(to); } }
       ]
     },
     sorting: {

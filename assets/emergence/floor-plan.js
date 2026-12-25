@@ -299,8 +299,9 @@ function names({ ctx, size, cx, cy, r, at, long, end, half }, font, index) {
   if (fits) ctx.textAlign="right";
   tag(ctx,font,name,fits ? beside : cx-size*drum.u,cy+(fits ? font*.35 : size*.088),index===6 ? "#ffe2a0" : "#f1f6ff");
   ctx.textAlign="center";
-  const [wx,wy]=at(size*(baths.from+baths.to)/2,baths.turn);
-  tag(ctx,font,"Wave room",wx,wy+font*.35,"#ffd3e6");
+  // Under the far end of its hall, clear of the names on either side.
+  const [wx,wy]=at(size*baths.to,baths.turn);
+  tag(ctx,font,"Wave room",wx,wy+size*.03+font,"#ffd3e6");
   const pool={x:cx,y:cy+size*.136-font*.35,w:ctx.measureText("Aquarium").width+font,h:font*1.6};
   tag(ctx,font,"Aquarium",cx,cy+size*.136,"#a8f6ff");
   return pool;

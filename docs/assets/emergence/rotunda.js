@@ -1,8 +1,8 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces } from "./rooms.js?v=615403dd3c";
-import { floorPlan } from "./floor-plan.js?v=943f69d95f";
-import { bays, tour, isGallery, swing } from "./bays.js?v=af84f5a46c";
+import { spaces } from "./rooms.js?v=9f25068d3e";
+import { floorPlan } from "./floor-plan.js?v=ec75d6a784";
+import { bays, tour, isGallery, swing } from "./bays.js?v=5cec06b35b";
 import { kinds } from "./mailroom.js?v=9912c6b08e";
 import { createReader } from "./reader.js?v=b40b8819a9";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
@@ -438,7 +438,7 @@ export function createGallery(dialog, models, portrait, observe) {
   const guided = "3D unavailable. Explore with the map or arrows.";
   let flat = false;
   function setLoading(value) {
-    for (const button of [enter,walkButton,find(".aquarium"),find(".garden")]) button.disabled = value;
+    for (const button of [enter,walkButton,find(".aquarium"),find(".garden"),find(".waves")]) button.disabled = value;
   }
   function updateWalk(i) {
     if (target === i) return;
@@ -531,7 +531,7 @@ export function createGallery(dialog, models, portrait, observe) {
     open.hidden = gallery || !!exhibits[index].slug;
     link.hidden = gallery || !exhibits[index].slug;
     find(".ordinal").textContent = "";
-    find(".collection").textContent = gallery ? "Living collections" : exhibits[index].title;
+    find(".collection").textContent = destination===9 ? "Somewhere to rest" : gallery ? "Living collections" : exhibits[index].title;
     find("strong").textContent = spaces[destination][0];
     find(".caption").textContent = spaces[destination][1];
   }
@@ -555,7 +555,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=95a6726e44").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=94632f60b5").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
@@ -595,6 +595,7 @@ export function createGallery(dialog, models, portrait, observe) {
   enter.onclick = () => walking && target === "book" ? book.click() : visit(bays[index].room);
   find(".aquarium").onclick = () => visit(6);
   find(".garden").onclick = () => visit(7);
+  find(".waves").onclick = () => visit(9);
   // The close event arrives a task after close(), and the museum can be open again by then. So whichever
   // comes first, the event or the next visit, puts the last one away, and only once.
   let away = true;
@@ -722,7 +723,7 @@ export function createGallery(dialog, models, portrait, observe) {
     describe(exhibits[index]);
     if (walking) return;
     if (map) {
-      if (!near) find(".caption").textContent = flat ? guided : "Choose a room, the aquarium or the garden.";
+      if (!near) find(".caption").textContent = flat ? guided : "Choose a room, the aquarium, the garden or the wave room.";
       paint();
       reveal();
     } else if (!rooms[view()]) light();
@@ -766,7 +767,7 @@ export function createGallery(dialog, models, portrait, observe) {
     plan.textContent = map ? "Close map" : "Map";
     plan.setAttribute("aria-pressed", String(map));
     canvas.setAttribute("aria-label", map ? "Floor plan of the rotunda: six exhibit rooms around the aquarium pool, "+
-      "with the garden gate to the east and the mailroom to the west. Tap a room, the pool or the gate." : panoramaName);
+      "with the garden gate to the east, the mailroom to the west and the wave room to the southeast. Tap a room, the pool or the gate." : panoramaName);
     show();
   };
   step.onclick = () => move(0, !near);
@@ -788,7 +789,7 @@ export function createGallery(dialog, models, portrait, observe) {
   book.onclick = async () => {
     try {
       // Kept from the first press, so a second one while the code is on its way does not make a second book.
-      openBook ??= import("./guestbook.js?v=c9de4cc800").then(({createBook}) => createBook(dialog,store,on => walk?.hold(on),seen));
+      openBook ??= import("./guestbook.js?v=3baad2f06b").then(({createBook}) => createBook(dialog,store,on => walk?.hold(on),seen));
       (await openBook)();
     } catch {
       openBook = undefined;
@@ -857,12 +858,13 @@ export function createGallery(dialog, models, portrait, observe) {
       const west = Math.abs(Math.atan2(-y,-x)) < .13;
       visitBay(west ? 6 : (Math.round(Math.atan2(x,-y)/turn)+6)%6,true);
     };
-    // While the 3D view cannot be opened, the two galleries that need it are not on offer.
+    // While the 3D view cannot be opened, the galleries that need it are not on offer.
     const offered = !walkButton.disabled;
     const stops = [
       [offered && within(layout.pool), () => visit(6)],
       [within(layout.figure), () => near ? visitBay(index,true) : room()],
       [within(layout.post), () => visitBay(6,true)],
+      [offered && within(layout.baths), () => visit(9)],
       [offered && within(layout.gate), () => visit(7)],
       [offered && d < .27, () => visit(6)],
       [d < .45, () => move(0)],
@@ -908,7 +910,7 @@ export function createGallery(dialog, models, portrait, observe) {
     context ??= new Context();
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=c198b1fb33").then(({createAmbience, spaceOf}) => {
+    ambienceReady ??= import("./ambience.js?v=b3036ab39f").then(({createAmbience, spaceOf}) => {
       ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());

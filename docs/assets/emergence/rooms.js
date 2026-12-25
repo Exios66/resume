@@ -19,7 +19,8 @@ export const spaces = [
   ["The lattice", "Trace the ant’s highway through a tiled canyon."],
   ["Grand aquarium", "Walk through the reef in a glass tunnel, then on to the jellies."],
   ["Glass garden", "Follow the lily pools to the koi pond and the tea pavilion."],
-  ["Sorting hall", "A pigeonhole for each of the 3,302 documents in the Mailroom Dataset."]
+  ["Sorting hall", "A pigeonhole for each of the 3,302 documents in the Mailroom Dataset."],
+  ["Wave room", "A warm pool at rest. Sit down, touch the water, or change the hour on the old computer."]
 ];
 
 // How far a visitor may walk in each of the first six: either side of the middle, and north of it.
