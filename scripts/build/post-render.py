@@ -122,12 +122,19 @@ CSS_COMMENT = re.compile(r"/\*.*?\*/", re.S)
 JS_COMMENT = re.compile(r"^[ \t]*(?://[^\n]*|/\*.*?\*/[ \t]*)\n", re.S | re.M)
 
 
+# A quoted string or an address is kept as it is; otherwise the spaces beside a brace or a semicolon mean nothing in CSS.
+CSS_PADDING = re.compile(r"""("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|url\([^)]*\))|[ \t]*([{};])[ \t]*""", re.S)
+
+
 def strip_comments(text, kind):
-    """Return a published asset without comments, trailing spaces or blank lines.
+    """Return a published asset without comments, trailing spaces or blank lines, and a stylesheet without its padding.
 
     The sources keep their comments for maintainers; visitors download about a quarter less.
     """
     text = CSS_COMMENT.sub("", text) if kind == "css" else JS_COMMENT.sub("", text)
+    if kind == "css":
+        text = CSS_PADDING.sub(lambda match: match[1] or match[2], text)
+        text = re.sub(r"^[ \t]+", "", text, flags=re.M)
     lines = (line.rstrip() for line in text.splitlines())
     return "\n".join(line for line in lines if line) + "\n"
 

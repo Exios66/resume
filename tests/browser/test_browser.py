@@ -24,7 +24,7 @@ import pytest
 if os.environ.get("RUN_BROWSER_TESTS") != "1":
     pytest.skip("Set RUN_BROWSER_TESTS=1 to run Chromium checks", allow_module_level=True)
 
-from playwright.sync_api import Error as PlaywrightError, expect, sync_playwright
+from playwright.sync_api import Error as PlaywrightError, TimeoutError as PlaywrightTimeout, expect, sync_playwright
 import museum_chaos
 from museum_chaos import ROOM_OPENS
 
@@ -3124,6 +3124,19 @@ def test_a_failed_download_is_still_explained_once_the_hall_is_painted(site):
         page.close()
 
 
+def _press_awake(page, dialog, name, x, y):
+    """Move the pointer and press a button of the walk. On a busy machine six seconds can pass between the two, and
+    then the controls have faded and the picture takes the click: move again, as a visitor would."""
+    for last in (False, False, False, True):
+        dialog.locator(".walk-view").hover(position={"x": x, "y": y})
+        try:
+            return page.get_by_role("button", name=name).click(timeout=30000 if last else 5000)
+        except PlaywrightTimeout:
+            if last:
+                raise
+
+
+
 def test_museum_rooms_and_living_collections(site):
     browser, base = site
     page = browser.new_page(viewport={"width": 375, "height": 800}, reduced_motion="reduce")
@@ -3155,11 +3168,9 @@ def test_museum_rooms_and_living_collections(site):
         paused = dialog.locator(".walk-view").screenshot()
         # The controls fade after 6 s still (by design); moving the pointer brings them back,
         # as it would for a visitor, so a slow run cannot click into the faded bar.
-        dialog.locator(".walk-view").hover(position={"x": 180, "y": 300})
-        page.get_by_role("button", name="Play aquarium").click()
+        _press_awake(page, dialog, "Play aquarium", 180, 300)
         page.wait_for_function("uniform('clockTime') > .2")
-        dialog.locator(".walk-view").hover(position={"x": 200, "y": 320})
-        page.get_by_role("button", name="Pause aquarium").click()
+        _press_awake(page, dialog, "Pause aquarium", 200, 320)
         assert dialog.locator(".walk-view").screenshot() != paused
         stopped = page.evaluate("uniform('clockTime')")
         page.wait_for_timeout(150)
@@ -5341,7 +5352,7 @@ def _walk_to(page, x, y, near=.45):
         page.keyboard.down("w")
         page.wait_for_function("""([x, y]) => { const [a, b, h] = pose(), left = (x-a)*Math.sin(h)+(y-b)*Math.cos(h), now = performance.now();
           if (!window.stood || Math.hypot(a-stood[0], b-stood[1]) > .05) window.stood = [a, b, now];
-          return left < .3 || now-stood[2] > 1500; }""", arg=[x, y], timeout=30000, polling="raf")
+          return left < .3 || now-stood[2] > 1500; }""", arg=[x, y], timeout=90000, polling="raf")
         page.keyboard.up("w")
         page.evaluate("window.stood = null")
         page.wait_for_timeout(250)

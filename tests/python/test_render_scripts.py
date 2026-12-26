@@ -525,7 +525,12 @@ class StripCommentsTests(unittest.TestCase):
 
     def test_css_comments_and_blank_lines_go(self):
         css = "/* head */\n.a { color: red; } /* why */\n\n/* two\n   lines */\n.b::after { content: \"\"; }\n"
-        self.assertEqual(self.strip(css, "css"), ".a { color: red; }\n.b::after { content: \"\"; }\n")
+        self.assertEqual(self.strip(css, "css"), ".a{color: red;}\n.b::after{content: \"\";}\n")
+
+    def test_css_padding_goes_but_quoted_text_and_addresses_stay(self):
+        css = "@media (min-width: 1px) {\n  .a > b , i { content: \" { x ; } \"; background: url( a;b.png ) }\n  .c::after { content: '; \\' }' }\n}\n"
+        self.assertEqual(self.strip(css, "css"),
+                         "@media (min-width: 1px){\n.a > b , i{content: \" { x ; } \";background: url( a;b.png )}\n.c::after{content: '; \\' }'}\n}\n")
 
     def test_js_keeps_strings_regexes_and_urls(self):
         js = ('/* Header. */\n(() => {\n  // a note\n  /** Doc. */\n  const u = "https://x.org/a"; // trailing\n'
