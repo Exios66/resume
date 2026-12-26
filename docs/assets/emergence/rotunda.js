@@ -822,7 +822,7 @@ export function createGallery(dialog, models, portrait, observe) {
   // here. The room holds still meanwhile, so the device draws one sea. Leaving it leaves the visitor on the pier.
   let openLab, openTerminal;
   async function readyLab(spot, wake) {
-    openLab ??= import("./wavelab.js?v=34444bc438").then(({ createLab }) => createLab(dialog,dialog.dataset.laboratory));
+    openLab ??= import("./wavelab.js?v=f153954e71").then(({ createLab }) => createLab(dialog,dialog.dataset.laboratory));
     try {
       const open = await openLab;
       return () => {

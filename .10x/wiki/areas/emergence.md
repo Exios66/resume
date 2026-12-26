@@ -83,7 +83,7 @@ On a wide screen the exhibit steps aside for it, so the panel stays in the top l
 (`--away` in `scope.css`); closed at once, it left a bare strip while the exhibit slid back.
 In `ambience.js` make every envelope with `gain(0)`: a gain node starts at 1, and one sample of that is a click. Slow chords carry every space but the wave room, where the water leads. Water is `wash()` and `lap()`, made of bubbles; `breath()` is filtered noise, which is heard as hiss, so keep it far below the notes and dark. The garden is the quietest place. The sound test holds each of these.
 The Tide hall's boat floats on `sea()` in `render-passes.js`, the same waves the water is drawn from; `shelter()` and
-`undrawn` in `exhibits.js` keep the water out of its hull. The computer near it (`helm.js`) opens the terminal, whose `lab` runs the live Wave Laboratory in a frame (`wavelab.js`, `data-laboratory`): made on use, removed on leaving, with the hall still meanwhile.
+`undrawn` in `exhibits.js` keep the water out of its hull. The computer near it (`helm.js`) opens the terminal, whose `lab` runs the live Wave Laboratory in a frame (`wavelab.js`, `data-laboratory`): never a copy, asked for anew each time so no kept page is shown, made on use, removed on leaving, with the hall still meanwhile.
 `guestbook.js` is the guest book on the lectern, a third dialog that loads when it is first opened. It exists only
 where `data-guest-book` on the museum's dialog holds an address. Its rules (`guestbook-rules.js`) are checked again by
 the store, `scripts/guestbook/Code.gs`; a Node test keeps the two copies the same, and

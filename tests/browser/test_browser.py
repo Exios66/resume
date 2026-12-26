@@ -8009,6 +8009,64 @@ def test_the_computer_in_the_tide_hall_runs_the_wave_laboratory(site, width, hei
         page.close()
 
 
+@pytest.mark.parametrize("engine", ["chromium", "firefox", "webkit"])
+def test_the_wave_laboratory_is_always_the_one_that_is_live(playwright, engine):
+    """GitHub Pages lets a browser keep a page for ten minutes, so the computer in the Tide hall could run the laboratory
+    as it was before an update. Each time it is opened it has to be the one that is published at that moment."""
+    published = {"version": 1}
+
+    class Pages(SimpleHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def end_headers(self):
+            self.send_header("Cache-Control", "max-age=600")
+            super().end_headers()
+
+        def do_GET(self):
+            pages = {"/wave-laboratory/": f"<h1>Laboratory {published['version']}</h1>", "/museum/": "<dialog class=rotunda><button class=sail>Use</button></dialog>"}
+            if self.path not in pages:
+                return super().do_GET()
+            body = ("<!doctype html><title>Page</title>" + pages[self.path]).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Pages, directory=ROOT))
+    Thread(target=server.serve_forever, daemon=True).start()
+    browser = getattr(playwright, engine).launch()
+    try:
+        base = f"http://127.0.0.1:{server.server_port}"
+        context = browser.new_context()
+        page = context.new_page()
+        page.goto(base + "/museum/")
+        page.evaluate("""async () => {
+          const { createLab } = await import("/docs/assets/emergence/wavelab.js"), gallery = document.querySelector(".rotunda");
+          gallery.showModal();
+          window.openLab = createLab(gallery, "/wave-laboratory/");
+        }""")
+        for version in (1, 2, 3):
+            published["version"] = version
+            page.evaluate("openLab(undefined, () => {})")
+            expect(page.frame_locator(".lab iframe").get_by_role("heading")).to_have_text(f"Laboratory {version}")
+            # The link to it is the plain address, and it finds the same one.
+            expect(page.locator(".lab a")).to_have_attribute("href", "/wave-laboratory/")
+            tab = context.new_page()
+            tab.goto(base + "/museum/")
+            tab.evaluate("document.body.innerHTML = '<a href=/wave-laboratory/>Own tab</a>'")
+            tab.get_by_role("link").click()
+            expect(tab.get_by_role("heading")).to_have_text(f"Laboratory {version}")
+            tab.close()
+            page.get_by_role("button", name="Exit to Tide hall").click()
+            expect(page.locator("iframe")).to_have_count(0)
+    finally:
+        browser.close()
+        server.shutdown()
+        server.server_close()
+
+
 def test_the_wave_laboratory_opens_once_and_the_room_holds_still_behind_it(site):
     """Asked for twice while its code was on the way, the laboratory opened, and the second request set the room going
     again behind it: two seas for one device to draw. Someone who has left the terminal meanwhile is not taken to it."""

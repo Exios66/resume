@@ -16,6 +16,7 @@ evidence. Long-form notes up to 19 December 2026 are in
 | Date | PR or run | What shipped |
 | --- | --- | --- |
 | 2026-12-25 | Museum resize error | A 3D view that cannot be redrawn while the window is resized gives way to the guide on the next frame, not inside the resize observer, so browsers no longer report an uncaught error. A WebKit chaos run had stopped on it once |
+| 2026-12-26 | #245 | The garden is the quietest place in the museum, hiss is far lower in every space, and lapping waves lead the wave room |
 | 2026-12-26 | #244 | Calmer sound in every space of the museum, and a computer in the Tide hall whose Morningstar terminal runs the live Wave Laboratory |
 | 2026-12-25 | #243 | The wave room: a tiled pool hall after the owner's Wave Gen films, with simulated water that answers a touch, four hours of light and music, seats, and an old computer whose Morningstar terminal is the guide to the museum |
 | 2026-12-25 | #241 | In the museum a visitor can sit down in the aquarium, hide the controls with the eye button or H, and, once the owner connects its sheet, sign the guest book with a stamp of the rooms they saw, in ink that writes itself. The garden's bridge boards and moss meet the paving without a gap |

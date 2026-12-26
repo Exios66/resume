@@ -23,7 +23,8 @@ and #240 changed on the live site match `main`. #241 (sitting in the aquarium, h
 shore, the guest book's stamp and ink) merged the same day, and GitHub Pages reported its deployment as done. #243 (the wave room, with the Morningstar terminal on its old
 computer) merged on 25 December; its files on the live site match `main`, and the room, the terminal and the hours were tried there at
 390 and 1280 px. #244 (calmer sound, and the Tide hall's computer that runs the Wave Laboratory) merged on 26 December; its 38 files on
-the live site match `main`.
+the live site match `main`. #245 (a quieter garden, much less hiss, lapping waves in the wave room) merged the same day after the owner
+heard it; its files match too, and the sound test passes on the live site.
 
 ## Numbers on main
 
@@ -40,7 +41,6 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #245 | A quieter garden, much less hiss in every space of the museum, and a wave room led by lapping waves | draft, base `main`; merges only once the owner has heard and approved it |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | another session's, base `main`; leave `projects/degen-llms*` to it |
 | #238 | GPAs corrected on the résumé, About and Research | another session's, base `main`; leave the GPA lines to it |
 

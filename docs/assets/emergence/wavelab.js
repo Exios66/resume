@@ -29,9 +29,11 @@ export function createLab(gallery, address) {
     const own = visit = {};
     word.textContent = "Filling the tank…";
     // A frame says nothing when its page cannot be had, and would show the browser's own error behind the glass.
+    // Asking anew also puts the laboratory that is published now in place of any the browser has kept. It may keep one for
+    // ten minutes, and would run that in the frame after an update.
     // On the live site the laboratory shares the museum's address, so a missing page says so; from anywhere else only a lost connection does.
     try {
-      const answer = await fetch(address, { mode:"no-cors" });
+      const answer = await fetch(address, { mode:"no-cors", cache:"reload" });
       if (answer.type !== "opaque" && !answer.ok) throw new Error(answer.status);
     } catch {
       if (visit === own) word.textContent = "The Wave Laboratory could not be reached. Check the connection and try again.";
