@@ -41,7 +41,7 @@ export function upperWay(x, y, u, v) {
 // The names on the walls: where each hangs, its breadth, and what is lettered on it. Drawn as the exhibits' dials are.
 export const plaques = [
   { turn:portal.turn, r:ring.outer-.36, z:floor+2.96, size:2.3, draw:plate },
-  { turn:lift.turn, r:ring.outer-.12, z:floor+1.95, size:2.1, draw:seal }
+  { turn:lift.turn, r:ring.outer-.12, z:floor+2.02, size:1.5, draw:seal }
 ].map(sign => ({ ...sign, x:sign.r*sin(sign.turn), y:sign.r*cos(sign.turn) }));
 
 const gilt = "#ffdc9c";

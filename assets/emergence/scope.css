@@ -443,6 +443,12 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .rotunda [data-walk] { touch-action: none; user-select: none; -webkit-user-select: none; }
 .rotunda.walking .gallery-nav :is(a,.observe,.enter-room), .rotunda :is(.species,.feed,.rest) { order: -1; }
 .rotunda :is(.begin,.sail) { order: -2; }
+/* The planetarium's console: its controls in a row, in the order they stand on it, and the steering below them. */
+.rotunda.walking[data-space="11"] .gallery-nav {
+  justify-content: flex-end;
+  &::before { content: ""; order: -1; flex: 0 0 100%; margin-bottom: -8px; }
+  & .species { order: -6; } & .begin { order: -5; } & .feed { order: -4; } & .sail { order: -3; } & a { order: -2; } & .rest { order: 1; }
+}
 .rotunda[data-space="6"] .aquarium, .rotunda[data-space="7"] .garden, .rotunda[data-space="9"] .waves, .rotunda:is([data-space="10"],[data-space="11"]) .upstairs, .rotunda.in-room .guest-book { display: none; }
 /* What the planetarium writes on its dome, for someone who listens. */
 .rotunda .spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -676,6 +682,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda:is([data-space="6"],[data-space="7"],[data-space="9"],[data-space="10"],[data-space="11"]) .compass:not([aria-expanded="true"]) { width: 96px; height: 96px; }
 }
 @media (max-width: 1020px) {
+  .rotunda.walking[data-space="11"] .gallery-nav { justify-content: center; }
   .gallery-base { flex-direction: column; text-align: center; align-items: center; gap: 14px; padding-block: 72px max(20px,env(safe-area-inset-bottom)); }
   .placard { max-width: 56ch; }
   .museum-name { display: none; }
@@ -693,10 +700,11 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .ways button { padding-inline: 10px; }
   .tools { flex: 1; flex-wrap: wrap; }
   .rotunda .tools > * { flex: 1 1 28%; padding: 8px 4px; min-height: 44px; }
-  /* The four places reached by themselves fill the first row, so in the hall the four tools share the second, each as
+  /* The four places reached by themselves fill the first row, so in the hall its own tools share the second, each as
      wide as its word asks. */
-  .rotunda:not(.walking) .tools { display: grid; grid-template-columns: repeat(4,auto); }
-  .rotunda:not(.walking) .tools > * { min-width: 0; padding-inline: 3px; }
+  .rotunda:not(.in-room) .tools { display: grid; grid-template-columns: repeat(4,auto); }
+  .rotunda:not(.in-room) .tools > * { min-width: 0; padding-inline: 3px; }
+  .rotunda.walking:not(.in-room) .tools .sound { grid-column: span 2; }
   .rotunda :is(.compass,.hud) { top: 112px; }
   .rotunda .hud { right: 12px; }
   .rotunda :is(button,a) { min-height: 44px; }
@@ -716,10 +724,9 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda.walking:is([data-space="3"],[data-space="11"]) .gallery-nav :is(button,a) { flex: 1 1 0; min-width: 0; padding: 4px 6px; font-size: 13px; line-height: 1.15; white-space: normal; }
   .rotunda.walking[data-space="3"] .gallery-nav a { order: -2; }
   .rotunda.walking[data-space="3"] .gallery-nav :is(.begin,.sail) { order: -3; }
-  /* The planetarium's console, its four controls in one row. What is written about the atlas is at the room's door. */
+  /* What is written about the atlas is at the room's door. */
   .rotunda.walking[data-space="11"] .gallery-nav a { display: none; }
-  .rotunda.walking[data-space="11"] .gallery-nav :is(.species,.begin,.feed,.sail) { order: -2; }
-  .rotunda.walking[data-space="11"] .gallery-nav .rest { order: 1; }
+  .rotunda:not(.walking) .gallery-nav:has(.approach[hidden]):has(a:not([hidden]),.observe:not([hidden])) { grid-template-columns: 48px 1fr 48px; }
   .rotunda:not(.walking) .gallery-nav:has(a:not([hidden]),.observe:not([hidden])) {
     display: grid; grid-template-columns: 48px 1fr 1fr 48px; width: min(100%,370px);
   }
@@ -728,8 +735,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 }
 /* On a small screen a study room's own tools come first. The hall leads to the wave room and the lift from there. */
 @media (max-width: 600px), (max-height: 510px) {
-  .rotunda.in-room:not([data-space="6"],[data-space="7"],[data-space="10"],[data-space="11"]) .tools .waves,
-  .rotunda.in-room:not([data-space="6"],[data-space="7"],[data-space="9"]) .tools .upstairs { display: none; }
+  .rotunda.in-room:not([data-space="6"],[data-space="7"]) .tools .waves, .rotunda.in-room .tools .upstairs { display: none; }
 }
 @media (max-width: 359px) {
   .rotunda .tools > * { font-size: 13px; padding-inline: 2px; }

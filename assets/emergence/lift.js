@@ -7,7 +7,7 @@ const tau = PI*2;
 
 // turn and r: its place, out from the middle of the hall. shaft and cab: how wide they are, from the middle. up: how high
 // the gallery's floor is. door: half the opening, as a turn about the shaft. stand: where someone waits for it below.
-export const lift = { turn:PI/6, r:4.95, shaft:.84, cab:.75, up:8.6, tall:2.45, top:11.3, door:.68, stand:3.3, clear:1.16 };
+export const lift = { turn:PI/6, r:4.95, shaft:.84, cab:.75, up:8.6, tall:2.45, top:11.3, door:.68, stand:3.3, clear:1.28 };
 lift.x = lift.r*sin(lift.turn);
 lift.y = lift.r*cos(lift.turn);
 // The gallery's floor, from its balustrade out to its wall.

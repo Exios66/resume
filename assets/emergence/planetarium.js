@@ -82,8 +82,10 @@ export function onDome([x,y,z], [dx,dy,dz]) {
 export const left = (mark, sift) => sift<=1 ? 1-sift*(mark<1) : (mark>=1)*(1-(sift-1)*(mark<2));
 
 // --- What the console does ---
-const lined = text => text.split(" ").join(", ").replace(/, (\S+)$/," and $1");
+const lined = text => text.split(" ").map(whole).join(", ").replace(/, (\S+)$/," and $1");
 // Everything the room says comes from here: name and note for the placard, and the lines written across the dome.
+// The model cuts some words short: "didn" is the front of "didn't".
+const whole = word => /^(did|could|would|should|was|were|does|do|is|are|had|has|have|wo|ca)n$/.test(word) ? word+"’t" : word;
 export function guide({ counts, openings, opening, curated }) {
   const n = count => count.toLocaleString("en-US");
   const known = new Map(curated.map(card => [card.layer*neurons+card.neuron,card]));
@@ -118,12 +120,24 @@ export function guide({ counts, openings, opening, curated }) {
   };
 }
 // Breaks a text into lines of so many letters.
-export function wrapped(text, wide) {
+const filled = (text, wide) => {
   const lines = [];
   for (const word of text.split(" ")) {
     const last = lines.length-1;
     if (last>=0 && (lines[last]+" "+word).length<=wide) lines[last] += " "+word;
     else lines.push(word);
+  }
+  return lines;
+};
+// A story in lines of about one length: no more of them than are needed, and no last word left on a line of its own.
+export function wrapped(text, wide) {
+  const { length } = filled(text,wide);
+  let width = wide;
+  while (width>1 && filled(text,width-1).length === length) width--;
+  const lines = filled(text,width), end = lines.length-1, before = end>0 ? lines[end-1].lastIndexOf(" ") : -1;
+  if (before>0 && !lines[end].includes(" ")) {
+    lines[end] = lines[end-1].slice(before+1)+" "+lines[end];
+    lines[end-1] = lines[end-1].slice(0,before);
   }
   return lines;
 }

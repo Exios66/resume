@@ -2295,6 +2295,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (calm.matches) arrived?.();
   }
   // --- The lift, and the rooms upstairs ---
+  const landing = 1.5;
   // Everything a trip needs comes down the line the first time: the gallery, and for the planetarium its sky and stories.
   async function prepare(destination) {
     if (destination>=10 && !upper) {
@@ -2304,7 +2305,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (destination===11 && !sky) {
       const [{ starroom },plan] = await Promise.all([import("./starroom.js"),import("./planetarium.js")]);
       const made = await starroom(draw,{ time:() => time, still:() => paused, here:() => active && room===11, sing, paint:() => { if (paused) paint(); else start(); },
-        lookUp() { if (paused) tilt(-.5); else aim = -.5; },
+        lookUp(to) { if (paused) tilt(to); else aim = to; },
         say(name,note,story) {
           label("The Neuron Atlas",name,note);
           // The story is on the dome for the eye. It is said here for whoever listens instead.
@@ -2338,6 +2339,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function setOff(up) {
     trip = { up, t:0, rate:1, rung:false };
     if (up) nowIn(10);
+    // There is nothing to open on the way.
+    dialog.querySelector(".enter-room").hidden = true;
     chime("lift");
     label("The lift",up ? "Going up" : "Going down",up ? "To minds and machines. Tap to go faster." : "To the hall. Tap to go faster.");
     start();
@@ -2353,11 +2356,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   // Out of the cab at the far end.
   function alight() {
-    const { up } = trip, [u,v] = byLift(0,up ? 8.5 : lift.stand-.3);
+    const { up } = trip, [u,v] = byLift(0,up ? 8.2 : lift.stand-.3);
     land(up,true);
-    const own = angle;
     [x,y] = [lift.x,lift.y];
-    between({ x:u, y:v, eye:standing, face:own },() => {});
+    // Upstairs the visitor steps out and turns toward the planetarium's door.
+    between({ x:u, y:v, eye:standing, face:up ? nearer(lift.turn+landing) : angle, slow:.6 },() => {});
   }
   // Where a trip ends. riding: the visitor is still in the cab and will step out by themselves.
   function land(up, riding) {
@@ -2368,8 +2371,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     else placard.forEach((part,i) => { part.textContent = sign[i]; });
     asked = undefined;
     if (riding) return;
-    [x,y] = byLift(0,up ? 8.5 : lift.stand-.3);
-    angle = up ? lift.turn+Math.PI/2 : lift.turn+Math.PI;
+    [x,y] = byLift(0,up ? 8.2 : lift.stand-.3);
+    angle = up ? lift.turn+landing : lift.turn+Math.PI;
     paint();
   }
   // On the planetarium's door, and in through it. The page opens the room.

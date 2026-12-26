@@ -10,6 +10,8 @@ const fetched = async (name, kind) => {
   return answer[kind]();
 };
 
+// How far the visitor looks up to read, as the walk counts it.
+const upward = .56;
 // draw: the walk's renderer. visitor: where they stand, the clock, and how to say, sound and show something.
 export async function starroom(draw, visitor) {
   const [{ domePass }, bytes, stories] = await Promise.all([import("./dome.js"),fetched("atlas/sky.bin","arrayBuffer"),fetched("atlas/stories.json","json")]);
@@ -20,15 +22,15 @@ export async function starroom(draw, visitor) {
   // What was written in each layer comes down the line when one of its stars is first chosen.
   const ring = layer => rings[layer] ??= fetched(written[layer],"json").catch(error => { rings[layer] = undefined; throw error; });
   let turned = -1, last = words.dial[0], asked = 0;
-  // Where the visitor is looking: a page is written there, a little above the middle of the picture, and always as large.
+  // Where the visitor is looking: a page is written there, in the middle of what the buttons leave free, and always as large.
   function place() {
-    const v = draw.view, rise = (.28+.5-.07)/v.sy, eye = [v.x,v.y,v.eye], at = onDome(eye,[Math.sin(v.angle),Math.cos(v.angle),rise]);
+    const v = draw.view, rise = (upward+(v.sx > v.sy ? -.02 : .13))/v.sy, eye = [v.x,v.y,v.eye], at = onDome(eye,[Math.sin(v.angle),Math.cos(v.angle),rise]);
     return [Math.atan2(at[0],at[1]),Math.asin(Math.min(1,(at[2]-room.spring)/room.r)),1.3*Math.hypot(...at.map((c,i) => c-eye[i]))/room.r];
   }
   function show({ name, note, page }) {
     if (page) sky.write(page,visitor.time(),...place());
     visitor.say(name,note,page && page.lead+" "+page.story);
-    if (page) visitor.lookUp();
+    if (page) visitor.lookUp(-upward);
     if (visitor.still()) sky.finish(visitor.time());
     visitor.paint();
   }
