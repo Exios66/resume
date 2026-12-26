@@ -2,9 +2,9 @@
 // the room is a mesh; the stars are points of light laid over both, and again in the polished floor.
 import { compile } from "./render-passes.js?v=516c919b0e";
 import { doorway } from "./landmarks.js?v=1f7e2870e5";
-import { meshed } from "./rooms.js?v=6f60b72d43";
+import { meshed } from "./rooms.js?v=15a6368f47";
 import { creased } from "./surfaces.js?v=32916c87bc";
-import { room, desk, controls, seats, projector, onDesk, layers, neurons, turning, starAt, wrapped } from "./planetarium.js?v=c131771a08";
+import { room, desk, controls, seats, projector, onDesk, layers, neurons, turning, starAt, wrapped } from "./planetarium.js?v=5d73631fec";
 const { sin, cos, PI, max, min, exp, abs } = Math;
 const tau = PI*2, number = v => v.toFixed(4);
 
@@ -121,6 +121,7 @@ uniform vec3 tone;
 uniform sampler2D writing, faded;
 out vec4 color;
 const float R=${number(room.r)}, spring=${number(room.spring)};
+float squared(float v) { return v*v; }
 float hash(vec2 p) { p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
 float noise(vec2 p) {
   vec2 i=floor(p), f=fract(p);
@@ -181,7 +182,7 @@ vec3 wall(vec3 p, out float glow) {
   // The cornice, with the lamps behind it that wash the foot of the sky.
   float crown=smoothstep(spring-.17,spring-.165,z);
   rgb=mix(rgb,vec3(.66,.40,.14),crown);
-  float lamps=exp(-pow((z-spring+.02)*16.,2.));
+  float lamps=exp(-squared((z-spring+.02)*16.));
   float light=.42+.62*house+.55*exp(-(spring-z)*2.6);
   // The small lamps on the pilasters.
   float near=0.;
@@ -270,6 +271,7 @@ void main() {
   gl_Position=seen(p);
 }`,`#version 300 es
 precision highp float;
+float squared(float v) { return v*v; }
 ${lens}
 in vec3 world;
 in vec3 facing;
@@ -290,12 +292,12 @@ void main() {
   light+=tone*flare*(.35+.5*max(0.,n.z));
   // The pilasters' own lamps.
   float out_=length(world.xy);
-  light+=vec3(1.,.60,.28)*smoothstep(5.6,7.1,out_)*(.35+.5*house)*exp(-pow((world.z-1.75)*1.5,2.));
+  light+=vec3(1.,.60,.28)*smoothstep(5.6,7.1,out_)*(.35+.5*house)*exp(-squared((world.z-1.75)*1.5));
   vec3 rgb=base*light;
   // Brass and enamel give the room back: a warm ring at the cornice, and the night above it.
   vec3 r=reflect(-view,n);
-  float graze=pow(1.-max(0.,dot(n,view)),4.);
-  vec3 mirrored=mix(vec3(.05,.07,.18),vec3(.02,.03,.10),smoothstep(0.,.9,r.z))+vec3(1.,.60,.26)*exp(-pow((r.z-.16)*7.,2.))*(.30+.55*house)+vec3(1.,.72,.42)*pow(max(0.,dot(r,normalize(lamp))),60.)*1.3/(1.+far*.5);
+  float graze=pow(max(0.,1.-max(0.,dot(n,view))),4.);
+  vec3 mirrored=mix(vec3(.05,.07,.18),vec3(.02,.03,.10),smoothstep(0.,.9,r.z))+vec3(1.,.60,.26)*exp(-squared((r.z-.16)*7.))*(.30+.55*house)+vec3(1.,.72,.42)*pow(max(0.,dot(r,normalize(lamp))),60.)*1.3/(1.+far*.5);
   if (material==0) rgb=rgb*.55+mirrored*vec3(1.,.70,.36)*.95;
   if (material==21) rgb+=mirrored*(.14+.6*graze);
   if (material==1 || material==12 || material==19) rgb+=mirrored*(.03+.22*graze);
@@ -345,7 +347,7 @@ void main() {
   float best=star.w, own=sift<=1. ? 1.-sift*step(best,.5) : step(.5,best)*(1.-(sift-1.)*step(best,1.5));
   float few=min(1.,sift)*step(.5,best);
   // Most stars are faint and a few are bright, as in any sky. Here a bright one outdoes more random pushes.
-  float bright=.07+.42*pow(star.z,3.)+.62*pow(star.z,22.);
+  float share=max(0.,star.z), bright=.07+.42*share*share*share+.62*pow(max(0.,star.z),22.);
   float beat=.86+.14*sin(clockTime*(1.1+fract(star.x*7.3)*1.9)+star.x*40.);
   // A push sends a ring of light out from its star across the sky.
   float away=distance(normalize(p-vec3(0.,0.,spring)),origin), front=away-since*.62;
@@ -418,7 +420,7 @@ uniform highp int kind;
 out vec4 color;
 void main() {
   float light;
-  if (kind==0) light=(1.-uv.x*uv.x)*(1.-uv.x*uv.x)*(.34-.20*(uv.y*.5+.5));
+  if (kind==0) light=(1.-uv.x*uv.x)*(1.-uv.x*uv.x)*(.05+.30*(1.-smoothstep(.0,.75,uv.y*.5+.5)));
   else {
     float r=length(uv), a=atan(uv.y,uv.x)+clockTime*.35;
     light=(1.-smoothstep(.02,.07,abs(r-.74)))*(.35+.65*smoothstep(.15,.30,abs(fract(a*.6366)-.5)))*.9;

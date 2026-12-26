@@ -1,7 +1,7 @@
 // The gallery upstairs, on top of the hall's cornice and under the painted night: minds and machines. A walk goes all
 // the way round behind the balustrade (lift.js), with benches that look over the hall, four bronzes, and the doorway to
 // the planetarium. It is meshed the first time someone goes up, in the hall's own materials.
-import { lift, ring, galleryPath } from "./lift.js?v=80df0bcfc6";
+import { lift, ring, galleryPath } from "./lift.js?v=d06b7597f3";
 const { sin, cos, PI, hypot, abs, max, min, atan2 } = Math;
 const tau = PI*2, step = PI/6, floor = lift.up;
 
@@ -41,7 +41,7 @@ export function upperWay(x, y, u, v) {
 // The names on the walls: where each hangs, its breadth, and what is lettered on it. Drawn as the exhibits' dials are.
 export const plaques = [
   { turn:portal.turn, r:ring.outer-.36, z:floor+2.96, size:2.3, draw:plate },
-  { turn:lift.turn, r:ring.outer-.12, z:floor+1.95, size:2.1, draw:seal }
+  { turn:lift.turn, r:ring.outer-.12, z:floor+2.02, size:1.5, draw:seal }
 ].map(sign => ({ ...sign, x:sign.r*sin(sign.turn), y:sign.r*cos(sign.turn) }));
 
 const gilt = "#ffdc9c";

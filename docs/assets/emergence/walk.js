@@ -1,7 +1,7 @@
 import { portraitCard } from "./field-guide.js?v=afa37efbba";
 import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=516c919b0e";
-import { compass } from "./compass.js?v=12a6d8aa38";
-import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js?v=6f60b72d43";
+import { compass } from "./compass.js?v=b146d7f463";
+import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js?v=15a6368f47";
 import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=d7d2e374b9";
 import { pond, pondField, overWater, residents } from "./garden.js?v=6d4d5ddd22";
 import { bathysphere, dome, lamps, signs, signSize, screenHigh, curtainHigh, arrival, aquariumPath, clearSight, seatBy, onSeat, standing } from "./aquarium.js?v=87ae608a10";
@@ -18,10 +18,10 @@ import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.
 import { crowns } from "./flora.js?v=f131799c29";
 import { wavePass } from "./waveroom.js?v=e2375cdfe0";
 import { helm, helmPass, helmSources, helmLight } from "./helm.js?v=991aa2cbf0";
-import { lift, liftPass, liftSources, hoisted, cabLight, galleryLight, byLift, journey } from "./lift.js?v=80df0bcfc6";
+import { lift, liftPass, liftSources, hoisted, cabLight, galleryLight, byLift, journey } from "./lift.js?v=d06b7597f3";
 import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, waterAhead, ontoDesk, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js?v=2bc5cae8ca";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, gate, wall } from "./mailroom.js?v=9912c6b08e";
-import { bays, isGallery, hallPath } from "./bays.js?v=5049b1246a";
+import { bays, isGallery, hallPath } from "./bays.js?v=fb6e9b740e";
 import { lectern, lecternLamp } from "./lectern.js?v=c7a4c69dfb";
 import { vault } from "./ceiling.js?v=7bd400fe61";
 import { door, pivots, throughDoor } from "./landmarks.js?v=1f7e2870e5";
@@ -2295,16 +2295,17 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (calm.matches) arrived?.();
   }
   // --- The lift, and the rooms upstairs ---
+  const landing = 1.5;
   // Everything a trip needs comes down the line the first time: the gallery, and for the planetarium its sky and stories.
   async function prepare(destination) {
     if (destination>=10 && !upper) {
-      const made = await import("./upper.js?v=18b1b31558");
+      const made = await import("./upper.js?v=a41c96f707");
       if (!life.signal.aborted) { draw.raise(made); upper = made; }
     }
     if (destination===11 && !sky) {
-      const [{ starroom },plan] = await Promise.all([import("./starroom.js?v=47b98b032c"),import("./planetarium.js?v=c131771a08")]);
+      const [{ starroom },plan] = await Promise.all([import("./starroom.js?v=60ec470fa8"),import("./planetarium.js?v=5d73631fec")]);
       const made = await starroom(draw,{ time:() => time, still:() => paused, here:() => active && room===11, sing, paint:() => { if (paused) paint(); else start(); },
-        lookUp() { if (paused) tilt(-.5); else aim = -.5; },
+        lookUp(to) { if (paused) tilt(to); else aim = to; },
         say(name,note,story) {
           label("The Neuron Atlas",name,note);
           // The story is on the dome for the eye. It is said here for whoever listens instead.
@@ -2338,6 +2339,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   function setOff(up) {
     trip = { up, t:0, rate:1, rung:false };
     if (up) nowIn(10);
+    // There is nothing to open on the way.
+    dialog.querySelector(".enter-room").hidden = true;
     chime("lift");
     label("The lift",up ? "Going up" : "Going down",up ? "To minds and machines. Tap to go faster." : "To the hall. Tap to go faster.");
     start();
@@ -2353,11 +2356,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   }
   // Out of the cab at the far end.
   function alight() {
-    const { up } = trip, [u,v] = byLift(0,up ? 8.5 : lift.stand-.3);
+    const { up } = trip, [u,v] = byLift(0,up ? 8.2 : lift.stand-.3);
     land(up,true);
-    const own = angle;
     [x,y] = [lift.x,lift.y];
-    between({ x:u, y:v, eye:standing, face:own },() => {});
+    // Upstairs the visitor steps out and turns toward the planetarium's door.
+    between({ x:u, y:v, eye:standing, face:up ? nearer(lift.turn+landing) : angle, slow:.6 },() => {});
   }
   // Where a trip ends. riding: the visitor is still in the cab and will step out by themselves.
   function land(up, riding) {
@@ -2368,8 +2371,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     else placard.forEach((part,i) => { part.textContent = sign[i]; });
     asked = undefined;
     if (riding) return;
-    [x,y] = byLift(0,up ? 8.5 : lift.stand-.3);
-    angle = up ? lift.turn+Math.PI/2 : lift.turn+Math.PI;
+    [x,y] = byLift(0,up ? 8.2 : lift.stand-.3);
+    angle = up ? lift.turn+landing : lift.turn+Math.PI;
     paint();
   }
   // On the planetarium's door, and in through it. The page opens the room.
