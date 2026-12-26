@@ -1518,6 +1518,11 @@ async function build(gl, canvas, tiles, portrait, signal) {
     waves.draw(shot,target);
     if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time:shot.time,pools:false,polish:0,floor:0,deep:false,sea:false});
   }
+  // The planetarium keeps its own mesh and light, and mirrors itself in its floor (dome.js).
+  function drawDome(shot, target) {
+    draw.sky.draw(shot,target);
+    if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time:shot.time,pools:false,polish:0,floor:0,deep:false,sea:false});
+  }
   function drawScene(room, shot, target, auto) {
     if (room===6) drawTank(shot,target,auto);
     else if (room===7) drawGarden(shot);
@@ -1533,6 +1538,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
     const shot=Object.assign(compose(x,y,angle,room,time,look,w,h,height),{ above }), { frame,lift,camera,zoom }=shot, main=room<0 ? -1 : 0, deep=!auto || budget.deep;
     draw.view={x,y,angle,sx:zoom[0],sy:zoom[1],time,lift,eye:height};
     if (room===9) return drawWaves(shot,finish.begin(w,h,!auto || budget.effects));
+    if (room===11) return drawDome(shot,finish.begin(w,h,!auto || budget.effects));
     bindSpace(room);
     ready(main,shot);
     shadows(room,() => drawSpace(room),frame,room===7 && !deep ? 0 : time,shot.since);
@@ -1583,6 +1589,8 @@ async function build(gl, canvas, tiles, portrait, signal) {
       } };
     bindSpace(loaded>=0 ? loaded : -1);
   };
+  // Builds the planetarium, once, given its module.
+  draw.openSky = ({ domePass }) => { draw.sky ??= domePass(gl); };
   draw.hoist = hoist;
   // Out of sight, hold only the meshes, shaders and small textures that make coming back
   // instant; every buffer the size of the screen goes back to the device.
