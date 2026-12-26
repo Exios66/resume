@@ -40,6 +40,7 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
+| #245 | A quieter garden, much less hiss in every space of the museum, and a wave room led by lapping waves | draft, base `main`; merges only once the owner has heard and approved it |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | another session's, base `main`; leave `projects/degen-llms*` to it |
 | #238 | GPAs corrected on the résumé, About and Research | another session's, base `main`; leave the GPA lines to it |
 
