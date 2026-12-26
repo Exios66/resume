@@ -1,7 +1,7 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces, routes } from "./rooms.js?v=976441eeea";
-import { floorPlan } from "./floor-plan.js?v=f490d71d72";
+import { spaces, routes } from "./rooms.js?v=4ae0733cc1";
+import { floorPlan } from "./floor-plan.js?v=1f7554d6c4";
 import { bays, tour, isGallery, swing } from "./bays.js?v=5cec06b35b";
 import { kinds } from "./mailroom.js?v=9912c6b08e";
 import { createReader } from "./reader.js?v=b40b8819a9";
@@ -564,7 +564,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=e2c349a9c4").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=a5b15783d0").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
@@ -822,7 +822,7 @@ export function createGallery(dialog, models, portrait, observe) {
   // here. The room holds still meanwhile, so the device draws one sea. Leaving it leaves the visitor on the pier.
   let openLab, openTerminal;
   async function readyLab(spot, wake) {
-    openLab ??= import("./wavelab.js?v=34444bc438").then(({ createLab }) => createLab(dialog,dialog.dataset.laboratory));
+    openLab ??= import("./wavelab.js?v=40590d4e63").then(({ createLab }) => createLab(dialog,dialog.dataset.laboratory));
     try {
       const open = await openLab;
       return () => {
@@ -974,7 +974,7 @@ export function createGallery(dialog, models, portrait, observe) {
     context ??= new Context({ latencyHint:"playback" });
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=ee2e42837a").then(({createAmbience, spaceOf}) => {
+    ambienceReady ??= import("./ambience.js?v=8eedb74f10").then(({createAmbience, spaceOf}) => {
       ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());

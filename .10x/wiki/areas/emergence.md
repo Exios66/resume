@@ -2,7 +2,7 @@
 title: Studies in Emergence
 summary: The attractor artwork (spec #199, released with the museum in #206) and the Owlcot terminal gateway (#207), with its boot and boot-down scenes.
 tags: [area, feature, emergence]
-updated: 2026-12-24
+updated: 2026-12-26
 ---
 
 # Studies in Emergence
@@ -83,7 +83,7 @@ On a wide screen the exhibit steps aside for it, so the panel stays in the top l
 (`--away` in `scope.css`); closed at once, it left a bare strip while the exhibit slid back.
 In `ambience.js` make every envelope with `gain(0)`: a gain node starts at 1, and one sample of that is a click. Slow chords carry every space but the wave room, where the water leads. Water is `wash()` and `lap()`, made of bubbles; `breath()` is filtered noise, which is heard as hiss, so keep it far below the notes and dark. The garden is the quietest place. The sound test holds each of these.
 The Tide hall's boat floats on `sea()` in `render-passes.js`, the same waves the water is drawn from; `shelter()` and
-`undrawn` in `exhibits.js` keep the water out of its hull. The computer near it (`helm.js`) opens the terminal, whose `lab` runs the live Wave Laboratory in a frame (`wavelab.js`, `data-laboratory`): made on use, removed on leaving, with the hall still meanwhile.
+`undrawn` in `exhibits.js` keep the water out of its hull. The computer near it (`helm.js`) opens the terminal, whose `lab` runs the live Wave Laboratory in a frame (`wavelab.js`, `data-laboratory`): never a copy, asked for anew each time so no kept page is shown, made on use, removed on leaving, with the hall still meanwhile.
 `guestbook.js` is the guest book on the lectern, a third dialog that loads when it is first opened. It exists only
 where `data-guest-book` on the museum's dialog holds an address. Its rules (`guestbook-rules.js`) are checked again by
 the store, `scripts/guestbook/Code.gs`; a Node test keeps the two copies the same, and
@@ -92,7 +92,7 @@ each room in `ROOMS`, whose order is the museum's space numbers, so a new room g
 rules and gets a mark; the owner must then paste the new `Code.gs`.
 A visitor can sit in the aquarium: `seatBy()` in `aquarium.js` gives the place, and `eyes` in `walk.js` the height of the camera,
 which every shader reads as `stature`. A shader must not write 1.8 for the eye. The eye button and the H key hide the museum's controls (`bare()` in `rotunda.js`); a new control must go away with
-them. A Node test finds two garden floors in one place, or a gap between them. `hallPath()` in `bays.js` is where the hall can be walked.
+them. A Node test finds two garden floors in one place, or a gap between them. The metal in the aquarium is dark steel or pewter, never gold: the owner found that gold drew the eye from the fish. `hallPath()` in `bays.js` is where the hall can be walked.
 `BUILDING.md` lists every module. The guided hall is baked from the walk's renderer by
 `scripts/build/make-hall.cjs`; rerun it after changing the hall's look.
 `dispose()` in `walk.js` and `retireWorker()` in `rotunda.js` run a minute after the museum closes.

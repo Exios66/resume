@@ -7,6 +7,7 @@ RUN_BROWSER_TESTS=1 python -m pytest -q tests/browser/test_browser.py
 from contextlib import suppress
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import base64
 import itertools
 import json
 import math
@@ -16,7 +17,7 @@ import re
 import subprocess
 import sys
 import time
-from threading import Thread
+from threading import Event, Thread
 
 import pytest
 
@@ -6918,6 +6919,53 @@ def test_the_page_says_a_visitor_sits_before_the_seat_is_drawn(site):
         page.close()
 
 
+# The share of a picture's upper part that is gold, and the share that is bright and has hardly any colour.
+_METALS = """async picture => {
+  const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + picture)).blob());
+  const page = new OffscreenCanvas(image.width, image.height).getContext('2d');
+  page.drawImage(image, 0, 0);
+  const { data } = page.getImageData(0, 0, image.width, Math.round(image.height * .55));
+  let gold = 0, silver = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const [r, g, b] = data.subarray(i, i + 3), most = Math.max(r, g, b), least = Math.min(r, g, b);
+    if (r > 70 && r > b * 1.3 && g > b) gold++;
+    if (least > 105 && most - least < 45) silver++;
+  }
+  return [gold, silver].map(count => 400 * count / data.length);
+}"""
+
+
+@pytest.mark.parametrize("width,height", [(375, 812), (1280, 800)])
+def test_the_aquarium_s_dome_has_a_crystal_chandelier_and_a_frame_that_does_not_shine(site, width, height):
+    """Looking up in the dome, a visitor sees the water and the chandelier. The frame used to be polished gold, the
+    warmest and brightest thing in a blue room, and an orange lamp hung where the chandelier is now."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 6)
+        _walk_pose(page)
+        _walk_to(page, 0, -4.4)
+        _walk_to(page, 0, 5.2)
+        dialog.locator(".hud").click()
+        # Pull the picture down to look up.
+        page.mouse.move(width / 2, height * .4)
+        page.mouse.down()
+        page.mouse.move(width / 2, height * .4 + 90, steps=4)
+        page.wait_for_timeout(90)
+        page.mouse.up()
+        page.wait_for_timeout(1200)
+        picture = base64.b64encode(dialog.locator(".walk-view").screenshot()).decode()
+        gold, silver = page.evaluate(_METALS, picture)
+        assert gold < .5, f"{gold:.2f}% of the view overhead is gold"
+        assert silver > .8, f"only {silver:.2f}% of the view overhead is silver and crystal"
+        assert not errors, errors
+    finally:
+        page.close()
+
+
 @pytest.mark.parametrize("motion", ["no-preference", "reduce"])
 def test_a_visitor_sits_down_in_the_aquarium_and_gets_up_again(site, motion):
     """By the great window and in the dome, a button offers the nearest seat. The visitor's eyes come down to it, they
@@ -8007,6 +8055,74 @@ def test_the_computer_in_the_tide_hall_runs_the_wave_laboratory(site, width, hei
         assert not errors, errors
     finally:
         page.close()
+
+
+@pytest.mark.parametrize("engine", ["chromium", "firefox", "webkit"])
+def test_the_wave_laboratory_is_always_the_one_that_is_live(playwright, engine):
+    """GitHub Pages lets a browser keep a page for ten minutes, so the computer in the Tide hall could run the laboratory
+    as it was before an update. Each time it is opened it has to be the one that is published at that moment."""
+    published, let_go = {"version": 1}, Event()
+
+    class Pages(SimpleHTTPRequestHandler):
+        def log_message(self, *_):
+            pass
+
+        def end_headers(self):
+            self.send_header("Cache-Control", "max-age=600")
+            super().end_headers()
+
+        def do_GET(self):
+            pages = {"/wave-laboratory/": f"<h1>Laboratory {published['version']}</h1>", "/museum/": "<dialog class=rotunda><button class=sail>Use</button></dialog>"}
+            if self.path not in pages:
+                return super().do_GET()
+            if "laboratory" in self.path:
+                let_go.wait(20)
+            body = ("<!doctype html><title>Page</title>" + pages[self.path]).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Pages, directory=ROOT))
+    Thread(target=server.serve_forever, daemon=True).start()
+    browser = getattr(playwright, engine).launch()
+    try:
+        base = f"http://127.0.0.1:{server.server_port}"
+        context = browser.new_context()
+        page = context.new_page()
+        page.goto(base + "/museum/")
+        page.evaluate("""async () => {
+          const { createLab } = await import("/docs/assets/emergence/wavelab.js"), gallery = document.querySelector(".rotunda");
+          gallery.showModal();
+          window.openLab = createLab(gallery, "/wave-laboratory/");
+        }""")
+        for version in (1, 2, 3):
+            published["version"] = version
+            let_go.clear()
+            page.evaluate("openLab(undefined, () => {})")
+            # Until the new one has come, the link would lead to the one that is kept, so it waits for it as well.
+            expect(page.get_by_role("button", name="Exit to Tide hall")).to_be_visible()
+            page.wait_for_timeout(300)
+            expect(page.locator(".lab a")).to_be_hidden()
+            let_go.set()
+            expect(page.frame_locator(".lab iframe").get_by_role("heading")).to_have_text(f"Laboratory {version}")
+            # The link to it is the plain address, and it finds the same one.
+            expect(page.locator(".lab a")).to_be_visible()
+            expect(page.locator(".lab a")).to_have_attribute("href", "/wave-laboratory/")
+            tab = context.new_page()
+            tab.goto(base + "/museum/")
+            tab.evaluate("document.body.innerHTML = '<a href=/wave-laboratory/>Own tab</a>'")
+            tab.get_by_role("link").click()
+            expect(tab.get_by_role("heading")).to_have_text(f"Laboratory {version}")
+            tab.close()
+            page.get_by_role("button", name="Exit to Tide hall").click()
+            expect(page.locator("iframe")).to_have_count(0)
+    finally:
+        let_go.set()
+        browser.close()
+        server.shutdown()
+        server.server_close()
 
 
 def test_the_wave_laboratory_opens_once_and_the_room_holds_still_behind_it(site):

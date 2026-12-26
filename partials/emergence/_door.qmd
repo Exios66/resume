@@ -12,7 +12,7 @@ Seven of my studies and projects are on show in a museum you can walk through in
 
 ```{=html}
 <div class="arcade">
-  <img src="assets/emergence/door-aquarium.webp" width="330" height="470" loading="lazy" decoding="async" alt="Inside a glass dome on the sea floor, with jellyfish beyond it">
+  <img src="assets/emergence/door-aquarium.webp" width="330" height="470" loading="lazy" decoding="async" alt="A crystal chandelier under a glass dome on the sea floor, with jellyfish beyond it">
   <img src="assets/emergence/door-flight.webp" width="330" height="470" loading="lazy" decoding="async" alt="A wire globe on an airport terrace at night, with an airliner crossing the moon">
   <img src="assets/emergence/door-garden.webp" width="330" height="470" loading="lazy" decoding="async" alt="A red-railed bridge to a pavilion among maples, under the moon">
 </div>

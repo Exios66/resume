@@ -1,7 +1,7 @@
 // Draws the wave room. The other rooms are meshes; this one is worked out along every line of sight, because what
 // makes it is light on water and glazed tile: a line meets the hall, then goes on once more, off the tile or off the
 // water and, through the water, down to the floor of the pool. Its plan is in poolroom.js and its water in ripples.js.
-import { begin, compile, complete, waterLight } from "./render-passes.js?v=fe82b066b4";
+import { begin, compile, complete, waterLight } from "./render-passes.js?v=516c919b0e";
 import { hall, pool, alcoves, bench, doorway, piers, pierRadius, desk, hours, between } from "./poolroom.js?v=2bc5cae8ca";
 import { water, across, along } from "./ripples.js?v=82062216af";
 

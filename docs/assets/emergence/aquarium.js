@@ -129,7 +129,7 @@ export const screens = [[7.5,9.75,-6.17,1],[10.75,13.0,-6.17,1],[7.5,9.75,21.97,
 // Split curtains over the ways into the passages: x, y from and to. They end well above a visitor's head.
 export const curtains = [[6.40,-6.14,-3.06],[6.40,19.06,21.94]], curtainHigh = [2.36,3.08];
 
-// --- materials: 0 brass, 1 marble, 2 slate, 3 teal, 4 blue light, 5 pale light, 10 painted steel, 12 cedar,
+// --- materials: 0 metal (blue steel in the tunnel's frame, pewter in the halls), 1 marble, 2 slate, 3 teal, 4 blue light, 5 pale light, 10 painted steel, 12 cedar,
 // 18 bone, 19 red leather, 21 indigo cloth, 26 lantern paper, 28 signs, 29 steel wire, 34 screens, 35 baleen, 36 charred
 // timber. The dry walls are 2, and walk.js lays scales, slats and battens on them. In the water: 8, 13–15, 17, 20 and 27 corals and sponges,
 // 22 brain coral (walk.js, palette). 9 marks open water, which the reef composite draws.
@@ -313,8 +313,9 @@ function domeFrame({ quad, tri, turned, pipe, bar }) {
     }
   }
   for (const e of [.62,1.42]) pipe(48,t => shell(t*tau,e),e>1 ? .034 : .014,0,8);
+  // The rose they meet in, from which the chandelier hangs (chandelier.js).
   turned(0,dome.y,[[.45,dome.crown-.06],[.2,dome.crown+.02],[0,dome.crown+.05]],0,20);
-  turned(0,dome.y,[[.13,dome.crown-.1],[.1,dome.crown-.22],[0,dome.crown-.27]],26,12);
+  turned(0,dome.y,[[.45,dome.crown-.06],[.30,dome.crown-.085],[.10,dome.crown-.075],[.05,dome.crown-.10],[0,dome.crown-.105]],0,20);
 }
 
 // The dome's floor: a nautilus drawn by its own rule, each chamber the last one scaled by the same step.
@@ -465,7 +466,7 @@ function eastGallery({ box, wall, lamp, pilaster }) {
   for (const [x,y,z] of lamps.slice(5,10)) lamp(x+.2,y,z,1,0);
 }
 
-// Sardines run the length of the wall in beaten brass. The stream swells, dips and rises like the school in
+// Sardines run the length of the wall in beaten pewter. The stream swells, dips and rises like the school in
 // the tank, and parts round the lanterns, the posts and the sign.
 function sardines({ quad, tri }) {
   const shy = [...lamps.filter(([x]) => x===17.35).map(([,y,z]) => [y,z,.34,.68]),[signs[4][0][1],signs[4][0][2],.36,.28],...posts.map(y => [y,2,.34,9])];

@@ -300,6 +300,25 @@ test("animal meshes carry smooth unit normals that agree with their surfaces", a
   }
 });
 
+test("the chandelier hangs inside the dome, over every head and clear of the glass", async () => {
+  const { chandelierMesh, chandelier } = await import("../../assets/emergence/chandelier.js");
+  const { dome, standing } = await import("../../assets/emergence/aquarium.js");
+  const mesh = chandelierMesh(), kinds = new Set();
+  assert.equal(mesh.length % 21, 0, "it is whole triangles");
+  let low = 9, high = 0, wide = 0;
+  for (let i = 0; i < mesh.length; i += 7) {
+    const [x,y,z,kind,...facing] = mesh.subarray(i,i+7);
+    assert.ok([x,y,z,...facing].every(Number.isFinite), "every corner has a place");
+    assert.ok(Math.abs(Math.hypot(...facing)-1) < 1e-4, "every corner faces one way");
+    kinds.add(kind); low = Math.min(low,z); high = Math.max(high,z); wide = Math.max(wide,Math.hypot(x-chandelier.x,y-chandelier.y));
+    // The glass is a dome of radius 3 that springs at .55. The chain alone reaches the rose at its crown.
+    if (Math.hypot(x,y-dome.y) > .05) assert.ok(Math.hypot(x,y-dome.y,z-dome.spring) < dome.r-.15, "clear of the glass at "+[x,y,z]);
+  }
+  assert.deepEqual([...kinds].sort(), [0,1,2,3], "silver, crystal, pearls and shells");
+  assert.ok(low > standing+.5, "over a visitor's head: "+low);
+  assert.ok(high > dome.crown-.105 && high < dome.crown, "its chain meets the rose: "+high);
+  assert.ok(wide > .6 && wide < 1, "as wide as it should be: "+wide);
+});
 test("welded animal meshes draw exactly the original triangles with fewer vertices", async () => {
   const { models } = await import("../../assets/emergence/reef.js"), { weld } = await import("../../assets/emergence/mesh.js");
   for (const mesh of [models.whaleShark(), models.manta(), models.turtle(), models.fish("sardine"), models.kelp()]) {
