@@ -1,6 +1,7 @@
 // The gallery upstairs, on top of the hall's cornice and under the painted night: minds and machines. A walk goes all
 // the way round behind the balustrade (lift.js), with benches that look over the hall, four bronzes, and the doorway to
 // the planetarium. It is meshed the first time someone goes up, in the hall's own materials.
+import { drawings } from "./drawings.js";
 import { lift, ring, galleryPath } from "./lift.js";
 const { sin, cos, PI, hypot, abs, max, min, atan2 } = Math;
 const tau = PI*2, step = PI/6, floor = lift.up;
@@ -138,16 +139,26 @@ function pilaster(kit) {
 }
 // A blind arch in each panel, darker than the wall, in a frame of brass.
 function panel(kit, half = 1.65, spring = 1.15) {
-  const { tri, curve } = kit, r = ring.outer-.02, edge = arch(half,spring);
+  const { quad, curve } = kit, r = ring.outer-.02, edge = arch(half,spring);
   const flat = (x,z) => { const a = x/ring.outer; return [r*sin(a),r*cos(a),floor+1.02+z*.98]; };
   const squash = z => z>spring ? spring+(z-spring)*.36 : z;
-  const pts = edge.map(([x,z]) => flat(x,squash(z))), mid = flat(0,spring*.6);
-  for (let i=0;i<pts.length-1;i++) tri(mid,pts[i],pts[i+1],2);
-  tri(mid,pts.at(-1),pts[0],2);
+  // Upright strips, so that the night follows the wall's curve.
+  for (let i=1;i<edge.length-2;i++) {
+    const [[a,b],[c,d]] = [edge[i],edge[i+1]];
+    quad(flat(a,0),flat(c,0),flat(c,squash(d)),flat(a,squash(b)),2);
+  }
   for (const [grow,thick] of [[0,.022],[.07,.012]]) {
     const frame = arch(half+grow,spring).map(([x,z]) => flat(x,squash(z)+(z>spring ? grow*.6 : 0)));
     curve(frame.length-1,t => { const p = frame[Math.min(frame.length-1,Math.round(t*(frame.length-1)))]; return [p[0],p[1]-.02,p[2]]; },thick,0);
   }
+}
+// The drawing in an arch (drawings.js), a finger's breadth before its night.
+function drawn(kit, drawing) {
+  const at = ([x,z]) => { const a = x/ring.outer, r = ring.outer-.045; return [r*sin(a),r*cos(a),floor+1.02+z*.98]; };
+  drawing({
+    line(points, bold = 1) { for (let i=1;i<points.length;i++) kit.rod(at(points[i-1]),at(points[i]),.0125*(.45+.55*bold),0); },
+    dot(point, wide = 1) { kit.bead(at(point),.028*wide,5); }
+  });
 }
 function seat({ block, bead, rod }) {
   const { half, deep, high, r } = bench;
@@ -263,6 +274,7 @@ export function upperModel(kit) {
   for (let k=0;k<12;k++) {
     pilaster(set(kit,(k+.5)*step));
     if (k!==3) panel(set(kit,k*step));
+    if (drawings[k]) drawn(set(kit,k*step),drawings[k]);
   }
   for (const turn of benches) seat(set(kit,turn));
   for (const { name, turn, r } of bronzes) { const own = set(kit,turn); plinth(own,r); pieces[name](own,r); }

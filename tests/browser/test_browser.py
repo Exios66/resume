@@ -3707,7 +3707,7 @@ def test_museum_sound_stays_gentle(site):
           const take = async (...what) => turn++%parts === part ? listen(...what) : undefined;
           const places = { hall: [-1, [0, 0], [0, 5]], orbits: [0, [0, -1]], flight: [1, [0, -1]], grove: [2, [0, -1]], tide: [3, [0, -1], [0, 4]],
             pavilion: [4, [0, -1]], lattice: [5, [0, -1]], sorting: [8, [0, -1]], waves: [9, [0, -4.4], [1.8, -.1], [-9, 11]], aquarium: [6, [0, -4], [-.8, 4], [0, 9], [16.8, 4], [0, 18]],
-            garden: [7, [0, -5.5], [-2.6, 1], [3.5, 1], [0, 9.2], [3.5, 20.5], [-1, 21.6]] };
+            garden: [7, [0, -5.5], [-2.6, 1], [3.5, 1], [0, 9.2], [3.5, 20.5], [-1, 21.6]], gallery: [10, [4.1, 7.1], [8.9, 0]], planetarium: [11, [0, -4]] };
           const out = { places: {}, marks: {}, music: {} };
           for (const [space, [room, ...spots]] of Object.entries(places)) for (const spot of spots) out.places[space+" "+spot] = await take(space, room, spot, { seconds: room < 0 || room > 5 && room !== 8 ? 12 : 16,
             // The wave room's swells reach its steps about this often.
@@ -3718,17 +3718,22 @@ def test_museum_sound_stays_gentle(site):
           out.frog = await take("garden", 7, [-2.6, 9.6], { cue: "frog0" });
           // The swell at the wave room's steps, heard sitting over them, and the bell under a finger there.
           for (const cue of ["lap", "bell1"]) out[cue] = await take("waves", 9, [1.8, -.1], { cue, once: true });
+          // The lift and its bell upstairs; a star chosen in the planetarium, pushed, and the sky going out.
+          out.upstairs = {};
+          for (const [name, room, spot, ...cues] of [["gallery", 10, [4.1, 7.1], "lift", "arrive"], ["planetarium", 11, [0, -4], "star0", "star7", "push", "sift"]]) {
+            for (const cue of cues) out.upstairs[name+" "+cue] = await take(name, room, spot, { cue, once: true });
+          }
           // An airliner leaving the Flight deck's west runway, and one landing on its east one.
           for (const cue of ["roll", "land"]) out[cue] = await take("flight", 1, [0, -1], { cue, once: true, seconds: 16 });
           out.again = await take("hall", -1, [0, 0]);
           for (const [name, room, spot] of [["hall", -1, [0, 3]], ["orbits", 0, [0, -1]], ["flight", 1, [0, -1]], ["grove", 2, [0, -1]], ["tide", 3, [0, -1]], ["pavilion", 4, [0, -1]],
-            ["lattice", 5, [0, -1]], ["sorting", 8, [0, -1]], ["aquarium", 6, [0, -4]], ["garden", 7, [0, 9]], ["waves", 9, [0, -4.4]]]) {
+            ["lattice", 5, [0, -1]], ["sorting", 8, [0, -1]], ["aquarium", 6, [0, -4]], ["garden", 7, [0, 9]], ["waves", 9, [0, -4.4]], ["gallery", 10, [4.1, 7.1]], ["planetarium", 11, [0, -4]]]) {
             for (const seed of [7, 11]) out.music[name+" "+seed] = (await take(name, room, spot, { seconds: 26, seed }))?.pitches;
           }
           Math.random = chance;
           return out;
         })(); }""", [part, len(pages)])
-        heard = {"places": {}, "marks": {}, "music": {}}
+        heard = {"places": {}, "marks": {}, "music": {}, "upstairs": {}}
         for page in pages:
             for name, value in page.evaluate("() => window.heard").items():
                 if name in heard and value:
@@ -3740,21 +3745,21 @@ def test_museum_sound_stays_gentle(site):
         music = {}
         for name, pitches in heard.pop("music").items():
             music.setdefault(name.split()[0], []).append(pitches)
-        assert len(music) == 11 and all(len(both) == 2 for both in music.values())
+        assert len(music) == 13 and all(len(both) == 2 for both in music.values())
 
         def like(a, b):
             return sum(v * w for v, w in zip(a, b)) / math.sqrt(sum(v * v for v in a) * sum(v * v for v in b))
 
         alike = sorted(((max(like(x, y) for x in music[a] for y in music[b]), a, b) for a, b in itertools.combinations(music, 2)), reverse=True)
-        for sound in [*heard["places"].values(), *heard["marks"].values(), *(v for k, v in heard.items() if k not in ("places", "marks"))]:
+        for sound in [*heard["places"].values(), *heard["marks"].values(), *heard["upstairs"].values(), *(v for k, v in heard.items() if k not in ("places", "marks", "upstairs"))]:
             sound.pop("pitches")
         rounded = json.dumps(heard, indent=1, default=str)
         places = heard["places"]
-        everything = [*places.values(), heard["whale"], *heard["marks"].values(), heard["spout"], heard["frog"], heard["roll"], heard["land"], heard["lap"], heard["bell1"]]
+        everything = [*places.values(), *heard["upstairs"].values(), heard["whale"], *heard["marks"].values(), heard["spout"], heard["frog"], heard["roll"], heard["land"], heard["lap"], heard["bell1"]]
         levels = [place["loud"] for place in places.values()]
-        assert len(places) == 24 and len(heard["marks"]) == 7
+        assert len(places) == 27 and len(heard["marks"]) == 7 and len(heard["upstairs"]) == 6
         assert abs(heard["again"]["loud"] - places["hall 0,0"]["loud"]) < .001, "one seed must give one performance"
-        assert len(alike) == 55 and alike[0][0] < .78, "every space has music of its own: " + str(alike[:3])
+        assert len(alike) == 78 and alike[0][0] < .78, "every space has music of its own: " + str(alike[:3])
         # The garden is the quietest place of all, and the wave room, where water is what one comes to hear, the fullest.
         garden, waves = ([place for name, place in places.items() if name.startswith(room)] for room in ("garden", "waves"))
         others = [place for name, place in places.items() if not name.startswith(("garden", "waves"))]
@@ -3777,6 +3782,10 @@ def test_museum_sound_stays_gentle(site):
         rooms = ["orbits", "flight", "grove", "tide", "pavilion", "lattice", None, None, "sorting"]
         for room, mark in heard["marks"].items():
             assert mark["moment"] - places[rooms[int(room)] + " 0,-1"]["moment"] < 3, (room, rounded)
+        # What a visitor sets off upstairs is plainly heard and no more: it never outdoes the swell in the wave room.
+        for what, sound in heard["upstairs"].items():
+            assert 0 < sound["moment"] - places["gallery 4.1,7.1" if what.startswith("gallery") else "planetarium 0,-4"]["loud"] < 12, (what, rounded)
+            assert sound["moment"] < heard["lap"]["moment"] + 1, (what, rounded)
     finally:
         for page in pages:
             page.close()

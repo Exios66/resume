@@ -72,6 +72,18 @@ test("the gallery can be walked all the way round, clear of its bronzes, benches
   }
 });
 
+test("each arch over a bench has a line drawing that keeps inside it", async () => {
+  const { drawings } = await museum("drawings");
+  assert.deepEqual(Object.keys(drawings).map(Number), [0,2,4,6,8,10]);
+  for (const [panel, drawing] of Object.entries(drawings)) {
+    let lines = 0, dots = 0;
+    // The arch springs at 1.15 and rounds off to 1.74 in the middle.
+    const inside = ([x, z]) => assert.ok(Math.abs(x) < 1.5 && z > .15 && z < 1.15+.594*Math.sqrt(1-(x/1.65)**2)-.04, "drawing "+panel+" leaves its arch at "+x+","+z);
+    drawing({ line(points) { lines++; points.forEach(inside); }, dot(point) { dots++; inside(point); } });
+    assert.ok(lines > 5 && dots > 0);
+  }
+});
+
 test("the planetarium can be walked round its projector, console and couches, which look up at the sky", async () => {
   const { skyPath, skyWay, skySeat, onSkySeat, projector, desk, room } = await museum("planetarium");
   const { walked, lost } = floor(skyPath,[0,-4],8);

@@ -2548,7 +2548,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     surface();
     tell();
     offerSeat();
-    if (trip || goal?.between && room===10) return;
+    // While the page is going on to another space, what stands before the visitor in this one is no news.
+    if (trip || goal?.between && room===10 || dialog.dataset.space !== String(room)) return;
     if (room===10) return update(upstairsBy());
     if (room >= 0) return;
     let target = -1;
@@ -2891,6 +2892,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       else regain();
     },
     enter(index,near,destination) {
+      trip = null;
+      // A ride that is left half way does not end where it was going.
       trip = null;
       clear();
       seat = null;

@@ -40,6 +40,7 @@ the source wins; fix the page in the same pull request.
 - [Accessibility and motion](areas/accessibility.md): reduced motion, forced colours, translation, AAA.
 - [Studies in Emergence](areas/emergence.md): the attractor artwork and the Owlcot terminal.
 - [Wave room](areas/wave-room.md): the museum's pool hall, drawn by a ray-tracing shader.
+- [The second floor](areas/second-floor.md): the lift, the gallery and the planetarium of the Neuron Atlas.
 
 ## Keeping it small
 
@@ -58,62 +59,65 @@ graph LR
   n2["Build"]
   n3["Studies in Emergence"]
   n4["Hill-climb"]
-  n5["Site"]
-  n6["Visuals"]
-  n7["Wave room"]
-  n8["Evidence"]
-  n9["History"]
-  n10["Issues"]
-  n11["Now"]
-  n12["Owner"]
-  n13["Pitfalls"]
-  n14["Projects"]
-  n15["Quality bars"]
-  n16["Reviews"]
-  n17["Workflow"]
-  n1 --> n15
+  n5["The second floor"]
+  n6["Site"]
+  n7["Visuals"]
+  n8["Wave room"]
+  n9["Evidence"]
+  n10["History"]
+  n11["Issues"]
+  n12["Now"]
+  n13["Owner"]
+  n14["Pitfalls"]
+  n15["Projects"]
+  n16["Quality bars"]
+  n17["Reviews"]
+  n18["Workflow"]
+  n1 --> n16
   n2 --> n1
   n2 --> n3
-  n2 --> n6
-  n2 --> n13
-  n2 --> n15
-  n3 --> n8
-  n3 --> n12
+  n2 --> n7
+  n2 --> n14
+  n2 --> n16
+  n3 --> n9
   n3 --> n13
-  n4 --> n15
-  n5 --> n2
+  n3 --> n14
+  n4 --> n16
   n5 --> n3
-  n5 --> n4
-  n5 --> n8
-  n5 --> n14
-  n5 --> n17
-  n6 --> n16
-  n7 --> n3
-  n8 --> n4
-  n8 --> n14
-  n8 --> n16
-  n10 --> n12
-  n11 --> n3
-  n11 --> n4
-  n11 --> n8
-  n11 --> n9
-  n11 --> n12
-  n11 --> n15
-  n11 --> n17
+  n6 --> n2
+  n6 --> n3
+  n6 --> n4
+  n6 --> n9
+  n6 --> n15
+  n6 --> n18
+  n7 --> n17
+  n8 --> n3
+  n9 --> n4
+  n9 --> n15
+  n9 --> n17
+  n11 --> n13
   n12 --> n3
-  n13 --> n2
-  n13 --> n12
-  n13 --> n15
+  n12 --> n4
+  n12 --> n5
+  n12 --> n9
+  n12 --> n10
+  n12 --> n13
+  n12 --> n16
+  n12 --> n18
+  n13 --> n3
   n14 --> n2
-  n14 --> n6
-  n14 --> n12
-  n15 --> n4
-  n16 --> n8
-  n17 --> n2
-  n17 --> n4
-  n17 --> n8
+  n14 --> n13
+  n14 --> n16
+  n15 --> n2
+  n15 --> n7
+  n15 --> n13
+  n16 --> n4
   n17 --> n9
-  n17 --> n10
-  n17 --> n11
+  n18 --> n2
+  n18 --> n4
+  n18 --> n9
+  n18 --> n10
+  n18 --> n11
+  n18 --> n12
 ```
 <!-- graph:end -->

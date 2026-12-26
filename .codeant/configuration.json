@@ -9,6 +9,7 @@
         ".10x/archive/*",
         "assets/og/*",
         "assets/fonts/*",
+        "assets/emergence/atlas/*",
         "partials/covers/*.svg",
         "*node_modules*",
         "*.pdf",

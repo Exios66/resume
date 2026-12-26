@@ -19,6 +19,7 @@ reviews:
     - "!.10x/archive/**"
     - "!assets/og/**"
     - "!assets/fonts/**"
+    - "!assets/emergence/atlas/**"
     - "!partials/covers/*.svg"
     - "!**/*.pdf"
     - "!**/*.png"

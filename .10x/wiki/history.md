@@ -15,6 +15,7 @@ evidence. Long-form notes up to 19 December 2026 are in
 
 | Date | PR or run | What shipped |
 | --- | --- | --- |
+| 2026-12-26 | #247 | A Wave Laboratory that never answers is given up after twelve seconds, and the lines along the aquarium tunnel's floor are dark steel |
 | 2026-12-26 | #246 | A crystal chandelier under the aquarium's dome, dark steel and pewter where its fittings were gold, and a Tide hall computer that always runs the Wave Laboratory published at that moment |
 | 2026-12-26 | #245 | The garden is the quietest place in the museum, hiss is far lower in every space, and lapping waves lead the wave room |
 | 2026-12-26 | #244 | Calmer sound in every space of the museum, and a computer in the Tide hall whose Morningstar terminal runs the live Wave Laboratory |
