@@ -3598,7 +3598,9 @@ def test_museum_sound_stays_gentle(site):
     And no two spaces share their music: the hall and the seven study rooms once had one bed between them.
     Everything is measured a second time as a phone's small speaker gives it, without the deep part. There the beds once
     were a steady hiss, like a fan, and the garden was 19 dB over the hall. So the noise between the notes has to sink
-    away again and again, and all spaces have to be as quiet as each other on a phone too."""
+    away again and again, and all spaces have to be as quiet as each other on a phone too.
+    What the owner asked for next is held as well: next to no noise above 700 Hz in any space, music and not noise in the
+    lead in all of them but one, a garden quieter than every room, and a wave room where the water leads."""
     browser, base = site
     # The performances are independent, so four pages share them.
     pages = [browser.new_page() for _ in range(4)]
@@ -3648,7 +3650,7 @@ def test_museum_sound_stays_gentle(site):
           // What a phone's speaker gives of it, weighed as above: how loud it is, and how loud its noise is at its quietest,
           // over about half a second at a time. Noise is what lies between the notes: the middle of the levels around a pitch.
           const small = buffer => {
-            const n = 4096, L = buffer.getChannelData(0), R = buffer.getChannelData(1), from = 12, to = 480, whole = [], noise = [];
+            const n = 4096, L = buffer.getChannelData(0), R = buffer.getChannelData(1), from = 12, to = 480, whole = [], noise = [], air = [];
             const window_ = Float32Array.from({ length:n }, (_, i) => .5-.5*Math.cos(2*Math.PI*i/n));
             const weigh = Float32Array.from({ length:n/2 }, (_, k) => { const f = k*rate/n || 1; return (1+1.51*f**4/(f**4+1500**4))/(1+(420/f)**6); });
             for (let at = rate*4; at+n <= L.length; at += n) {
@@ -3660,19 +3662,21 @@ def test_museum_sound_stays_gentle(site):
               }
               // Left and right went in as the two halves of one signal, so a pitch and its mirror hold both.
               const power = Array.from({ length:to+13 }, (_, k) => k ? re[k]**2+im[k]**2+re[n-k]**2+im[n-k]**2 : 0);
-              let all = 0, rest = 0;
+              let all = 0, rest = 0, high = 0;
               for (let k = from; k < to; k++) {
                 const middle = power.slice(Math.max(1, k-12), k+13).sort((a, b) => a-b)[12]/.69;
                 all += power[k]*weigh[k];
-                rest += Math.min(power[k], middle)*weigh[k];
+                const between = Math.min(power[k], middle)*weigh[k];
+                rest += between;
+                if (k*rate/n > 700) high += between;
               }
               const scale = 1/(n*n*.375);
-              whole.push(all*scale); noise.push(rest*scale);
+              whole.push(all*scale); noise.push(rest*scale); air.push(high*scale);
             }
             const spells = noise.slice(5).map((_, i) => mean(noise.slice(i, i+6))).sort((a, b) => a-b);
-            return { loud: dB(mean(whole)), hiss: dB(spells[Math.floor(spells.length/10)]) };
+            return { loud: dB(mean(whole)), hiss: dB(spells[Math.floor(spells.length/10)]), air: dB(mean(air)), water: mean(noise)/mean(whole) };
           };
-          async function listen(space, room, [x, y], { mass = 0, mark, cue, once, seconds = 12, seed = 7 } = {}) {
+          async function listen(space, room, [x, y], { mass = 0, mark, cue, once, apart = 2, seconds = 12, seed = 7 } = {}) {
             k = seed;
             const ctx = new OfflineAudioContext(2, rate*seconds, rate);
             const halt = own.suspend.bind(ctx), go = own.resume.bind(ctx);
@@ -3685,7 +3689,7 @@ def test_museum_sound_stays_gentle(site):
             window.setInterval = every;
             for (let t = .25; t < seconds; t += .25) halt(t).then(() => {
               if (mark !== undefined && t === 4) ambience.mark(mark);
-              if (cue && (once ? t === 4 : t%2 === 0 && t >= 4)) ambience.cue(cue);
+              if (cue && (once ? t === 4 : t >= 4 && (t-4)%apart === 0)) ambience.cue(cue);
               beat();
               go();
             });
@@ -3704,7 +3708,9 @@ def test_museum_sound_stays_gentle(site):
             pavilion: [4, [0, -1]], lattice: [5, [0, -1]], sorting: [8, [0, -1]], waves: [9, [0, -4.4], [1.8, -.1], [-9, 11]], aquarium: [6, [0, -4], [-.8, 4], [0, 9], [16.8, 4], [0, 18]],
             garden: [7, [0, -5.5], [-2.6, 1], [3.5, 1], [0, 9.2], [3.5, 20.5], [-1, 21.6]] };
           const out = { places: {}, marks: {}, music: {} };
-          for (const [space, [room, ...spots]] of Object.entries(places)) for (const spot of spots) out.places[space+" "+spot] = await take(space, room, spot, { seconds: room < 0 || room > 5 && room !== 8 ? 12 : 16 });
+          for (const [space, [room, ...spots]] of Object.entries(places)) for (const spot of spots) out.places[space+" "+spot] = await take(space, room, spot, { seconds: room < 0 || room > 5 && room !== 8 ? 12 : 16,
+            // The wave room's swells reach its steps about this often.
+            ...space === "waves" && { cue: "lap", apart: 5.5 } });
           out.whale = await take("aquarium", 6, [-.8, 4], { mass: 1 });
           for (const room of [0, 1, 2, 3, 4, 5, 8]) out.marks[room] = await take(spaceOf(room), room, [0, -1], { mark: room, seconds: 16 });
           out.spout = await take("garden", 7, [-3.7, 10.3], { cue: "spout" });
@@ -3748,13 +3754,24 @@ def test_museum_sound_stays_gentle(site):
         assert len(places) == 24 and len(heard["marks"]) == 7
         assert abs(heard["again"]["loud"] - places["hall 0,0"]["loud"]) < .001, "one seed must give one performance"
         assert len(alike) == 55 and alike[0][0] < .78, "every space has music of its own: " + str(alike[:3])
-        assert max(levels) - min(levels) < 8 and max(levels) < -27 and min(levels) > -36, rounded
+        # The garden is the quietest place of all, and the wave room, where water is what one comes to hear, the fullest.
+        garden, waves = ([place for name, place in places.items() if name.startswith(room)] for room in ("garden", "waves"))
+        others = [place for name, place in places.items() if not name.startswith(("garden", "waves"))]
+        loud = {name: [place["loud"] for place in group] for name, group in (("garden", garden), ("waves", waves), ("rooms", others))}
+        assert max(loud["rooms"]) < -28.5 and max(loud["rooms"]) - min(loud["rooms"]) < 6 and min(levels) > -39, rounded
+        assert max(loud["garden"]) < min(loud["rooms"]) and max(loud["waves"]) < -25, rounded
         assert max(sound["peak"] for sound in everything) < -10, rounded
         assert max(sound["sharp"] for sound in everything) < .005, rounded
-        # As a phone gives it: no space stands out, and no noise runs on. Before, the garden's never sank below -28.
-        small = [place["phone"] for place in places.values()]
-        assert max(one["loud"] for one in small) < -37 and max(one["loud"] for one in small) - min(one["loud"] for one in small) < 10, rounded
-        assert max(one["hiss"] for one in small) < -44, rounded
+        # As a phone gives it: no room stands out, and no noise runs on. Before, the garden's never sank below -28.
+        small = {name: [place["phone"] for place in group] for name, group in (("garden", garden), ("waves", waves), ("rooms", others))}
+        most = {name: {key: max(one[key] for one in group) for key in group[0]} for name, group in small.items()}
+        assert most["rooms"]["loud"] < -39.5 and most["garden"]["loud"] < -44 and most["waves"]["loud"] < -33, rounded
+        assert max(most["rooms"]["hiss"], most["garden"]["hiss"]) < -50 and most["waves"]["hiss"] < -43, rounded
+        # Hiss is noise above 700 Hz. It stood at -55 in the garden, the pavilion and the Tide hall, and at -44 over the pool.
+        assert max(most["rooms"]["air"], most["garden"]["air"]) < -62 and most["waves"]["air"] < -48, rounded
+        # Notes lead in every room but the wave room, where it is the water.
+        assert max(most["rooms"]["water"], most["garden"]["water"]) < .3 and min(one["water"] for one in small["waves"]) > .5, rounded
+        assert min(one["loud"] for one in small["waves"]) > most["garden"]["loud"], rounded
         assert heard["whale"]["loud"] - places["aquarium -0.8,4"]["loud"] < 3, rounded
         rooms = ["orbits", "flight", "grove", "tide", "pavilion", "lattice", None, None, "sorting"]
         for room, mark in heard["marks"].items():

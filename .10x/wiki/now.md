@@ -2,10 +2,10 @@
 title: Now
 summary: The current state of main, open pull requests, live numbers and the next steps. Rewritten, never appended.
 tags: [state]
-updated: 2026-12-25
+updated: 2026-12-26
 ---
 
-# Now (25 December 2026)
+# Now (26 December 2026)
 
 Trust GitHub over this page for merge state: `gh pr list`, `git log origin/main`. Rewrite this page
 when the state changes; move anything that shipped to one line in [History](history.md).
@@ -22,7 +22,8 @@ Explore → **Open the Owlcot terminal** → log in → **Museum** (or type `mus
 and #240 changed on the live site match `main`. #241 (sitting in the aquarium, hiding the controls, the garden's bridge and
 shore, the guest book's stamp and ink) merged the same day, and GitHub Pages reported its deployment as done. #243 (the wave room, with the Morningstar terminal on its old
 computer) merged on 25 December; its files on the live site match `main`, and the room, the terminal and the hours were tried there at
-390 and 1280 px.
+390 and 1280 px. #244 (calmer sound, and the Tide hall's computer that runs the Wave Laboratory) merged on 26 December; its 38 files on
+the live site match `main`.
 
 ## Numbers on main
 
@@ -39,7 +40,6 @@ See [Quality bars](quality-bars.md) for what each counts.
 
 | PR | What | State |
 | --- | --- | --- |
-| #244 | Calmer, quieter sound in every space, and a Morningstar computer in the Tide hall that runs the Wave Laboratory | draft, base `main`; merges only once the owner has heard and approved it |
 | #234 | The Mandalay Bay pages rewritten for the rebuilt game | another session's, base `main`; leave `projects/degen-llms*` to it |
 | #238 | GPAs corrected on the résumé, About and Research | another session's, base `main`; leave the GPA lines to it |
 
