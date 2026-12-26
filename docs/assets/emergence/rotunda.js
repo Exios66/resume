@@ -822,7 +822,7 @@ export function createGallery(dialog, models, portrait, observe) {
   // here. The room holds still meanwhile, so the device draws one sea. Leaving it leaves the visitor on the pier.
   let openLab, openTerminal;
   async function readyLab(spot, wake) {
-    openLab ??= import("./wavelab.js?v=f153954e71").then(({ createLab }) => createLab(dialog,dialog.dataset.laboratory));
+    openLab ??= import("./wavelab.js?v=40590d4e63").then(({ createLab }) => createLab(dialog,dialog.dataset.laboratory));
     try {
       const open = await openLab;
       return () => {
@@ -974,7 +974,7 @@ export function createGallery(dialog, models, portrait, observe) {
     context ??= new Context({ latencyHint:"playback" });
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=ee2e42837a").then(({createAmbience, spaceOf}) => {
+    ambienceReady ??= import("./ambience.js?v=bb2382eb4a").then(({createAmbience, spaceOf}) => {
       ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());

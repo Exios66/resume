@@ -16,7 +16,7 @@ import re
 import subprocess
 import sys
 import time
-from threading import Thread
+from threading import Event, Thread
 
 import pytest
 
@@ -8013,7 +8013,7 @@ def test_the_computer_in_the_tide_hall_runs_the_wave_laboratory(site, width, hei
 def test_the_wave_laboratory_is_always_the_one_that_is_live(playwright, engine):
     """GitHub Pages lets a browser keep a page for ten minutes, so the computer in the Tide hall could run the laboratory
     as it was before an update. Each time it is opened it has to be the one that is published at that moment."""
-    published = {"version": 1}
+    published, let_go = {"version": 1}, Event()
 
     class Pages(SimpleHTTPRequestHandler):
         def log_message(self, *_):
@@ -8027,6 +8027,8 @@ def test_the_wave_laboratory_is_always_the_one_that_is_live(playwright, engine):
             pages = {"/wave-laboratory/": f"<h1>Laboratory {published['version']}</h1>", "/museum/": "<dialog class=rotunda><button class=sail>Use</button></dialog>"}
             if self.path not in pages:
                 return super().do_GET()
+            if "laboratory" in self.path:
+                let_go.wait(20)
             body = ("<!doctype html><title>Page</title>" + pages[self.path]).encode()
             self.send_response(200)
             self.send_header("Content-Type", "text/html")
@@ -8049,9 +8051,16 @@ def test_the_wave_laboratory_is_always_the_one_that_is_live(playwright, engine):
         }""")
         for version in (1, 2, 3):
             published["version"] = version
+            let_go.clear()
             page.evaluate("openLab(undefined, () => {})")
+            # Until the new one has come, the link would lead to the one that is kept, so it waits for it as well.
+            expect(page.get_by_role("button", name="Exit to Tide hall")).to_be_visible()
+            page.wait_for_timeout(300)
+            expect(page.locator(".lab a")).to_be_hidden()
+            let_go.set()
             expect(page.frame_locator(".lab iframe").get_by_role("heading")).to_have_text(f"Laboratory {version}")
             # The link to it is the plain address, and it finds the same one.
+            expect(page.locator(".lab a")).to_be_visible()
             expect(page.locator(".lab a")).to_have_attribute("href", "/wave-laboratory/")
             tab = context.new_page()
             tab.goto(base + "/museum/")
@@ -8062,6 +8071,7 @@ def test_the_wave_laboratory_is_always_the_one_that_is_live(playwright, engine):
             page.get_by_role("button", name="Exit to Tide hall").click()
             expect(page.locator("iframe")).to_have_count(0)
     finally:
+        let_go.set()
         browser.close()
         server.shutdown()
         server.server_close()

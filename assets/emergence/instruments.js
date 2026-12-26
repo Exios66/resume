@@ -45,7 +45,7 @@ const noises = {
       }
     }
   }],
-  // Water on the move: the same bubbles, some seventy a second and smaller. They run together and still leave gaps.
+  // Water on the move: the same bubbles, some seventy a second and smaller. They run together, and each can still be heard in it.
   water: [7, (data, rate) => {
     let sum = 0;
     for (let b = 0; b < data.length/rate*70; b++) {
