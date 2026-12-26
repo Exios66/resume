@@ -18,7 +18,7 @@ export function createLab(gallery, address) {
   (gallery.parentNode.querySelector(".reader") ?? gallery).after(panel);
 
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
-  let spot, opener, done, frame, late, growing, visit;
+  let spot, opener, done, frame, late, growing, visit, asking;
   // The glass grows out of the machine on the desk. spot: its place in the window, or nothing.
   const small = () => {
     const box = panel.getBoundingClientRect();
@@ -34,14 +34,18 @@ export function createLab(gallery, address) {
     // Asking anew also puts the laboratory that is published now in place of any the browser has kept. It may keep one for
     // ten minutes, and would run that in the frame after an update.
     // On the live site the laboratory shares the museum's address, so a missing page says so; from anywhere else only a lost connection does.
+    // A server that never answers counts as one that cannot be reached.
+    const ask = asking = new AbortController(), limit = setTimeout(() => ask.abort(), 12000);
     try {
-      const answer = await fetch(address, { mode:"no-cors", cache:"reload" });
+      const answer = await fetch(address, { mode:"no-cors", cache:"reload", signal:ask.signal });
       if (answer.type !== "opaque" && !answer.ok) throw new Error(answer.status);
     } catch {
       if (visit !== own) return;
       link.style.visibility = "";
       word.textContent = "The Wave Laboratory could not be reached. Check the connection and try again.";
       return;
+    } finally {
+      clearTimeout(limit);
     }
     if (visit !== own) return;
     link.style.visibility = "";
@@ -59,6 +63,7 @@ export function createLab(gallery, address) {
   link.onclick = () => panel.close();
   panel.addEventListener("close", () => {
     clearTimeout(late);
+    asking?.abort();
     growing?.cancel();
     frame?.remove();
     frame = visit = undefined;

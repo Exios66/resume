@@ -564,7 +564,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=a5b15783d0").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=0478fc6f56").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
@@ -822,7 +822,7 @@ export function createGallery(dialog, models, portrait, observe) {
   // here. The room holds still meanwhile, so the device draws one sea. Leaving it leaves the visitor on the pier.
   let openLab, openTerminal;
   async function readyLab(spot, wake) {
-    openLab ??= import("./wavelab.js?v=40590d4e63").then(({ createLab }) => createLab(dialog,dialog.dataset.laboratory));
+    openLab ??= import("./wavelab.js?v=3b47400fb1").then(({ createLab }) => createLab(dialog,dialog.dataset.laboratory));
     try {
       const open = await openLab;
       return () => {

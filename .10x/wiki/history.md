@@ -15,6 +15,7 @@ evidence. Long-form notes up to 19 December 2026 are in
 
 | Date | PR or run | What shipped |
 | --- | --- | --- |
+| 2026-12-26 | #246 | A crystal chandelier under the aquarium's dome, dark steel and pewter where its fittings were gold, and a Tide hall computer that always runs the Wave Laboratory published at that moment |
 | 2026-12-26 | #245 | The garden is the quietest place in the museum, hiss is far lower in every space, and lapping waves lead the wave room |
 | 2026-12-26 | #244 | Calmer sound in every space of the museum, and a computer in the Tide hall whose Morningstar terminal runs the live Wave Laboratory |
 | 2026-12-25 | Museum resize error | A 3D view that cannot be redrawn while the window is resized gives way to the guide on the next frame, not inside the resize observer, so browsers no longer report an uncaught error. A WebKit chaos run had stopped on it once |

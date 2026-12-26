@@ -6934,6 +6934,22 @@ _METALS = """async picture => {
   return [gold, silver].map(count => 400 * count / data.length);
 }"""
 
+# How bright the two metal lines along the tunnel's floor are, from 0 to 255, in a picture taken from the middle of the
+# tunnel while looking level. They lie .64 of a visitor's eye height to either side, which is where they are looked for.
+_FLOOR_LINES = """async picture => {
+  const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + picture)).blob());
+  const { width, height } = image, page = new OffscreenCanvas(width, height).getContext('2d');
+  page.drawImage(image, 0, 0);
+  const found = [];
+  for (let row = Math.round(height * .76); row < height * .85; row++) {
+    for (const side of [-1, 1]) {
+      const { data } = page.getImageData(Math.round(width / 2 + side * (row - height / 2) * .64) - 2, row, 5, 1);
+      found.push(Math.max(...[0, 4, 8, 12, 16].map(i => Math.min(data[i], data[i + 1], data[i + 2]))));
+    }
+  }
+  return found.sort((a, b) => a - b)[found.length >> 1];
+}"""
+
 
 @pytest.mark.parametrize("width,height", [(375, 812), (1280, 800)])
 def test_the_aquarium_s_dome_has_a_crystal_chandelier_and_a_frame_that_does_not_shine(site, width, height):
@@ -6947,9 +6963,15 @@ def test_the_aquarium_s_dome_has_a_crystal_chandelier_and_a_frame_that_does_not_
         dialog = _open_museum(page, base)
         _enter(page, dialog, 6)
         _walk_pose(page)
+        photograph = lambda: base64.b64encode(dialog.locator(".walk-view").screenshot()).decode()
         _walk_to(page, 0, -4.4)
-        _walk_to(page, 0, 5.2)
+        _walk_to(page, 0, 1.5)
         dialog.locator(".hud").click()
+        page.wait_for_timeout(1200)
+        # Two pale lines ran along the tunnel's floor beside its lit edges. They are the frame's dark steel: seen, but not bright.
+        lines = page.evaluate(_FLOOR_LINES, photograph())
+        assert 30 < lines < 110, f"the lines along the tunnel's floor are {lines} of 255 bright"
+        _walk_to(page, 0, 5.2)
         # Pull the picture down to look up.
         page.mouse.move(width / 2, height * .4)
         page.mouse.down()
@@ -6957,8 +6979,7 @@ def test_the_aquarium_s_dome_has_a_crystal_chandelier_and_a_frame_that_does_not_
         page.wait_for_timeout(90)
         page.mouse.up()
         page.wait_for_timeout(1200)
-        picture = base64.b64encode(dialog.locator(".walk-view").screenshot()).decode()
-        gold, silver = page.evaluate(_METALS, picture)
+        gold, silver = page.evaluate(_METALS, photograph())
         assert gold < .5, f"{gold:.2f}% of the view overhead is gold"
         assert silver > .8, f"only {silver:.2f}% of the view overhead is silver and crystal"
         assert not errors, errors
@@ -8123,6 +8144,43 @@ def test_the_wave_laboratory_is_always_the_one_that_is_live(playwright, engine):
         browser.close()
         server.shutdown()
         server.server_close()
+
+
+def test_a_wave_laboratory_that_never_answers_is_given_up(site):
+    """A server that takes the request and then says nothing left the glass at "Filling the tank" for good, with no link
+    beside it. After twelve seconds the visitor is told, and can try its own tab. Leaving sooner drops the request."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 375, "height": 812})
+    asked, dropped = [], []
+    page.route("**/silent-laboratory/", lambda route: asked.append(route))
+    page.on("requestfailed", lambda request: dropped.append(request.url))
+    page.clock.install()
+    try:
+        page.goto(base + "404.html")
+        page.evaluate("""async () => {
+          document.body.innerHTML = "<dialog class=rotunda><button class=sail>Use</button></dialog>";
+          const { createLab } = await import(new URL("assets/emergence/wavelab.js", document.baseURI)), gallery = document.querySelector(".rotunda");
+          gallery.showModal();
+          window.openLab = createLab(gallery, "/silent-laboratory/");
+        }""")
+        word, link = page.locator(".lab-word"), page.locator(".lab a")
+        for visit in (1, 2):
+            page.evaluate("openLab(undefined, () => {})")
+            expect(word).to_have_text("Filling the tank…")
+            page.clock.run_for(11_000)
+            expect(word).to_have_text("Filling the tank…")
+            expect(link).to_be_hidden()
+            if visit == 1:
+                page.get_by_role("button", name="Exit to Tide hall").click()
+                page.wait_for_timeout(200)
+                assert len(dropped) == 1, "the request outlived the visit"
+        page.clock.run_for(2_000)
+        expect(word).to_contain_text("could not be reached")
+        expect(link).to_be_visible()
+        expect(page.locator(".lab iframe")).to_have_count(0)
+        assert len(asked) == 2 and len(dropped) == 2
+    finally:
+        page.close()
 
 
 def test_the_wave_laboratory_opens_once_and_the_room_holds_still_behind_it(site):
