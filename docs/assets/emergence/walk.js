@@ -1,22 +1,23 @@
 import { portraitCard } from "./field-guide.js?v=afa37efbba";
-import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=fe82b066b4";
-import { compass } from "./compass.js?v=e8208fe371";
-import { interior, hallAdditions, gardenPath, roomPath } from "./rooms.js?v=976441eeea";
-import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=24fad069cd";
+import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=516c919b0e";
+import { compass } from "./compass.js?v=ff500bfd07";
+import { interior, hallAdditions, gardenPath, roomPath } from "./rooms.js?v=4ae0733cc1";
+import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=d7d2e374b9";
 import { pond, pondField, overWater, residents } from "./garden.js?v=6d4d5ddd22";
-import { bathysphere, lamps, signs, signSize, screenHigh, curtainHigh, arrival, aquariumPath, clearSight, seatBy, onSeat, standing } from "./aquarium.js?v=f7f5fc8444";
+import { bathysphere, dome, lamps, signs, signSize, screenHigh, curtainHigh, arrival, aquariumPath, clearSight, seatBy, onSeat, standing } from "./aquarium.js?v=87ae608a10";
 import { hung } from "./bones.js?v=12e9a3914f";
-import { jellySources } from "./jellies.js?v=2b9d57188b";
+import { jellySources } from "./jellies.js?v=e2a6f49756";
 import { skins, skinSize } from "./skins.js?v=7769bb7424";
-import { glassPass, glassSources } from "./glass.js?v=25e70f5c70";
+import { glassPass, glassSources } from "./glass.js?v=13a8f94939";
+import { chandelierPass, chandelierSources, chandelierLight } from "./chandelier.js?v=b8434f9397";
 import { creased, surfaces } from "./surfaces.js?v=32916c87bc";
-import { sea, caustics, net } from "./water.js?v=5c0b291db3";
-import { motesPass, motesSources } from "./motes.js?v=c73bdab9fd";
-import { paving, spoutBeat } from "./places.js?v=3e5dd04de5";
+import { sea, caustics, net } from "./water.js?v=d3fb902d76";
+import { motesPass, motesSources } from "./motes.js?v=459c2395b1";
+import { paving, spoutBeat } from "./places.js?v=a3bfae7c15";
 import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.js?v=2a0920c326";
 import { crowns } from "./flora.js?v=f131799c29";
-import { wavePass } from "./waveroom.js?v=8862c41020";
-import { helm, helmPass, helmSources, helmLight } from "./helm.js?v=3847424749";
+import { wavePass } from "./waveroom.js?v=e2375cdfe0";
+import { helm, helmPass, helmSources, helmLight } from "./helm.js?v=991aa2cbf0";
 import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, waterAhead, ontoDesk, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js?v=2bc5cae8ca";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, gate, wall } from "./mailroom.js?v=9912c6b08e";
 import { bays, isGallery, hallPath } from "./bays.js?v=5cec06b35b";
@@ -24,9 +25,9 @@ import { lectern, lecternLamp } from "./lectern.js?v=c7a4c69dfb";
 import { vault } from "./ceiling.js?v=9520cfbe39";
 import { door, pivots, throughDoor } from "./landmarks.js?v=1f7e2870e5";
 import { fleet, heard as timetable, tags, masts, mastHigh, runways, taxiway, gates, terminal, level, movers } from "./airport.js?v=1b8f11c4ed";
-import { lightsPass, lightsSources } from "./lights.js?v=ff56ce2c74";
+import { lightsPass, lightsSources } from "./lights.js?v=dd2eff03ee";
 import { croaks, caller } from "./fauna.js?v=bca1ca8f94";
-import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=10a33daee6";
+import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=d2647f6249";
 
 const vertex = `#version 300 es
 layout(location=0) in vec4 point;
@@ -134,7 +135,8 @@ vec3 lamplight(vec3 p, vec3 n) {
 #if hall==6
 uniform sampler2D grown, lettering;
 ${sea}
-// The halls are lit by the sea: whatever window a surface can see, and the brass sconces between them.
+${chandelierLight}
+// The halls are lit by the sea: whatever window a surface can see, and the sconces between them.
 vec3 indoors(vec3 p, vec3 n, float up) {
   vec3 sum=vec3(.105,.125,.195)+vec3(.03,.06,.08)*up;
   vec3 to=vec3(0.);
@@ -144,7 +146,7 @@ vec3 indoors(vec3 p, vec3 n, float up) {
     if (p.y<.4) to=vec3(clamp(p.x,-6.3,6.3),0.,clamp(p.z,.3,6.3))-p;
     else if (p.y>15.6) to=vec3(clamp(p.x,-6.3,6.3),16.,clamp(p.z,.3,4.8))-p;
     // In the tunnel and the dome the water is all round and brightest overhead.
-    if (p.y>.1 && p.y<15.9) sum+=vec3(.10,.44,.56)*(.35+.85*up); else open=1.;
+    if (p.y>.1 && p.y<15.9) sum+=vec3(.10,.44,.56)*(.35+.85*up)+fromChandelier(p,n); else open=1.;
   } else {
     // Each passage is lit by the small tank in its wall.
     to=vec3(clamp(p.x,7.7,12.8),p.y<8. ? -3. : 19.,1.7)-p; open=.55;
@@ -826,13 +828,13 @@ void main() {
     // Sunlight fades and turns blue on its way down.
     rgb*=jewel ? vec3(.92,1.12,1.10)*(.40+.60*smoothstep(.5,2.5,world.z)) : (.16+daylight(world.z))*vec3(.98,.96,.92);
   } else if (!lamplit) {
-    // The floors are dark terrazzo, flecked with shell, in slabs edged with brass.
+    // The floors are dark terrazzo, flecked with shell, in slabs edged with pewter.
     if (side.z>.9 && world.z<.02 && material==2) {
       vec2 slab=paving(world.xy,vec2(1.6,1.6)), g=world.xy*27.+1.3*noise(world.xy*9.), cell=floor(g);
       float chip=hash(cell), fine=(1.-smoothstep(.3,1.2,max(fwidth(g.x),fwidth(g.y))));
       base=vec3(.055,.085,.13)*(.86+.28*slab.y);
       base=mix(base,mix(vec3(.72,.74,.70),vec3(.20,.62,.62),step(.5,fract(chip*17.))),step(.90,chip)*(1.-smoothstep(.2,.46,length(fract(g)-.5)))*fine*.26);
-      base=mix(base,vec3(.62,.40,.17),slab.x*.55);
+      base=mix(base,vec3(.24,.32,.40),slab.x*.55);
     }
     float shine=material==10 ? .34 : material==19 ? .22 : side.z>.9 ? .05 : .09;
     vec3 across, along;
@@ -845,7 +847,7 @@ void main() {
       else {
         vec4 tile=scales(p/.155);
         base=mix(vec3(.016,.040,.105),vec3(.026,.105,.185),tile.w*tile.w);
-        base=mix(base,vec3(.86,.40,.13),step(.987,tile.w));
+        base=mix(base,vec3(.42,.50,.56),step(.987,tile.w));
         base*=.84+.28*grain.r;
         n=normalize(flatFace+(across*tile.x+along*tile.y)*.34);
         base*=1.-.75*tile.z;
@@ -925,14 +927,17 @@ void main() {
     if (material==18 && world.z>3.) fill+=vec3(1.,.82,.62)*(.06+.38*max(0.,-n.z)+.16*max(0.,world.y<0. ? -n.y : world.x>14. ? n.x : n.y));
     if (material==28) fill+=vec3(1.05,.98,.88);
     rgb=base*fill*1.75;
-    // Brass and enamel catch the window as a soft sheen.
+    // Metal and enamel catch the window as a soft sheen.
     vec3 glint=reflect(-view,n);
     vec3 mirrored=indoorsSeen(world,glint);
     if (material==0) {
-      base=vec3(.80,.54,.27)*(.80+.30*grain.r);
-      // Brass warms whatever it mirrors: blue water comes back as pale gold, not as green.
-      float bright=dot(mirrored,vec3(.30,.45,.25));
-      rgb=rgb*.34+mix(vec3(bright)*1.15,mirrored,.16)*mix(base*1.45,vec3(1.,.95,.86),fresnel*.7)*.86;
+      // The frame of the tunnel and the dome is dark sea-blue steel, so that the eye goes past it to the water. The
+      // fittings everywhere else are pewter: they give the light back with most of its colour gone.
+      bool frame=world.z>.03 && world.y>-.1 && world.y<16.1 && (abs(world.x)<1.5 || distance(world.xy,vec2(0.,${dome.y.toFixed(1)}))<3.15);
+      base=(frame ? vec3(.20,.29,.40) : vec3(.80,.84,.88))*(.84+.24*grain.r);
+      vec3 calm=mix(mirrored,vec3(dot(mirrored,vec3(.30,.45,.25))),frame ? .45 : .62);
+      rgb=mix(rgb,vec3(dot(rgb,vec3(.3,.5,.2))),frame ? 1. : .5)*(frame ? vec3(.155,.205,.27) : vec3(.30))
+        +calm*mix(base*1.4,vec3(.90,.96,1.),fresnel*.7)*(frame ? .78 : 1.);
     }
     else rgb+=mirrored*shine*(.25+1.6*fresnel);
   }
@@ -1114,7 +1119,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
   // carries the skies, water and materials of the other eight.
   const written = (room, part) => [vertex,fragment].map(source => source.replace("\n","\n#define hall ("+room+")\n#define part ("+part+")\n"));
   // The hall's and the animals' are begun here, so the driver has the downloads' time to work on them.
-  for (const pair of [written(-1,-1),written(-1,3),reefSources,jellySources,gardenSources,glassSources,motesSources,lightsSources,helmSources]) begin(gl,...pair);
+  for (const pair of [written(-1,-1),written(-1,3),reefSources,jellySources,gardenSources,glassSources,chandelierSources,motesSources,lightsSources,helmSources]) begin(gl,...pair);
   const bytes = await fetch(new URL("rotunda.bin?v=55d413daa3", import.meta.url), { signal }).then(response => {
     if (!response.ok) throw Error("Missing room geometry");
     return response.arrayBuffer();
@@ -1265,7 +1270,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
   const shadows=shadowPass(gl,scene);
   const reef=reefPass(gl,scene);
   const finish=finishPass(gl,scene);
-  const swim=shoal(gl,scene), life=gardenLife(gl,scene), glaze=glassPass(gl,scene), drift=motesPass(gl,scene), glows=lightsPass(gl,scene), waves=wavePass(gl), tube=helmPass(gl,scene);
+  const swim=shoal(gl,scene), life=gardenLife(gl,scene), glaze=glassPass(gl,scene), crystal=chandelierPass(gl,scene), drift=motesPass(gl,scene), glows=lightsPass(gl,scene), waves=wavePass(gl), tube=helmPass(gl,scene);
   let meal, started=null;
   let picked=-1;
   const wing = gl.createBuffer(), wingIndex = gl.createBuffer(), wingNormals = gl.createBuffer();
@@ -1426,6 +1431,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
     const shade=casters(swim.at(time));
     reef(w,h,[x,y,angle,lift,camera[4]].join(","),() => visibleRoom(shot),camera,zoom,lift,time,shade,target);
     swim(time,camera,zoom,lift,picked,shade,light);
+    crystal(time,camera,zoom,lift);
     veiled(premultiplied,() => {
       drift(time,camera,zoom,lift,h,light);
       swim.film(time,camera,zoom,lift,picked);

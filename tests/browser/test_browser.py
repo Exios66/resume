@@ -7,6 +7,7 @@ RUN_BROWSER_TESTS=1 python -m pytest -q tests/browser/test_browser.py
 from contextlib import suppress
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import base64
 import itertools
 import json
 import math
@@ -6914,6 +6915,53 @@ def test_the_page_says_a_visitor_sits_before_the_seat_is_drawn(site):
             page.wait_for_function("told.length")
             low = word == "Sit down"
             assert set(map(tuple, page.evaluate("told"))) == {(low, low)}, word
+    finally:
+        page.close()
+
+
+# The share of a picture's upper part that is gold, and the share that is bright and has hardly any colour.
+_METALS = """async picture => {
+  const image = await createImageBitmap(await (await fetch('data:image/png;base64,' + picture)).blob());
+  const page = new OffscreenCanvas(image.width, image.height).getContext('2d');
+  page.drawImage(image, 0, 0);
+  const { data } = page.getImageData(0, 0, image.width, Math.round(image.height * .55));
+  let gold = 0, silver = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    const [r, g, b] = data.subarray(i, i + 3), most = Math.max(r, g, b), least = Math.min(r, g, b);
+    if (r > 70 && r > b * 1.3 && g > b) gold++;
+    if (least > 105 && most - least < 45) silver++;
+  }
+  return [gold, silver].map(count => 400 * count / data.length);
+}"""
+
+
+@pytest.mark.parametrize("width,height", [(375, 812), (1280, 800)])
+def test_the_aquarium_s_dome_has_a_crystal_chandelier_and_a_frame_that_does_not_shine(site, width, height):
+    """Looking up in the dome, a visitor sees the water and the chandelier. The frame used to be polished gold, the
+    warmest and brightest thing in a blue room, and an orange lamp hung where the chandelier is now."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 6)
+        _walk_pose(page)
+        _walk_to(page, 0, -4.4)
+        _walk_to(page, 0, 5.2)
+        dialog.locator(".hud").click()
+        # Pull the picture down to look up.
+        page.mouse.move(width / 2, height * .4)
+        page.mouse.down()
+        page.mouse.move(width / 2, height * .4 + 90, steps=4)
+        page.wait_for_timeout(90)
+        page.mouse.up()
+        page.wait_for_timeout(1200)
+        picture = base64.b64encode(dialog.locator(".walk-view").screenshot()).decode()
+        gold, silver = page.evaluate(_METALS, picture)
+        assert gold < .5, f"{gold:.2f}% of the view overhead is gold"
+        assert silver > .8, f"only {silver:.2f}% of the view overhead is silver and crystal"
+        assert not errors, errors
     finally:
         page.close()
 

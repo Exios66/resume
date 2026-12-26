@@ -2,10 +2,10 @@
 // Each surface is a non-indexed triangle list in the Blender mesh's input format.
 import { airfield, airliner, tags } from "./airport.js?v=1b8f11c4ed";
 import { garden, pondSurface } from "./garden.js?v=6d4d5ddd22";
-import { aquarium } from "./aquarium.js?v=f7f5fc8444";
+import { aquarium } from "./aquarium.js?v=87ae608a10";
 import { mailroom, letterChute, chute } from "./mailroom.js?v=9912c6b08e";
 import { lectern, lecternModel } from "./lectern.js?v=c7a4c69dfb";
-import { helm, helmModel } from "./helm.js?v=3847424749";
+import { helm, helmModel } from "./helm.js?v=991aa2cbf0";
 import { doorway, landmark } from "./landmarks.js?v=1f7e2870e5";
 import { parting, runsOf, tracePoint } from "./exhibits.js?v=2a0920c326";
 const { cos, sin, PI } = Math;

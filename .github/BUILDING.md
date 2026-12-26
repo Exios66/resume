@@ -111,7 +111,7 @@ Only a change to the architecture needs Blender. The normal site build uses the 
 | `mailroom.js` | the sorting hall: its letters, pigeonholes, tree and desk, and the chute in the hall |
 | `airport.js`, `lights.js` | the Flight deck's airfield, its airliners and their timetable; the soft points of light over it |
 | `ambience.js`, `scores.js`, `instruments.js` | the sound: every space's bed and its places; the music of the study rooms; the instruments it is played on |
-| `aquarium.js`, `bones.js`, `glass.js`, `places.js` | the aquarium's plan, walls, seats and signs; the skeletons that hang in it; its glass; where its sounds come from |
+| `aquarium.js`, `bones.js`, `glass.js`, `chandelier.js`, `places.js` | the aquarium's plan, walls, seats and signs; the skeletons that hang in it; its glass; the crystal chandelier under its dome; where its sounds come from |
 | `compass.js`, `floor-plan.js` | the small map of the space a visitor is in, and the plan of the whole museum |
 | `reef.js`, `jellies.js`, `skins.js`, `field-guide.js` | the animals, their skins and their cards |
 | `garden.js`, `flora.js`, `pond.js`, `fauna.js` | the garden's plan, planting, koi and other animals |
