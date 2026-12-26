@@ -23,6 +23,15 @@ export function risen(t) {
   return u*u*u*(u*(6*u-15)+10);
 }
 
+const eased = u => { const t = max(0,min(1,u)); return t*t*(3-2*t); };
+// The whole trip, so many seconds after somebody has stepped in: how the lift stands (hoist), how high the floor under them
+// is, which way they are turned (toward the hall, or toward the gallery), and whether the doors have opened at the far end.
+export function journey(up, t) {
+  const { doors, travel } = ride, along = risen(t-doors), shut = 1-eased(t/doors), open = eased((t-doors-travel)/doors);
+  const ground = lift.up*(up ? along : 1-along);
+  return { hoist:up ? [ground,shut,open] : [ground,open,shut], ground, inward:!up || t>doors*.7 && t<doors+travel-2.6, done:t>=2*doors+travel };
+}
+
 // The parts that move are told apart by what is added to their material, 32 for each: the cab, the two leaves of the
 // doors below, the two above, and the hand of the dial over the entrance.
 const cab = 32, leaves = [64,96,128,160], hand = 192;

@@ -144,8 +144,8 @@ def strip_published_comments():
 
 
 MUSEUM = "assets/emergence"
-# A module or data file named by bare file name ("./walk.js", "rotunda.bin"), with any earlier stamp.
-MUSEUM_REFERENCE = re.compile(r"""(["'])((?:\./)?)([\w-]+\.(?:js|bin|webp))(?:\?v=[0-9a-f]+)?\1""")
+# A module or data file named by bare file name ("./walk.js", "rotunda.bin"), or in a folder of the museum's ("atlas/sky.bin"), with any earlier stamp.
+MUSEUM_REFERENCE = re.compile(r"""(["'])((?:\./)?)((?:[\w-]+/)?[\w-]+\.(?:js|bin|webp|json))(?:\?v=[0-9a-f]+)?\1""")
 
 
 def stamp_museum_modules():

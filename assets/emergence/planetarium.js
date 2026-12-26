@@ -8,9 +8,9 @@ const tau = PI*2;
 export const layers = 8, neurons = 1024;
 // A round room: how far the wall is from the middle, and how high the dome springs from it.
 export const room = { r:7.25, spring:2.55, walk:6.05 };
-// The projector in the middle, and the console before it: the middle of its sloping top, the slope, and where one stands.
+// The projector in the middle, and the console before it: the middle of its sloping top, the slope, and how near its foot one may walk.
 export const projector = { r:.98, z:1.92 };
-export const desk = { x:0, y:-2.42, z:1.03, slope:.46, half:.80, deep:.33, stand:-3.22, clear:[1.02,.55] };
+export const desk = { x:0, y:-2.42, z:1.03, slope:.46, half:.80, deep:.33, clear:[1.02,.55] };
 // The controls on it, by how far along the top each is.
 export const controls = [["star",-.56],["push",-.14],["random",.22],["sift",.58]];
 // A point of the console's top, given across it, up its slope and out from it.
@@ -35,6 +35,14 @@ export const onSkySeat = (x, y) => benches.some(turn => {
   const out = x*sin(turn)+y*cos(turn), along = x*cos(turn)-y*sin(turn);
   return abs(along) < bench.half && out > bench.r-bench.deep/2-.1 && out < room.r;
 });
+
+// The way on foot from one place to another: straight there, or round the middle where the projector or the console is in between.
+export function skyWay(x, y, u, v) {
+  const clear = (a,b,c,d) => { for (let k=1;k<24;k++) if (!skyPath(a+(c-a)*k/24,b+(d-b)*k/24)) return false; return true; };
+  if (clear(x,y,u,v)) return [[u,v]];
+  const from = atan2(x,y), turn = swing(from,atan2(u,v)), n = floor(abs(turn)/.5)+1;
+  return [...Array.from({ length:n+1 },(_,k) => spot(from+turn*k/n,0,4.4)),[u,v]];
+}
 
 // --- The sky ---
 // Each layer of the model has a band of the dome to itself, the first by the horizon and the last overhead, all of one

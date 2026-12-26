@@ -549,6 +549,8 @@ export function domePass(gl) {
     },
     push(time, from, strength, lever) { state.pushed = time; state.origin = from; state.strength = strength; pull[lever] = time; },
     sift(to) { state.wanted = to; },
+    // Lets what is written fade, and the beam with it.
+    quiet(time) { if (state.page) state.old = { ...state.page, since:time }; state.page = null; state.chosen = -1; front = 1-front; },
     clear() { state.page = state.old = null; state.chosen = -1; state.wanted = state.sift = 0; state.pushed = -9; state.tone = 0; },
     draw(shot, target) {
       const { time, w, h } = shot, dt = last === null ? 0 : max(0,min(.15,time-last));

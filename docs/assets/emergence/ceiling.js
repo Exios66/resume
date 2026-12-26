@@ -36,11 +36,12 @@ vec3 scatter(vec2 p, float dense, float wide) {
   return mix(vec3(.62,.78,1.),vec3(1.,.86,.62),hash(cell+1.9))*spark*(.75+.25*sin(clockTime*(.5+own)+own*90.));
 }
 vec4 nightVault(vec3 at, vec3 ray) {
-  const vec3 wide=vec3(7.62,7.62,3.7);
-  vec3 o=(at-vec3(0.,0.,8.75))/wide, d=ray/wide;
+  // From the gallery upstairs the same night springs from the gallery's own wall.
+  const vec3 wide=hall==10 ? vec3(10.4,10.4,4.9) : vec3(7.62,7.62,3.7);
+  vec3 o=(at-vec3(0.,0.,hall==10 ? 12.02 : 8.75))/wide, d=ray/wide;
   float b=dot(o,d), a=dot(d,d), t=(-b+sqrt(max(0.,b*b-a*(dot(o,o)-1.))))/a;
   vec3 h=o+d*t;
-  float out_=length(h.xy), low=atan(out_,max(1e-3,h.z)), az=atan(h.x,h.y), round_=out_*7.62;
+  float out_=length(h.xy), low=atan(out_,max(1e-3,h.z)), az=atan(h.x,h.y), round_=out_*wide.x;
   // From deep blue at the crown to violet, and warm where the cove lamps shine up from the cornice.
   vec3 rgb=mix(vec3(.030,.050,.150),vec3(.115,.085,.255),smoothstep(.2,1.35,low));
   float haze=noise(h.xy*3.1+4.)*.6+noise(h.xy*8.3)*.4, river=exp(-pow(abs(h.x*.62+h.y*.78+.10*sin(h.y*5.)-.05)*3.2,2.));
@@ -74,7 +75,7 @@ vec4 nightVault(vec3 at, vec3 ray) {
     rgb+=vec3(1.,.74,.42)*((1.-smoothstep(.0,.018+thin,abs(disc-.50)))*.55+exp(-pow(max(0.,disc-.42)*5.,2.))*.14*(1.-face)*lit_);
   }
   // Gilded ribs between the panels, and three hoops that carry them.
-  float rib=abs(abs(fract(side)-.5)-.5)*6.283185/12.*round_, wideRib=max(max(fwidth(h.x),fwidth(h.y))*7.62,.004);
+  float rib=abs(abs(fract(side)-.5)-.5)*6.283185/12.*round_, wideRib=max(max(fwidth(h.x),fwidth(h.y))*wide.x,.004);
   float gold=(1.-smoothstep(.050-wideRib,.050+wideRib,rib))*smoothstep(.27,.30,low);
   float hoop=min(min(abs(low-.30),abs(low-.54)),abs(low-1.40))*4.3, wideHoop=max(fwidth(low)*4.3,.004);
   gold=max(gold,(1.-smoothstep(.040-wideHoop,.040+wideHoop,hoop)));

@@ -7,6 +7,8 @@
 //   lattice   an even patter of tiles that follows the ant: wandering at first, then the same steps for ever.
 //   waves     a tiled pool hall at rest. Water first: small waves lapping along its walls, swells that
 //             cross it, run up its steps and drain back, drops from the ceiling. Far behind them, the slow chords of the owner's Wave Gen films.
+//   gallery   the hall from above: its open fifth, wider and higher, and the lift's own sounds.
+//   planetarium  a clear, still night under a dome. Glass notes far apart, one pitch to each layer of the sky.
 //   sorting   a post office lobby in the 1930s. A vibraphone, a clock, paper and brass.
 // Every room keeps to notes that sit with the hall's open fifth on A, so a door can be crossed in the middle of a phrase,
 // and no two are tuned alike: the thumb piano once had the garden's own five notes.
@@ -16,7 +18,7 @@ import { pool, drips, bells as ringing, desk } from "./poolroom.js?v=2bc5cae8ca"
 const { random, sin, exp, floor, min, max, abs, hypot } = Math;
 
 // The rooms by the number the walk gives them. Anywhere else is the hall.
-export const spaces = ["orbits","flight","grove","tide","pavilion","lattice","aquarium","garden","sorting","waves"];
+export const spaces = ["orbits","flight","grove","tide","pavilion","lattice","aquarium","garden","sorting","waves","gallery","planetarium"];
 export const spaceOf = room => spaces[room] ?? "hall";
 const pick = list => list[random()*list.length|0];
 
@@ -230,6 +232,50 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, wash, breat
         } },
         { every:[12,16], echo:.5, build() {}, event(to, at) { swell(to, at, "air", pick([247,311,370]), .008, 4, 1.5, 5); } },
         slow({ notes:[[123.5,185,311.1,370],[103.8,155.6,246.9,370],[92.5,185,277.2,370],[82.4,155.6,246.9,311.1]], level:.014, every:[15,15], open:640 })
+      ]
+    },
+    gallery: {
+      level:.8,
+      send:.6,
+      build(out) {
+        // The hall's own air, coming up through the well.
+        depth(out, 170, .010, .045);
+      },
+      sources: [
+        slow({ notes:[[110,164.8,220,329.6],[98,146.8,220,293.7],[130.8,196,261.6,329.6],[87.3,130.8,220,261.6]], level:.015, every:[14,14], open:700 }),
+        // The lift: a soft clunk, then a low hum that rises with the cab and settles.
+        { cue:"lift", echo:.3, build() {}, event(to, at) {
+          note(to, at, 150, 96, .14, .020, .010); note(to, at+1.05, 128, 90, .12, .014, .010);
+          note(to, at+1.1, 73, 98, 4.6, .016, 1.4); note(to, at+4.6, 98, 73, 4.6, .016, 1.6);
+          note(to, at+1.3, 147, 196, 4.4, .0045, 1.6);
+        } },
+        // It has arrived: two notes on a small wooden bar.
+        { cue:"arrive", echo:.7, build() {}, event(to, at) { note(to, at, 440, 439, .9, .012, .008); note(to, at+.34, 329.6, 329, 1.3, .012, .008); } }
+      ]
+    },
+    planetarium: {
+      level:.85,
+      send:.7,
+      build(out) { depth(out, 140, .010, .031); },
+      sources: [
+        slow({ notes:[[82.4,123.5,185,246.9],[110,164.8,220,277.2],[73.4,146.8,220,277.2],[98,146.8,196,246.9]], level:.017, every:[16,16], open:520, rise:6, stay:4, fall:9 }),
+        // Now and then a star is heard: one glass note, a long way up.
+        { every:[7,16], echo:1, build(to) { this.sides = [aside(to,-.6), aside(to,.6)]; }, event(to, at) {
+          strike(pick(this.sides), at, "glass", pick([329.6,370,440,493.9,554.4]), .008+.004*random());
+        } },
+        // A star chosen, by its layer: the low layers low, the high ones high.
+        ...[220,246.9,277.2,329.6,370,440,493.9,554.4].map((f, k) => ({ cue:"star"+k, echo:.9, build() {}, event(to, at) {
+          strike(to, at, "glass", f, .017); strike(to, at+.16, "glass", f*1.5, .006);
+        } })),
+        // A push: a swell that runs away across the dome.
+        { cue:"push", echo:1, build(to) { this.sides = [aside(to,-.5), aside(to,.5)]; }, event(to, at) {
+          note(to, at, 98, 65, 1.6, .022, .05);
+          [220,277.2,329.6,440].forEach((f, i) => note(this.sides[i%2], at+.12+i*.17, f, f*1.004, 1.9, .009-.0014*i, .25));
+        } },
+        // The sky going out, star by star, to the few that are left: a slow fall.
+        { cue:"sift", echo:1, build() {}, event(to, at) {
+          [554.4,440,329.6,277.2,220,164.8].forEach((f, i) => note(to, at+i*.24, f, f*.997, 1.8, .009, .12));
+        } }
       ]
     },
     waves: {

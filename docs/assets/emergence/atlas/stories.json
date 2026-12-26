@@ -1,0 +1,157 @@
+{
+ "source": {
+  "repository": "Exios66/LLM_Viz",
+  "commit": "baf40e1020b80f8f0db0ed7e165ad866af45d129",
+  "model": "roneneldan/TinyStories-8M"
+ },
+ "counts": {
+  "neurons": 8192,
+  "controls": 2048,
+  "above": 41,
+  "chance": 32,
+  "held": 21,
+  "themeNeurons": 75,
+  "themeControls": 78
+ },
+ "openings": [
+  {
+   "text": "Once upon a time, there was a little bunny named Tim. One day,",
+   "plain": "Tim was playing in the forest when he saw a big, scary wolf. The wolf was very hungry and wanted to eat Tim. Tim was scared and didn't know what to do."
+  },
+  {
+   "text": "Lily and her mom went to the store to buy food. Lily saw",
+   "plain": "a big, red apple and she wanted it. But her mom said they couldn't buy it because it was too expensive. Lily was sad, but she still had fun at the store."
+  },
+  {
+   "text": "The sun was shining. Ben went outside to play with his ball. He",
+   "plain": "threw it high in the air and caught it. He was having so much fun. Suddenly, he heard a loud noise. It was a big truck coming down the street."
+  },
+  {
+   "text": "Once upon a time,",
+   "plain": "there was a little girl named Lily. She loved to play outside in the park with her friends."
+  }
+ ],
+ "opening": 2,
+ "curated": [
+  {
+   "layer": 4,
+   "neuron": 803,
+   "title": "Run and hide",
+   "opening": 2,
+   "story": "saw a big dog running towards him. The dog wanted to play too. Ben was scared. He ran away from the dog. He ran to his house. He hid under his bed.",
+   "again": 88
+  },
+  {
+   "layer": 6,
+   "neuron": 179,
+   "title": "The villain",
+   "opening": 3,
+   "story": "there was a big, mean-looking man. He was very mean and mean and he scared all the other people in the other people.",
+   "again": 98
+  },
+  {
+   "layer": 7,
+   "neuron": 756,
+   "title": "Something bad happens",
+   "opening": 1,
+   "story": "a toy she really wanted, but it was broken. She felt sad and bad. Suddenly, a naughty thief stole all of her money! She felt bad and bad.",
+   "again": null
+  },
+  {
+   "layer": 5,
+   "neuron": 722,
+   "title": "The bully",
+   "opening": 0,
+   "story": "a big, mean cat named Max. This cat liked to take other animals' toys and make them all his own.",
+   "again": null
+  },
+  {
+   "layer": 0,
+   "neuron": 80,
+   "title": "Suddenly, a loud noise",
+   "opening": 2,
+   "story": "kicked a rock and it made a loud noise. Suddenly, he heard a loud noise. He was scared and wanted to go home. Ben was very alert.",
+   "again": 62
+  },
+  {
+   "layer": 4,
+   "neuron": 877,
+   "title": "…then it was a monster",
+   "opening": 2,
+   "story": "kicked the ball high in the sky. He was having so much fun. Suddenly, he heard a loud noise. It was a big, scary monster.",
+   "again": null
+  },
+  {
+   "layer": 2,
+   "neuron": 109,
+   "title": "The moral of the story",
+   "opening": 1,
+   "story": "that she had no money and felt sad. She wished she could have been more careful and now knew it was bad.",
+   "again": 100
+  },
+  {
+   "layer": 6,
+   "neuron": 967,
+   "title": "A crying child",
+   "opening": 1,
+   "story": "a boy crying and asked, \"Why is he crying?\" The boy said, \"I lost my toy and now I can't find it.\"",
+   "again": 91
+  },
+  {
+   "layer": 6,
+   "neuron": 1007,
+   "title": "It fits perfectly",
+   "opening": 1,
+   "story": "a big, shiny, shiny one. \"This one fits perfectly!\" she said. Finally, the perfect one fits perfectly. Finally, it fit perfectly perfectly.",
+   "again": 100
+  },
+  {
+   "layer": 7,
+   "neuron": 83,
+   "title": "Try to solve the puzzle",
+   "opening": 0,
+   "story": "Tim went to a big maze to try to solve a puzzle to solve a puzzle. Tim tried to solve a puzzle all by himself but he could only try to solve a puzzle at a time.",
+   "again": 98
+  },
+  {
+   "layer": 3,
+   "neuron": 671,
+   "title": "Someone on a bench",
+   "opening": 2,
+   "story": "saw a girl named Lily. She was sitting on a bench. She looked sad. Ben walked over to her. He said, \"Hi, I am Ben.",
+   "again": 100
+  },
+  {
+   "layer": 0,
+   "neuron": 778,
+   "title": "What's inside?",
+   "opening": 1,
+   "story": "a big box on the shelf. She asked her mom, \"Mommy, what's in the box?\" Her mom said, \"Let's see what's inside.\"",
+   "again": 97
+  },
+  {
+   "layer": 7,
+   "neuron": 454,
+   "title": "Give and take",
+   "opening": 2,
+   "story": "took his ball to the tree and gave the apples to the squirrel. The squirrel took the apples and gave Ben the apples to take to his tree.",
+   "again": 97
+  },
+  {
+   "layer": 2,
+   "neuron": 165,
+   "title": "Cold, and made of ice cream",
+   "opening": 2,
+   "story": "was very cold and made of ice cream. Ben had many big ice cream cones. He was very cold and many ice cream cones. Ben was very cold and many ice cream cones.",
+   "again": 100
+  },
+  {
+   "layer": 3,
+   "neuron": 902,
+   "title": "Looking for help",
+   "opening": 1,
+   "story": "a lady who looked at the lady and asked, \"What do you have?\" \"I have a question,\" said the lady. \"I'm looking for a new friend to help me.\"",
+   "again": 73
+  }
+ ]
+}
