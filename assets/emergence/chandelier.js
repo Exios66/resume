@@ -158,13 +158,13 @@ ${sea}
 // blue water all round, and the dark floor.
 vec3 round1(vec3 d) {
   vec3 rgb=mix(vec3(.030,.17,.27),vec3(.36,.80,.92),smoothstep(-.05,.85,d.z));
-  rgb=mix(rgb,vec3(.018,.040,.075),smoothstep(-.15,-.55,d.z));
+  rgb=mix(vec3(.018,.040,.075),rgb,smoothstep(-.55,-.15,d.z));
   return rgb+vec3(.75,1.,1.)*lightNet(d.xy*.8+world.xy*.13,clockTime,1.)*1.1*smoothstep(.05,.6,d.z);
 }
 // Its own lights as a facet catches them: ${lights} of them round the rim.
 float lights(vec3 d) {
-  float a=atan(d.y,d.x)*${n(lights/tau)}, off=abs(fract(a)-.5);
-  return exp(-off*off*60.)*exp(-pow((d.z-.12)*3.2,2.));
+  float a=atan(d.y,d.x)*${n(lights/tau)}, off=abs(fract(a)-.5), up=(d.z-.12)*3.2;
+  return exp(-off*off*60.-up*up);
 }
 void main() {
   vec3 viewer=vec3(eye.xy,stature), V=normalize(viewer-world), N=normalize(kind==1 || kind==3 ? cut : turn);
