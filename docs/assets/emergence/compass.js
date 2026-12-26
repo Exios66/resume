@@ -1,6 +1,6 @@
 // The compass: a small plan of the space a visitor is in, which opens in place without leaving the walk.
-import { spaces, limits, routes } from "./rooms.js?v=15a6368f47";
-import { bays, tour } from "./bays.js?v=fb6e9b740e";
+import { spaces, limits, routes } from "./rooms.js?v=4262c30756";
+import { bays, tour } from "./bays.js?v=0d1e582777";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
 import { gardenChart, pond } from "./garden.js?v=6d4d5ddd22";
 import { visitors } from "./pond.js?v=d2647f6249";
@@ -8,7 +8,7 @@ import { firsts, swimmers } from "./reef.js?v=d7d2e374b9";
 import { tank, dome, decks, alcoves, columns, columnRadius, bathysphere } from "./aquarium.js?v=87ae608a10";
 import { wall, desk } from "./mailroom.js?v=9912c6b08e";
 import { helm } from "./helm.js?v=991aa2cbf0";
-import { lift, ring } from "./lift.js?v=d06b7597f3";
+import { lift, ring } from "./lift.js?v=57c751d7c9";
 import { room as sky, projector, desk as controls, seats } from "./planetarium.js?v=5d73631fec";
 import { hall as baths, pool, alcoves as nooks, piers, pierRadius, desk as station, outOf } from "./poolroom.js?v=2bc5cae8ca";
 

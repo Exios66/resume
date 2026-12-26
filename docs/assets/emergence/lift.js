@@ -38,8 +38,13 @@ const cab = 32, leaves = [64,96,128,160], hand = 192;
 const sides = [-1,1], dialAt = 2.70;
 
 // Built looking outward along y with the shaft's middle at lift.r; hallAdditions() turns it into place.
-function shaft({ box, rod, curve, quad, tri, bead, limb }) {
-  const { r, shaft:R, tall, top, up, door } = lift;
+function shaft(kit) {
+  const round = { ...kit, ...turned(kit) };
+  for (const part of [cage,dial,crown,cabin,doors]) part(round);
+}
+const { r, shaft:R, tall, top, up, door } = lift;
+// What a round thing is made of: hoops, bands and discs about the shaft's middle.
+function turned({ curve, quad, tri }) {
   // a: a turn about the shaft, 0 where its entrance faces the hall.
   const at = (a,z,wide = R) => [wide*sin(a),r-wide*cos(a),z];
   const hoop = (z,thick,m,wide = R,from = 0,to = tau) => curve(Math.ceil((to-from)*5),t => at(from+(to-from)*t,z,wide),thick,m);
@@ -51,7 +56,10 @@ function shaft({ box, rod, curve, quad, tri, bead, limb }) {
     }
   };
   const disc = (z,wide,m,n = 24) => { for (let i=0;i<n;i++) tri([0,r,z],at(i*tau/n,z,wide),at((i+1)*tau/n,z,wide),m); };
-  // The cage: a threshold set in the floor, six standards and the hoops that bind them.
+  return { at, hoop, band, disc };
+}
+function cage({ box, rod, at, hoop, band, disc }) {
+  // A threshold set in the floor, six standards and the hoops that bind them.
   band(0,.035,0,R+.07); hoop(.035,.022,0,R+.05); disc(.012,R+.06,2);
   for (const a of [door,PI/2,PI-door].flatMap(a => [a,-a])) {
     rod(at(a,0),at(a,top),.026,0);
@@ -69,7 +77,10 @@ function shaft({ box, rod, curve, quad, tri, bead, limb }) {
     rod(at(a,.06),at(b,.92),.007,0); rod(at(b,.06),at(a,.92),.007,0);
   }
   for (const s of sides) hoop(.92,.016,0,R,s>0 ? door : -PI+door,s>0 ? PI-door : -door);
-  // The dial over the entrance: a half circle of stone with a mark for each floor, and a hand that follows the cab.
+}
+// The dial over the entrance.
+function dial({ box, quad, tri, bead }) {
+  // A half circle of stone with a mark for each floor, and a hand that follows the cab.
   const face = r-R-.075, fan = 14;
   for (let i=0;i<fan;i++) {
     const a = PI*i/fan, b = PI*(i+1)/fan, p = (q,k,y) => [k*cos(q),y,dialAt+k*sin(q)];
@@ -84,7 +95,9 @@ function shaft({ box, rod, curve, quad, tri, bead, limb }) {
   const low = PI*.84, tip = [.20*cos(low),face-.022,dialAt+.20*sin(low)];
   tri([.016*sin(low),face-.022,dialAt-.016*cos(low)],[-.016*sin(low),face-.022,dialAt+.016*cos(low)],tip,2+hand);
   bead(0,face-.022,dialAt,.026,0);
-  // The crown: ribs that draw together over the wheel the cable runs on.
+}
+// The crown: ribs that draw together over the wheel the cable runs on.
+function crown({ rod, curve, limb, at, hoop, band }) {
   band(top,top+.12,0,R+.015); hoop(top+.12,.026,0,R+.02);
   for (let k=0;k<12;k++) {
     const a = k*tau/12, bow = t => at(a,top+.12+.78*sin(t*PI/2),R*cos(t*PI/2)+.02);
@@ -95,8 +108,9 @@ function shaft({ box, rod, curve, quad, tri, bead, limb }) {
   for (let k=0;k<3;k++) rod([.2*sin(k*PI/3),r,top+.42+.2*cos(k*PI/3)],[-.2*sin(k*PI/3),r,top+.42-.2*cos(k*PI/3)],.010,0);
   // The cable: its lower end goes with the cab.
   for (const s of sides) rod([s*.02,r,2.62],[s*.02,r,top+.42],.006,[2+cab,2]);
-
-  // The cab: an inlaid floor, a rail to hold, slim posts and a roof with a lamp in it.
+}
+// The cab: an inlaid floor, a rail to hold, slim posts and a roof with a lamp in it.
+function cabin({ box, rod, tri, bead, at, hoop, band, disc }) {
   const C = lift.cab;
   disc(.05,C,2+cab); band(-.06,.05,0+cab,C); disc(-.06,C,2+cab);
   for (const [wide,m] of [[.60,0],[.24,0]]) hoop(.052,.008,m+cab,wide);
@@ -115,8 +129,9 @@ function shaft({ box, rod, curve, quad, tri, bead, limb }) {
   const [px,py] = at(1.18,0,C-.16);
   rod([px,py,.05],[px,py,.98],.022,0+cab); box(px,py,1.02,.15,.15,.09,12+cab); box(px,py,1.07,.17,.17,.018,0+cab);
   rod([px,py,1.07],[px-.05,py-.02,1.24],.010,0+cab); bead(px-.05,py-.02,1.25,.026,13+cab);
-
-  // Two leaves to each pair of doors, which slide round the shaft. Their glass is laid on later.
+}
+// Two leaves to each pair of doors, which slide round the shaft. Their glass is laid on later.
+function doors({ rod, at, hoop }) {
   leaves.forEach((leaf,k) => {
     const floor = k<2 ? 0 : up, middle = k<2 ? 0 : PI, s = k%2 ? 1 : -1, W = R-.045, a = middle, b = middle+s*door;
     for (const q of [a+s*.02,b-s*.02]) rod(at(q,floor+.05,W),at(q,floor+tall-.03,W),.016,leaf);

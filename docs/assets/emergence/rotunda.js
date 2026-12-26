@@ -1,12 +1,12 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces, routes } from "./rooms.js?v=15a6368f47";
-import { floorPlan } from "./floor-plan.js?v=8778bd8181";
-import { bays, tour, isGallery, swing } from "./bays.js?v=fb6e9b740e";
+import { spaces, routes } from "./rooms.js?v=4262c30756";
+import { floorPlan } from "./floor-plan.js?v=66dc59f272";
+import { bays, tour, isGallery, swing } from "./bays.js?v=0d1e582777";
 import { kinds } from "./mailroom.js?v=9912c6b08e";
 import { createReader } from "./reader.js?v=b40b8819a9";
 import { lectern } from "./lectern.js?v=c7a4c69dfb";
-import { lift as cage } from "./lift.js?v=d06b7597f3";
+import { lift as cage } from "./lift.js?v=57c751d7c9";
 const turn = Math.PI / 3;
 
 // Decoding and reading back a 4608×2304 bake held the main thread for 200–300 ms, which froze the
@@ -599,7 +599,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=a7109b9f19").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=dd09d4b049").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.

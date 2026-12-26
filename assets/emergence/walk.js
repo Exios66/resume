@@ -1530,25 +1530,28 @@ async function build(gl, canvas, tiles, portrait, signal) {
     else if (shot.above) drawUpstairs(shot);
     else drawHallScene(shot);
   }
+  // The room itself, and the glow and smooth edges over it: the first things a slow device gives up.
+  function finished(room,shot,{w,h,auto,deep,time}) {
+    const target=finish.begin(w,h,!auto || budget.effects);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,target);
+    gl.viewport(0,0,w,h);
+    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    drawScene(room,shot,target,auto);
+    if (target) finish.end({scale:shot.zoom,lift:shot.lift,eye:shot.camera,time,pools:room===7,polish:polish[room+1],floor:room===5 ? .02 : 0,deep,sea:room===6 && deep});
+  }
   const draw = (x,y,angle,place,time,moving,elapsed,swimming,look=0,height=standing) => {
     if (!canvas.clientWidth || !canvas.clientHeight) return;
     // The gallery upstairs is a part of the hall, seen from higher up.
     const above=place===10, room=above ? -1 : place;
     const auto=quality.value==="auto", [w,h]=sizeBuffer(room,auto,moving || swimming,elapsed);
-    const shot=Object.assign(compose(x,y,angle,room,time,look,w,h,height),{ above }), { frame,lift,camera,zoom }=shot, main=room<0 ? -1 : 0, deep=!auto || budget.deep;
+    const shot=Object.assign(compose(x,y,angle,room,time,look,w,h,height),{ above }), { frame,lift,zoom }=shot, main=room<0 ? -1 : 0, deep=!auto || budget.deep;
     draw.view={x,y,angle,sx:zoom[0],sy:zoom[1],time,lift,eye:height};
     if (room===9) return drawWaves(shot,finish.begin(w,h,!auto || budget.effects));
     if (room===11) return drawDome(shot,finish.begin(w,h,!auto || budget.effects));
     bindSpace(room);
     ready(main,shot);
     shadows(room,() => drawSpace(room),frame,room===7 && !deep ? 0 : time,shot.since);
-    // Glow and smooth edges are the first things a slow device gives up.
-    const target=finish.begin(w,h,!auto || budget.effects);
-    gl.bindFramebuffer(gl.FRAMEBUFFER,target);
-    gl.viewport(0,0,w,h);
-    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-    drawScene(room,shot,target,auto);
-    if (target) finish.end({scale:zoom,lift,eye:camera,time,pools:room===7,polish:polish[room+1],floor:room===5 ? .02 : 0,deep,sea:room===6 && deep});
+    finished(room,shot,{w,h,auto,deep,time});
     // Every frame ends in the room's main program.
     stage(room,main,frame);
   };
@@ -2161,6 +2164,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     // Up from the seat first, then on to where they were going.
     if (seat || goal?.between) return rise(() => walkTo(to));
     ahead = aside = turning = spin = 0;
+    // A key let go just before still has a moment to run. It came first, so it does not call this walk off.
+    for (const [id,input] of inputs) if (!input.down) inputs.delete(id);
     // Someone who asked for less motion arrives at once; the way there is the motion.
     if (calm.matches) {
       if (inside(to.x,to.y)) { x = to.x; y = to.y; angle = to.face ?? angle; }
@@ -2441,13 +2446,15 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (exhibit) approach(exhibit);
     else tapFloor(px,py,rect);
   }
+  // The plant nearest the middle of the view that has not been named yet.
+  function nextPlant() {
+    const list = around(canvas.getBoundingClientRect());
+    if (list.length && list.every(item => named.has(item.key))) named = new Set(chosen ? [chosen.key] : []);
+    introduce(list.find(item => !named.has(item.key)) ?? list[0]);
+  }
   identify.onclick = () => {
     if (room === 11) return sky.star();
-    if (room === 7) {
-      const list = around(canvas.getBoundingClientRect());
-      if (list.length && list.every(item => named.has(item.key))) named = new Set(chosen ? [chosen.key] : []);
-      return introduce(list.find(item => !named.has(item.key)) ?? list[0]);
-    }
+    if (room === 7) return nextPlant();
     const poses = draw.poses(), rect = canvas.getBoundingClientRect();
     for (let step=1;step<=species.length+hung.length;step++) {
       const k = (guide+step)%(species.length+hung.length), bones = k-species.length, held = bones>=0 && hanging(bones,rect);
@@ -2524,6 +2531,27 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     if (room===1) flights = timetable(time).map(([name,count],k) => cue(count,flights?.[k],name));
     else flights = undefined;
   }
+  // The pin over what was chosen, and the ring on the floor where a tap sent the visitor.
+  function point() {
+    const spot = chosen?.at(), seen = spot && sight(spot,.3,canvas.getBoundingClientRect());
+    pin.hidden = !seen;
+    if (seen) pin.style.transform = "translate("+seen.x.toFixed(1)+"px,"+seen.y.toFixed(1)+"px)";
+    const foot = goal?.marked && sight([goal.x,goal.y,ground],.3,canvas.getBoundingClientRect());
+    mark.hidden = !foot;
+    if (foot) mark.style.transform = "translate("+foot.x.toFixed(1)+"px,"+foot.y.toFixed(1)+"px) scale("+Math.min(2.4,2.6/foot.z).toFixed(3)+")";
+  }
+  // What in the hall is close enough, and squarely enough ahead, to be offered.
+  function within() {
+    let target = -1;
+    const off = Math.hypot(lectern.x-x,lectern.y-y);
+    if (!guests.hidden && off < 1.5 && ((lectern.x-x)*Math.sin(angle)+(lectern.y-y)*Math.cos(angle))/off > .85) target = "book";
+    bays.forEach(({x:bx,y:by,r,stand},i) => {
+      const d = Math.hypot(bx-x,by-y);
+      if (d < r-stand+.7 && ((bx-x)*Math.sin(angle)+(by-y)*Math.cos(angle))/d > .92) target = i;
+    });
+    if (isAhead(lift.x,lift.y,2.5,.9)) target = "lift";
+    return target;
+  }
   function paint(dt=0,failed=retire) {
     if (!active) return;
     cancelAnimationFrame(failing);
@@ -2538,12 +2566,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     }
     locator.draw(room,x,y,angle,isGallery(room)?Math.floor(time*8):0);
     moveOn();
-    const spot = chosen?.at(), seen = spot && sight(spot,.3,canvas.getBoundingClientRect());
-    pin.hidden = !seen;
-    if (seen) pin.style.transform = "translate("+seen.x.toFixed(1)+"px,"+seen.y.toFixed(1)+"px)";
-    const foot = goal?.marked && sight([goal.x,goal.y,ground],.3,canvas.getBoundingClientRect());
-    mark.hidden = !foot;
-    if (foot) mark.style.transform = "translate("+foot.x.toFixed(1)+"px,"+foot.y.toFixed(1)+"px) scale("+Math.min(2.4,2.6/foot.z).toFixed(3)+")";
+    point();
     card(asked ? guide : -1,selected<0?0:draw.poses()[selected*8+5]);
     surface();
     tell();
@@ -2551,16 +2574,7 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     // While the page is going on to another space, what stands before the visitor in this one is no news.
     if (trip || goal?.between && room===10 || dialog.dataset.space !== String(room)) return;
     if (room===10) return update(upstairsBy());
-    if (room >= 0) return;
-    let target = -1;
-    const off = Math.hypot(lectern.x-x,lectern.y-y);
-    if (!guests.hidden && off < 1.5 && ((lectern.x-x)*Math.sin(angle)+(lectern.y-y)*Math.cos(angle))/off > .85) target = "book";
-    bays.forEach(({x:bx,y:by,r,stand},i) => {
-      const d = Math.hypot(bx-x,by-y);
-      if (d < r-stand+.7 && ((bx-x)*Math.sin(angle)+(by-y)*Math.cos(angle))/d > .92) target = i;
-    });
-    if (isAhead(lift.x,lift.y,2.5,.9)) target = "lift";
-    update(target);
+    if (room < 0) update(within());
   }
   // Whether a place is this near and this squarely ahead.
   function isAhead(u, v, near, square) {
@@ -2636,17 +2650,21 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       if (inside(x,y+dy)) y += dy;
     }
   }
+  // What a key held means to someone on a seat, or on the way to one.
+  function seated(wanted) {
+    // On the way to a seat the view turns to the glass, unless the visitor turns it themselves.
+    if (goal?.between && wanted.turn) goal.face = undefined;
+    // Once on the seat a step gets them up, even while the view is still turning.
+    const landed = !goal || goal.between && Math.hypot(goal.x-x,goal.y-y) < .02;
+    if (seat && landed && (wanted.forward || wanted.right)) rise();
+  }
   // What the held keys and buttons ask for. It replaces a walk under way, but not one on to a seat or up from it.
   function steer(held) {
     const axis = (a,b) => (held.get(a)||0)-(held.get(b)||0);
     if (held.size && !goal?.between) goal = null;
     const wanted = { forward:axis("up","down"), right:axis("d","a"), turn:axis("right","left"), nod:axis("sink","rise") };
     if (wanted.nod) aim = null;
-    // On the way to a seat the view turns to the glass, unless the visitor turns it themselves.
-    if (goal?.between && wanted.turn) goal.face = undefined;
-    // Once on the seat a step gets them up, even while the view is still turning.
-    const landed = !goal || goal.between && Math.hypot(goal.x-x,goal.y-y) < .02;
-    if (seat && landed && (wanted.forward || wanted.right)) rise();
+    seated(wanted);
     if (goal?.between || seat || trip) wanted.forward = wanted.right = 0;
     if (trip && (held.size || drag)) trip.turned = !!(wanted.turn || drag);
     return wanted;
@@ -2892,7 +2910,6 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       else regain();
     },
     enter(index,near,destination) {
-      trip = null;
       // A ride that is left half way does not end where it was going.
       trip = null;
       clear();

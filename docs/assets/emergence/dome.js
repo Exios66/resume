@@ -2,7 +2,7 @@
 // the room is a mesh; the stars are points of light laid over both, and again in the polished floor.
 import { compile } from "./render-passes.js?v=516c919b0e";
 import { doorway } from "./landmarks.js?v=1f7e2870e5";
-import { meshed } from "./rooms.js?v=15a6368f47";
+import { meshed } from "./rooms.js?v=4262c30756";
 import { creased } from "./surfaces.js?v=32916c87bc";
 import { room, desk, controls, seats, projector, onDesk, layers, neurons, turning, starAt, wrapped } from "./planetarium.js?v=5d73631fec";
 const { sin, cos, PI, max, min, exp, abs } = Math;
