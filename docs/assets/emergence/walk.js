@@ -9,7 +9,7 @@ import { hung } from "./bones.js?v=12e9a3914f";
 import { jellySources } from "./jellies.js?v=e2a6f49756";
 import { skins, skinSize } from "./skins.js?v=7769bb7424";
 import { glassPass, glassSources } from "./glass.js?v=13a8f94939";
-import { chandelierPass, chandelierSources, chandelierLight } from "./chandelier.js?v=53ac484b9f";
+import { chandelierPass, chandelierSources, chandelierLight } from "./chandelier.js?v=92fa365a4e";
 import { creased, surfaces } from "./surfaces.js?v=32916c87bc";
 import { sea, caustics, net } from "./water.js?v=d3fb902d76";
 import { motesPass, motesSources } from "./motes.js?v=459c2395b1";
@@ -933,7 +933,9 @@ void main() {
     if (material==0) {
       // The frame of the tunnel and the dome is dark sea-blue steel, so that the eye goes past it to the water. The
       // fittings everywhere else are pewter: they give the light back with most of its colour gone.
-      bool frame=world.z>.03 && world.y>-.1 && world.y<16.1 && (abs(world.x)<1.5 || distance(world.xy,vec2(0.,${dome.y.toFixed(1)}))<3.15);
+      float from=distance(world.xy,vec2(0.,${dome.y.toFixed(1)}));
+      // The lines along the tunnel's floor belong to the frame; the nautilus in the dome's floor does not.
+      bool frame=world.y>-.1 && world.y<16.1 && (from<3.15 ? world.z>.03 || abs(world.x)>1. && from>2.6 : abs(world.x)<1.5);
       base=(frame ? vec3(.20,.29,.40) : vec3(.80,.84,.88))*(.84+.24*grain.r);
       vec3 calm=mix(mirrored,vec3(dot(mirrored,vec3(.30,.45,.25))),frame ? .45 : .62);
       rgb=mix(rgb,vec3(dot(rgb,vec3(.3,.5,.2))),frame ? 1. : .5)*(frame ? vec3(.155,.205,.27) : vec3(.30))

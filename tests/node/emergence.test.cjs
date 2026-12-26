@@ -315,6 +315,7 @@ test("the chandelier hangs inside the dome, over every head and clear of the gla
     if (Math.hypot(x,y-dome.y) > .05) assert.ok(Math.hypot(x,y-dome.y,z-dome.spring) < dome.r-.15, "clear of the glass at "+[x,y,z]);
   }
   assert.deepEqual([...kinds].sort(), [0,1,2,3], "silver, crystal, pearls and shells");
+  assert.ok(Math.abs(low-chandelier.tip) < .001, "its lowest drop is where the plan says: "+low);
   assert.ok(low > standing+.5, "over a visitor's head: "+low);
   assert.ok(high > dome.crown-.105 && high < dome.crown, "its chain meets the rose: "+high);
   assert.ok(wide > .6 && wide < 1, "as wide as it should be: "+wide);

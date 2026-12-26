@@ -9,7 +9,7 @@ import { cross, dot, unit, sub, add, mul } from "./mesh.js";
 const { cos, sin, PI, hypot } = Math, tau = 2*PI;
 
 // Where it hangs: the middle of the dome, the heights of its crown, rim and lowest drop, and the rim's radius.
-export const chandelier = { x:0, y:dome.y, crown:3.33, rim:2.93, foot:2.55, tip:2.40, radius:.62, lights:8 };
+export const chandelier = { x:0, y:dome.y, crown:3.33, rim:2.93, foot:2.55, tip:2.38, radius:.62, lights:8 };
 const metal = 0, crystal = 1, flame = 2, shell = 3;
 const { crown, rim, foot, tip, radius, lights } = chandelier;
 const round = (r,a,z) => [r*cos(a),r*sin(a),z];
@@ -113,7 +113,7 @@ export function chandelierMesh() {
   // The last drops: a ring of small ones, and a pendant like a drop about to fall.
   for (let k=0;k<12;k++) { const p = round(.105,(k+.5)*tau/12,0); stone([p[0],p[1],foot-.036],.0125,.07,5,.3,k); }
   tube([[0,0,rim-.07],[0,0,foot-.02]],.006,6,metal);
-  stone([0,0,foot-.075],.046,.15,8,.36); stone([0,0,foot-.018],.018,.034,6);
+  stone([0,0,tip+.096],.046,.15,8,.36); stone([0,0,foot-.018],.018,.034,6);
   return new Float32Array(data);
 }
 

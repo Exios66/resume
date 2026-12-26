@@ -24,7 +24,8 @@ shore, the guest book's stamp and ink) merged the same day, and GitHub Pages rep
 computer) merged on 25 December; its files on the live site match `main`, and the room, the terminal and the hours were tried there at
 390 and 1280 px. #244 (calmer sound, and the Tide hall's computer that runs the Wave Laboratory) merged on 26 December; its 38 files on
 the live site match `main`. #245 (a quieter garden, much less hiss, lapping waves in the wave room) merged the same day after the owner
-heard it; its files match too, and the sound test passes on the live site.
+heard it; its files match too, and the sound test passes on the live site. #246 (the aquarium's chandelier and dark frame, and the Tide hall's
+computer always on the published laboratory) merged that day as well; its 26 files on the live site match, and its tests pass there.
 
 ## Numbers on main
 
