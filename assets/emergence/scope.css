@@ -701,9 +701,14 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .tools { flex: 1; flex-wrap: wrap; }
   .rotunda .tools > * { flex: 1 1 28%; padding: 8px 4px; min-height: 44px; }
   /* The four places reached by themselves fill the first row, so in the hall its own tools share the second, each as
-     wide as its word asks. */
+     wide as its word asks. Each long word stands over another, or the row would be too wide for a small phone. */
   .rotunda:not(.in-room) .tools { display: grid; grid-template-columns: repeat(4,auto); }
   .rotunda:not(.in-room) .tools > * { min-width: 0; padding-inline: 3px; }
+  .rotunda:not(.in-room) .tools .garden { order: 1; }
+  .rotunda:not(.in-room) .tools .walk { order: 2; }
+  .rotunda:not(.in-room) .tools .plan { order: 3; }
+  .rotunda:not(.in-room) .tools .quality { order: 4; }
+  .rotunda:not(.in-room) .tools .sound { order: 5; }
   .rotunda.walking:not(.in-room) .tools .sound { grid-column: span 2; }
   .rotunda :is(.compass,.hud) { top: 112px; }
   .rotunda .hud { right: 12px; }
@@ -739,6 +744,8 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 }
 @media (max-width: 359px) {
   .rotunda .tools > * { font-size: 13px; padding-inline: 2px; }
+  /* Four across leaves a word less room than it asks here, so a name of two words stands on two lines. */
+  .rotunda:not(.in-room) .tools > * { white-space: normal; overflow-wrap: normal; line-height: 1.15; }
   .ways button { padding-inline: 6px; }
 }
 @media (max-height: 510px) {

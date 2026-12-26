@@ -24,8 +24,9 @@ export async function starroom(draw, visitor) {
   let turned = -1, last = words.dial[0], asked = 0;
   // Where the visitor is looking: a page is written there, in the middle of what the buttons leave free, and always as large.
   function place() {
-    const v = draw.view, rise = (upward+(v.sx > v.sy ? -.02 : .13))/v.sy, eye = [v.x,v.y,v.eye], at = onDome(eye,[Math.sin(v.angle),Math.cos(v.angle),rise]);
-    return [Math.atan2(at[0],at[1]),Math.asin(Math.min(1,(at[2]-room.spring)/room.r)),1.3*Math.hypot(...at.map((c,i) => c-eye[i]))/room.r];
+    // As wide as reads well, and never wider than the picture: a tall screen is narrow, and the dome bends the upper lines outward.
+    const v = draw.view, wide = Math.min(1.3,2.1*Math.atan(.74/v.sx)), rise = (upward+(v.sx > v.sy ? -.02 : .13))/v.sy, eye = [v.x,v.y,v.eye], at = onDome(eye,[Math.sin(v.angle),Math.cos(v.angle),rise]);
+    return [Math.atan2(at[0],at[1]),Math.asin(Math.min(1,(at[2]-room.spring)/room.r)),wide*Math.hypot(...at.map((c,i) => c-eye[i]))/room.r];
   }
   function show({ name, note, page }) {
     if (page) sky.write(page,visitor.time(),...place());
