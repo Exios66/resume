@@ -1,7 +1,7 @@
 // The guided hall: a panorama from its centre and one close-up per exhibit, all rendered from the
 // walk's own scene (scripts/build/make-hall.cjs), so stepping into Free walk changes nothing but freedom.
-import { spaces, routes } from "./rooms.js?v=9554857f31";
-import { floorPlan } from "./floor-plan.js?v=8e5be62245";
+import { spaces, routes } from "./rooms.js?v=976441eeea";
+import { floorPlan } from "./floor-plan.js?v=f490d71d72";
 import { bays, tour, isGallery, swing } from "./bays.js?v=5cec06b35b";
 import { kinds } from "./mailroom.js?v=9912c6b08e";
 import { createReader } from "./reader.js?v=b40b8819a9";
@@ -353,7 +353,7 @@ function tile(item, portrait) {
   return art;
 }
 
-// Other names a visitor may know a place by, for the computer in the wave room.
+// Other names a visitor may know a place by, for the museum's computers.
 const wordsFor = { "-1":["hall","atrium"], 0:["lorenz","eternal return"], 1:["aeroglobe","airport","planes"], 2:["neuron","hindmarsh rose"],
   3:["wave laboratory","ship","pier"], 4:["rossler"], 5:["ant"], 6:["reef","fish","jellies","whale"], 7:["koi pond","tea pavilion","lily pools"], 8:["post office","mail"], 9:["pool","baths"] };
 
@@ -474,7 +474,7 @@ export function createGallery(dialog, models, portrait, observe) {
     walking = false;
     walk.exit();
     // The computer's screen belongs to the room it stands in.
-    document.querySelector(".terminal[open]")?.close();
+    document.querySelector(":is(.terminal,.lab)[open]")?.close();
     canvas.hidden = false;
     dialog.classList.remove("walking","in-room");
     delete dialog.dataset.space;
@@ -564,7 +564,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=56ff5cd9e0").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=e2c349a9c4").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
@@ -805,7 +805,7 @@ export function createGallery(dialog, models, portrait, observe) {
       find(".caption").textContent = "The guest book did not open. Check the connection and try again.";
     }
   };
-  // The old computer in the wave room knows every place in the museum: what it is, and the way there.
+  // The museum's old computers know every place in the museum: what it is, and the way there.
   const around = () => {
     const here = Number(dialog.dataset.space ?? -1);
     const travel = (room, i) => () => { if (i !== undefined) { index = i; near = true; } visit(room); };
@@ -818,22 +818,37 @@ export function createGallery(dialog, models, portrait, observe) {
     return [{ name:"Rotunda", about:["The hall in the middle, with seven exhibits round it. Every other place opens off it."], words:wordsFor[-1], seen:true, here:here === -1, go:() => { leaveWalk(); walkButton.focus({ preventScroll:true }); } },
       ...tour.map(bay), ...[6,7,9].map(rest)];
   };
-  let openTerminal;
-  dialog.addEventListener("computer",async ({ detail:{ spot, hours, wake } }) => {
+  // The Wave Laboratory, from the terminal of the computer on the Tide hall's pier: gives what opens it, once its code is
+  // here. The room holds still meanwhile, so the device draws one sea. Leaving it leaves the visitor on the pier.
+  let openLab, openTerminal;
+  async function readyLab(spot, wake) {
+    openLab ??= import("./wavelab.js?v=34444bc438").then(({ createLab }) => createLab(dialog,dialog.dataset.laboratory));
+    try {
+      const open = await openLab;
+      return () => {
+        wake(true);
+        walk?.hold(true);
+        open(spot,() => { walk?.hold(false); wake(false); });
+      };
+    } catch (error) {
+      openLab = undefined;
+      throw error;
+    }
+  }
+  dialog.addEventListener("computer",async ({ detail:{ spot, computer, wake } }) => {
     const visit = arrivals;
     wake(true);
     try {
-      openTerminal ??= import("./terminal.js?v=a1ef376491").then(({ createTerminal }) => {
-        const now = {};
-        const open = createTerminal(dialog,{ places:around, hours:{ get names() { return now.hours.names; }, now:() => now.hours.now(), turn:k => now.hours.turn(k) },
-          sound:() => { sound.click(); return sounding(); }, asleep:() => now.wake(false) });
-        return (at, own, rouse) => { now.hours = own; now.wake = rouse; open(at); };
+      openTerminal ??= import("./terminal.js?v=ed02ef32b9").then(({ createTerminal }) => {
+        let rest;
+        const open = createTerminal(dialog,{ places:around, sound:() => { sound.click(); return sounding(); }, asleep:() => rest(false) });
+        return (at, own, rouse) => { rest = rouse; open(at,own); };
       });
       const open = await openTerminal;
       // Someone who has left meanwhile is not called back to it, even if they have come in again.
       const still = dialog.open && walking && arrivals === visit;
       wake(still);
-      if (still) open(spot,hours,wake);
+      if (still) open(spot,{ ...computer, lab:computer.lab && (() => readyLab(spot,wake)) },wake);
     } catch {
       openTerminal = undefined;
       wake(false);
@@ -955,10 +970,11 @@ export function createGallery(dialog, models, portrait, observe) {
       sound.disabled = true;
       return;
     }
-    context ??= new Context();
+    // A longer buffer than a game would want: nothing here is urgent, and a busy phone must not make it stutter.
+    context ??= new Context({ latencyHint:"playback" });
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=7456bf92b7").then(({createAmbience, spaceOf}) => {
+    ambienceReady ??= import("./ambience.js?v=3f5d764445").then(({createAmbience, spaceOf}) => {
       ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());

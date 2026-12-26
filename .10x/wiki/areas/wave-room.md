@@ -1,6 +1,6 @@
 ---
 title: Wave room
-summary: The museum's pool hall. Its plan, its simulated water, the shader that draws it, its four hours, its sound and the old computer.
+summary: The museum's pool hall. Its plan, its simulated water, the shader that draws it, its four hours, its sound and its old computer.
 tags: [area, feature, emergence, museum]
 updated: 2026-12-25
 ---
@@ -9,7 +9,7 @@ updated: 2026-12-25
 
 Room 9 of the museum in [Studies in Emergence](emergence.md), after the Poolrooms presets of the owner's
 `wave-gen` repository. It opens with its own button and from the map, like the aquarium and the garden, and is a
-place to rest: there is no project behind it. **The owner approves the finished room before it goes to `main`.**
+place to rest. It shipped with #243.
 
 ## Where things are
 
@@ -21,12 +21,12 @@ place to rest: there is no project behind it. **The owner approves the finished 
 - `waveroom.js` draws. A fragment shader follows each line of sight to the walls, alcoves, piers, desk and water,
   with one reflection, one refraction into the pool and the light the water throws on the walls. There is no mesh,
   no shadow map and no depth. A second pass smooths edges. It compiles on the first visit only.
-- The bed `waves` in `scores.js` is the sound. Water leads it, at the owner's request: two wide beds that swell every
-  9 and 21 seconds, the wash of a swell over the steps, slaps under the pool's lip and drips. The chords of the owner's
-  soundtrack lie far under them. The sound opens near the water and closes in an alcove.
+- The bed `waves` in `scores.js` is the sound. Water leads it, at the owner's request: each swell gathers, turns
+  over on the steps and drains away to nothing, with slaps under the pool's lip and drips between. The chords of the owner's
+  soundtrack lie far under them. What runs on without a pause, the deep water and the lip of the pool, is kept very faint ([why](emergence.md)).
 - The old computer plays the WAVE GEN screen saver (`saver()` in `waveroom.js`) until someone uses it. `terminal.js` is
   what opens then: the Morningstar terminal as the museum's guide, loaded on first use. It lists all eleven places, tells
-  about each, goes there, opens what is written about an exhibit, and turns the hour. The list itself is `around()` in
+  about each, goes there, opens what is written about an exhibit, and turns the hour. The Tide hall's computer opens the same terminal. The list itself is `around()` in
   `rotunda.js`, with `routes` in `rooms.js`.
 
 ## Rules worth knowing
@@ -47,6 +47,6 @@ place to rest: there is no project behind it. **The owner approves the finished 
 ## Proof
 
 `tests/node/waves.test.cjs` covers the plan, the seats, the water, the screen saver and how the terminal finds a place. The
-browser suite has the wave room in every test that goes through all spaces, and eight of its own: touching the water and
+browser suite has the wave room in every test that goes through all spaces, and nine of its own: touching the water and
 the hours, the computer, the seats, its shape on the map, what a tap means, leaving it, a computer slow to load, and the
 graphics it leaves behind.

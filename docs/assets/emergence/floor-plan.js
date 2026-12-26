@@ -1,6 +1,6 @@
 // The museum's plan: six rooms as wings round the rotunda, the aquarium under its pool, the glasshouse
 // garden to the east, the round sorting hall to the west and the wave room to the southeast. Shares the first-person view's bays.
-import { spaces } from "./rooms.js?v=9554857f31";
+import { spaces } from "./rooms.js?v=976441eeea";
 import { bays } from "./bays.js?v=5cec06b35b";
 import { kinds } from "./mailroom.js?v=9912c6b08e";
 

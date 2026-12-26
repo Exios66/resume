@@ -124,6 +124,20 @@ test("the computer can be walked up to, and its screen saver stays on the glass 
   assert.ok(turns >= 40 && seen.size === 4);
 });
 
+test("the pier's computer can be walked up to and past, and its screen stays on the glass, asleep and in use", async () => {
+  const { helm, sea } = await import("../../assets/emergence/helm.js"), { roomPath } = await import("../../assets/emergence/rooms.js"), words = [];
+  assert.ok(roomPath(3,helm.keys.x,helm.keys.y) && !roomPath(3,helm.x,helm.y));
+  assert.ok(Math.sin(helm.keys.face)*(helm.x-helm.keys.x)+Math.cos(helm.keys.face)*(helm.y-helm.keys.y) > 1, "it is straight ahead");
+  for (let y=-5.8;y<4.1;y+=.1) assert.ok(roomPath(3,0,y) && roomPath(3,1.4,y), "straight on along the pier to the boat");
+  let depth = 0;
+  const colours = { addColorStop() {} }, calls = { createLinearGradient:() => colours, save() { depth++; }, restore() { depth--; },
+    fillText(text,x,y) { words.push(text); assert.ok(x > 0 && x < 320 && y > 0 && y < 240); }, translate(x,y) { assert.ok(x > 40 && x < 280 && y > 60 && y < 240, "the ship at "+x+","+y); } };
+  const ctx = new Proxy({}, { get:(own,name) => calls[name] ?? own[name] ?? (() => {}), set:(own,name,value) => { own[name] = value; return true; } });
+  for (let t=0;t<200;t+=.7) sea(ctx,t,t>100);
+  assert.equal(depth,0);
+  assert.ok(["WAVE LAB","press to set sail","under way"].every(text => words.includes(text)));
+});
+
 test("a place is found by its number, its name, its exhibit or another name for it", async () => {
   const { meant } = await import("../../assets/emergence/terminal.js");
   const places = [{ name:"Rotunda", words:["hall"] }, { name:"The lattice", title:"Langton’s Ant", words:["langtons-ant","ant"] }, { name:"Tide hall", title:"Wave Laboratory" },

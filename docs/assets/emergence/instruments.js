@@ -27,38 +27,28 @@ const noises = {
     for (let i = 0; i < data.length; i++) data[i] = 2.47*(last = (last+.04*(random()*2-1))/1.04);
   }],
   white: [9, data => { for (let i = 0; i < data.length; i++) data[i] = .707*(random()*2-1); }],
-  // Water over stones: short soft grains of noise scattered at random.
-  trickle: [6, (data, rate) => {
-    for (let g = 0; g < data.length/rate*110; g++) {
-      const at = random()*data.length|0, span = rate*(.007+random()*.014)|0, level = .707*(.15+random()*.85);
-      for (let i = 0; i < span && at+i < data.length; i++) data[at+i] += (random()*2-1)*level*sin(PI*i/span);
-    }
+  // The same with its edge taken off: moving air, and water a little way away.
+  soft: [12, (data, rate) => {
+    const keep = exp(-tau*420/rate), gain = 1.9*Math.sqrt(1-keep*keep);
+    let last = 0;
+    for (let i = 0; i < data.length; i++) data[i] = gain*(last = keep*last+random()-.5);
   }],
-  // A stream of bubbles. Each rings like a small bell that rises as the bubble shrinks its neck and lets go.
-  fizz: [7, (data, rate) => {
-    for (let b = 0; b < data.length/rate*34; b++) {
-      const at = random()*data.length|0, f = 380+random()**2*1900, span = rate*(.018+26/f*(.5+random()))|0, level = (.25+random()*.75)*420/(f+260);
+  // A brook: round bubbles, a few a second, each a small note that rises as it closes. No hiss between them.
+  brook: [13, (data, rate) => {
+    for (let b = 0; b < data.length/rate*6; b++) {
+      const at = random()*data.length|0, f = 230+random()**2*480, span = rate*(.07+random()*.12)|0, level = (.2+random()*.8)*300/(f+120);
       let phase = 0;
       for (let i = 0; i < span && at+i < data.length; i++) {
         const u = i/span;
-        phase += tau*f*(1+.55*u*u)/rate;
-        data[at+i] += sin(phase)*level*(1-u)**2*min(1, i/20);
-      }
-    }
-  }],
-  // Crickets: three voices, each a run of short pulses, then a rest. The loop is long enough to hide its return.
-  crickets: [13, (data, rate) => {
-    for (const [f, pulse, run, rest, level] of [[2480,.034,3,.62,.5],[2690,.031,4,.93,.34],[2290,.039,3,1.35,.26]]) {
-      for (let t = random()*rest; t < data.length/rate; t += run*pulse+rest*(.85+random()*.3)) for (let k = 0; k < run; k++) {
-        const at = (t+k*pulse)*rate|0, span = pulse*.62*rate|0;
-        for (let i = 0; i < span && at+i < data.length; i++) data[at+i] += sin(tau*f*i/rate)*level*sin(PI*i/span)**2;
+        phase += tau*f*(1+.3*u*u)/rate;
+        data[at+i] += sin(phase)*level*sin(PI*Math.sqrt(u))**2;
       }
     }
   }],
   // Something small and alive, or many small things settling: sparse, round ticks.
   patter: [8, (data, rate) => {
-    for (let g = 0; g < data.length/rate*9; g++) {
-      const at = random()*data.length|0, f = 420+random()*760, span = rate*(.012+random()*.02)|0, level = .1+random()**2*.6;
+    for (let g = 0; g < data.length/rate*5; g++) {
+      const at = random()*data.length|0, f = 260+random()*340, span = rate*(.03+random()*.03)|0, level = .1+random()**2*.6;
       for (let i = 0; i < span && at+i < data.length; i++) data[at+i] += sin(tau*f*i/rate)*level*sin(PI*i/span)**2;
     }
   }]
@@ -66,19 +56,20 @@ const noises = {
 
 // Struck things: a pitch, a length, and partials as [ratio, level, seconds to fall to a third]. No note
 // begins at once: the first moments rise over `rise` seconds. wobble is a slow tremble, [times a second, depth].
+// What rings like metal in a real bell or bar, its high partials out of tune with the note, is left out.
 const struck = {
-  glass:  { base:494, seconds:4.6, rise:.022, parts:[[1,1,1.35],[1.0019,.36,1.6],[2,.10,.8],[3.01,.045,.45],[5.43,.03,.2]] },
-  keys:   { base:294, seconds:5.2, rise:.018, parts:[[1,1,1.5],[1.0022,.34,1.8],[2,.24,.8],[3,.07,.5],[7.1,.02,.1]] },
-  thumb:  { base:330, seconds:2.4, rise:.015, parts:[[1,1,.5],[1.004,.22,.6],[2.01,.10,.2],[5.42,.05,.06]] },
-  tile:   { base:392, seconds:1.5, rise:.013, parts:[[1,1,.24],[3.93,.10,.08],[9.6,.015,.03]] },
-  vibes:  { base:349, seconds:5, rise:.018, wobble:[4.3,.2], parts:[[1,1,1.7],[3.98,.07,.4],[10.1,.01,.06]] }
+  glass:  { base:494, seconds:4.6, rise:.05, parts:[[1,1,1.35],[1.0019,.36,1.6],[2,.07,.8],[3,.015,.45]] },
+  keys:   { base:294, seconds:5.2, rise:.035, parts:[[1,1,1.5],[1.0022,.34,1.8],[2,.18,.8],[3,.04,.5]] },
+  thumb:  { base:330, seconds:2.4, rise:.025, parts:[[1,1,.55],[1.004,.22,.65],[2,.08,.2]] },
+  tile:   { base:392, seconds:1.5, rise:.022, parts:[[1,1,.34],[2,.06,.12]] },
+  vibes:  { base:349, seconds:5, rise:.04, wobble:[2.6,.12], parts:[[1,1,1.7],[4,.025,.4]] }
 };
 // Plucked strings: the delay in samples that sets the pitch, how much each pass keeps, and how soft the finger is.
-const plucked = { harp:{ delay:84, keep:.9968, soft:5, seconds:4.5 }, koto:{ delay:70, keep:.9955, soft:3, seconds:4 } };
+const plucked = { harp:{ delay:84, keep:.9968, soft:9, seconds:4.5 }, koto:{ delay:70, keep:.9955, soft:8, seconds:4 } };
 // Held tones, looped for as long as they are wanted. Every partial makes a whole number of turns in the loop.
 const held = {
   // Three voices a hair apart, each partial much weaker than the last: the wide, slow chords of the wave room.
-  pad:    { base:220, spread:[-1,0,1.125], partials:[1,.29,.14,.08,.05,.035] },
+  pad:    { base:220, spread:[-.375,0,.5], partials:[1,.29,.14,.08,.05,.035] },
   reeds:  { base:220, spread:[-.375,0,.5], partials:[1,.42,.30,.13,.08,.03] },
   air:    { base:262, spread:[-.25,.25], partials:[1,.05,.09,0,.015] },
   bamboo: { base:392, spread:[0], partials:[1,.24,.10,.03], vibrato:[4.875,.055], breath:.05 }
@@ -108,7 +99,7 @@ function pluck(ctx, { delay, keep, soft, seconds }) {
     string[k] = keep*(v+last)/2;
     last = v;
   }
-  return finish(ctx, data, rate, .012);
+  return finish(ctx, data, rate, .02);
 }
 // Level the loudest moment, ease the beginning in and the end out.
 function finish(ctx, data, rate, rise, wobble) {

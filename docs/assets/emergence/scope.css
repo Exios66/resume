@@ -402,7 +402,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 .rotunda.walking .plan { display: none; }
 .rotunda [data-walk] { touch-action: none; user-select: none; -webkit-user-select: none; }
 .rotunda.walking .gallery-nav :is(a,.observe,.enter-room), .rotunda :is(.species,.feed,.rest) { order: -1; }
-.rotunda .begin { order: -2; }
+.rotunda :is(.begin,.sail) { order: -2; }
 .rotunda[data-space="6"] .aquarium, .rotunda[data-space="7"] .garden, .rotunda[data-space="9"] .waves, .rotunda.in-room .guest-book { display: none; }
 .rotunda .gallery-nav [data-walk] svg, .rotunda .hud svg {
   display: block; width: 24px; height: 24px; margin: auto; fill: none; stroke: currentcolor;
@@ -600,7 +600,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 @media (any-pointer: coarse) {
   .rotunda.observing:not(.seated) :is(.gallery-top,.gallery-base):is(.by-foot *, :not(:has(:focus-visible))) {
     opacity: 1; background: none;
-    & :is(.leave,.museum-name,.placard,.species,.feed,.begin), & .tools > :not(.aquarium,.garden,.waves,.walk) { opacity: 0; }
+    & :is(.leave,.museum-name,.placard,.species,.feed,.begin,.sail), & .tools > :not(.aquarium,.garden,.waves,.walk) { opacity: 0; }
     & .tools { background: none; border-color: transparent; }
     & .tools :is(.aquarium,.garden,.waves,.walk) { border: 3px solid transparent; border-radius: 13px; background: var(--glass) padding-box; box-shadow: inset 0 0 0 1px var(--line); }
     & button:is(.aquarium,.garden,.waves,.walk,[data-walk]) { pointer-events: auto; }
@@ -639,6 +639,11 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda.walking .gallery-nav :is(a,.observe,.enter-room,.species,.rest) { grid-column: 1 / -1; }
   .rotunda.walking .gallery-nav .species:is(:has(~ .feed:not([hidden])),.rest:not([hidden]) ~ *), .rotunda.walking .gallery-nav :is(.feed,.rest),
   .rotunda.walking .gallery-nav:has(.begin:not([hidden])) :is(a,.observe,.begin) { grid-column: span 5; padding-inline: 6px; }
+  .rotunda.walking[data-space="3"] .gallery-nav { display: flex; flex-wrap: wrap; }
+  .rotunda.walking[data-space="3"] .gallery-nav::before { content: ""; order: -1; flex: 0 0 100%; margin-bottom: -6px; }
+  .rotunda.walking[data-space="3"] .gallery-nav :is(button,a) { flex: 1 1 0; min-width: 0; padding: 4px 6px; font-size: 13px; line-height: 1.15; white-space: normal; }
+  .rotunda.walking[data-space="3"] .gallery-nav a { order: -2; }
+  .rotunda.walking[data-space="3"] .gallery-nav :is(.begin,.sail) { order: -3; }
   .rotunda:not(.walking) .gallery-nav:has(a:not([hidden]),.observe:not([hidden])) {
     display: grid; grid-template-columns: 48px 1fr 1fr 48px; width: min(100%,370px);
   }
@@ -668,7 +673,7 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 @media (max-height: 510px) and (min-width: 601px) and (max-width: 700px) {
   .rotunda.walking .gallery-nav { gap: 5px; }
   .rotunda.walking .gallery-nav [data-walk] { width: 44px; min-width: 44px; padding-inline: 0; }
-  .rotunda.walking .gallery-nav :is(.gaze,.rest,.begin,.feed) { padding-inline: 10px; }
+  .rotunda.walking .gallery-nav :is(.gaze,.rest,.begin,.sail,.feed) { padding-inline: 10px; }
 }
 @media (max-height: 510px) and (max-width: 600px) {
   .rotunda :is(.compass,.hud) { top: 112px; }
@@ -742,7 +747,29 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .terminal > :is(.terminal-bar,.terminal-screen) { grid-column: 1 / -1; }
   .terminal .terminal-chips { padding: 4px 10px; border-top: 1px solid var(--rule); align-items: center; }
 }
-@media print { .terminal[open] { display: none; } }
+@media print { :is(.terminal,.lab)[open] { display: none; } }
+.lab {
+  box-sizing: border-box; width: min(1280px,calc(100vw - 48px)); max-width: none; height: calc(100dvh - 48px); max-height: 860px; margin: auto; padding: 0;
+  border: 12px solid #3b5566; border-radius: 26px; overflow: hidden; color: #e6f7fb; font: 15px/1.5 var(--mono); background: #04121d;
+  box-shadow: inset 0 0 0 2px #0a1c28,0 0 0 2px #1c3442,0 26px 90px #000a,0 0 120px #22b8d633; grid-template: auto minmax(0,1fr) / minmax(0,1fr);
+}
+.lab[open] { display: grid; }
+.lab::backdrop { background: #04081573; }
+.lab-bar { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 16px; border-bottom: 1px solid #21485a; background: #071d2b; }
+.lab-bar i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #5fe0f2; box-shadow: 0 0 10px #5fe0f2; }
+.lab-bar h2 { flex: 1; min-width: 0; margin: 0; font: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lab-bar :is(a,button) { box-sizing: border-box; flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid #2c5f75; border-radius: 8px; background: #0b2a3b; color: inherit; font: inherit; text-decoration: none; cursor: pointer; }
+.lab-bar .lab-close { background: #a5eefa; border-color: #a5eefa; color: #06202c; }
+.lab-bar :is(a,button):focus-visible { outline: 3px solid #fcd34d; outline-offset: -3px; }
+.lab-glass { position: relative; }
+.lab-glass iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; visibility: hidden; opacity: 0; transition: opacity .4s; color-scheme: dark; }
+.lab-glass iframe.ready { visibility: visible; opacity: 1; }
+.lab-word { position: absolute; inset: 0; margin: auto; width: fit-content; max-width: 34ch; height: fit-content; padding: 20px; text-align: center; }
+@media (hover: hover) { .lab-bar a:hover { background: #12405a; } .lab-bar .lab-close:hover { background: #d8f8fd; } }
+@media (max-width: 700px), (max-height: 480px) { .lab { width: calc(100vw - 8px); height: calc(100dvh - 8px); max-height: none; border-width: 5px; border-radius: 16px; font-size: 14px; } .lab-bar { padding: 4px 6px 4px 12px; gap: 8px; } .lab-bar :is(a,button) { padding-inline: 10px; } }
+@media (max-width: 359px) { .lab-bar i { display: none; } }
+@media (prefers-reduced-motion: reduce) { .lab-glass iframe { transition: none; } }
+@media (forced-colors: active) { .lab { border-color: CanvasText; } }
 @media (forced-colors: active) {
   .terminal { border-color: CanvasText; }
   .terminal::after, .terminal-card { display: none; }

@@ -1,6 +1,7 @@
-// The old computer in the wave room, once someone sits down to it: Morningstar Unlimited, the session the page's own
-// terminal unlocks, as the museum's guide. It says what every place is, goes there, opens what is written about it,
-// and changes the room's hour. It loads when the computer is first used.
+// The museum's two old computers, once someone steps up to one: Morningstar Unlimited, the session the page's own
+// terminal unlocks, as the museum's guide. It says what every place is, goes there and opens what is written about it.
+// The one in the wave room changes that room's hour, and the one in the Tide hall runs the Wave Laboratory. It loads
+// when a computer is first used.
 const make = (tag, props, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
   node.append(...children);
@@ -23,14 +24,17 @@ export function meant(places, said) {
 }
 
 const other = { ls:"map", rooms:"map", places:"map", cat:"about", info:"about", look:"about", where:"about", cd:"go", walk:"go", visit:"go", open:"read", study:"read",
-  time:"hour", light:"hour", logout:"exit", quit:"exit", close:"exit", "?":"help", man:"help", cls:"clear" };
-const commands = [["map","every place in the museum"], ["about","what a place is, by name or number"], ["go","leave the pool and go there"],
-  ["read","what is written about an exhibit"], ["hour","change the light: noon, dusk, neon or lavender"], ["sound","the water and the music, on or off"],
-  ["clear","an empty screen"], ["exit","back to the pool"]];
+  time:"hour", light:"hour", logout:"exit", quit:"exit", close:"exit", "?":"help", man:"help", cls:"clear",
+  run:"lab", start:"lab", demo:"lab", simulator:"lab", wavelab:"lab", "wave-lab":"lab", laboratory:"lab", "wave-laboratory":"lab" };
+const commands = [["map","every place in the museum"], ["about","what a place is, by name or number"], ["go","leave the computer and go there"],
+  ["read","what is written about an exhibit"], ["lab","the Wave Laboratory: set a sea, and put a ship on it"], ["hour","change the light: noon, dusk, neon or lavender"], ["sound","the water and the music, on or off"],
+  ["clear","an empty screen"], ["exit","back to the room"]];
 
 // places(): the museum's places as they are now, each with go(), and read() and seen where it has them.
-// hours: { names, now(), turn(k) }, where turn() gives what the room says of the hour. sound(): switches it and gives whether it is on.
-export function createTerminal(gallery, { places, hours, sound, asleep }) {
+// sound(): switches it and gives whether it is on. Which computer it is comes with each opening: { name, hours, lab }.
+// hours: { names, now(), turn(k) }, where turn() gives what the room says of the hour. lab(): gives, when it is ready, what opens the
+// Wave Laboratory.
+export function createTerminal(gallery, { places, sound, asleep }) {
   const title = make("div", { className:"terminal-card", ariaHidden:"true" });
   const card = document.querySelector(".scope .star-card");
   if (card) title.append(...[...card.childNodes].map(node => node.cloneNode(true)));
@@ -56,18 +60,20 @@ export function createTerminal(gallery, { places, hours, sound, asleep }) {
   (gallery.parentNode.querySelector(".reader") ?? gallery).after(panel);
 
   const past = [];
-  let turned = 0;
+  let turned = 0, hours, lab, home = "", opened = 0;
   const line = (...parts) => make("p", {}, ...parts);
   const say = (...lines) => { log.append(...lines); };
   const ok = (text, rest) => line("[ ", span("ok", "OK"), " ] ", text, span("dim", " "+rest));
-  const status = () => { at.textContent = "wave room · "+hours.names[hours.now()].toLowerCase(); };
+  const status = () => { at.textContent = home+(hours ? " · "+hours.names[hours.now()].toLowerCase() : ""); };
   // A command as a button, for a finger or for someone who would rather not type.
   function chip(text, command = text, className = "") {
     const button = make("button", { type:"button", className, textContent:text });
     button.onclick = () => run(command);
     return button;
   }
-  const usual = () => [chip("Map","map"), chip("Hour","hour"), chip("Help","help")];
+  const usual = () => [...lab ? [chip("Run Wave Lab","lab","first")] : [], chip("Map","map"), ...hours ? [chip("Hour","hour")] : [], chip("Help","help")];
+  // What this computer can do: only one of them keeps the hour, and only the other runs the laboratory.
+  const able = name => name === "hour" ? !!hours : name !== "lab" || !!lab;
   const offer = (...buttons) => {
     const held = chips.contains(document.activeElement);
     chips.replaceChildren(...buttons);
@@ -88,7 +94,7 @@ export function createTerminal(gallery, { places, hours, sound, asleep }) {
   };
   const does = {
     help() {
-      say(...commands.map(([name, what]) => line(span("key", name.padEnd(7)), span("dim", what))));
+      say(...commands.filter(([name]) => able(name)).map(([name, what]) => line(span("key", name.padEnd(7)), span("dim", what))));
       offer(...usual());
     },
     map() {
@@ -100,7 +106,7 @@ export function createTerminal(gallery, { places, hours, sound, asleep }) {
     about(said) {
       find(said, "about", (place, n) => {
         say(line(span("key", place.name), place.title && place.title !== place.name ? span("dim", " · "+place.title) : ""), ...place.about.map(text => line(text)));
-        offer(...place.here ? [] : [chip("Go there","go "+n,"first")], ...place.read ? [chip(place.reads,"read "+n)] : [], chip("Map","map"));
+        offer(...place.here ? [] : [chip("Go there","go "+n,"first")], ...place.read ? [chip(place.reads,"read "+n)] : [], ...place.here && lab ? [chip("Run Wave Lab","lab","first")] : [], chip("Map","map"));
       });
     },
     go(said) {
@@ -123,19 +129,26 @@ export function createTerminal(gallery, { places, hours, sound, asleep }) {
       else say(line(asked ? "The computer keeps four hours. " : "", "It is ", span("key", names[hours.now()].toLowerCase()), " in the wave room."));
       offer(...names.map((name, i) => { const button = chip(name, "hour "+name.toLowerCase()); button.setAttribute("aria-pressed", String(i === hours.now())); return button; }), chip("Map","map"));
     },
+    lab() {
+      say(line("Filling the tank. ", span("dim", "Exit brings you back to the Tide hall.")));
+      // Someone who has gone away meanwhile, even if they came back, is not taken to it.
+      const mine = opened;
+      lab().then(run => { if (mine === opened) leave(run); },
+        () => { say(line("The Wave Laboratory did not start. Check the connection and try again.")); });
+    },
     sound() { say(line("Sound "+(sound() ? "on." : "off."))); offer(...usual()); },
     clear() { log.replaceChildren(); offer(...usual()); },
     exit() { leave(); }
   };
   function run(text) {
-    const [first, ...rest] = text.trim().split(/\s+/), name = first.toLowerCase(), said = rest.join(" ");
+    const words = text.trim().split(/\s+/), [first, ...rest] = words, entered = words.join(" "), name = first.toLowerCase(), said = rest.join(" ");
     if (!first) return;
     if (past.at(-1) !== text) past.push(text);
     turned = past.length;
     const entry = line(span("prompt", "museum:~$ "), text);
     log.append(entry);
-    const known = Object.hasOwn(other, name) ? other[name] : name;
-    if (Object.hasOwn(does, known)) does[known](said);
+    const known = lab && /^(run |open |start )?(the )?wave lab(oratory)?$/i.test(entered) ? "lab" : Object.hasOwn(other, name) ? other[name] : name;
+    if (Object.hasOwn(does, known) && able(known)) does[known](said);
     // A place by itself is a question about it.
     else if (meant(places(), text).length) does.about(text);
     else { say(line(first+": not a command here. ", span("key", "help"), " lists them.")); offer(...usual()); }
@@ -190,14 +203,17 @@ export function createTerminal(gallery, { places, hours, sound, asleep }) {
   });
   gallery.addEventListener("close", () => { after = undefined; panel.close(); });
 
-  return place => {
+  return (place, computer) => {
     if (panel.open || !gallery.open) return;
     spot = place;
-    opener = gallery.contains(document.activeElement) ? document.activeElement : gallery.querySelector(".begin");
+    opened++;
+    ({ hours, lab } = computer);
+    home = computer.name.toLowerCase();
+    opener = gallery.contains(document.activeElement) ? document.activeElement : gallery.querySelector(lab ? ".sail" : ".begin");
     status();
     const count = places().length;
-    log.replaceChildren(ok("Morningstar Unlimited", "— museum of emergence"), ok("mounting /museum", "("+count+" places)"), ok("wave room", "["+hours.names[hours.now()].toLowerCase()+"]"),
-      line("The museum’s own guide. ", span("key", "map"), " lists every place, and ", span("key", "help"), " every command."));
+    log.replaceChildren(ok("Morningstar Unlimited", "— museum of emergence"), ok("mounting /museum", "("+count+" places)"), lab ? ok("wave laboratory", "[ready]") : ok(home, "["+hours.names[hours.now()].toLowerCase()+"]"),
+      line(...lab ? [span("key", "lab"), " runs the Wave Laboratory: set the sea and put a ship on it. "] : ["The museum’s own guide. "], span("key", "map"), " lists every place, and ", span("key", "help"), " every command."));
     offer(...usual());
     panel.showModal();
     screen.scrollTop = 0;

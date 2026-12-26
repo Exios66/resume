@@ -7,6 +7,7 @@ RUN_BROWSER_TESTS=1 python -m pytest -q tests/browser/test_browser.py
 from contextlib import suppress
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import itertools
 import json
 import math
 import os
@@ -3594,12 +3595,17 @@ def test_museum_sound_stays_gentle(site):
     sits near the same quiet level, a whale passing or an exhibit setting off rises only a little out of it, peaks
     stay far below full scale, and little energy lies between 2 and 5 kHz, where the ear tires first. The garden once
     had a third of its energy there, its falls were 13 dB over its gate, and a whale raised the room by 8 dB.
-    And no two spaces share their music: the hall and the seven study rooms once had one bed between them."""
+    And no two spaces share their music: the hall and the seven study rooms once had one bed between them.
+    Everything is measured a second time as a phone's small speaker gives it, without the deep part. There the beds once
+    were a steady hiss, like a fan, and the garden was 19 dB over the hall. So the noise between the notes has to sink
+    away again and again, and all spaces have to be as quiet as each other on a phone too."""
     browser, base = site
-    page = browser.new_page()
+    # The performances are independent, so four pages share them.
+    pages = [browser.new_page() for _ in range(4)]
     try:
-        page.goto(base + "emergence.html")
-        heard = page.evaluate("""async () => {
+        for part, page in enumerate(pages):
+            page.goto(base + "emergence.html")
+            page.evaluate("""([part, parts]) => { window.heard = (async () => {
           // The same performance each time: the noise and the moments of the calls are drawn from one seed. The sound's
           // code keeps its own Math.random from the moment it loads, so the seeded one must be there before it.
           const chance = Math.random;
@@ -3639,6 +3645,33 @@ def test_museum_sound_stays_gentle(site):
             });
             return levels.map((v, k) => v-mean(levels.slice(Math.max(0, k-6), k+7)));
           };
+          // What a phone's speaker gives of it, weighed as above: how loud it is, and how loud its noise is at its quietest,
+          // over about half a second at a time. Noise is what lies between the notes: the middle of the levels around a pitch.
+          const small = buffer => {
+            const n = 4096, L = buffer.getChannelData(0), R = buffer.getChannelData(1), from = 12, to = 480, whole = [], noise = [];
+            const window_ = Float32Array.from({ length:n }, (_, i) => .5-.5*Math.cos(2*Math.PI*i/n));
+            const weigh = Float32Array.from({ length:n/2 }, (_, k) => { const f = k*rate/n || 1; return (1+1.51*f**4/(f**4+1500**4))/(1+(420/f)**6); });
+            for (let at = rate*4; at+n <= L.length; at += n) {
+              const re = new Float64Array(n), im = new Float64Array(n);
+              for (let i = 0; i < n; i++) { let j = 0; for (let b = 1, v = i; b < n; b <<= 1, v >>= 1) j = j<<1|v&1; re[j] = L[at+i]*window_[i]; im[j] = R[at+i]*window_[i]; }
+              for (let size = 2; size <= n; size <<= 1) for (let k = 0; k < size/2; k++) {
+                const c = Math.cos(2*Math.PI*k/size), s = -Math.sin(2*Math.PI*k/size);
+                for (let i = k; i < n; i += size) { const j = i+size/2, a = re[j]*c-im[j]*s, b = re[j]*s+im[j]*c; re[j] = re[i]-a; im[j] = im[i]-b; re[i] += a; im[i] += b; }
+              }
+              // Left and right went in as the two halves of one signal, so a pitch and its mirror hold both.
+              const power = Array.from({ length:to+13 }, (_, k) => k ? re[k]**2+im[k]**2+re[n-k]**2+im[n-k]**2 : 0);
+              let all = 0, rest = 0;
+              for (let k = from; k < to; k++) {
+                const middle = power.slice(Math.max(1, k-12), k+13).sort((a, b) => a-b)[12]/.69;
+                all += power[k]*weigh[k];
+                rest += Math.min(power[k], middle)*weigh[k];
+              }
+              const scale = 1/(n*n*.375);
+              whole.push(all*scale); noise.push(rest*scale);
+            }
+            const spells = noise.slice(5).map((_, i) => mean(noise.slice(i, i+6))).sort((a, b) => a-b);
+            return { loud: dB(mean(whole)), hiss: dB(spells[Math.floor(spells.length/10)]) };
+          };
           async function listen(space, room, [x, y], { mass = 0, mark, cue, once, seconds = 12, seed = 7 } = {}) {
             k = seed;
             const ctx = new OfflineAudioContext(2, rate*seconds, rate);
@@ -3663,63 +3696,87 @@ def test_museum_sound_stays_gentle(site):
             const weighed = blocks(await through(buffer, [["highshelf", 1500, 4, .7], ["highpass", 38, 0, -6]]));
             const moments = weighed.slice(3).map((_, i) => mean(weighed.slice(i, i+4)));
             const band = blocks(await through(buffer, [["highpass", 2000, 0, -3], ["highpass", 2000, 0, -3], ["lowpass", 5000, 0, -3], ["lowpass", 5000, 0, -3]]));
-            return { loud: dB(mean(weighed)), moment: dB(Math.max(...moments)), peak: 2*dB(peak), sharp: mean(band)/mean(blocks(buffer)), pitches: pitches(buffer) };
+            return { loud: dB(mean(weighed)), moment: dB(Math.max(...moments)), peak: 2*dB(peak), phone: small(buffer), sharp: mean(band)/mean(blocks(buffer)), pitches: pitches(buffer) };
           }
+          let turn = 0;
+          const take = async (...what) => turn++%parts === part ? listen(...what) : undefined;
           const places = { hall: [-1, [0, 0], [0, 5]], orbits: [0, [0, -1]], flight: [1, [0, -1]], grove: [2, [0, -1]], tide: [3, [0, -1], [0, 4]],
             pavilion: [4, [0, -1]], lattice: [5, [0, -1]], sorting: [8, [0, -1]], waves: [9, [0, -4.4], [1.8, -.1], [-9, 11]], aquarium: [6, [0, -4], [-.8, 4], [0, 9], [16.8, 4], [0, 18]],
             garden: [7, [0, -5.5], [-2.6, 1], [3.5, 1], [0, 9.2], [3.5, 20.5], [-1, 21.6]] };
-          const out = { places: {}, marks: {} };
-          for (const [space, [room, ...spots]] of Object.entries(places)) for (const spot of spots) out.places[space+" "+spot] = await listen(space, room, spot, { seconds: room < 0 || room > 5 && room !== 8 ? 12 : 16 });
-          out.whale = await listen("aquarium", 6, [-.8, 4], { mass: 1 });
-          for (const room of [0, 1, 2, 3, 4, 5, 8]) out.marks[room] = await listen(spaceOf(room), room, [0, -1], { mark: room, seconds: 16 });
-          out.spout = await listen("garden", 7, [-3.7, 10.3], { cue: "spout" });
-          out.frog = await listen("garden", 7, [-2.6, 9.6], { cue: "frog0" });
+          const out = { places: {}, marks: {}, music: {} };
+          for (const [space, [room, ...spots]] of Object.entries(places)) for (const spot of spots) out.places[space+" "+spot] = await take(space, room, spot, { seconds: room < 0 || room > 5 && room !== 8 ? 12 : 16 });
+          out.whale = await take("aquarium", 6, [-.8, 4], { mass: 1 });
+          for (const room of [0, 1, 2, 3, 4, 5, 8]) out.marks[room] = await take(spaceOf(room), room, [0, -1], { mark: room, seconds: 16 });
+          out.spout = await take("garden", 7, [-3.7, 10.3], { cue: "spout" });
+          out.frog = await take("garden", 7, [-2.6, 9.6], { cue: "frog0" });
           // The swell at the wave room's steps, heard sitting over them, and the bell under a finger there.
-          for (const cue of ["lap", "bell1"]) out[cue] = await listen("waves", 9, [1.8, -.1], { cue, once: true });
+          for (const cue of ["lap", "bell1"]) out[cue] = await take("waves", 9, [1.8, -.1], { cue, once: true });
           // An airliner leaving the Flight deck's west runway, and one landing on its east one.
-          for (const cue of ["roll", "land"]) out[cue] = await listen("flight", 1, [0, -1], { cue, once: true, seconds: 16 });
-          const again = await listen("hall", -1, [0, 0]);
-          out.same = Math.abs(again.loud-out.places["hall 0,0"].loud) < .001;
-          // Two rooms with one music would agree note for note. Two performances of each are compared both ways round:
-          // by chance alone, one of them can sit further from its neighbor than the rooms are.
-          const like = (a, b) => { const top = a.reduce((s, v, i) => s+v*b[i], 0); return top/Math.sqrt(a.reduce((s, v) => s+v*v, 0)*b.reduce((s, v) => s+v*v, 0)); };
-          const music = {};
+          for (const cue of ["roll", "land"]) out[cue] = await take("flight", 1, [0, -1], { cue, once: true, seconds: 16 });
+          out.again = await take("hall", -1, [0, 0]);
           for (const [name, room, spot] of [["hall", -1, [0, 3]], ["orbits", 0, [0, -1]], ["flight", 1, [0, -1]], ["grove", 2, [0, -1]], ["tide", 3, [0, -1]], ["pavilion", 4, [0, -1]],
             ["lattice", 5, [0, -1]], ["sorting", 8, [0, -1]], ["aquarium", 6, [0, -4]], ["garden", 7, [0, 9]], ["waves", 9, [0, -4.4]]]) {
-            music[name] = [];
-            for (const seed of [7, 11]) music[name].push((await listen(name, room, spot, { seconds: 26, seed })).pitches);
+            for (const seed of [7, 11]) out.music[name+" "+seed] = (await take(name, room, spot, { seconds: 26, seed }))?.pitches;
           }
           Math.random = chance;
-          out.alike = Object.keys(music).flatMap((a, i, all) => all.slice(i+1).map(b => [Math.max(...music[a].flatMap(x => music[b].map(y => like(x, y)))), a, b])).sort((a, b) => b[0]-a[0]);
-          for (const heard of [...Object.values(out.places), ...Object.values(out.marks), out.whale, out.spout, out.frog, out.roll, out.land, out.lap, out.bell1]) delete heard.pitches;
           return out;
-        }""")
+        })(); }""", [part, len(pages)])
+        heard = {"places": {}, "marks": {}, "music": {}}
+        for page in pages:
+            for name, value in page.evaluate("() => window.heard").items():
+                if name in heard and value:
+                    heard[name].update({key: sound for key, sound in value.items() if sound})
+                elif value:
+                    heard[name] = value
+        # Two rooms with one music would agree note for note. Two performances of each are compared both ways round:
+        # by chance alone, one of them can sit further from its neighbor than the rooms are.
+        music = {}
+        for name, pitches in heard.pop("music").items():
+            music.setdefault(name.split()[0], []).append(pitches)
+        assert len(music) == 11 and all(len(both) == 2 for both in music.values())
+
+        def like(a, b):
+            return sum(v * w for v, w in zip(a, b)) / math.sqrt(sum(v * v for v in a) * sum(v * v for v in b))
+
+        alike = sorted(((max(like(x, y) for x in music[a] for y in music[b]), a, b) for a, b in itertools.combinations(music, 2)), reverse=True)
+        for sound in [*heard["places"].values(), *heard["marks"].values(), *(v for k, v in heard.items() if k not in ("places", "marks"))]:
+            sound.pop("pitches")
         rounded = json.dumps(heard, indent=1, default=str)
         places = heard["places"]
         everything = [*places.values(), heard["whale"], *heard["marks"].values(), heard["spout"], heard["frog"], heard["roll"], heard["land"], heard["lap"], heard["bell1"]]
         levels = [place["loud"] for place in places.values()]
-        assert heard["same"], "one seed must give one performance"
-        assert len(heard["alike"]) == 55 and heard["alike"][0][0] < .78, "every space has music of its own: " + str(heard["alike"][:3])
-        assert max(levels) - min(levels) < 10 and max(levels) < -20 and min(levels) > -36, rounded
-        assert max(sound["peak"] for sound in everything) < -7.5, rounded
-        assert max(sound["sharp"] for sound in everything) < .12, rounded
+        assert len(places) == 24 and len(heard["marks"]) == 7
+        assert abs(heard["again"]["loud"] - places["hall 0,0"]["loud"]) < .001, "one seed must give one performance"
+        assert len(alike) == 55 and alike[0][0] < .78, "every space has music of its own: " + str(alike[:3])
+        assert max(levels) - min(levels) < 8 and max(levels) < -27 and min(levels) > -36, rounded
+        assert max(sound["peak"] for sound in everything) < -10, rounded
+        assert max(sound["sharp"] for sound in everything) < .005, rounded
+        # As a phone gives it: no space stands out, and no noise runs on. Before, the garden's never sank below -28.
+        small = [place["phone"] for place in places.values()]
+        assert max(one["loud"] for one in small) < -37 and max(one["loud"] for one in small) - min(one["loud"] for one in small) < 10, rounded
+        assert max(one["hiss"] for one in small) < -44, rounded
         assert heard["whale"]["loud"] - places["aquarium -0.8,4"]["loud"] < 3, rounded
         rooms = ["orbits", "flight", "grove", "tide", "pavilion", "lattice", None, None, "sorting"]
         for room, mark in heard["marks"].items():
             assert mark["moment"] - places[rooms[int(room)] + " 0,-1"]["moment"] < 3, (room, rounded)
     finally:
-        page.close()
+        for page in pages:
+            page.close()
 
 
 @pytest.mark.parametrize("width", [375, 1280])
 def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
-    """Sound stays silent until pressed. Then each space plays its own generated bed: the garden is
-    brighter than the aquarium's deep water. Pressing again fades out and suspends the audio."""
+    """Sound stays silent until pressed. Then each space starts a generated bed of its own, and none is bright: the garden
+    once hissed at twice the aquarium's pitch and more. Pressing again fades out and suspends the audio."""
     browser, base = site
     page = browser.new_page(viewport={"width": width, "height": 800})
     page.add_init_script("""(() => {
       const connect = AudioNode.prototype.connect;
       window.contexts = [];
+      // The water and air of a bed are noises that go round, started when its space is first entered.
+      window.rounds = 0;
+      const start = AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start = function(...when) { if (this.loop && this.playbackRate.value) window.rounds++; return start.apply(this, when); };
       const Context = window.AudioContext;
       window.AudioContext = function(...args) { const c = new Context(...args); window.contexts.push(c); return c; };
       AudioNode.prototype.connect = function(target, ...rest) {
@@ -3735,14 +3792,16 @@ def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
         tap.getFloatTimeDomainData(wave);
         return { rms: Math.sqrt(wave.reduce((s, x) => s + x*x, 0)/wave.length), state: tap.context.state };
       };
-      // The notes fall at random, so one moment says little of how bright a space is. This hears three seconds of it.
-      window.brightness = async () => {
+      // The notes fall at random, so one moment says little of a space. This hears three seconds of it.
+      window.hear = async () => {
         const sum = new Float64Array(tap.frequencyBinCount), bins = new Float32Array(sum.length);
+        let rms = 0;
         for (const end = performance.now()+3000; performance.now() < end; await new Promise(r => setTimeout(r, 90))) {
           tap.getFloatFrequencyData(bins);
+          rms = Math.max(rms, listen().rms);
           bins.forEach((db, i) => { sum[i] += 10 ** (db/10); });
         }
-        return sum.reduce((m, v, i) => m + v*i, 0)/sum.reduce((p, v) => p + v, 0)*tap.context.sampleRate/tap.fftSize;
+        return { rms, rounds, state: tap.context.state, centroid: sum.reduce((m, v, i) => m + v*i, 0)/sum.reduce((p, v) => p + v, 0)*tap.context.sampleRate/tap.fftSize };
       };
     })()""")
     errors = []
@@ -3767,18 +3826,24 @@ def test_museum_ambient_sound_is_opt_in_and_follows_the_space(site, width):
             # From the keyboard: a frame drawn in software can outlast the wait that fades the controls.
             dialog.locator("." + space).press("Enter")
             expect(dialog).to_have_attribute("data-space", "6" if space == "aquarium" else "7", timeout=ROOM_OPENS)
-            page.wait_for_timeout(2500)
-            return page.evaluate("async () => ({ centroid: await brightness(), ...listen() })")
+            return settled()
+
+        def settled():
+            """What is heard once the sound's own clock has run on for five seconds: a busy computer slows it."""
+            page.evaluate("window.since = tap.context.currentTime")
+            page.wait_for_function("tap.context.currentTime > since + 5", timeout=40000)
+            return page.evaluate("hear()")
 
         sound.click()
         expect(sound).to_have_attribute("aria-pressed", "true")
         page.wait_for_function("() => window.tap && listen().rms > .003", timeout=10000)
-        hall = page.evaluate("listen()")
+        hall = settled()
         water = heard("aquarium")
         garden = heard("garden")
         for bed in (hall, water, garden):
             assert bed["state"] == "running" and .003 < bed["rms"] < .2, bed
-        assert garden["centroid"] > 2 * water["centroid"], (water, garden)
+            assert bed["centroid"] < 600, bed
+        assert water["rounds"] - hall["rounds"] > 5 and garden["rounds"] - water["rounds"] > 5, (hall, water, garden)
         page.mouse.move(5, 5)
         page.mouse.move(9, 9)
         sound.click()
@@ -4988,6 +5053,8 @@ class _Hands:
             shown |= {"begin", "Touch the water"}
         elif self.room:
             shown |= {"Case study" if self.space in (1, 3, 5, 8) else "Study notes", "begin"}
+        if self.space == 3:
+            shown.add("Use the computer")
         if self.space in (6, 9):
             shown.add("Sit down")
         if self.space == 7:
@@ -5129,6 +5196,14 @@ class _Hands:
             expect(computer).to_be_hidden()
             expect(dialog.locator(".begin")).to_be_focused()
             self.rest()
+        if self.space == 3:
+            dialog.locator(".sail").click()
+            computer = page.locator(".terminal")
+            expect(computer).to_be_visible(timeout=15000)
+            page.keyboard.press("Escape")
+            expect(computer).to_be_hidden()
+            expect(dialog.locator(".sail")).to_be_focused()
+            self.rest()
         if self.space in (7, 9):
             before = dialog.locator(".caption").inner_text()
             dialog.locator(".feed").click()
@@ -5237,6 +5312,8 @@ _ROUTES = {
         (7, 6.2), (7, 1.2), (8.4, 1.2), (7, 1.2), (7, -3), (0, -4.4)],
     8: [(-4.6, -3), (-4.9, 1.4), (-3.5, 4.9), (0, 6.4), (3.5, 4.9), (4.9, 1.4), (4.6, -3), (0, -3)],
     **{i: [(-w, -5.4), (-w, end), (w, end), (w, -5.4)] for i, (w, end) in enumerate((w - .3, end - .3) for w, end in museum_chaos.LIMITS)},
+    # Up to the computer in the far corner of the pier, across before it, and back.
+    3: [(-1.16, -5.4), (-1.16, 3), (0, 3.8), (1.16, 3.82), (1.16, -5.4)],
     # In through the open bay and out to each corner, and round the brass ant's step.
     4: [(0, -5.6), (-2.7, -5.6), (0, -5.6), (0, -3), (-2.7, .65), (2.7, .65), (0, -3), (0, -5.6), (2.7, -5.6)],
     5: [(-1.83, -5.4), (-1.83, 3.7), (1.83, 3.7), (1, 3.6), (1, 1.1), (1.83, 1), (1.83, -5.4)],
@@ -5889,8 +5966,8 @@ def test_a_visitor_can_walk_all_of_every_space(site, space):
 
 @pytest.mark.parametrize("space,start,solid", [
     (4, (1.55, -2.8), (1.55, -4.76)), (5, (0, 2.4), (2.1, 2.4)), (7, (6, 19.1), (4.9, 19.1)), (8, (2.8, -3), (2.8, -.93)),
-    (9, (-5.2, -1.75), (-2.55, -1.75)), (9, (-5.8, 3.4), (-3.66, 3.4)),
-], ids=["column", "ant-step", "cascade", "chair", "computer", "pier"])
+    (9, (-5.2, -1.75), (-2.55, -1.75)), (9, (-5.8, 3.4), (-3.66, 3.4)), (3, (-1.12, 1.2), (-1.12, 4.05)),
+], ids=["column", "ant-step", "cascade", "chair", "computer", "pier", "helm"])
 def test_a_visitor_walking_at_something_solid_stops_before_it(site, space, start, solid):
     """Walked straight at, a column, the ant's step, the cascade's stone and the desk chair each stop the visitor."""
     browser, base = site
@@ -7799,6 +7876,174 @@ def test_a_tap_in_the_wave_room_is_for_what_the_visitor_sees(site):
         page.close()
 
 
+_TANK = "<!doctype html><title>Wave Laboratory</title><h1>Sea state 4</h1><button>Bridge</button>"
+
+
+@pytest.mark.parametrize("width,height,motion", [(375, 812, "reduce"), (1280, 800, "no-preference")])
+def test_the_computer_in_the_tide_hall_runs_the_wave_laboratory(site, width, height, motion):
+    """The computer on the pier, beside the boat, opens the same Morningstar terminal as the one in the wave room. Its
+    first choice runs the owner's Wave Laboratory, of which nothing loads until then. The laboratory's own button, Escape and the
+    browser's Back all lead straight back to the Tide hall, and it stops running behind them."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion=motion)
+    errors, asked = [], []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(_CUES + ";" + _PROJECT)
+
+    def tank(route):
+        asked.append(route.request.resource_type)
+        route.fulfill(content_type="text/html", body=_TANK)
+
+    page.route("https://exios66.github.io/wave-laboratory/", tank)
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 3)
+        page.wait_for_function("window.at && at[3] === 3 && at[1] > -5.2", timeout=20000)
+        sail, terminal, lab = dialog.locator(".sail"), page.locator(".terminal"), page.locator(".lab")
+        frame, out = page.frame_locator(".lab iframe"), lab.get_by_role("button", name="Exit to Tide hall")
+        command = terminal.get_by_label("Terminal command")
+        assert not asked and page.locator("iframe").count() == 0
+
+        def opened():
+            expect(terminal).to_be_visible(timeout=20000)
+            page.wait_for_function("document.querySelector('.terminal').getAnimations().length === 0")
+
+        def use():
+            page.mouse.move(width / 2, height / 2)
+            page.mouse.move(width / 2 + 9, height / 2)
+            sail.click()
+            opened()
+
+        def sails():
+            expect(lab).to_be_visible(timeout=20000)
+            expect(terminal).to_be_hidden()
+            expect(frame.get_by_role("heading", name="Sea state 4")).to_be_visible(timeout=20000)
+            expect(lab.locator("iframe")).to_have_css("opacity", "1")
+
+        def home():
+            expect(lab).to_be_hidden()
+            expect(terminal).to_be_hidden()
+            # It is taken away, not left to run.
+            expect(page.locator("iframe")).to_have_count(0)
+            expect(dialog).to_have_attribute("data-space", "3")
+            assert dialog.evaluate("d => d.contains(document.activeElement)")
+
+        use()
+        page.wait_for_function("Math.hypot(at[0]+1.12, at[1]-4.05) < 1.5")
+        x, y, heading = page.evaluate("at.slice(0, 3)")
+        assert museum_chaos.walkable(3, x, y)
+        assert abs(math.remainder(math.atan2(-1.12 - x, 4.05 - y) - heading, 2 * math.pi)) < .1, "they face it"
+        # It is the museum's guide here too, but the hour belongs to the wave room.
+        assert not asked
+        names = terminal.locator(".terminal-chips button").all_inner_texts()
+        assert names == ["Run Wave Lab", "Map", "Help"], names
+        command.fill("hour noon")
+        command.press("Enter")
+        expect(terminal.locator(".terminal-log")).to_contain_text("hour: not a command here")
+        for chip in terminal.locator(".terminal-chips button").all():
+            assert chip.bounding_box()["height"] >= 43.9
+        terminal.get_by_role("button", name="Run Wave Lab").click()
+        sails()
+        # It fills the glass, inside the window, and its controls can be used and are large enough for a finger.
+        box, glass = lab.bounding_box(), lab.locator("iframe").bounding_box()
+        assert box["x"] >= 0 and box["y"] >= 0 and box["x"] + box["width"] <= width and box["y"] + box["height"] <= height, box
+        assert glass["width"] > box["width"] - 30 and glass["height"] > box["height"] - 100, (box, glass)
+        for control in lab.locator(".lab-bar :is(a,button)").all():
+            assert control.bounding_box()["height"] >= 44
+        assert lab.locator("h2").evaluate("h => h.scrollWidth <= h.clientWidth")
+        frame.get_by_role("button", name="Bridge").click()
+        expect(lab.locator("a")).to_have_attribute("href", "https://exios66.github.io/wave-laboratory/")
+        out.click()
+        home()
+        # A tap on the machine itself, which the visitor now stands before, and its name typed as anyone would.
+        page.mouse.click(*page.evaluate("spot(-1.12, 4.05, 1.17)")[:2])
+        opened()
+        command.fill("wave lab")
+        page.keyboard.press("Enter")
+        sails()
+        page.go_back()
+        home()
+        use()
+        command.fill("lab")
+        page.keyboard.press("Enter")
+        sails()
+        out.focus()
+        page.keyboard.press("Escape")
+        home()
+        # Without a connection the glass says so, and the next try works.
+        page.unroute("https://exios66.github.io/wave-laboratory/")
+        page.route("https://exios66.github.io/wave-laboratory/", lambda route: route.abort())
+        use()
+        terminal.get_by_role("button", name="Run Wave Lab").click()
+        expect(lab.locator(".lab-word")).to_contain_text("could not be reached", timeout=20000)
+        out.click()
+        home()
+        page.unroute("https://exios66.github.io/wave-laboratory/")
+        page.route("https://exios66.github.io/wave-laboratory/", tank)
+        use()
+        terminal.get_by_role("button", name="Run Wave Lab").click()
+        sails()
+        # Leaving the museum takes it along.
+        page.evaluate("document.querySelector('.rotunda').close()")
+        expect(lab).to_be_hidden()
+        expect(page.locator("iframe")).to_have_count(0)
+        assert not errors, errors
+    finally:
+        page.close()
+
+
+def test_the_wave_laboratory_opens_once_and_the_room_holds_still_behind_it(site):
+    """Asked for twice while its code was on the way, the laboratory opened, and the second request set the room going
+    again behind it: two seas for one device to draw. Someone who has left the terminal meanwhile is not taken to it."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": 1024, "height": 640}, reduced_motion="no-preference")
+    page.add_init_script(_UNDRAWN + """;window.drawn = 0;
+      { const draw = WebGL2RenderingContext.prototype.drawElements;
+        WebGL2RenderingContext.prototype.drawElements = function(...a) { window.drawn++; return draw.apply(this, a); }; }""")
+    page.route("https://exios66.github.io/wave-laboratory/", lambda route: route.fulfill(content_type="text/html", body=_TANK))
+    held = []
+    page.route(re.compile(r"/wavelab\.js"), lambda route: held.append(route))
+    try:
+        dialog = _open_museum(page, base)
+        _enter(page, dialog, 3)
+        terminal, lab = page.locator(".terminal"), page.locator(".lab")
+        command = terminal.get_by_label("Terminal command")
+
+        def use():
+            page.mouse.move(500, 300)
+            page.mouse.move(520, 300)
+            dialog.locator(".sail").press("Enter")
+            expect(terminal).to_be_visible(timeout=20000)
+
+        def lab_please():
+            command.fill("lab")
+            command.press("Enter")
+
+        use()
+        lab_please()
+        expect(terminal.locator(".terminal-log")).to_contain_text("Filling the tank")
+        page.keyboard.press("Escape")
+        expect(terminal).to_be_hidden()
+        use()
+        page.wait_for_timeout(200)
+        held[0].continue_()
+        page.wait_for_timeout(600)
+        expect(terminal).to_be_visible()
+        assert lab.count() == 0 or not lab.is_visible()
+        lab_please()
+        lab_please()
+        expect(lab.locator("iframe")).to_have_class("ready", timeout=20000)
+        page.wait_for_timeout(500)
+        drawn = page.evaluate("drawn")
+        page.wait_for_timeout(1200)
+        assert page.evaluate("drawn") == drawn, "the room stands still behind the laboratory"
+        page.locator(".lab-close").click()
+        page.wait_for_function("n => drawn > n + 3", arg=drawn, timeout=20000)
+        expect(terminal).to_be_hidden()
+    finally:
+        page.close()
+
+
 def test_leaving_the_wave_room_takes_its_buttons_and_its_computer_along(site):
     """Back in the guided hall, a glance at another window brought the room's buttons up there. Going to the hall from
     the computer lost the keyboard's place. A lost graphics context left the terminal open over the hall."""
@@ -7828,7 +8073,7 @@ def test_leaving_the_wave_room_takes_its_buttons_and_its_computer_along(site):
         page.keyboard.press("ArrowRight")
         expect(title).not_to_have_text(before)
         page.evaluate("dispatchEvent(new Event('focus'))")
-        for button in (".begin", ".feed", ".rest", ".pause-reef"):
+        for button in (".begin", ".sail", ".feed", ".rest", ".pause-reef"):
             expect(dialog.locator(button)).to_be_hidden()
         _enter(page, dialog, 9)
         use()
