@@ -45,6 +45,21 @@ const noises = {
       }
     }
   }],
+  // Water on the move: the same bubbles, some seventy a second and smaller. They run together and still leave gaps.
+  water: [7, (data, rate) => {
+    let sum = 0;
+    for (let b = 0; b < data.length/rate*70; b++) {
+      const at = random()*data.length|0, f = 210+random()**2*560, span = rate*(.05+random()*.09)|0, level = (.15+random()**2)*300/(f+90);
+      const start = random()*tau;
+      for (let i = 0; i < span && at+i < data.length; i++) {
+        const u = i/span;
+        data[at+i] += sin(start+tau*f*i*(1+.12*u*u)/rate)*level*sin(PI*Math.sqrt(u))**2;
+      }
+    }
+    for (const v of data) sum += v*v;
+    const even = .2/Math.sqrt(sum/data.length);
+    for (let i = 0; i < data.length; i++) data[i] *= even;
+  }],
   // Something small and alive, or many small things settling: sparse, round ticks.
   patter: [8, (data, rate) => {
     for (let g = 0; g < data.length/rate*5; g++) {

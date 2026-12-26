@@ -5,10 +5,11 @@
 //   aquarium: muffled deep water that swells and settles, and long, slow chords that rise and sink in it.
 //   garden:   a glasshouse on a moonlit night: slow warm chords, a breath of air in the leaves, now and then
 //             a nightingale, a few plucked strings and, rarely, a bamboo flute.
-//   waves:    a tiled pool hall. Swells cross the water, turn over on the steps and drain back; drops, slaps and, far behind, slow chords.
+//   waves:    a tiled pool hall, and the one place led by its water: waves lap along the walls and run up the steps. Far behind, slow chords.
 //   the study rooms: each made from its exhibit's own subject, in scores.js.
 // It is there to be under the pictures, never over them. Music carries each space, as in the owner's Wave Gen films,
-// and air and water come and go in it: no noise may run on without a pause, because that is what a fan does. A phone
+// and air and water come and go in it: no noise may run on without a pause, because that is what a fan does. Water is
+// made of bubbles and drops. The filtered noise in a bed, which is what hiss is, stays far below its notes and under some 350 Hz. A phone
 // plays none of the deep part of a sound, so every space is balanced by what is left on its small speaker. Nothing
 // starts abruptly, nothing rings like metal, and next to nothing lies above 2 kHz, where the ear tires first.
 // test_museum_sound_stays_gentle in tests/browser/test_browser.py holds each of these to a number.
@@ -17,9 +18,9 @@
 // they face, so each grows as they walk up to it and moves across as they turn.
 import { airStones, falls, skeleton, jellies, outlets, pools, chimes, frogs, shore, spout, fountain, immersed } from "./places.js?v=3e5dd04de5";
 import { sorting } from "./mailroom.js?v=9912c6b08e";
-import { instruments } from "./instruments.js?v=584c355147";
-import { scores } from "./scores.js?v=e11bf580cd";
-export { spaceOf } from "./scores.js?v=e11bf580cd";
+import { instruments } from "./instruments.js?v=9734a121db";
+import { scores } from "./scores.js?v=64145547ae";
+export { spaceOf } from "./scores.js?v=64145547ae";
 const { random, sin, cos, PI, hypot, min, max } = Math;
 const pick = list => list[random()*list.length|0];
 
@@ -179,6 +180,23 @@ export function createAmbience(ctx) {
     s.start(at, random()*7);
     s.stop(at+length+.02);
   }
+  // One wave of water: it gathers over `rise` seconds, runs up to its height and slips away over `fall`. It is made of
+  // bubbles, which quicken as it climbs and slow as it drains, so it is heard as water and not as a breath of noise.
+  function wash(to, at, rise, fall, level, rate = 1) {
+    const s = ctx.createBufferSource(), g = gain(0), top = at+rise;
+    s.buffer = noise("water");
+    s.loop = true;
+    s.playbackRate.setValueAtTime(rate*.72, at);
+    s.playbackRate.linearRampToValueAtTime(rate, top);
+    s.playbackRate.setTargetAtTime(rate*.62, top, fall*.4);
+    g.gain.setValueAtTime(0, at);
+    g.gain.linearRampToValueAtTime(level*.35, at+rise*.6);
+    g.gain.linearRampToValueAtTime(level, top);
+    g.gain.exponentialRampToValueAtTime(.0001, top+fall);
+    s.connect(g).connect(to);
+    s.start(at, random()*6);
+    s.stop(top+fall+.02);
+  }
   // A gliding call: up to a height, then down, with a softer octave above it.
   function call(to, at, from, high, end, length, level) {
     for (const [ratio, share] of [[1,1],[2.01,.22],[3.02,.07]]) {
@@ -198,9 +216,8 @@ export function createAmbience(ctx) {
     hall: {
       sources: [
         // The pool in the middle of the rotunda can be heard from its six doorways, and not from the rooms.
-        { at:fountain, reach:2.2, level:.05, only:-1, build(to) { loop(noise("brook"), to, .9); } },
-        chords({ notes:[[110,164.8,220,261.6],[87.3,130.8,220,329.6],[98,130.8,196,329.6],[110,164.8,196,261.6]], level:.013, every:[15,15] }),
-        breath({ level:.030, low:[150,360], every:[17,29], rise:3, fall:3.5 })
+        { at:fountain, reach:2.2, level:.04, only:-1, build(to) { loop(noise("brook"), to, .9); } },
+        chords({ notes:[[110,164.8,220,261.6],[87.3,130.8,220,329.6],[98,130.8,196,329.6],[110,164.8,196,261.6]], level:.013, every:[15,15] })
       ],
       send: .55,
       build(out) {
@@ -228,9 +245,9 @@ export function createAmbience(ctx) {
       },
       build(out) {
         // Deep water: brown noise under a low lid that opens and closes with the surge.
-        const deep = filter("lowpass", 150), surge = gain(.050);
+        const deep = filter("lowpass", 150), surge = gain(.026);
         sway(deep.frequency, .09, 50);
-        sway(surge.gain, .06, .040);
+        sway(surge.gain, .06, .021);
         loop(noise("brown"), deep);
         const weight = this.weight = gain(1);
         deep.connect(surge).connect(weight).connect(out);
@@ -253,7 +270,7 @@ export function createAmbience(ctx) {
       },
       sources: [
         // Air rising from the stones on the bed, heard through the glass.
-        { at:airStones, reach:1.7, level:.20, build(to, k) { loop(noise("brook"), to, 1.05+.08*k); } },
+        { at:airStones, reach:1.7, level:.13, build(to, k) { loop(noise("brook"), to, 1.05+.08*k); } },
         // A song under the whale's skeleton. It carries a long way.
         { at:skeleton, reach:5, level:.5, every:[16, 34], build() {}, event(to, at) {
           let t = at;
@@ -269,25 +286,25 @@ export function createAmbience(ctx) {
           for (const [ratio, level] of [[1,.022],[2,.005]]) note(to, at, f*ratio, f*ratio*1.003, 3.8, level, 1.3);
         } },
         // Water returning to the small tanks.
-        { at:outlets, reach:1.8, level:.16, build(to) { loop(noise("brook"), to, .8); } },
+        { at:outlets, reach:1.8, level:.10, build(to) { loop(noise("brook"), to, .8); } },
         // Water moving past the glass.
-        breath({ level:.060, low:[140,340], every:[9,16], rise:2.4, fall:3, side:-.4 }),
-        breath({ level:.045, low:[140,420], every:[11,21], rise:2.8, fall:3.4, side:.4 }),
+        breath({ level:.020, low:[130,260], every:[9,16], rise:2.4, fall:3, side:-.4 }),
+        breath({ level:.016, low:[130,300], every:[11,21], rise:2.8, fall:3.4, side:.4 }),
         // The music of the deep: slow chords, and over them long glass notes that come up through the water and sink.
-        chords({ notes:[[87.3,130.8,220,329.6],[73.4,146.8,220,349.2],[98,146.8,233.1,293.7],[87.3,174.6,261.6,329.6]], level:.022, every:[14,14], open:560 }),
+        chords({ notes:[[98,174.6,261.6,392],[116.5,174.6,261.6,349.2],[130.8,196,293.7,349.2],[87.3,174.6,261.6,392]], level:.022, every:[14,14], open:560 }),
         { every:[9, 15], echo:.6, build(to) { this.sides = [aside(to,-.5), aside(to,.5)]; }, event(to, at) {
-          swell(this.sides[0], at, "air", pick([220,261.6,293.7]), .015, 4.5, 1.5, 6);
-          swell(this.sides[1], at+2.2, "air", pick([329.6,392,440]), .008, 4, 1, 6);
+          swell(this.sides[0], at, "air", pick([261.6,293.7,349.2]), .015, 4.5, 1.5, 6);
+          swell(this.sides[1], at+2.2, "air", pick([349.2,392,523.3]), .008, 4, 1, 6);
         } }
       ]
     },
     garden: {
-      level:.66,
+      level:.44,
       send: .4,
       build(out) {
         // The warm night itself, low and wide, so that what is above it rests on something.
-        const warm = gain(.012);
-        sway(warm.gain, .05, .009);
+        const warm = gain(.006);
+        sway(warm.gain, .05, .005);
         loop(noise("brown"), warm);
         warm.connect(filter("lowpass", 170)).connect(out);
       },
@@ -304,20 +321,18 @@ export function createAmbience(ctx) {
       },
       sources: [
         // The four pools murmur; the falls carry over half the garden.
-        { at:pools, reach:2.1, level:.16, build(to, k) { loop(noise("brook"), to, .82+.07*k); } },
-        // The falls: soft water that pours in slow waves, and the pool under it.
-        { at:falls, reach:3.1, level:.24, build(to) {
-          const body = filter("lowpass", 300, .4), pour = gain(.17);
-          sway(body.frequency, .083, 90);
-          sway(pour.gain, .11, .09);
-          sway(pour.gain, .067, .07);
-          loop(noise("soft"), body, .8);
-          body.connect(pour).connect(to);
-          loop(noise("brook"), gain(.8), .7).connect(to);
+        { at:pools, reach:2.1, level:.12, build(to, k) { loop(noise("brook"), to, .82+.07*k); } },
+        // The falls: water that pours in slow waves, heard as many small drops and never as a rush of air.
+        { at:falls, reach:3.1, level:.20, build(to) {
+          const pour = gain(.10);
+          sway(pour.gain, .11, .05);
+          sway(pour.gain, .067, .04);
+          loop(noise("water"), pour, .7).connect(to);
+          loop(noise("brook"), gain(.7), .7).connect(to);
         } },
         // Air in the leaves, now on one side and now on the other.
-        breath({ level:.050, low:[160,430], every:[13,24], rise:2.8, fall:3.4, side:-.5 }),
-        breath({ level:.040, low:[160,500], every:[17,31], rise:3, fall:3.6, side:.5 }),
+        breath({ level:.016, low:[140,300], every:[13,24], rise:2.8, fall:3.4, side:-.5 }),
+        breath({ level:.013, low:[140,320], every:[17,31], rise:3, fall:3.6, side:.5 }),
         // Slow, warm chords carry the garden. Everything else is laid into them.
         chords({ notes:[[98,146.8,196,246.9,293.7],[82.4,123.5,196,246.9,329.6],[130.8,196,246.9,293.7,329.6],[110,146.8,196,246.9,329.6]], level:.018, every:[14,14] }),
         // Koi turning at the surface.
@@ -375,7 +390,7 @@ export function createAmbience(ctx) {
         } }
       ]
     },
-    ...scores({ gain, filter, loop, tone, sway, note, puff, breath, chords, strike, swell, noise, aside, hour:() => here.hour ?? 0, where:() => here })
+    ...scores({ gain, filter, loop, tone, sway, note, puff, wash, breath, chords, strike, swell, noise, aside, hour:() => here.hour ?? 0, where:() => here })
   };
   // Where the visitor stands: position, the way they face, the room, and how closely something huge is passing.
   let here = { x:0, y:0, angle:0, room:-1, mass:0 }, walked = 0;

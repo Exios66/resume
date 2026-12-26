@@ -5,8 +5,8 @@
 //   tide      swell under a pier, a reed organ breathing with it, a bell buoy.
 //   pavilion  a harbour at sunset. A harp's figure opens a little wider each time round, then folds back to its start.
 //   lattice   an even patter of tiles that follows the ant: wandering at first, then the same steps for ever.
-//   waves     a tiled pool hall at rest. Water first: swells that cross the pool, turn over on its steps and drain back,
-//             slaps under its lip, drops from the ceiling. Far behind them, the slow chords of the owner's Wave Gen films.
+//   waves     a tiled pool hall at rest. Water first: small waves lapping along its walls, swells that
+//             cross it, run up its steps and drain back, drops from the ceiling. Far behind them, the slow chords of the owner's Wave Gen films.
 //   sorting   a post office lobby in the 1930s. A vibraphone, a clock, paper and brass.
 // Every room keeps to notes that sit with the hall's open fifth on A, so a door can be crossed in the middle of a phrase,
 // and no two are tuned alike: the thumb piano once had the garden's own five notes.
@@ -48,7 +48,7 @@ export const widening = turn => {
 // lavender, on its way to sleep, the lowest.
 export const tunings = [.975,.955,.94,.92];
 
-export function scores({ gain, filter, loop, tone, sway, note, puff, breath, chords:slow, strike, swell, noise, aside, hour, where }) {
+export function scores({ gain, filter, loop, tone, sway, note, puff, wash, breath, chords:slow, strike, swell, noise, aside, hour, where }) {
   // The weight of a place, felt more than heard: deep noise that swells and all but dies away. What is higher than that
   // comes and goes in breaths, among the sources.
   const depth = (out, frequency, level, rate = .06) => {
@@ -65,6 +65,16 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, breath, cho
     const over = gain(0);
     loop(noise("brown"), filter("lowpass", frequency, .5), .9).connect(over).connect(to);
     return (at, level, rise, stay, fall) => { over.gain.setTargetAtTime(level, at, rise); over.gain.setTargetAtTime(0, at+stay, fall); };
+  };
+
+  // A wave lapping at an edge: a hollow gulp as it meets the wall, the water running up, and a few bubbles as it slips
+  // back. Often a smaller one follows on its heels, as real ones do.
+  const lap = (to, at, size) => {
+    const low = 112+random()*56;
+    note(to, at, low, low*1.45, .26+random()*.12, .020*size, .05);
+    wash(to, at, .20+.16*random(), .9+.7*random(), .22*size, .85+.3*random());
+    for (let k = 0, n = 1+random()*3|0; k < n; k++) { const f = 220+random()*200; note(to, at+.34+k*(.09+random()*.15), f, f*1.4, .10, (.005+random()*.004)*size, .025); }
+    if (size > .5 && random() < .45) lap(to, at+.55+.35*random(), size*.5);
   };
 
   let beats = 0, turn = 0, burst = 0, chord = 0, tide = 0, card = 0, tock = 0, steps;
@@ -89,7 +99,7 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, breath, cho
       send:.75,
       build(out) {
         // Fifths stacked on fifths, very quiet.
-        depth(out, 140, .024, .04);
+        depth(out, 140, .012, .04);
         [[82.4,.009,.043],[123.5,.007,.057],[185,.0042,.036],[277.2,.0024,.049]].forEach(([f,level,rate]) => { const g = gain(level); sway(g.gain, rate, level*.7); tone("sine", f, g); g.connect(out); });
       },
       sources: [
@@ -109,7 +119,7 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, breath, cho
       level:1.15,
       send:.42,
       build(out) {
-        depth(out, 170, .028, .05);
+        depth(out, 170, .013, .05);
         // The apron's own hum, a long way across the concrete.
         const hum = gain(.0045);
         sway(hum.gain, .03, .002);
@@ -118,7 +128,7 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, breath, cho
       },
       sources: [
         // Wind over the grass, in long gusts.
-        breath({ level:.050, low:[140,420], every:[12,22], rise:2.8, fall:3.4, side:-.4 }),
+        breath({ level:.017, low:[130,300], every:[12,22], rise:2.8, fall:3.4, side:-.4 }),
         slow({ notes:[[73.4,146.8,220,277.2],[82.4,123.5,220,277.2],[98,146.8,185,246.9],[110,164.8,246.9,277.2]], level:.012, every:[17,17], open:620 }),
         { every:[8.5,11], echo:.35, level:1, build() {}, event(to, at) {
           const notes = field[chord++%field.length];
@@ -128,8 +138,8 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, breath, cho
         } },
         // The airliners outside, heard when they are seen (airport.js): a breath of engines that opens up on the runway
         // to the west and thins as the lights climb away, and a softer one that settles onto the runway to the east.
-        { cue:"roll", at:[[-14,8]], reach:16, level:1, build(to) { this.over = engines(to, 170); }, event(to, at) { this.over(at, .080, 2.8, 9.5, 4.2); } },
-        { cue:"land", at:[[14,8]], reach:16, level:1, build(to) { this.over = engines(to, 210); }, event(to, at) { this.over(at, .060, 2.6, 7.5, 2.0); } },
+        { cue:"roll", at:[[-14,8]], reach:16, level:1, build(to) { this.over = engines(to, 170); }, event(to, at) { this.over(at, .050, 2.8, 9.5, 4.2); } },
+        { cue:"land", at:[[14,8]], reach:16, level:1, build(to) { this.over = engines(to, 210); }, event(to, at) { this.over(at, .038, 2.6, 7.5, 2.0); } },
         // Two notes from the terminal, before an announcement nobody can make out.
         { every:[52,95], echo:1.2, level:.5, build(to) { this.far = aside(to,.55); }, event(to, at) { strike(this.far, at, "vibes", 440, .010); strike(this.far, at+.9, "vibes", 370, .010); } }
       ]
@@ -139,9 +149,9 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, breath, cho
       send:.26,
       build(out) {
         // Close, warm air that breathes in and out.
-        depth(out, 160, .034, .11);
+        depth(out, 160, .015, .11);
         // Channels opening and closing in the fibers: a soft, irregular patter.
-        loop(noise("patter"), gain(.010)).connect(out);
+        loop(noise("patter"), gain(.007)).connect(out);
       },
       sources: [
         // A slow double beat, more felt than heard.
@@ -157,17 +167,16 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, breath, cho
       ]
     },
     tide: {
-      level:.72,
+      level:1.2,
       send:.34,
       build(out) {
-        depth(out, 160, .036, .071);
+        depth(out, 160, .018, .071);
       },
       sources: [
         // Two trains of swell, each at its own pace: every wave gathers, breaks softly and draws back before the next.
-        breath({ level:.085, low:[130,560], every:[8.5,11.5], rise:1.5, stay:.4, fall:2.0, side:-.45 }),
-        breath({ level:.070, low:[130,680], every:[11.5,16], rise:1.8, stay:.3, fall:2.3, side:.45 }),
-        // Water among the piles, and the boat easing against its rope.
-        { at:[[-1.9,1],[1.9,4]], reach:2, level:.14, build(to, k) { loop(noise("brook"), to, .66+.09*k); } },
+        ...[[-.45,[7.5,10.5],.62],[.45,[10.5,15],.72]].map(([side, every, rate]) => ({ every, build(to) { this.over = aside(to, side); }, event(to, at) { wash(this.over, at, 1.7+.6*random(), 3.2+random(), .135*(.6+.4*random()), rate); } })),
+        // Water lapping at the piles, and the boat easing against its rope.
+        { at:[[-1.9,1],[1.9,4]], reach:2, level:.65, every:[3.2,7.4], build(to, k) { loop(noise("brook"), gain(.05), .66+.09*k).connect(to); }, event(to, at) { lap(to, at, .6+.4*random()); } },
         { at:[[0,berth]], reach:2.6, level:.8, every:[6,14], build() {}, event(to, at) { note(to, at, 138, 104, .46, .007, .12); note(to, at+.5, 116, 128, .38, .005, .10); } },
         // A reed organ that breathes with the sea.
         { every:[10.5,10.5], echo:.5, build(to) { this.lid = filter("lowpass", 640); this.lid.connect(to); }, event(to, at) {
@@ -183,12 +192,12 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, breath, cho
       level:.95,
       send:.4,
       build(out) {
-        depth(out, 170, .026, .043);
-        loop(noise("brook"), gain(.012), .7).connect(out);
+        depth(out, 170, .012, .043);
+        loop(noise("brook"), gain(.009), .7).connect(out);
       },
       sources: [
         // An evening breeze through the open sides.
-        breath({ level:.055, low:[140,440], every:[12,21], rise:2.6, fall:3.2 }),
+        breath({ level:.017, low:[130,300], every:[12,21], rise:2.6, fall:3.2 }),
         slow({ notes:[[82.4,123.5,207.7,277.2],[110,164.8,207.7,277.2],[92.5,138.6,207.7,329.6],[82.4,164.8,246.9,277.2]], level:.013, every:[16,16], open:600 }),
         { every:[7.5,9.5], echo:.45, build(to) { this.round = aside(to,0); }, event(to, at) {
           const steps = widening(turn++), p = this.round.pan;
@@ -210,7 +219,7 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, breath, cho
       send:.36,
       build(out) {
         // The hush of a large, clean, empty place, with two tones that beat against each other.
-        depth(out, 140, .024, .037);
+        depth(out, 140, .012, .037);
         [[123.5,.0065],[123.78,.0045],[185,.003]].forEach(([f,level]) => { const g = gain(level); tone("sine", f, g); g.connect(out); });
       },
       sources: [
@@ -224,7 +233,7 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, breath, cho
       ]
     },
     waves: {
-      level:1,
+      level:1.2,
       send:.5,
       // Close to the water everything in it is clear. Back in an alcove only the low part of it comes round the corner.
       feel(send, now) {
@@ -233,7 +242,7 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, breath, cho
       },
       build(out) {
         // The hall itself: a low, wide hush.
-        depth(out, 150, .022, .036);
+        depth(out, 150, .012, .036);
         // Small water, here and there along the pool: bubbles and no hiss.
         const water = this.open = filter("lowpass", 1400, .5);
         water.connect(out);
@@ -243,7 +252,7 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, breath, cho
         // The slow chords of Wave Gen's films, under the water and always there. One hands over to the next while both sound.
         { every:[14,14], echo:.6, build(to) { this.lid = filter("lowpass", 620, .5); sway(this.lid.frequency, .043, 240); this.lid.connect(to); }, event(to, at) {
           const notes = chords()[wave++%4], k = tuned();
-          notes.forEach((f, i) => swell(this.lid, at+i*.55, "pad", f*k, [.015,.0125,.011,.008,.005][i], 5.5, 4, 8.5));
+          notes.forEach((f, i) => swell(this.lid, at+i*.55, "pad", f*k, [.008,.007,.006,.0045,.003][i], 5.5, 4, 8.5));
         } },
         // As one swell reaches the steps, the next is passing the middle of the pool: a long, low push on its way here.
         { cue:"lap", at:[[pool.x[0]+2,6.4],[pool.x[1]-2,5.6]], reach:6, level:.9, build(to) {
@@ -255,27 +264,21 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, breath, cho
           this.push.gain.setTargetAtTime(.060*(.7+.3*random()), at+.2, 1);
           this.push.gain.setTargetAtTime(0, at+2.4, 1);
         } },
-        // The swell reaches the steps, heard as it is seen. It gathers, turns over on the treads and spreads, and no two are
-        // of one size. Then it drains back in a long sigh, and the pool is still before the next.
+        // The swell reaches the steps, heard as it is seen. It gathers, turns over on the treads and runs up them, and no two
+        // are of one size. Then it drains back, lapping at the risers, before the next.
         ...[pool.x[0]+2,pool.x[1]-2].map((x, k) => ({ cue:"lap", at:[[x,.3]], reach:7, level:.68, echo:.4, build(to) {
-          const part = (name, lid, speed) => { const g = gain(0); loop(noise(name), lid, speed); lid.connect(g).connect(to); return g.gain; };
-          this.lid = filter("lowpass", 180, .4);
-          this.weight = part("brown", filter("lowpass", 200, .4), .8);
-          this.wash = part("soft", this.lid, .9-.1*k);
-          this.foam = part("brook", filter("lowpass", 1100, .5), .95+.15*k);
+          this.weight = gain(0);
+          loop(noise("brown"), filter("lowpass", 200, .4), .8).connect(this.weight).connect(to);
         }, event(to, at) {
-          const size = .5+.5*random(), late = at+k*(.35+.4*random()), { weight, wash, foam, lid:{ frequency } } = this;
-          weight.setTargetAtTime(.055*size, late, .6); weight.setTargetAtTime(0, late+1.3, .7);
-          wash.setTargetAtTime(.095*size, late+.1, .7); wash.setTargetAtTime(.030*size, late+1.7, .6); wash.setTargetAtTime(0, late+2.9, .6);
-          frequency.setTargetAtTime(360+420*size, late+.1, .7); frequency.setTargetAtTime(280, late+1.6, .7); frequency.setTargetAtTime(180, late+3.2, .6);
-          foam.setTargetAtTime(.080*size, late+1.1, .5); foam.setTargetAtTime(0, late+2.6, .9);
+          const size = .6+.4*random(), late = at+k*(.35+.4*random()), weight = this.weight.gain;
+          weight.setTargetAtTime(.038*size, late, .6); weight.setTargetAtTime(0, late+1.3, .6);
+          wash(to, late, 1.3, 3.4, .27*size, .74);
+          wash(to, late+1, .35, 2.1, .20*size, 1.02+.1*k);
+          lap(to, late+1.25, .8*size); lap(to, late+2.7+.5*random(), .45*size);
         } })),
-        // Water slapping under the lip of the pool, here and there along its walls: a hollow gulp and a few round bubbles.
-        { every:[2.6,7.5], at:[[pool.x[0],2.6],[pool.x[1],4.4],[pool.x[0],8.6],[pool.x[1],9.6]], reach:4, level:.9, echo:.5, build() {}, event(to, at) {
-          const low = 118+random()*60;
-          note(to, at, low, low*1.4, .24+random()*.14, .015+random()*.010, .05);
-          for (let k = 0, n = random()*3|0; k < n; k++) { const f = 220+random()*180; note(to, at+.18+k*(.10+random()*.12), f, f*1.4, .10, .005+random()*.004, .025); }
-        } },
+        // Small waves lapping under the lip of the pool, here and there along its walls. They never keep time, and there is
+        // always one to hear: this is the sound of the room.
+        { every:[2.2,5.2], at:[[pool.x[0],2.6],[pool.x[1],4.4],[pool.x[0],8.6],[pool.x[1],9.6]], reach:4.5, level:1.8, echo:.35, build() {}, event(to, at) { lap(to, at, .55+.45*random()); } },
         // A drop from the ceiling: a small round note that rises as the hole it made closes.
         ...drips.map((spot, k) => ({ cue:"drip"+k, at:[spot], reach:6, level:.8, echo:1.1, build() {}, event(to, at) {
           note(to, at, 430+40*k, 610+50*k, .13, .011, .022); note(to, at+.16, 590+35*k, 760, .09, .004, .02);
@@ -300,7 +303,7 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, breath, cho
       send:.3,
       build(out) {
         // A high room with a wooden floor, long after closing.
-        depth(out, 170, .026, .03);
+        depth(out, 170, .012, .03);
       },
       sources: [
         { every:[7.6,9.4], echo:.4, build() {}, event(to, at) {
