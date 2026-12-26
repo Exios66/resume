@@ -1,9 +1,9 @@
-// The computer at the end of the Tide hall's pier, on which the owner's Wave Laboratory runs (wavelab.js): its place, its
+// The computer in the far corner of the Tide hall's pier, on which the owner's Wave Laboratory runs (wavelab.js): its place, its
 // model, and the pass that draws its screen.
 import { compile } from "./render-passes.js?v=fe82b066b4";
 const { sin, cos } = Math;
 // turn: the way someone faces to use it. clear: how close to its middle nobody can walk. z: the middle of the screen.
-export const helm = { x:-1.06, y:2.75, turn:-.42, clear:.6, z:1.17 };
+export const helm = { x:-1.12, y:4.05, turn:-.42, clear:.66, z:1.17 };
 const [s,c] = [sin(helm.turn),cos(helm.turn)];
 // The glass: half its width and height, and how far it stands out before the middle of the stand.
 const glass = [.235,.176], out = .205;

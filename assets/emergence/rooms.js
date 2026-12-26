@@ -25,7 +25,7 @@ export const spaces = [
 ];
 // The way through each space that is more than one room deep, for its chart and for the computer in the wave room.
 export const routes = {
-  3:"A pier runs out to the boat. The computer near its end, on the left, is the museum's guide and runs the Wave Laboratory.",
+  3:"A pier runs out to the boat. The computer at its end, on the left, is the museum's guide and runs the Wave Laboratory.",
   6:"A glass tunnel leads north through the tank, under a dome half way, to the gallery of jellies. A second gallery returns along the east side. Identify names what is in view.",
   7:"Three paths lead north past the lily pools. A bridge crosses the koi pond to the terrace and the tea pavilion, and wisteria tunnels run along both sides.",
   8:"The sorting tree stands in the middle, before a round wall of pigeonholes. The desk is on its right.",
@@ -39,7 +39,7 @@ export const columns = Array.from({length:20},(_,i) => [5*Math.cos(i*Math.PI/10)
 // Whether a visitor can stand here in one of the six project rooms.
 export const roomPath = (room,x,y) => Math.abs(x)<limits[room][0] && y>-5.86 && y<limits[room][1] &&
   (room !== 4 || columns.every(([a,b]) => Math.hypot(a-x,b-y)>.62)) &&
-  // The computer near the end of the pier.
+  // The computer in the corner at the end of the pier.
   (room !== 3 || Math.hypot(x-helm.x,y-helm.y)>helm.clear) &&
   // The brass ant's step juts into the lattice.
   (room !== 5 || x<1.65 || y<1.55 || y>3.15);

@@ -131,8 +131,8 @@ def walkable(space, x, y):
         if space == 4 and any(math.dist((x, y), (5 * math.cos(turn), 5 * math.sin(turn))) <= .62
                               for turn in (i * math.pi / 10 for i in range(20) if i != 15)):
             return False
-        # The computer on the Tide hall's pier.
-        if space == 3 and math.hypot(x + 1.06, y - 2.75) <= .6:
+        # The computer in the corner of the Tide hall's pier.
+        if space == 3 and math.hypot(x + 1.12, y - 4.05) <= .66:
             return False
         if space == 5 and x >= 1.65 and 1.55 <= y <= 3.15:
             return False

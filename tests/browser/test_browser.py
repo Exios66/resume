@@ -5053,6 +5053,8 @@ class _Hands:
             shown |= {"begin", "Touch the water"}
         elif self.room:
             shown |= {"Case study" if self.space in (1, 3, 5, 8) else "Study notes", "begin"}
+        if self.space == 3:
+            shown.add("Use the computer")
         if self.space in (6, 9):
             shown.add("Sit down")
         if self.space == 7:
@@ -5194,6 +5196,14 @@ class _Hands:
             expect(computer).to_be_hidden()
             expect(dialog.locator(".begin")).to_be_focused()
             self.rest()
+        if self.space == 3:
+            dialog.locator(".sail").click()
+            computer = page.locator(".terminal")
+            expect(computer).to_be_visible(timeout=15000)
+            page.keyboard.press("Escape")
+            expect(computer).to_be_hidden()
+            expect(dialog.locator(".sail")).to_be_focused()
+            self.rest()
         if self.space in (7, 9):
             before = dialog.locator(".caption").inner_text()
             dialog.locator(".feed").click()
@@ -5302,6 +5312,8 @@ _ROUTES = {
         (7, 6.2), (7, 1.2), (8.4, 1.2), (7, 1.2), (7, -3), (0, -4.4)],
     8: [(-4.6, -3), (-4.9, 1.4), (-3.5, 4.9), (0, 6.4), (3.5, 4.9), (4.9, 1.4), (4.6, -3), (0, -3)],
     **{i: [(-w, -5.4), (-w, end), (w, end), (w, -5.4)] for i, (w, end) in enumerate((w - .3, end - .3) for w, end in museum_chaos.LIMITS)},
+    # Up to the computer in the far corner of the pier, across before it, and back.
+    3: [(-1.16, -5.4), (-1.16, 3), (0, 3.8), (1.16, 3.82), (1.16, -5.4)],
     # In through the open bay and out to each corner, and round the brass ant's step.
     4: [(0, -5.6), (-2.7, -5.6), (0, -5.6), (0, -3), (-2.7, .65), (2.7, .65), (0, -3), (0, -5.6), (2.7, -5.6)],
     5: [(-1.83, -5.4), (-1.83, 3.7), (1.83, 3.7), (1, 3.6), (1, 1.1), (1.83, 1), (1.83, -5.4)],
@@ -5954,8 +5966,8 @@ def test_a_visitor_can_walk_all_of_every_space(site, space):
 
 @pytest.mark.parametrize("space,start,solid", [
     (4, (1.55, -2.8), (1.55, -4.76)), (5, (0, 2.4), (2.1, 2.4)), (7, (6, 19.1), (4.9, 19.1)), (8, (2.8, -3), (2.8, -.93)),
-    (9, (-5.2, -1.75), (-2.55, -1.75)), (9, (-5.8, 3.4), (-3.66, 3.4)),
-], ids=["column", "ant-step", "cascade", "chair", "computer", "pier"])
+    (9, (-5.2, -1.75), (-2.55, -1.75)), (9, (-5.8, 3.4), (-3.66, 3.4)), (3, (-1.12, 1.2), (-1.12, 4.05)),
+], ids=["column", "ant-step", "cascade", "chair", "computer", "pier", "helm"])
 def test_a_visitor_walking_at_something_solid_stops_before_it(site, space, start, solid):
     """Walked straight at, a column, the ant's step, the cascade's stone and the desk chair each stop the visitor."""
     browser, base = site
@@ -7917,10 +7929,10 @@ def test_the_computer_in_the_tide_hall_runs_the_wave_laboratory(site, width, hei
             assert dialog.evaluate("d => d.contains(document.activeElement)")
 
         use()
-        page.wait_for_function("Math.hypot(at[0]+1.06, at[1]-2.75) < 1.5")
+        page.wait_for_function("Math.hypot(at[0]+1.12, at[1]-4.05) < 1.5")
         x, y, heading = page.evaluate("at.slice(0, 3)")
         assert museum_chaos.walkable(3, x, y)
-        assert abs(math.remainder(math.atan2(-1.06 - x, 2.75 - y) - heading, 2 * math.pi)) < .1, "they face it"
+        assert abs(math.remainder(math.atan2(-1.12 - x, 4.05 - y) - heading, 2 * math.pi)) < .1, "they face it"
         # It is the museum's guide here too, but the hour belongs to the wave room.
         assert not asked
         names = terminal.locator(".terminal-chips button").all_inner_texts()
@@ -7944,7 +7956,7 @@ def test_the_computer_in_the_tide_hall_runs_the_wave_laboratory(site, width, hei
         out.click()
         home()
         # A tap on the machine itself, which the visitor now stands before, and its name typed as anyone would.
-        page.mouse.click(*page.evaluate("spot(-1.06, 2.75, 1.17)")[:2])
+        page.mouse.click(*page.evaluate("spot(-1.12, 4.05, 1.17)")[:2])
         opened()
         command.fill("wave lab")
         page.keyboard.press("Enter")
