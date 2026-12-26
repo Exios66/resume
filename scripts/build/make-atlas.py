@@ -57,7 +57,9 @@ def tidy(text: str) -> str:
         return text[:whole]
     if len(text) > LONGEST:
         text = text[:LONGEST].rsplit(" ", 1)[0]
-    return text.rstrip(" ,;") + "…"
+    # After a full stop the dots stand apart, so that they read as "there is more" and not as four dots.
+    text = text.rstrip(" ,;")
+    return text + (" …" if text.endswith((".", "!", "?", '"')) else "…")
 
 
 def main(source: Path, out: Path) -> None:

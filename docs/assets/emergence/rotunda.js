@@ -599,7 +599,7 @@ export function createGallery(dialog, models, portrait, observe) {
       refocus();
     };
     try {
-      const { createWalk } = await import("./walk.js?v=2819d0476d").catch(error => { throw Object.assign(error,{ again:true }); });
+      const { createWalk } = await import("./walk.js?v=a7109b9f19").catch(error => { throw Object.assign(error,{ again:true }); });
       if (request.signal.aborted) return;
       const ready = walk || await createWalk(dialog,tiles,updateWalk,unavailable,portrait,request.signal);
       // Kept from here on, so closing the museum lets go of it like any other.
@@ -1025,7 +1025,7 @@ export function createGallery(dialog, models, portrait, observe) {
     context ??= new Context({ latencyHint:"playback" });
     // Resuming can fail if the page is leaving; there is nothing to play then.
     if (!document.hidden) context.resume().catch(() => {});
-    ambienceReady ??= import("./ambience.js?v=032b10c5e2").then(({createAmbience, spaceOf}) => {
+    ambienceReady ??= import("./ambience.js?v=966fb70f9c").then(({createAmbience, spaceOf}) => {
       ambience = { ...createAmbience(context), spaceOf };
       if (standing) ambience.stand(...standing);
       if (sounding() && dialog.open) ambience.play(space());

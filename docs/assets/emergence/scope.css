@@ -666,6 +666,12 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda:not(.walking) .gallery-nav:has(a:not([hidden]),.observe:not([hidden])) .enter-room { grid-column: 1 / -1; order: -1; }
   .rotunda:not(.walking) .gallery-nav :is(a,.observe,.approach) { padding-inline: 8px; }
 }
+@media (min-width: 601px) and (max-width: 760px) {
+  .gallery-top { padding-inline: 10px; gap: 8px; }
+  .ways button { padding-inline: 10px; }
+  .rotunda .tools > * { font-size: 14px; padding-inline: 5px; }
+}
+@media (min-width: 1021px) and (min-height: 511px) { .rotunda.walking[data-space="11"] .gallery-nav { flex: none; width: 600px; } }
 @media (max-width: 600px), (max-height: 510px) {
   .rotunda.in-room:not([data-space="6"],[data-space="7"]) .tools .waves, .rotunda.in-room .tools .upstairs { display: none; }
 }
@@ -690,6 +696,11 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
   .rotunda.walking .gallery-nav { gap: 5px; }
   .rotunda.walking .gallery-nav [data-walk] { width: 44px; min-width: 44px; padding-inline: 0; }
   .rotunda.walking .gallery-nav :is(.gaze,.rest,.begin,.sail,.feed) { padding-inline: 10px; }
+}
+@media (max-height: 510px) and (min-width: 601px) {
+  .rotunda.walking[data-space="11"] .gallery-nav { flex: none; flex-wrap: wrap; gap: 6px; width: min(56%,440px); }
+  .rotunda.walking[data-space="11"] .gallery-nav button { flex: 1 1 0; min-width: 0; padding: 4px 6px; line-height: 1.15; white-space: normal; }
+  .rotunda.walking[data-space="11"] .gallery-nav a { display: none; }
 }
 @media (max-height: 510px) and (max-width: 600px) {
   .rotunda :is(.compass,.hud) { top: 112px; }

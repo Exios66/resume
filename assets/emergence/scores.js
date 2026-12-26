@@ -242,7 +242,7 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, wash, breat
         depth(out, 170, .010, .045);
       },
       sources: [
-        slow({ notes:[[110,164.8,220,329.6],[98,146.8,220,293.7],[130.8,196,261.6,329.6],[87.3,130.8,220,261.6]], level:.015, every:[14,14], open:700 }),
+        slow({ notes:[[110,164.8,277.2,329.6],[82.4,130.8,220,329.6],[87.3,130.8,220,261.6],[110,164.8,261.6,329.6]], level:.015, every:[14,14], open:700 }),
         // The lift: a soft clunk, then a low hum that rises with the cab and settles.
         { cue:"lift", echo:.3, build() {}, event(to, at) {
           note(to, at, 150, 96, .14, .020, .010); note(to, at+1.05, 128, 90, .12, .014, .010);
@@ -258,23 +258,24 @@ export function scores({ gain, filter, loop, tone, sway, note, puff, wash, breat
       send:.7,
       build(out) { depth(out, 140, .010, .031); },
       sources: [
-        slow({ notes:[[82.4,123.5,185,246.9],[110,164.8,220,277.2],[73.4,146.8,220,277.2],[98,146.8,196,246.9]], level:.017, every:[16,16], open:520, rise:6, stay:4, fall:9 }),
+        // One note is held all night while the bass moves under it.
+        slow({ notes:[[73.4,146.8,207.7,277.2],[82.4,146.8,207.7,329.6],[92.5,138.6,207.7,277.2],[73.4,164.8,207.7,329.6]], level:.0138, every:[16,16], open:520, rise:6, stay:4, fall:9 }),
         // Now and then a star is heard: one glass note, a long way up.
         { every:[7,16], echo:1, build(to) { this.sides = [aside(to,-.6), aside(to,.6)]; }, event(to, at) {
-          strike(pick(this.sides), at, "glass", pick([329.6,370,440,493.9,554.4]), .008+.004*random());
+          strike(pick(this.sides), at, "glass", pick([329.6,370,415.3,493.9,554.4]), .008+.004*random());
         } },
         // A star chosen, by its layer: the low layers low, the high ones high.
-        ...[220,246.9,277.2,329.6,370,440,493.9,554.4].map((f, k) => ({ cue:"star"+k, echo:.9, build() {}, event(to, at) {
+        ...[207.7,246.9,277.2,329.6,370,415.3,493.9,554.4].map((f, k) => ({ cue:"star"+k, echo:.9, build() {}, event(to, at) {
           strike(to, at, "glass", f, .017); strike(to, at+.16, "glass", f*1.5, .006);
         } })),
         // A push: a swell that runs away across the dome.
         { cue:"push", echo:1, build(to) { this.sides = [aside(to,-.5), aside(to,.5)]; }, event(to, at) {
           note(to, at, 98, 65, 1.6, .022, .05);
-          [220,277.2,329.6,440].forEach((f, i) => note(this.sides[i%2], at+.12+i*.17, f, f*1.004, 1.9, .009-.0014*i, .25));
+          [207.7,277.2,329.6,415.3].forEach((f, i) => note(this.sides[i%2], at+.12+i*.17, f, f*1.004, 1.9, .009-.0014*i, .25));
         } },
         // The sky going out, star by star, to the few that are left: a slow fall.
         { cue:"sift", echo:1, build() {}, event(to, at) {
-          [554.4,440,329.6,277.2,220,164.8].forEach((f, i) => note(to, at+i*.24, f, f*.997, 1.8, .009, .12));
+          [554.4,415.3,329.6,277.2,207.7,164.8].forEach((f, i) => note(to, at+i*.24, f, f*.997, 1.8, .009, .12));
         } }
       ]
     },

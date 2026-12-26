@@ -2299,11 +2299,11 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   // Everything a trip needs comes down the line the first time: the gallery, and for the planetarium its sky and stories.
   async function prepare(destination) {
     if (destination>=10 && !upper) {
-      const made = await import("./upper.js?v=a41c96f707");
+      const made = await import("./upper.js?v=e16d7524ea");
       if (!life.signal.aborted) { draw.raise(made); upper = made; }
     }
     if (destination===11 && !sky) {
-      const [{ starroom },plan] = await Promise.all([import("./starroom.js?v=60ec470fa8"),import("./planetarium.js?v=5d73631fec")]);
+      const [{ starroom },plan] = await Promise.all([import("./starroom.js?v=a553f684de"),import("./planetarium.js?v=5d73631fec")]);
       const made = await starroom(draw,{ time:() => time, still:() => paused, here:() => active && room===11, sing, paint:() => { if (paused) paint(); else start(); },
         lookUp(to) { if (paused) tilt(to); else aim = to; },
         say(name,note,story) {
@@ -2548,7 +2548,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
     surface();
     tell();
     offerSeat();
-    if (trip || goal?.between && room===10) return;
+    // While the page is going on to another space, what stands before the visitor in this one is no news.
+    if (trip || goal?.between && room===10 || dialog.dataset.space !== String(room)) return;
     if (room===10) return update(upstairsBy());
     if (room >= 0) return;
     let target = -1;
@@ -2891,6 +2892,8 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       else regain();
     },
     enter(index,near,destination) {
+      trip = null;
+      // A ride that is left half way does not end where it was going.
       trip = null;
       clear();
       seat = null;

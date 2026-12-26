@@ -3776,7 +3776,10 @@ def test_museum_sound_stays_gentle(site):
         # Hiss is noise above 700 Hz. It stood at -55 in the garden, the pavilion and the Tide hall, and at -44 over the pool.
         assert max(most["rooms"]["air"], most["garden"]["air"]) < -62 and most["waves"]["air"] < -48, rounded
         # Notes lead in every room but the wave room, where it is the water.
-        assert max(most["rooms"]["water"], most["garden"]["water"]) < .3 and min(one["water"] for one in small["waves"]) > .5, rounded
+        # Far from the pool, in the alcove, the gulps along the walls lead, and they have a pitch, so this measure takes them
+        # for notes: over six performances the share there is .45 to .53, and .42 to .51 with the chords silenced.
+        assert max(most["rooms"]["water"], most["garden"]["water"]) < .3, rounded
+        assert min(places[name]["phone"]["water"] for name in ("waves 0,-4.4", "waves 1.8,-0.1")) > .55 and places["waves -9,11"]["phone"]["water"] > .4, rounded
         assert min(one["loud"] for one in small["waves"]) > most["garden"]["loud"], rounded
         assert heard["whale"]["loud"] - places["aquarium -0.8,4"]["loud"] < 3, rounded
         rooms = ["orbits", "flight", "grove", "tide", "pavilion", "lattice", None, None, "sorting"]
@@ -6906,7 +6909,7 @@ def test_museum_controls_fit_every_screen(site, width, height):
         page.keyboard.press("ArrowUp")
         expect(dialog.locator("a")).to_be_visible()
         assert dialog.evaluate(CONTROL_FAULTS) == []
-        for room, space in ((".garden", "7"), (".aquarium", "6"), (".upstairs", "10"), (".waves", "9")):
+        for room, space in ((".upstairs", "10"), (".garden", "7"), (".aquarium", "6"), (".waves", "9")):
             expect(dialog.locator(room)).to_be_enabled(timeout=ROOM_OPENS)
             dialog.locator(room).click()
             expect(dialog).to_have_attribute("data-space", space, timeout=ROOM_OPENS)
@@ -7133,7 +7136,7 @@ def test_the_ways_out_that_stay_on_a_phone_stand_in_one_row(site):
         away: all.filter(e => !e.matches('.aquarium, .garden, .waves, .walk')).map(e => getComputedStyle(e).opacity) }; }"""
     try:
         dialog = _open_museum(page, base)
-        for space in (6, 7, 9, 10):
+        for space in (10, 6, 7, 9):
             _enter(page, dialog, space)
             expect(dialog).to_have_class(re.compile(r"\bobserving\b"), timeout=12000)
             page.wait_for_function("getComputedStyle(document.querySelector('.tools .sound')).opacity === '0'")
@@ -8804,7 +8807,7 @@ def test_the_second_floor_survives_a_dropped_download(site, dropped):
 
 
 def test_the_hall_s_tools_fit_side_by_side_on_every_phone(site):
-    """With Upstairs among them, the hall's tools stand four across in two rows. No word runs into the next or off its button."""
+    """With Upstairs among them, the hall's tools stand four across in two rows on a phone, and in one row from there on. No word runs into the next or off its button."""
     browser, base = site
     page = browser.new_page(viewport={"width": 320, "height": 700}, reduced_motion="reduce")
     try:
@@ -8812,12 +8815,12 @@ def test_the_hall_s_tools_fit_side_by_side_on_every_phone(site):
         for map_open in (False, True):
             if map_open:
                 dialog.locator(".plan").click()
-            for width in (320, 344, 360, 375, 390, 412, 430):
+            for width in (320, 344, 360, 375, 390, 412, 430, 600, 601, 700, 761, 1021):
                 page.set_viewport_size({"width": width, "height": 700})
                 tools = dialog.evaluate("""d => [...d.querySelectorAll('.tools > *')].filter(e => e.checkVisibility()).map(e => {
                   const words = document.createRange(); words.selectNodeContents(e); const box = e.getBoundingClientRect(), text = words.getBoundingClientRect();
                   return { name: e.textContent.trim().slice(0, 9), row: box.top, spare: e.matches('select') ? 1 : box.width-text.width, high: box.height, right: box.right }; })""")
-                assert len(tools) == 8 and len({tool["row"] for tool in tools}) == 2, (width, tools)
-                assert all(tool["spare"] >= 1 and tool["high"] >= 44 and tool["right"] <= width for tool in tools), (width, tools)
+                assert len(tools) == 8 and len({tool["row"] for tool in tools}) == (2 if width <= 600 else 1), (width, tools)
+                assert all(tool["spare"] >= 1 and tool["high"] >= (44 if width <= 600 else 36) and tool["right"] <= width for tool in tools), (width, tools)
     finally:
         page.close()

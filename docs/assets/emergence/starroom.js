@@ -3,7 +3,7 @@
 // the first time somebody goes in, with the sky and the recorded stories.
 import { charted, guide, starAt, onDome, nearest, controlAt, neurons, room } from "./planetarium.js?v=5d73631fec";
 
-const written = ["atlas/ring-0.json?v=2ad49ee228","atlas/ring-1.json?v=8ce3351e5d","atlas/ring-2.json?v=d059764054","atlas/ring-3.json?v=521efda6d6","atlas/ring-4.json?v=c75bdef8eb","atlas/ring-5.json?v=b7483ef82b","atlas/ring-6.json?v=9fcfa845af","atlas/ring-7.json?v=e7c07e88d6"];
+const written = ["atlas/ring-0.json?v=6b4c8c32ac","atlas/ring-1.json?v=a9f82088a2","atlas/ring-2.json?v=adac6e4ce4","atlas/ring-3.json?v=94af04a714","atlas/ring-4.json?v=4ec967cd3e","atlas/ring-5.json?v=9d671e35ec","atlas/ring-6.json?v=096606c1a9","atlas/ring-7.json?v=09b007bc1c"];
 const fetched = async (name, kind) => {
   const answer = await fetch(new URL(name,import.meta.url));
   if (!answer.ok) throw Error("The atlas did not load");

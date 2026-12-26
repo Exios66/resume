@@ -19,8 +19,8 @@
 import { airStones, falls, skeleton, jellies, outlets, pools, chimes, frogs, shore, spout, fountain, immersed } from "./places.js?v=a3bfae7c15";
 import { sorting } from "./mailroom.js?v=9912c6b08e";
 import { instruments } from "./instruments.js?v=72c37b205c";
-import { scores } from "./scores.js?v=5eebef7d98";
-export { spaceOf } from "./scores.js?v=5eebef7d98";
+import { scores } from "./scores.js?v=1ad5b4ba21";
+export { spaceOf } from "./scores.js?v=1ad5b4ba21";
 const { random, sin, cos, PI, hypot, min, max } = Math;
 const pick = list => list[random()*list.length|0];
 
