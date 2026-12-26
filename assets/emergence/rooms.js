@@ -6,6 +6,7 @@ import { aquarium } from "./aquarium.js";
 import { mailroom, letterChute, chute } from "./mailroom.js";
 import { lectern, lecternModel } from "./lectern.js";
 import { helm, helmModel } from "./helm.js";
+import { lift, liftModel } from "./lift.js";
 import { doorway, landmark } from "./landmarks.js";
 import { parting, runsOf, tracePoint } from "./exhibits.js";
 const { cos, sin, PI } = Math;
@@ -186,17 +187,27 @@ function workshop() {
   return { data, random, box, rod, limb, curve, quad, tri, bud, bead, rock, voxels };
 }
 // What has been added to the hall since its mesh was made, as triangles in the same millimetres, each turned to
-// its place: the mailroom's letter chute on the west pier, and the lectern with the guest book.
+// its place: the mailroom's letter chute on the west pier, the lectern with the guest book, and the lift. The lift comes
+// last and casts no shadow: solid says how many corners there are before it.
 export function hallAdditions() {
-  return new Float32Array([[letterChute,chute.turn],[lecternModel,lectern.turn]].flatMap(([build,turn]) => {
+  let solid = 0;
+  const parts = [[letterChute,chute.turn],[lecternModel,lectern.turn],[liftModel,lift.turn]].map(([build,turn]) => {
     const { data, ...kit }=workshop(), s=sin(turn), c=cos(turn);
     build(kit);
     for (let i=0;i<data.length;i+=4) {
       const [x,y]=[data[i],data[i+1]];
       data[i]=x*c+y*s; data[i+1]=y*c-x*s;
     }
+    if (build!==liftModel) solid+=data.length/4;
     return data;
-  }));
+  });
+  return Object.assign(new Float32Array(parts.flat()),{ solid });
+}
+// Triangles for a part of the hall that is only meshed when it is needed, in the same millimetres.
+export function meshed(build) {
+  const { data, ...kit }=workshop();
+  build(kit);
+  return new Float32Array(data);
 }
 
 // --- The nine rooms ---

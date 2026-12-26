@@ -1,7 +1,7 @@
 import { portraitCard } from "./field-guide.js";
 import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js";
 import { compass } from "./compass.js";
-import { interior, hallAdditions, gardenPath, roomPath } from "./rooms.js";
+import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js";
 import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js";
 import { pond, pondField, overWater, residents } from "./garden.js";
 import { bathysphere, dome, lamps, signs, signSize, screenHigh, curtainHigh, arrival, aquariumPath, clearSight, seatBy, onSeat, standing } from "./aquarium.js";
@@ -18,6 +18,7 @@ import { acts, begun, glowing, lasts, heads, runsOf, parting } from "./exhibits.
 import { crowns } from "./flora.js";
 import { wavePass } from "./waveroom.js";
 import { helm, helmPass, helmSources, helmLight } from "./helm.js";
+import { lift, liftPass, liftSources, hoisted, cabLight, galleryLight } from "./lift.js";
 import { pool, desk, keyboard as keys, hours, wavePath, waveSeat, waveWay, waterAhead, ontoDesk, seatAhead, onWaveSeat, overlooks, sees, lapsBy, dripsBy, dripAt, drips, bellAt } from "./poolroom.js";
 import { carried, pigeonholes, letters, posted, post, mailroomPath, gate, wall } from "./mailroom.js";
 import { bays, isGallery, hallPath } from "./bays.js";
@@ -48,6 +49,9 @@ ${movement}
 #if hall==8
 ${carried}
 #endif
+#if hall<0
+${hoisted}
+#endif
 void main() {
   uv = vec2(0.);
   soft = vec3(0.);
@@ -70,6 +74,10 @@ void main() {
     world = moved(point.xyz * .001, point.w);
 #if hall==8
     if (material==34 || material==35) world = delivered(point.xyz*.001,point.w);
+#endif
+#if hall<0
+    // The lift's cab, its doors and its dial (lift.js).
+    if (material>31) { world = hoisted(world,material>>5); material &= 31; }
 #endif
     // What an exhibit has moved is lit by its faces: its smooth normals describe it at rest.
     if (distance(world,point.xyz*.001)<1e-4) soft = smoothed.xyz;
@@ -106,6 +114,9 @@ ${sunlight}
 ${waterLight}
 uniform vec4 eye;
 uniform float stature;
+#if hall<0
+uniform vec3 hoist;
+#endif
 ${swell}
 ${begun}
 ${glowing}
@@ -1027,6 +1038,8 @@ void main() {
     vec3 to=vec3(${lecternLamp.map(v => v.toFixed(3)).join(",")})-world;
     float far=dot(to,to);
     rgb+=base*vec3(1.,.66,.32)*(.2+.8*max(0.,dot(n,to*inversesqrt(far))))*.20/(.10+far)*smoothstep(-.01,.08,to.z);
+    ${cabLight}
+    ${galleryLight}
     if (material==5) { rgb=vec3(1.,.88,.62); glow=.85; }
   }
 #endif
@@ -1121,7 +1134,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
   // carries the skies, water and materials of the other eight.
   const written = (room, part) => [vertex,fragment].map(source => source.replace("\n","\n#define hall ("+room+")\n#define part ("+part+")\n"));
   // The hall's and the animals' are begun here, so the driver has the downloads' time to work on them.
-  for (const pair of [written(-1,-1),written(-1,3),reefSources,jellySources,gardenSources,glassSources,chandelierSources,motesSources,lightsSources,helmSources]) begin(gl,...pair);
+  for (const pair of [written(-1,-1),written(-1,3),reefSources,jellySources,gardenSources,glassSources,chandelierSources,motesSources,lightsSources,helmSources,liftSources]) begin(gl,...pair);
   const bytes = await fetch(new URL("rotunda.bin", import.meta.url), { signal }).then(response => {
     if (!response.ok) throw Error("Missing room geometry");
     return response.arrayBuffer();
@@ -1136,7 +1149,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
       const [vert,frag] = written(room,part);
       const program = compile(gl,vert,frag);
       set = { program };
-      for (const name of ["eye","stature","scale","dial","clockTime","lift","koi","fed","since","heads","mail","posted","fleet"]) set[name] = gl.getUniformLocation(program,name);
+      for (const name of ["eye","stature","scale","dial","clockTime","lift","koi","fed","since","heads","mail","posted","fleet","hoist"]) set[name] = gl.getUniformLocation(program,name);
       gl.useProgram(program);
       for (const [name,unit] of [["medal",0],["paintings",1],["shade",2],["grains",5],["grown",12],["lettering",15]]) gl.uniform1i(gl.getUniformLocation(program,name),unit);
       gl.uniform4f(gl.getUniformLocation(program,"sunFrame"),...frame);
@@ -1160,7 +1173,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
   gl.clearColor(.045,.06,.13,1);
   const gallery = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,gallery);
-  // The hall's own mesh, and after it the letter chute and the lectern, which have no inside to hide.
+  // The hall's own mesh, and after it the letter chute, the lectern and the lift, which have no inside to hide.
   const hallMesh=new Int16Array(bytes,4,(offset-4)/2), added=hallAdditions(), extra=welded(added);
   const vertices=new Int16Array(hallMesh.length+extra.vertices.length);
   vertices.set(hallMesh); vertices.set(extra.vertices,hallMesh.length);
@@ -1177,17 +1190,20 @@ async function build(gl, canvas, tiles, portrait, signal) {
     const face=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
     return Math.abs(face[2])/(Math.hypot(...face) || 1);
   };
-  const [below,over]=[[],[]];
-  for (let i=0;i<hallIndex.length;i+=3) (lid(i) ? over : below).push(...hallIndex.subarray(i,i+3));
+  // Just below them come the lamps in the cove. Upstairs the gallery's floor lies over those.
+  const [below,over,cove]=[[],[],[]], high=i => [0,1,2].some(k => hallMesh[4*hallIndex[i+k]+2]>8560);
+  for (let i=0;i<hallIndex.length;i+=3) (lid(i) ? over : high(i) ? cove : below).push(...hallIndex.subarray(i,i+3));
+  const open=below.length;
+  below.push(...cove);
   hallIndex.set(below); hallIndex.set(over,below.length);
   indices.set(hallIndex); indices.set(extra.index.map(i => i+hallMesh.length/4),hallIndex.length);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
   // Blender exports adjacent prisms together. Bound each run once, then
   // coalesce visible runs without rebuilding the index buffer on turns.
   const runs=[];
-  for (let start=0;start<below.length;start+=384) {
+  for (let start=0,end;start<below.length;start=end) {
     let left=Infinity, right=-Infinity, near=Infinity, far=-Infinity;
-    const end=Math.min(start+384,below.length);
+    end=Math.min(start+384,start<open ? open : below.length);
     for (let i=start;i<end;i++) {
       const j=4*indices[i], x=vertices[j]*.001, y=vertices[j+1]*.001;
       left=Math.min(left,x); right=Math.max(right,x);
@@ -1195,21 +1211,22 @@ async function build(gl, canvas, tiles, portrait, signal) {
     }
     runs.push({start,end,x:(left+right)/2,y:(near+far)/2,r:Math.hypot(right-left,far-near)/2});
   }
-  function drawHall(x,y,angle,scaleX) {
-    const s=Math.sin(angle), c=Math.cos(angle), margin=Math.hypot(1,scaleX);
+  function drawHall(x,y,angle,scaleX,whole) {
+    const s=Math.sin(angle), c=Math.cos(angle), margin=Math.hypot(1,scaleX), last=whole ? below.length : open;
     let start=0;
     gl.enable(gl.CULL_FACE);
     for (const run of runs) {
+      if (run.start>=last) break;
       const dx=run.x-x, dy=run.y-y;
       if (dx*s+dy*c+run.r*margin >= Math.abs(dx*c-dy*s)*scaleX) continue;
       if (run.start>start) gl.drawElements(gl.TRIANGLES,run.start-start,gl.UNSIGNED_SHORT,2*start);
       start=run.end;
     }
-    if (start<below.length) gl.drawElements(gl.TRIANGLES,below.length-start,gl.UNSIGNED_SHORT,2*start);
+    if (start<last) gl.drawElements(gl.TRIANGLES,last-start,gl.UNSIGNED_SHORT,2*start);
     gl.disable(gl.CULL_FACE);
     gl.drawElements(gl.TRIANGLES,extra.index.length,gl.UNSIGNED_SHORT,2*hallIndex.length);
   }
-  const medals = tiles.map(tile => {
+  function medallion(tile) {
     const texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
@@ -1219,7 +1236,8 @@ async function build(gl, canvas, tiles, portrait, signal) {
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
     gl.generateMipmap(gl.TEXTURE_2D);
     return texture;
-  });
+  }
+  const medals = tiles.map(medallion);
   // The painted nights, and the patches that take the moon out of them (make-murals.cjs).
   // With them come the aquarium's signs (make-signs.cjs).
   const murals = ["murals.webp","moonless.webp","signs.webp"].map(name => Object.assign(new Image(),{ src:new URL(name,import.meta.url) }));
@@ -1272,7 +1290,10 @@ async function build(gl, canvas, tiles, portrait, signal) {
   const shadows=shadowPass(gl,scene);
   const reef=reefPass(gl,scene);
   const finish=finishPass(gl,scene);
-  const swim=shoal(gl,scene), life=gardenLife(gl,scene), glaze=glassPass(gl,scene), crystal=chandelierPass(gl,scene), drift=motesPass(gl,scene), glows=lightsPass(gl,scene), waves=wavePass(gl), tube=helmPass(gl,scene);
+  const swim=shoal(gl,scene), life=gardenLife(gl,scene), glaze=glassPass(gl,scene), crystal=chandelierPass(gl,scene), drift=motesPass(gl,scene), glows=lightsPass(gl,scene), waves=wavePass(gl), tube=helmPass(gl,scene), cage=liftPass(gl,scene);
+  // How the lift stands: its cab's height, and how far its doors are open, below and above. It waits downstairs, open.
+  const hoist=[0,1,0];
+  let upstairs=null;
   let meal, started=null;
   let picked=-1;
   const wing = gl.createBuffer(), wingIndex = gl.createBuffer(), wingNormals = gl.createBuffer();
@@ -1314,8 +1335,8 @@ async function build(gl, canvas, tiles, portrait, signal) {
       planes:room===1 && fleet(time), fish:room===7 && life.at(time,meal,frame) };
   }
   // Take up a part's program with everything this frame needs.
-  function ready(part,shot) {
-    const { room,time,frame,lift,since,camera,zoom,lead,mail,filled,planes,fish }=shot, at=stage(room,part,frame);
+  function ready(part,shot,place=shot.room) {
+    const { time,frame,lift,since,camera,zoom,lead,mail,filled,planes,fish }=shot, at=stage(place,part,frame);
     gl.uniform2f(at.scale,...zoom);
     gl.uniform1f(at.lift,lift);
     gl.uniform4f(at.eye,...camera.slice(0,4));
@@ -1323,6 +1344,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
     gl.uniform4f(at.dial,0,0,0,0);
     gl.uniform1f(at.clockTime,time);
     gl.uniform1f(at.since,since);
+    if (at.hoist) gl.uniform3f(at.hoist,...hoist);
     if (lead) gl.uniform3fv(at.heads,lead);
     if (mail) { gl.uniform4fv(at.mail,mail); gl.uniform4fv(at.posted,filled); }
     if (planes) gl.uniform4fv(at.fleet,planes);
@@ -1383,7 +1405,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
   }
   const drawSpace = room => {
     if (room>=0) gl.drawElements(gl.TRIANGLES,count,gl.UNSIGNED_INT,0);
-    else gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
+    else gl.drawElements(gl.TRIANGLES,hallIndex.length+added.solid,gl.UNSIGNED_SHORT,0);
   };
   // Depth first, then colour only where a surface is the nearest: leaves and columns stand many deep.
   // Cull only the camera pass. Trees and reef outside the view still cast shadows.
@@ -1458,10 +1480,38 @@ async function build(gl, canvas, tiles, portrait, signal) {
   }
   function drawHallScene(shot) {
     ready(3,shot);
-    gl.enable(gl.CULL_FACE);
-    gl.drawElements(gl.TRIANGLES,over.length,gl.UNSIGNED_SHORT,2*below.length);
-    gl.disable(gl.CULL_FACE);
-    drawRotunda(shot.x,shot.y,shot.angle,shot.zoom[0],ready(-1,shot).dial);
+    // The vault is painted first and keeps no depth, so that the lift's crown can stand against it. Its lid goes into the
+    // depth last, for the pass that finishes the picture.
+    const vaulted=() => {
+      gl.enable(gl.CULL_FACE);
+      gl.drawElements(gl.TRIANGLES,over.length,gl.UNSIGNED_SHORT,2*below.length);
+      gl.disable(gl.CULL_FACE);
+    };
+    gl.depthMask(false);
+    vaulted();
+    gl.depthMask(true);
+    drawRotunda(shot.x,shot.y,shot.angle,shot.zoom[0],ready(-1,shot).dial,true);
+    gl.colorMask(false,false,false,false);
+    vaulted();
+    gl.colorMask(true,true,true,true);
+    veiled(premultiplied,() => cage(shot.camera,shot.zoom,shot.lift,hoist));
+  }
+  // Upstairs the same hall lies below, under the gallery's own floor, wall and vault (upper.js).
+  function drawUpstairs(shot) {
+    upstairs.bind();
+    ready(3,shot,10);
+    gl.depthMask(false);
+    upstairs.vault();
+    gl.depthMask(true);
+    bindSpace(-1);
+    const { dial }=ready(-1,shot);
+    drawRotunda(shot.x,shot.y,shot.angle,shot.zoom[0],dial,false);
+    upstairs.bind();
+    upstairs.draw();
+    veiled(premultiplied,() => upstairs.signs(dial));
+    gl.uniform4f(dial,0,0,0,0);
+    bindSpace(-1);
+    veiled(premultiplied,() => cage(shot.camera,shot.zoom,shot.lift,hoist));
   }
   // The wave room is worked out along each line of sight and has no mesh, no shadow map and no depth.
   function drawWaves(shot, target) {
@@ -1472,12 +1522,15 @@ async function build(gl, canvas, tiles, portrait, signal) {
     if (room===6) drawTank(shot,target,auto);
     else if (room===7) drawGarden(shot);
     else if (room>=0) drawWing(shot);
+    else if (shot.above) drawUpstairs(shot);
     else drawHallScene(shot);
   }
-  const draw = (x,y,angle,room,time,moving,elapsed,swimming,look=0,height=standing) => {
+  const draw = (x,y,angle,place,time,moving,elapsed,swimming,look=0,height=standing) => {
     if (!canvas.clientWidth || !canvas.clientHeight) return;
+    // The gallery upstairs is a part of the hall, seen from higher up.
+    const above=place===10, room=above ? -1 : place;
     const auto=quality.value==="auto", [w,h]=sizeBuffer(room,auto,moving || swimming,elapsed);
-    const shot=compose(x,y,angle,room,time,look,w,h,height), { frame,lift,camera,zoom }=shot, main=room<0 ? -1 : 0, deep=!auto || budget.deep;
+    const shot=Object.assign(compose(x,y,angle,room,time,look,w,h,height),{ above }), { frame,lift,camera,zoom }=shot, main=room<0 ? -1 : 0, deep=!auto || budget.deep;
     draw.view={x,y,angle,sx:zoom[0],sy:zoom[1],time,lift,eye:height};
     if (room===9) return drawWaves(shot,finish.begin(w,h,!auto || budget.effects));
     bindSpace(room);
@@ -1493,8 +1546,8 @@ async function build(gl, canvas, tiles, portrait, signal) {
     // Every frame ends in the room's main program.
     stage(room,main,frame);
   };
-  function drawRotunda(x,y,angle,scaleX,dial) {
-    drawHall(x,y,angle,scaleX);
+  function drawRotunda(x,y,angle,scaleX,dial,whole) {
+    drawHall(x,y,angle,scaleX,whole);
     veiled(premultiplied,() => medals.forEach((texture,i) => {
       gl.uniform4f(dial,bays[i].x,bays[i].y,bays[i].z,bays[i].size);
       gl.bindTexture(gl.TEXTURE_2D,texture);
@@ -1502,6 +1555,35 @@ async function build(gl, canvas, tiles, portrait, signal) {
     }));
     gl.uniform4f(dial,0,0,0,0);
   }
+  // Builds the gallery upstairs, once, given its module.
+  draw.raise = ({ upperModel, lidCorners, plaques }) => {
+    if (upstairs) return;
+    const mesh=welded(meshed(upperModel)), [points,index]=[gl.createBuffer(),gl.createBuffer()], solid=mesh.index.length-lidCorners;
+    begin(gl,...written(10,3));
+    const signs=plaques.map(sign => {
+      const sheet=Object.assign(document.createElement("canvas"),{ width:1024, height:1024 });
+      sign.draw(sheet.getContext("2d"),1024);
+      return { ...sign, texture:medallion(sheet) };
+    });
+    const bind=() => {
+      gl.bindBuffer(gl.ARRAY_BUFFER,points);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,index);
+      gl.vertexAttribPointer(0,4,gl.SHORT,false,0,0);
+    };
+    bind();
+    gl.bufferData(gl.ARRAY_BUFFER,new Int16Array(mesh.vertices),gl.STATIC_DRAW);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.index,gl.STATIC_DRAW);
+    upstairs={ bind, draw:() => gl.drawElements(gl.TRIANGLES,solid,gl.UNSIGNED_INT,0), vault:() => gl.drawElements(gl.TRIANGLES,lidCorners,gl.UNSIGNED_INT,4*solid),
+      signs(dial) {
+        for (const { x,y,z,size,texture } of signs) {
+          gl.uniform4f(dial,x,y,z,size);
+          gl.bindTexture(gl.TEXTURE_2D,texture);
+          gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+        }
+      } };
+    bindSpace(loaded>=0 ? loaded : -1);
+  };
+  draw.hoist = hoist;
   // Out of sight, hold only the meshes, shaders and small textures that make coming back
   // instant; every buffer the size of the screen goes back to the device.
   draw.rest = () => {
