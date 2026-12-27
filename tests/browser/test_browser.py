@@ -8789,6 +8789,56 @@ def test_with_less_motion_the_lift_simply_arrives(site):
         page.close()
 
 
+@pytest.mark.parametrize("width, height, least", [(320, 568, 14), (375, 812, 20), (812, 375, 17), (1280, 800, 28)])
+def test_the_story_in_the_planetarium_is_level_large_and_clear_of_the_controls(site, width, height, least):
+    """What the AI wrote hangs upright in the sky: its page is a level rectangle on the screen, between the controls and
+    the placard, in letters large enough to read. Turning the phone sets it again to fit."""
+    browser, base = site
+    page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
+    page.add_init_script(_SIGHT + """;(() => {
+      const P = WebGL2RenderingContext.prototype, name = new WeakMap(), locate = P.getUniformLocation, three = P.uniform3f, four = P.uniform4f, C = CanvasRenderingContext2D.prototype, fill = C.fillText;
+      window.leaf = { letters: [] };
+      P.getUniformLocation = function(program, n) { const at = locate.call(this, program, n); if (at) name.set(at, n); return at; };
+      P.uniform3f = function(at, ...v) { if (name.get(at) === 'middle') leaf.middle = v; return three.call(this, at, ...v); };
+      P.uniform4f = function(at, ...v) { if (name.get(at) === 'way') leaf.way = v; return four.call(this, at, ...v); };
+      C.fillText = function(text, ...at) { if (this.font.includes('Newsreader')) leaf.letters.push([text, parseFloat(this.font.match(/([\\d.]+)px/)[1])]); return fill.call(this, text, ...at); };
+      window.corners = () => [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([u, v]) => { const { middle: m, way: w } = leaf; return onScreen([m[0]+u*w[0]*w[2], m[1]+u*w[1]*w[2], m[2]+v*w[3]]); });
+    })()""")
+
+    def held(least):
+        corners = page.evaluate("corners()")
+        assert all(corners), corners
+        (a, b), (c, d), (e, f), (g, h) = corners
+        assert abs(b - d) < 1 and abs(f - h) < 1 and abs(a - e) < 1 and abs(c - g) < 1, corners
+        assert a >= 0 and c <= page.viewport_size["width"], corners
+        parts = page.evaluate("""() => [...document.querySelectorAll('#museum :is(.tools,.ways,.compass,.hud,.placard,.gallery-nav)')].map(part => {
+          const { left, right, top, bottom, width } = part.getBoundingClientRect(); return width ? [part.className, left, right, top, bottom] : null; }).filter(Boolean)""")
+        for what, left, right, top, bottom in parts:
+            assert right <= a or left >= c or bottom <= b or top >= f, (what, left, right, top, bottom, corners)
+        letters = page.evaluate("leaf.letters")
+        assert "hid under his bed" in " ".join(text for text, _ in letters), letters
+        assert min(size for _, size in letters) >= least, letters
+
+    try:
+        dialog = _open_museum(page, base)
+        dialog.locator(".upstairs").click()
+        expect(dialog).to_have_attribute("data-space", "10", timeout=ROOM_OPENS)
+        dialog.evaluate("d => d.dispatchEvent(new CustomEvent('through', { detail: 11 }))")
+        expect(dialog).to_have_attribute("data-space", "11", timeout=ROOM_OPENS)
+        page.mouse.move(width / 2, height / 2)
+        dialog.locator(".begin").click()
+        expect(dialog.locator(".caption .spoken")).to_contain_text("The AI goes on, with this star pushed: saw a big dog")
+        held(least)
+        if width == 375:
+            page.evaluate("leaf.letters = []")
+            page.set_viewport_size({"width": height, "height": width})
+            page.wait_for_function("leaf.letters.length > 0")
+            page.wait_for_timeout(500)
+            held(17)
+    finally:
+        page.close()
+
+
 def test_a_visitor_called_away_on_the_way_into_the_lift_can_walk_on(site):
     """Another window, or a tap beside it, while one steps into the cab: the ride comes, or one is back on the floor."""
     browser, base = site

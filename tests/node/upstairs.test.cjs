@@ -154,6 +154,28 @@ test("what the console says is what was recorded: the counts, the story and how 
   }
 });
 
+test("every recorded story is set whole, in letters large enough to read, wherever it is read", async () => {
+  const { guide, laid, neurons } = await museum("planetarium"), data = stories(), says = guide(data);
+  // About as wide as the placard's letters are. The browser measures the real ones.
+  const wide = (text, size, small) => text.length*size*(small ? .56 : .44);
+  const pages = says.dial.map(k => says.chosen(k).page);
+  for (let layer = 0; layer < 8; layer++) {
+    const each = ring(layer);
+    for (let n = 0; n < neurons; n += 13) pages.push(says.pushed(layer*neurons+n,50,each).page,says.random(layer*neurons+n,n%256,each).page);
+  }
+  // What the buttons leave free on a small phone, on a common one upright and on its side, and on a desk.
+  for (const [w,h,least] of [[288,215,14.5],[343,330,20],[612,150,17],[720,480,28]]) for (const page of pages) {
+    const { rows, size, high } = laid(page,w,h,wide), of = part => rows.filter(row => row.part===part).map(row => row.text).join(" ");
+    assert.ok(size>=least, page.story+" is set at "+size+" in "+w+" by "+h);
+    assert.ok(high<=h && rows.every(row => wide(row.text,row.size,!row.part)<=w));
+    // Only a word longer than a line is ever broken.
+    const letters = text => text.replaceAll(" ","");
+    assert.equal(of(1), page.lead); assert.equal(letters(of(2)), letters(page.story));
+    if (Math.max(...page.story.split(" ").map(word => word.length)) < 20) assert.equal(of(2), page.story);
+    assert.equal(of(0), "The story begins "+page.then);
+  }
+});
+
 test("a story is set in even lines that keep every word", async () => {
   const { wrapped } = await museum("planetarium");
   for (const { plain } of stories().openings) for (const wide of [22,30,37]) {

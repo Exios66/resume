@@ -1,6 +1,6 @@
 import { portraitCard } from "./field-guide.js?v=afa37efbba";
 import { begin, compile, sunlight, waterLight, swell, movement, frames, shadowPass, reefPass, finishPass, netUnit } from "./render-passes.js?v=516c919b0e";
-import { compass } from "./compass.js?v=dd7329643d";
+import { compass } from "./compass.js?v=8ab3ee2498";
 import { interior, hallAdditions, meshed, gardenPath, roomPath } from "./rooms.js?v=4262c30756";
 import { shoal, reefSources, species, counts, reach, casters, firsts } from "./reef.js?v=d7d2e374b9";
 import { pond, pondField, overWater, residents } from "./garden.js?v=6d4d5ddd22";
@@ -29,6 +29,8 @@ import { fleet, heard as timetable, tags, masts, mastHigh, runways, taxiway, gat
 import { lightsPass, lightsSources } from "./lights.js?v=dd2eff03ee";
 import { croaks, caller } from "./fauna.js?v=bca1ca8f94";
 import { gardenLife, gardenSources, visitors, feeding, feedingLasts, pondLight, poolLight } from "./pond.js?v=d2647f6249";
+// How far above the middle of the picture the horizon lies while the visitor looks straight ahead.
+const horizon = .07;
 
 const vertex = `#version 300 es
 layout(location=0) in vec4 point;
@@ -1324,7 +1326,7 @@ async function build(gl, canvas, tiles, portrait, signal) {
   // look shifts the lens: below 0 the view rises, above it sinks. Upright lines stay upright either way.
   function compose(x,y,angle,room,time,look,w,h,height) {
     const [f,frame]=lens(room,w,h);
-    const lift=Math.max(-.9,Math.min(1.05,.07+(room===7 ? .27*overWater(x,y) : 0)+look));
+    const lift=Math.max(-.9,Math.min(1.05,horizon+(room===7 ? .27*overWater(x,y) : 0)+look));
     // How long the exhibit has been going, or -1 at rest.
     const since=started!==null && time-started<acts[room]?.lasts ? time-started : -1, drawing=room===0 || room===4;
     if (room!==loaded && drawing) traced=runsOf(room,portrait);
@@ -2325,9 +2327,9 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
       if (!life.signal.aborted) { draw.raise(made); upper = made; }
     }
     if (destination===11 && !sky) {
-      const [{ starroom },plan] = await Promise.all([import("./starroom.js?v=4712b7eb33"),import("./planetarium.js?v=86a6894576")]);
+      const [{ starroom },plan] = await Promise.all([import("./starroom.js?v=2d39a0a6b6"),import("./planetarium.js?v=ef1edd0f79")]);
       const made = await starroom(draw,{ time:() => time, still:() => paused, here:() => active && room===11, sing, paint:() => { if (paused) paint(); else start(); },
-        lookUp(to) { if (paused) tilt(to); else aim = to; },
+        lookUp(to) { if (paused) tilt(to); else aim = to; }, horizon, space,
         say(name,note,story) {
           label("The Neuron Atlas",name,note);
           // The story is on the dome for the eye. It is said here for whoever listens instead.
@@ -2335,6 +2337,19 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
         } });
       if (!life.signal.aborted) sky = { ...made, plan };
     }
+  }
+  // The part of the picture that the buttons and the placard leave free about its middle, in the page's pixels.
+  function space() {
+    const { left, top, width, height } = canvas.getBoundingClientRect(), w = Math.min(720,width-(width>height ? 200 : 32)), x = (width-w)/2;
+    let from = 12, to = height-12;
+    for (const part of dialog.querySelectorAll(".ways,.tools,.compass,.hud,.placard,.gallery-nav")) {
+      const box = part.getBoundingClientRect();
+      if (!box.width || box.right-left < x || box.left-left > x+w) continue;
+      if (box.top+box.bottom < 2*top+height) from = Math.max(from,box.bottom-top);
+      else to = Math.min(to,box.top-top);
+    }
+    const gap = Math.max(8,Math.min(30,(to-from)*.08)), y = from+gap, h = Math.max(120,to-gap-y);
+    return { y, w, h, width, height };
   }
   const nearer = face => angle+Math.atan2(Math.sin(face-angle),Math.cos(face-angle));
   // The page's own part of a change of floor: the placard, the buttons and the sound.
@@ -2870,7 +2885,10 @@ export async function createWalk(dialog, tiles, update, unavailable, portrait, s
   // observed, which browsers report as an uncaught error, so it waits for the next frame. Leaving, or
   // drawing again, calls it off: this same view may be open and well by then.
   let failing;
-  const resized = new ResizeObserver(()=>paint(0,reason => { failing = requestAnimationFrame(()=>retire(reason)); }));
+  const resized = new ResizeObserver(() => {
+    paint(0,reason => { failing = requestAnimationFrame(()=>retire(reason)); });
+    if (active && room===11 && !trip) { sky.reshaped(); paint(); }
+  });
   resized.observe(canvas);
   function dispose() {
     active = false;

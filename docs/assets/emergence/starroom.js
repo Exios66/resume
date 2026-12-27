@@ -1,7 +1,7 @@
 // What a visitor does in the planetarium: the dial and levers of its console, a tap on a star, and what is said and
 // written of it. The plan and the words are in planetarium.js, the drawing in dome.js. The walk (walk.js) loads this
 // the first time somebody goes in, with the sky and the recorded stories.
-import { charted, guide, starAt, onDome, nearest, controlAt, neurons, room } from "./planetarium.js?v=86a6894576";
+import { charted, guide, starAt, nearest, controlAt, neurons, room } from "./planetarium.js?v=ef1edd0f79";
 
 const written = ["atlas/ring-0.json?v=6b4c8c32ac","atlas/ring-1.json?v=a9f82088a2","atlas/ring-2.json?v=adac6e4ce4","atlas/ring-3.json?v=94af04a714","atlas/ring-4.json?v=4ec967cd3e","atlas/ring-5.json?v=9d671e35ec","atlas/ring-6.json?v=096606c1a9","atlas/ring-7.json?v=09b007bc1c"];
 const fetched = async (name, kind) => {
@@ -14,7 +14,7 @@ const fetched = async (name, kind) => {
 const upward = .56;
 // draw: the walk's renderer. visitor: where they stand, the clock, and how to say, sound and show something.
 export async function starroom(draw, visitor) {
-  const [{ domePass }, bytes, stories] = await Promise.all([import("./dome.js?v=f266205cb4"),fetched("atlas/sky.bin?v=d56d2dee2a","arrayBuffer"),fetched("atlas/stories.json?v=1b004e2565","json")]);
+  const [{ domePass }, bytes, stories] = await Promise.all([import("./dome.js?v=1300ceb0f1"),fetched("atlas/sky.bin?v=d56d2dee2a","arrayBuffer"),fetched("atlas/stories.json?v=1b004e2565","json")]);
   draw.openSky({ domePass });
   const sky = draw.sky, words = guide(stories), rings = [];
   const stars = charted(new Uint8Array(bytes));
@@ -23,16 +23,21 @@ export async function starroom(draw, visitor) {
   // which the lever pushes until another is chosen, on the way in.
   const ring = layer => rings[layer] ??= fetched(written[layer],"json").catch(error => { rings[layer] = undefined; throw error; });
   let turned = -1, last = words.dial[0], asked = 0;
-  // Where the visitor is looking: a page is written there, in the middle of what the buttons leave free, and always as large.
-  function place() {
-    // As wide as reads well, and never wider than the picture: a tall screen is narrow, and the dome bends the upper lines outward.
-    const v = draw.view, wide = Math.min(1.3,2.1*Math.atan(.74/v.sx)), rise = (upward+(v.sx > v.sy ? -.02 : .13))/v.sy, eye = [v.x,v.y,v.eye], at = onDome(eye,[Math.sin(v.angle),Math.cos(v.angle),rise]);
-    return [Math.atan2(at[0],at[1]),Math.asin(Math.min(1,(at[2]-room.spring)/room.r)),wide*Math.hypot(...at.map((c,i) => c-eye[i]))/room.r];
+  // The page that hangs in the room, and the way its reader faced.
+  let open = null;
+  // Hangs a page where the visitor looks, in the middle of what the buttons leave free. It stays there when they walk on.
+  function hang(page, face = draw.view.angle) {
+    const v = draw.view, { y, w, h, width, height } = visitor.space(), ahead = [Math.sin(face),Math.cos(face)];
+    // At arm's length of the console, and never beyond the wall.
+    const along = v.x*ahead[0]+v.y*ahead[1], far = Math.min(3,.85*(-along+Math.sqrt(Math.max(0,along*along+room.r**2-v.x**2-v.y**2))));
+    const above = (1-2*(y+h/2)/height-visitor.horizon+upward)*far/v.sy;
+    open = { page, face };
+    sky.write(page,visitor.time(),{ w, h, middle:[v.x+ahead[0]*far,v.y+ahead[1]*far,v.eye+above], facing:ahead, across:2*far/(width*v.sx), up:2*far/(height*v.sy) });
   }
   function show({ name, note, page }) {
-    if (page) sky.write(page,visitor.time(),...place());
-    visitor.say(name,note,page && page.lead+" "+page.story);
-    if (page) visitor.lookUp(-upward);
+    // First the placard: how much room there is for the page depends on how much it says.
+    visitor.say(name,note,page && page.lead+" "+page.then+": "+page.story);
+    if (page) { hang(page); visitor.lookUp(-upward); }
     if (visitor.still()) sky.finish(visitor.time());
     visitor.paint();
   }
@@ -76,6 +81,7 @@ export async function starroom(draw, visitor) {
     sift() {
       asked++;
       const to = (sky.state.wanted+1)%words.sifted.length;
+      open = null;
       sky.quiet(visitor.time());
       sky.sift(to);
       visitor.sing("sift");
@@ -89,8 +95,15 @@ export async function starroom(draw, visitor) {
       turned = -1;
       last = words.dial[0];
       ring(Math.floor(last/neurons)).catch(() => {});
+      open = null;
       sky.clear();
       sky.enter(calm);
+    },
+    // The picture has another shape: what is written is set again to fit it.
+    reshaped() {
+      if (!open) return;
+      hang(open.page,open.face);
+      sky.finish(visitor.time());
     },
     // A tap: on a control of the console, or on a star. project gives where a place is on the picture. Says whether it was.
     tap(px, py, eye, way, project) {

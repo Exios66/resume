@@ -79,18 +79,12 @@ export function starAt(stars, k, time) {
   const a = stars[4*k]+turning(floor(k/neurons))*time, h = stars[4*k+1], R = room.r-.03, out = R*sqrt(1-h*h);
   return [out*sin(a),out*cos(a),room.spring+R*h];
 }
-// Where a line of sight from inside the room meets the dome.
-export function onDome([x,y,z], [dx,dy,dz]) {
-  const u = z-room.spring, a = dx*dx+dy*dy+dz*dz, b = x*dx+y*dy+u*dz, c = x*x+y*y+u*u-room.r**2;
-  const t = (-b+sqrt(max(0,b*b-a*c)))/a;
-  return [x+dx*t,y+dy*t,z+dz*t];
-}
 // How much of a star is left when all but the strongest have been put out: 0 all, 1 the best against chance, 2 the best twice.
 export const left = (mark, sift) => sift<=1 ? 1-sift*(mark<1) : (mark>=1)*(1-(sift-1)*(mark<2));
 
 // --- What the console does ---
 const lined = text => text.split(" ").map(whole).join(", ").replace(/, (\S+)$/," and $1");
-// Everything the room says comes from here: name and note for the placard, and the lines written across the dome.
+// Everything the room says comes from here: name and note for the placard, and what is written in the air before the visitor.
 // The model cuts some words short: "didn" is the front of "didn't".
 const whole = word => /^(did|could|would|should|was|were|does|do|is|are|had|has|have|wo|ca)n$/.test(word) ? word+"’t" : word;
 export function guide({ counts, openings, opening, curated }) {
@@ -105,18 +99,18 @@ export function guide({ counts, openings, opening, curated }) {
     chosen(k) {
       const { layer, neuron, card } = about(k), { text, plain } = openings[card?.opening ?? opening];
       return { name:named(k), note:"Layer "+layer+", neuron "+neuron+". The story overhead is what the AI writes when nobody touches it. Now push this star.",
-        page:{ head:"Left alone", lead:text, story:plain, tone:0 } };
+        page:{ lead:text, then:"The AI goes on by itself", story:plain, tone:0 } };
     },
     pushed(k, share, ring) {
       const { layer, neuron, card } = about(k), [theme,story] = ring.neurons[neuron];
       const beats = share>=100 ? "It outdoes every random push tried in its layer" : "It outdoes "+share+"% of random pushes in its layer";
       return { name:named(k), note:"Its words: "+lined(theme)+". "+beats+(card?.again ? ", and "+card.again+"% on new stories." : "."),
-        page:{ head:card ? card.title : "Layer "+layer+" · Neuron "+neuron, lead:openings[card?.opening ?? opening].text, story:card?.story ?? story, tone:1 } };
+        page:{ lead:openings[card?.opening ?? opening].text, then:"The AI goes on, with this star pushed", story:card?.story ?? story, tone:1 } };
     },
     random(k, pick, ring) {
-      const { layer } = about(k), [,theme,story] = ring.random[pick];
+      const [,theme,story] = ring.random[pick];
       return { name:"A push at random", note:"No neuron, just a random direction. It has words too: "+lined(theme)+". A quick test finds a theme in "+counts.themeControls+"% of random pushes, and in "+counts.themeNeurons+"% of neurons.",
-        page:{ head:"A random direction in layer "+layer, lead:openings[opening].text, story, tone:2 } };
+        page:{ lead:openings[opening].text, then:"The AI goes on, pushed at random", story, tone:2 } };
     },
     sifted:[
       { name:n(counts.neurons)+" stars", note:"Every neuron is back in the sky." },
@@ -125,10 +119,10 @@ export function guide({ counts, openings, opening, curated }) {
     ]
   };
 }
-// Breaks a text into lines of so many letters.
+// Breaks a text into lines of so many letters. A pushed AI can get stuck in a word, which then goes on over several lines.
 const filled = (text, wide) => {
-  const lines = [];
-  for (const word of text.split(" ")) {
+  const lines = [], longer = new RegExp(".{1,"+wide+"}","g");
+  for (const word of text.split(" ").flatMap(word => word.length>wide ? word.match(longer) : [word])) {
     const last = lines.length-1;
     if (last>=0 && (lines[last]+" "+word).length<=wide) lines[last] += " "+word;
     else lines.push(word);
@@ -146,6 +140,21 @@ export function wrapped(text, wide) {
     lines[end-1] = lines[end-1].slice(0,before);
   }
   return lines;
+}
+// How a page is set in a space so many pixels wide and high: the opening the AI was given, then what it wrote, each under a
+// line that says which it is. The letters are as large as the space allows, up to most. wide(text, size, small) measures.
+export function laid({ lead, then, story }, w, h, wide, most = 30) {
+  for (let size = most;; size -= .5) {
+    const rows = [], small = max(13,size*.62), across = max(12,floor(w/(size*.43)));
+    let y = 0;
+    const row = (text, part, tall) => { rows.push({ text, part, y:y+tall/2, tall, size:part ? size : small }); y += tall; };
+    row("The story begins",0,small*1.7);
+    for (const text of wrapped(lead,across)) row(text,1,size*1.34);
+    y += size*.55;
+    row(then,0,small*1.7);
+    for (const text of wrapped(story,across)) row(text,2,size*1.34);
+    if (size <= 12 || y <= h && rows.every(({ text, part, size:of }) => wide(text,of,!part) <= w)) return { rows, size, high:y, wide:max(...rows.map(({ text, part, size:of }) => wide(text,of,!part))) };
+  }
 }
 // The star nearest a point of the picture, of those that are lit. project gives a place's point, or nothing if it is out of view.
 export function nearest(stars, time, sift, project, px, py, reach) {

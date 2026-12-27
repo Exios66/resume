@@ -1,10 +1,11 @@
 // Draws the planetarium (planetarium.js). Floor, wall and dome are worked out along each line of sight; what stands in
-// the room is a mesh; the stars are points of light laid over both, and again in the polished floor.
+// the room is a mesh; the stars are points of light laid over both, and again in the polished floor. What is written hangs
+// upright in the air before whoever reads it, so that no line of it bends.
 import { compile } from "./render-passes.js?v=516c919b0e";
 import { doorway } from "./landmarks.js?v=1f7e2870e5";
 import { meshed } from "./rooms.js?v=4262c30756";
 import { creased } from "./surfaces.js?v=32916c87bc";
-import { room, desk, controls, seats, projector, onDesk, layers, neurons, turning, starAt, wrapped } from "./planetarium.js?v=86a6894576";
+import { room, desk, controls, seats, projector, onDesk, layers, neurons, turning, starAt, laid } from "./planetarium.js?v=ef1edd0f79";
 const { sin, cos, PI, max, min, exp, abs } = Math;
 const tau = PI*2, number = v => v.toFixed(4);
 
@@ -115,10 +116,6 @@ const shell = `#version 300 es
 precision highp float;
 ${lens}
 uniform vec2 extent;
-uniform vec4 page, before;
-uniform vec2 spread;
-uniform vec3 tone;
-uniform sampler2D writing, faded;
 out vec4 color;
 const float R=${number(room.r)}, spring=${number(room.spring)};
 float squared(float v) { return v*v; }
@@ -129,19 +126,9 @@ float noise(vec2 p) {
   return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
 }
 float cloud(vec2 p) { return .55*noise(p)+.28*noise(p*2.1+7.)+.17*noise(p*4.3+19.); }
-// A page of the story, laid on the dome about a bearing: page holds the bearing, the height, how much shows, and how far it is written.
-float written(sampler2D sheet, vec4 at, float wide, float az, float up) {
-  float a=az-at.x;
-  a-=6.2831853*floor(a/6.2831853+.5);
-  vec2 uv=vec2(a*cos(up)/wide+.5,.5-(up-at.y)*2./wide);
-  float ink=texture(sheet,uv).r;
-  if (at.z<=0. || uv.x<0. || uv.x>1. || uv.y<0. || uv.y>1.) return 0.;
-  float order=(floor(uv.y*10.)+uv.x)/10.;
-  return ink*at.z*smoothstep(order,order+.02,at.w);
-}
 // The dome, and the drum of wall it stands on, from a place on them. glow is what the finishing pass spreads.
 vec3 sky(vec3 p, out float glow) {
-  float az=atan(p.x,p.y), h=(p.z-spring)/R, up=asin(clamp(h,0.,1.));
+  float az=atan(p.x,p.y), h=(p.z-spring)/R;
   // Dusk about the horizon, night overhead, and a pale river of light across.
   vec3 night=mix(vec3(.020,.028,.085),vec3(.006,.009,.038),smoothstep(.1,.8,h));
   vec3 rgb=night+vec3(.24,.085,.20)*exp(-h*7.5)*.62+vec3(.55,.20,.10)*exp(-h*19.)*.42;
@@ -162,9 +149,7 @@ vec3 sky(vec3 p, out float glow) {
   float window=step(.965,hash(floor(cell)))*step(h,hill*.62)*step(.012,h)*step(.3,lit.x)*step(lit.x,.62)*step(.3,lit.y)*step(lit.y,.62);
   rgb+=vec3(1.,.66,.30)*window*.8;
   rgb+=vec3(.42,.24,.14)*house*(.16+.5*exp(-h*4.));
-  float ink=written(writing,page,spread.x,az,up), old=written(faded,before,spread.y,az,up);
-  rgb+=tone*ink+vec3(.55,.70,.95)*old;
-  glow=.22*ink+.12*old+window*.4;
+  glow=window*.4;
   return rgb;
 }
 vec3 wall(vec3 p, out float glow) {
@@ -334,8 +319,6 @@ layout(location=0) in vec4 star;
 ${lens}
 uniform float sift, high, mirror, since, strength;
 uniform vec3 origin;
-uniform vec4 page;
-uniform float spread;
 uniform int chosen;
 out vec3 tint;
 out float rays;
@@ -354,11 +337,6 @@ void main() {
   float wave=since<0. ? 0. : strength*exp(-front*front*150.)*exp(-since*.55)*2.2;
   bool one=gl_VertexID==chosen;
   own=one ? 1. : own;
-  // Stars make way for what is written among them.
-  float a=az-page.x;
-  a-=6.2831853*floor(a/6.2831853+.5);
-  float up=asin(h), clear=page.z*step(abs(a)*cos(up),spread*.47)*step(abs(up-page.y),spread*.25);
-  if (!one) bright*=1.-.80*clear;
   tint=mix(vec3(1.,.74,.48),vec3(.56,.74,1.),(float(layer)+.5)/${number(layers)});
   tint=mix(tint,vec3(1.),.22);
   if (few>0.) tint=mix(tint,best>1.5 ? vec3(1.,.86,.56) : vec3(.72,.86,1.),few);
@@ -427,23 +405,62 @@ void main() {
   }
   color=vec4(tone*light*strength,light*strength*.35);
 }`];
-export const domeSources = [[cover,shell],solid,plate,stars,beam];
+// What is written: a pane of night glass that hangs upright, and faces the way its reader faced. The view keeps upright
+// things square, so the lines are level and every letter has its own shape, however far up the reader looks.
+const pane = [`#version 300 es
+${lens}
+uniform vec3 middle;
+uniform vec4 way;
+uniform vec2 margin;
+out vec2 at;
+out vec2 size;
+void main() {
+  // way: the way to the right along the pane, and half its width and height. margin: the glass about the lettering.
+  vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;
+  size=way.zw;
+  at=q*(size+margin);
+  gl_Position=seen(middle+vec3(way.xy*at.x,at.y));
+}`,`#version 300 es
+precision highp float;
+in vec2 at;
+in vec2 size;
+uniform sampler2D writing;
+uniform vec3 tone;
+uniform vec2 margin, shown;
+out vec4 color;
+void main() {
+  // shown: how much of the page there is, and how far it is written.
+  vec2 past=max(vec2(0.),abs(at)-size)/margin;
+  float glass=(1.-smoothstep(0.,1.,length(past)))*.74*shown.x;
+  // Red is the ink, green when it is written, and blue what was given rather than made up.
+  vec3 sheet=texture(writing,at*vec2(.5,-.5)/size+.5).rgb;
+  float inside=step(abs(at.x),size.x)*step(abs(at.y),size.y);
+  float ink=sheet.r*inside*shown.x*smoothstep(sheet.g,sheet.g+.03,shown.y);
+  color=vec4(mix(tone,vec3(.86,.90,.98),sheet.b)*ink+vec3(.004,.006,.020)*glass*(1.-ink),max(glass,ink));
+}`];
+export const domeSources = [[cover,shell],solid,plate,stars,beam,pane];
 
 // --- What is written ---
-const tones = [[.62,.80,1.],[1.,.93,.74],[1.,.66,.78]];
-// One page: a small heading, the opening the model was given, and what it wrote. Ten lines at most.
-function letter(pen, { head, lead, story }) {
-  const { width:w, height:h } = pen.canvas, line = h/10, wide = 37;
-  pen.fillStyle = "#000"; pen.fillRect(0,0,w,h);
+const tones = [[.70,.86,1.],[1.,.93,.74],[1.,.76,.85]];
+// The lettering of the placard. The labels are in the letters of the buttons.
+const lettering = (size, small) => small ? "600 "+size+"px Inter, system-ui, sans-serif" : "500 "+size+"px Newsreader, Georgia, 'Times New Roman', serif";
+// Sets a page and letters it, sharp enough for the screen. Gives its size in the picture's pixels.
+function letter(sheet, page, w, h) {
+  const pen = sheet.getContext("2d"), wide = (text, size, small) => { pen.font = lettering(size,small); return pen.measureText(text).width; };
+  const set = laid(page,w,h,wide), fine = min(2,1500/max(set.wide,set.high)), across = set.wide+4;
+  sheet.width = Math.ceil(across*fine); sheet.height = Math.ceil(set.high*fine);
+  pen.scale(fine,fine);
+  pen.fillStyle = "#000"; pen.fillRect(0,0,across,set.high);
   pen.textAlign = "center"; pen.textBaseline = "middle";
-  const lines = [[head.toUpperCase(),"600 "+line*.50+"px Inter, system-ui, sans-serif",.75]];
-  for (const text of wrapped(lead,wide)) lines.push([text,"italic "+line*.80+"px Georgia, 'Times New Roman', serif",.62]);
-  for (const text of wrapped(story,wide)) lines.push([text,line*.86+"px Georgia, 'Times New Roman', serif",1]);
-  lines.slice(0,10).forEach(([text,font,ink],i) => {
-    pen.font = font; pen.fillStyle = "rgb("+Math.round(255*ink)+",0,0)";
-    pen.fillText(text,w/2,(i+.5)*line,w*.98);
-  });
-  return min(10,lines.length);
+  for (const { text, part, y, tall, size } of set.rows) {
+    // Each line is written from its left end, after the one above it.
+    const band = pen.createLinearGradient(0,0,across,0), blue = part===2 ? 0 : 255;
+    for (const end of [0,1]) band.addColorStop(end,"rgb(0,"+Math.round(247*(y-tall/2+tall*end)/set.high)+","+blue+")");
+    pen.globalCompositeOperation = "source-over"; pen.fillStyle = band; pen.fillRect(0,y-tall/2,across,tall);
+    pen.globalCompositeOperation = "lighter"; pen.fillStyle = part ? "#f00" : "#c80000"; pen.font = lettering(size,!part);
+    pen.fillText(text,across/2,y);
+  }
+  return { w:across, h:set.high, size:set.size };
 }
 function engraved() {
   const sheet = Object.assign(document.createElement("canvas"),{ width:1024, height:424 }), pen = sheet.getContext("2d");
@@ -458,8 +475,8 @@ function engraved() {
 }
 
 // --- The pass ---
-// Texture units nothing else in the museum uses.
-const writingUnit = 19, fadedUnit = 20;
+// A texture unit nothing else in the museum uses.
+const writingUnit = 19;
 // How far down the lights go: never so far that a visitor cannot see the floor.
 const dim = .14;
 const ease = (now, to, dt, rate) => now+(to-now)*(1-exp(-dt*rate));
@@ -470,8 +487,9 @@ export function domePass(gl) {
     return at;
   };
   const bind = (unit, made) => { gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D,made); };
-  const inside = located(domeSources[0],["extent","page","before","spread","tone","writing","faded"]), things = located(solid,["pose","tone","flare"]), label = located(plate,["engraving"]);
-  const points = located(stars,["sift","high","mirror","since","strength","origin","page","spread","chosen"]), ray = located(beam,["target","extent","kind","tone","strength"]);
+  const inside = located(domeSources[0],["extent"]), things = located(solid,["pose","tone","flare"]), label = located(plate,["engraving"]);
+  const points = located(stars,["sift","high","mirror","since","strength","origin","chosen"]), ray = located(beam,["target","extent","kind","tone","strength"]);
+  const hung = located(pane,["middle","way","margin","shown","tone","writing"]);
   function texture(source, mip) {
     const made = gl.createTexture();
     bind(writingUnit,made);
@@ -492,7 +510,7 @@ export function domePass(gl) {
   const cloud = gl.createVertexArray(), bare = gl.createVertexArray();
   gl.bindVertexArray(null);
   gl.bindBuffer(gl.ARRAY_BUFFER,keep);
-  const sheets = [0,1].map(() => Object.assign(document.createElement("canvas"),{ width:1024, height:512 }));
+  const sheets = [0,1].map(() => Object.assign(document.createElement("canvas"),{ width:16, height:16 }));
   const pages = sheets.map(sheet => texture(sheet,true)), engraving = texture(engraved(),true);
   let sky = null, last = null, front = 0;
   // house: how far up the lights are. sift: how few stars are left. Both ease toward where they are meant to be.
@@ -519,6 +537,16 @@ export function domePass(gl) {
     gl.uniform1f(set.house,state.house);
     gl.uniform1f(set.clockTime,time);
   }
+  // One page as it hangs. It clears away for a visitor who walks up to it or through it.
+  function leaf({ middle, facing, half, margin, tone }, made, there, far, shot) {
+    const [x,y] = shot.camera, clear = max(0,min(1,((middle[0]-x)*facing[0]+(middle[1]-y)*facing[1]-.5)/.7));
+    if (there*clear <= 0) return;
+    common(hung,shot);
+    gl.uniform3f(hung.middle,...middle); gl.uniform4f(hung.way,facing[1],-facing[0],...half); gl.uniform2f(hung.margin,...margin);
+    gl.uniform2f(hung.shown,there*clear,far); gl.uniform3f(hung.tone,...tone); gl.uniform1i(hung.writing,writingUnit);
+    bind(writingUnit,made);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  }
   return {
     state,
     // The stars, once they have come down the line.
@@ -536,18 +564,18 @@ export function domePass(gl) {
     // Everything that is under way is done with at once, for somebody who asked for less motion or has stopped the clock.
     finish(time) { state.house = dim; state.sift = state.wanted; if (state.page) state.page.from = time-60; state.old = null; state.pose[0] = state.spin; state.pushed = time-60; state.pose[3] = .42-.42*state.wanted; pull.fill(-9); },
     choose(k) { state.chosen = k; state.spin += tau/8; },
-    // wide: how much of the dome the page takes up, as an angle about the dome's middle.
-    write(page, time, bearing, high, wide) {
+    // Hangs a page where the reader looks. space: how many pixels of the picture it may take up, its middle in the room, the
+    // way its reader faces, and what one pixel comes to there, across and up.
+    write(page, time, { w:most, h:tall, middle, facing, across, up }) {
       if (state.page) state.old = { ...state.page, since:time };
       front = 1-front;
-      const rows = letter(sheets[front].getContext("2d"),page);
+      const { w, h, size } = letter(sheets[front],page,most,tall);
       bind(writingUnit,pages[front]);
       gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sheets[front]);
       gl.generateMipmap(gl.TEXTURE_2D);
       gl.activeTexture(gl.TEXTURE0);
-      // Fewer lines are written a little lower, so that the page keeps its middle.
-      state.page = { bearing, high:high-wide/2*(.5-rows/20), wide, from:time+.35 };
       state.tone = page.tone;
+      state.page = { middle, facing, size, pixels:[w,h], half:[w/2*across,h/2*up], margin:[48*across,48*up], tone:tones[page.tone], from:time+.35 };
     },
     push(time, from, strength, lever) { state.pushed = time; state.origin = from; state.strength = strength; pull[lever] = time; },
     sift(to) { state.wanted = to; },
@@ -559,17 +587,12 @@ export function domePass(gl) {
       last = time;
       step(time,dt);
       const { page, old } = state, tone = tones[state.tone], since = time-state.pushed;
-      const shown = page ? [page.bearing,page.high,share(page.from,time),max(0,(time-page.from)*.30)] : [0,0,0,0];
-      const fading = old ? [old.bearing,old.high,max(0,1-(time-old.since)/.5)*.6,9] : [0,0,0,0];
       gl.bindFramebuffer(gl.FRAMEBUFFER,target);
       gl.viewport(0,0,w,h);
       gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.depthFunc(gl.ALWAYS);
       common(inside,shot);
       gl.uniform2f(inside.extent,w,h);
-      gl.uniform4f(inside.page,...shown); gl.uniform4f(inside.before,...fading); gl.uniform2f(inside.spread,page?.wide ?? 1,old?.wide ?? 1); gl.uniform3f(inside.tone,...tone);
-      gl.uniform1i(inside.writing,writingUnit); gl.uniform1i(inside.faded,fadedUnit);
-      bind(fadedUnit,pages[1-front]); bind(writingUnit,pages[front]);
       gl.bindVertexArray(bare);
       gl.drawArrays(gl.TRIANGLES,0,3);
       gl.depthFunc(gl.LESS);
@@ -591,7 +614,7 @@ export function domePass(gl) {
       if (sky) {
         common(points,shot);
         gl.uniform1f(points.sift,state.sift); gl.uniform1f(points.high,h); gl.uniform1f(points.since,since>12 ? -1 : since); gl.uniform1f(points.strength,state.strength);
-        gl.uniform3f(points.origin,...state.origin); gl.uniform4f(points.page,...shown); gl.uniform1f(points.spread,page?.wide ?? 1); gl.uniform1i(points.chosen,state.chosen);
+        gl.uniform3f(points.origin,...state.origin); gl.uniform1i(points.chosen,state.chosen);
         gl.bindVertexArray(cloud);
         for (const mirror of [1,0]) { gl.uniform1f(points.mirror,mirror); gl.drawArrays(gl.POINTS,0,layers*neurons); }
         if (state.chosen>=0) {
@@ -601,6 +624,13 @@ export function domePass(gl) {
           for (const kind of [0,1]) { gl.uniform1i(ray.kind,kind); gl.drawArrays(gl.TRIANGLE_STRIP,0,4); }
         }
       }
+      // What is written comes last, before everything else.
+      gl.disable(gl.DEPTH_TEST);
+      gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+      gl.bindVertexArray(bare);
+      if (old) leaf(old,pages[1-front],max(0,1-(time-old.since)/.5),9,shot);
+      if (page) leaf(page,pages[front],share(page.from,time),max(0,(time-page.from)*.36),shot);
+      gl.enable(gl.DEPTH_TEST);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
       gl.bindVertexArray(null);

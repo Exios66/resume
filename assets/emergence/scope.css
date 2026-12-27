@@ -750,6 +750,12 @@ html:has(.rotunda[open]) .scope :is(*,::before,::after) { animation-play-state: 
 @media (max-width: 600px), (max-height: 510px) {
   .rotunda.in-room:not([data-space="6"],[data-space="7"]) .tools .waves, .rotunda.in-room .tools .upstairs { display: none; }
 }
+/* A story needs the height of a short screen. The eye moves up beside the tools, and the plan steps aside while one is read. */
+@media (max-width: 600px) and (min-height: 511px) and (max-height: 760px) {
+  .rotunda.walking[data-space="11"] .hud { top: 56px; right: auto; left: 10px; }
+  .rotunda.walking[data-space="11"]:has(.spoken) .compass { display: none; }
+}
+@media (max-width: 600px) and (min-height: 511px) and (max-height: 600px) { .rotunda.walking[data-space="11"]:has(.spoken) .collection { display: none; } }
 @media (max-width: 359px) {
   .rotunda .tools > * { font-size: 13px; padding-inline: 2px; }
   /* Four across leaves a word less room than it asks here, so a name of two words stands on two lines. */
